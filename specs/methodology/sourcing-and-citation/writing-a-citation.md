@@ -14,14 +14,15 @@ The token for referencing a section is `§`. A space follows it. A space precede
 | a part of a keyed instance | - | the citation of the section holding it, then the part's key in square brackets |
 | an `index.md` | - | no form. An `index.md` is never cited |
 | any other whole file | - | the file's path |
+| a directory | - | the directory's path, closing with a slash |
 
-A file's path is given from the project root, exactly as it would be written anywhere else. It is never a directory-relative path.
+A path is given from the project root. It is never a directory-relative path.
 
-A section is named by its full lineage of heading titles, one segment per level from the top of the file down to the target. A lineage starts below the level-1 heading. That heading is the file's own title rather than a section. A top-level section is one segment on its own. A child heading's citation carries every ancestor's title down to it. A child heading is guaranteed unique only within its own parent's scope. The `§` sign comes from statute citation, which walks a hierarchy from a title down to a subsection, as `42 U.S.C. § 1983(a)(2)` does.
+A section is named by its full lineage of heading titles, one segment per level from the top of the file down to the target. A lineage starts below the level-1 heading. That heading is the file's own title rather than a section. A top-level section is one segment on its own. A child heading's citation carries every ancestor's title down to it. A heading is unique only among the headings under its parent, as [`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`](/specs/methodology/sourcing-and-citation/titling-a-heading.md#titling-a-heading) has it. The `§` sign comes from statute citation, which walks a hierarchy from a title down to a subsection, as `42 U.S.C. § 1983(a)(2)` does.
 
 A part of an instance of a construct implementing Keyed Construct ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)) is a record, a row of a Basic Table or a part of a construct. The section holding it is a construct's section, a Basic Table's or a record section. A space follows that section's citation. The part's key then stands in square brackets inside the same span. The key selects one part from the section, as a query parameter selects one resource.
 
-**A part's key.** Each key and its value are a pair, written `Key: value`. The pairs stand in the order the Reference Key gives them. A semicolon and a space part them. No value a citation names holds a semicolon ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). See example [`§ Writing a Citation § Example of selecting records by simple and composite keys`](#example-of-selecting-records-by-simple-and-composite-keys). A key is written as a path where [`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct) has one cited by a path. See example [`§ Writing a Citation § Example of qualifying a key by its nested table`](#example-of-qualifying-a-key-by-its-nested-table). In the application specs, a construct's key written without its path is read as that key until they are migrated.
+**A part's key.** Each key and its value are a pair, written `Key: value`. The pairs stand in the order the Reference Key gives them. A semicolon and a space part them. No value a citation names holds a semicolon ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). See example [`§ Writing a Citation § Example of selecting records by simple and composite keys`](#example-of-selecting-records-by-simple-and-composite-keys). A key is written as a path where [`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct) has one cited by a path. See example [`§ Writing a Citation § Example of qualifying a key by its nested table`](#example-of-qualifying-a-key-by-its-nested-table).
 
 **A key's value.** Each value is compared with the part's value after trimming the space around it. It must match exactly, as a title does, markup and all. A citation naming a value that holds a backtick opens and closes its span with one more backtick than the longest run in the value. The value then stands in the span verbatim. GitHub Flavored Markdown writes a code span holding backticks the same way.
 
@@ -44,7 +45,17 @@ A dotted path maps onto JSONPath's notation for selecting a member ([`specs/meth
 
 ### Where a Citation Sits
 
-A citation supporting a claim closes the clause it supports, or stands in a sentence of its own. The reader then meets the claim before its source. A sentence making several claims, each with its citation, is split into a sentence for each claim. A citation glossing a term stands just after the term, in parentheses. See example [`§ Writing a Citation § Example of glossing a term where it appears`](#example-of-glossing-a-term-where-it-appears). A citation used as a name, the subject of its clause, stays where it is. See example [`§ Writing a Citation § Example of using a citation as the subject`](#example-of-using-a-citation-as-the-subject).
+A sentence making several claims, each with its citation, is split into a sentence for each claim. See example [`§ Writing a Citation § Example of glossing a term where it appears`](#example-of-glossing-a-term-where-it-appears). See example [`§ Writing a Citation § Example of using a citation as the subject`](#example-of-using-a-citation-as-the-subject). Where a citation sits in its sentence:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** What the citation does \
+**Annotations:** Why
+
+| What the citation does | Where it sits | Why |
+|---|---|---|
+| supports a claim | closing the clause it supports, or in a sentence of its own | the reader then meets the claim before its source |
+| glosses a term | just after the term, in parentheses | |
+| is used as a name in its clause, as its subject or its object | where the name would stand | |
 
 ### Referring to Other Text
 
@@ -68,14 +79,13 @@ Whether a wording is a direction:
 |---|---|---|---|
 | containment, naming what a section or file containing the text holds | false | "this section's life cycle", "this Workflow's steps" | text moved within what it names stays within it |
 | a word whose subject is where something sits | false | a heading one level below another, a node drawn above the flow | it sends the reader to no text |
-| a sentence introducing the block directly under it: a table, a list, a code block or a construct | false | | its place joins the two |
-| a word within such a sentence pointing at the block | true | "the following Algorithm", "these parts" | the sentence's place already joins it to the block, so the word only points |
+| a sentence introducing the block directly under it: a table, a list, a code block or a construct. It may name the block by a word such as "these" or "the following" | false | "These parts:", "The following Algorithm:" | its place joins the two, so both move together |
 
 ### Citing From Code
 
 Code names a spec it relies on with a spec annotation. A spec annotation is a plain comment on a line of its own, in the comment syntax of the code's language. It is never a documentation comment. It is never a language's own annotation either. A comment compiles the same in every language, and a reader needs no tool to know one.
 
-An annotation holds a tag, a space, and a citation. The citation takes the form [`§ Writing a Citation`](#writing-a-citation) gives for a section in another file, a part in another file or a whole file. An annotation names a file, and a heading, that exist. It makes the link one spec makes to another, and is held to the same guarantee. A heading retitled updates every annotation naming it in the same edit, as [`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`](/specs/methodology/sourcing-and-citation/titling-a-heading.md#titling-a-heading) has it. The annotation is kept in the code it describes. It then moves with that code through every refactor, where a map kept in a file of its own would drift. The citation drops the backticks a citation takes in a spec. The tag marks where the citation begins, and the line marks where it ends.
+An annotation holds a tag, a space, and a citation. The citation takes the form [`§ Writing a Citation`](#writing-a-citation) gives for a section in another file, a part in another file or a whole file. An annotation names a file, and a heading, that exist. It makes the link one spec makes to another, and is held to the same guarantee. Where a heading, a file or a part's key an annotation names is renamed or moved, every annotation naming it is updated in the same edit, as [`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`](/specs/methodology/sourcing-and-citation/titling-a-heading.md#titling-a-heading) has a retitled heading's citations updated. The annotation is kept in the code it describes. It then moves with that code through every refactor, where a map kept in a file of its own would drift. The citation drops the backticks a citation takes in a spec. The tag marks where the citation begins, and the line marks where it ends.
 
 [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed) says what each tag may cite. Each tag has a rule of its own saying what carries it:
 - `@app-spec`, in the code the application specs govern, as [`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code) has it;
@@ -120,40 +130,57 @@ In a language with block comments only, each annotation is a block comment of it
 
 ### A Citation's Link
 
-A citation in a file a person reads on GitHub is also a link the reader can follow. Those files are `README.md`, the files under [`docs/`](/docs), and every spec but [`specs/AGENTS.md`](/specs/AGENTS.md). A citation in the skills or in an `AGENTS.md` file carries no link. Agents read those files. Nor does a citation in a fenced block or in front matter. The citation itself is the link's text. See example [`§ Writing a Citation § A Citation's Link § Example of linking a section citation`](#example-of-linking-a-section-citation).
+A citation in a file a person reads on GitHub is also a link the reader can follow. The citation itself is the link's text. See example [`§ Writing a Citation § A Citation's Link § Example of linking a section citation`](#example-of-linking-a-section-citation).
 
 The citation identifies, and the link navigates. The citation stays the exact reference. The link reaches the closest place GitHub can address. GitHub addresses a heading by a flat anchor, which loses the heading's lineage. Where the two disagree, the citation is right.
 
-A link reaches only a file GitHub serves, one version control tracks. What [`§ Writing a Citation`](#writing-a-citation) has as no citation carries no link: an `index.md`, or a bare file name, as in an `index.md`'s row naming a file beside it.
-
-A heading's anchor follows GitHub's convention, which GitHub Flavored Markdown does not define ([`specs/methodology/external-references.md § External References [Name: GFM]`](/specs/methodology/external-references.md#external-references)). The title is written in lowercase. Every character but a letter, a digit, a space, a hyphen or an underscore is dropped. Each space becomes a hyphen. A title met again in the same file takes `-1`, `-2` and so on, in the order the headings stand. A citation is resolved to its one heading by its lineage first. Its link then reaches that heading even where titles repeat.
+What [`§ Writing a Citation`](#writing-a-citation) has as no citation carries no link: an `index.md`, or a bare file name, as in an `index.md`'s row naming a file beside it.
 
 **Who writes a link.** An author writes only the citation. The `--refresh-links` option of [`.ai/skills/design-specs/`](/.ai/skills/design-specs) writes and refreshes every link. A design's apply runs it once the text its steps call for is written. Every script reading a citation sets its link aside first. [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) reports each fault of a link:
 - a citation missing its link;
 - a link not reaching what its citation resolves to;
 - a link where none belongs.
 
-The target a citation's link takes is decided by what the citation is.
+Whether a citation carries a link, and what the link reaches, is decided by the facts:
+- **Do links belong here?** `true` in `README.md`, in the files under [`docs/`](/docs) and in every spec but [`specs/AGENTS.md`](/specs/AGENTS.md), outside a fenced block and outside front matter.
+- **Does version control track the target?** `true` for a file GitHub serves.
+- **The citation.** What it is, as the values list it.
 
-**The citation.** What it is, one of:
+What each value of the citation is:
 - "a field's value", for the value of a Construct, an Extends or an Implements field, whatever it names;
 - "a part", for a part of a keyed instance, a record or a row;
 - "a section in another file" or "a section in the same file", for any other citation of a section;
 - "a whole file or a directory", for a whole file, named by its path from the project root, or a directory that is no document, as a skill's folder is.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The citation \
+**Conditions:** Do links belong here?, Does version control track the target?, The citation \
 **Annotations:** Why \
 **Input Values:**
   - The citation: "a section in another file", "a section in the same file", "a part", "a whole file or a directory", "a field's value"
 
-| The citation | Link Target | Why |
-|---|---|---|
-| "a section in another file" | the path from the repository's root, then the cited heading's anchor: `/path#anchor` | |
-| "a section in the same file" | the cited heading's anchor: `#anchor` | |
-| "a part" | the anchor of the section holding it, the citation's key naming the part | |
-| "a whole file or a directory" | that path: `/path` | |
-| "a field's value" | no link | the value declares what a definition or an instance is |
+| Do links belong here? | Does version control track the target? | The citation | Link Target | Why |
+|---|---|---|---|---|
+| false | - | - | no link | agents read the skills and each `AGENTS.md` |
+| true | false | - | no link | GitHub serves only a file version control tracks |
+| true | true | "a section in another file" | the path from the repository's root, then the cited heading's anchor: `/path#anchor` | |
+| true | true | "a section in the same file" | the cited heading's anchor: `#anchor` | |
+| true | true | "a part" | the link of the section holding it, the citation's key naming the part | |
+| true | true | "a whole file or a directory" | that path, with no closing slash: `/path` | |
+| true | true | "a field's value" | no link | the value declares what a definition or an instance is |
+
+#### A Heading's Anchor
+
+A heading's anchor follows GitHub's convention, which GitHub Flavored Markdown does not define ([`specs/methodology/external-references.md § External References [Name: GFM]`](/specs/methodology/external-references.md#external-references)). A title met again in the same file takes `-1`, `-2` and so on after its anchor, in the order the headings stand. A citation is resolved to its one heading by its lineage first. Its link then reaches that heading even where titles repeat. What each character of the title becomes in the anchor:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Character \
+**Default Output:** nothing, the character being dropped
+
+| Character | In the anchor |
+|---|---|
+| a letter | the letter in lowercase |
+| "a digit", "a hyphen", "an underscore" | the character itself |
+| a space | a hyphen |
 
 #### Example of linking a section citation
 
@@ -210,7 +237,7 @@ A whole file                         path/from/root.md
 **Records:**
   - **Name:** qualifying-a-key-by-its-nested-table \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Include the table name when addressing a part of a named table.
+    **Expected Behavior:** Write the table's name before the key where the construct keeps its keys in more than one table.
 
 #### Specimen
 
@@ -262,7 +289,7 @@ A rule referring to `Test Scenarios` generally, where the level varies by contex
 **Records:**
   - **Name:** distinguishing-a-kind-of-file-from-a-particular-file \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Use the repository path for one particular file.
+    **Expected Behavior:** Use the path from the project root for one particular file.
 
 #### Specimen
 

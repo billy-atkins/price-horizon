@@ -49,6 +49,30 @@ def test_bypass_without_a_report_leaves_no_pending_triage(fixtures):
     assert latest == {"code": dd.Bypass("audit-bypass-1", "code")}
 
 
+UNFINISHED = ("audit-completed", 1, {**SPECS_REPLY, "Unanswered": "2"})
+ACCEPTED = ("audit-unfinished-call", 1, {**SPECS_REPLY, "Audit Choice": "accept"})
+SPECS_BYPASS = ("audit-bypass", 1, {"Audit": "specs"})
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+def test_audit_returned_unfinished_may_be_bypassed():
+    _, latest = dd.audit_history([APPLY, FIRST, UNFINISHED, SPECS_BYPASS], finished=True)
+    assert not latest
+    _, latest = dd.audit_history([APPLY, FIRST, UNFINISHED, SPECS_BYPASS])
+    assert latest == {"specs": dd.Bypass("audit-bypass-1", "specs")}
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.parametrize("tail", [[], [RETURNED], [UNFINISHED, ACCEPTED]], ids=["requested", "returned", "accepted-unfinished"])
+def test_audit_requested_or_returned_bars_a_bypass(tail):
+    with pytest.raises(ValueError, match="audit-bypass-1 cannot replace outstanding audit-requested-1"):
+        dd.audit_history([APPLY, FIRST, *tail, SPECS_BYPASS])
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes

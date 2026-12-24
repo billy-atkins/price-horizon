@@ -202,3 +202,70 @@ def test_a_case_a_table_run_at_run_time_leaves_undecided_is_reported(fixtures):
     table, _ = layout.rules(text)
     assert layout.findings(text, table)[0] == (
         "spec-style/markdown.md § Blank Lines", 5, "a case the table of blank lines decides no outcome for: a heading above a paragraph")
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.parametrize("key, reported", [
+    pytest.param(key, reported, marks=pytest.mark.reads("audit-constructs-decision-tables.md", key))
+    for key, reported in [
+        ("watering-need-default-output-in-no-form",
+         [(5, 'an @ value in no form a date, a time or a duration has: @"often", in the Default Output @"often"')]),
+        ("watering-need-default-output-none",
+         [(10, "the Default Output field written at its default value, none"), (12, "a case no row matches: ('loam',)")]),
+    ]
+])
+def test_a_default_output_in_no_form_or_none_is_judged_as_written(fixtures, key, reported):
+    assert [(line, message) for _, line, message in checked(fixtures, key)[0]] == reported
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--list-candidates")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need-no-default-and-no-values")
+def test_a_table_whose_default_output_is_none_is_listed_for_its_coverage(fixtures):
+    _, candidates = checked(fixtures, "watering-need-no-default-and-no-values")
+    assert [line for _, line, pattern, _ in candidates if pattern == "coverage the cells do not settle"] == [5]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-ranked-by-two-columns")
+def test_rows_rank_by_their_outcome_columns_from_left_to_right(fixtures):
+    values, rows, conditions = table_of(fixtures["watering-ranked-by-two-columns"])
+    assert checked(fixtures, "watering-ranked-by-two-columns")[0] == []
+    assert constructs.evaluate(values, rows, conditions, ["water", "shade"], {"frost?": True})["water"] == "heavy"
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-decision-tables.md", "rainfall-against-need")
+@pytest.mark.parametrize("rainfall, need, bed", [
+    (constructs.NULL, constructs.NULL, "met"), (5, constructs.NULL, "unknown"), (25, 25, "met"), (30, 25, "soaked"),
+    (10, 25, "unknown")])
+def test_a_cell_ending_at_an_absent_fact_gives_what_feel_gives(fixtures, rainfall, need, bed):
+    values, rows, conditions = table_of(fixtures["rainfall-against-need"])
+    given = {"rainfall": rainfall, "weekly need": need}
+    assert constructs.evaluate(values, rows, conditions, ["bed"], given)["bed"] == bed
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-decision-tables.md", "rainfall-in-one-expression")
+def test_a_cell_that_is_one_expression_opening_with_not_passes(fixtures):
+    assert checked(fixtures, "rainfall-in-one-expression")[0] == []
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-constructs-decision-tables.md", key))
+    for key in ("watering-need-two-negations", "watering-need-negation-beside-a-test")])
+def test_a_negation_among_several_tests_is_reported(fixtures, key):
+    assert any(line == 10 and "a not given a string, not a boolean" in message for _, line, message in checked(fixtures, key)[0])

@@ -1,6 +1,6 @@
 ## Read Assessment
 
-A Read Assessment is what a cold agent's research found of one area, for each goal it was asked about. The agent records each exact Area once, and gives a Verdict for each goal assigned there. Which verdict governs a place, and where the builder places what the research found, are as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) has them. An area holding both `applies` and `changes` is followed as changed.
+A Read Assessment is what a cold agent's research found of one area, for each goal it was asked about. Which verdict governs a place, and where the builder places what the research found, are as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) has them. An area holding both `applies` and `changes` is followed as changed.
 
 The records sit in a research report's Read Assessments:
 
@@ -10,7 +10,7 @@ The records sit in a research report's Read Assessments:
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Area | true | true | | text | the area it judges, a file or a section, one place as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Area | true | true | | text | the area it judges, a file or a section, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Verdicts | false | true | | a list of [`§ Read Assessment § Goal Verdict`](#goal-verdict) | one supported judgment per assigned goal |
 
 ### Goal Verdict
@@ -26,17 +26,19 @@ A Goal Verdict is the evidence and the Impact for one goal, at the exact Area of
 | Goal | true | true | | text | the goal under its name at the report's Design Version |
 | Impact | false | true | | text | a list of members of [`§ Read Assessment § Read Assessment Impacts`](#read-assessment-impacts), `none` alone or one or both of `applies` and `changes` |
 | Reason | false | true | | text | how the quoted evidence supports this Impact for this goal |
-| Context | false | true | | text | other passages this answer relies on, cited as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) gives them, or `none` |
-| Search Evidence | false | true | | text | a list of facts about searches in this report, or `none`. Each item gives the Search's key and a fact of [`§ Read Assessment § Search Facts`](#search-facts), such as `callers empty` or `reach rank 7`. An item of `unverified` stands alone, with no Search's key |
+| Context | false | true | | text | other passages this answer relies on, cited as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) gives them, or `none` |
+| Search Evidence | false | true | | text | a list of facts about searches in this report, or `none`. Each item gives the Search's key and a fact of [`§ Read Assessment § Search Facts`](#search-facts), such as `callers empty` or `reach rank 7` |
 | Assessed Again For | false | when replacing an eligible verdict for this exact Area and goal | | text | the later steer entry or Finding that warrants replacement under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) |
 
 **What `none` says.** An explicit `none` in Context or Search Evidence means the reader found no further dependency of that kind. An older report may lack the field, and its absence establishes no independence. Where the original evidence cannot establish what an answer rests on, the builder obtains a fresh judgment of that question.
 
-**What the take-up keeps.** The Area itself is always evidence. For each verdict, the take-up keeps the fingerprint of the Area and of each passage its Context cites. For each search fact, it keeps the original report, the Search's key, the exact request, the observation and the observation's verified value.
+**What the take-up keeps.** The Area itself is always evidence. For each verdict, the take-up keeps the fingerprint of the Area and of each passage its Context cites. For each search fact, it keeps the original report, the Search's key, the exact request, the fact and the fact's verified value.
 
 ### Search Facts
 
-Each fact about a search that an answer may rest on, as a Goal Verdict's Search Evidence records it. The reader identifies the facts, and the checker never infers them from the Reason. An answer resting on a passage alone needs no claim about how the search found the passage:
+The reader identifies the facts an answer rests on, and the checker never infers them from the Reason. An answer resting on a passage alone needs no claim about how the search found the passage.
+
+Each fact about a search that an answer may rest on, held by a Goal Verdict's Search Evidence:
 
 **Reference Key:** Search Fact \
 **Required:** Means, Written With

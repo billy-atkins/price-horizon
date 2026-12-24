@@ -1,12 +1,16 @@
 ## Autopilot
 
-The autopilot ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) answers a workflow's calls only while it is enabled. It stands a level above the workflows whose calls it answers, and changes none of their State Machines or other logic constructs. This file holds the autopilot's rules once, for every workflow with an autopilot. It holds a table for each such workflow, giving each call of the user's beside the action the autopilot takes for it. The design workflow's table stands in [`§ Autopilot § The Design Workflow's Calls`](#the-design-workflows-calls).
+The autopilot ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) stands a level above the workflows whose calls it answers. It changes none of their State Machines or other logic constructs. This file holds the autopilot's rules once, for every workflow with an autopilot. It holds a table for each such workflow, giving each call of the user's beside the action the autopilot takes for it. The design workflow's table stands in [`§ Autopilot § The Design Workflow's Calls`](#the-design-workflows-calls).
 
 ### Enabling and Disabling
 
-The autopilot on a design is enabled or disabled. The user enables it, or disables it, in one word. While it is disabled, every call is the user's. A call the autopilot settled before it was disabled stands as it was settled. As it is disabled, the user is shown what [`§ Autopilot § What the User Is Shown at the End`](#what-the-user-is-shown-at-the-end) has shown.
+The user enables the autopilot on a design, or disables it, in one word. A call the autopilot settled before it was disabled stands as it was settled. As it is disabled, the user is shown what [`§ Autopilot § What the User Is Shown at the End`](#what-the-user-is-shown-at-the-end) has shown.
 
 The design's log records each enabling, each disabling and each call the user answers while the autopilot is enabled, at a stop or on the user's own word, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) has each entry appended. So a reader of the log alone tells each call the autopilot settled from each call the user made.
+
+#### The Autopilot on a Design
+
+The autopilot on a design is enabled or disabled:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
 **Table Name:** States
@@ -20,9 +24,9 @@ The design's log records each enabling, each disabling and each call the user an
 
 | From | To | Trigger | Guard | Why |
 |---|---|---|---|---|
-| disabled | enabled | the user enables the autopilot | the user has agreed the goals and the frame of the design's current major version | The autopilot makes its choices within them. |
+| disabled | enabled | the user enables the autopilot | the user has agreed to the goals and the frame of the design's current major version | The autopilot makes its choices within them. |
 | enabled | disabled | the user disables the autopilot | none | |
-| enabled | disabled | the design is reassessed | none | The major version a reassessment starts has goals the user has not yet agreed. |
+| enabled | disabled | the design is reassessed | none | The major version a reassessment starts has goals the user has not yet agreed to. |
 
 ### What the Autopilot Leaves to the User
 
@@ -36,7 +40,7 @@ The autopilot's work is shown to the user where the design's work reaches its co
 
 ### The Design Workflow's Calls
 
-Each call [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides § The User's Calls`](/specs/methodology/design-workflow/design-refactor-refine.md#the-users-calls) lists stands here once, beside the action the autopilot takes for it while the autopilot is enabled on the design. The rule holding each call settles the call as it always does. The autopilot gives the answer the action names, where the user would otherwise give it.
+Each call [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides § The User's Calls`](/specs/methodology/design-workflow/design-refactor-refine.md#the-users-calls) lists stands here once, or is read as a call that does. Beside it stands the action the autopilot takes for it while the autopilot is enabled on the design. The rule holding each call settles the call as it always does. The autopilot gives the answer the action names, where the user would otherwise give it.
 
 The condition named The call holds a call that section lists. A finding is read as the most specific call naming it. The findings read as themselves are:
 - a design flaw;
@@ -47,7 +51,8 @@ The condition named The call holds a call that section lists. A finding is read 
 A finding the design did not cause is read as the route of a problem the design did not cause. Every other finding whose fix is the user's is read as a fix the user's. Among them is a finding over applied work that is not the builder's to fix in place, settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
 
 The table's other conditions are asked only of a fix:
-- **What requires its fix.** Read from its Settlement's Required By and Justifying Goals, as [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Requirements`](/specs/methodology/working-files/checks-report/settlement.md#requirements) gives them. It is a goal where the goals are named, alone or with the rules, and one of its Justifying Goals is a goal the design holds. It is a rule where the rules alone are named. Otherwise it is nothing.
+- **A goal requires its fix?** Whether its Settlement's Required By names the goals, alone or with the rules, and one of its Justifying Goals is a goal the design holds ([`specs/methodology/working-files/checks-report/settlement.md § Settlement § Requirements`](/specs/methodology/working-files/checks-report/settlement.md#requirements)).
+- **A rule requires its fix?** Whether its Settlement's Required By names the rules, alone or with the goals.
 - **After the apply?** Whether the design's apply has begun.
 - **Its fix changes the design plan?** Asked as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) asks it.
 - **Tertiary?** Asked as that section asks it.
@@ -58,54 +63,54 @@ A fix made in place after the apply is made and approved as [`specs/methodology/
 An annotation that stops the work is one [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) has stop it for triage.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The call, What requires its fix, After the apply?, Its fix changes the design plan?, Tertiary?, Every goal delivered without it? \
+**Conditions:** The call, A goal requires its fix?, A rule requires its fix?, After the apply?, Its fix changes the design plan?, Tertiary?, Every goal delivered without it? \
+**Annotations:** Why \
 **Input Values:**
-  - What requires its fix: "a goal", "a rule", "nothing"
   - The call: "a design flaw", "a kept observation's triage", "a fix the user's", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "an annotation that stops the work", "a canon change an application design needs", "where a decision about other work goes", "a change the builder did not write and no entry logs", "the migration of a standing table", "abandoning a design", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "acknowledging a review lapse or deciding its outcome", "the step back", "the close of a set of steers", "the audit to run", "a canon design's research of the application", "another audit or the commit", "an audit's bypass", "an unfinished audit", "whether to archive a cited brief"
 
-| The call | What requires its fix | After the apply? | Its fix changes the design plan? | Tertiary? | Every goal delivered without it? | The Autopilot's Action |
-|---|---|---|---|---|---|---|
-| "a fix the user's" | "a goal" | false | - | - | - | approves it under that goal, its User Decision `approved under its goal` |
-| "a fix the user's" | "a goal" | true | false | false | - | has it made in place, its User Decision `carried by the approval` |
-| "a fix the user's" | "a goal" | true | false | true | - | approves it under that goal and has it made in place, its User Decision `approved under its goal` |
-| "a fix the user's" | "a goal" | true | true | - | - | sends the design back, its User Decision `sent back` |
-| "a fix the user's" | "a rule" | false | - | false | - | has it made in the round's change, its User Decision `carried by the approval` |
-| "a fix the user's" | "a rule" | true | false | false | - | has it made in place, its User Decision `carried by the approval` |
-| "a fix the user's" | "a rule" | true | true | false | - | sends the design back, its User Decision `sent back` |
-| "a fix the user's" | "a rule" | - | - | true | true | removes the line at its root, its User Decision `remove at the root` |
-| "a fix the user's" | "a rule" | - | - | true | false | none |
-| "a fix the user's" | "nothing" | false | - | - | true | revises it away: the steps are revised in the round's change so the work needs no such fix, its User Decision `carried by the approval` |
-| "a fix the user's" | "nothing" | true | false | - | true | revises it away: the applied work is revised in place so it needs no such fix, its User Decision `carried by the approval` |
-| "a fix the user's" | "nothing" | true | true | - | true | sends the design back, its rework revising the steps so the work needs no such fix, its User Decision `sent back` |
-| "a fix the user's" | "nothing" | - | - | - | false | none |
-| "a post-apply review's finding lying in the design plan" | - | - | - | - | - | sends the design back, its rework revising the steps |
-| "the route of a problem the design did not cause" | - | - | - | - | - | keeps it as an observation, its Recommended Triage the route the builder recommends |
-| "a kept observation's triage" | - | - | - | - | - | asks none: the observation waits for the user's review at the end |
-| "the model and effort of a review" | - | - | - | - | - | the builder's own model, at medium |
-| "the audit to run" | - | - | - | - | - | the targeted audit alone, over the design's required sub-scopes |
-| "a canon design's research of the application" | - | - | - | - | - | leaves the research out |
-| "the plan's approval" | - | - | - | - | - | approves the plan, with the apply, at its offer after a round that judged the whole design and found no design flaw |
-| "the applied result's approval" | - | - | - | - | - | approves it |
-| "a harmless nit after the apply" | - | - | - | - | - | leaves it to stand |
-| "a design flaw" | - | - | - | - | - | none |
-| "a finding the builder cannot settle within the goals and the frame" | - | - | - | - | - | none |
-| "a directive a round's change presses on" | - | - | - | - | - | none |
-| "the goals and the frame" | - | - | - | - | - | none |
-| "an Out of Scope item" | - | - | - | - | - | none |
-| "a direct edit" | - | - | - | - | - | none |
-| "a new branch" | - | - | - | - | - | none |
-| "an annotation that stops the work" | - | - | - | - | - | none |
-| "a canon change an application design needs" | - | - | - | - | - | none |
-| "where a decision about other work goes" | - | - | - | - | - | none |
-| "a change the builder did not write and no entry logs" | - | - | - | - | - | none |
-| "the migration of a standing table" | - | - | - | - | - | none |
-| "abandoning a design" | - | - | - | - | - | none |
-| "a construct's close call" | - | - | - | - | - | none |
-| "the choice after passes that did not converge" | - | - | - | - | - | none |
-| "acknowledging a review lapse or deciding its outcome" | - | - | - | - | - | none |
-| "the step back" | - | - | - | - | - | none |
-| "the close of a set of steers" | - | - | - | - | - | none |
-| "another audit or the commit" | - | - | - | - | - | none |
-| "an audit's bypass" | - | - | - | - | - | none |
-| "an unfinished audit" | - | - | - | - | - | none |
-| "whether to archive a cited brief" | - | - | - | - | - | none |
+| The call | A goal requires its fix? | A rule requires its fix? | After the apply? | Its fix changes the design plan? | Tertiary? | Every goal delivered without it? | The Autopilot's Action | Why |
+|---|---|---|---|---|---|---|---|---|
+| "a fix the user's" | true | - | false | - | - | - | approves it under that goal, its User Decision `approved under its goal` | |
+| "a fix the user's" | true | - | true | false | false | - | has it made in place, its User Decision `carried by the approval` | |
+| "a fix the user's" | true | - | true | false | true | - | approves it under that goal and has it made in place, its User Decision `approved under its goal` | |
+| "a fix the user's" | true | - | true | true | - | - | sends the design back, its User Decision `sent back` | |
+| "a fix the user's" | false | true | false | - | false | - | has it made in the round's change, its User Decision `carried by the approval` | |
+| "a fix the user's" | false | true | true | false | false | - | has it made in place, its User Decision `carried by the approval` | |
+| "a fix the user's" | false | true | true | true | false | - | sends the design back, its User Decision `sent back` | |
+| "a fix the user's" | false | true | - | - | true | true | removes the line at its root, its User Decision `remove at the root` | |
+| "a fix the user's" | false | true | - | - | true | false | none | |
+| "a fix the user's" | false | false | false | - | - | true | revises it away: the steps are revised in the round's change so the work needs no such fix, its User Decision `carried by the approval` | |
+| "a fix the user's" | false | false | true | false | - | true | revises it away: the applied work is revised in place so it needs no such fix, its User Decision `carried by the approval` | |
+| "a fix the user's" | false | false | true | true | - | true | sends the design back, its rework revising the steps so the work needs no such fix, its User Decision `sent back` | |
+| "a fix the user's" | false | false | - | - | - | false | none | |
+| "a post-apply review's finding lying in the design plan" | - | - | - | - | - | - | sends the design back, its rework revising the steps | |
+| "the route of a problem the design did not cause" | - | - | - | - | - | - | keeps it as an observation, its Recommended Triage the route the builder recommends | |
+| "a kept observation's triage" | - | - | - | - | - | - | asks none: the observation waits for the user's review at the end | |
+| "the model and effort of a review" | - | - | - | - | - | - | the builder's own model, at medium | The user chose one setting for every review run under the autopilot, in place of each Scope's default effort. |
+| "the audit to run" | - | - | - | - | - | - | the targeted audit alone, over the design's required sub-scopes | |
+| "a canon design's research of the application" | - | - | - | - | - | - | leaves the research out | |
+| "the plan's approval" | - | - | - | - | - | - | approves the plan, with the apply, at its offer after a round that judged the whole design and found no design flaw | |
+| "the applied result's approval" | - | - | - | - | - | - | approves it | |
+| "a harmless nit after the apply" | - | - | - | - | - | - | leaves it to stand | |
+| "a design flaw" | - | - | - | - | - | - | none | |
+| "a finding the builder cannot settle within the goals and the frame" | - | - | - | - | - | - | none | |
+| "a directive a round's change presses on" | - | - | - | - | - | - | none | |
+| "the goals and the frame" | - | - | - | - | - | - | none | |
+| "an Out of Scope item" | - | - | - | - | - | - | none | |
+| "a direct edit" | - | - | - | - | - | - | none | |
+| "a new branch" | - | - | - | - | - | - | none | |
+| "an annotation that stops the work" | - | - | - | - | - | - | none | |
+| "a canon change an application design needs" | - | - | - | - | - | - | none | |
+| "where a decision about other work goes" | - | - | - | - | - | - | none | |
+| "a change the builder did not write and no entry logs" | - | - | - | - | - | - | none | |
+| "the migration of a standing table" | - | - | - | - | - | - | none | |
+| "abandoning a design" | - | - | - | - | - | - | none | |
+| "a construct's close call" | - | - | - | - | - | - | none | |
+| "the choice after passes that did not converge" | - | - | - | - | - | - | none | |
+| "acknowledging a review lapse or deciding its outcome" | - | - | - | - | - | - | none | |
+| "the step back" | - | - | - | - | - | - | none | |
+| "the close of a set of steers" | - | - | - | - | - | - | none | |
+| "another audit or the commit" | - | - | - | - | - | - | none | |
+| "an audit's bypass" | - | - | - | - | - | - | none | |
+| "an unfinished audit" | - | - | - | - | - | - | none | |
+| "whether to archive a cited brief" | - | - | - | - | - | - | none | |

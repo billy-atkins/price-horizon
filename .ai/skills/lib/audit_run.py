@@ -4,7 +4,9 @@ the readers' answers, and the report written from them. Standard library and the
 list of a full audit's units and pairs is the one design_documents gives every audit; nothing here lists a second."""
 
 import hashlib
+import itertools
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -28,7 +30,8 @@ ENTRY = ("specs/AGENTS.md", "specs/methodology/glossary/glossary.md")
 RULE_LIVES, HOME_HOLDS, SUMMARIES = "Where a rule lives", "Whether the home holds the fact", "Directory summary currency"
 SKILL_FORM = "Skill form"
 RUN = ".assignment.json"  # the run's file beside its report, where the design script reads a run's revisions
-BRIEF_TOKENS = 400
+BRIEF_TOKENS = 600
+PIECE = 24000  # the characters of a printed piece, fewer than an agent's tool was seen to cut a command's output at
 ROW = re.compile(r"^(.+/index\.md) row `([^`]+)`$")  # a directory's index and the row it gives one name
 LINES = re.compile(r"^`?(.+?)`?(?::| lines? )(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)$")  # a file's lines, one run or several
 
@@ -43,7 +46,7 @@ class Texts:
 
     def __init__(self, root):
         self.root, self.held, self.units, self.heads, self.places, self.before = Path(root), {}, {}, {}, {}, {}
-        self.tables = {}
+        self.tables, self.said = {}, {}
         self.readers = {}  # each fixture's unit with the units of the tests reading it, set as a run's list is made
 
     def lines(self, path):
@@ -121,22 +124,31 @@ class Texts:
         lines = self.lines(path)
         return "\n".join(lines[n - 1] for n in sorted(numbers) if 0 < n <= len(lines))
 
-    def earlier(self, base, unit):
-        """-> the digest of a unit as the revision `base` held it, the copy kept of that revision read before its
-        commit; of its file there where the file held no unit of that name, and empty where the revision held no
-        such file."""
-        path = self.place(unit)[0]
+    def records_alone(self, name):
+        """-> whether a section's own text is only the label its records stand under, so it says nothing to judge: each
+        record is a unit of its own."""
+        lines = [line.strip() for line in self.text(name, "alone").split("\n") if line.strip()]
+        return " § " in name and self.place(name, "alone")[0] is not None and lines[1:] == ["**Records:**"]
+
+    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § The Text Read With a Unit
+    def earlier(self, base, unit, role):
+        """-> the text of a unit as the revision `base` held it, the copy kept of that revision read before its commit;
+        the text of its file there where the file held no unit of that name, and empty where the revision held no such
+        file."""
+        path = self.place(unit, role)[0] or designs.unit_file(unit)
         if (base, path) not in self.before:
             kept, old = designs.kept_copy(self.root, base), None
-            if path and kept is not None:
+            if kept is not None:
                 old = designs.text_of_bytes((kept / path).read_bytes()) if (kept / path).is_file() else None
-            elif path:
+            else:
                 shown = subprocess.run(["git", "show", "%s:%s" % (base, path)], capture_output=True, cwd=self.root)
                 old = designs.text_of_bytes(shown.stdout) if shown.returncode == 0 else None
-            whole = hashlib.sha256(old.encode("utf-8")).hexdigest() if old is not None else ""
-            self.before[base, path] = (whole, designs.text_units(path, old) if old is not None else {})
-        whole, units = self.before[base, path]
-        return units[unit][0] if unit in units else whole
+            self.before[base, path] = Texts(self.root)
+            self.before[base, path].held[path] = old.split("\n") if old is not None else None
+        there = self.before[base, path]
+        if there.lines(path) is None:
+            return ""
+        return there.text(unit, role) if there.place(unit, role)[0] else "\n".join(there.lines(path))
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
@@ -167,7 +179,9 @@ def fingerprint(texts, held, check, unit, place):
     """-> the hexadecimal SHA-256 of the unit's text, the text of the place read with it, empty for no pair, the
     check's method's and each section its row cites in Enforces, each preceded by its eight-byte big-endian length.
     A unit read with its earlier text, or with what its change replaced, takes that text as the revision held it and
-    never the revision's name, so the answer stands while both texts do, whichever revision the change runs from."""
+    never the revision's name, so the answer stands while both texts do, whichever revision the change runs from. A
+    cited section compared for the passages depending on it takes those words before its earlier text. The same section
+    can be a rule the check enforces, compared by the same texts, and an answer to the one is none to the other."""
     _, method, enforced = held[check]
     digest = hashlib.sha256()
     with_ = texts.text(place) if place else ""
@@ -175,8 +189,9 @@ def fingerprint(texts, held, check, unit, place):
         with_ = "\n".join(texts.text(test) for test in texts.readers.get(unit, ()))
     for opening in (EARLIER, REPLACED):
         if place and place.startswith(opening):
-            base, _, rest = place[len(opening):].partition(",")
-            with_ = opening + rest + "\n" + texts.earlier(base, unit)
+            with_ = texts.earlier(place[len(opening):].partition(",")[0], unit, role_of(place))
+            if place.endswith(DEPENDING):
+                with_ = DEPENDING + "\n" + with_
     for part in [texts.text(unit, role_of(place)), with_, method] + enforced:
         data = part.encode("utf-8")
         digest.update(len(data).to_bytes(8, "big"))
@@ -188,29 +203,41 @@ def key_of(check, unit, place):
     return "%s | %s" % (check, unit) + (" -> " + place if place else "")
 
 
+def asked_of(texts, passage):
+    """-> what the search by meaning is asked for a passage, `path:first-last`: the passage in its own words, a citation's
+    link and a comment's marks left out. The search takes no question, so a passage closing on one is put as a
+    statement of the rule answering it."""
+    import search
+    path, numbers = texts.place(passage)
+    if path not in texts.said:
+        text = spec_text.read(texts.root / path) if path else ""
+        texts.said[path] = dict(enumerate(text.split("\n"), 1)) if not path or path.endswith(".md") else {
+            n: said for run in search.code_prose(text, search.LANGUAGES.get(Path(path).suffix.lower())) for n, said in run}
+    said = " ".join(texts.said[path].get(n, "").strip() for n in sorted(numbers or ()))
+    return 'The rule determines the answer to “%s”.' % said if search.is_question(said) else said
+
+
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def same_saying(root, texts, passages):
     """-> {(unit, place)} for Where a rule lives: each passage, `path:first-last`, asked of the search by meaning by
     its own text, which finds a rule restated where a section asked whole does not, and the first five places the
-    search gives outside the unit the passage stands in, a place citing the unit among them, each named by its
-    section; the pair is the unit's, held once whichever side was asked. The search keeps its own answers while
-    the files stand."""
+    search gives outside the unit the passage stands in, a place citing the unit among them. Each is named by its
+    section, or by the record the match lies in where the section's own text is only the label its records stand
+    under. The pair is the unit's, held once whichever side was asked."""
     import search
     import sys
-    pairs, engine, clean = set(), search.search_of(root), {}
+    pairs, engine = set(), search.search_of(root)
     try:
         for n, passage in enumerate(sorted(passages), 1):
             path, numbers = texts.place(passage)
             if path is None:
                 continue
-            if path not in clean:
-                clean[path] = spec_text.read(Path(root) / path).split("\n")
             unit, own = next(((u, set(v[1])) for u, v in sorted(texts.units_of(path).items()) if numbers & set(v[1])),
                              (path, numbers))
             if n % 200 == 0:
                 print("search by meaning %d of %d" % (n, len(passages)), file=sys.stderr)
             try:
-                places = engine.meaning(" ".join(clean[path][i - 1].strip() for i in sorted(numbers)), limit=10).places
+                places = engine.meaning(asked_of(texts, passage), limit=10).places
             except (ValueError, KeyError, IndexError):
                 continue
             found = []
@@ -218,6 +245,10 @@ def same_saying(root, texts, passages):
                 if place.path == path and own & set(range(place.first, place.last + 1)):
                     continue
                 name = place.path + (" § " + place.lineage if place.lineage else ":%d-%d" % (place.first, place.last))
+                if texts.records_alone(name):
+                    name = next((u for u, v in sorted(texts.units_of(place.path).items()) if place.first in v[1] and u != name), None)
+                    if name is None:
+                        continue
                 if name != unit and name not in found:
                     found.append(name)
             for name in found[:5]:
@@ -237,8 +268,7 @@ def cited_parts(root, texts, pairs):
     out, engine = [], search.search_of(root)
     try:
         for file, passage in sorted(pairs):
-            path, numbers = texts.place(passage)
-            asked = " ".join(spec_text.read(Path(root) / path).split("\n")[n - 1].strip() for n in sorted(numbers)) if path else ""
+            asked = asked_of(texts, passage)
             try:
                 places = engine.meaning(asked, narrowed=[file], limit=3).places if asked else []
             except (ValueError, KeyError, IndexError):
@@ -250,18 +280,6 @@ def cited_parts(root, texts, pairs):
     finally:
         engine.close()
     return out
-
-
-def enforces_cell(texts, passage):
-    """-> whether a citing passage, `path:line`, is a row of a table holding an Enforces column."""
-    path, numbers = texts.place(passage)
-    table = texts.table_lines(path) if path else {}
-    if len(numbers or ()) != 1 or min(numbers) not in table:
-        return False
-    header = min(numbers)
-    while header - 1 in table:
-        header -= 1
-    return "Enforces" in constructs._cells(table[header])
 
 
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
@@ -297,14 +315,19 @@ def holds_fixtures(path):
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 # what a comparison's unit is read with: a changed source's earlier text, and the text a unit's own change replaced
 EARLIER, REPLACED = "its text at the revision ", "the text its change replaced, at the revision "
+DEPENDING = ", for the passages depending on it"  # closes the place of a cited section's comparison, apart from a rule's
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 READERS = "the tests reading it"  # what a fixture is read with: every test reading it, in the one judgment
 
 
 def role_of(place):
     """-> how a judgment's unit is read: alone where nothing is read with it, or only what its own change replaced or
-    the tests reading a fixture are, and as a pair's side otherwise."""
-    return "alone" if not place or place == READERS or place.startswith(REPLACED) else "pair"
+    the tests reading a fixture are; as the rule a check enforces, with the sections beneath it, where that rule is
+    read with its earlier text; and as a pair's side otherwise, a cited section read with its earlier text for the
+    passages depending on it among them."""
+    if not place or place == READERS or place.startswith(REPLACED):
+        return "alone"
+    return "rule" if place.startswith(EARLIER) and not place.endswith(DEPENDING) else "pair"
 
 
 def partable(texts, side):
@@ -323,11 +346,12 @@ def part_pairs(texts, check, unit, place):
 
 def part_names(texts, path):
     """-> {the name of each unit of a file as a pair's side: its lines}. The file's text outside its sections and
-    named units is named by its lines, since in a pair the file's own name is the file whole."""
+    named units is named by its lines, since in a pair the file's own name is the file whole. A section holding only the
+    label of its records is left out, since it says nothing to judge."""
     out = {}
     for unit, value in texts.units_of(path).items():
         numbers = set(value[1])
-        if numbers:
+        if numbers and not texts.records_alone(unit):
             out["%s:%s" % (path, ",".join("%d-%d" % run for run in designs.ranges(numbers))) if unit == path else unit] = numbers
     return out
 
@@ -413,6 +437,8 @@ def judgments(root, texts, scope, base=None, comparisons=()):
                     if check == SKILL_FORM and holds_fixtures(unit):  # its units are its fixtures, not what stands around them
                         names = [u for u in names if u.endswith("]")] or names
                 for name in names:
+                    if texts.records_alone(name):
+                        continue
                     tests = texts.readers.get(name, ()) if check == SKILL_FORM else ()
                     own = full or hit(name, "alone")
                     if own or any(hit(test) for test in tests):
@@ -424,9 +450,11 @@ def judgments(root, texts, scope, base=None, comparisons=()):
                 if full or hit(unit):
                     passages.add(unit)  # its pairs are the search's, asked by each passage
             elif check == HOME_HOLDS:
-                if enforces_cell(texts, unit) or designs.is_working_file(place.split(" § ")[0]):
-                    continue  # the cell says where a check runs from, not what the section states; no audit reads a working file
+                if designs.is_working_file(place.split(" § ")[0]):
+                    continue  # no audit reads a working file
                 unit, place = place, unit  # the cited section is the unit, read once with each passage citing it
+                if texts.records_alone(unit):
+                    continue
                 parts = texts.place(unit)[0] == unit and len(texts.units_of(unit)) > 1  # a file cited whole
                 if not full and hit(unit) and not hit(place):
                     # the passage depends on text it did not see change, so the section's comparison decides it
@@ -461,7 +489,7 @@ def judgments(root, texts, scope, base=None, comparisons=()):
         out[key_of(HOME_HOLDS, unit, place)] = (HOME_HOLDS, unit, place)
     earlier, comparisons = EARLIER + str(base), {}
     for section in sorted(depending):
-        cited = earlier + ", for the passages depending on it"  # apart from the comparison of a rule the check enforces
+        cited = earlier + DEPENDING
         key = key_of(HOME_HOLDS, section, cited)
         out[key] = (HOME_HOLDS, section, cited)
         comparisons[key] = [[HOME_HOLDS, section, passage] for passage in sorted(depending[section])]
@@ -476,10 +504,13 @@ def judgments(root, texts, scope, base=None, comparisons=()):
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
 def store_path(root):
-    """-> the file of kept answers, in the audit skill's scratch space in the main project, which worktrees share."""
-    shown = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True,
-                           text=True, cwd=root)
-    main = Path(shown.stdout.strip()).parent if shown.returncode == 0 and shown.stdout.strip() else Path(root)
+    """-> the file of kept answers of the project at `root`, in the audit skill's scratch space there, or in the main
+    project where `root` is a worktree, which every worktree shares. A folder within a repository that is no working
+    copy's own top, as a test's project is, keeps its answers to itself."""
+    shown = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"],
+                           capture_output=True, text=True, encoding="utf-8", cwd=root)
+    top, _, common = shown.stdout.strip().partition("\n")
+    main = Path(common).parent if shown.returncode == 0 and common and os.path.samefile(top, root) else Path(root)
     return main / ".ai/tmp/audit-specs/kept-answers.json"
 
 
@@ -580,7 +611,7 @@ class Run:
             named = [c for c in self.held if c in heading]  # none where the project holds no such check
             for path, line, name, context in listed:
                 candidates.setdefault(path, []).append((int(line), named, "%s:%s [%s] %s" % (path, line, name, context)))
-        shares, now = [], None
+        shares, now = [], None  # the shares filled, and the one being filled
 
         def size(reads):
             return sum(tokens("\n".join(self.texts.lines(p)[n - 1] for n in sorted(ns) if n <= len(self.texts.lines(p))))
@@ -608,7 +639,7 @@ class Run:
         # the checks whose rules are light judge a unit in one reading, file by file; a check whose rules take a
         # tenth of the reader's limit or more is packed with its own check's, so no other share loads them
         def band(key):
-            check, _, place = self.data["judgments"][key]
+            check = self.data["judgments"][key][0]
             return check if cost.get(check, 0) >= limit / 10 else ""
 
         def beside(key):
@@ -617,27 +648,43 @@ class Run:
             if place and len(self.texts.place(place)[1] or ()) > len(self.texts.place(unit)[1] or ()):
                 return self.texts.place(place)[0], place
             return designs.unit_file(unit), unit
-        order = sorted(self.owed(), key=lambda k: (band(k), beside(k), k))
-        for key in order:
-            check = self.data["judgments"][key][0]
-            extra = reads_of(key)
-            if now is not None and band(key) != now["band"]:
-                shares.append(now)
-                now = None
-            if now is not None:
-                merged = {p: now["reads"].get(p, set()) | ns for p, ns in extra.items()}
-                merged = {**now["reads"], **merged}
-                own = sum(tokens(" | ".join(self.data["judgments"][k][:2] + [beside_it(k)])) for k in now["keys"] + [key])  # the share's own lines
-                room = (limit - entry - own - sum(cost.get(c, 0) for c in now["checks"] | {check})) / (1 + work) * factor
-                if size(merged) > room:
+
+        def holding(share, keys):
+            """-> the share with the judgments added."""
+            reads = dict(share["reads"])
+            for key in keys:
+                for path, numbers in reads_of(key).items():
+                    reads[path] = reads.get(path, set()) | numbers
+            lines = sum(tokens(" | ".join(self.data["judgments"][k][:2] + [beside_it(k)])) for k in keys)
+            return {"keys": share["keys"] + keys, "checks": share["checks"] | {self.data["judgments"][k][0] for k in keys},
+                    "reads": reads, "lines": share["lines"] + lines}
+
+        def fits(share):
+            taken = entry + share["lines"] + sum(cost.get(c, 0) for c in share["checks"])
+            return size(share["reads"]) <= (limit - taken) / (1 + work) * factor
+
+        def put(keys, levels):
+            """Put judgments in the share being filled, or in a fresh one where together they fit only that. A group no
+            share holds is parted by the next level, and one judgment no share holds is a share of its own."""
+            nonlocal now
+            grown, alone = holding(now, keys), holding(nothing, keys)
+            if fits(grown):
+                now = grown
+            elif fits(alone) or len(keys) == 1:
+                if now["keys"]:
                     shares.append(now)
-                    now = None
-            if now is None:
-                now, merged = {"checks": set(), "reads": {}, "keys": [], "band": band(key)}, extra
-            now["checks"].add(check)
-            now["reads"] = merged
-            now["keys"].append(key)
-        if now:
+                now = alone
+            else:
+                for _, group in itertools.groupby(keys, levels[0] if levels else None):
+                    put(list(group), levels[1:])
+        nothing = {"keys": [], "checks": set(), "reads": {}, "lines": 0}
+        levels = (lambda k: self.data["judgments"][k][0], beside)  # a check's judgments over a file, then a unit's
+        order = sorted(self.owed(), key=lambda k: (band(k), beside(k)[0] or "", self.data["judgments"][k][0], beside(k), k))
+        for _, banded in itertools.groupby(order, band):
+            now = nothing
+            for _, over_file in itertools.groupby(banded, lambda k: beside(k)[0]):
+                for _, group in itertools.groupby(over_file, levels[0]):
+                    put(list(group), levels[1:])
             shares.append(now)
         folder = self.report.with_suffix(".shares")
         folder.mkdir(parents=True, exist_ok=True)
@@ -851,12 +898,16 @@ class Run:
         read, of this pass while one has no answers file and of the next pass after, empty as the run ends."""
         waiting = [s for s in self.data.get("shares", []) if not s["taken"]]
         unread = [s for s in waiting if not (self.root / s["answers"]).exists()]
-        added = sum(self.take(s) for s in waiting if s not in unread)
+        for share in waiting:
+            if share not in unread:
+                self.take(share)
         save(self.store_file, self.store)
         if unread:  # a share no reader has started is still this pass's, at its own size
             save(self.file, self.data)
             return unread
         self.owe_further()
+        of_pass = {s["share"] for s in self.data.get("shares", []) if s["pass"] == self.data["pass"]}
+        added = sum(kept for share, kept, _ in self.data.get("readers", []) if share in of_pass)  # by any join of the pass
         if self.owed() and added:
             return self.pack()
         self.data["ended"] = True
@@ -914,6 +965,77 @@ class Run:
         lines += ["", "## Case Results", ""] + (["```json", cases.read_text(encoding="utf-8").strip(), "```"]
                                                 if cases.is_file() else ["none recorded"])
         self.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def runs_of(numbers):
+    """-> line numbers as the runs they make, `3-9, 12-12`."""
+    return ", ".join("%d-%d" % run for run in designs.ranges(set(numbers)))
+
+
+def printed(texts, wanted):
+    """-> [(path, a line to print)] for the lines wanted of each file, each after its number, a line naming the file and
+    them opening each file's."""
+    out = []
+    for path, numbers in wanted.items():
+        lines = texts.lines(path)
+        numbers = sorted(n for n in numbers if 0 < n <= len(lines))
+        out.append((path, "== %s, lines %s" % (path, runs_of(numbers))))
+        out += [(path, "%d: %s" % (n, lines[n - 1])) for n in numbers]
+    return out
+
+
+# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+def share_pieces(root, share):
+    """-> [the text of each piece of a share, whole and in order], from the run's own file and the files as they stand,
+    never the kept answers: where each check's method and the rules it enforces stand, and each judgment's unit and
+    place, by file and lines; then those lines, a line many of them name printed once for the methods and once for the
+    judgments; then each earlier text a unit is read with. A line longer than a piece is parted over pieces."""
+    root, share = Path(root).resolve(), Path(share)
+    data = load((root / share.parent).with_suffix(RUN))
+    record = next((s for s in data.get("shares", []) if s["share"] == share.as_posix()), None)
+    if record is None:
+        raise ValueError("no run packed the share " + share.as_posix())
+    texts = Texts(root)
+    texts.readers = data.get("fixture readers", {})
+    held, rules, judged, before = methods(root, texts), {}, {}, []
+
+    def taken(into, name, role):
+        path, numbers = texts.place(name, role)
+        if path is None:
+            return "names no file"
+        into.setdefault(path, set()).update(numbers)
+        return "`%s` lines %s" % (path, runs_of(numbers))
+    index = ["The share %s. Each line of a file is printed after its number." % share.as_posix()]
+    asked = {j: data["judgments"][key] for j, (key, _) in
+             sorted(record["judgments"].items(), key=lambda one: int(one[0][1:]))}  # J2 before J10, as the share has them
+    for check in sorted({check for check, _, _ in asked.values()} & set(held)):
+        index.append("%s, its method and rules: %s" % (check, "; ".join(taken(rules, name, "rule") for name in held[check][0])))
+        rows = {n for n, line in texts.table_lines(READING_CHECKS).items() if check in constructs._cells(line)}
+        rules.setdefault(READING_CHECKS, set()).update(rows)
+    for j, (check, unit, place) in asked.items():
+        said = "%s, %s, unit `%s`: %s" % (j, check, unit, taken(judged, unit, role_of(place)))
+        opening = next((o for o in (EARLIER, REPLACED) if place and place.startswith(o)), None)
+        if place == READERS:
+            said += "; read with " + "; ".join("`%s`: %s" % (t, taken(judged, t, "pair")) for t in texts.readers.get(unit, ()))
+        elif opening:
+            said += "; read with %s, printed last" % place
+            old = texts.earlier(place[len(opening):].partition(",")[0], unit, role_of(place))
+            before += [(j, "== %s, %s" % (j, place))] + [(j, line) for line in old.split("\n")]
+        elif place:
+            said += "; read with `%s`: %s" % (place, taken(judged, place, "pair"))
+        index.append(said)
+    lines = ([(None, line) for line in index] + [(None, "=== The methods and the rules they enforce")] + printed(texts, rules)
+             + [(None, "=== The units and the places read with them")] + printed(texts, judged) + before)
+    pieces, now, length = [], [], 0
+    for of, line in lines:
+        for part in [line[n:n + PIECE] for n in range(0, len(line), PIECE)] or [""]:
+            if now and length + len(part) + 1 > PIECE:
+                pieces.append("\n".join(now))
+                now = ["== %s, continued" % of] if of else []
+                length = sum(len(l) + 1 for l in now)
+            now.append(part)
+            length += len(part) + 1
+    return pieces + ["\n".join(now)]
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage
@@ -1016,7 +1138,7 @@ def observation_records(observations):
 
 SKILL = ".ai/skills/audit-specs/SKILL.md"
 VIEW = ("Check", "Reads", "Unit", "Read With", "Found By", "Method")
-VIEW_FORM = ("**Reference Key:** Check \\", "**Required:** Reads, Method")  # the view's key and the columns every row fills
+VIEW_FORM = ("**Reference Key:** Check \\", "**Required:** Reads, Unit, Method")  # the view's key and the columns every row fills
 VIEW_RULE = "sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]"
 
 

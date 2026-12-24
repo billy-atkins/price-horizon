@@ -37,10 +37,12 @@ Use the revision printed by the read or check as `--revision REV` under `specs/m
 | Close an example's fence | `--update-follow-up` with no name | `--close-fence-before LINE`, the line the closing fence goes before |
 | Restore the introduction | `--update-follow-up` with no name | `--fix-header` |
 
-For additional approved repairs in the same write, include `--fix-header`. Repeat `--repair` for each field correction. Supply a JSON object containing `name`, an optional `line` and the fields to change. Give the original heading lines.
+One write can carry further approved repairs beside its operation:
+- `--fix-header` restores the introduction.
+- `--repair` corrects one entry. Repeat it for each entry, never for a second correction of the same one. It takes a JSON object holding the entry's `name` and each field to change. The object's `line` is needed only where several entries share the name. It is the line of the entry's heading in the list as you read it, before the write.
 
 Assess the result under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Explain any refusal. If the revision changed, read the current list and reassess the proposed text under `specs/methodology/working-files/follow-up.md § A Follow-up`.
 
 ### Record a design handoff
 
-Follow `specs/methodology/working-files/design-log-entry.md § Design Log Entry`. Pass the recorded choice to the approved write with `--handoff DESIGN_PATH handoff-chosen-N`. Use the resulting revision to verify the placement.
+Follow `specs/methodology/working-files/design-log-entry.md § Design Log Entry`. Pass the recorded choice to the approved write with `--handoff DESIGN_PATH handoff-chosen-N`. Once the write is made, log the entry that section has for a handoff placed. The design script checks the placement as it logs the entry.

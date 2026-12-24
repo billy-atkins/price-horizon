@@ -1,6 +1,10 @@
+## Filling a Brief
+
+The builder fills a brief's blanks and adds nothing else. The brief sits in a fenced block, which takes no link, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#a-citations-link) has it.
+
 ## A Review's Brief
 
-Every adversarial review and every post-apply review the standard process runs is started with the review's brief alone. The builder fills the brief's blanks and adds nothing else. The brief sits in a fenced block, so no link is written into it. Every brief of this file is filled and kept so. The review's brief is the same in every round, so the design is the one thing that changes between rounds. The builder fills it as it starts a round, and tells the reviewer nothing about the design or the rounds before it. The brief holds no part of a review's task. The section holding the task is the one the review's record in [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles) cites as its Work. What a finding means and where it goes stay the builder's to settle. The brief:
+Every adversarial review and every post-apply review the standard process runs is started with the review's brief alone. The builder fills it by [`§ Filling a Brief`](#filling-a-brief) when a round starts. The brief is the same in every round, so the design is the one thing that changes between rounds. The brief holds no part of a review's task. The section holding the task is the one the review's record in [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles) cites as its Work. What a finding means and where it goes stay the builder's to settle. The brief:
 
 ```text
 You are the {adversarial | post-apply} reviewer of a Spec of Record design. You are cold: you did not build or apply it, and you change nothing but your report and your searches' files.
@@ -16,7 +20,7 @@ Work in the order of the list:
 
 ## A Research Brief
 
-All research a design hands off starts with the research brief, filled from the design as [`§ A Review's Brief`](#a-reviews-brief) has a brief filled. Where the research is shared, each cold agent is given the brief with its own share, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) has research shared. The brief holds no part of the research's task, which that section holds. It holds no part of the report's form, which [`specs/methodology/working-files/checks-report/research-report-form-template.md`](/specs/methodology/working-files/checks-report/research-report-form-template.md) holds.
+All research a design hands off starts with the research brief, filled from the design as [`§ Filling a Brief`](#filling-a-brief) has a brief filled. Where the research is shared, each cold agent is given the brief with its own share, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) has research shared. The brief holds no part of the research's task, which that section holds. It states no part of the report's form, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has it. It names the form template that holds the form.
 
 Where the research is the frame's sweep, the builder reads the filled blanks against the user's own words before the cold agent starts. Those are the words the design's Source and its steers quote. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has the sweep's Searches and places chosen from them. The brief:
 
@@ -41,7 +45,7 @@ Work in the order of the list:
 
 ## A Summary Brief
 
-Each summary a design's apply hands off starts with the summary brief, one cold agent to each directory's `index.md`, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has the summary handed off. The builder fills it as [`§ A Review's Brief`](#a-reviews-brief) has a brief filled, taking its Entries from the design script's `--show-index-rows`. The brief:
+Each summary a design's apply hands off starts with the summary brief, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has the summary handed off. [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-index-rows-an-apply-settles) says how many cold agents are started. The builder fills the brief as [`§ Filling a Brief`](#filling-a-brief) has a brief filled, taking its Entries from the design script's `--show-index-rows`. The brief:
 
 ```text
 You are a cold agent making summaries for a Spec of Record design's apply. You are cold: you did not build or apply the design, and you change no file.

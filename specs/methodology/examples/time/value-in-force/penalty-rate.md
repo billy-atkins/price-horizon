@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-A penalty rate changes within a period, and the example computes the penalty the period accrues. The rate in force is a function of the day. It is read only by a call naming the day. The penalty accrues day by day, each day at that day's rate. The period is therefore split at the change. The example is written whole, as a file would hold it:
+A penalty rate changes within a period, and the example computes the penalty the period accrues. The rate in force is a function of the day, read as [`specs/methodology/modeling-constructs.md § Time`](/specs/methodology/modeling-constructs.md#time) has a value in force read. The penalty accrues day by day, each day at that day's rate. The period is therefore split at the change. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Period Penalty
@@ -79,6 +79,6 @@ The balance is 1,000.00, and the period runs from `@"2024-03-01"` to `@"2024-04-
 | March 16 to 31, 16 days | 0.1095 | 4.80 |
 | the period, 31 days | | 7.80 |
 
-A spec could instead read the rate at the period's start alone, as `penalty rate values(period start)[1]`. The whole period would then take 0.073 and accrue 6.20. Whether a change within a period splits it is the business's rule. The day each call names states that rule.
+A spec could instead read the rate at the period's start alone, as `penalty rate values(period start)[1]`. The whole period would then take 0.073 and accrue 6.20. Which of the two a spec writes is the business's rule. The days its calls name say which, as [`specs/methodology/modeling-constructs.md § Time`](/specs/methodology/modeling-constructs.md#time) has it.
 
 A period whose end is its start has no chargeable day and accrues zero. For any other period, an empty rate history leaves the penalty absent. So does a first effective date later than the first chargeable day.

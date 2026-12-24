@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-A schedule's installments, a payment settling one, written whole as a file would hold it. Its invariant bounds the paid amount. Its postcondition compares the result with the amount paid before settlement:
+A payment settles one of a schedule's installments. The Constraint's invariant bounds the paid amount. The Constraint's postcondition compares the result with the amount paid before settlement. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Installment Settlement

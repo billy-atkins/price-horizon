@@ -65,20 +65,22 @@ def verify(folder):
         raise RuntimeError("\n".join(errors))
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def update(uv):
-    """Never change an environment in use. Simultaneous publishers cannot replace each other's work."""
+    """Never change an environment in use. Simultaneous publishers cannot replace each other's work. Nothing is written
+    until the uv named is found to be of the release required."""
     base = home()
-    base.mkdir(parents=True, exist_ok=True)
     uv = str(Path(uv).resolve(strict=True))
     folder = base / uuid.uuid4().hex
     env = environment(folder)
+    refs.check_version("uv", subprocess.check_output([uv, "--version"], text=True, env=env).split()[1])
+    series = refs.required_version("Python")
+    base.mkdir(parents=True, exist_ok=True)
     with (base / "updating").open("x") as lock:
         try:
             folder.mkdir()
             def manage(*args):
                 subprocess.run([uv, *args], check=True, cwd=folder, env=env)
-            refs.check_version("uv", subprocess.check_output([uv, "--version"], text=True, env=env).split()[1])
-            series = refs.required_version("Python")
             manage("python", "install", series, "--no-bin", *(["--no-registry"] if os.name == "nt" else []))
             manage("venv", "--managed-python", "--python", series, "--no-project", "env")
             python = executable(folder)

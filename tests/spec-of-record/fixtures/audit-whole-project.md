@@ -347,21 +347,21 @@
       ## The audits
 
       **Reference Key:** Check \
-      **Required:** Reads, Method
+      **Required:** Reads, Unit, Method
 
       | Check | Reads | Unit | Read With | Found By | Method |
       |---|---|---|---|---|---|
-      | Registry | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/registry.md` |
-      | Glossary | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/glossary.md` |
-      | Rules and skills | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/rules-and-skills.md` |
-      | Working files | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/working-files.md` |
-      | Clear prose | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/clear-prose.md` |
-      | Finished style | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/finished-style.md` |
-      | External references | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/external-references.md` |
-      | Methods | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/methods.md` |
-      | Checks | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/checks.md` |
-      | Audit checks | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/audit-checks.md` |
-      | Checks recorded | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/checks-recorded.md` |
+      | Registry | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/registry.md` |
+      | Glossary | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/glossary.md` |
+      | Rules and skills | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/rules-and-skills.md` |
+      | Working files | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/working-files.md` |
+      | Clear prose | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/clear-prose.md` |
+      | Finished style | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/finished-style.md` |
+      | External references | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/external-references.md` |
+      | Methods | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/methods.md` |
+      | Checks | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/checks.md` |
+      | Audit checks | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/audit-checks.md` |
+      | Checks recorded | `canon-specs` | each file of the guide |  |  | `specs/methodology/semantic-check-methods/checks-recorded.md` |
       ```
 
   - **Fixture:** project-audit-skill-without-its-view \
@@ -452,10 +452,32 @@
       | Clear prose | `canon-specs` | [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose-1) |
       | Finished style | `canon-specs` | [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like-1) |
       | External references | `canon-specs` | [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references) |
-      | Methods | `canon-specs` | [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks) |
+      | Methods | `canon-specs` | [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks), [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) |
       | Checks | `canon-specs` | [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) |
       | Audit checks | `canon-specs` | [`specs/methodology/audit-script-checks.md § Audit Script Checks`](/specs/methodology/audit-script-checks.md#audit-script-checks) |
       | Checks recorded | `canon-specs` | [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) |
+      ```
+
+  - **Fixture:** project-reading-units \
+    **Holds:** the Reading Units table for the harbor project, each row giving one check of the reading checks its unit \
+    **Snippet:**
+
+      ```markdown
+      ## Reading Units
+
+      | Audit | Unit |
+      |---|---|
+      | Registry | each file of the guide |
+      | Glossary | each file of the guide |
+      | Rules and skills | each file of the guide |
+      | Working files | each file of the guide |
+      | Clear prose | each file of the guide |
+      | Finished style | each file of the guide |
+      | External references | each file of the guide |
+      | Methods | each file of the guide |
+      | Checks | each file of the guide |
+      | Audit checks | each file of the guide |
+      | Checks recorded | each file of the guide |
       ```
 
   - **Fixture:** project-code-checks \
@@ -498,7 +520,7 @@
       ```
 
   - **Fixture:** project-methods-index \
-    **Holds:** an index titled Reading Methods, a table of one row naming a file `specification-reading-checks.md` \
+    **Holds:** an index titled Reading Methods, a table of two rows naming the files `reading-units.md` and `specification-reading-checks.md` \
     **Snippet:**
 
       ```markdown
@@ -509,5 +531,6 @@
 
       | File | Description |
       |---|---|
+      | `reading-units.md` | What one judgment is about |
       | `specification-reading-checks.md` | Reading checks |
       ```

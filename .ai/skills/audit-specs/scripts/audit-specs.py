@@ -5,7 +5,8 @@
 `--list-candidates` lists places for a reading audit to look, printed apart from any finding and never affecting the
 exit status. `--pack-shares` lists a run's judgments and packs those owed an answer into shares for the
 readers. `--join-answers` takes in what the readers wrote, keeps the answers that pass its check, and packs the next
-pass or writes the report. `--write-checks-view` writes the skill's view of its checks from the tables that are its
+pass or writes the report. `--show-share` prints what a share gives its reader to read, a piece at a time.
+`--write-checks-view` writes the skill's view of its checks from the tables that are its
 sources. No action answers what a reader answers, since a script decides nothing that needs reasoning.
 
 Standard library and the code the skills share in .ai/skills/lib/ only: every check and candidate list it runs, one
@@ -115,6 +116,23 @@ def told(run, shares):
     return int(bool(run.data["unanswered"] or invalid))
 
 
+# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Reader's Brief
+def show_share(args, root, keep, share):
+    """Print one piece of what a share gives its reader to read, each unit and place whole over the pieces, the first
+    line naming the piece and how many there are -> the exit status, 1 where no run packed the share or it holds no
+    such piece. It reads the run's own file and the project's, and never the kept answers."""
+    try:
+        pieces = audit_run.share_pieces(root, share)
+    except ValueError as error:
+        print(error)
+        return 1
+    if not 1 <= args.piece <= len(pieces):
+        print("%s has %d pieces, and no piece %d" % (share, len(pieces), args.piece))
+        return 1
+    print("Piece %d of %d of %s\n%s" % (args.piece, len(pieces), share, pieces[args.piece - 1]))
+    return 0
+
+
 def write_view(args, root, keep, _):
     if audit_run.write_view(root):
         return 0
@@ -130,6 +148,9 @@ FLAGS = (
      "take in the answers the readers of REPORT's shares wrote, then pack the next pass's shares, or write REPORT once "
      "no judgment is owed an answer or a pass adds none, printing each check with no test case; exits 1 where the report "
      "leaves a judgment unanswered or an offline eval case's declaration is invalid"),
+    ("--show-share", "SHARE", show_share,
+     "print what the share gives its reader to read, the piece --piece names of it: each method and rule, and each "
+     "unit and place whole, over all the pieces; exits 1 where no run packed SHARE or it holds no such piece"),
     ("--write-checks-view", None, write_view,
      "write the skill's view of its checks, in its section on the audits, from the tables that are its sources; exits 1 "
      "where the skill holds no such section"),
@@ -163,6 +184,8 @@ def main(argv):
     parser.add_argument("--base", metavar="REVISION",
                         help="with --pack-shares, a targeted run, reading the change since REVISION, the revision the "
                              "design's change runs from")
+    parser.add_argument("--piece", metavar="N", type=int, default=1,
+                        help="with --show-share, the piece to print, the first unless given")
     parser.add_argument("--root", metavar="DIR", default=".",
                         help="the project root the scope is read from; the current directory unless given")
     args = parser.parse_args(argv[1:])

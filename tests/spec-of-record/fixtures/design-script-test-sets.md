@@ -13,6 +13,21 @@
       print("the guide")
       ```
 
+  - **Fixture:** guide-script-importing-the-tides \
+    **Holds:** a Python script stating one action, `--show-guide`, in a tuple named FLAGS at its top level, and importing the module tides within a function \
+    **Snippet:**
+
+      ```python
+      FLAGS = (
+          ("--show-guide", "", None, "show the guide"),
+      )
+
+
+      def show():
+          import tides
+          print(tides.HIGH)
+      ```
+
   - **Fixture:** guide-set-conftest \
     **Holds:** the conftest.py of a set of tests, naming one file of code, `tools/guide.py`, one file a form is read from, `docs/guide.md`, and `tools/guide.py` as the file stating the script's actions \
     **Snippet:**

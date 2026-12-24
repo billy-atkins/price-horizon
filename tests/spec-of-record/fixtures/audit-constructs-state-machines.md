@@ -202,3 +202,255 @@
           **Type:** number \
           **Means:** how many loaves the order holds
       ```
+
+  - **Fixture:** bakery-order-state-named-and \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose second state is named by the word and alone \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to collected.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, not yet baked | true | false |
+      | and | baked and boxed | false | false |
+      | collected | taken home by the customer | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger |
+      |---|---|---|
+      | placed | and | the baker packs it |
+      | and | collected | the customer collects it |
+      ```
+
+  - **Fixture:** bakery-order-guards-joined-by-or \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two transitions from placed on one trigger are guarded by two tests of the loaves joined by `or`, and by the negation of the whole, and a Facts section declaring how many loaves the order holds \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to boxed or bagged.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, not yet baked | true | false |
+      | boxed | packed in a box | false | true |
+      | bagged | packed in a bag | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Guard |
+      |---|---|---|---|
+      | placed | boxed | the baker packs it | loaves = 1 or loaves > 5 |
+      | placed | bagged | the baker packs it | not(loaves = 1 or loaves > 5) |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** loaves \
+          **Type:** number \
+          **Means:** how many loaves the order holds
+      ```
+
+  - **Fixture:** bakery-order-guards-naming-rolls \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two transitions from placed on one trigger are guarded by a test of the loaves joined by `or` to a test of the rolls, and by the negation of the whole, and a Facts section declaring how many loaves the order holds and no rolls \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to boxed or bagged.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, not yet baked | true | false |
+      | boxed | packed in a box | false | true |
+      | bagged | packed in a bag | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Guard |
+      |---|---|---|---|
+      | placed | boxed | the baker packs it | loaves = 1 or rolls > 5 |
+      | placed | bagged | the baker packs it | not(loaves = 1 or rolls > 5) |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** loaves \
+          **Type:** number \
+          **Means:** how many loaves the order holds
+      ```
+
+  - **Fixture:** bakery-order-closed-at-night \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose one transition is triggered by the words the shop closes, and a Facts section declaring how many loaves the order holds, how many a box takes and the order's pickup day \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to given away.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, waiting on the shelf | true | false |
+      | given away | handed to the food bank | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger |
+      |---|---|---|
+      | placed | given away | the shop closes |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** loaves \
+          **Type:** number \
+          **Means:** how many loaves the order holds
+
+        - **Name:** box size \
+          **Type:** number \
+          **Means:** how many loaves a box takes
+
+        - **Name:** pickup day \
+          **Type:** date \
+          **Means:** the day the customer said they would collect the order
+      ```
+
+  - **Fixture:** holiday-order-extending-the-bread-order \
+    **Holds:** a file on a bakery's holiday orders: a State Machine extending the Bread Order of `specs/bakery/orders.md`, declaring no fact of its own, whose transitions from placed are guarded by a comparison of the loaves with the box size, two of them on one trigger and one at the pickup day, and whose Trigger Classes table gives a member to the class the shop closes, a trigger only the Bread Order takes \
+    **Snippet:**
+
+      ```markdown
+      ## Holiday Order
+
+      What a holiday order adds to a bread order.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Extends:** `specs/bakery/orders.md § Bread Order` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | boxed | packed in a box | false | true |
+      | bagged | packed in a bag | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Guard |
+      |---|---|---|---|
+      | placed | boxed | the baker packs it | loaves >= box size |
+      | placed | bagged | the baker packs it | loaves < box size |
+      | placed | given away | at pickup day | none |
+
+      **Table Name:** Trigger Classes
+
+      | Member | Class |
+      |---|---|
+      | the holiday bell | the shop closes |
+      ```
+
+  - **Fixture:** bakery-order-wrapped-by-backticked-keys \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two guards test the wrapping, a Basic Table of the wrappings, a box and a bag, each key in backticks, and a Facts section declaring the wrapping, its Values the table's citation \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to boxed or bagged.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, not yet baked | true | false |
+      | boxed | packed in a box | false | true |
+      | bagged | packed in a bag | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Guard |
+      |---|---|---|---|
+      | placed | boxed | the baker packs it | wrapping = "box" |
+      | placed | bagged | the baker packs it | wrapping = "bag" |
+
+      ## Wrappings
+
+      **Reference Key:** Wrapping \
+      **Required:** Meaning
+
+      | Wrapping | Meaning |
+      |---|---|
+      | `box` | a closed box |
+      | `bag` | a paper bag |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** wrapping \
+          **Type:** string \
+          **Values:** `§ Wrappings` \
+          **Means:** what the customer asked the order be packed in
+      ```
+
+  - **Fixture:** bakery-order-wrapped-in-a-crate \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two guards test the wrapping, a Basic Table of the wrappings, a box and a bag, each key in backticks, and a Facts section declaring the wrapping, its Values the table's citation; one guard tests for a crate, which the table does not hold \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to boxed or bagged.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, not yet baked | true | false |
+      | boxed | packed in a box | false | true |
+      | bagged | packed in a bag | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Guard |
+      |---|---|---|---|
+      | placed | boxed | the baker packs it | wrapping = "box" |
+      | placed | bagged | the baker packs it | wrapping = "crate" |
+
+      ## Wrappings
+
+      **Reference Key:** Wrapping \
+      **Required:** Meaning
+
+      | Wrapping | Meaning |
+      |---|---|
+      | `box` | a closed box |
+      | `bag` | a paper bag |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** wrapping \
+          **Type:** string \
+          **Values:** `§ Wrappings` \
+          **Means:** what the customer asked the order be packed in
+      ```

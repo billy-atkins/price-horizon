@@ -585,3 +585,180 @@
       | clay | - | 2 |
       | - | winter | 3 |
       ```
+
+  - **Fixture:** watering-need-default-output-in-no-form \
+    **Holds:** a file of one section, Watering Need, declaring a Decision Table of the water a bed needs by its soil, whose Default Output is an `@` value whose string is the word often \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Need
+
+      How much water a bed needs, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil \
+      **Input Values:**
+        - soil: "clay", "sand", "loam"
+
+      **Default Output:** @"often"
+
+      | soil | water |
+      |---|---|
+      | clay | light |
+      | sand | heavy |
+      ```
+
+  - **Fixture:** watering-need-default-output-none \
+    **Holds:** a file of one section, Watering Need, declaring a Decision Table of the water a bed needs by its soil, whose Default Output is none, whose Input Values give clay, sand and loam and whose two rows match clay and sand \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Need
+
+      How much water a bed needs, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil \
+      **Input Values:**
+        - soil: "clay", "sand", "loam"
+
+      **Default Output:** none
+
+      | soil | water |
+      |---|---|
+      | clay | light |
+      | sand | heavy |
+      ```
+
+  - **Fixture:** watering-need-no-default-and-no-values \
+    **Holds:** a file of one section, Watering Need, declaring a Decision Table of the water a bed needs by its soil, whose Default Output is none and which gives no Input Values \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Need
+
+      How much water a bed needs, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil \
+      **Default Output:** none
+
+      | soil | water |
+      |---|---|
+      | clay | light |
+      | sand | heavy |
+      ```
+
+  - **Fixture:** watering-ranked-by-two-columns \
+    **Holds:** a file of one section, Bed Care, declaring a Priority Decision Table with two outcome columns, water then shade, whose Output Values rank shade first and then water, and whose two rows both match a frosty bed, the first with the higher ranked water and the second with the higher ranked shade \
+    **Snippet:**
+
+      ```markdown
+      ## Bed Care
+
+      The water and the shade a bed is given.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Order:** any \
+      **Hit Policy:** Priority \
+      **Conditions:** frost? \
+      **Output Values:**
+        - shade: "much", "little"
+        - water: "heavy", "light"
+
+      **Why:** a frosty bed takes the heavier watering of the two its rows give
+
+      | frost? | water | shade |
+      |---|---|---|
+      | true | heavy | little |
+      | - | light | much |
+      ```
+
+  - **Fixture:** rainfall-against-need \
+    **Holds:** a garden decision table using First that tests the rainfall for the weekly need, then for not being less than it, then for not lying between 1 and it, and last tests nothing \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Hit Policy:** First \
+      **Conditions:** rainfall
+
+      | rainfall | bed |
+      |---|---|
+      | = weekly need | met |
+      | not(< weekly need) | soaked |
+      | not([1..weekly need]) | dry |
+      | - | unknown |
+      ```
+
+  - **Fixture:** rainfall-in-one-expression \
+    **Holds:** a file of one section, Rainfall Reading, declaring a Decision Table whose first cell is one expression joining two negations by `and`, and whose second is a list of two tests \
+    **Snippet:**
+
+      ```markdown
+      ## Rainfall Reading
+
+      What a week's rainfall tells the gardener.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** rainfall
+
+      | rainfall | reading |
+      |---|---|
+      | not(? < 5) and not(? > 20) | enough |
+      | < 5, > 20 | odd |
+      ```
+
+  - **Fixture:** watering-need-two-negations \
+    **Holds:** a file on a garden's watering: a Decision Table on the bed's soil whose first row's cell holds two tests, each a `not(…)`, and a Facts section declaring the soil and its three values \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Need
+
+      How a bed is watered, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil
+
+      | soil | water |
+      |---|---|
+      | not("clay"), not("loam") | heavy |
+      | "clay" | light |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** soil \
+          **Type:** string \
+          **Values:** "clay", "loam", "sand" \
+          **Means:** the bed's soil
+      ```
+
+  - **Fixture:** watering-need-negation-beside-a-test \
+    **Holds:** a file on a garden's watering: a Decision Table on the bed's soil whose first row's cell holds a `not(…)` and then a quoted soil, and a Facts section declaring the soil and its three values \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Need
+
+      How a bed is watered, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil
+
+      | soil | water |
+      |---|---|
+      | not("clay"), "loam" | heavy |
+      | "clay" | light |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** soil \
+          **Type:** string \
+          **Values:** "clay", "loam", "sand" \
+          **Means:** the bed's soil
+      ```

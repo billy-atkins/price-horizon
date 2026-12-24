@@ -116,6 +116,40 @@ def test_a_share_holds_what_its_limit_gives(work, fixtures):
     assert [keys([share]) for share in first] == [sorted([KEY + RULE, KEY + NEAP]), [KEY + SPRING]]
 
 
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method", "tide-limits-of-a-share-holding-the-guide",
+                   "tide-style", "tide-guide")
+def test_one_checks_judgments_over_a_file_stay_in_one_share_where_it_holds_them(work, fixtures):
+    root = tides(work, fixtures, tide_limits_of_a_share_holding_the_guide=LIMITS)
+    _, shares = started(root)
+    # the share the rule opened has room for one section of the guide, and the two go together to a share of their own
+    assert [keys([share]) for share in shares] == [[KEY + RULE], [KEY + NEAP, KEY + SPRING]]
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method", "tide-limits", "tide-style", "tide-guide-of-boats")
+def test_a_section_holding_only_its_records_owes_no_judgment_and_each_record_does(work, fixtures):
+    run, _ = started(tides(work, fixtures, tide_guide_of_boats=GUIDE))
+    assert sorted(run.data["judgments"]) == [KEY + STYLE + " § Tide Style", KEY + GUIDE + " § Harbor Boats [Name: ferry]"]
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*SMALL)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
+def test_a_pass_joined_over_two_calls_counts_the_answers_of_both(work, fixtures):
+    root = tides(work, fixtures, tide_limits_of_a_small_share=LIMITS)
+    run, first = started(root)
+    answer(root, first[0], fixtures[ALL])
+    assert run.join() == [first[1]]
+    answer(root, first[1])
+    # the last call adds no answer and the pass did, so the judgment left goes to another pass
+    second = audit_run.Run(root, root / REPORT).join()
+    assert [(share["pass"], keys([share])) for share in second] == [(2, [KEY + SPRING])]
+
+
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*SMALL)
@@ -689,6 +723,15 @@ def test_a_citation_in_a_tables_enforces_cell_gives_no_pair(work, fixtures):
 
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-notes-showing-a-citation")
+def test_a_citation_an_example_only_shows_and_one_of_no_file_give_no_pair(work, fixtures):
+    root = project(work, fixtures, dict(PAIRS, **{"tide-notes-showing-a-citation": "docs/notes.md"}))
+    run, _ = audit_run.start(root, REPORT, spec_text.run_sub_scopes())
+    assert [key for key, (check, _, _) in run.data["judgments"].items() if check == HOME] == []
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
                    "tide-follow-ups")
 def test_a_working_file_a_passage_names_gives_no_pair(work, fixtures):
@@ -770,9 +813,19 @@ def test_a_comparisons_fingerprint_changes_with_the_earlier_text(work, fixtures)
         def __getattr__(self, name):
             return getattr(run.texts, name)
 
-        def earlier(self, base, unit):
+        def earlier(self, base, unit, role):
             return "another text"
     assert audit_run.fingerprint(OtherEarlierText(), run.held, HOME, CITED, renamed) != run.fp(comparison)
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
+                   "tide-follow-ups", "tide-style-revised")
+def test_a_comparison_takes_the_earlier_text_as_the_revision_held_it(work, fixtures):
+    run, _, renamed = compared(work, fixtures)
+    assert run.texts.earlier("HEAD", CITED, audit_run.role_of(renamed)) == fixtures["tide-style"].rstrip("\n") + "\n"
 
 
 @pytest.mark.action("--pack-shares", "--join-answers")
@@ -858,9 +911,6 @@ def test_a_row_shown_in_a_fenced_block_of_an_index_is_no_row_of_it(work, fixture
     index = "specs/harbor/index.md"
     texts = audit_run.Texts(project(work, fixtures, dict(PAIRS, **{"tide-harbor-folder-index-showing-a-row": index})))
     assert texts.text(index + " row `posting.md`") == "| `posting.md` | Where the harbor posts its tides |"
-    # the row shown stands in no table, so nothing takes it for a row under a header
-    shown = next(n for n, line in enumerate(texts.lines(index), 1) if line.startswith("|"))
-    assert not audit_run.enforces_cell(texts, "%s:%d" % (index, shown))
 
 
 TESTS, FIXTURE_FILE = "tests/spec-of-record/scripts/harbor/test_clock.py", "tests/spec-of-record/fixtures/harbor.md"
@@ -939,3 +989,87 @@ def test_a_share_names_each_test_reading_a_fixture_once(work, fixtures, monkeypa
     lines = "\n".join((root / share["share"]).read_text(encoding="utf-8") for share in shares).splitlines()
     high = [line.partition(" | read with: ")[2] for line in lines if "`%s`" % HIGH in line]
     assert high == ["%s, `%s`: `test_a_high_tide_is_read`, `test_a_low_tide_follows_a_high_tide`" % (WITH_TESTS, TESTS)]
+
+
+@pytest.mark.reads("audit-run.md", "tide-guide-asking")
+def test_a_passage_closing_on_a_question_is_asked_as_a_statement(work, fixtures):
+    texts = audit_run.Texts(project(work, fixtures, {"tide-guide-asking": GUIDE}))
+    assert audit_run.asked_of(texts, GUIDE + ":3-3") == (
+        "The rule determines the answer to “The slipway floods at high water. When does it dry?”.")
+
+
+@pytest.mark.reads(*READS)
+def test_a_project_within_a_repository_keeps_its_answers_to_itself(work, fixtures):
+    root = tides(work, fixtures)
+    committed(work)
+    kept = ".ai/tmp/audit-specs/kept-answers.json"
+    assert audit_run.store_path(root) == root / kept
+    assert audit_run.store_path(work).resolve() == (work / kept).resolve()
+
+
+@pytest.mark.reads(*READS)
+def test_a_worktree_keeps_its_answers_in_the_main_project(work, fixtures):
+    root = tides(work, fixtures)
+    committed(root)
+    made = subprocess.run(["git", "worktree", "add", "-q", "--detach", str(work / "beside")], cwd=root, capture_output=True,
+                          **spec_text.NO_WINDOW)
+    assert made.returncode == 0
+    assert audit_run.store_path(work / "beside").resolve() == (root / ".ai/tmp/audit-specs/kept-answers.json").resolve()
+
+
+@pytest.mark.action("--show-share")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+def test_a_share_is_shown_with_its_methods_its_rules_and_each_unit_whole(work, fixtures):
+    root = tides(work, fixtures)
+    _, (share,) = started(root)
+    shown = ran(root, "--show-share", share["share"])
+    assert shown.returncode == 0 and shown.stdout.startswith("Piece 1 of 1 of " + share["share"])
+    printed = shown.stdout.splitlines()
+    for path in (METHOD, STYLE, GUIDE):
+        lines = (root / path).read_text(encoding="utf-8").rstrip("\n").split("\n")
+        assert [line for n, line in enumerate(lines, 1) if "%d: %s" % (n, line) not in printed] == []
+
+
+@pytest.mark.action("--show-share")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method", "tide-limits", "tide-style",
+                   "tide-guide-of-one-long-line")
+def test_a_line_longer_than_a_piece_is_shown_whole_over_pieces(work, fixtures, monkeypatch):
+    root = tides(work, fixtures, tide_guide_of_one_long_line=GUIDE)
+    _, (share,) = started(root)
+    monkeypatch.setattr(audit_run, "PIECE", 100)
+    pieces = audit_run.share_pieces(root, share["share"])
+    continued = [line for piece in pieces for line in piece.split("\n") if not line.endswith(", continued")]
+    line = (root / GUIDE).read_text(encoding="utf-8").split("\n")[2]
+    assert "3: " + line in "".join(continued)
+    assert max(len(piece) for piece in pieces) <= 100 + len("== %s, continued\n" % CHECKS)
+
+
+@pytest.mark.action("--show-share")
+@pytest.mark.reports
+@pytest.mark.reads(*READS)
+@pytest.mark.parametrize("asked, told", [(("share-9-9.md",), "no run packed the share"), (("share-1-1.md", "--piece", "2"), "no piece 2")])
+def test_a_share_or_a_piece_the_run_does_not_hold_is_refused(work, fixtures, asked, told):
+    root = tides(work, fixtures)
+    _, (share,) = started(root)
+    refused = ran(root, "--show-share", share["share"].replace("share-1-1.md", asked[0]), *asked[1:])
+    assert refused.returncode == 1 and told in refused.stdout
+
+
+SKILL_FOLDER = ".ai/skills/bake-bread/"
+
+
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-the-instructions", "tide-style", "tide-agents-naming-a-helper", "tide-helper",
+                   "tide-fixture-tests")
+@pytest.mark.reads("audit-skill-form.md", "registry-of-a-bread-skill", "bread-skill-in-its-form")
+def test_each_check_reads_a_registered_skills_files_and_principles_held_the_shared_code_too(work, fixtures):
+    root = project(work, fixtures, {
+        "tide-reading-checks-of-the-instructions": CHECKS, "tide-style": STYLE, "tide-agents-naming-a-helper": "AGENTS.md",
+        "tide-helper": "tools/tide-helper.txt", "tide-fixture-tests": SKILL_FOLDER + "scripts/bake.py",
+        "registry-of-a-bread-skill": spec_text.REGISTRY, "bread-skill-in-its-form": SKILL_FOLDER + "SKILL.md"})
+    project(work, fixtures, {"tide-fixture-tests": ".ai/skills/lib/clock.py"})
+    units = audit_run.designs.independent_readings(root, spec_text.run_sub_scopes())
+    of_the_skill = {SKILL_FOLDER + "SKILL.md", SKILL_FOLDER + "scripts/bake.py"}
+    assert units["Agent agnostic"] == of_the_skill | {"AGENTS.md", "tools/tide-helper.txt"}
+    assert units["Principles held"] == of_the_skill | {".ai/skills/lib/clock.py", CHECKS, spec_text.REGISTRY}

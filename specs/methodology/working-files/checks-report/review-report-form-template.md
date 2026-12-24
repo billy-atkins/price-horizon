@@ -8,9 +8,9 @@
 
 ## Reading
 
-{the cold reviewer's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
 
-**Design Version:** {the version of the design the check read, from the design's header as the check began ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
+**Design Version:** {the version of the design the check read, as the design's header gave it when the check began, or `0.1.0` where the header leaves it out ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Reviewer Readings:**
   - **Reviewer:** {its key, the name of the reviewer's file ([`specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading`](/specs/methodology/working-files/checks-report/reviewer-reading.md#reviewer-reading))} \
     **Collecting Reads:**
@@ -24,7 +24,7 @@
 
 ## Goal Judgments
 
-{the cold reviewer's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the goals, and left out with its heading otherwise. This note is removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the goals, and left out with its heading otherwise. This note is removed with its braces once the part is written}
 
 **Records:**
   - **Goal:** {the Name of the goal judged ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))} \
@@ -35,7 +35,7 @@
 
 ## Frame Judgments
 
-{the cold reviewer's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the frame parts, and left out with its heading otherwise. This note is removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the frame parts, and left out with its heading otherwise. This note is removed with its braces once the part is written}
 
 **Records:**
   - **Part:** {the Name of the case, principle or Frame Outcome judged ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))} \
@@ -45,7 +45,7 @@
 
 ## Findings
 
-{the cold reviewer's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where the check found anything ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. This note is removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where the check found anything ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. This note is removed with its braces once the part is written}
 
 **Records:**
   - **Finding:** {its key, with its reviewer's file's name before it where a reviewer wrote it ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
@@ -83,7 +83,7 @@
 
 ## Searches
 
-{the cold reviewer's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where a search was run ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. The builder adds its own Searches after the reviewer's. This note is removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where a search was run ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. The builder adds its own Searches after the cold agent's. This note is removed with its braces once the part is written}
 
 **Records:**
   - **Search:** {its key, opening with the reviewer's file's name and a hyphen where a reviewer ran it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
@@ -99,14 +99,14 @@
     **Narrowed To:**
       - {kept where the Target is `working-files`, and wherever the search was narrowed: the paths it was narrowed to, one to an item ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
 
-    **Ranking Part:** {kept where the Kind is `meaning`: the numbers its places hold in the ranking, as `1 to 40`, or `none` where the ranking held no place there ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Ranking Part:** {kept where the Kind is `meaning`: the part of the ranking read, as the search's result states it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Snapshot:** {the snapshot code the search's result carried ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Places:**
       - {a place the search gave, one to an item, or `none` alone where it gave none ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
 
 ## Hand-back
 
-{the fingerprints `--take-up-report` writes as the builder takes the report up, never written by hand ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note and its heading are left out until then}
+{the fingerprints `--take-up-report` writes as the builder takes the report up ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note and its heading are left out until then}
 
 ## Causes
 
@@ -128,7 +128,7 @@
           - {kept where its Kind is not `question not asked`: the places the builder then read for it, one to an item ([`specs/methodology/working-files/checks-report/cause.md § Miss`](/specs/methodology/working-files/checks-report/cause.md#miss))}
 
         **Question:** {kept where its Kind is `question not asked`: the question not asked ([`specs/methodology/working-files/checks-report/cause.md § Miss`](/specs/methodology/working-files/checks-report/cause.md#miss))} \
-        **Answer:** {kept where its Kind is `question not asked`: the answer the work gave the question, asked before the round's change was proposed ([`specs/methodology/working-files/checks-report/cause.md § Miss`](/specs/methodology/working-files/checks-report/cause.md#miss))}
+        **Answer:** {kept where its Kind is `question not asked`: the answer the work gave the question ([`specs/methodology/working-files/checks-report/cause.md § Miss`](/specs/methodology/working-files/checks-report/cause.md#miss))}
 
     **Proposed Change:**
       - **Kind:** {kept where [`specs/methodology/working-files/checks-report/cause.md § Cause § When a Cause Holds a Proposed Change`](/specs/methodology/working-files/checks-report/cause.md#when-a-cause-holds-a-proposed-change) requires it: the change's kind ([`specs/methodology/working-files/checks-report/cause.md § Proposed Change`](/specs/methodology/working-files/checks-report/cause.md#proposed-change))} \
@@ -147,7 +147,7 @@
 
 {the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
 
-**Validated:** {left out until the report is validated: the report's stamp, which the design script alone writes, never written by hand ([`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp))} \
+**Validated:** {left out until the report is validated: the report's stamp, which the design script alone writes ([`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp))} \
 **Ending:** {how the check ended: `its own settling`, or `decided` or `cut short` with a comma and what ended it in words ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-settlements-fields))} \
 **Earlier Reports:**
   - {an earlier report read, one to an item, or `none` alone where the round's phase holds none before it ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-settlements-fields))}

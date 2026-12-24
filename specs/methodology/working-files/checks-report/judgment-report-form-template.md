@@ -7,7 +7,7 @@
 
 {the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
 
-**Design Version:** {the version of the design the check read, from the design's header as the check began ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
+**Design Version:** {the version of the design the check read, as the design's header gave it when the check began, or `0.1.0` where the header leaves it out ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Reads:**
   - {a place the check read, one to an item, or `none` alone where it read nothing ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
 
@@ -67,7 +67,7 @@
     **Narrowed To:**
       - {kept where the Target is `working-files`, and wherever the search was narrowed: the paths it was narrowed to, one to an item ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
 
-    **Ranking Part:** {kept where the Kind is `meaning`: the numbers its places hold in the ranking, as `1 to 40`, or `none` where the ranking held no place there ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Ranking Part:** {kept where the Kind is `meaning`: the part of the ranking read, as the search's result states it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Snapshot:** {the snapshot code the search's result carried ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Places:**
       - {a place the search gave, one to an item, or `none` alone where it gave none ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
@@ -79,20 +79,19 @@
 **Records:**
   - **Trace:** {its key ([`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace))} \
     **Mechanism:** {the mechanism traced or asked of, cited by the section holding it ([`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace))} \
-    **Outcome:** {kept where [`specs/methodology/working-files/checks-report/trace.md § Trace § When a Trace Holds an Outcome`](/specs/methodology/working-files/checks-report/trace.md#when-a-trace-holds-an-outcome) requires it: whether the design's goals and frame cover the mechanism ([`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace))} \
     **Paths:**
-      - **Path:** {kept where the report lies over applied work: the path's name, from its row's cells in a Decision Table, its transition's cells in a State Machine, or the route it takes in any other mechanism ([`specs/methodology/working-files/checks-report/trace.md § Trace Path`](/specs/methodology/working-files/checks-report/trace.md#trace-path))} \
+      - **Path:** {kept where the report lies over applied work: the path's name ([`specs/methodology/working-files/checks-report/trace.md § Trace Path § How a Path Is Named`](/specs/methodology/working-files/checks-report/trace.md#how-a-path-is-named))} \
         **Result:** {what the path does, and whether it upholds what its check judges the mechanism against ([`specs/methodology/working-files/checks-report/trace.md § Trace Path`](/specs/methodology/working-files/checks-report/trace.md#trace-path))}
 
 ## Hand-back
 
-{the fingerprints `--take-up-report` writes as the builder takes the report up, never written by hand ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note and its heading are left out until then}
+{the fingerprints `--take-up-report` writes as the builder takes the report up ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note and its heading are left out until then}
 
 ## Settlement
 
 {the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
 
-**Validated:** {left out until the report is validated: the report's stamp, which the design script alone writes, never written by hand ([`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp))} \
+**Validated:** {left out until the report is validated: the report's stamp, which the design script alone writes ([`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp))} \
 **Ending:** {how the check ended: `its own settling`, or `decided` or `cut short` with a comma and what ended it in words ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-settlements-fields))} \
 **Earlier Reports:**
   - {an earlier report read, one to an item, or `none` alone where the round's phase holds none before it ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-settlements-fields))}

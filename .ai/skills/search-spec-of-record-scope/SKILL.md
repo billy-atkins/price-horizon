@@ -5,40 +5,40 @@ description: Search the files of Spec of Record's scope and the code for where s
 
 # Searching Spec of Record's scope
 
-A change to a fact reaches every place citing it, and `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` has a fact live in one home with every other place citing that home. So most of what a change reaches is found by asking who cites a place. This skill answers that question, and the others its kinds of search give, from an index of the files, by its script. It decides nothing: every answer is a list of places to read.
+A change to a fact reaches every place citing it, and `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` has a fact live in one home with every other place citing that home. So most of what a change reaches is found by asking who cites a place. This skill answers that question, and the others its kinds of search give, from an index of the files, by its script.
 
 Rules of the methodology send an agent here:
 - **A heading retitled.** Its title and every citation naming it change in the same edit (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`). The search lists the places citing it.
 - **A change's zoom-out.** It reaches every passage citing what the change touches, and every passage still stating what the change replaced (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`). The search lists the citing passages, and ranks candidates for the passages still stating what was replaced.
 
-The search's code is `.ai/skills/lib/search.py`, shared code. Another skill's script asks through it, and this skill's script runs it for an agent. `§ Where its output goes § The serving process` says what answers a search. The search knows nothing of who asked. It leaves out no place for the section or the table the place stands in. What a search by meaning leaves unranked or sets apart is in `§ Workflow` and `§ What a search by meaning does not find`.
+The search's code is `.ai/skills/lib/search.py`, shared code. Another skill's script asks through it, and this skill's script runs it for an agent. `§ Where its output goes § The serving process` says what answers a search. The search knows nothing of who asked. `§ Workflow` says what a search by meaning sets apart. `§ What a search by meaning does not find` says what it leaves unranked.
 
 ## Workflow
 
-Launch the script as `specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill` directs. On its first use the search collects path variants and the stack's languages. Updating an index reconciles changes with the choices made by hand. In a project without a stack, the search can explore provisional sources, leaving out ignored files, vendored output and nested repositories. Only declared roots establish formal application scope. Where a language's support is missing, run setup's `--prepare-languages`, since the search installs none itself (`§ What the search requires`).
+Launch the script as `specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill` directs. On its first use the search collects path variants and the stack's languages. Updating an index reconciles changes with the choices made by hand. In a project without a stack, the search can explore provisional sources, leaving out ignored files, vendored output and nested repositories. Only declared roots establish formal application scope. Take in what the script reports missing as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Where a language's support is missing, run setup's `--prepare-languages`, since the search installs none itself (`§ What the search requires`).
 
 To trace a Gherkin step, search for its words in the `.feature` file and binding, then use code structure to find the implementing method (`specs/methodology/code.md § Tests`).
 
-Take in a code structure result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Inspect its Coverage even when there are no places. Only verified coverage can establish absence. A gap identifies the path, the variant, the operation, the reason and the repair. The other matches remain usable. Repeat the query after the repair. A result holding no Coverage is unverified.
+Take in a code structure result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Inspect its Coverage, in the form `§ Search Result` gives it, even when there are no places. Only verified coverage can establish absence. Where the Coverage holds a gap, the matches given remain usable. Repeat the query after the recovery action the gap names.
 
 The Python search library also supplies the candidates used by the reading methods. `candidate_groups` returns grouped specification candidates for the supplied tree. `list_candidates` returns implementation candidates for that tree. `construct_candidates` searches the texts supplied by the construct reader, including a proposed revision. The audit commands format these results for their selected scope.
 
-**Choose the kind of search.** The kinds of search, each an action of the script:
+**Choose the kind of search.** `specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search` says which kinds give every place and which a part of a ranking. The kinds of search, each an action of the script:
 
 **Reference Key:** Kind \
-**Required:** Action, Gives, Its Places Are
+**Required:** Action, Finds
 
-| Kind | Action | Gives | Its Places Are |
-|---|---|---|---|
-| citers | `--show-citers` | every place citing a section, a keyed part or a file | every place |
-| cited sections | `--show-cited-sections` | each section, keyed part and file cited, with every place citing it | every place |
-| lines | `--show-lines` | the lines a citation names | every place |
-| terms | `--show-term-uses` | every use of a word, a phrase or an identifier | every place |
-| code structure | `--show-code-structure` | every unit of code holding a structure, for a name | every place the syntax shows |
-| meaning | `--show-similar-passages` | the places saying the same as a passage, or as a cited section, in other words | the part of a ranking asked for |
-| pattern | `--show-pattern-matches` | every place a regular expression matches | every place |
+| Kind | Action | Finds |
+|---|---|---|
+| citers | `--show-citers` | the places citing a section, a keyed part or a file |
+| cited sections | `--show-cited-sections` | the sections, keyed parts and files cited, with the places citing each |
+| lines | `--show-lines` | the lines a citation names |
+| terms | `--show-term-uses` | the uses of a word, a phrase or an identifier |
+| code structure | `--show-code-structure` | the units of code whose syntax shows a structure, for a name |
+| meaning | `--show-similar-passages` | the places saying the same as a passage, or as a cited section, in other words |
+| pattern | `--show-pattern-matches` | the places a regular expression matches |
 
-Use `--show-pattern-matches` only as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research` allows a regular expression, for a flaw such as a doubled space or a citation broken across lines. A regular expression matches every mention of its words. It cannot tell a citation of a section from a mention of its title. So a term, a citer and a structure each have a search of their own.
+Use `--show-pattern-matches` only as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked` allows a regular expression, for a flaw such as a doubled space or a citation broken across lines. A term, a citer and a structure each have a search of their own.
 
 A search by terms finds a phrase's words in whatever form each takes, in their order. How it finds them:
 - **Together.** The words stand one after another.
@@ -51,28 +51,20 @@ Words stand apart only where prose stands, and the standards say what prose and 
 - a field's value in a record form, which its hard line break ends;
 - a table's cell, as GitHub Flavored Markdown reads it (`specs/methodology/external-references.md § External References [Name: GFM]`).
 
-In code, prose stands in a comment and a docstring, as the language's grammar reads them. A comment wrapped over lines is read as one run. A fenced block naming Markdown is read as Markdown. A fenced block naming Python, TypeScript or C# is read as that language's code. Any other fenced block holds no prose.
+In code, prose stands in a comment and a docstring, as the language's grammar reads them. A comment wrapped over lines is read as one run. `§ Workflow § A Fenced Block's Prose` says where prose stands in a fenced block.
 
-Each bounds its own words. Within each, a sentence is bounded as Unicode Standard Annex #29, Unicode Text Segmentation, bounds it (`specs/methodology/external-references.md § External References [Name: UAX #29]`). So words in two sentences, two cells, two rows, two items of a list or two fields of a record are never one phrase's. Code outside its comments, and a heading, hold no prose, and there a phrase's words are found together alone. Only the words a searcher writes apart may stand apart. So an identifier written as one word, such as `TypeScript`, keeps its words together.
+Each paragraph, field's value, cell, comment and docstring bounds its own words. Within each, a sentence is bounded as Unicode Standard Annex #29, Unicode Text Segmentation, bounds it (`specs/methodology/external-references.md § External References [Name: UAX #29]`). So words in two sentences, two cells, two rows, two items of a list or two fields of a record are never one phrase's. Code outside its comments, and a heading, hold no prose, and there a phrase's words are found together alone. Only the words a searcher writes apart may stand apart. So an identifier written as one word, such as `TypeScript`, keeps its words together.
 
-**Choose the files to answer over.** A search answers over one target, named with `--target`, and its result holds places of that target alone:
-
-**Reference Key:** Target \
-**Required:** Covers
-
-| Target | Covers |
-|---|---|
-| `current-operative-files` | the operative files (`specs/methodology/glossary/glossary.md`) as they stand, a file not yet committed among them; the target of a search naming none |
-| `committed-operative-files` | the operative files as a commit of the project's version control held them: the last commit, or the one `--commit` names |
-| `current-fixture-files` | the fixture files (`specs/methodology/glossary/glossary.md`) as they stand, a file not yet committed among them |
-| `committed-fixture-files` | the fixture files as a commit of the project's version control held them: the last commit, or the one `--commit` names |
-| `working-files` | the working files (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`) under the paths `--paths` names |
+**Choose the files to answer over.** A search answers over one target, named with `--target`, and its result holds places of that target alone. `specs/methodology/working-files/checks-report/search.md § Search § Search Targets` gives each target and the files it covers. `specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks` gives the target of a search naming none. How the files of a target are taken:
+- **As they stand.** A file not yet committed is among them.
+- **As a commit held them.** The commit is the one `--commit` names. With none named, it is the last commit.
+- **Working files.** They are those under the paths `--paths` names.
 
 A search ranks within its target alone, so no fixture file's text bears on the places a search of the operative files gives or on their order. To find a fixture that fits a new test, ask for the fixture files, by a search by meaning for what the fixture should hold or by a search by terms for a word it should hold.
 
 The search takes the operative files by the scopes of the tree of scopes (`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`). It takes the code among them as each code root the stack names, less the paths the stack excludes (`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`). A search of a commit's files takes the tree of scopes, the stack's code roots and the fixtures' folder as the commit held them.
 
-A search of the working files answers over the paths it is given, and is refused where it is given none. It takes a path only where `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has the working files sit. It never reads its own scratch space. So a caller bound in what it may read, as a reviewer is (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`), names the working files it may read and is given no place outside them.
+A search of the working files is refused where it is given no path. It takes a path only where `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has the working files sit. It never reads its own scratch space. So a caller bound in what it may read, as a reviewer is (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`), names the working files it may read and is given no place outside them.
 
 **Choose the target a design's work asks of.** Take it from `specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`. Where that section has the search name a commit, name it with `--commit`.
 
@@ -92,7 +84,7 @@ What a dispose does is as `§ Where its output goes § The serving process` has 
 
 **Read which state of the files a result answered for.** Every result holds a snapshot code (`specs/methodology/glossary/glossary.md`) in its Snapshot. `§ Search Result` says what the code stands for, and which commit a result names. The code is built one way whatever the target. So the files a commit held and the files as they stand take one code where each file holds the same.
 
-`--show-snapshot-code` gives the present code of a target, read fresh from its files. It takes `--target`, `--commit` and `--paths` as a search does. The code it gives equals a result's code while no file of the target holds anything new, and differs once one does. A file whose time of change alone moved leaves the code as it was. What a changed code means is its caller's to decide.
+`--show-snapshot-code` gives the present code of a target, read fresh from its files. It takes `--target`, `--commit` and `--paths` as a search does. The code it gives equals a result's code while no file of the target holds anything new. Once one does, the two differ. A file whose time of change alone moved leaves the code as it was. What a changed code means is its caller's to decide.
 
 What the code does not show:
 - **A change its file's size and time do not show.** A file whose content changed while its size and its time of change did not is not read again. The code then repeats what the index holds, as every answer does.
@@ -107,11 +99,11 @@ The rest of the answer stands, and no place is given for what names nothing. The
 
 **Read where each place stands.** Each place is written in the form `§ A Place` states: a citation with its lines, and what its lines stand in. A caller that wants no place of a given section, none beneath it, or none in a table tells them by this and leaves them out itself.
 
-**Read a citation with the rule that uses it.** File and section names contribute searchable words at the citing passage. A local rule can leave its general obligation at the single home that states it (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). At the point of use, that obligation contributes to what the local statement means (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`). `§ Workflow § A Citation's Search Evidence` says which searches a citation supports.
+**Read a citation with the rule that uses it.** A local rule can leave its general obligation at the single home that states it (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). At the point of use, that obligation contributes to what the local statement means (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`). `§ Workflow § A Citation's Search Evidence` says which searches a citation supports.
 
-**Read more of a ranking where you need it.** A search by meaning ranks each sentence as well as each passage, and gives the passage a sentence stands in. It gives a part of a ranking and never every place. A place it leaves out may still say the same thing. `--limit` says how many places it gives, twenty where it is not given. `--start` says the place of the ranking it gives them from, the start of the ranking where it is not given. Parts asked one after another make up the one ranking, no place twice and none missed, while the files stand as they do. A caller that will leave places out asks for more. A caller that has read a part asks for the part after it.
+**Read more of a ranking where you need it.** A search by meaning ranks each sentence as well as each passage, and gives the passage a sentence stands in. A place it leaves out may still say the same thing. `--limit` says how many places it gives. Without it, the search gives twenty. `--start` says the place of the ranking it gives them from. Without it, that is the start of the ranking. Parts asked one after another make up the one ranking, no place twice and none missed, while the files stand as they do. A caller that will leave places out asks for more. A caller that has read a part asks for the part after it.
 
-**Ask a search by meaning with a statement.** `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research` has it asked so. It ranks places by their wording, and the rule answering a question shares few of the question's words. See example `§ Workflow § Example of finding the lending rule for unpaid charges`. Asked a passage closing on a question, the search ranks nothing and writes no result. It stops as a usage error, telling you that it ranks by wording and to ask again in the words a rule answering the question would use. Take in that refusal as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in, then ask again as it says. See example `§ Workflow § Example of asking a ranked search a question`. A passage holding a question within it and closing on a statement is ranked as any other, and so is a section's citation.
+**Ask a search by meaning with a statement.** `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked` has it asked so. See example `§ Workflow § Example of finding the lending rule for unpaid charges`. Asked a passage closing on a question, the search ranks nothing and writes no result. It stops as a usage error, telling you that it ranks by wording and to ask again in the words a rule answering the question would use. Take in that refusal as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in, then ask again as it says. See example `§ Workflow § Example of asking a ranked search a question`. A passage holding a question within it and closing on a statement is ranked as any other, and so is a section's citation.
 
 **Know what a search by meaning does when asked by a citation.** Given a section's citation in place of a passage, it gives others and not the one it was given. The ranking holds neither that section nor a place whose section cites it. The places citing it are listed apart in the Notes, whole and the same with every part, since each may rely on the section and not restate it. Given a passage, the search sets no place apart.
 
@@ -138,6 +130,19 @@ Which searches a citation in a passage supports:
 |---|---|---|
 | true | true | the application and its provision can each support a search for the other, alongside the citation's file and section names |
 
+### A Fenced Block's Prose
+
+What a fenced block names decides how the search reads it, and so where prose stands in it:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** The block names
+
+| The block names | The block is read as |
+|---|---|
+| "Markdown" | Markdown, with prose where prose stands in Markdown |
+| "Python", "TypeScript", "C#" | that language's code, with prose in its comments and docstrings |
+| not("Markdown", "Python", "TypeScript", "C#") | text holding no prose |
+
 ### Example of selecting a search operation
 
 #### Example Introductions
@@ -145,7 +150,7 @@ Which searches a citation in a passage supports:
 **Records:**
   - **Name:** selecting-a-search-operation \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Choose the operation, query and scope for the question.
+    **Expected Behavior:** Choose the operation, the query, the target and the paths for the question.
 
 #### Specimen
 
@@ -209,7 +214,7 @@ Ask for `run again`. The sentence "is run again" contains the consecutive phrase
 
 ## What the search requires
 
-Every search first checks everything the search requires, whichever kind was asked for. It stops where any is missing, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires` has a script stop where no other path gives the same answer. It then names each thing missing, why the search needs it and the command installing it. `--check-requirements` lists them at any time.
+Every search first checks everything the search requires, whichever kind was asked for. It stops where any is missing, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires` has a script stop where no other path gives the same answer. It then names each thing missing, why the search needs it and how to install it. The model's files have a command. A Python package is installed by setup's update of the private environment. `--check-requirements` lists them at any time.
 
 A search by meaning compares passages by what they say. A small language model, run on this machine, turns each passage and each sentence into a vector, a list of numbers, and passages saying the same thing get vectors that lie close together. So the search needs that model's files, a Python package to run the model, and one to find the vectors nearest a passage's. It also needs a parser for each language of code it reads as code. `--install-model` downloads the model's files to where `§ Where its output goes` has them sit, so they are set up once on the machine and every search of the project finds them. It is the one action that reaches the network. No search sends text off the machine or downloads anything.
 
@@ -235,7 +240,7 @@ A search of the operative files or of the fixture files as they stand, or of the
 
 A search answers over the files it is run in. It finds them as the nearest folder at or above the working directory that holds this skill, which is the project root or the folder of a copy of the project's files. So the same files give the same answer wherever they stand, a copy kept beneath the project's working files among them.
 
-The indexes sit in `.ai/tmp/search-spec-of-record-scope/`, this skill's scratch space, beside those files, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space` gives a skill one. Deleting an index costs the next search nothing but the time to build it again. A `results/` folder an earlier version of the search left there is stale output, which nothing reads. The search deletes it as it next brings its index up to date. Deleting the model's files stops every search needing them until `--install-model` installs them again. The scratch space can be deleted whenever no search runs, since the serving process holds none of its files open while idle.
+The indexes sit in `.ai/tmp/search-spec-of-record-scope/`, this skill's scratch space, beside those files, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space` gives a skill one. Deleting an index costs the next search nothing but the time to build it again. A `results/` folder an earlier version of the search left there is stale output, which nothing reads. The search deletes it as it next brings its index up to date. Deleting the model's files stops every search needing them until `--install-model` installs them again. The scratch space can be deleted whenever no search runs, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Serving Process` has it.
 
 The search keeps an index of the operative files and an index of the fixture files, each a file of its own:
 
@@ -257,29 +262,31 @@ The search writes no result of its own and keeps none. A search asked through it
 
 The search keeps each answer it computes of a kind whose answer rests on the files of its Target alone, in the index it read. What it keeps the answer under:
 - what was asked: the Kind, the Query, whether a search by terms asked for exact, the Target with the Commit, and the paths the search was narrowed to;
+- the selection of code languages the index holds for the Target;
 - the snapshot code of the files it answered over;
 - a code of its own reading, built from what the search's own script and each module of the shared code it imports hold, with the form of its index and the name of its model;
 - for a search of the working files, the snapshot code of the operative files as they stand, which it reads what its places cite against.
 
-Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. It keeps no answer of a search by meaning, which ranks over every content its index holds, so each part of a ranking is computed as it is asked. It keeps none of a search of the code structure `constructs`, which reads the classes every content its index holds defines. Nothing reads the kept answers but the search.
+Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. It keeps no answer of a search by meaning, which ranks over every content its index holds, so each part of a ranking is computed as it is asked. It keeps none of a search of the code structure `constructs`, which reads the classes every content its index holds defines. It keeps none that went without the comments of a file whose grammar was missing, so the same question is computed anew once the grammar is there. Nothing reads the kept answers but the search.
 
 The search's tests leave nothing in this scratch space. Each test searches a project it writes within the tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` sets, builds its index there, and writes each result it asks for to a file within that folder. So a run of the tests leaves no index in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and where the test's process ends before its teardown, the process ends with it, as `§ Where its output goes § The serving process` has it. A run of the tests, as it starts, ends each serving process an earlier run left within the run's folder, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` has it, and none serving another project. So no later run finds a test's serving lock held.
 
 ### The serving process
 
-One process serves the searches of the project's own folder. It holds them in one queue and runs them one at a time, in the order they arrive. It keeps the model loaded between them. So they share the one limit `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` sets, however many callers ask at once.
+One process serves the searches of the project's own folder. It holds them in one queue and runs them one at a time, in the order they arrive. It keeps the model loaded between them. So they share the one limit `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § The Limit on Searches` sets, however many callers ask at once.
 
-The search's code is the process's client, and acts for its caller. Where it finds no process, it starts one and waits for it to be ready. `§ Where its output goes § The serving process § A Served Search` says what it does with the search from there.
+The search's code is the process's client, and acts for its caller. `§ Where its output goes § The serving process § What Answers a Search` says when it asks the process. `§ Where its output goes § The serving process § A Served Search` says what it does with the search from there.
 
-A search of a copy of the project's files, a worktree among them, is never sent to the project's process. The search's code answers it in its caller's own process, where it waits its turn under the copy's own search lock.
+The process is a service on the machine's own address. It keeps the files it is found and reached by in `.ai/tmp/search-spec-of-record-scope-process/`, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Serving Process` gives a skill's serving process a folder. The files are:
+- its serving lock, held for its life;
+- its address, which names the process and holds the key a request must bear;
+- its records of its own state, which are a record of the search it runs and why the last process to fail before it was ready failed.
 
-The process is a service on the machine's own address. It keeps the files it is found and reached by in `.ai/tmp/search-spec-of-record-scope-process/`, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Serving Process` gives a skill's serving process a folder. They are its serving lock, held for its life, and its address, which names the process and holds the key a request must bear. The process answers no request made without that key. No search answers over that folder's files.
-
-A search a test asks for once the test's process has ended starts no serving process. It stops, saying so, since no ending of the test would end what it started.
+The process answers no request made without that key. No search answers over that folder's files.
 
 The process serves only the code the files hold. A search asked of it once the search's own code has changed is answered by the next process, which runs the code as it then stands.
 
-A dispose, run by `--dispose-serving-process`, has the process stand down and waits for it to end. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. The next process also answers every search queued behind it, and the next search starts that process.
+A dispose, run by `--dispose-serving-process`, has the process stand down and waits for it to end. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright. `§ Where its output goes § The serving process § A Served Search` says what becomes of each search the process held.
 
 A watcher, a small process started beside the serving process, ends the serving process outright on its own account. It does so even while the running search keeps the serving process from answering anything. When the watcher does so:
 - **A search has run for more than an hour.** It takes that search as one that never ends.
@@ -295,10 +302,10 @@ From starting on, the process answers its liveness check. It answers its readine
 | State | Description | Initial | Terminal |
 |---|---|---|---|
 | waiting for the lock | started while another process holds the project's serving lock, waiting for it | true | false |
-| starting | holding the serving lock, its address written, live and not yet ready | false | false |
-| idle | ready, running no search and holding no file of the scratch space open | false | false |
-| searching | running the searches it holds one at a time in the order they arrived | false | false |
-| standing down | live and not ready, its address kept, finishing any search it runs, each search queued behind it withdrawn, each finished or withdrawn status kept until its caller deletes it or a minute passes | false | false |
+| starting | holding the serving lock, its address written, coming to be ready | false | false |
+| idle | running no search and holding no file of the scratch space open | false | false |
+| searching | running the searches it holds | false | false |
+| standing down | its address kept, finishing any search it runs, each search queued behind it withdrawn, each finished or withdrawn status kept until its caller deletes it or a minute passes | false | false |
 | ended | the process gone, its serving lock freed | false | true |
 
 **Table Name:** Transitions
@@ -315,7 +322,7 @@ From starting on, the process answers its liveness check. It answers its readine
 | idle | searching | a search is requested | code = "as started" |
 | idle | standing down | a search is requested | code = "changed" |
 | searching | standing down | a search is requested | code = "changed" |
-| searching | idle | a search ends | searches held = 0 |
+| searching | idle | none | searches held = 0 |
 | idle | standing down | it is disposed of | none |
 | searching | standing down | it is disposed of | none |
 | standing down | ended | none | searches held = 0 and statuses kept = 0 |
@@ -329,6 +336,24 @@ From starting on, the process answers its liveness check. It answers its readine
 | idle | ended | it is ended outright | none |
 | searching | ended | it is ended outright | none |
 | standing down | ended | it is ended outright | none |
+
+#### What Answers a Search
+
+What the search's code does with a search as its caller asks it is decided by the answers to the questions:
+- **Of a copy?** Whether the search is of a copy of the project's files, a worktree among them.
+- **A process found?** Whether the search's code finds a process serving the project.
+- **For a test that has ended?** Whether a test asked for the search and the test's process has ended.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Of a copy?, A process found?, For a test that has ended? \
+**Annotations:** Why
+
+| Of a copy? | A process found? | For a test that has ended? | The search's code | Why |
+|---|---|---|---|---|
+| true | - | - | answers the search in its caller's own process, where it waits its turn under the copy's own search lock | |
+| false | true | - | asks the search of that process | |
+| false | false | false | starts a process, waits for it to be ready and asks the search of it | |
+| false | false | true | stops, saying so | no ending of the test would end a process it started |
 
 #### A Served Search
 
@@ -357,17 +382,17 @@ What becomes of the process's address, decided by what ended the process:
 **Conditions:** Ended by \
 **Annotations:** Why \
 **Input Values:**
-  - Ended by: "itself", "its watcher", "a run of the tests, as it starts", "a dispose, outright", "a search starting the next process, outright"
+  - Ended by: "itself", "its watcher", "a run of the tests, as it starts", "a dispose, outright", "a search starting the next process, outright", "a crash, or anything outside the search"
 
 | Ended by | Its address | Why |
 |---|---|---|
 | "itself" | the process deletes it as it ends, while it still holds the serving lock | |
 | "its watcher", "a run of the tests, as it starts" | whatever ended the process deletes it afterward | an ended process leaves the same files behind whichever of them ended it |
-| "a dispose, outright", "a search starting the next process, outright" | it is left | it blocks nothing, since the next process takes the freed lock and writes its own address over it |
+| "a dispose, outright", "a search starting the next process, outright", "a crash, or anything outside the search" | it is left | it blocks nothing, since the next process takes the freed lock and writes its own address over it |
 
 ## A Place
 
-Every hit starts with a source citation in the form of `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`. Its locator names one positive line as `line 12`, or a strictly increasing range of positive lines as `lines 12-14`. Qualifiers follow the locator. A term hit with words apart within one sentence ends with `words apart`. A cited-sections listing then names the citation destination. The verifier reports the offending hit if its source locator is missing or invalid. An empty listing has no hit to verify.
+Every place starts with a source citation in the form of `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`. Its locator names one positive line as `line 12`, or a strictly increasing range of positive lines as `lines 12-14`. Qualifiers follow the locator. A place a search by terms finds with its words apart ends with `words apart`. A place in a result of the Kind "cited sections" then names what it cites. The script's `--check-result` reports each place whose locator is missing or not valid.
 
 ### What a place cites
 
@@ -384,19 +409,19 @@ A place cites the narrowest thing that holds every line it gives:
 
 ### What a place says its lines stand in
 
-A place says what its lines stand in only where every line of it that is not blank stands in the same thing:
+What a place says is decided by what its lines stand in, a blank line never counted. Any other one kind of text is running text, front matter, indented code or a code file's lines, for instance.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Its lines stand in \
 **Input Values:**
-  - Its lines stand in: "a table", "a heading", "a fenced block", "any other one kind of text, such as running text, front matter, indented code or a code file's lines", "more than one kind of text"
+  - Its lines stand in: "a table", "a heading", "a fenced block", "any other one kind of text", "more than one kind of text"
 
 | Its lines stand in | The place says |
 |---|---|
 | "a table" | `in a table` |
 | "a heading" | `in a heading` |
 | "a fenced block" | `in a fenced block` |
-| "any other one kind of text, such as running text, front matter, indented code or a code file's lines", "more than one kind of text" | nothing |
+| "any other one kind of text", "more than one kind of text" | nothing |
 
 ## Search Result
 

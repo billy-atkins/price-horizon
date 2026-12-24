@@ -1,6 +1,6 @@
 ## Search
 
-A Search records one search made through [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope). The builder or a reviewer made it for a check of its own, or a cold agent made it doing research. The records sit in a report's Searches:
+A Search records one search made through [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope). The builder or a cold agent made it, for a check of its own or doing research. The records sit in a report's Searches:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Searches \
@@ -17,19 +17,19 @@ A Search records one search made through [`.ai/skills/search-spec-of-record-scop
 | Exact | false | false | false | "true", "false" | of a search by terms, whether it was asked for exact, as its result states it. [`§ Search § Who Asks for Exact`](#who-asks-for-exact) decides what each search asks |
 | Target | false | false | "current-operative-files" | [`§ Search § Search Targets`](#search-targets) | the target the search was run with, one target to a Search. A Search logged under an earlier name of a target holds that name, and [`§ Search § Earlier Names of a Target`](#earlier-names-of-a-target) says which target it is read as |
 | Commit | false | false | none | text | the commit its asker named to the search, by its full name, as the search's result holds it |
-| Narrowed To | false | where the Target is "working-files" | | text | a list, the paths the search was narrowed to. A search of the working files always names them. A Search a tactical fix names holds no path of the operative files or of the fixture files |
+| Narrowed To | false | where the Target is "working-files", or the search was narrowed | | text | a list, the paths the search was narrowed to. Which paths a tactical fix's Search holds is as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#a-tactical-fixs-searches) decides |
 | Requested Window | false | for a research search by meaning | | text | the requested first position and maximum count, both positive integers, written as `start 1 count 40` even for an empty result. The positions the search returned lie within it |
-| Ranking Part | false | where the Kind is "meaning" | | text | the part of the ranking read, by the numbers its places hold in the ranking, as `1 to 40`. It is `none` where the ranking held no place there, and the Places are then `none` too |
+| Ranking Part | false | where the Kind is "meaning" | | text | the part of the ranking read, as the search's result states it. Where it is `none`, the Places are `none` too |
 | Snapshot | false | true | | text | the snapshot code the search's result carried, in the form [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) gives one. It stands for the files of the Target as the search was made, so Searches holding one code were made against the same files |
-| Places | false | true | | text | the places the search gave, a list as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written, `none` where it gave none. A search by meaning gives no more places than its Ranking Part spans |
+| Places | false | true | | text | the places the search gave, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written, `none` where it gave none. A search by meaning gives no more places than its Ranking Part spans |
 
 How a run of a recorded Search reads its files is as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#reading-a-search) has it.
 
-The Required column is asked of a Search written in this form. A Search of a report logged before the form stood is read under the field names it was written with, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § A Logged Report`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#a-logged-report) has a logged report read. So nothing the column requires is asked of it.
+A Search of a report logged before this form stood is read as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § A Logged Report`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#a-logged-report) has it read.
 
 ### Kinds of Search
 
-Each kind of search, held by a Search. [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) says what each finds and gives the form of its result:
+[`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) says what each kind of search finds, and gives the form of its result. Each kind, held by a Search:
 
 **Reference Key:** Search Kind \
 **Required:** Gives
@@ -61,7 +61,7 @@ Each target a search answers over, held by a Search:
 
 ### Earlier Names of a Target
 
-A Search logged before a target took its present name is read as a Search of the target its earlier name is read as. The design script reads the earlier names from the canon, so no code holds one:
+The design script reads a target's earlier names from the canon, so no code holds one. A Search logged under an earlier name is read as a Search of the target its row gives:
 
 **Reference Key:** Earlier Name \
 **Required:** Read As
@@ -76,35 +76,35 @@ A Search logged before a target took its present name is read as a Search of the
 A search naming no target reads the operative files. A search reads the fixture files only by asking for them, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has a fixture file read. A search of the working files asks for the working files by name.
 
 Which target a search of the operative files or the fixture files asks, made in a design's work, is decided by its answers to the questions:
-- **The design's changes kept?** Whether the design's uncommitted changes are kept, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has a send-back keep them.
+- **Kept changes in the project?** Whether kept changes stand in the project, whichever design's they are, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has them read.
 - **Asked for.** Which files the search is for: the files the design works from, the files before the design's work, or the files of one commit.
 - **Files.** Whether it asks for the operative files or the fixture files.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The design's changes kept?, Asked for, Files \
+**Conditions:** Kept changes in the project?, Asked for, Files \
 **Annotations:** Why \
 **Input Values:**
   - Asked for: "the files the design works from", "the files before the design's work", "the files of one commit"
   - Files: "the operative files", "the fixture files"
 
-| The design's changes kept? | Asked for | Files | Target | Names a commit? | Why |
+| Kept changes in the project? | Asked for | Files | Target | Names a commit? | Why |
 |---|---|---|---|---|---|
-| true | - | "the operative files" | committed-operative-files | false | the files as they stand hold an apply's unfinished writing |
-| true | - | "the fixture files" | committed-fixture-files | false | the files as they stand hold an apply's unfinished writing |
+| true | "the files the design works from" | "the operative files" | committed-operative-files | false | the files as they stand hold an apply's unfinished writing |
+| true | "the files the design works from" | "the fixture files" | committed-fixture-files | false | the files as they stand hold an apply's unfinished writing |
 | false | "the files the design works from" | "the operative files" | current-operative-files | false | |
 | false | "the files the design works from" | "the fixture files" | current-fixture-files | false | |
-| false | "the files before the design's work" | "the operative files" | committed-operative-files | false | |
-| false | "the files before the design's work" | "the fixture files" | committed-fixture-files | false | |
-| false | "the files of one commit" | "the operative files" | committed-operative-files | true | |
-| false | "the files of one commit" | "the fixture files" | committed-fixture-files | true | |
+| - | "the files before the design's work" | "the operative files" | committed-operative-files | false | |
+| - | "the files before the design's work" | "the fixture files" | committed-fixture-files | false | |
+| - | "the files of one commit" | "the operative files" | committed-operative-files | true | |
+| - | "the files of one commit" | "the fixture files" | committed-fixture-files | true | |
 
-Which target is asked rests with whoever makes the search. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#reading-a-search) says what a check reads of it.
+No check confirms that a search asked the target this table gives. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Files a Run Reads`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#the-files-a-run-reads) says what a check reads of the target a Search names.
 
 ### When Goals Holds None
 
-A Search names the goals of the design it serves, so a change at the goals finds the searches it reaches. A Search of research names the goals the research was made for. Any other Search names the goals of the part of the design that its check or its tactical fix bears on. A Search holding `none` counts toward no goal's Searches.
+A Search names the goals of the design it serves, so a change at the goals finds the searches it reaches. A Search of research names the goals the research was made for. Any other Search names the goals of the part of the design that its check or its tactical fix bears on.
 
-Which Searches hold `none` is decided by what the Search was made for. Whether a reviewer's or a triage's Search serves no goal rests on its recorder's word:
+Whether a reviewer's or a triage's Search serves no goal rests on its recorder's word. Which Searches hold `none` is decided by what the Search was made for:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Made for \

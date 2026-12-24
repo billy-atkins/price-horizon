@@ -66,4 +66,57 @@ def test_each_task_name_fault_is_reported_once_even_in_combination(fixtures):
         (RULE, 16, comma + "mix, stir and bake ended"),
         (RULE, 16, conjunction + "mix, stir and bake ended"),
         (RULE, 16, ending + "mix, stir and bake ended"),
+        (RULE, 17, conjunction + "and"),
+        (RULE, 19, conjunction + "and bake"),
+        (RULE, 20, conjunction + "bake and"),
     ]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-dags.md", "morning-bake-priced-as-it-is-weighed")
+def test_a_task_whose_tables_computed_header_reads_what_a_task_free_at_once_gives_is_reported(fixtures):
+    assert findings(fixtures, "morning-bake-priced-as-it-is-weighed") == [
+        (RULE, 8, "a task reading a fact a task free at once gives: size batch reads flour, which weigh flour gives")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-dags.md", "bed-care-run-by-a-beds-machine")
+def test_a_runs_when_citing_the_record_nesting_the_machine_that_runs_it_passes(fixtures):
+    assert findings(fixtures, "bed-care-run-by-a-beds-machine") == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-dags.md", "bed-care-run-by-an-uncited-beds-machine")
+def test_a_runs_when_leaving_out_the_record_nesting_the_machine_that_runs_it_is_reported(fixtures):
+    assert findings(fixtures, "bed-care-run-by-an-uncited-beds-machine") == [
+        (RULE, 38, "a Runs When leaving out a construct that runs it: specs/bakery/bake.md § Beds, line 20")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-constructs-dags.md", key))
+    for key in ("flour-weighed-surely", "flour-topped-up-under-a-guard")])
+def test_a_task_reading_a_fact_the_task_before_it_gives_surely_passes(fixtures, key):
+    assert findings(fixtures, key) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-constructs-dags.md", key))
+    for key in ("flour-weighed-under-a-guard", "flour-weighing-ended", "flour-weighed-past-a-tolerated-failure")])
+def test_a_task_reading_a_fact_no_task_before_it_gives_surely_is_reported(fixtures, key):
+    assert findings(fixtures, key) == [
+        (RULE, 8, "a task reading a fact no task before it gives surely, whose record does not say it may be absent: "
+                  "mix dough reads flour, which weigh flour gives")]

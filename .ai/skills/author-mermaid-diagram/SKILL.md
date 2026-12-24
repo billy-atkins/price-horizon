@@ -13,7 +13,7 @@ description: Author or edit a Mermaid diagram. Use when adding a diagram to a do
 
 **Check every label against the host file before drawing.** A diagram shows only what its host file names, as `specs/methodology/diagrams.md § Diagrams` has it. Write its source as the same section has it written, its notation, its layout engine and its styles among it. Before you draw, judge each label, the drawing against the host file's prose, and anything you collapsed, as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has each judged.
 
-**Give it its caption and its sources, and cite it from each source.** Write the fields and the citations back as `specs/methodology/diagrams.md § Diagrams` has them. Add the citation back in the same change. Once the diagram and the citations back stand in their files, check their form with `python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope`.
+**Give it its caption and its sources, and cite it from each source.** Write the fields and the citations back as `specs/methodology/diagrams.md § Diagrams` has them. Add the citation back in the same change. Once the diagram and the citations back stand in their files, check their form with `python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope`. Take in what it reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
 **Render it and look at it.** Rendering is required, as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has a reader render a diagram. Run this skill's `scripts/author-mermaid-diagram.py` from the project root, then open each exact PNG path it reports. For design work, pass the active design's scratch directory, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder` places script output there.
 
@@ -23,7 +23,7 @@ description: Author or edit a Mermaid diagram. Use when adding a diagram to a do
 
 The script strips markdown blockquote prefixes, so a diagram drafted inside a quoted design note renders the same as one already checked in. It renders with the local `mmdc` executable required by `setup-spec-of-record`. If rendering fails, take the failure in as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in, then report the local diagnostic.
 
-The filename combines a readable source path and heading lineage with a short source identifier. Every successful render creates a new PNG with a numeric suffix, beginning at 1 for that stem in the destination directory. The script deletes no earlier render, so the requester owns cleanup. Standalone callers can choose a directory or use the default `.ai/tmp/author-mermaid-diagram/`. See example `§ Workflow § Example of naming a diagram render` and example `§ Workflow § Example of colliding diagram render names`.
+The filename combines a readable source path and heading lineage with a short source identifier. See example `§ Workflow § Example of colliding diagram render names`. Every successful render creates a new PNG with a numeric suffix, beginning at 1 for that stem in the destination directory. See example `§ Workflow § Example of naming a diagram render`. The script deletes no earlier render, so the requester owns cleanup. Standalone callers can choose a directory or use the default `.ai/tmp/author-mermaid-diagram/`.
 
 Then take in each defect the render shows as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Judge what only the render shows, as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has it judged. `§ Layout traps` says how to fix what the render shows.
 
@@ -34,7 +34,7 @@ Then take in each defect the render shows as `specs/methodology/design-workflow/
 **Records:**
   - **Name:** naming-a-diagram-render \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Open the exact numbered path reported for each preview.
+    **Expected Behavior:** Open the exact numbered path reported for each render.
 
 #### Specimen
 
@@ -113,7 +113,7 @@ The label "Manual approval required" hangs off an unconnected Policy source. The
 **Records:**
   - **Name:** drawing-a-forbidden-relationship \
     **Purpose:** Issue to recognize \
-    **Expected Behavior:** Draw no edge at all and let the separation carry it, with the reason in the caption. Absence is the clearest way to render absence. \
+    **Expected Behavior:** Draw no edge at all and let the separation carry it, with the reason in the caption. \
     **Warning Sign:** A crossed or negated edge still reads as a connection. \
     **Consequence:** The rendered connection contradicts the intended separation.
 
@@ -134,7 +134,7 @@ A drawing connects Guest to Billing settings with a dashed line labeled "no acce
 
 #### Specimen
 
-A cluster titled "Export formats" contains CSV, JSON and XML with no edges between them. In the top-down rendering the choices stack vertically and occupy more height than the export process.
+A subgraph titled "Export formats" contains CSV, JSON and XML with no edges between them. In the top-down rendering the choices stack vertically and occupy more height than the export process.
 
 ### Example of pulling a side node into the flow
 
@@ -209,7 +209,7 @@ One diagram draws the queue `orders-in` in its intake container and again in its
 
 #### Specimen
 
-The node sets a dark navy fill and inherits a dark text color. Its label "Review payment" is legible in the light-theme preview but disappears against the navy fill in the dark-theme rendering.
+The node sets a dark navy fill and inherits a dark text color. Its label "Review payment" is legible in the light-theme rendering but disappears against the navy fill in the dark-theme rendering.
 
 ### Example of styling success as failure
 
@@ -239,15 +239,15 @@ The Delivered and Rejected terminals both use the red error class. A completed s
 
 #### Specimen
 
-Submit connects to the Payment cluster ID. The rendered arrow lands on the border between Authorize and Capture. A reader cannot tell which payment operation receives the request.
+Submit connects to the Payment subgraph's own ID. The rendered arrow lands on the border between Authorize and Capture. A reader cannot tell which payment operation receives the request.
 
 ## What you cannot control
 
-**Subgraph placement order.** Mermaid has no mechanism for it. So the layout engine may silently invert a diagram whose meaning depends on one cluster reading before another. See example `§ What you cannot control § Example of using an invisible link to order subgraphs`. The only reliable fixes are structural: merge the clusters, put the ordering in the labels where a reader cannot miss it, or accept that this subject does not want to be two clusters. `§ When not to add one` says what a diagram that keeps fighting this is telling you.
+**Subgraph placement order.** Mermaid has no mechanism for it. So the layout engine may silently invert a diagram whose meaning depends on one subgraph reading before another. See example `§ What you cannot control § Example of using an invisible link to order subgraphs`. The only reliable fixes are structural: merge the subgraphs, put the ordering in the labels where a reader cannot miss it, or accept that this subject does not want to be two subgraphs. `§ When not to add one` says what a diagram that keeps fighting this is telling you.
 
 **`direction` inside a subgraph, reliably.** The documented rule is that if any node in a subgraph is linked from outside it, the subgraph's own `direction` is ignored, and the subgraph inherits the parent graph's. In practice, the directive may be honored anyway, depending on which layout engine is running. That is worse than its not working at all. The diagram looks right, and is one renderer change away from silently reflowing. Check the render rather than trusting the directive, and do not build a diagram whose readability rests on it.
 
-**Which renderer the reader gets, unless you pin it.** Pin the layout engine in the diagram's front matter, as `specs/methodology/diagrams.md § Diagrams` has every diagram name its engine. See example `§ What you cannot control § Example of pinning the diagram layout engine`. Pin *before* tuning a layout, not after. Engines disagree enough that a layout perfected under one can arrive broken under another, and tuning against an unpinned default means tuning against a moving target. Expect pinning to change what you already have, and re-render immediately after adding it.
+**Which renderer the reader gets, unless you pin it.** Pin the layout engine in the diagram's front matter, as `specs/methodology/diagrams.md § Diagrams` has every diagram name its engine. See example `§ What you cannot control § Example of pinning the diagram layout engine`. Pin *before* tuning a layout. Engines disagree enough that a layout perfected under one can arrive broken under another, and tuning against an unpinned default means tuning against a moving target. Expect pinning to change what you already have, and re-render immediately after adding it.
 
 ### Example of using an invisible link to order subgraphs
 
@@ -257,12 +257,12 @@ Submit connects to the Payment cluster ID. The rendered arrow lands on the borde
   - **Name:** using-an-invisible-link-to-order-subgraphs \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Encode required ordering in the structure or labels. \
-    **Warning Sign:** Changing the graph direction rotates the layout but leaves the relative placement uncontrolled. \
+    **Warning Sign:** The subgraphs stand where they stood before the link was added. \
     **Consequence:** The engine can reverse the apparent sequence.
 
 #### Specimen
 
-`A ~~~ B`, the invisible link, is documented as altering where nodes sit. It constrains node rank and does not move clusters. Tested directly against subgraphs, it did not change the placement at all. Flipping `TD` to `LR` only moves the problem to the other axis.
+`A ~~~ B`, the invisible link, is documented as altering where nodes sit. It constrains node rank and does not move subgraphs. Tested on two subgraphs, it did not change their placement at all. Flipping `TD` to `LR` only moves the problem to the other axis.
 
 ### Example of pinning the diagram layout engine
 
@@ -285,13 +285,13 @@ Submit connects to the Payment cluster ID. The rendered arrow lands on the borde
 
 Take in what the render shows as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. `§ Layout traps` covers what has already bitten this project. For anything else, look in the upstream documentation: the flowchart syntax, and a diagram's front matter configuration, at the version `specs/methodology/external-references.md § External References [Name: Mermaid]` pins, and the pages it links to.
 
-Treat what you find there as a candidate, not an answer. Documented behavior and observed behavior diverge often enough to matter. `§ What you cannot control` shows it of a subgraph's `direction`, and `§ What you cannot control § Example of using an invisible link to order subgraphs` of an invisible link. Either costs less to test than to argue about. Render it and look.
+Treat what you find there as a candidate, not an answer. Documented behavior and observed behavior diverge often enough to matter. `§ What you cannot control` shows it of a subgraph's `direction`. `§ What you cannot control § Example of using an invisible link to order subgraphs` shows it of an invisible link. Either costs less to test than to argue about. Render it and look.
 
 ## Embedding hazard
 
 A diagram drafted inside a quoted block in another document, such as a proposal or a design note, can end with the closing quotation mark glued to its fence. That line closes no fence, so the block runs on into what follows. See example `§ Embedding hazard § Example of joining a closing quote to a diagram fence`. Put the closing quote on its own line, or drop the quote wrapper around blocks that contain fences.
 
-`--list-diagrams` checks the draft for it: it warns of a closing fence with a quotation mark attached, and of a block nothing closes.
+`--list-diagrams` checks the draft for it: it warns of a closing fence with a quotation mark attached, and of a block nothing closes. Take in each warning as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
 ### Example of joining a closing quote to a diagram fence
 
@@ -316,13 +316,12 @@ Draw a group of nodes with no edges between them as `specs/methodology/diagrams.
 
 ## A new diagram changes the existing ones
 
-`specs/methodology/diagrams.md § Diagrams` has the diagrams of a document set keep one convention. Check a new diagram against every existing one of its set. What to look for:
-- **A concept drawn two ways.** See example `§ A new diagram changes the existing ones § Example of changing an arrow convention`.
-- **A color that means two things.** See example `§ A new diagram changes the existing ones § Example of changing the meaning of green`.
-- **One thing under several names.** See example `§ A new diagram changes the existing ones § Example of renaming an order across diagrams`.
-- **Shape drift.** Terminals are stadiums in one diagram and boxes in another.
+Check a new diagram against every existing one of its set, for each convention `specs/methodology/diagrams.md § Diagrams` has a set's diagrams share. Three breaches recur:
+- See example `§ A new diagram changes the existing ones § Example of changing an arrow convention`.
+- See example `§ A new diagram changes the existing ones § Example of changing the meaning of green`.
+- See example `§ A new diagram changes the existing ones § Example of renaming an order across diagrams`.
 
-Where two diagrams disagree, keep the convention that matches what the prose claims. Bringing the other to it usually means editing something already shipped. Do it anyway, in the same change, as that section has it. The cost of the fix rises with each diagram added. The alternative is a reader learning a grammar that is only locally true.
+Where two diagrams disagree, bring both to one convention as `specs/methodology/diagrams.md § Diagrams` has it. That usually means editing something already shipped. Do it anyway, in the same change. The cost of the fix rises with each diagram added. The alternative is a reader learning a grammar that is only locally true.
 
 ### Example of changing an arrow convention
 
@@ -337,7 +336,7 @@ Where two diagrams disagree, keep the convention that matches what the prose cla
 
 #### Specimen
 
-The same cross-cutting thing was drawn with directed arrows in one diagram and undirected links in another. That told a reader it flowed *into* the pipeline in one place and *out of* it in another.
+The same cross-cutting thing was drawn with directed arrows in one diagram and undirected links in another. That told a reader it flowed *into* the pipeline in one place, and claimed no flow at all in the other.
 
 ### Example of changing the meaning of green
 
@@ -371,6 +370,6 @@ A start node called "Order placed", "An order", and "A customer order" across di
 
 ## When not to add one
 
-A diagram is a standing liability, so add one only where it earns its place as `specs/methodology/diagrams.md § Diagrams` has one earn it. Before adding one to a set that already has some, check whether most of it already exists elsewhere. A diagram whose only novel content is one decision, with the rest redrawn from two diagrams already in the same file, is redundancy carrying a maintenance cost.
+A diagram is a standing liability, so add one only where it earns its place as `specs/methodology/diagrams.md § Diagrams` has one earn it. Before adding one to a set that already has some, compare it with each of them.
 
 Watch for the diagram that fights its own layout. Take in what its renders show as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Two or three honest attempts that all render misleadingly are usually evidence about the subject, and not about the tool. The subject does not want to be a picture. The prose that motivated it may already say the thing perfectly well.

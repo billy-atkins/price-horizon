@@ -1,13 +1,8 @@
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 """What every test of Spec of Record's scripts is given.
 
 Standalone runs share the project turn with runs in design folders. Each child writes in the
 folder its caller assigned. Cleanup preserves completed reports, evidence and the turn file.
-
-A test is handed:
-  work       its own folder within the run's folder, empty as the test starts and removed as it ends
-  fixtures   the snippets of the fixtures its `reads` marker names, by key
-  project_files   the folder holding the files the tests are run from: the project root, or a copy's folder
-  run_folder the run's folder
 
 A run runs every test it finds. It takes --action FLAG and --script-check NAME, each choosing the tests naming it, and
 --test-links FILE, writing what each test names, for the design script's checks of coverage.
@@ -50,10 +45,6 @@ def pytest_addoption(parser):
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
-    # a compiled module left beside a kept file, by a run started without -B, is cleared as any run starts
-    for compiled in sorted(Path(__file__).parent.rglob("__pycache__")):
-        spec_text.clear_run(compiled)
-        compiled.rmdir()
     if not sys.dont_write_bytecode:
         raise pytest.UsageError("the tests are run with python -B, so a run compiles no module beside a file it reads: "
                                 "<bootstrap> -E -s -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --launch-runtime -B -m pytest tests/spec-of-record")

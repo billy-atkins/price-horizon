@@ -4,4 +4,4 @@ The files this section governs are the specifications, the agent instructions, t
 
 **Where one is recorded.** Each inside-the-house abbreviation is recorded once, beside its term's definition. That record is how it is known to be one. Where each is recorded:
 - the methodology's, in its entry's Abbreviation column in [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary);
-- the application's, where the application specs define its term, at that term's altitude, written `(abbreviated X)` directly after the term.
+- the application's, where the application specs define its term, at that term's altitude, written `(abbreviated X)` directly after the term. X stands bare, in letters and digits alone, as [`specs/methodology/glossary/writing-an-entry.md § Writing an Entry`](/specs/methodology/glossary/writing-an-entry.md#writing-an-entry) has the methodology's stand.

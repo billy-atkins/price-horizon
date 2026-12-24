@@ -4,10 +4,8 @@ The instructions in Spec of Record's scope, both `AGENTS.md` files and each regi
 
 **The test.** Would anything new still make sense to an agent from a different vendor, or to a person reading it directly?
 
-**The one exception.** Anything written for one tool is allowed, and only because it carries no content:
-- an opt-in helper outside the methodology's scope, named for the tool it serves, may wire that tool up to the agnostic content;
-- an agent may use project-local discovery settings to load the shared skills.
+**What may serve one tool.** An opt-in helper or a project-local discovery setting may be written for one tool. Neither carries any instruction:
+- The helper stands outside Spec of Record's scope and is named for the tool it serves. It wires that tool up to the agnostic content.
+- The discovery setting lets an agent load the shared skills. It stays outside version control and outside the scope. A skill stays readable directly by an agent with no such setting.
 
-Local discovery settings stay outside version control and outside the scope. A skill stays readable directly when the agent has no discovery settings.
-
-**Naming a helper.** The root `AGENTS.md` may name the project's opt-in helpers and the tools they serve, so that someone using such a tool finds its helper. Naming them is no instruction written for one tool. Every instruction reads the same to an agent that runs no helper.
+**Naming a helper.** The root `AGENTS.md` may name the project's opt-in helpers and the tools they serve. Someone using such a tool then finds its helper. Naming them is no instruction written for one tool. Every instruction reads the same to an agent that runs no helper.

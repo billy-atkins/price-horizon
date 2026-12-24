@@ -16,7 +16,7 @@ A product spec defines a work order's statuses as a closed set. A fact takes its
 ```markdown
 ## Work Order Status
 
-A status a work order can hold. Each status has a code, which integrations exchange for it. The product owner settles the set of statuses before, and apart from, the workflows that move a work order between them. Its records sit in this spec.
+A status a work order can hold. Each status has a code, which integrations exchange for it. The product owner settles the set of statuses before, and apart from, the workflows that move a work order between them. The status records sit in this spec.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Work Order Statuses \

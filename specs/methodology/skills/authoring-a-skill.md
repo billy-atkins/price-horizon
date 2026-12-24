@@ -2,15 +2,25 @@
 
 A skill captures a procedure this project has already worked out, so the next agent does not rediscover it by repeating the mistakes that produced it. Each skill lives in its own directory under [`.ai/skills/`](/.ai/skills). A skill that is part of the methodology is registered by the test [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) states.
 
-**A skill's name.** A skill is named verb-target, in kebab-case. The verb states the action, and the target states what it acts on. See example [`§ Authoring a Skill § Example of naming a skill for its action`](#example-of-naming-a-skill-for-its-action). See example [`§ Authoring a Skill § Example of naming a skill for its subject alone`](#example-of-naming-a-skill-for-its-subject-alone). Its characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. Someone scanning the directory can then tell whether a skill applies without opening it. That directory name is the skill's name everywhere else it appears.
+**A skill's name.** A skill is named verb-target, in kebab-case, and its directory carries that name. The verb states the action, and the target states what it acts on. Someone scanning the skills' directories can then tell whether a skill applies without opening it. See example [`§ Authoring a Skill § Example of naming a skill for its action`](#example-of-naming-a-skill-for-its-action). See example [`§ Authoring a Skill § Example of naming a skill for its subject alone`](#example-of-naming-a-skill-for-its-subject-alone). The name's characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. The skill has the same name everywhere else it appears.
 
-**The entry point.** A skill is entered through its `SKILL.md`. It takes the Agent Skills format ([`specs/methodology/external-references.md § External References [Name: Agent Skills]`](/specs/methodology/external-references.md#external-references)). Its `SKILL.md` opens with YAML front matter carrying `name` and `description`. The `name` matches the directory. It is at most 64 characters. The `description` is at most 1,024 characters. Describe when the skill should run. See example [`§ Authoring a Skill § Example of writing a triggering description`](#example-of-writing-a-triggering-description). A description that only names the subject leaves a reader guessing at the trigger, and removing that guess is the one thing a description exists to do.
+**The entry point.** A skill is entered through its `SKILL.md`. It takes the Agent Skills format ([`specs/methodology/external-references.md § External References [Name: Agent Skills]`](/specs/methodology/external-references.md#external-references)). Its `SKILL.md` opens with YAML front matter carrying these fields:
 
-**A skill's steps.** The steps sit under a `## Workflow` heading in the order they run, in the skill's `SKILL.md` and in each reference adding steps. Each step is a `###` heading or a bold lead-in. The check on a section stating operating rules finds there the step carrying its rules out, by the citation the step carries ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills)). A step carrying a check out names it as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check named where it runs.
+**Reference Key:** Field \
+**Required:** Holds, Most Characters
+
+| Field | Holds | Most Characters |
+|---|---|---|
+| `name` | the name of the skill's directory | 64 |
+| `description` | when the skill should run | 1,024 |
+
+See example [`§ Authoring a Skill § Example of writing a triggering description`](#example-of-writing-a-triggering-description). A description that only names the subject leaves a reader guessing at the trigger, and removing that guess is the one thing a description exists to do.
+
+**A skill's steps.** The steps sit under a `## Workflow` heading in the order they run, in the skill's `SKILL.md` and in each reference adding steps. Each step is a `###` heading or a bold lead-in. The check on a section stating operating rules finds there the step carrying its rules out, by the citation the step carries ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section`](/specs/methodology/scope/rules-and-skills.md#what-covers-a-section)). A step carrying a check out names it as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check named where it runs.
 
 **A rule kept elsewhere.** A skill gives each rule that governs its work, and that it does not keep itself, a point-of-use citation. The skill does not restate the rule, per [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact). Nor does it leave the rule out, which would send a cold agent to re-derive it. Beside the citation, the skill adds only what the cited section asks of a citing place. Such a rule lives in [`specs/AGENTS.md`](/specs/AGENTS.md) or [`specs/methodology/`](/specs/methodology), as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule live. A skill cites into [`.ai/skills/`](/.ai/skills) only its own files. [`specs/application/`](/specs/application) holds no rules on how to work. A skill works on its files and never cites them for a rule.
 
-**A rule a skill keeps.** A skill keeps only an operating rule no other skill needs, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule live. The skill checks each rule it keeps, and the rule names that check beside it. The check is a script check, named by its script's flag, where the work, an agent's among it, has a pattern or a schema a script can verify. It is a semantic check, named by the Workflow step making it, where the rule takes judgment. The check takes no Check record, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has it, so the script carrying it out cites nothing back.
+**A rule a skill keeps.** A skill keeps only an operating rule no other skill needs, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule live. The skill checks each rule it keeps, and the rule names that check beside it. [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest`](/specs/AGENTS.md#agents-reason-scripts-do-the-rest) decides whether a script or an agent makes the check. A script check is named by its script's flag. A semantic check is named by the Workflow step making it. The check takes no Check record, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has it, so the script carrying it out cites nothing back.
 
 **A skill's prose.** A skill is written for a cold agent, as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) has it.
 
@@ -41,7 +51,7 @@ A flag setting how an action runs, rather than choosing one, is named for what i
 
 **A script's copy of the canon's values, or the canon read in place.** A script checks against values the canon states. It either keeps its own copy of them or reads them from the canon as it runs. It keeps a copy where a value gone missing would be a defect. The copy guards the methodology. An accidental change to the canon shows as a difference between the two. A deliberate change has to update the copy in the same change, since the canon rules its scripts, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has it. The change's effect on the script then falls within that change's scope. `.ai/skills/lib/spec_text.py` keeps such a copy of the scopes' names and their parents, and of the paths of the working files, which every skill writes to. `.ai/skills/lib/spec_checks.py` reports any difference from it in [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) or [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) for the user to review. A value whose change is an editorial decision, as a word in a list a style check reads, is read in place. A copy there would only make each deliberate edit ask twice. A record type is read in place too, from its declaration ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)). A construct's Reference Key is read in place from the field its definition declares ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). The check reads each declaration itself, so a declaration gone missing fails the check outright. A Decision Table of the canon a script runs as it checks is read in place too. The script runs it through `evaluate` in `.ai/skills/lib/constructs.py`, the one evaluator the skills share. So the table decides each case as it is written, and no script holds a reading of a table of its own. A case the table decides by no row, or by two rows where its hit policy forbids it, is reported as the table's fault. Each copy carries a canon-spec annotation ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) above it, written as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code) writes one, citing the area its values come from. A cold agent then finds what the code stands for, and the audit confirms the area is still there.
 
-**Forms read from the canon beside the script, the project's data from its root.** A script reads each form it reads from the canon standing beside its own code. That is the project's canon, or a copy's canon where the script runs from a copy of the project's files. It reads what it checks, searches or appends to from the root it is given. A few tables and record sections of the canon are not forms but the project's data, the subject a script reads of the project it is run over. A check reads such data from that project alone, and reports it missing where the project holds none, never reading what stands beside the script's own code in its place. Every other text of the canon a script reads is a form. The project's data:
+**Where a script reads its forms and the project's data.** A script reads each form it reads from the canon standing beside its own code. That is the project's canon, or a copy's canon where the script runs from a copy of the project's files. It reads what it checks, searches or appends to from the root it is given. A few tables and record sections of the canon are not forms but the project's data, the subject a script reads of the project it is run over. A check reads such data from that project alone, and reports it missing where the project holds none, never reading what stands beside the script's own code in its place. Every other text of the canon a script reads is a form. The project's data:
 
 **Reference Key:** Data \
 **Required:** Held In
@@ -63,11 +73,11 @@ A flag setting how an action runs, rather than choosing one, is named for what i
 
 A unit that decides nothing a check tests cites no check. Such a unit gathers what a check judges, hands on the findings of another unit, or does work no check tests. It may carry a canon-spec annotation citing the section whose rule it carries out. Such an annotation is right where the unit's own code does what that section says. No unit owes one.
 
-**What went wrong.** A skill records what actually went wrong before it was written. It earns its length by naming those failures: the trap that only shows up at the wrong moment, and the fix that is not obvious from the symptom. Leave out what a reader can derive from the underlying tool's own documentation.
+**What went wrong.** A skill records what went wrong before it was written. It earns its length by naming those failures: the trap that only shows up at the wrong moment, and the fix that is not obvious from the symptom. Leave out what a reader can derive from the underlying tool's own documentation.
 
 ### A Script Missing What It Requires
 
-A script that requires something external checks for all of it before it reads or writes. Another path can be a local tool, or a documented remote or manual path. A script never carries on by a path giving a lesser answer, since its reader would take that answer as whole.
+A script that requires something external checks for all of it before it reads or writes. Where something is missing, the script may still reach the same answer by another path. That path can be a local tool the script did not look for first, or a way of getting the answer remotely or by hand that the skill documents. A script never carries on by a path giving a lesser answer, since its reader would take that answer as whole.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Everything it requires present?, Another path to the same answer?
@@ -78,9 +88,17 @@ A script that requires something external checks for all of it before it reads o
 | false | true | takes the other path and reports which one ran, so a reader knows what they are trusting |
 | false | false | stops and tells the user what is missing, why the script needs it and, where it knows, how to install it |
 
+### The Limit on Searches
+
+The searches of a project all work on one limit, half the machine's processors, however many callers ask at once. A search of a copy of the project's files works on half the machine's processors too. A search a run of the tests makes works on the share [`§ Authoring a Skill § Script Tests § A Run`](#a-run) hands its process. [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) has each kind of search answered.
+
 ### Test Fixture
 
-A Test Fixture is a stored input that a test reads, kept apart from the test's code under a key. [`§ Authoring a Skill § Script Tests § Fixture`](#fixture) says where its records stand, how they are governed and how a test takes one.
+A Test Fixture ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) is a record type. [`§ Authoring a Skill § Script Tests § Fixture`](#fixture) says where its records stand and how they are governed. [`§ Authoring a Skill § Script Tests`](#script-tests) says how a test takes one.
+
+**The snippet.** It holds each part that a test reading it needs. It holds each part that its own form requires too. Without such a part it would hold a fault no test means. It holds nothing else. Context no test needs is cut, however plausible it reads. A snippet holding a fault on purpose departs from its form in that fault alone.
+
+**The Holds.** It says what the snippet holds, as plain fact, and is true of the snippet. It names each part a test turns on. Where another fixture of the file holds nearly the same snippet, it names what sets its own apart. It calls the snippet neither right nor wrong, and names no test.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Test Fixtures \
@@ -89,8 +107,8 @@ A Test Fixture is a stored input that a test reads, kept apart from the test's c
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Fixture | true | true | | text | its key, by which a test takes it |
-| Holds | false | true | | text | what the snippet holds, as plain fact, calling it neither right nor wrong and naming no test |
-| Snippet | false | true | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language, and only what the tests reading it need |
+| Holds | false | true | | text | what the snippet holds, said as this section has a Holds say it |
+| Snippet | false | true | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language |
 
 ### Script Tests
 
@@ -109,7 +127,7 @@ Compare each promised result with an assertion that would fail for a plausible d
 
 | Name | Holds |
 |---|---|
-| `SCRIPT_FILES` | a tuple of paths, the files holding the script's code |
+| `SCRIPT_FILES` | a tuple of paths, the files holding the script's code. The runner follows the imports of these files and of the tests' files, through each module standing beside the importing file or in the code the skills share. A case is so run again where an imported module changes, named here or not |
 | `FORM_FILES` | a tuple of paths, each canon file the script reads a form from beside its own code, through the shared code as well. Each is named by its own path, and none by a folder's. A file is named for a form the script reads from it. Holding a table [`§ Authoring a Skill`](#authoring-a-skill) lists as the project's data is by itself no reason to name one |
 | `ACTIONS_IN` | a path, the file of the script's code stating its actions |
 
@@ -129,11 +147,11 @@ A path of `SCRIPT_FILES` ending in a slash names each file beneath it.
 | `reports` | that the test holds each action and each check it names in a case that reports. Where the marker is given names, the test holds the ones named that way, and no other |
 | `reads` | the fixtures the test takes: a fixture file's name, then the key of each fixture taken from it |
 
-A collected case identifies each snippet it exercises by fixture file and key. Its readers include cases that receive the snippet through a helper. When a helper prepares several projects, each project carries the identities of its own inputs. A case receives those identities when it selects that project, whether the helper builds the project then or returns a cached copy.
+A collected case identifies each snippet it exercises by fixture file and key. A case reads a snippet even where a helper hands it over. When a helper prepares several projects, each project carries the identities of its own inputs. A case receives those identities when it selects that project, whether the helper builds the project then or returns a cached copy.
 
-Collection records the declarations without executing a case. During execution, the supplier records the file and key when a case looks up a snippet or selects a cached project that used it. Preparing the dictionary of available snippets records no use. The runner identifies the case and each missing or unused declaration. For an undeclared key it names the fixture files that contain it.
+Collection records the declarations without executing a case. During execution, the runner records the file and key when a case looks up a snippet or selects a cached project that used it. Preparing the dictionary of available snippets records no use. The runner identifies the case and each missing or unused declaration. For an undeclared key it names the fixture files that contain it.
 
-A test holding a check carries a canon-spec annotation ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) for it. The annotation cites the check's record. Where the check has a table entry and no record, the annotation cites the section the table enforces. It stands in the comment lines directly above the test, written as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code) writes one. What a test names is its actions and the checks it cites. A test of a shared unit that carries out neither an action nor a check names neither. A test's annotation says the test holds the check. It never counts as a unit carrying the check out.
+A test holding a check carries a canon-spec annotation ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) for it. The annotation cites what [`§ Authoring a Skill`](#authoring-a-skill) has the annotation of a unit carrying the check out cite. It stands in the comment lines directly above the test, written as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code) writes one. What a test names is its actions and the checks it cites. A test of a shared unit that carries out neither an action nor a check names neither. A test's annotation says the test holds the check. It never counts as a unit carrying the check out.
 
 **What the runner hands a test.** A test takes what it needs from what the runner hands it. What `conftest.py` hands a test that asks for it by name, as pytest has one ask:
 
@@ -151,7 +169,7 @@ A test builds everything it needs within `work`, or holds it in memory. It write
 
 The runner hands a test nothing that stands in for an assertion.
 
-Each collected case earns credit for the action and rule it exercises. Cases sharing a rule annotation each demonstrate that rule. Where the promise requires work to be skipped, starting that work can make the case fail even if the expected diagnostic is printed.
+Each collected case counts as holding the action it exercises and the check its annotation cites. Where several cases share one annotation, each demonstrates the check. Some behavior is that work is skipped. A test of it can have the case fail as that work starts, even if the expected diagnostic is printed.
 
 #### A Script Test's Shape
 
@@ -159,7 +177,7 @@ Each collected case earns credit for the action and rule it exercises. Cases sha
 
 **An entry script's wiring.** A few tests run an entry script as a process of its own. They hold only its wiring: that the script takes an action's flag, reaches the unit carrying it out, prints what it gives and exits as it says. One test holds each such part. What the unit does is held by the tests calling it. Each is marked with the action the unit carries out, so those tests hold the action where it passes and where it reports.
 
-**A test of what a unit does.** Such a test works with fixtures alone. What it searches, ranks, audits or validates is fixtures. It takes no file of the canon and no real working file as its subject. So is what the script reads as the data of the project it is run over, each table [`§ Authoring a Skill`](#authoring-a-skill) lists among it. The test gives such a table by a fixture placed at the table's path. That fixture models the table as the test needs it, and is no file of the canon, even where a row of it is one the canon's own table holds. A project's working files are modeled by fixtures placed at the paths the skills write to. A script reads its forms from the canon beside its own code. So a test has the script read them from the canon as it stands, whether the test calls a unit or runs an entry script. No project a test builds holds a file of the canon or a copy of the skills' code. A fault a check was once found with is held by a faulty fixture, the input the fault mishandled, which a test has the check report.
+**A test of what a unit does.** Such a test works with fixtures alone. What it searches, ranks, audits or validates is fixtures. It takes no file of the canon and no real working file as its subject. The project's data, each table [`§ Authoring a Skill`](#authoring-a-skill) lists as such, is given by fixtures too. The test places a fixture at the table's path. That fixture models the table as the test needs it, and is no file of the canon, even where a row of it is one the canon's own table holds. A project's working files are modeled by fixtures placed at the paths the skills write to. A test has the script read its forms from the canon as it stands, where [`§ Authoring a Skill`](#authoring-a-skill) has a script read them. It does so whether it calls a unit or runs an entry script. No project a test builds holds a file of the canon or a copy of the skills' code. A fault a check was once found with is held by a faulty fixture, the input the fault mishandled, which a test has the check report.
 
 **A test of the project's own files.** The subject of such a test is how the files of the project stand, as that the tree of scopes places every tracked file. It reads the files in place and changes none. Its module declares that reach in `REPOSITORY_INPUTS`, as [`§ Authoring a Skill § Script Tests § When Script Tests Run § Test Result Reuse`](#test-result-reuse) has it declared.
 
@@ -171,20 +189,32 @@ Each collected case earns credit for the action and rule it exercises. Cases sha
 
 Script tests store each fixture in a record of the form [`§ Authoring a Skill § Test Fixture`](#test-fixture) gives.
 
-**The fixture files.** They stand under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures) and nowhere else. Each file there is a Markdown file of fixtures or the folder's index. A file of fixtures holds one `## Test Fixtures` section containing one `**Records:**` list and no other text. The opening heading and the list label each stand alone on their lines. A fixture's key is lower-case words joined by hyphens. No two fixtures of one file share a key. A Snippet's fenced block stands in from the fixture's fields as a record's block does. A test is handed the block's text with that indent taken off. A snippet containing a closing fence of its own needs an outer fence long enough to enclose it.
+**The fixture files.** They stand under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures) and nowhere else. Each file there is a Markdown file of fixtures or the folder's index. A file of fixtures holds one `## Test Fixtures` section containing one `**Records:**` list and no other text. The opening heading and the list label each stand alone on their lines. A fixture's key is lower-case words joined by hyphens. A Snippet's fenced block stands in from the fixture's fields as a record's block does. A test is handed the block's text with that indent taken off. A snippet containing a closing fence of its own needs an outer fence long enough to enclose it.
 
-**A fault in a fixture file.** An error anywhere in a fixture file prevents lookup in it and a keyed edit of it. A keyed edit, one naming a fixture by its key, leaves the whole file valid once made. The line a fault is reported on:
-- A missing or incorrect heading is reported on the first nonblank line.
-- An empty file is reported on its first line.
-- An extra heading is reported where it appears.
-- A missing closing delimiter is reported on the unmatched opening line.
-- Any other fault is reported on the offending line.
+**A fault in a fixture file.** An error anywhere in a fixture file prevents lookup in it and a keyed edit of it. A keyed edit, one naming a fixture by its key, leaves the whole file valid once made. [`§ Authoring a Skill § Script Tests § Fixture § The Line a Fault Is Reported On`](#the-line-a-fault-is-reported-on) gives the line.
 
-**What governs a fixture.** A fixture is governed by the tests it serves. A scenario governs the test that carries it out in the same way ([`specs/methodology/acceptance-scenarios.md`](/specs/methodology/acceptance-scenarios.md)). Its record holds what [`§ Authoring a Skill § Test Fixture`](#test-fixture) declares. A part that the form of what a snippet holds requires is one its tests need, since a snippet without it would hold a fault no test means. The test says how it uses the fixture and what it expects of it, so one fixture may serve one test as text a check passes and another as text a check reports. A snippet states nothing. No reader holds it to be true, and it may break a rule of the canon for a spec on purpose. No fixture is written into a test's code.
+**What governs a fixture.** A fixture is governed by the tests it serves. A scenario governs the test that carries it out in the same way ([`specs/methodology/acceptance-scenarios.md`](/specs/methodology/acceptance-scenarios.md)). The test says how it uses the fixture and what it expects of it, so one fixture may serve one test as text a check passes and another as text a check reports. A snippet states nothing. No reader holds it to be true, and it may break a rule of the canon for a spec on purpose. No fixture is written into a test's code.
 
 **Finding a fixture.** A test reads an existing fixture where one already fits. An agent writing a test looks for one before it writes one. It reads the folder's index, then the Holds of the fixtures in the file the index points it to. Or it searches the fixture files ([`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope)). No fixture is changed to fit a second test. Where none fits as it stands, the test takes a new one.
 
 **The folder's index.** `tests/spec-of-record/fixtures/index.md` lists each fixture file. It takes the form [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) gives an index: a title, and a table naming each file of the folder with its description. The form is stated here since that section's rule on a directory's index reaches the specs alone. A file's description says what its fixtures hold, fully enough for an agent to tell whether the file may hold a fixture it needs. It names no test, since which tests read a fixture is the tests' to say.
+
+##### The Line a Fault Is Reported On
+
+A fault in a fixture file is reported on one line, which the kind of fault decides:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** The fault \
+**Input Values:**
+  - The fault: "a missing or incorrect heading", "an empty file", "an extra heading", "a missing closing delimiter", "any other fault"
+
+| The fault | The Line |
+|---|---|
+| "a missing or incorrect heading" | the first nonblank line |
+| "an empty file" | the file's first line |
+| "an extra heading" | the line the heading stands on |
+| "a missing closing delimiter" | the unmatched opening line |
+| "any other fault" | the offending line |
 
 #### A Run
 
@@ -194,19 +224,21 @@ Script tests store each fixture in a record of the form [`§ Authoring a Skill �
 <bootstrap> -E -s -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --launch-runtime -B -m pytest tests/spec-of-record
 ```
 
-A run by hand takes pytest's own ways of choosing tests, a file, a test or a word of a test's name. It also takes `--action` with a flag, for the tests naming that action, `--script-check` with a check's Name, for the tests citing that check.
+A manual run takes pytest's own ways of choosing tests, a file, a test or a word of a test's name. It also takes `--action` with a flag, for the tests naming that action, and `--script-check` with a check's Name, for the tests citing that check.
 
-**Resource limits.** Whether started by hand or by the design script, pytest and the commands started on its behalf leave keyboard focus with the person using the machine. A background run opens no visible terminal, even where a test starts another program. The run starts below ordinary priority, which its children inherit, so the system serves the person's work first.
+**Resource limits.** In a manual run and in the design script's, pytest and the commands started on its behalf leave keyboard focus with the person using the machine. A background run opens no visible terminal, even where a test starts another program. The run starts below ordinary priority, which its children inherit, so the system serves the person's work first.
 
 The design script's run keeps the processes of tests it runs at once under half the machine's memory and half its processors, read from the machine as the run starts. It counts each process at its peak memory, with the search's model loaded, since the process loads the model after it starts. The run divides its half of the processors among the processes it starts. It hands each process its share, as the number of threads the search's model may work on. The search builds its model on that number, in that process and in a serving process that process starts. So a run made while a person works slows itself and not the person.
-
-**Searches outside a run.** The searches of a project all work on one limit, half the machine's processors, however many callers ask at once. A search of a copy of the project's files works on half the machine's processors too. [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) has each kind of search answered.
 
 **Completion.** A run completes its selection. A manual run uses the person's selection. A design script run executes the cases still owed under [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run). Duration never excuses a case. A skip, interruption, incomplete collection or failure at setup, execution or teardown leaves the case without a pass.
 
 **Run folder.** A run writes only within its assigned folder. Refuse a design run if its folder is missing or invalid. Never redirect it to standalone storage. [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder) names the folder. What a test builds, the runner's temporary folders and the run's report all stand there. A run compiles no module to a file, the tests' or the scripts'. It keeps no pytest cache. No test and no setting of the runner names a place to write outside the folder. A look at the tests' coverage by the design script's `--show-test-coverage` runs no test, so it is no run: it collects what the runner finds within a folder the system makes for it outside the project, and removes that folder, writing nothing in the project.
 
-**Project turn.** All runs in one project share the project turn. A run holds the project root's turn for as long as it writes in the folder, unless another run started it. A child run marks its folder with its own lock without waiting for the turn. It holds that lock until it ends. A later run must wait for that mark even if the starter was interrupted. If the starter has already ended before the child can take the lock, the child reports this and exits without writing. Another run may already own the folder. The project turn locks one shared file. Before writing, wait for remaining child marks across the project, including those inside design folders. Archival observes the same turn and waits for active children before removing a finished design folder. The system frees the lock as the run's process ends, however it ends. The file belongs to this project root, so a run never waits on a run of another project root, nor ends or clears anything of one. A run taking the turn moves through its states:
+**Project turn.** The runs of one project share one turn, the lock of one shared file, so one run at a time writes in the folder. Each run takes the turn but one another run started. The system frees the turn's lock as the run's process ends, however it ends. The file belongs to this project root. So a run never waits on a run of another project root, and neither ends nor clears anything of one. Archival takes the same turn, and waits for active child runs before it removes a finished design's folder.
+
+**A run another run started.** Such a child run takes no turn. It marks its folder with a lock of its own, and holds that lock until it ends. The mark holds a later run back even where the run that started the child was interrupted. A child may find, before it takes its lock, that the run that started it has ended. Another run may own the folder by then. So the child reports this and exits without writing.
+
+A run taking the turn moves through its states:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
 **Table Name:** States
@@ -214,8 +246,8 @@ The design script's run keeps the processes of tests it runs at once under half 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
 | waiting for the turn | started, its turn not yet taken; where another run of the project root holds it, having said so and waiting for that run to end | true | false |
-| waiting for started runs | holding the project turn and waiting for every child mark across the project, including marks in other designs, announcing the wait when a mark is held | false | false |
-| clearing | holding the turn, ending each serving process an earlier run left within the folder, then clearing temporary work, as Cleanup has it | false | false |
+| waiting for started runs | holding the turn and waiting until no child run's mark is held across the project, those inside designs' folders included, having said so where one is held | false | false |
+| clearing | holding the turn, ending each serving process an earlier run left within the folder, then clearing the temporary work earlier runs abandoned | false | false |
 | running | holding the turn, writing within the folder | false | false |
 | ended | its process gone, its turn freed | false | true |
 
@@ -224,14 +256,14 @@ The design script's run keeps the processes of tests it runs at once under half 
 | From | To | Trigger |
 |---|---|---|
 | waiting for the turn | waiting for started runs | it takes the turn |
-| waiting for started runs | clearing | no child mark is held |
+| waiting for started runs | clearing | none |
 | clearing | running | none |
 | running | ended | its process ends |
 | waiting for the turn | ended | its process ends |
 | waiting for started runs | ended | its process ends |
 | clearing | ended | its process ends |
 
-**Cleanup.** Each run clears abandoned temporary work after acquiring its turn. It removes its own temporary work on completion. Every clean-up keeps the shared turn file. Every clean-up keeps the last completed report and evidence within the selected output folder. A request that starts no tests leaves the report intact.
+**Cleanup.** A run removes its own temporary work on completion. Every clean-up keeps the shared turn file. Every clean-up keeps the last completed report and evidence within the selected output folder. A request that starts no tests leaves the report intact.
 
 **Nested runs.** A child run clears only its own folder. It cannot publish results for its parent. So a test can start a run of a set written as fixtures, as [`§ Authoring a Skill § Script Tests § A Script Test's Shape`](#a-script-tests-shape) allows one, and read what it left.
 
@@ -239,17 +271,32 @@ The design script's run keeps the processes of tests it runs at once under half 
 
 **Case identity.** A pass belongs to one completed case. The design script links the original JUnit result to the collected case and the inputs it exercised, including the runner and environment. A result needs an unambiguous identity and successful completion through teardown. A failed case does not invalidate completed passes for other cases. An unexplained reversal remains visible in the run history.
 
-**Publication.** Publishing a result takes the project's turn. Keep incomplete work separate from completed evidence. Interrupted writes leave the previous complete report readable. Retain the original result while a gate relies on it. A manual run provides diagnostics.
+**Publication.** Publishing a result takes the project's turn. Keep incomplete work separate from completed evidence. Interrupted writes leave the previous complete report readable. Retain the original result while a check relies on it. A manual run provides diagnostics.
 
 #### When Script Tests Run
 
 **Selection inputs.** The design script's `--check-tests` selects the tests and runs them. The audit assignment is the report's case inventory identified by `SPEC_OF_RECORD_AUDIT_REPORT`. The apply copy is the project snapshot saved when applying began. A script's inputs include its implementation, its tests, the runner configuration, shared setup, fixtures and the forms it reads. A change to a cited rule reaches the tests and implementations linked to that rule. The builder checks whether their expectations still express the rule. A passing test alone cannot answer that question.
 
-**Targeted tests.** Recommend targeted tests. Choose the source by [`§ Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline`](#test-selection-baseline). For a design, compare each case with its last verified inputs. Reconstruct the affected paths from the design baseline to catch new dependencies. Retain unresolved obligations from earlier attempts. Include additions, deletions, renames, changes to shared inputs and indirect readers. When the affected set cannot be bounded, require the whole suite. A removed case supplies no evidence for another case.
+**Targeted tests.** The builder recommends targeted tests to the user. The design script selects them, from the source [`§ Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline`](#test-selection-baseline) gives. For a design, it compares each case with its last verified inputs. It works out the affected paths from the design baseline too, which catches new dependencies. It keeps each obligation an earlier attempt left unresolved. Its selection includes additions, deletions, renames, changes to shared inputs and indirect readers. Where it cannot bound the affected set, it requires the whole suite. A removed case supplies no evidence for another case.
 
 **Full execution.** A full run is an explicit choice. Set `SPEC_OF_RECORD_FULL_TESTS=1` for that invocation only. A full test request selects every current case for fresh execution once. Later fixes return to targeted selection unless the user asks again. A request for a full run of the tests asks for no full audit.
 
-**Path validation.** `--check-tests` is given the paths of changed files, never a design. Decide every path before running tests. Report each refused path with its reason. Any refusal prevents execution. This keeps an invalid request from appearing to pass. Include deleted files when selecting affected tests. The output of `--check-tests` names each script whose tests it ran. A path is decided by its answers to the questions:
+**Path validation.** `--check-tests` is given the paths of changed files, never a design. It decides every path before it runs a test, as [`§ Authoring a Skill § Script Tests § When Script Tests Run § A Path Given to the Tests`](#a-path-given-to-the-tests) has each decided. It reports each refused path with its reason. Any refusal prevents execution. This keeps an invalid request from appearing to pass. The output of `--check-tests` names each script whose tests it ran.
+
+**Coverage checks.** Coverage is checked even where all required results are reused. For each affected script, require passing and reporting cases for every action, Script Check and check with a table entry. Reject markers naming an action, Script Check or section absent from the script ([`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks)). The reporting case of an action that checks is one where it finds what it checks for. An action that shows has two kinds of reporting case. In one it refuses what it is given. In the other it shows the other of the states it tells apart, as a search shows that it gives no place. Determine which implementations are affected on either side of the change, including those reached solely through removed or renamed tests, declarations or directories. For each surviving implementation, derive its required checks and actions independently of the remaining test sets. Report every missing required association, even if collection finds no case or the last set disappeared. A script without any coverage obligation may have no tests. Report that absence when the script changes. The design script's `--show-test-coverage` shows the same for every script of the skills when asked, a script holding no tests among them, and fails nothing.
+
+**Folder checks.** A change under [`tests/spec-of-record/`](/tests/spec-of-record) triggers the folder checks even when no case executes. So does each request covering a script with tests. The folder checks are:
+- No file in the folder carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks)).
+- The fixture index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)).
+- Each fixture file holds fixtures in their declared form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)).
+- At least one test of some set reads each fixture, and each fixture a test names stands ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks)).
+- Comments and docstrings in tests name the canon only in a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)).
+
+**In a design and outside one.** The first applied self-review completes its semantic checks, and all report checks independent of test results, before it starts script tests. So does each pass proving fixes, those after post-apply review and after audit among them. Any change to reviewed work reopens the affected checks. `--stamp-settled-report` verifies the required cases before stamping. An unresolved finding, incomplete review, failed check or missing pass prevents the stamp. Outside a design, a direct edit of one of a script's files has its tests run before the user approves the edit, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits) has a direct edit made. A change to a script changes its tests with it. In the same change, a new action or a new check takes a test where it passes and one where it reports.
+
+##### A Path Given to the Tests
+
+A path given to `--check-tests` is taken or refused by its answers to the questions:
 - **A working file?** Whether the path names a working file, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) makes a file one.
 - **A file of the project?** Whether the path names a file of the project as it stands.
 - **A change against the last commit?** Whether the path names a file the change adds, edits or deletes against the last commit.
@@ -265,20 +312,14 @@ The design script's run keeps the processes of tests it runs at once under half 
 | - | false | false | refused as naming neither a file nor a change |
 | - | - | - | taken as a changed file |
 
-**Coverage checks.** Coverage is checked even where all required results are reused. For each affected script, require passing and reporting cases for every action, Script Check and check with a table entry. Reject markers naming an action, Script Check or section absent from the script ([`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks)). An action that checks reports where it finds what it checks for. An action that shows reports where it refuses what it is given, or shows the other of the states it tells apart, as a search shows that it gives no place. Determine which implementations are affected on either side of the change, including those reached solely through removed or renamed tests, declarations or directories. For each surviving implementation, derive its required checks and actions independently of the remaining test sets. Report every missing required association, even if collection finds no case or the last set disappeared. A script without any coverage obligation may have no tests. Report that absence when the script changes. The design script's `--show-test-coverage` shows the same for every script of the skills when asked, a script holding no tests among them, and fails nothing.
-
-**Folder checks.** A change under [`tests/spec-of-record/`](/tests/spec-of-record) triggers the folder checks even when no case executes. So does each request covering a script with tests. The folder checks are:
-- No file in the folder carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks)).
-- The fixture index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)).
-- Each fixture file holds fixtures in their declared form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)).
-- At least one test of some set reads each fixture, and each fixture a test names stands ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks)).
-- Comments and docstrings in tests name the canon only in a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)).
-
-**In a design and outside one.** The first applied self-review completes its semantic checks, and all report checks independent of test results, before it starts script tests. So does each pass proving fixes, those after post-apply review and after audit among them. Any change to reviewed work reopens the affected checks. `--stamp-settled-report` verifies the required cases before stamping. An unresolved finding, incomplete review, failed check or missing pass prevents the stamp. Appending the entry executes no test, as [`§ Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](#script-checks) has it. Outside a design, a direct edit of one of a script's files has its tests run before the user approves the edit, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits) has a direct edit made. A change to a script changes its tests with it. In the same change, a new action or a new check takes a test where it passes and one where it reports.
-
 ##### Test Selection Baseline
 
-The source identifies the cases or files to consider.
+The source says which cases or changed files the design script starts from:
+- `paths` is the files whose paths it is given.
+- `assignment` is the cases the audit's assignment holds.
+- `commit` is the files changed since the last commit, working files aside.
+- `copy` is the files changed since the apply copy was saved.
+- `all` is every file of the project.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Paths supplied?, Audit assigned?, Commit available?, Apply copy available?
@@ -295,7 +336,9 @@ The source identifies the cases or files to consider.
 
 **Current results.** A required case needs a current pass. Decide each required case independently. Verify a pass against the original runner evidence for the same case and relevant inputs. Missing, damaged or stale evidence supplies no pass.
 
-**An attempt after a pass.** A later attempt puts a previous pass in doubt before its execution starts, and a manual one does so from the start of setup. A known failure or interruption invalidates the passes it affects, even where its run cannot supply reusable successes. The runner records a manual attempt in the project's standalone evidence, so it reaches every design using that case. The caller's tracing identifiers are excluded from the test environment.
+**An attempt after a pass.** A later attempt puts a previous pass in doubt before its execution starts. A manual attempt puts it in doubt from the start of setup. A known failure or interruption invalidates the passes it affects, even where its run cannot supply reusable successes. The runner records a manual attempt in the project's standalone evidence, so it reaches every design using that case.
+
+**The caller's identifiers.** The test environment leaves out the identifiers a calling tool sets to trace its own work. A pass is matched by its case's inputs, the environment among them. With those identifiers in it, a pass recorded under one caller would not match under another.
 
 **A module that inspects the repository.** The module declares that reach in its `REPOSITORY_INPUTS` tuple, so a change to what it inspects puts its passes out of date. The values the tuple can hold:
 
@@ -378,7 +421,7 @@ When an actual run exposes a failure, take it in as [`specs/methodology/design-w
 
 A script reconciles what a final audit owes with the evidence collected on the audited revision, since the files alone decide it. [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) does it for a code audit by its `--check-report`. [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) does it for an audit of the specs by its `--join-answers`. The records of [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks`](/specs/methodology/working-files/check-evidence.md#script-checks) say what each holds to. What the evidence means stays the reader's to judge. A passing case settles nothing about the relationship between two passages.
 
-Each scoped check lists its associated case identities, including an empty list when it has none. Each obligation identifies a case or reading unit and the checks requiring it. Each result carries its identity and status on the audited revision. For a reading, use the judgment and unit together as its identity. In the code audit, each unit listed in Examined takes its status from the record's Result. In an audit of the specs, each judgment takes its status from the Result of its good kept answer, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has an answer good. A judgment owed an answer has no completed result, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed. Where good kept answers cover a judgment, it is owed no answer, and its result is complete once those answers are. A finding is reported once against its judgment. A skip, an interruption, failed collection or an unavailable grader leaves the affected obligation without a completed result.
+Each scoped check lists its associated case identities, including an empty list when it has none. Each obligation identifies a case or reading unit and the checks requiring it. Each result carries its identity and status on the audited revision. For a reading, use the judgment and unit together as its identity. In the code audit, each unit listed in Examined takes its status from the record's Result. In an audit of the specs, each judgment takes its status from the Result of its good kept answer, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has an answer good. A judgment owed an answer has no completed result, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed. Where several good kept answers cover one judgment between them, its result is complete once each of them is. A finding is reported once against its judgment. A skip, an interruption, failed collection or an unavailable grader leaves the affected obligation without a completed result.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -400,7 +443,7 @@ Each scoped check lists its associated case identities, including an empty list 
 | 3 | Set gaps to obligations[not(list contains(completed.identity, identity))] |
 | 4 | Set checks without cases to scoped checks[count(case identities) = 0] |
 | 5 | Report failures and gaps against their associated checks. |
-| 6 | Report the absence of test cases for each check in checks without cases alongside its prescribed reading results. End |
+| 6 | Report checks without cases as having no test case, alongside their prescribed reading results. End |
 
 ### Script Checks
 
@@ -414,7 +457,7 @@ Each scoped check lists its associated case identities, including an empty list 
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 
   - **Name:** tests-pass-at-the-self-review \
-    **Tests:** each required case has a current pass, on inputs that still match, as the report of an applied self-review or of a pass proving fixes is stamped. The report's semantic review and its checks independent of the tests passed before any script test ran, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has them ordered. The report's Script Output records the executions, the verified prior results and the outstanding cases. Appending the entry runs no test \
+    **Tests:** each required case has a current pass, on inputs that still match, as the report of an applied self-review or of a pass proving fixes is stamped. The report's semantic checks and its checks independent of the tests passed before any script test ran, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has them ordered. The report's Script Output records the executions, the verified prior results and the outstanding cases \
     **Reads:**
       - `canon-specs`
       - `fixture-files`

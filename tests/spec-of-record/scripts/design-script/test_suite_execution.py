@@ -448,6 +448,20 @@ def test_repository_reader_depends_on_its_inventory(work, fixtures, change, monk
 
 
 @turn_inputs
+@pytest.mark.reads("design-script-test-sets.md", "guide-script-importing-the-tides", "tides-script")
+@pytest.mark.parametrize("module", ["tools/tides.py", ".ai/skills/lib/tides.py"])
+def test_a_module_a_script_imports_is_among_its_cases_inputs_though_no_set_names_it(work, fixtures, module):
+    root = make_test_set(work, fixtures, {"tides-script": module})
+    project(work, fixtures, {"guide-script-importing-the-tides": "tools/guide.py"})
+    sets = dd.script_test_suites(root)
+    assert module not in sets[0]["files"]
+    rows = [{"file": GUIDE_TESTS, "test": GUIDE_TESTS + "::reader", "reads": [], "script_checks": [], "repository": []}]
+    before = dd.case_inputs(root, sets, rows)
+    (root / module).unlink()
+    assert module in before[GUIDE_TESTS + "::reader"][1] and before != dd.case_inputs(root, sets, rows)
+
+
+@turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-sets.md", "tides-set-conftest")
 def test_edited_declaration_cannot_drop_surviving_actions(work, fixtures):

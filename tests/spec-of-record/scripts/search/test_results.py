@@ -60,6 +60,10 @@ def test_a_result_is_in_its_form_whatever_its_caller_named_its_file(fixtures, wo
         ("terms-result-whose-exact-is-neither-true-nor-false", "its Exact is `maybe`, neither true nor false"),
         ("terms-result-stating-the-default", "leave out Exact when it has its default value `false`"),
         ("meaning-result-asked-for-exact", "it was asked for exact, and only a search by terms is"),
+        ("result-of-neither-completeness", "its Completeness is `partial`, neither complete nor ranked"),
+        ("result-stating-the-default-coverage", "leave out Coverage when it has its default value `unverified`"),
+        ("result-holding-a-field-of-no-form", "it holds a field its form does not give: Reader"),
+        ("result-whose-fields-are-out-of-order", "its fields stand out of their form's order"),
     ]
 ])
 def test_a_result_out_of_its_form_is_reported_for_what_it_breaks_alone(fixtures, work, key, said):

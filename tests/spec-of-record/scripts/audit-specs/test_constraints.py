@@ -34,3 +34,11 @@ def test_rules_holding_always_and_after_an_algorithm_each_enforced_pass(fixtures
 ])
 def test_a_rule_out_of_its_form_is_reported(fixtures, key, found):
     assert findings(fixtures, key) == found
+
+
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-constraints.md", "plot-requests", "request-rules")
+def test_a_rule_before_a_dag_naming_what_its_first_tables_reads_cite_passes(fixtures):
+    found, _, _ = constructs.run_checks({"specs/garden/requests.md": fixtures["plot-requests"], PLOTS: fixtures["request-rules"]})
+    assert found == []

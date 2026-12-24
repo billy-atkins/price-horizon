@@ -295,6 +295,56 @@ def test_fixes_accepted_as_good_enough_stand_until_the_work_moves_on(fixtures, w
     assert ferry in dd.changed_since_stamp(root, root / DESIGN, text, accepted)
 
 
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
+@reading_the_applied_work
+def test_a_second_self_review_refused_for_its_receipt_loses_the_stamp_it_held(fixtures, work, monkeypatch, capsys):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    (root / PASS).write_bytes((root / SELF).read_bytes())
+    (root / PASS).with_suffix(".unsuccessful").write_bytes(b"the hash of another report")
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.stamp_settled_report, PASS) == 1
+    assert "completed unsuccessful pass changed" in capsys.readouterr().out
+    assert dd.report_stamp((root / PASS).read_text(encoding="utf-8")) is None
+
+
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
+@pytest.mark.reads("design-script-log.md", "ferry-steps-awaiting-completion")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
+def test_a_self_review_of_a_plan_changed_since_its_pass_loses_the_stamp_it_held(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-steps-awaiting-completion": DESIGN, "ferry-self-review-report": SELF})
+    dd.write_report_stamp(root / SELF, "2026-01-01T00:00:00Z sha256:" + "0" * 16)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
+    assert "repeat design-refactor-refine on the current plan" in capsys.readouterr().out
+    assert dd.report_stamp((root / SELF).read_text(encoding="utf-8")) is None
+
+
+@pytest.mark.action("--prepare-assignment", "--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--prepare-assignment", "applied-assignment-owes-its-units")
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+def test_preparing_an_assignment_writes_the_reports_starting_inventory(fixtures, work, monkeypatch):
+    import json
+    root = self_reviewed(work, fixtures, monkeypatch)
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    assert acted(monkeypatch, root, dd.prepare_assignment, [PASS]) == 0
+    manifest = json.loads((root / PASS).with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    inventory = dd.section((root / PASS).read_text(encoding="utf-8"), "Check Inventory").strip()
+    assert json.loads(inventory.removeprefix("~~~json\n").removesuffix("\n~~~")) == manifest
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@reading_the_applied_work
+def test_preparing_an_assignment_leaves_a_standing_report_as_its_coordinator_left_it(fixtures, work, monkeypatch):
+    root = applied(work, fixtures)
+    before = (root / SELF).read_bytes()
+    (root / SELF).with_suffix(".assignment.json").unlink()
+    assert acted(monkeypatch, root, dd.prepare_assignment, [SELF]) == 0
+    assert (root / SELF).with_suffix(".assignment.json").is_file() and (root / SELF).read_bytes() == before
+
+
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment", "--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--prepare-assignment", "applied-assignment-owes-its-units")
@@ -405,7 +455,7 @@ def authorized_twice(work, fixtures, monkeypatch):
     """-> the root of a project whose design's log holds two authorizations of a change to the guide, the second one's
     edit logged."""
     root = committed(project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN}))
-    for event in (["drafting-finished"], ["apply-authorized"], ["apply"],
+    for event in (["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"],
                   ["change-authorized", "Subject=apply-1", "Value=docs/guide.md"],
                   ["change-authorized", "Subject=apply-1", "Value=docs/guide.md"]):
         assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *event]) == 0
@@ -491,13 +541,13 @@ def before_launch(work, fixtures, monkeypatch, steps=True):
     return root
 
 
-def finish_round(work, fixtures, monkeypatch, root, report):
-    """Take the round's report up, settle it as its builder does, below the fingerprints the take-up writes, and log
-    its entry."""
+def finish_round(work, fixtures, monkeypatch, root, report, settlement="settlement-of-a-round-finding-nothing"):
+    """Take the round's report up, settle it by this settlement as its builder does, below the fingerprints the take-up
+    writes, and log its entry."""
     project(work, fixtures, {report: RETURNED})
     assert acted(monkeypatch, root, dd.take_up_report, RETURNED) == 0
     with (root / RETURNED).open("a", encoding="utf-8") as stream:
-        stream.write("\n" + fixtures["settlement-of-a-round-finding-nothing"])
+        stream.write("\n" + fixtures[settlement])
     assert acted(monkeypatch, root, dd.stamp_settled_report, RETURNED) == 0
     assert acted(monkeypatch, root, dd.log_entry, [
         DESIGN, "adversarial-review", "Model=agent managed", "Effort=medium", "Led To=changing"]) == 0
@@ -533,12 +583,12 @@ def test_launch_stands_through_a_later_edit_of_the_design(work, fixtures, monkey
 @pytest.mark.passes("--log-entry", "--stamp-validation", "activity-evidence-complete")
 @reading_steps
 @pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
-@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing-after-a-plan-pass")
 @pytest.mark.reads("design-script-self-reviewed.md", "second-self-review-holding-no-re-evaluation")
 def test_steps_read_in_full_support_approval(work, fixtures, monkeypatch):
     root = before_launch(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
-    finish_round(work, fixtures, monkeypatch, root, "goals-all-met")
+    finish_round(work, fixtures, monkeypatch, root, "goals-all-met", "settlement-of-a-round-finding-nothing-after-a-plan-pass")
     project(work, fixtures, {"second-self-review-holding-no-re-evaluation": PASS})
     assert acted(monkeypatch, root, dd.stamp_settled_report, PASS) == 0
     assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEW) == 0
@@ -636,7 +686,7 @@ def test_stopped_launch_cannot_cover_a_retry_once_its_report_stands(work, fixtur
     root = launch_stopped(work, fixtures, monkeypatch)
     project(work, fixtures, {"goals-structure": RETURNED})
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 1
-    assert NO_READING in capsys.readouterr().out
+    assert "refuse dispatch of an assignment already reported" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]

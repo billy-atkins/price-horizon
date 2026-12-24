@@ -18,7 +18,7 @@ The title is the same every time and does not restate the capability, because th
 
 **Why a fenced block.** The specs are the authoritative source that code and its tests are written against and checked back against. Whoever writes that code parses a fenced block rather than transcribing prose by hand. A JSON payload or a config file would be fenced rather than described in sentences, for the same reason. Fencing makes a scenario precise and stable to cite. It does not make the scenario executable on its own. An executable copy generated into application code is a test that cites the capability's `Test Scenarios` section ([`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)), not a separately maintained copy that drifts from it.
 
-**A step's values.** A scenario's `Given` and `When` steps use a named entity, a real date, a stated amount. A scenario proves that one specific case produces the promised outcome. A step written in the abstract proves nothing a reader could check.
+**A step's values.** A scenario's `Given` and `When` steps use a named entity, a real date, a stated amount. A step written in the abstract proves nothing a reader could check.
 
 **A scenario's actor.** A `Given` names its actor by the exact role name the product specs define, never an informal stand-in. If a scenario needs an actor that no defined role names, the roles are what is incomplete. Define the role first, as a real decision about the access model, then write the scenario against it.
 
@@ -54,7 +54,7 @@ If a scenario would need a case that the section's prose does not already assert
 
 A guarantee stated only in a cross-cutting file, rather than in one capability's own section, gets no scenario under that capability. It gets one only where the section stating it is a capability of its own, and then in that section's `Test Scenarios`.
 
-**A cross-cutting capability.** A capability available within other capabilities, along dimensions of its own, needs no different scenario shape. It needs only more scenarios: each dimension's stated promise and stated boundary get the same treatment as any other capability's. Where such a capability acts on a result that already exists, rather than producing a first one, its `Given` states that prior result as a precondition before the `When` acts on it.
+**A cross-cutting capability.** A capability may be available within other capabilities, as an export is available within each report. It may state a promise or a boundary for each of several choices it offers, as an export does for each file format. Its scenarios take no different shape. It only owes more of them, one for each promise and each boundary of each choice. Such a capability may act on a result that already exists. Its `Given` then states that result, and its `When` acts on it.
 
 ## Keeping a Scenario and Its Prose in Sync
 
@@ -62,8 +62,8 @@ An author edits a capability's stated promises or guardrails and that capability
 
 ## Why a Scenario Is Not a Modeling Construct
 
-A Gherkin scenario is not one of the approved constructs ([`specs/methodology/modeling-constructs.md`](/specs/methodology/modeling-constructs.md)) and does not belong there.
+A Gherkin scenario is not one of the approved constructs ([`specs/methodology/modeling-constructs.md`](/specs/methodology/modeling-constructs.md)) and does not belong among them. It never stands in for a construct the section owes.
 
 Each of those constructs is checked for what prose would leave out, as each construct's definition lists ([`specs/methodology/modeling-constructs.md § Constructs`](/specs/methodology/modeling-constructs.md#constructs)). The check often runs across a space of branches, rows or states that is combinatorial or unbounded until the construct enumerates it. A scenario checks something narrower. It is a coverage checklist against one section's list of promises and guardrails, a list already finite and already written. It is not a proof that no branch of some larger space was missed.
 
-A scenario is closer in spirit to a white-box harness that exercises one internal mechanism. But the two are parallel, independent checks, and neither ranks above the other. Such a harness checks that one internal mechanism fires correctly. A scenario checks that a capability delivers what it promises, whichever mechanism produced it. Neither cites the other. Keeping the two in agreement when a mechanism changes is the harness's concern, because the harness is the product's code, which [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) sets apart from the specs.
+A scenario is closer in spirit to a white-box harness that exercises one internal mechanism. But the two are parallel, independent checks, and neither ranks above the other. Such a harness checks that one internal mechanism fires correctly. A scenario checks that a capability delivers what it promises, whichever mechanism produced it. Neither cites the other. The harness is the product's code, which [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) sets apart from the specs. So keeping the two in agreement when a mechanism changes is the harness's concern.

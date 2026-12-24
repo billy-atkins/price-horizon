@@ -72,3 +72,57 @@ def test_an_output_set_whole_and_then_in_one_part_passes(fixtures):
 def test_an_output_set_in_one_part_alone_is_reported(fixtures):
     assert findings(fixtures, "watering-ration-set-in-one-part") == [
         (RULE, 14, "an End reached with an Output fact unset: water, step 1")]
+
+
+ROUNDING = "specs/garden/rounding.md"
+
+
+def rounded_by(fixtures, key):
+    found, _, _ = constructs.run_checks({WATERING: fixtures["watering-ration-rounded-by-a-fact-elsewhere"], ROUNDING: fixtures[key]})
+    return [(rule, line, message) for rule, _, line, message in found]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-rounded-by-a-fact-elsewhere", "ration-rounding-by-a-mode")
+def test_a_rounding_mode_read_from_another_file_whose_values_are_modes_passes(fixtures):
+    assert rounded_by(fixtures, "ration-rounding-by-a-mode") == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-rounded-by-a-fact-elsewhere", "ration-rounding-by-a-color")
+def test_a_rounding_mode_read_from_another_file_whose_values_are_no_modes_is_reported(fixtures):
+    assert rounded_by(fixtures, "ration-rounding-by-a-color") == [
+        (RULE, 5, "a Rounding Mode naming a fact whose Values hold no mode: ration rounding")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-algorithms.md", "ration-run-by-a-beds-algorithm")
+def test_a_runs_when_citing_the_record_nesting_what_runs_it_passes(fixtures):
+    assert findings(fixtures, "ration-run-by-a-beds-algorithm") == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-algorithms.md", "ration-run-by-an-uncited-beds-algorithm")
+def test_a_runs_when_leaving_out_the_record_nesting_what_runs_it_is_reported(fixtures):
+    assert findings(fixtures, "ration-run-by-an-uncited-beds-algorithm") == [
+        (RULE, 38, "a Runs When leaving out a construct that runs it: specs/garden/watering.md § Beds, line 20")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-algorithms.md", "ration-naming-a-bed-that-runs-nothing")
+def test_a_runs_when_citing_a_record_whose_construct_does_not_run_it_is_reported(fixtures):
+    assert findings(fixtures, "ration-naming-a-bed-that-runs-nothing") == [
+        (RULE, 55, "a Runs When citing a construct that does not run it: § Beds, line 37")]

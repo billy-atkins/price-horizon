@@ -31,7 +31,7 @@ The example invents a methodology, and a file of it that defines a construct. Th
 ```markdown
 ## Shift Rota
 
-A rota assigns each shift of a week to one crew. The weekly schedule supplies the required shifts, independently of the rota's rows. No shift is assigned twice. A crew reading the rota then finds one answer for the shift it asks about.
+A rota assigns each shift of a week to one crew. The weekly schedule supplies the required shifts, independently of the rota's rows. Each row names a shift the schedule requires. No shift is assigned twice. A crew reading the rota then finds one answer for the shift it asks about.
 
 ### Script Checks
 

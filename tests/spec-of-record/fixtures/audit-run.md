@@ -63,7 +63,7 @@
       ```
 
   - **Fixture:** tide-limits-of-a-small-share \
-    **Holds:** a table of the limits of a share, with a working limit of 1,000 tokens \
+    **Holds:** a table of the limits of a share, with a working limit of 1,200 tokens \
     **Snippet:**
 
       ```markdown
@@ -73,7 +73,23 @@
 
       | Name | Figure | Value | Basis | Why |
       |---|---|---|---|---|
-      | `W` | Working limit | 1,000 tokens | set for the test | the most one reader uses |
+      | `W` | Working limit | 1,200 tokens | set for the test | the most one reader uses |
+      | `k` | Work per token read | 1.5 | set for the test | the work each token read costs |
+      | `N` | Readers at once | 4 | set for the test | the readers started together |
+      ```
+
+  - **Fixture:** tide-limits-of-a-share-holding-the-guide \
+    **Holds:** a table of the limits of a share, with a working limit of 1,320 tokens, a share the tide guide's two sections fit together and the rule of style does not fit with them \
+    **Snippet:**
+
+      ```markdown
+      ## An Audit Assignment
+
+      ### The Limits of a Share
+
+      | Name | Figure | Value | Basis | Why |
+      |---|---|---|---|---|
+      | `W` | Working limit | 1,320 tokens | set for the test | the most one reader uses |
       | `k` | Work per token read | 1.5 | set for the test | the work each token read costs |
       | `N` | Readers at once | 4 | set for the test | the readers started together |
       ```
@@ -469,4 +485,98 @@
 
       ```python
       SCRIPT_FILES = (".ai/skills/lib/",)
+      ```
+
+  - **Fixture:** tide-guide-of-boats \
+    **Holds:** a guide of one section, Harbor Boats, whose own text is only the label of its records, of one boat named ferry \
+    **Snippet:**
+
+      ```markdown
+      ## Harbor Boats
+
+      **Records:**
+        - **Name:** ferry \
+          **Berth:** the outer slipway
+      ```
+
+  - **Fixture:** tide-guide-asking \
+    **Holds:** a guide of one section, Slipway, its one paragraph closing on a question \
+    **Snippet:**
+
+      ```markdown
+      ## Slipway
+
+      The slipway floods at high water. When does it dry?
+      ```
+
+  - **Fixture:** tide-notes-showing-a-citation \
+    **Holds:** harbor notes citing the rule of style only in an example, once in a fenced block and once in its Specimen section, and citing `docs/fog.md`, a file the project does not hold, in a section of its own \
+    **Snippet:**
+
+      ````markdown
+      ## Notes
+
+      ### Example of giving a time
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** giving-a-time \
+          **Purpose:** Example to follow \
+          **Expected Behavior:** The note gives the harbor's own time.
+
+      #### Worked Example
+
+      ```text
+      High water stands at six, as `docs/style.md § Tide Style` has it.
+      ```
+
+      #### Specimen
+
+      Low water stands at noon, as `docs/style.md § Tide Style` has it.
+
+      ### Fog
+
+      The horn sounds in fog, as `docs/fog.md § Horn` has it.
+      ````
+
+  - **Fixture:** tide-guide-of-one-long-line \
+    **Holds:** a guide of one section, Bar, whose one paragraph is one line of three sentences, longer than a hundred characters \
+    **Snippet:**
+
+      ```markdown
+      ## Bar
+
+      The bar dries at low water on a spring tide. A deep keel waits for the flood. The outer bank marks the way in for a boat coming from the north.
+      ```
+
+  - **Fixture:** tide-reading-checks-of-the-instructions \
+    **Holds:** a Specification Reading Checks table of two checks, Agent agnostic reading the canon and `other`, and Principles held reading the canon \
+    **Snippet:**
+
+      ```markdown
+      ## Specification Reading Checks
+
+      | Audit | Reads | Enforces |
+      |---|---|---|
+      | Agent agnostic | `canon-specs`, `other` | `docs/style.md § Tide Style` |
+      | Principles held | `canon-specs` | `docs/style.md § Tide Style` |
+      ```
+
+  - **Fixture:** tide-agents-naming-a-helper \
+    **Holds:** a root instructions file naming one opt-in helper, `tools/tide-helper.txt`, and the skills' folder \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      A person using the tide board's own agent finds its helper at `tools/tide-helper.txt`. The skills stand in `.ai/skills/`.
+      ```
+
+  - **Fixture:** tide-helper \
+    **Holds:** a helper's one line, pointing its tool at the instructions \
+    **Snippet:**
+
+      ```text
+      read AGENTS.md
       ```

@@ -53,3 +53,13 @@ def test_triggers_reading_time_from_facts_pass(fixtures):
 def test_a_trigger_reading_the_wall_clock_by_today_is_reported(fixtures):
     assert findings(fixtures, "bread-order-at-tomorrow") == [
         (RULE, 19, "a trigger reading the wall clock by today() or now(), which `after` and `at` read: at today() + @\"P1D\"")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+@pytest.mark.action("--list-candidates")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-triggers.md", "bread-order-at-one-day-spaced-two-ways")
+def test_a_choice_on_one_trigger_spaced_two_ways_is_listed_for_reading(fixtures):
+    _, _, candidates = constructs.run_checks({ORDERS: fixtures["bread-order-at-one-day-spaced-two-ways"]})
+    assert [(line, pattern) for _, line, pattern, _ in candidates] == [
+        (5, "an exclusive choice testing against a fact or in another of FEEL's forms")]

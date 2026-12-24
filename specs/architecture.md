@@ -1,6 +1,6 @@
 ## The Shape of the Specifications
 
-The specifications are layered. The methodology stands above the application, and its rules reach the application's specs. Within the application, the product stands above the technical. This tree names only the layers and the files that establish them:
+The specifications are layered. The methodology, named Spec of Record, stands above the application, and its rules reach the application's specs. Within the application, the product stands above the technical. The layers and the files that establish them:
 
 ```
 specs/
@@ -25,7 +25,7 @@ Each directory's own `index.md` lists what the directory holds. [`specs/methodol
 - an index that finds a rule mid-step;
 - the rule that what a change reaches is kept in sync with it.
 
-**[`specs/methodology/`](/specs/methodology).** The rules for writing a specification here, and for the code the specs govern. They include the workflow every change is designed, reviewed and approved by: who makes each check, how findings are settled and who decides each fix ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)). The methodology's overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), describes how its rules fit together, with the skills carrying them out.
+**[`specs/methodology/`](/specs/methodology).** The rules for writing a specification here, and for the code the specs govern. They include the workflow that takes a change through its design, its reviews and its approval: who makes each check, how findings are settled and who decides each fix ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)). A small fix of low risk that decides nothing new may skip the workflow once the user approves it as a direct edit ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits)). Code that carries out or checks a spec takes no direct edit ([`specs/methodology/code.md § Changing Code § The Route of a Change`](/specs/methodology/code.md#the-route-of-a-change)). The methodology's overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), describes how its rules fit together, with the skills carrying them out.
 
 **[`specs/application/`](/specs/application).** The specification of the product itself, split by what a reader can rely on and how it is made true:
 - `product/` covers what a user or an integrating caller can experience, rely on or build against. Each is stated as a capability or a guarantee, rather than as an implementation choice. Its overview is [`specs/application/product/architecture.md`](/specs/application/product/architecture.md).

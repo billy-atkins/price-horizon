@@ -118,7 +118,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
     **Unit:** per rule
 
   - **Name:** principle-admitted-by-its-own-change \
-    **Tests:** each change admitting a constitutional principle is made as this section has a principle admitted. It states the principle. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
+    **Tests:** each change admitting a constitutional principle, or amending a constitution, stands on its own as this section has it stand. It states the principle as admitted or amended. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
     **Reads:**
       - `canon-specs`
 
@@ -218,7 +218,9 @@ Before settling a finding, answering a script's refusal or bringing the user a p
 
     **Carried Out By:**
       - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
       - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
 
     **Unit:** per finding
 
@@ -297,7 +299,7 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 | Keeping a materialized view, an `architecture.md`, an `index.md` row, the audit skill's view of its checks or a diagram, in sync with its sources, or a product spec aligned with its technical counterpart | `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`, `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`, `specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes` |
 | Adding or changing a diagram | `specs/methodology/diagrams.md § Diagrams`, then `.ai/skills/author-mermaid-diagram/` |
 | Finding the places citing a place, each cited section with the places citing it, the lines a citation names, the uses of a term, the code holding a structure, the places saying the same as a passage, or the places holding a flaw in formatting or structure, over the operative files as they stand or as a commit held them, over the fixture files of the tests either way, or over the working files named | `.ai/skills/search-spec-of-record-scope/` |
-| Making a semantic check, checking a diagram again among them | `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`, then the file of that document named for the check |
+| Making a semantic check, checking a diagram again among them | `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`, then the file named for the check beside it in `specs/methodology/semantic-check-methods/` |
 | Recording a proposed change, its goals, the cases of its frame's Scope, the principles of its Approach, its Frame Outcomes and Assessed Areas, its steps and their Objectives, its log, a check's report and the Read Assessments of its research, the wording it retires, a steer given it, or work to take up later | `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`, `specs/methodology/working-files/design-goal.md § Design Goal`, `specs/methodology/working-files/design-document/frame-part.md § Frame Part`, `specs/methodology/working-files/design-document/frame-part.md § Scope Case`, `specs/methodology/working-files/design-document/frame-part.md § Approach Principle`, `specs/methodology/working-files/design-document/frame-part.md § Frame Outcome`, `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`, `specs/methodology/working-files/design-log-entry.md § Design Log Entry`, `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`, `specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`, `specs/methodology/working-files/retired-phrase.md § Retired Phrase`, `specs/methodology/working-files/steering-decision.md § Steering Decision`, `specs/methodology/working-files/follow-up.md § A Follow-up` |
 | Checking or changing follow-ups | `specs/methodology/working-files/follow-up.md § A Follow-up`, then `.ai/skills/manage-follow-ups/` |
 | Refactoring and refining specs that have landed, the canon's or the application's | `specs/methodology/glossary/glossary.md`, `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`, then `.ai/skills/design-specs/` |
@@ -316,13 +318,13 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 ### The Skill a Piece of Work Takes
 
 The skill for changing or checking a file is decided by the answers to the questions:
-- **The file.** The kind of file the work is on. A working file other than a design document or the follow-up list takes no skill of its own, and is changed as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has it.
+- **The file.** The kind of file the work is on. A check's report, for one, is another working file.
 - **Checks?** Whether the work checks the file, rather than changing or writing it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The file, Checks? \
 **Input Values:**
-  - The file: "code", "a design document", "the follow-up list", "a spec or another file in scope"
+  - The file: "code", "a design document", "the follow-up list", "another working file", "a spec or any other file in scope"
 
 | The file | Checks? | Its Skill |
 |---|---|---|
@@ -330,5 +332,7 @@ The skill for changing or checking a file is decided by the answers to the quest
 | "code" | true | `.ai/skills/audit-spec-implementation/` |
 | "a design document" | - | the skill writing the design, which checks its own plan (`specs/methodology/scope/rules-and-skills.md § Rules and Skills`). It is the skill this table gives for changing the files the design changes |
 | "the follow-up list" | - | `.ai/skills/manage-follow-ups/`, under `specs/methodology/working-files/follow-up.md § A Follow-up` |
-| "a spec or another file in scope" | false | `.ai/skills/design-specs/` |
-| "a spec or another file in scope" | true | `.ai/skills/audit-specs/` |
+| "another working file" | false | no skill of its own. The work is done as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has it |
+| "another working file" | true | the skill whose script checks the file, as `specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Checks a Rule` gives it |
+| "a spec or any other file in scope" | false | `.ai/skills/design-specs/` |
+| "a spec or any other file in scope" | true | `.ai/skills/audit-specs/` |

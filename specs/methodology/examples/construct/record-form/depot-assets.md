@@ -7,7 +7,7 @@
 **Records:**
   - **Name:** depot-assets \
     **Purpose:** Example to follow \
-    **Expected Behavior:** The asset records use their declared type and identify each asset.
+    **Expected Behavior:** Each type extending the abstract type takes its fields and its Reference Key, a type adding no field among them. No section holds records of the abstract type.
 
 #### Worked Example
 

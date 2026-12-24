@@ -69,7 +69,7 @@ def test_kept_words_listed_as_the_copy_holds_them_pass(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-with-unless")
-def test_kept_words_listed_out_of_step_with_the_copy_are_reported(fixtures):
+def test_kept_words_listed_out_of_sync_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "kept-words-listed-with-unless", f"{FEEL} § Names") == [
         "a word FEEL keeps the script's copy does not hold: unless",
         "a word the script keeps the file does not list: satisfies"]
@@ -100,6 +100,22 @@ def test_a_part_a_date_holds_passes(fixtures):
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-hour")
 def test_a_part_a_date_does_not_hold_is_reported(fixtures):
     assert checked(fixtures, "pickup-day-hour") == (None, ["a date holding no part named hour"])
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "one-to-five-start")
+def test_a_part_a_range_holds_passes(fixtures):
+    assert checked(fixtures, "one-to-five-start") == ("number", [])
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "one-to-five-length")
+def test_a_part_a_range_does_not_hold_is_reported(fixtures):
+    assert checked(fixtures, "one-to-five-length") == (None, ["a range holding no part named length"])
 
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
@@ -180,6 +196,7 @@ def test_a_canon_function_left_out_of_its_table_is_reported(fixtures):
 
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
@@ -191,6 +208,7 @@ def test_a_yes_or_no_on_each_side_of_an_and_passes(fixtures, key):
 
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
@@ -216,3 +234,23 @@ def test_a_cell_of_unary_tests_passes(fixtures):
 def test_a_cell_in_no_form_of_unary_tests_is_reported(fixtures):
     (problem,) = expressions.check_tests(fixtures["loaves-from-one-to-five-or-above-nothing"], {}, "number")
     assert problem.startswith("a cell in no form FEEL has: ")
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
+@pytest.mark.parametrize("key, where", [
+    pytest.param(key, where, marks=pytest.mark.reads("audit-feel-expressions.md", key))
+    for key, where in (("null-and-loaves", "an and"), ("loaves-or-null-in-parentheses", "an or"), ("not-null", "a not"),
+                       ("if-null", "an if's condition"), ("some-loaf-satisfies-null", "a quantifier's test"))])
+def test_a_null_where_a_yes_or_no_is_read_is_reported(fixtures, key, where):
+    assert checked(fixtures, key)[1] == [f"{where} given a null, not a boolean"]
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "loaves-equal-to-null")
+def test_a_comparison_with_null_passes_as_a_side_of_an_and(fixtures):
+    assert checked(fixtures, "loaves-equal-to-null") == ("boolean", [])

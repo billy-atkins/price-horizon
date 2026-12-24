@@ -906,6 +906,145 @@
           **Timestamp:** 2026-01-01T00:00:01Z
       ```
 
+  - **Fixture:** log-review-settled-after-a-send-back \
+    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, plan-approval, apply, an `entered` entry sent back, then an adversarial-review entry of the version the design held before the send-back, with no start logged for it \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.0 \
+          **Reason:** sent back
+
+        - **Entry:** adversarial-review-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.0
+      ```
+
+  - **Fixture:** log-review-settled-after-a-reassessment \
+    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, a design-reassessment for a changed foundation, then an adversarial-review entry of the major version before the reassessment, with no start logged for it \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** design-reassessment-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 2.0.0 \
+          **Cause:** changed foundation: quay-rebuilt gone
+
+        - **Entry:** adversarial-review-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0
+      ```
+
+  - **Fixture:** log-review-settled-after-a-steer-to-the-frame \
+    **Holds:** a Steering Decisions section holding one steer whose Changes names the Scope, and a Design Log Entries section with no history boundary: goals-agreed, a `steer` entry naming that steer, then an adversarial-review entry of the version before the steer, with no start logged for it \
+    **Snippet:**
+
+      ```markdown
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** guide-covers-winter \
+          **Changes:** the Scope
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.1.0 \
+          **Steering Decision:** guide-covers-winter
+
+        - **Entry:** adversarial-review-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0
+      ```
+
+  - **Fixture:** log-review-of-a-later-version-than-the-steer \
+    **Holds:** a Steering Decisions section holding one steer whose Changes names the Scope, and a Design Log Entries section with no history boundary: goals-agreed, a `steer` entry naming that steer, then an adversarial-review entry of the version the steer raised, with no start logged for it \
+    **Snippet:**
+
+      ```markdown
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** guide-covers-winter \
+          **Changes:** the Scope
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.1.0 \
+          **Steering Decision:** guide-covers-winter
+
+        - **Entry:** adversarial-review-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.1.0
+      ```
+
+  - **Fixture:** log-review-started-after-a-send-back \
+    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, apply, an `entered` entry sent back, a review-started naming the review, then that adversarial-review entry, all of one version \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0 \
+          **Reason:** sent back
+
+        - **Entry:** review-started-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.0 \
+          **Activity:** {"subject":"adversarial-review-1"}
+
+        - **Entry:** adversarial-review-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.0
+      ```
+
   - **Fixture:** log-frame-withdrawn \
     **Holds:** a Design Log Entries section whose goals-agreed, frame-agreed and drafting-finished entries are followed by a frame-invalidated naming changed goals \
     **Snippet:**
@@ -1367,6 +1506,60 @@
         - **Entry:** applied-without-commit-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Activity:** {"subject":"apply-1"}
+      ```
+
+  - **Fixture:** log-apply-authorized-before-the-rebuilds-approval \
+    **Holds:** a Design Log Entries section whose plan-approval stands before a design-reassessment, and whose apply-authorized and apply stand after it with no approval of the new major version \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** design-reassessment-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Cause:** changed foundation: quay-rebuilt gone
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Activity:** {"subject":"design-reassessment-1","value":["yes","yes","design-reassessment-1"]}
+
+        - **Entry:** apply-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z
+      ```
+
+  - **Fixture:** log-apply-authorized-after-the-plans-approval \
+    **Holds:** a Design Log Entries section whose plan-approval, apply-authorized and apply stand in order within one major version \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"plan-approval-1","value":["yes","yes","plan-approval-1"]}
+
+        - **Entry:** apply-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z
       ```
 
   - **Fixture:** log-branch-unknown-base \

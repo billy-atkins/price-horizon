@@ -1091,7 +1091,7 @@ def two_rounds(work, fixtures):
 def test_worked_cases_follow_each_changed_cause_and_settled_flaw(fixtures, work):
     root = two_rounds(work, fixtures)
     ctx = {"entry": "self-review-2", "entries": SINCE_THE_FIRST, "record": [], "applied": False,
-           "round": dd.round_change_followed(root / DESIGN, SINCE_THE_FIRST, False, root)}
+           "rounds": dd.rounds_since_the_last_reading(root / DESIGN, SINCE_THE_FIRST, root)}
     assert dict(dd.required_checks(ctx))[dd.WORKED_CASE] == [
         (POST_APPLY_ROUND, "Causes", "Cause: winter"), (POST_APPLY_ROUND, "Findings", "Finding: last-crossing"),
         (SECOND, "Causes", "Cause: spelling")]
@@ -1103,4 +1103,26 @@ def test_worked_cases_follow_each_changed_cause_and_settled_flaw(fixtures, work)
 @pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-adversarial-review-making-a-tactical-fix")
 def test_rounds_a_self_review_already_followed_ask_no_more_worked_cases(fixtures, work):
     root = two_rounds(work, fixtures)
-    assert dd.round_change_followed(root / DESIGN, SINCE_THE_FIRST + [("self-review", 2, {})], False, root) == []
+    assert dd.rounds_since_the_last_reading(root / DESIGN, SINCE_THE_FIRST + [("self-review", 2, {})], root) == []
+
+
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.parametrize("since, follows", [
+    ([], True), ([("self-review", 2, {})], False), ([("adversarial-review", 3, {})], False),
+    ([("entered", 1, {"Reason": "sent back"})], False),
+], ids=["at-once", "after-another-self-review", "after-a-round-changing-nothing", "in-a-later-phase"])
+@pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-adversarial-review-making-a-tactical-fix")
+def test_a_self_review_follows_only_the_last_rounds_change_of_its_phase(fixtures, work, since, follows):
+    root = two_rounds(work, fixtures)
+    assert dd.follows_a_rounds_change(root / DESIGN, SINCE_THE_FIRST + since, False) is follows
+
+
+@pytest.mark.action("--show-phase")
+@pytest.mark.passes
+def test_a_phases_record_holds_every_report_of_the_phase_that_binds(work):
+    log = [("self-review", 1, {}), ("entered", 1, {"Reason": "sent back"}), ("self-review", 2, {}), ("handed-off-judgment", 1, {}),
+           ("plan-change", 1, {}), ("adversarial-review", 1, {})]
+    record = dd.phase_record(work / DESIGN, log, False, work)
+    assert [path for path, _ in record] == [REPORTS + "/self-review/2.md", REPORTS + "/handed-off-judgment/1.md",
+                                            REPORTS + "/adversarial-review/1.md"]

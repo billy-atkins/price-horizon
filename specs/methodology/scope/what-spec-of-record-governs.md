@@ -4,15 +4,21 @@ Spec of Record places each file it governs in one tree of scopes. Its root, `spe
 
 A path naming a directory names each file beneath it. No file is named by two scopes. A file lies in the scope naming it and in each scope above that one. [`§ What Spec of Record Governs § Scopes`](#scopes) names each path once. Every other text saying which files a scope holds cites it.
 
-A file no scope names is outside the scope. A design may still change one, as [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) has it. Such a file lies in `other` among the design's sub-scopes, so no file a design changes goes unplaced. A project's root `AGENTS.md` holds that project's own instructions, and the project sets what those instructions reach. [`§ What Spec of Record Governs § The Rules That Reach a File`](#the-rules-that-reach-a-file) says which of the methodology's rules reach each file.
+A file no scope names is outside the scope. A design may still change one, as [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) has it. Such a file lies in `other` among the design's sub-scopes. No file a design changes then goes unplaced. A project's root `AGENTS.md` holds that project's own instructions, and the project sets what those instructions reach. [`§ What Spec of Record Governs § The Rules That Reach a File`](#the-rules-that-reach-a-file) says which of the methodology's rules reach each file.
 
 **What a reader names.** Each reader of the scope's files says what it reads:
-- A search names its target.
-- A script names the scopes it asks the scripts' listing for.
-- A check names its Reads ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)).
-- An audit names its Reads and its unit.
-- A design's work, and its reviews, are bounded by the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)).
-- From what the design writes, the builder also zooms out to the reach [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`](/specs/methodology/design-workflow/design-refactor-refine.md#the-zoom-out) gives.
+
+**Reference Key:** Reader \
+**Required:** Names
+
+| Reader | Names |
+|---|---|
+| a search | its target |
+| a script | the scopes whose files it reads |
+| a check | its Reads ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)) |
+| an audit | its Reads and its unit |
+| a design's work, and its reviews | the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) |
+| the builder zooming out from what the design writes | the reach [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`](/specs/methodology/design-workflow/design-refactor-refine.md#the-zoom-out) gives |
 
 Where a reader names a scope, it names that scope's operative files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). It also names each operative file that [`§ What Spec of Record Governs § A File Serving Several Sub-scopes`](#a-file-serving-several-sub-scopes) places in that scope, or in a sub-scope beneath it, for a run. So a reader of either kind of specs reads the root overviews.
 
@@ -20,7 +26,7 @@ Where a reader names a scope, it names that scope's operative files ([`specs/met
 
 ### Scope
 
-A Scope is one part of the tree. It is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)), its records standing in [`§ What Spec of Record Governs § Scopes`](#scopes):
+A Scope ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)), its records standing in [`§ What Spec of Record Governs § Scopes`](#scopes):
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Scopes \
@@ -77,7 +83,7 @@ A Scope is one part of the tree. It is a record type ([`specs/methodology/modeli
     **Parent:** spec-of-record \
     **Holds:** the application's code, governed code and the wiring connecting it \
     **Named By:**
-      - the code roots the technical specs' stack names ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack))
+      - the code roots the technical specs' stack names, less the paths it excludes ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack))
 
   - **Name:** documentation \
     **Parent:** spec-of-record \
@@ -196,12 +202,12 @@ tests/
 ```
 
 The tree:
-- names the methodology's files and folders, since they hold the rules every task depends on, and describes none of them;
-- draws each folder of the methodology by its name alone, whatever laid it out, leaving its files to the folder's own `index.md`;
-- draws a directory's overview only where one stands ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail));
-- stops at `product/` and `technical/`, whose files grow with the product;
-- leaves the working files to [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file), which names them;
-- does not draw code, which sits wherever a project keeps it.
+- names the methodology's files and folders and describes none of them. They hold the rules every task depends on.
+- draws each folder of the methodology by its name alone, whatever laid it out. The folder's `index.md` lists its files.
+- draws a directory's overview only where one stands ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)).
+- stops at `product/` and `technical/`. Their files grow with the product.
+- leaves out the working files. [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) names them.
+- leaves out the code. Each project keeps its code where it chooses.
 
 A directory's `index.md` describes each of the directory's files, as [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) has it.
 

@@ -28,3 +28,22 @@ def test_a_list_of_a_cited_record_type_passes(fixtures):
 def test_a_list_of_records_named_in_words_is_reported(fixtures):
     assert findings(fixtures, "beds-holding-plantings-in-words") == [
         (RULE, 26, "a Values cell in none of its forms: a list of plantings")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-record-values.md", "beds-each-holding-a-table")
+def test_two_records_each_nesting_a_table_pass(fixtures):
+    found, _, _ = constructs.run_checks({"specs/application/beds.md": fixtures["beds-each-holding-a-table"]})
+    assert found == []
+
+
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-record-values.md", "bed-fields-required-on-conditions")
+def test_under_a_changed_convention_a_condition_opening_with_no_listed_word_is_reported(fixtures):
+    found = []
+    with constructs.drafted_copy({}, {"Field.Required": ("yes", "no")}):
+        constructs.check_decisions(BEDS, fixtures["bed-fields-required-on-conditions"], found)
+    assert [(line, message) for _, _, line, message in found if "Required marker" in message] == [
+        (13, "invalid Required marker: after harvest, expected yes or no or a condition")]

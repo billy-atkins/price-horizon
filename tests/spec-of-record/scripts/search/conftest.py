@@ -26,7 +26,8 @@ import pytest
 # as it runs. A path ending in a slash names each file beneath it.
 SCRIPT_FILES = (".ai/skills/lib/search.py", ".ai/skills/lib/design_documents.py", ".ai/skills/lib/reading.py", ".ai/skills/lib/spec_text.py", ".ai/skills/lib/citation_links.py",
                 ".ai/skills/lib/code_checks.py", ".ai/skills/lib/constructs.py", ".ai/skills/lib/expressions.py",
-                ".ai/skills/lib/external_references.py", ".ai/skills/lib/runtime.py", ".ai/skills/lib/languages.py", ".ai/skills/search-spec-of-record-scope/scripts/")
+                ".ai/skills/lib/external_references.py", ".ai/skills/lib/runtime.py", ".ai/skills/lib/languages.py", ".ai/skills/lib/record_types.py",
+                ".ai/skills/search-spec-of-record-scope/scripts/")
 FORM_FILES = ("specs/methodology/external-references.md",
               "specs/methodology/modeling-constructs.md",
               "specs/methodology/scope/what-spec-of-record-governs.md")

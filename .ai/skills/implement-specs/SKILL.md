@@ -1,6 +1,6 @@
 ---
 name: implement-specs
-description: Design and write the code that carries the application specs out. Use when specs have been applied and the code must follow them, the first time or after they change; when governed code, the tests that check a spec among it, is to be written, fixed or restructured; or when wiring must connect it. It plans the code from the specs as a design document whose steps state outcomes, and takes the plan through Design, Refactor, Refine, a validation review and an adversarial review for the user to approve or steer. At the apply it writes the governed code with its app-spec annotations, the tests among it, and the wiring. It then makes its self-review, and takes the code through a post-apply review, the user's review and `audit-spec-implementation`'s audit.
+description: Design and write the code that carries the application specs out. Use when specs have been applied and the code must follow them, the first time or after they change. Use it when governed code is to be written, fixed or restructured, the tests that check a spec among it. Use it too when wiring must connect governed code. It plans the code from the specs as a design document whose steps state outcomes, and takes the plan through Design, Refactor, Refine, a validation review and an adversarial review for the user to approve or steer. At the apply it writes the governed code with its app-spec annotations, the tests among it, and the wiring. It then makes its self-review, and takes the code through a post-apply review, the user's review and `audit-spec-implementation`'s audit.
 ---
 
 # Implementing the specs
@@ -19,7 +19,7 @@ Using this skill, you are the builder (`specs/methodology/glossary/glossary.md`)
 
 Take each step where this Workflow names it. `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` holds the steps every design takes, and this Workflow cites each by its section. What a step adds to its citation is for a design changing code.
 
-The actions the steps name are flags of `.ai/skills/implement-specs/scripts/implement-specs.py`. Take in what each action reports, and each refusal, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The workstack actions read every skill's plans folder. They print a design outside `.ai/plans/implement-specs/` as its plans folder's name, a slash and its Name.
+The actions the steps name are flags of `.ai/skills/implement-specs/scripts/implement-specs.py`. Take in what each action reports, and each refusal, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The workstack actions print a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named.
 
 Each step runs in the phase its work belongs to (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`). A step deciding what the code does runs on the design's plan steps, before the plan's approval. A step writing the code, or checking what was written, runs at the apply. A step saying when it runs, as `§ Workflow § Stop at annotations out of sync` does, runs then.
 
@@ -39,7 +39,7 @@ A change to what governed code must do that no spec yet states goes to the specs
 
 ### Free the design before any other act on it
 
-Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design`. For a new design, copy `.ai/skills/implement-specs/references/design-document-form-template.md` into `.ai/plans/implement-specs/`. Its Scope is `code`, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. A freed design begins again so that the code is designed against the specs it will carry out, not the specs it was first drafted from.
+Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design`. For a new design, copy `.ai/skills/implement-specs/references/design-document-form-template.md` into `.ai/plans/implement-specs/`. Its Scope is `code`, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. Freeing it first has the code designed against the specs it will carry out, not the specs it was first drafted from.
 
 ### Record the work as it happens
 
@@ -52,22 +52,22 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 Write the design as the persona `specs/methodology/spec-placement/personas.md § Personas` gives the code. Then find what it carries out:
 - Hold it to one product module, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § One Product Module` has it.
-- Read fresh what `specs/methodology/spec-placement/product-module.md § A Product Module` has a change to that module's code read, in the order `specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure` sets. Follow a section's citations rather than loading whole files beyond the module.
+- Read fresh what `specs/methodology/spec-placement/product-module.md § A Product Module` has a change to that module's code read. Read it in the order `specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure` sets. Follow a section's citations rather than loading whole files beyond the module.
 - Locate the work, and assess any missing decision, as `specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure` directs.
-- Stop at a gap in the module's specs, or at a local environment `specs/methodology/spec-placement/environments.md § Environments` finds missing. Bring the gap to the user by `§ Workflow § Sort each steer, and each gap you find`.
+- Stop at a gap in the module's specs, a spec the code needs that no file states among them. Stop too where the specs give no local environment, or one lacking a build, lint or test task, as `specs/methodology/spec-placement/environments.md § Environments` has it. Bring the gap to the user by `§ Workflow § Sort each steer, and each gap you find`.
 
-Agree the goals by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing the Goals`.
+Agree on the goals by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing on the Goals`.
 
 Research the sweep of the specs and the code by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep`. For a change to code:
 - Ask a search for citers of each spec section the code carries out. It finds the annotations of the code carrying the section out, so the codebase is not read to find them.
 - Ask a search by terms of each term the change names, in whatever form it takes.
 - Ask a search by meaning of each rule the code carries out.
 
-Write the frame by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Writing the Frame`, and agree it by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing the Frame`.
+Write the frame by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Writing the Frame`. Agree on it by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing on the Frame`.
 
 #### Draft Each Step
 
-Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Drafting a Step` for each step. Have each of its Objectives state what the applied code does for the specs it carries out, or what its tests check, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. So an Objective names no unit, no name the apply writes, no place in a file and no annotation.
+Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Drafting a Step` for each step. Have each of its Objectives state what the applied code does for the specs it carries out, or what its tests check, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. So an Objective names no unit and no annotation.
 
 Check the plan by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Checking the Plan by Script`. Hand anything the script cannot decide to a cold agent, by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Cold Agent's Report`. Record a search you run for your own check by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording a Search`.
 
@@ -90,13 +90,19 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 Sort each steer once you record it, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § The Builder Designs, the User Steers` sorts it, into one this design takes and one a design changing the specs takes. Where a steer could be either, ask the user, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked. Record a steer another design takes where `specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work` has it recorded. Name the spawned design in this design's Depends On Designs, and stop this design's work as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` has a design that comes to name an unfinished design wait.
 
-Bring the user each gap you find, a spec the code needs that none states or a local environment that is missing. Offer to open a linked design through `.ai/skills/design-specs/`, giving the decision, its evidence and the work it blocks. A design spawned for a gap is named in this design's Depends On Designs, as for a steer.
+Bring the user each gap you find:
+- A spec the code needs that no file states is a gap, since `specs/methodology/code.md § Changing Code` has such a change start in the specs.
+- `specs/methodology/spec-placement/product-module.md § A Product Module` says what is a gap in the module's specs.
+- `specs/methodology/spec-placement/environments.md § Environments` says what is a gap in the local environment.
+- `specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure` says what your account of a gap names.
+
+Offer to open a linked design for the gap through `.ai/skills/design-specs/`. A design spawned for a gap is named in this design's Depends On Designs, as for a steer.
 
 At any step, bring the user each other problem by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Problem the Design Did Not Cause`.
 
 ### Design, Refactor, Refine, then the reviews
 
-Take the design through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Design Through Its Reviews`, state by state. At its states these are due:
+Take the design through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Design Through Its Reviews`, state by state. Some of its states take a step of their own:
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § The Builder's Own Findings`, for what your pass or your self-review finds.
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Round's Settling`, once a review hands its report back.
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Report's Stamp and Its Entry`, as the settling of each check ends.
@@ -111,7 +117,7 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Writing What the Steps Call For`, writing each step's code.
 
-Of a change the steps do not hold, ask first whether it would have governed code do what no spec states. Where it would, bring it to the user as a gap in the specs, by `§ Workflow § Sort each steer, and each gap you find`, even where the shared step would have it made in place. It goes to the specs first.
+Of a change the steps do not hold, ask first whether it would have governed code do what no spec states. Where it would, bring it to the user as a gap in the specs, by `§ Workflow § Sort each steer, and each gap you find`, even where the shared step would have it made in place.
 
 The rules give each part of the code its form:
 - `specs/methodology/code.md § Citing the Specs From Code` gives each unit of governed code its app-spec annotations, how narrow they are and where they sit.
@@ -129,6 +135,6 @@ Once every unit is written, run every build, lint and test task of the local env
 
 Then take the applied work through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews`, state by state, with the settling and stamping steps `§ Workflow § Design, Refactor, Refine, then the reviews` names due there too. An annotation breaking `specs/methodology/code.md § Citing the Specs From Code` is settled there as the scripts' other findings are.
 
-Then take these, in this order:
+The audits then come before the finish:
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits`, at auditing.
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Finishing the Design`, at awaiting the commit, and at a send-back or an abandonment.

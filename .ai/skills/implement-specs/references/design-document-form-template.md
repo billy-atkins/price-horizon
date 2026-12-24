@@ -7,7 +7,7 @@
 **Scope:** code \
 **Spawned By:** {a design document's Name, or none (`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`)} \
 **Depends On Designs:** {design documents' Names, separated by semicolons, or none (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} \
-**Validated:** none
+**Validated:** {none, until the design script writes the stamp (`specs/methodology/working-files/stamp.md § A Stamp`)}
 
 ## The Problem
 
@@ -26,11 +26,11 @@
 {this section only where `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has it required; then the original binding and each later change:}
 
 **Records:**
-  - **Binding:** {a unique slug (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
-    **Record:** {the record's stable identity (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
-    **Kind:** {goal or objective (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
-    **From:** {the first version it holds in (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
-    **Name:** {the name's spelling, left out at retirement (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)}
+  - **Binding:** {a unique slug (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
+    **Record:** {the record's stable identity (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
+    **Kind:** {goal or objective (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
+    **From:** {the first version it holds in (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
+    **Name:** {the name's spelling, left out at retirement (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)}
 
 ## The Design Frame
 
@@ -62,11 +62,11 @@
 {Omit unless earlier questions carry into the agreed goals. (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)}
 
 **Links:**
-  - **Link:** {unique key (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)} \
-    **Earlier Major:** {original major version (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)} \
-    **Original Goal:** {goal at the original reading (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)} \
-    **Goal:** {current goal (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)} \
-    **Basis:** {which question remains, why and what it depends on (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)}
+  - **Link:** {unique key (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
+    **Earlier Major:** {original major version (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
+    **Original Goal:** {goal at the original reading (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
+    **Goal:** {current goal (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
+    **Basis:** {which question remains, why and what it depends on (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)}
 
 ### Approach
 
@@ -108,7 +108,7 @@
     **What:** {where the step changes and creates: each place it changes, and each directory it creates under (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Why:** {why the step is needed (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Depends On Steps:** {none, or a list of steps' Names, one to an item (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
-    **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed. It holds a Draft for each place the step drafts (`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`).}
+    **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed. It holds a Draft for each place the step drafts (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`).}
       - **Place:** {the one place the Draft stands for, by its full path, within its step's What, citing the files as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft` has a Place cite them} \
         **Operation:** {the keyed change, where required by `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`} \
         **Snippet:**

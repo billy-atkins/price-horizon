@@ -101,9 +101,11 @@ The passage attaches "for now" to an adopted decision.
 
 For additional reasoning a future designer may need when considering an alternative, apply [`specs/methodology/spec-placement/design-decision.md § Design Decision`](/specs/methodology/spec-placement/design-decision.md#design-decision).
 
-**The test.** Whether a comparison passes is decided by its answers to the questions:
+### Which Comparisons Pass
+
+A comparison passes or fails by its answers to the questions:
 - **States a timeless principle?** The comparison states a design principle a cold reader can apply elsewhere.
-- **Drawn against a live question?** The comparison is drawn against something the reader has a live, document-supported reason to ask about: an alternative the reader could plausibly have arrived at alone, whether or not an author once did.
+- **Drawn against a live question?** The document itself gives the reader a reason to ask about the other side of the comparison. The reader could plausibly have arrived at it alone, or would otherwise take the one thing for the other. Whether an author once considered it does not matter.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** States a timeless principle?, Drawn against a live question? \

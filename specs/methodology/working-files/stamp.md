@@ -17,7 +17,7 @@ The form a stamp is used in names the field holding the stamp, the fields and se
 **Records:**
   - **Name:** writing-a-validation-stamp \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Separate the UTC timestamp from the digest with a space.
+    **Expected Behavior:** Separate the UTC timestamp from the content hash with a space.
 
 #### Specimen
 

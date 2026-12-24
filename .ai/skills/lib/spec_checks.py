@@ -50,10 +50,10 @@ ABBREVIATION_RULE = "glossary/using-an-abbreviation.md § Using an Abbreviation"
 RECORDED_ABBREVIATION = re.compile(r"\(abbreviated ([^)]*)\)")
 # the text a diagram shows its reader: a node's label, an edge's label, a quoted string
 DIAGRAM_LABEL = re.compile(r'\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|"[^"]*"|\|[^|]*\|')
-COVERAGE_RULE = "scope/rules-and-skills.md § Rules and Skills"
-# The methodology table naming the audit reading each section stating rules:
-# (section heading, the column naming the sections)
-COVERAGE_TABLES = (("Specification Reading Checks", "Enforces"),)
+COVERAGE_RULE = "scope/rules-and-skills.md § Rules and Skills § What Covers a Section"
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Checks a Rule
+# the file whose rules the checks reading the code enforce, every other file's being the specification audit's
+CODE_RULES = "specs/methodology/code.md"
 # the records naming each section stating operating rules, and where they stand
 LEDGER = "specs/methodology/scope/rules-and-skills.md"
 SKIPPED_STEP_HOME = LEDGER + " § Rules and Skills § Skipped Step"
@@ -83,7 +83,6 @@ LAYER = {"methodology": "specs/methodology/", "product": "specs/application/prod
          "technical": "specs/application/technical/"}
 
 CITATION = constructs.CITATION  # the form written once, in constructs, which its construct checks read too
-LOOSE_SECTION = re.compile(r'(?<!`)§')
 # what a check of prose leaves aside by where a line stands, as the one reading gives it
 NOT_PROSE = (reading.HEADING, reading.TABLE, reading.THEMATIC_BREAK)
 
@@ -165,6 +164,7 @@ CANDIDATE = [
 NUMBERED_COMMENT = re.compile(r'^\s*(?:#\s*)?\d+[.)]\s')
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 def unnamed_record_sections(r, body):
     """The lineage of each section of file `r` holding a Records field whose title is the Plural Name of no type
     whose records may sit there."""
@@ -248,7 +248,7 @@ def _record_findings(host, body, found, r, offset):
 # @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference
 # @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
-def _check_records(records, spec, host, r, at, found, scope):
+def _check_records(records, spec, host, r, at, found, collection):
     """Each record of one collection, a record section's own items or the records one field holds, against its type:
     its fields, their order, its required fields, its values, its identifying values and its unique fields, a construct
     nested beneath a field only where the field's Holds cites the rule of a nested construct, and each field holding
@@ -257,11 +257,11 @@ def _check_records(records, spec, host, r, at, found, scope):
     for rec in records:
         line = at(rec[0][2])
         if rec[0][0] is None:
-            found.append((home, r, line, f"an item of {scope} that is no record of its type, opening with no field"))
+            found.append((home, r, line, f"an item of {collection} that is no record of its type, opening with no field"))
             continue
         keys = [key for key, _, _ in rec]
         if keys[0] not in spec["fields"]:
-            found.append((home, r, line, f"an item of {scope} that is no record of its type, opening with no field its type gives: {keys[0]}"))
+            found.append((home, r, line, f"an item of {collection} that is no record of its type, opening with no field its type gives: {keys[0]}"))
             continue
         if keys != [f for f in spec["fields"] if f in keys] or any(k not in spec["fields"] for k in keys):
             found.append((home, r, line, constructs.block_refusal("a record", keys, spec["fields"], spec["required"])))
@@ -304,11 +304,11 @@ def _check_records(records, spec, host, r, at, found, scope):
                 found.append((RECORD_FORM, r, line, f"an identifying value left blank: {key}"))
         ident = tuple(str(values.get(key, "")) for key in spec["identifying"])
         if ident in names:
-            found.append((RECORD_FORM, r, line, f"two records of {scope} share their identifying values: {ident}"))
+            found.append((RECORD_FORM, r, line, f"two records of {collection} share their identifying values: {ident}"))
         names.add(ident)
         for key in [f for f in spec["unique"] if [f] != spec["identifying"]]:
             if values.get(key) and (key, str(values[key])) in given:
-                found.append((RECORD_FORM, r, line, f"two records of {scope} share a value of {key}, a field unique on its own: {values[key]}"))
+                found.append((RECORD_FORM, r, line, f"two records of {collection} share a value of {key}, a field unique on its own: {values[key]}"))
             given.add((key, str(values.get(key))))
         if spec["home"] in IMPACTS_CITED and "Impacts" in values and not CITATION.search(str(values["Impacts"])):
             found.append((home, r, line, "a record's Impacts carries no section citation"))
@@ -338,7 +338,7 @@ def environment_findings(r, body, found, text_of=None):
 def _environments_in(r, body, found, rule):
     """One file's environments, checked -> how many are local: a file's top-level sections, or, in the document's one
     file where it has one top-level section, that section's children."""
-    lines, local, opening = body.split("\n"), 0, set()
+    lines, stands, local, opening = body.split("\n"), reading.lines(body), 0, set()
     secs = sorted(sections(body).items(), key=lambda x: x[1][0])
     depth = 1 if r == ENVIRONMENTS and sum(" § " not in lin for lin, _ in secs) == 1 else 0
     for lineage, (h, end) in secs:
@@ -353,9 +353,11 @@ def _environments_in(r, body, found, rule):
         opening.add(j)
         local += mm.group(1) == "local"
     for i, line in enumerate(lines):
+        if stands[i].fenced:
+            continue
         if line.lstrip().startswith("**Kind:**") and i not in opening:
             found.append((rule, r, i + 1, "a Kind field other than the one opening an environment's section"))
-        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("| ") else []
+        cells = constructs._cells(line) if stands[i].kind == reading.TABLE and not (i and stands[i - 1].kind == reading.TABLE) else []
         if cells[:1] == ["Tool"] and (cells[:3] != ["Tool", "Version", "Purpose"] or len(cells) < 4):
             found.append((rule, r, i + 1, "a tools table not headed Tool, Version and Purpose with at least one install column after them"))
         if cells[:1] == ["Task"] and cells not in (["Task", "Command", "Does"], ["Task", "Command", "Does", "Runs On"]):
@@ -405,6 +407,7 @@ def _is_mapping(header, standards):
     return bool(header) and header[0] in standards and "Treatment" in header
 
 
+# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 def _mapping_formed(t):
     """Whether a mapping's opening fields and columns are those of its one form."""
     std = t["header"][0]
@@ -689,8 +692,9 @@ def direction(src_layer, path, rel, line, found, section=True):
 
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 def mapping_rule_findings(scope):
-    """The script's copy of the kinds of a departure's reason against the mapping's Departs For row; and each sentence of a methodology file, its overview and
-    its index aside, naming a departure from a registered standard, citing its mapping's row."""
+    """The script's copy of the kinds of a departure's reason, held to the mapping's Departs For row; and each sentence
+    of a methodology file naming a departure from a registered standard, in running text or in a table's cell, cites
+    its mapping's row. The overview, the indexes and a mapping's own table are left aside."""
     root = scope.root
     out = []
     # the copy is held to the file it copies where the scope holds that file, as the construct checks' copies are
@@ -706,14 +710,18 @@ def mapping_rule_findings(scope):
         rel = path.relative_to(root).as_posix()
         if rel == "specs/methodology/architecture.md":
             continue
-        lines = strip_fences(read(path)).split("\n")
+        lines, mapping = strip_fences(read(path)).split("\n"), False
         for n, line in enumerate(lines, 1):
             if line.startswith("|"):
-                continue
+                if n == 1 or not lines[n - 2].startswith("|"):
+                    mapping = _is_mapping(constructs._cells(line), scope.standards)
+                if mapping:
+                    continue
             after = next((l for l in lines[n:] if l.strip()), "")
             f = opens_key(after)
             opens = re.match(r"(.+) Elements$", (f["value"] or "").strip()) if f and f["key"] == "Table Name" else None
-            for sentence in re.split(r"(?<=\.)\s+(?=[A-Z`])", line):
+            texts = constructs._cells(line) if line.startswith("|") else [line]
+            for sentence in (s for text in texts for s in re.split(r"(?<=\.)\s+(?=[A-Z`])", text)):
                 # a sentence opening a mapping, ending at a colon before the mapping's table, names no departure of its own
                 for m in named.finditer(sentence):
                     std = "DMN" if m["n"] == "FEEL" else m["n"]
@@ -865,12 +873,8 @@ class Scope:
 # The checks of one file: each takes a file's path and its text, its citations' links stripped, and gives
 # [(rule, line, message)].
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
 def block_field_findings(path, text):
-    """Each block of fields ends each line a field's key directly follows with one space and a backslash, and no
-    other, a fenced block of Markdown and a construct nested beneath a field among them."""
+    """What the one reader of a block of fields finds wrong in the file, handed on whole."""
     return block_findings(text)
 
 
@@ -977,7 +981,7 @@ def loose_section_findings(path, text):
     return [(WRITING_A_CITATION, number, "a § outside a backtick span")
             for first, block in _inline_blocks(text, include_indented=True)
             for number, line in enumerate(reading.SPAN.sub(_blank_span, block).split("\n"), first)
-            if LOOSE_SECTION.search(line)]
+            if "§" in line]
 
 
 # @canon-spec specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
@@ -1136,10 +1140,17 @@ def skill_citation_findings(path, text, scope):
 
 
 def technical_list(text):
-    """-> [(line, path)] of each entry of the technical-specs list a file's front matter holds."""
-    held = [ln for ln in reading.lines(text) if ln.kind == reading.FRONT_MATTER]
-    entries = [(ln.number, re.fullmatch(r"\s*-\s+(\S+\.md)\s*", ln.text)) for ln in held]
-    return [(n, m.group(1)) for n, m in entries if m] if any("technical-specs:" in ln.text for ln in held) else []
+    """-> [(line, entry)] of each entry of the technical-specs list a file's front matter holds, whatever it names."""
+    out, inside = [], False
+    for ln in reading.lines(text):
+        if ln.kind != reading.FRONT_MATTER:
+            break
+        entry = re.fullmatch(r"\s*-\s+(\S.*?)\s*", ln.text)
+        if entry and inside:
+            out.append((ln.number, entry.group(1)))
+        elif ln.text.strip():
+            inside = ln.text.strip() == "technical-specs:"
+    return out
 
 
 # @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
@@ -1226,8 +1237,7 @@ def index_findings(scope):
             found.append((WHERE_A_FILE_GOES, rel_d, 0, "directory has no index.md"))
             continue
         named = set(re.findall(r'^\|\s*`([^`]+)`', read(idx), re.M))
-        present = {c.name + ("/" if c.is_dir() else "") for c in d.iterdir()
-                   if c.name != "index.md" and (c.is_dir() or c.suffix == ".md")}
+        present = {c.name + ("/" if c.is_dir() else "") for c in d.iterdir() if c.name != "index.md"}
         found += [(WHERE_A_FILE_GOES, rel_d + "/index.md", 0, f"no row names {n}") for n in sorted(present - named)]
         found += [(WHERE_A_FILE_GOES, rel_d + "/index.md", 0, f"a row names {n}, which is not here") for n in sorted(named - present)]
     return found
@@ -1254,8 +1264,6 @@ def in_place(root, path):
     return root / path
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def first_table(text, title, column=None, level=2):
     """-> (header cells, rows of cells) of the table in the section at the given level titled `title` that
     record_types.table_holding finds by `column`, its key's columns first; or None."""
@@ -1284,7 +1292,7 @@ def workflow_citations(root):
 SHARED_STEPS = "specs/methodology/design-workflow/builders-steps.md"
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def shared_step_citations(root, due):
     """-> {(path, section)} the shared steps due cite, and those of each shared step they cite in turn. A section's
     own text alone is its step, so citing the whole home takes none of the steps under it."""
@@ -1299,33 +1307,31 @@ def shared_step_citations(root, due):
     return cited
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+def sections_enforced(text, title, home):
+    """-> {(path, section)} each section the Enforces column of the check table under `title` cites, the table read from
+    the text of the file `home`, or None where that file holds no such table."""
+    table = first_table(text, title, "Enforces")
+    if table is None:
+        return None
+    k = table[0].index("Enforces")
+    cited = (resolve(m.group(1), home) for row in table[1] for m in CITATION.finditer(row[k] if k < len(row) else ""))
+    return {(path.strip(), target.strip()) for path, target in cited if target}
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def coverage_findings(scope):
-    """Every section of the specs' entry point and of the methodology's files, its overview aside, is
-    named, itself or through a section it sits under, in the column naming the sections in the methodology's
-    specification reading table, or in the Sections of a Skipped Step record beside the
-    record type's declaration, or, for a section of the canon's rules for code, in the methodology's code reading table;
-    or is named by a record section of checks standing directly under it, which names no section under
-    that one; and each section stating operating rules is cited, itself or through a section it
-    sits under, by a step of a registered skill's Workflow, or by a shared step such a step reaches, which is
-    where its step is found. A record
-    section of checks holds records and no rule, so none is reported."""
+    """Every section stating a rule, of the specs' entry point and of the methodology's files, is covered: named, itself
+    or through a section it sits under, by the table of the audit reading it or by a Skipped Step, or holding a check's
+    record directly under it. A section stating operating rules is also cited by a step of a registered skill's
+    Workflow, or by a shared step such a step reaches."""
     root = scope.root
-    sk = in_place(root, READING_CHECKS)
-    if not sk.exists():
+    of_specs, of_code = in_place(root, READING_CHECKS), in_place(root, CODE_READING_CHECKS)
+    if not of_specs.exists():
         return [(COVERAGE_RULE, READING_CHECKS, 0, "the specification reading checks are missing, so no rule's check is named")]
-    text, named, operating, found = read(sk), set(), set(), []
-    for title, column in COVERAGE_TABLES:
-        table = first_table(text, title, column)
-        if table is None:
-            found.append((COVERAGE_RULE, READING_CHECKS, 0, f"no {column} column in a table under {title}"))
-            continue
-        k = table[0].index(column)
-        for row in table[1]:
-            for m in CITATION.finditer(row[k] if k < len(row) else ""):
-                path, target = resolve(m.group(1), READING_CHECKS)
-                if target:
-                    named.add((path.strip(), target.strip()))
+    operating, found = set(), []
+    by_specs = sections_enforced(read(of_specs), "Specification Reading Checks", READING_CHECKS)
+    if by_specs is None:
+        found.append((COVERAGE_RULE, READING_CHECKS, 0, "no Enforces column in a table under Specification Reading Checks"))
     # each section a Skipped Step's Sections names states operating rules
     ledger = read(in_place(root, LEDGER)) if in_place(root, LEDGER).exists() else ""
     held = [lin for lin in sections(ledger) if lin == SKIPPED_STEPS_AT
@@ -1338,19 +1344,11 @@ def coverage_findings(scope):
                 for m in CITATION.finditer(str(value) if key == "Sections" else ""):
                     path, target = resolve(m.group(1), LEDGER)
                     if target:
-                        named.add((path.strip(), target.strip()))
                         operating.add((path.strip(), target.strip()))
-    # a section of the canon's rules for code is named by the check on code
-    checks = in_place(root, CODE_READING_CHECKS)
-    table = first_table(read(checks), "Code Reading Checks", "Enforces") if checks.exists() else None
-    if table is None:
+    by_code = sections_enforced(read(of_code), "Code Reading Checks", CODE_READING_CHECKS) if of_code.exists() else None
+    if by_code is None:
         found.append((COVERAGE_RULE, CODE_READING_CHECKS, 0, "no table of the code's checks, so no rule for code is named"))
-    for row in table[1] if table else []:
-        k = table[0].index("Enforces")
-        for m in CITATION.finditer(row[k] if k < len(row) else ""):
-            path, target = resolve(m.group(1), CODE_READING_CHECKS)
-            if target:
-                named.add((path.strip(), target.strip()))
+    named = operating | {at for at in by_specs or () if at[0] != CODE_RULES} | {at for at in by_code or () if at[0] == CODE_RULES}
     cited = workflow_citations(root)
     for path, target in sorted(operating):
         if path in scope.known and not any(p == path and (s == target or target.startswith(s + " § ")) for p, s in cited):
@@ -1359,10 +1357,10 @@ def coverage_findings(scope):
     for f in [root / SPECS_AGENTS] + methodology_files(root):
         rel = f.relative_to(root).as_posix()
         # no form template takes a check, told by its name
-        if not f.exists() or f.relative_to(root).as_posix() == "specs/methodology/architecture.md" or is_form_template(f.name):
+        if not f.exists() or rel == "specs/methodology/architecture.md" or is_form_template(f.name):
             continue
         lins = sections(read(f))
-        # a check's records stand under the section stating the rule it enforces
+        # a check's records stand under the section stating the rule it enforces, and hold no rule themselves
         records = {lin for lin in lins if (type_of(lin.split(" § ")[-1], rel) or {}).get("home") in CHECK_HOMES}
         for lin in lins:
             parts = lin.split(" § ")
@@ -1584,14 +1582,12 @@ def citation_spans(sentence):
 
 
 def inside_clause(before, after):
-    """-> whether a citation sits inside its clause: it neither closes the clause, nor stands in
-    parentheses or a quotation, nor opens its sentence, a lead-in or a list marker before it, nor
-    follows "as" or "per", as in "as `X` has it", nor takes a possessive; each of those is a name or a gloss.
-    The reader decides whether any other is a name."""
+    """-> whether a citation sits inside its clause: it neither closes the clause, nor stands in parentheses, nor opens
+    its sentence, a lead-in or a list marker before it, nor follows "as", a few words between them at most."""
     closes = re.match(r"\s*\)?\s*(?:[.;:,!?]|$)", after)
-    enclosed = before.count("(") > before.count(")") or before.count('"') % 2
+    enclosed = before.count("(") > before.count(")")
     opens = re.fullmatch(r"\s*(?:[-*]\s+|\d+\.\s+)?(?:\*\*[^*]*\*\*\s*)?", before)
-    named = re.search(r"\b(?:as|per)\s+(?:[\w-]+\s+){0,3}$", before, re.I) or after.startswith("'")
+    named = re.search(r"\bas\s+(?:[\w-]+\s+){0,3}$", before, re.I)
     return not (closes or enclosed or opens or named)
 
 
@@ -1630,6 +1626,8 @@ VENDOR_NAMES = re.compile(r"\b(Claude|Anthropic|OpenAI|Codex|GPT|Copilot|Cursor|
 # X, Y.", optional; a term's abbreviation is in its own column.
 OTHER_NAMES = re.compile(r'(?:\s*Also called ([^.]+)\.)?\s*$')
 BARE_TERM = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ,'-]*$")
+# @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+BARE_ABBREVIATION = re.compile(r"[A-Za-z0-9]+")
 TABLE_RULE = re.compile(r'^\|[\s|:-]+\|$', re.M)
 
 
@@ -1679,7 +1677,7 @@ def glossary_findings(scope):
     for n, term, abbreviation, others, definition, trail, width in rows:
         if width != 3:
             found.append((GLOSSARY_RULE, GLOSSARY, n, f"{term}: a row holds a term, its abbreviation or none, and a definition, nothing else"))
-        if abbreviation and not BARE_TERM.match(abbreviation):
+        if abbreviation and not BARE_ABBREVIATION.fullmatch(abbreviation):
             found.append((GLOSSARY_RULE, GLOSSARY, n, f"{term}: not a bare abbreviation: {abbreviation}"))
         if not BARE_TERM.match(term):
             found.append((GLOSSARY_RULE, GLOSSARY, n, f"not a bare term: {term}"))
@@ -1711,7 +1709,7 @@ def abbreviation_findings(scope):
     for f in app:
         for n, line in enumerate(read(f).split("\n"), 1):
             for m in RECORDED_ABBREVIATION.finditer(line):
-                if not re.fullmatch(r"[A-Za-z0-9]+", m.group(1)):
+                if not BARE_ABBREVIATION.fullmatch(m.group(1)):
                     found.append((ABBREVIATION_RULE, f.relative_to(root).as_posix(), n,
                                   "not a bare abbreviation: " + m.group(1)))
                     continue
@@ -1784,10 +1782,9 @@ def canon_spec_annotations(root):
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def canon_named_findings(scope):
-    """Each line of a registered skill's Python scripts, or of the code the skills share, naming the canon in a comment
-    or a docstring outside a spec annotation, by the one unit making the check."""
+    """What the one unit reading a file for the canon named outside a spec annotation finds in each Python script of a
+    registered skill and each module the skills share, handed on whole."""
     root = scope.root
     import code_checks
     import spec_text
@@ -1856,13 +1853,13 @@ CHECK_HOMES = (SCRIPT_CHECK_HOME, "specs/methodology/checks.md § Semantic Check
 SCRIPT_CHECK_CARRIED_OUT = "skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]"
 
 
-# the record of the check holding a form template in the core canon to its form; a placeholder, a token in braces; a
+# the record of the check holding a form template to its form; a placeholder, a token in braces; a
 # field a template lays out, its key and its placeholder; a citation a placeholder holds, its file and its section; and
 # a heading
 FORM_TEMPLATE_RULE = "scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]"
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 TEMPLATE_FIELD = re.compile(r"^\s*(?:- )?\*\*([^*]+):\*\*\s*(\{.*\})")
-PLACEHOLDER_CITE = re.compile(r"`(specs/[^`§]+?\.md) § ([^`\[]+?)(?: \[[^`]*\])?`")
+PLACEHOLDER_CITE = re.compile(r"`((?:specs|\.ai/skills)/[^`§]+?\.md) § ([^`\[]+?)(?: \[[^`]*\])?`")
 TEMPLATE_HEADING = re.compile(r"^#{1,6} \S")
 
 
@@ -1888,7 +1885,7 @@ def _form_parts(root, path, lineage):
 
 # @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def form_template_findings(scope):
-    """Each form template in the core canon, a file under specs/ whose name ends
+    """Each form template, the core canon's and the skills', a file whose name ends
     `-form-template`, cites a section in its first placeholder; each heading it lays out, outside a fence, is a part's
     heading that section's table of parts gives, in the table's order; and each field it lays out with a placeholder
     citing a record type's section is a field that type declares, in the type's order, a record's first field opening
@@ -1898,7 +1895,7 @@ def form_template_findings(scope):
     out = []
     for f in md_files(root):
         rel = f.relative_to(root).as_posix()
-        if not rel.startswith("specs/") or not f.stem.endswith("-form-template"):
+        if not is_form_template(f.name):
             continue
         body = read(f)
         first = PLACEHOLDER.search(body)
@@ -2054,10 +2051,26 @@ def scope_tree_findings(scope):
     return found
 
 
+AUTHORING_HOME, AUTHORING_SECTION = AUTHORING.split(" § ")
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+def front_matter_limits():
+    """-> ({a front matter field: the most characters it may hold}, a finding for each field given no number), read
+    from the canon beside the script's own code."""
+    home = spec_text.own_files() / AUTHORING_HOME
+    header, rows = (first_table(read(home), AUTHORING_SECTION, "Field") if home.is_file() else None) or ([], [])
+    cells = {row[0].strip("`"): dict(zip(header, row)).get("Most Characters", "").replace(",", "") for row in rows}
+    limits = {field: int(cell) for field, cell in cells.items() if cell.isdigit()}
+    return limits, [(AUTHORING, AUTHORING_HOME, 0, f"no Most Characters given for a skill's {field}, so its length goes unchecked")
+                    for field in ("name", "description") if field not in limits]
+
+
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def skill_findings(scope):
     """Each registered skill's form: its skill file's front matter, its Workflow section, and its entry-point script."""
-    root, found = scope.root, []
+    root = scope.root
+    limits, found = front_matter_limits()
     for n in registry(root)[0]:
         d = root / ".ai/skills" / n
         rel = f".ai/skills/{n}/SKILL.md"
@@ -2071,10 +2084,9 @@ def skill_findings(scope):
             found.append((AUTHORING, rel, 1, f"front matter name is not the kebab-case directory name {n}"))
         if not meta.get("description", "").strip():
             found.append((AUTHORING, rel, 1, "front matter has no description"))
-        if len(meta.get("description", "").strip()) > 1024:
-            found.append((AUTHORING, rel, 1, "front matter description is longer than 1024 characters"))
-        if len(n) > 64:
-            found.append((AUTHORING, rel, 1, f"skill name is longer than 64 characters: {n}"))
+        for field, limit in limits.items():
+            if len(meta.get(field, "").strip()) > limit:
+                found.append((AUTHORING, rel, 1, f"front matter {field} is longer than {limit} characters"))
         if section_at_level(strip_fences(read((d / "SKILL.md"))), "Workflow") is None:
             found.append((AUTHORING, rel, 0, "SKILL.md has no ## Workflow section"))
         if (d / "scripts").is_dir() and not (d / "scripts" / (n + ".py")).exists():
@@ -2107,6 +2119,7 @@ DIRECTION = re.compile(
     re.I)
 
 
+# @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
 def _span_fits(match):
     """Only backticks in selected key values can widen a citation's delimiter."""
     held = match.group(1)

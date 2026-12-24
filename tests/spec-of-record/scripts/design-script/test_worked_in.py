@@ -312,7 +312,8 @@ def test_skill_form_reads_the_steps_skills_share(work, fixtures, full_run, chang
     import spec_checks
     home = spec_checks.SHARED_STEPS
     root = project(work, fixtures, {"harbor-shared-steps": home})
-    assert (home in search.skill_form_units(root, set(), {home} if changed else set(), full_run)) == read
+    steps = {home + " § The Harbor's Steps § " + step for step in ("Coming In", "Tying Up")} if read else set()
+    assert search.skill_form_units(root, set(), {home} if changed else set(), full_run) == steps
 
 
 @pytest.mark.reads("audit-indexes.md", "index-including-the-bread-workflow")
@@ -324,7 +325,7 @@ def test_skill_form_includes_each_role_at_the_workflow_home(work, fixtures, full
     root = project(work, fixtures, {"index-including-the-bread-workflow": "specs/index.md", "bread-workflow-check-roles": home})
     section = home + " § Bread Workflow § Check Roles"
     assert search.skill_form_units(root, set(), {home}, full_run) == {
-        home, section, section + " [Check: shaping]", section + " [Check: proving]"}
+        section + " [Check: shaping]", section + " [Check: proving]"}
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]

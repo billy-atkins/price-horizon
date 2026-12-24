@@ -6,8 +6,6 @@ A Cause is what let one or more of a round's findings into the design, as [`spec
 
 **A Cause without a change.** [`§ Cause § When a Cause Holds a Proposed Change`](#when-a-cause-holds-a-proposed-change) decides which Causes hold none. Each Settlement naming such a Cause says why in its How Settled.
 
-**A Cause that continues another.** It cites the earlier round's Cause in its Continues, by that round's report and the Cause's key.
-
 A round's Causes sit in its report's Causes:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
@@ -18,9 +16,9 @@ A round's Causes sit in its report's Causes:
 |---|---|---|---|---|---|
 | Cause | true | true | | text | its key |
 | Decision | false | true | | text | the name the builder gives the concept the findings it settles touch, kept across the phase's rounds |
-| Continues | false | false | none | text | the earlier round's Cause it continues, one place as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Continues | false | false | none | text | the earlier round's Cause it continues, by that round's report and the Cause's key, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Outcome | false | where Continues is held | | [`specs/methodology/working-files/checks-report/trace.md § Mechanism Outcomes`](/specs/methodology/working-files/checks-report/trace.md#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives it |
-| Conflicting Steers | false | false | none | text | each steer it presses on, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Weigh the Steers`](/specs/methodology/design-workflow/design-refactor-refine.md#weigh-the-steers) has it weighed, a list as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Conflicting Steers | false | false | none | text | each steer it presses on, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Weigh the Steers`](/specs/methodology/design-workflow/design-refactor-refine.md#weigh-the-steers) has it weighed, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Misses | false | where [`§ Cause § When a Cause Holds Misses`](#when-a-cause-holds-misses) requires them | | a list of [`§ Miss`](#miss) | why the builder's pass and self-review let each flaw it settles through |
 | Proposed Change | false | where [`§ Cause § When a Cause Holds a Proposed Change`](#when-a-cause-holds-a-proposed-change) requires one | | [`§ Proposed Change`](#proposed-change) | the change the round proposes at it |
 
@@ -58,7 +56,7 @@ Whether a Cause holds Misses is decided by its answers to the questions. The Set
 
 ## Miss
 
-A Miss is why the builder's own pass and self-review let a flaw through ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). Its records sit in a Cause's Misses:
+A Miss ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) is recorded with its kind, one record to a miss. The records sit in a Cause's Misses:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Misses \
@@ -68,10 +66,10 @@ A Miss is why the builder's own pass and self-review let a flaw through ([`specs
 |---|---|---|---|---|---|
 | Miss | true | true | | text | its key |
 | Kind | false | true | | "place not read", "place read stale", "place read in part", "question not asked" | the miss's kind |
-| Place | false | where its Kind is not `question not asked` | | text | the place missed, one place as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
-| Reads | false | where its Kind is not `question not asked` | | text | the places the builder then read for it, a list as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Place | false | where its Kind is not `question not asked` | | text | the place missed, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Reads | false | where its Kind is not `question not asked` | | text | the places the builder then read for it, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Question | false | where its Kind is `question not asked` | | text | the question not asked |
-| Answer | false | where its Kind is `question not asked` | | text | the answer the work gave the question, asked before the round's change was proposed |
+| Answer | false | where its Kind is `question not asked` | | text | the answer the work gave the question, asked as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has it asked |
 
 ## Proposed Change
 
@@ -91,7 +89,7 @@ A Proposed Change is the change a round proposes at a cause. Its record sits in 
 
 ### Changed Place
 
-A Changed Place is one place that a change of the builder's changes, with its order and what it descends from. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) orders it. Its records sit in a Proposed Change's Places and in a Settlement's Places:
+A Changed Place is one place changed by a change the builder makes. It holds the place's order and what the place descends from. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) orders it. Its records sit in a Proposed Change's Places and in a Settlement's Places:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Changed Places \
@@ -99,7 +97,7 @@ A Changed Place is one place that a change of the builder's changes, with its or
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Place | true | true | | text | the place changed, one place as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Place | true | true | | text | the place changed, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Order | false | true | | [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Orders`](/specs/methodology/working-files/checks-report/settlement.md#orders) | its order |
 | Settles | false | where its Order is `primary` | | text | the findings whose fix it is, a list, one Finding's key to an item |
-| Follows | false | where its Order is `secondary` or `tertiary` | | text | the place of the same change it follows, one place as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written. A secondary place follows the primary place it aligns with. A tertiary place follows the secondary place whose change made it needed |
+| Follows | false | where its Order is `secondary` or `tertiary` | | text | the place of the same change it follows, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written. A secondary place follows the primary place it aligns with. A tertiary place follows the secondary place whose change made it needed |

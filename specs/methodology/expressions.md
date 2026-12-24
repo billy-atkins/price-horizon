@@ -1,6 +1,6 @@
 ## Expressions
 
-How an expression is written wherever a construct computes or tests a value. An author and a reader then need neither memory of the language nor a network to write or read one. Each construct that writes expressions writes them in FEEL. Its section says which of its parts they are:
+How an expression is written wherever a construct computes or tests a value. Each construct that writes expressions writes them in FEEL. Its section says which of its parts they are:
 - [`specs/methodology/modeling-constructs.md § Constructs § Decision Table`](/specs/methodology/modeling-constructs.md#decision-table);
 - [`specs/methodology/modeling-constructs.md § Constructs § State Machine`](/specs/methodology/modeling-constructs.md#state-machine);
 - [`specs/methodology/modeling-constructs.md § Constructs § Algorithm`](/specs/methodology/modeling-constructs.md#algorithm);
@@ -8,7 +8,7 @@ How an expression is written wherever a construct computes or tests a value. An 
 - [`specs/methodology/modeling-constructs.md § Constructs § Constraint`](/specs/methodology/modeling-constructs.md#constraint);
 - [`specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact`](/specs/methodology/modeling-constructs.md#fact).
 
-[`§ Expressions § FEEL`](#feel) states FEEL in the canon's own words. Each statement there cites the section of DMN it rests on. Nothing FEEL means is then left to recall. Where this file is silent, FEEL means what DMN's chapter 10 says ([`specs/methodology/external-references.md § External References [Name: DMN]`](/specs/methodology/external-references.md#external-references)). A construct's section says which of FEEL's forms the construct's checks decide and which it leaves to reading. The section also states any writing of FEEL's that the construct narrows to one.
+[`§ Expressions § FEEL`](#feel) states FEEL in the canon's own words. Each statement there cites the section of DMN it rests on. So an author and a reader write and read an expression from this file, with no need to recall FEEL. Where this file is silent, FEEL means what DMN's chapter 10 says ([`specs/methodology/external-references.md § External References [Name: DMN]`](/specs/methodology/external-references.md#external-references)). A construct's section says which of FEEL's forms the construct's checks decide and which it leaves to reading. The section also states any writing of FEEL's that the construct narrows to one.
 
 ### FEEL
 
@@ -22,8 +22,8 @@ FEEL is the Friendly Enough Expression Language, the expression language of DMN 
 |---|---|---|---|---|
 | string literal | 10.3.2.3.2 | differs: a word written plain in a Decision Table's cell stands for the string FEEL writes in quotes ([`specs/methodology/modeling-constructs.md § Constructs § Decision Table`](/specs/methodology/modeling-constructs.md#decision-table)) | the canon's form | a table's cells read as the words a reader means, where quotes around every word bury them, and a check still reads each as a string |
 | number | 10.3.2.3.1 | differs: a construct may state its system's own precision and rounding mode, as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) states it | the standard's gap | a spec states the values its system gives, and a system computing to another precision, as a ledger does, gives values FEEL's would not |
-| ItemDefinition | 7.3.3 | differs: a value written to a fact holding decimal places is rounded to them, as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) states it | the standard's gap | a system stores a value to the decimal places it holds, as money to its minor units, and a spec states the value stored |
-| years and months duration | 9.4, 10.3.2.15 Table 57 | differs: added to a date or a date and time, a day the month lacks is that month's last day, as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) states it, where FEEL's Table 57 keeps the day | the standard's gap | DMN gives two answers. FEEL's Table 57 keeps a day the month lacks, which makes no date. S-FEEL adds as XPath's op:add-yearMonthDuration-to-date does, pinning the day to the month's last. DMN's issue on the two, DMN17-7, is deferred to a later version. A spec needs one answer, and S-FEEL, XPath and most libraries give the pinned day |
+| ItemDefinition | 7.3.3 | differs: the canon adds the unit a number is counted in, the function a derived value is given by, the value a fact has as its entity is created and whether the fact may be absent, each a field of [`specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact`](/specs/methodology/modeling-constructs.md#fact). It adds the decimal places a value written to a fact is rounded to, as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) states it | the standard's gap | a construct's checks and its reader need each of these, and an item definition has a place for none. A system stores a value to the decimal places it holds, as money to its minor units, and a spec states the value stored |
+| years and months duration | 9.4, 10.3.2.15 Table 57 | differs: added to a date or a date and time, a day the month lacks is that month's last day, as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) states it, where FEEL's Table 57 keeps the day | the standard's gap | DMN gives two answers. FEEL's Table 57 keeps a day the month lacks, which makes no date. S-FEEL adds as XPath's `op:add-yearMonthDuration-to-date` does, pinning the day to the month's last. DMN's issue on the two, DMN17-7, is deferred to a later version. A spec needs one answer, and S-FEEL, XPath and most libraries give the pinned day |
 | BusinessKnowledgeModel | 6.3.9, 6.3.14 | differs: the canon's functions are in scope in every expression, as FEEL's built-in functions are, as [`§ Expressions § FEEL § The Canon's Functions`](#the-canons-functions) has them, where a decision names each business knowledge model it calls as a knowledge requirement | the canon's form | a construct's cell names no requirements, and a function every spec shares then reads the same wherever it is called |
 
 #### Its Values
@@ -67,7 +67,20 @@ The writing `(..x)` belongs to the string that `range` reads and never to an exp
 
 A name is words, as `days in arrears`, `loan's balance` or `Income+Expenses`. Each word opens with a letter, `?` or `_`. It holds letters, digits, `?` and `_`. Spaces separate the words. Any of `.`, `/`, `-`, `'`, `+` and `*` may stand between them. Spaces between words count once, however many there are (DMN 10.3.1.2, grammar rules 25 to 30; 10.3.1.4). A name cannot open with a kept word. A later word of a name may be a kept word (DMN 10.3.1.4). Where a name holds an operator or a word FEEL keeps, the words are matched from the left against the names in scope, and the longest match wins. Parentheses delimit a name (DMN 10.3.1.6). See example [`§ Expressions § FEEL § Names § Example of distinguishing a name from subtraction`](#example-of-distinguishing-a-name-from-subtraction).
 
-A name is in scope where the construct declares it, such as a fact, a Facts record or a Reads item. Inside a filter, `item` names the item tested. Where that item is a context, its entries are named too. Where the context holds an entry named `item`, `item` names that entry rather than the item. Inside a `for`, `partial` names the list of results already given. Inside a function, the function's parameters name what it is given. The names in scope where the function is written stay in scope there. Every built-in function is in scope everywhere (DMN 10.3.2.5, 10.3.2.11, 10.3.2.14).
+The names in scope, by where they are read (DMN 10.3.2.5, 10.3.2.11, 10.3.2.14):
+
+**Reference Key:** Where \
+**Required:** Names In Scope
+
+| Where | Names In Scope |
+|---|---|
+| anywhere in a construct | the names the construct declares, such as a fact, a Facts record or a Reads item, and every built-in function |
+| inside a filter | `item`, naming the item tested. Where that item is a context, its entries too. Where the context holds an entry named `item`, `item` names that entry |
+| inside a `for` | the name each `in` gives its item, and `partial`, naming the list of results already given |
+| inside a `some` or an `every` | the name each `in` gives its item |
+| inside a context's entry | the names of the entries before it |
+| inside a unary test | `?`, naming the value tested |
+| inside a function | the function's parameters, naming what it is given, and the names in scope where the function is written |
 
 DMN 10.3.1.4 defines the words FEEL keeps.
 
@@ -111,7 +124,7 @@ When `a-b` is a declared name, `a-b` reads it. With `a` and `b` in scope, `(a)-(
 
 #### Its Expressions
 
-An expression's form decides how tightly it binds. See example [`§ Expressions § FEEL § Its Expressions § Example of applying multiplication before addition`](#example-of-applying-multiplication-before-addition). The forms an expression takes, from the loosest to the tightest (DMN 10.3.1.2, grammar rules 2, 4 and 44 to 52, and the precedence stated beneath them):
+An expression's form decides how tightly it binds. Within arithmetic, a sign before a value binds tightest, then `**`, then `*` and `/`, then `+` and `-`. Operators that bind alike are applied from left to right. See example [`§ Expressions § FEEL § Its Expressions § Example of applying multiplication before addition`](#example-of-applying-multiplication-before-addition). The forms an expression takes, from the loosest to the tightest (DMN 10.3.1.2, grammar rules 2, 4 and 44 to 52, and the precedence stated beneath them):
 
 **Reference Key:** Form \
 **Required:** Written, Gives
@@ -121,14 +134,14 @@ An expression's form decides how tightly it binds. See example [`§ Expressions 
 | a loop | `for x in list return e`. Several `x in list` are separated by commas. A list is also written `1..10` or `@"2024-01-01"..@"2024-12-31"`, counting by one or by a day. Such a list counts down where its start is the greater | a list of `e` for each `x`, in order. With several lists, the last varies fastest (DMN 10.3.2.14) |
 | a choice | `if c then a else b` | `a` where `c` is `true`. `b` otherwise, `null` and `false` alike (DMN Table 49) |
 | a quantifier | `some x in list satisfies c`, `every x in list satisfies c` | `true` for `some` where `c` holds for some item. `true` for `every` where `c` holds for every item. An empty list gives `false` for `some`. It gives `true` for `every` (DMN Table 49) |
-| a disjunction | `a or b` | as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it |
-| a conjunction | `a and b` | as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it |
+| a disjunction | `a or b` | a boolean or `null`, as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it |
+| a conjunction | `a and b` | a boolean or `null`, as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it |
 | a comparison | `a = b`, `a != b`, `a < b`, `a <= b`, `a > b`, `a >= b`; `a between b and c`; `a in t`, `a in (t, u)` | `true` or `false`, or `null` as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it. `between` is `a >= b and a <= c`. `in` tests `a` by a unary test, or any of several. Its test is neither `-` nor `not(…)`. Only a whole cell writes those (DMN 10.3.1.2, grammar rule 49; Tables 52 to 55) |
 | arithmetic | `a + b`, `a - b`, `a * b`, `a / b`, `a ** b`, `-a` | as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) has it (DMN 10.3.1.2). See example [`§ Expressions § FEEL § Its Expressions § Example of evaluating a negated base`](#example-of-evaluating-a-negated-base). |
 | a test of type | `a instance of number`, `a instance of list<string>` | `true` where `a` is a value of the type. A null operand tests true only for the type `Null`. It tests false for every other valid target type (DMN Table 61) |
 | a path | `loan.balance`, `due date.year` | a context's entry, a date's, a time's or a duration's part, or a range's end. On a list, a list of each item's (DMN Tables 64 to 67) |
 | a filter or an index | `list[item > 2]`, `list[1]`, `list[-1]` | for a filter, the items for which the test is `true`. For an index, the item at that place, the first `1` and the last `-1`. An index past the end gives `null` (DMN 10.3.2.5, Table 68) |
-| a call | `f(a, b)`, `f(rate: 0.05, amount: a)` | the function's value for those arguments. Where arguments are given by place, every parameter is given one. Where arguments are given by the parameters' names, a parameter no argument names is `null` (DMN 10.3.2.13.5, Table 63) |
+| a call | `f(a, b)`, `f(rate: 0.05, amount: a)` | the function's value for those arguments. Where arguments are given by place, every parameter is given one, but for a parameter that [`§ Expressions § FEEL § Its Functions`](#its-functions) lets be left out or given many times. Where arguments are given by the parameters' names, a parameter no argument names is `null` (DMN 10.3.2.13.5, Table 63) |
 | a value | a literal, a name, a list, a context, a range, a function, or an expression in parentheses | itself |
 
 A comment is `//` to the line's end or `/*` to `*/` (DMN 10.3.1.2).
@@ -167,7 +180,7 @@ A unary test is a test of one value, which that value meets or not, written with
 - a range, `[1..10)`, its ends values or expressions of one type;
 - an expression. It is met where the value equals it. It is met where the expression is a list or a range holding the value. Where the expression names `?` for the value tested, it is met where the expression is `true`. See example [`§ Expressions § FEEL § Unary Tests § Example of testing an open interval`](#example-of-testing-an-open-interval).
 - several of these separated by commas, met by any one;
-- `not(…)` around several of these, met by what none of them is.
+- `not(…)` around one or more of these, met by what none of them is.
 
 ##### Example of testing an open interval
 
@@ -184,7 +197,7 @@ With minimum 2 and maximum 4, `? > minimum and ? < maximum` accepts 3 and exclud
 
 #### Null and Three-Valued Logic
 
-`and`, `or` and `not` take any value. A value that is no boolean, `null` among them, is another. What `and` and `or` give, with `a` and `b` in either order (DMN 10.3.2.4, Tables 50 and 51):
+`and`, `or` and `not` take any value. The tables write `another` for a value that is no boolean, `null` among them. In a spec, a side of `and` or `or`, or what `not` is given, is an error where it can only be a value of another type. It answers no yes or no, so it was written by mistake. A choice's condition and a quantifier's test are held to the same. What `and` and `or` give, with `a` and `b` in either order (DMN 10.3.2.4, Tables 50 and 51):
 
 **Reference Key:** `a`, `b` \
 **Required:** `a and b`, `a or b`
@@ -273,15 +286,21 @@ How dates, times and durations combine, every other pairing giving `null` (DMN T
 | a duration | a duration of its kind | `a + b`, their sum. `a - b`, their difference. `a / b`, a number |
 | a duration | a number | `a * b`, `b * a` and `a / b`, the duration that many times |
 
-Each addition pins against its own result. A pinned day then stays pinned. See example [`§ Expressions § FEEL § Arithmetic and Time § Example of chaining two month additions`](#example-of-chaining-two-month-additions). A series of dates a month apart that adds each month's multiple to its first date, `start + @"P1M" * i`, is pinned against that first date alone. A series kept on each month's last day takes each month's, `last day of month(start + @"P1M" * i)` ([`§ Expressions § FEEL § The Canon's Functions § Time`](#time)). See example [`specs/methodology/examples/time/calendar/monthly-due-dates.md § Monthly Due Dates § Example of calculating a monthly due date series`](/specs/methodology/examples/time/calendar/monthly-due-dates.md#example-of-calculating-a-monthly-due-date-series). Browse the calendar collection in [`specs/methodology/examples/time/calendar/`](/specs/methodology/examples/time/calendar).
+Each addition starts from the date before it in the expression, a pinned one included. So a pinned day stays pinned through the additions after it. See example [`§ Expressions § FEEL § Arithmetic and Time § Example of chaining two month additions`](#example-of-chaining-two-month-additions). A series of dates a month apart that adds each month's multiple to its first date, `start + @"P1M" * i`, starts each addition from that first date. So one pinned month leaves the next month's day as it was. A series kept on each month's last day takes each month's, `last day of month(start + @"P1M" * i)` ([`§ Expressions § FEEL § The Canon's Functions § Time`](#time)). See example [`specs/methodology/examples/time/calendar/monthly-due-dates.md § Monthly Due Dates § Example of calculating a monthly due date series`](/specs/methodology/examples/time/calendar/monthly-due-dates.md#example-of-calculating-a-monthly-due-date-series). Browse the calendar collection in [`specs/methodology/examples/time/calendar/`](/specs/methodology/examples/time/calendar).
 
 The parts a path names, by the value holding them (DMN Tables 65 to 67):
-- a date: `year`, `month`, `day` and `weekday`, with Monday `1`;
-- a time: `hour`, `minute`, `second`, `time offset` and `timezone`;
-- a date and time: the parts of a date and those of a time;
-- a years and months duration: `years` and `months`;
-- a days and time duration: `days`, `hours`, `minutes` and `seconds`;
-- a range: `start`, `end`, `start included` and `end included`.
+
+**Reference Key:** Value \
+**Required:** Parts
+
+| Value | Parts |
+|---|---|
+| date | `year`, `month`, `day` and `weekday`, with Monday `1` |
+| time | `hour`, `minute`, `second`, `time offset` and `timezone` |
+| date and time | the parts of a date and those of a time |
+| years and months duration | `years` and `months` |
+| days and time duration | `days`, `hours`, `minutes` and `seconds` |
+| range | `start`, `end`, `start included` and `end included` |
 
 ##### Example of chaining two month additions
 
@@ -435,13 +454,13 @@ A built-in function is called as [`§ Expressions § FEEL § Its Expressions`](#
 
 #### The Canon's Functions
 
-A need FEEL's built-in functions do not meet is met by a function of the canon's own, written once here. Its body is a FEEL expression over its parameters. Such a function is DMN's business knowledge model, a named function whose logic is FEEL (DMN 6.3.9). Its parameters are what its logic needs. A parameter whose values a standard names takes them by that standard's names, as `adjust` takes FpML's business day conventions ([`specs/methodology/external-references.md § External References [Name: FpML]`](/specs/methodology/external-references.md#external-references)). A function no standard bears on takes the parameters its logic needs alone. The canon's functions are grouped by subject. Each group is a section named in the word the canon uses for that subject everywhere. A function, its rule and its worked examples then sit under one name. A function's body calls FEEL's built-in functions and the functions before it, in its group's table or a group above, never itself or one after it. In DMN too, a business knowledge model never requires itself, directly or indirectly (DMN 6.3.9). Each function is in scope in every FEEL expression, as FEEL's built-in functions are. This departs from DMN ([`§ Expressions § FEEL [DMN Elements.DMN: BusinessKnowledgeModel]`](#feel)). Each is called as [`§ Expressions § FEEL § Its Expressions`](#its-expressions) has a call.
+A need FEEL's built-in functions do not meet is met by a function of the canon's own, written once here. Its body is a FEEL expression over its parameters. Such a function is DMN's business knowledge model, a named function whose logic is FEEL (DMN 6.3.9). Its parameters are what its logic needs. A parameter whose values a standard names takes them by that standard's names, as `adjust` takes FpML's business day conventions ([`specs/methodology/external-references.md § External References [Name: FpML]`](/specs/methodology/external-references.md#external-references)). The canon's functions are grouped by subject. Each group is a section named in the word the canon uses for that subject everywhere. A function, its rule and its worked examples then sit under one name. A function's body calls FEEL's built-in functions and the functions before it, in its group's table or a group above, never itself or one after it. In DMN too, a business knowledge model never requires itself, directly or indirectly (DMN 6.3.9). Each function is in scope in every FEEL expression, as FEEL's built-in functions are. This departs from DMN ([`§ Expressions § FEEL [DMN Elements.DMN: BusinessKnowledgeModel]`](#feel)). Each is called as [`§ Expressions § FEEL § Its Expressions`](#its-expressions) has a call.
 
 ##### Time
 
 The canon's functions on dates, beside DMN's temporal functions, its group for the functions computing on a date (DMN 10.3.4.8).
 
-**A calendar.** A calendar of business days is a context of the type `context<weekend: list<number>, holidays: list<date>>`. Its `weekend` holds the days of the week no business is done on, each its number as a date's `weekday` gives it, Monday `1`. Its `holidays` holds the other dates no business is done on. Its weekend leaves at least one day of the week. So a search for `k` business days finds them within `7 * (k + n)` days running, where `n` is the count of the calendar's holidays. Those days hold at least `k + n` days of the week outside the weekend. The holidays take at most `n` of them. At least `k` business days are left. Each search this section's functions make looks across that many days or more.
+**A calendar.** A calendar of business days is a context of the type `context<weekend: list<number>, holidays: list<date>>`. Its `weekend` holds the days of the week no business is done on, each its number as a date's `weekday` gives it ([`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time)). Its `holidays` holds the other dates no business is done on. Its weekend leaves at least one day of the week. So a search for `k` business days finds them within `7 * (k + n)` days running, where `n` is the count of the calendar's holidays. Those days hold at least `k + n` days of the week outside the weekend. The holidays take at most `n` of them. At least `k` business days are left. Each search this section's functions make looks across that many days or more.
 
 **Its functions.** Each row's Takes gives each parameter its type as FEEL names one. Its Values gives the values a parameter is held to where they are closed:
 

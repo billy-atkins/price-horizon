@@ -10,5 +10,5 @@
 | `dag/` | DAGs, each written whole as a file would hold it |
 | `state-machine/` | State Machines, each written whole as a file would hold it |
 | `algorithm/` | Algorithms, each written whole as a file would hold it |
-| `constraint/` | Constraints, each written whole as a file would hold it |
+| `constraint/` | A Constraint written whole as a file would hold it, and an issue to recognize, a promised total that goes stale |
 | `record-form/` | Record types and their records, each written whole as a file would hold it |

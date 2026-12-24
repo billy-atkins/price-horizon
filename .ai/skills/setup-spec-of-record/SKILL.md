@@ -12,7 +12,7 @@ description: Check access to project skills and prepare or repair a Spec of Reco
 - The Python search packages `fastembed`, `numpy`, `sqlite-vec`, `tree-sitter`, `tree-sitter-language-pack`, `markdown-it-py` and `uniseg`, plus the SQLite capabilities and local model listed by `python -B .ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py --check-requirements`.
 - pytest for required test collection.
 
-Each package's Version in `specs/methodology/external-references.md § External References` gives its required major.minor release series. The launcher reports each missing or incompatible dependency and its required series. Take in its report as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Use the coordinated update in `§ Workflow § Select the environment` for repairs.
+Each package's Version in `specs/methodology/external-references.md § External References` gives its required major.minor release series. `--launch-runtime` reports Python, or a Python package, that is missing or outside its series. `--check-workspace` reports on the rest, as `§ Workflow § Check the workspace` says. Take in each report as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Use the coordinated update in `§ Workflow § Select the environment` for repairs.
 
 ## Workflow
 
@@ -41,9 +41,9 @@ Discovery settings stay outside version control, as `specs/methodology/scope/age
 
 ### Select the environment
 
-Take in what each command of this step reports, and each refusal, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
+Take in what each command of this step reports, each refusal, and each answer the user gives, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
-Use one private toolchain per user and native platform. Windows checkouts share the Windows installation. WSL uses its own Linux installation. Leave the host and application environments, executable links, PATH, registry and project files intact. `--launch-runtime` and `--update-runtime` hold to both rules: the first selects the one toolchain in the user's own folder for the platform, and the second installs into that folder alone, with no executable link and no registry entry.
+Use one private toolchain per user and native platform. Windows checkouts share the Windows installation. WSL uses its own Linux installation. Leave the host and application environments, executable links, PATH, registry and project files intact. Two flags hold to both rules. `--launch-runtime` selects the one toolchain in the user's own folder for the platform. `--update-runtime` installs into that folder alone, with no executable link and no registry entry.
 
 Both also check the toolchain against the package series in `specs/methodology/external-references.md § External References`. A pass establishes dependency compatibility only. The checkout has no Spec of Record release identifier.
 
@@ -61,13 +61,13 @@ Start with the checkout root as the working directory. In a fresh shell, use the
 
 ### Check the workspace
 
-Verify `§ Workspace prerequisites` with `--check-workspace`, run by the selected Python:
+Check the workspace with `--check-workspace`, run by the selected Python:
 
 ```text
 python -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --check-workspace
 ```
 
-It reports its executable, actual Git version, a local Mermaid render, search dependencies, offline search result and required test collection. On Windows it also writes, closes and reopens a long path in this workspace. Collection uses separate scratch so a previous test report remains available. The required test runner is the release adopted by `specs/methodology/external-references.md § External References [Name: pytest]`.
+It reports its executable, actual Git version, a local Mermaid render, search dependencies, offline search result and required test collection. It looks for no uv, and does not check that its Python is the private one. `§ Workflow § Select the environment` provides both. On Windows it also writes, closes and reopens a long path in this workspace. Collection uses separate scratch so a previous test report remains available. The required test runner is the release adopted by `specs/methodology/external-references.md § External References [Name: pytest]`.
 
 Take in what it reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Where it reports the search model's files missing, act as `§ Workflow § Check the workspace § A Missing Model` decides. The model is installed from the checkout root with the selected Python:
 
@@ -94,9 +94,9 @@ What becomes of missing model files is decided by what the user asked for and by
 
 ### Offer to install or repair
 
-Take in what the check reported as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Show what failed, which interpreter or machine setting is affected, and any checks that were blocked. Offer to perform the missing installs or repairs, and let the user choose how, by `§ Workflow § Offer to install or repair § The User's Choice of Repair`. Reuse the existing model files and repair packages through the private update in `§ Workflow § Select the environment`. If Git is missing, offer the host's Git installer or package manager and verify that a fresh test process can find it.
+Take in what the check reported as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Show what failed, which interpreter or machine setting is affected, and any checks that were blocked. Offer to perform the missing installs or repairs, and let the user choose how, by `§ Workflow § Offer to install or repair § The User's Choice of Repair`. Take in the user's answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Reuse the existing model files and repair packages through the private update in `§ Workflow § Select the environment`. If Git is missing, offer the host's Git installer or package manager and verify that a fresh test process can find it.
 
-On Windows, a failed long-path probe with disabled policy can require administrator access. Explain that enabling `LongPathsEnabled` changes a machine-wide setting for long-path-aware applications. Offer to make that change, let the user do it, or defer it. Obtain their explicit choice before elevation. For an authorized change, use an administrator PowerShell session:
+On Windows, a failed long-path probe with disabled policy can require administrator access. Explain that enabling `LongPathsEnabled` changes a machine-wide setting for long-path-aware applications. Offer that change by `§ Workflow § Offer to install or repair § The User's Choice of Repair` too. For this change, the command below takes the place of the commands that table names, and no Python executable runs it. Obtain the user's explicit choice before elevation. For an authorized change, use an administrator PowerShell session:
 
 ```powershell
 New-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -PropertyType DWord -Value 1 -Force

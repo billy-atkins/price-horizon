@@ -1,6 +1,6 @@
 ## The Design's Version
 
-A design's version says which state of the design an entry or a report stands at. So an agent or a script finds the reports of the design's current major version from the header and the entries alone. The canon adopts Semantic Versioning for it ([`specs/methodology/external-references.md § External References [Name: Semantic Versioning]`](/specs/methodology/external-references.md#external-references)). The version is written in the standard's form, and its major and minor mean what the standard says, so the rules on which reports bind read in the standard's terms.
+A design's version says which state of the design an entry or a report stands at. So an agent or a script finds the reports of the design's current major version from the header and the entries alone. The canon adopts Semantic Versioning for it ([`specs/methodology/external-references.md § External References [Name: Semantic Versioning]`](/specs/methodology/external-references.md#external-references)). The version is written in the standard's form, so the rules on which reports bind read in the standard's terms. Each counter means what the standard says, save where a row of this section's mapping departs from it.
 
 A design's goals stand for its public interface. The frame, stated after the research the goals direct, is the design's working out of its interface rather than a part of it. A design with only its problem is in initial development, at 0.1.0, as the standard starts one. The user's agreement to the goals takes it to 1.0.0, as [`§ The Design's Version [Semantic Versioning Elements.Semantic Versioning: 1.0.0]`](#the-designs-version) maps the standard's 1.0.0 onto that agreement. A design a split spawns starts at 0.1.0. Each major version's rebuilt goals are agreed as the first goals were. No check's report stands before the agreement of its major version's goals.
 
@@ -9,7 +9,7 @@ After 1.0.0, each counter counts its own kind of change:
 - **Minor.** The goals or the frame changed by the user's steers. [`§ The Design's Version [Semantic Versioning Elements.Semantic Versioning: MINOR]`](#the-designs-version) says how a change to the goals departs from the standard's minor. A change to the frame raises it as the standard lets a substantial change within the private code raise one.
 - **Revision.** The steps changed, the goals and the frame standing. It is the standard's PATCH, as [`§ The Design's Version [Semantic Versioning Elements.Semantic Versioning: PATCH]`](#the-designs-version) names it.
 
-Comparing two versions' majors is the standard's precedence. A design a split spawns starts at 0.1.0.
+Comparing two versions' majors is the standard's precedence.
 
 The design script alone works the version out from the log, by the entries raising it in the order they stand. A raised counter clears each counter after it. The script writes the version to the header, leaving it out at 0.1.0, its default. It refuses a header version the log does not give. Each entry is stamped at the version of the design its work read, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) has it stamped. Which counter an entry raises is decided by its answers to the questions:
 - **Entry.** The entry's kind.
@@ -33,7 +33,7 @@ The design script alone works the version out from the log, by the entries raisi
 | "plan-change" | - | - | - | revision | |
 | not("design-reassessment", "reassessment", "goals-agreed", "steer", "plan-change") | - | - | - | nothing | no other entry changes what the version counts: the step back, the user's approval given there and every check among them |
 
-The version departs from the standard only where a row of its mapping says, as [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard`](/specs/methodology/sourcing-and-citation/external-reference.md#a-mapping-onto-a-standard) has each departure stated in a row:
+A row gives each departure from the standard, as [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard`](/specs/methodology/sourcing-and-citation/external-reference.md#a-mapping-onto-a-standard) has a departure stated:
 
 **Table Name:** Semantic Versioning Elements \
 **Reference Key:** Semantic Versioning \

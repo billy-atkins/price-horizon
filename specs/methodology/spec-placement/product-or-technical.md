@@ -18,7 +18,7 @@ This is why a product spec states facts that sound like infrastructure. The arch
 
 The two drawings also divide the building differently. An architect organizes by room and an engineer by structural system. The sheets do not correspond one to one. Finding which beam carries which room takes a drawing made for that purpose. The specs are the same. Product and technical specs do not decompose alike. The usual way to keep them in view at once is a traceability table tying each product-facing capability to the mechanism producing it.
 
-**When a fact needs both.** State the plain form in the product spec. State the exact mechanism in the technical spec. Have each name the other. The two then cannot drift apart silently.
+**When a fact needs both.** State the plain form in the product spec. State the exact mechanism in the technical spec. Have each name the other, the product file by its `technical-specs` list and the technical prose by a citation, as [`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability) has it. The two then cannot drift apart silently.
 
 **A construct's rendering on each side.** A construct modeling one fact may render differently on each side. Neither rendering is the other at a finer level of detail. How each construct renders:
 

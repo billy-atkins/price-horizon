@@ -1,6 +1,8 @@
 ## A Form the Methodology Is Still Adding
 
-A design changing the methodology may add a form, such as a part of a design document or a record type. While it is designed and reviewed, its own record keeps the forms in force, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has a design's own working files keep them. So the validation review checks it as it checks any design, and no design is validated by hand. It takes the form as its apply lands it. Another design's record may be due to use that form. That design names the design adding the form in its Depends On Designs. It takes the form once that design's apply lands it.
+A design changing the methodology may add a form, such as a part of a design document or a record type. While such a design is worked, its own record keeps the forms in force. That record takes the new form as the design's apply lands the form, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has a design's own working files take it. So the validation review checks the record as it checks any design's, and no design is validated by hand.
+
+The record of another design may be due to use the new form. That other design names the design adding the form in its Depends On Designs, and waits on it as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a blocked design wait. Its record takes the form once the apply of the design adding the form has landed it.
 
 ### A Design Changing the Process
 
