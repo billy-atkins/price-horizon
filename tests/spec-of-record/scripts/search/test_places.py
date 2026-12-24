@@ -122,6 +122,14 @@ def test_a_line_inside_a_record_cites_that_record_or_one_within_it(library):
     assert len(inside) == 9 and all(x.key is not None for x in inside)
 
 
+@pytest.mark.reads("search-reading-forms.md", "table-keyed-in-backticks-and-plain")
+@pytest.mark.parametrize("key, found", [
+    ("Word: `reeds`", (8, 8)), ("Word: reeds", None), ("Word: nest", (9, 9)), ("Word: `nest`", None)])
+def test_a_keyed_part_is_found_by_its_value_as_written_its_backticks_among_it(fixtures, key, found):
+    rows = list(enumerate(fixtures["table-keyed-in-backticks-and-plain"].split("\n"), 1))
+    assert search.find_part(rows, key) == found
+
+
 @pytest.mark.reads("search-corpus-specs.md", "kiln-spec")
 def test_each_part_is_listed_under_the_key_its_table_or_its_construct_declares_and_no_other(fixtures):
     # the transition, giving no Name, and the clay, its table declaring no key, are no keyed parts

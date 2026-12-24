@@ -257,16 +257,17 @@ def audited_with_one_failing(work, fixtures):
     root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
     report = root / ".ai/tmp/audit-specs/guide.md"
     report.parent.mkdir(parents=True)
-    manifest = {"revision": "current", "judgments": {"guide": []}, "cases": {"guide": [PASSED, FAILED]}}
+    manifest = json.loads(fixtures["guide-audit-assignment-of-two-cases"])
     assignment = report.with_suffix(".assignment.json")
-    assignment.write_text(json.dumps(manifest), encoding="utf8")
+    assignment.write_text(fixtures["guide-audit-assignment-of-two-cases"], encoding="utf8")
     audit = {"wanted": {PASSED, FAILED}, "manifest": manifest, "report": report, "assignment": dd.file_digest(assignment)}
     return root, report, manifest, dd.tests_run(root, [], audit=audit)[1]
 
 
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-runs.md", "guide-audit-assignment-of-two-cases", "guide-set-tests-one-failing", "test-runner-conftest",
+                   "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_audit_preserves_both_completed_siblings_when_one_fails(fixtures, work):
     _, report, _, problems = audited_with_one_failing(work, fixtures)
@@ -277,13 +278,17 @@ def test_audit_preserves_both_completed_siblings_when_one_fails(fixtures, work):
 
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-runs.md", "guide-audit-assignment-of-two-cases", "guide-audit-report-of-its-case-results",
+                   "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_failed_case_of_an_audit_asks_for_a_finding(fixtures, work):
     root, report, manifest, _ = audited_with_one_failing(work, fixtures)
-    evidence = "## Case Results\n\n```json\n" + report.with_suffix(".cases.json").read_text(encoding="utf8") + "\n```\n"
+    evidence = fixtures["guide-audit-report-of-its-case-results"].replace("CASES", report.with_suffix(".cases.json").read_text(encoding="utf8"))
     gaps = dd.case_evidence_gaps(report, evidence, manifest, {PASSED, FAILED}, root=root)
     assert gaps == ["guide: failed cases require a finding: " + FAILED]
+
+
+LATER = pytest.mark.reads("design-script-test-runs.md", "guide-audit-assignment-of-a-later-revision")
 
 
 def audited_from_a_pass(work, fixtures):
@@ -299,9 +304,9 @@ def audited_from_a_pass(work, fixtures):
     report = root / ".ai/tmp/audit-specs/guide.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     assignment = report.with_suffix(".assignment.json")
-    assignment.write_text("{}", encoding="utf8")
-    audit = {"wanted": {case}, "manifest": {"revision": "later"}, "report": report,
-             "assignment": dd.file_digest(assignment)}
+    given = fixtures["guide-audit-assignment-of-a-later-revision"]
+    assignment.write_text(given, encoding="utf8")
+    audit = {"wanted": {case}, "manifest": json.loads(given), "report": report, "assignment": dd.file_digest(assignment)}
     output, errors = dd.tests_run(root, [], audit=audit)
     assert not errors
     bundle = json.loads(report.with_suffix(".cases.json").read_text(encoding="utf8"))
@@ -312,18 +317,21 @@ def audited_from_a_pass(work, fixtures):
 
 
 @turns
+@LATER
 def test_audit_takes_a_pass_already_made_into_its_own_revision(fixtures, work):
     output, _, bundle, proven = audited_from_a_pass(work, fixtures)
     assert "0 executed, 1 reused" in output and bundle["revision"] == "later" and proven()
 
 
 @turn_inputs
+@LATER
 @pytest.mark.reports
 def test_pass_an_audit_took_proves_nothing_once_its_inputs_change(fixtures, work):
     assert not audited_from_a_pass(work, fixtures)[3]("changed")
 
 
 @turn_inputs
+@LATER
 @pytest.mark.reports
 def test_pass_an_audit_took_proves_nothing_once_its_assignment_changes(fixtures, work):
     _, assignment, _, proven = audited_from_a_pass(work, fixtures)
@@ -450,7 +458,7 @@ def test_repository_reader_depends_on_its_inventory(work, fixtures, change, monk
 @turn_inputs
 @pytest.mark.reads("design-script-test-sets.md", "guide-script-importing-the-tides", "tides-script")
 @pytest.mark.parametrize("module", ["tools/tides.py", ".ai/skills/lib/tides.py"])
-def test_a_module_a_script_imports_is_among_its_cases_inputs_though_no_set_names_it(work, fixtures, module):
+def test_a_module_a_script_imports_is_among_its_cases_inputs_though_no_set_names_it_and_once_deleted(work, fixtures, module):
     root = make_test_set(work, fixtures, {"tides-script": module})
     project(work, fixtures, {"guide-script-importing-the-tides": "tools/guide.py"})
     sets = dd.script_test_suites(root)
@@ -458,7 +466,9 @@ def test_a_module_a_script_imports_is_among_its_cases_inputs_though_no_set_names
     rows = [{"file": GUIDE_TESTS, "test": GUIDE_TESTS + "::reader", "reads": [], "script_checks": [], "repository": []}]
     before = dd.case_inputs(root, sets, rows)
     (root / module).unlink()
-    assert module in before[GUIDE_TESTS + "::reader"][1] and before != dd.case_inputs(root, sets, rows)
+    after = dd.case_inputs(root, sets, rows)
+    # a run selects a case by the changed files among its inputs, and the deleted module is a changed file
+    assert before != after and all(module in inputs[GUIDE_TESTS + "::reader"][1] for inputs in (before, after))
 
 
 @turn_inputs
@@ -554,11 +564,12 @@ def unlocked(root):
             for p in sorted(root.rglob("*")) if p.is_file()}
 
 
-def recorded(folder, process, started):
+def recorded(fixtures, folder, process, started):
     """Record a process as a serving folder within `folder` records the process serving it."""
     serving = folder / search.PROCESS
     serving.mkdir(parents=True, exist_ok=True)
-    (serving / search.ADDRESS).write_text(json.dumps({"port": 1, "key": "k", "pid": process.pid, "started": started}), encoding="utf-8")
+    address = fixtures["address-of-a-serving-process"].replace('"PID"', str(process.pid)).replace('"STARTED"', json.dumps(started))
+    (serving / search.ADDRESS).write_text(address, encoding="utf-8")
 
 
 @turns
@@ -642,14 +653,15 @@ def test_a_run_whose_starter_ended_before_it_marked_its_folder_writes_nothing(wo
 
 
 @turns
+@pytest.mark.reads("design-script-test-runs.md", "address-of-a-serving-process")
 def test_a_run_ends_each_serving_process_an_earlier_run_left_and_leaves_another_project_roots_as_they_stand(fixtures, work):
     root, elsewhere = make_test_set(work / "here", fixtures), make_test_set(work / "elsewhere", fixtures)
     left, left_started = standing()
     theirs, theirs_started = standing()
     # the other root's run going on, holding its turn, and a process serving it standing within its run folder
     their_turn = spec_text.take_run_turn(elsewhere / TEST_RUN)
-    recorded(root / TEST_RUN / "run-0" / "served", left, left_started)
-    recorded(elsewhere / TEST_RUN / "run-0" / "served", theirs, theirs_started)
+    recorded(fixtures, root / TEST_RUN / "run-0" / "served", left, left_started)
+    recorded(fixtures, elsewhere / TEST_RUN / "run-0" / "served", theirs, theirs_started)
     before = unlocked(elsewhere)
     try:
         ran = Running(lambda: dd.tests_run(root, ["docs/guide.md"]))

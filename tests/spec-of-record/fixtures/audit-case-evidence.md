@@ -162,6 +162,8 @@
 
       ### Fare by Day
 
+      The fare a passenger pays, by the day of the crossing.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** Day
 
@@ -190,6 +192,8 @@
 
       ### Fare by Day
 
+      The fare a passenger pays, by the day of the crossing.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** Day
 
@@ -217,6 +221,8 @@
       ## Ferry Fares
 
       ### Fare by Day
+
+      The fare a passenger pays, by the day of the crossing.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** Day
@@ -426,7 +432,7 @@
       ```
 
   - **Fixture:** ferry-season-assignment \
-    **Holds:** the self-review assignment for the guide and its season judgment \
+    **Holds:** an assignment whose scope is the guide, at a revision named REVISION, with a schedule judgment over the guide's section The Ferry and a scope membership judgment over the guide \
     **Snippet:**
 
       ```json

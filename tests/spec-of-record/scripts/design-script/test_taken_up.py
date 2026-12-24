@@ -57,17 +57,29 @@ def test_builders_fault_stays_with_the_builder(fixtures, work, monkeypatch, caps
     assert "goes back to its cold agent" not in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-@pytest.mark.action("--log-entry", "--check-design-form", "--check-settled-report", "--stamp-settled-report")
+def cut_short_and_logged(work, fixtures, monkeypatch):
+    """-> the root of a project whose freed design has the check the freeing cut short stamped and logged."""
+    root = round_settled(work, fixtures, "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing",
+                         **{"harbor-dredged-complete": ".ai/plans/design-specs/harbor-dredged.md"})
+    assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
+    assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
+    return root
+
+
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
 @pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing")
 def test_check_cut_short_by_a_freeing_is_logged_at_the_version_its_report_read(fixtures, work, monkeypatch, capsys):
-    root = round_settled(work, fixtures, "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing",
-                         **{"harbor-dredged-complete": ".ai/plans/design-specs/harbor-dredged.md"})
-    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
-    assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
-    assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
+    root = cut_short_and_logged(work, fixtures, monkeypatch)
     assert "**Design Version:** 1.0.1 \\\n    **Model:**" in capsys.readouterr().out
     assert "**Version:** 2.0.0 \\" in (root / DESIGN).read_text(encoding="utf-8")
-    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing")
+def test_design_logging_a_check_a_freeing_cut_short_is_in_its_form(fixtures, work, monkeypatch):
+    assert acted(monkeypatch, cut_short_and_logged(work, fixtures, monkeypatch), dd.check_design_form, DESIGN) == 0

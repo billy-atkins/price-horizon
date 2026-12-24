@@ -65,7 +65,6 @@
       ```markdown
       # The Bakery
 
-      **Name:** Rye Loaf \
       **Fillings:**
           - caraway
           - sunflower seeds
@@ -91,10 +90,19 @@
       ````markdown
       # The Bakery
 
-      A card on the counter reads:
-
       ```markdown
       **Loaf:** Spelt
       **Price:** three coins
       ```
       ````
+
+  - **Fixture:** block-field-line-with-a-space-after-its-backslash \
+    **Holds:** a Markdown file on a bakery whose block of two fields has a first line, line 3, ending with one space, a backslash and one more space \
+    **Snippet:**
+
+      ```markdown
+      # The Bakery
+
+      **Loaf:** Spelt \ 
+      **Price:** three coins
+      ```

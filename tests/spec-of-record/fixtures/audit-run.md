@@ -156,7 +156,7 @@
       ```
 
   - **Fixture:** tide-notes-citing \
-    **Holds:** harbor notes whose one paragraph cites the rule of style by its section, the tide guide as a whole file and the follow-ups file, and whose table of checks cites the rule of style in its Enforces column \
+    **Holds:** harbor notes whose one paragraph, on line 3, cites the rule of style by its section, the tide guide as a whole file and the follow-ups file, and whose table of checks cites the rule of style in its Enforces column \
     **Snippet:**
 
       ```markdown
@@ -172,7 +172,7 @@
       ```
 
   - **Fixture:** tide-notes-citing-lower \
-    **Holds:** the harbor notes citing the rule of style, their paragraph standing two lines lower under a comment line \
+    **Holds:** harbor notes opening with a comment line, whose one paragraph, on line 5, cites the rule of style by its section, the tide guide as a whole file and the follow-ups file, and whose table of checks cites the rule of style in its Enforces column \
     **Snippet:**
 
       ```markdown
@@ -224,7 +224,7 @@
       ```
 
   - **Fixture:** tide-product-overview-posting-changed \
-    **Holds:** the overview of the specs' harbor folder with the one line of its Posting section changed, now naming a reading at noon \
+    **Holds:** the overview of the specs' harbor folder, of two sections, Posting and Moorings, the first saying where the harbor posts its tides and that it reads them out at noon \
     **Snippet:**
 
       ```markdown
@@ -499,6 +499,54 @@
           **Berth:** the outer slipway
       ```
 
+  - **Fixture:** tide-guide-of-boats-ferry-moved \
+    **Holds:** a guide of one section, Harbor Boats, whose own text is only the label of its records, of one boat named ferry berthed at the inner slipway \
+    **Snippet:**
+
+      ```markdown
+      ## Harbor Boats
+
+      **Records:**
+        - **Name:** ferry \
+          **Berth:** the inner slipway
+      ```
+
+  - **Fixture:** tide-notes-citing-the-boats \
+    **Holds:** harbor notes whose one paragraph says where the ferry lies and cites the guide's section Harbor Boats for it \
+    **Snippet:**
+
+      ```markdown
+      ## Notes
+
+      The ferry lies at the outer slipway, as `docs/tides.md § Harbor Boats` records.
+      ```
+
+  - **Fixture:** tide-guide-opening \
+    **Holds:** a guide of one section, Slipway, under an opening of one paragraph before its first heading \
+    **Snippet:**
+
+      ```markdown
+      The guide gives the tides.
+
+      ## Slipway
+
+      The slipway floods at high water.
+      ```
+
+  - **Fixture:** tide-guide-opening-longer \
+    **Holds:** a guide of one section, Slipway, under an opening of two paragraphs before its first heading \
+    **Snippet:**
+
+      ```markdown
+      The guide gives the tides.
+
+      The harbor office keeps it, and prints it each spring.
+
+      ## Slipway
+
+      The slipway floods at high water.
+      ```
+
   - **Fixture:** tide-guide-asking \
     **Holds:** a guide of one section, Slipway, its one paragraph closing on a question \
     **Snippet:**
@@ -564,13 +612,77 @@
       ```
 
   - **Fixture:** tide-agents-naming-a-helper \
-    **Holds:** a root instructions file naming one opt-in helper, `tools/tide-helper.txt`, and the skills' folder \
+    **Holds:** a root instructions file of two sections, the project's own naming `tools/tide-clock.txt`, and the one titled Spec of Record naming an opt-in helper, `tools/tide-helper.txt`, and the skills' folder \
     **Snippet:**
 
       ```markdown
       # Agent Instructions
 
+      ## The Harbor's Own
+
+      Wind the clock as `tools/tide-clock.txt` has it.
+
+      ## Spec of Record
+
       A person using the tide board's own agent finds its helper at `tools/tide-helper.txt`. The skills stand in `.ai/skills/`.
+      ```
+
+  - **Fixture:** tide-agents-citing-the-style-twice \
+    **Holds:** a root instructions file of two sections, the project's own and the one titled Spec of Record, each giving the rule of style in the same words and citing it \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      ## The Harbor's Own
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+
+      ## Spec of Record
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+      ```
+
+  - **Fixture:** tide-clock-citing-the-style \
+    **Holds:** a harbor clock's code citing the rule of style four times by a spec annotation: at its head, over a constant, over a function and over a method with a decorator \
+    **Snippet:**
+
+      ```python
+      # @canon-spec docs/style.md § Tide Style
+      """The harbor's clock."""
+
+      HOURS = 24
+
+      # @canon-spec docs/style.md § Tide Style
+      OFFSETS = {
+          "spring": 1}
+      UNSET = None
+
+
+      # @canon-spec docs/style.md § Tide Style
+      def hour(time):
+          return time.hour
+
+
+      class Clock:
+          # @canon-spec docs/style.md § Tide Style
+          @property
+          def now(self):
+              return hour(self.time)
+      ```
+
+  - **Fixture:** tide-notes-citing-the-instructions \
+    **Holds:** harbor notes of three passages, on lines 3, 5 and 7, citing the root instructions by the project's own section, by the section titled Spec of Record and as a whole file \
+    **Snippet:**
+
+      ```markdown
+      ## Notes
+
+      The harbor's own words stand in `AGENTS.md § The Harbor's Own`.
+
+      The added words stand in `AGENTS.md § Spec of Record`.
+
+      The style stands in [`AGENTS.md`](/AGENTS.md).
       ```
 
   - **Fixture:** tide-helper \

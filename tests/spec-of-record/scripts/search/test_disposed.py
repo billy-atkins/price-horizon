@@ -192,6 +192,78 @@ def test_a_process_ended_outright_leaves_no_process_it_started_standing_in_the_p
     assert not root.exists()
 
 
+def test_a_process_started_as_the_ending_begins_is_ended_too(work, monkeypatch):
+    # the interpreter itself starts the child, no redirector between them, and the table of processes shows no process
+    # until the one ended is gone, as where it starts one just after its children were read
+    root = empty_project(work)
+    program = ("import subprocess, sys, time; "
+               "subprocess.Popen([sys.argv[1], '-c', 'import time; time.sleep(120)'], cwd=sys.argv[2]); time.sleep(120)")
+    parent = subprocess.Popen([getattr(sys, "_base_executable", sys.executable), "-c", program, sys.executable, str(root)],
+                              **spec_text.background_worker())
+    started, table = search.process_started(parent.pid), search._process_table
+    try:
+        until(lambda: search.started_by(parent.pid, started))
+        monkeypatch.setattr(search, "_process_table", lambda: {} if search.process_started(parent.pid) == started else table())
+        assert search.end_outright(parent.pid, started)
+        shutil.rmtree(root)
+    finally:
+        monkeypatch.undo()
+        if parent.poll() is None:
+            end_tree(parent.pid)
+        parent.wait(timeout=10)
+    assert not root.exists()
+
+
+class System:
+    """A system of processes, each by its id: (its parent's id, when it started). An ended process's id is given again,
+    to a process no test started that starts another, once no handle is open on it, as Windows gives one."""
+
+    def __init__(self, processes):
+        self.alive, self.ended, self.handles, self.terminated = dict(processes), {}, [], []
+
+    def OpenProcess(self, access, inherit, pid):
+        if pid not in self.alive and pid not in self.ended:
+            return None
+        self.handles.append(pid)
+        return len(self.handles)
+
+    def CloseHandle(self, handle):
+        self.handles[handle - 1] = None
+
+    def TerminateProcess(self, handle, code):
+        pid = self.handles[handle - 1]
+        self.ended[pid] = self.alive.pop(pid)
+        self.terminated.append(pid)
+
+    def WaitForSingleObject(self, handle, milliseconds):
+        return 0
+
+    def created(self, handle):
+        pid = self.handles[handle - 1]
+        return (self.alive.get(pid) or self.ended[pid])[1]
+
+    def running(self, handle):
+        return self.created(handle) if self.handles[handle - 1] in self.alive else None
+
+    def table(self):
+        for pid in [pid for pid in self.ended if pid not in self.handles]:
+            del self.ended[pid]
+            self.alive.update({pid: (1, "30"), pid + 5000: (pid, "31")})
+        return {pid: (parent, when, False) for pid, (parent, when) in self.alive.items()}
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only Windows keeps an ended process's id as its children's parent")
+def test_a_process_ended_outright_ends_no_process_started_by_another_given_its_id(monkeypatch):
+    # 900 started 901, and 890 was started by an earlier process of the id 900
+    system = System({1: (0, "1"), 890: (900, "5"), 900: (1, "10"), 901: (900, "20")})
+    monkeypatch.setattr(search, "_kernel", lambda: system)
+    monkeypatch.setattr(search, "_creation_of", system.created)
+    monkeypatch.setattr(search, "_started_of", system.running)
+    monkeypatch.setattr(search, "_process_table", system.table)
+    assert search.end_outright(900, "10")
+    assert system.terminated == [900, 901] and not any(system.handles)
+
+
 @pytest.mark.parametrize("starting", [
     pytest.param(lambda root: search.launch(root), id="the-launcher"),
     pytest.param(lambda root: search.internal(["--launch", json.dumps({"root": str(root)})]), id="the-serving-process"),

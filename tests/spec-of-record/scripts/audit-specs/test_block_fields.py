@@ -32,10 +32,11 @@ def test_blocks_of_fields_in_form_pass(fixtures):
     for key, found, checks in [
         ("block-field-line-without-backslash", [(3, MISSING_BREAK)], ()),
         ("block-field-line-with-two-spaces-before-backslash", [(3, BREAK_SPACING)], ()),
+        ("block-field-line-with-a-space-after-its-backslash", [(3, MISSING_BREAK)], ()),
         ("block-field-last-line-with-backslash", [(4, LAST)], ()),
-        ("block-field-list-indented-four-spaces", [(5, LIST), (6, LIST)], ()),
+        ("block-field-list-indented-four-spaces", [(4, LIST), (5, LIST)], ()),
         ("block-field-nested-line-without-backslash", [(5, MISSING_BREAK)], (pytest.mark.reports('specs/methodology/modeling-constructs.md § Fields § A Nested Construct'),)),
-        ("block-field-in-markdown-block-without-backslash", [(6, MISSING_BREAK)], ()),
+        ("block-field-in-markdown-block-without-backslash", [(4, MISSING_BREAK)], ()),
     ]
 ])
 def test_a_block_of_fields_out_of_its_form_is_reported(fixtures, key, found):

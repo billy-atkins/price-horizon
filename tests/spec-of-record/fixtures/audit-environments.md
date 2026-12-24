@@ -114,3 +114,31 @@
 
       The office's server, which each boat's booking reaches.
       ```
+
+  - **Fixture:** harbor-office-environments-showing-their-form \
+    **Holds:** an environments document titled Environments of two sections, Laptop, opening with a Kind field of local and holding a fenced Markdown block of a second Kind field and a table headed Tool and Version alone, and Harbor Office, opening with a Kind field of production \
+    **Snippet:**
+
+      ````markdown
+      # Environments
+
+      ## Laptop
+
+      **Kind:** local
+
+      The harbor master writes a new environment so:
+
+      ```markdown
+      **Kind:** shared
+
+      | Tool | Version |
+      |---|---|
+      | tide-reader | 2.1 |
+      ```
+
+      ## Harbor Office
+
+      **Kind:** production
+
+      The office's server, which each boat's booking reaches.
+      ````

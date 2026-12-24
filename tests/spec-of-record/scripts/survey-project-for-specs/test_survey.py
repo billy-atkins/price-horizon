@@ -41,7 +41,6 @@ def mapped(survey, project, *options):
     return output.read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 @pytest.mark.action("--write-map")
 @pytest.mark.passes
 @pytest.mark.reads("survey-project-for-specs.md", "ignore", "layout")
@@ -91,17 +90,15 @@ def no_folder(survey, root, monkeypatch):
     monkeypatch.setattr(survey.os, "scandir", deny_project)
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 @pytest.mark.action("--write-map")
 @pytest.mark.passes
 def test_the_map_of_an_empty_project_says_no_file_was_seen(survey, work):
     assert "\n0 files seen" in mapped(survey, laid_out(work, ""))
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-@pytest.mark.action("--write-map")
-@pytest.mark.reports
-@pytest.mark.parametrize("deny", [no_git, no_folder], ids=["git", "folder"])
-def test_a_scan_that_fails_says_so_and_keeps_the_map_written_before(survey, work, monkeypatch, capsys, deny):
+def fails_and_keeps_the_map(survey, work, monkeypatch, capsys, deny):
+    """A project mapped, then scanned again under what `deny` takes away: the scan fails, and the map stands."""
     root = laid_out(work, "")
     before = mapped(survey, root)
     (root / "new.xml").touch()
@@ -109,6 +106,19 @@ def test_a_scan_that_fails_says_so_and_keeps_the_map_written_before(survey, work
     assert survey.main(["--write-map", str(work / "map.md"), "--root", str(root)]) == 1
     assert "Survey failed" in capsys.readouterr().err
     assert (work / "map.md").read_text(encoding="utf-8") == before
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+@pytest.mark.action("--write-map")
+@pytest.mark.reports
+def test_a_scan_with_no_git_says_so_and_keeps_the_map_written_before(survey, work, monkeypatch, capsys):
+    fails_and_keeps_the_map(survey, work, monkeypatch, capsys, no_git)
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.reports
+def test_a_scan_denied_a_folder_says_so_and_keeps_the_map_written_before(survey, work, monkeypatch, capsys):
+    fails_and_keeps_the_map(survey, work, monkeypatch, capsys, no_folder)
 
 
 @pytest.mark.action("--write-map")

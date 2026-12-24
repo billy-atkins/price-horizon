@@ -202,6 +202,8 @@ def test_a_removed_choice_leaves_the_others(prepared, work, monkeypatch):
     assert prepared.languages.manual(work) == {"tsx"}
 
 
+@pytest.mark.action("--update-runtime")
+@pytest.mark.reports
 def test_failed_update_preserves_active_runtime(prepared, work, monkeypatch):
     runtime = prepared.languages.runtime
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work))
@@ -253,6 +255,19 @@ def test_invalid_choice_leaves_preferences_intact(prepared, work, monkeypatch, c
     assert prepared.languages.manual(work) == {"tsx"}
 
 
+@pytest.mark.reports
+@pytest.mark.parametrize("asked", [pytest.param(asked, marks=pytest.mark.action(asked[0])) for asked in (
+    ["--add-language", "Go"], ["--remove-language", "Go"], ["--prepare-languages"])], ids=lambda asked: asked[0].strip("-"))
+def test_without_the_language_pack_the_script_says_so_and_writes_nothing(prepared, work, monkeypatch, capsys, asked):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
+    found = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name == "tree_sitter_language_pack" else found(name, *a))
+    monkeypatch.setattr(prepared.languages, "pack", lambda: pytest.fail("unexpected grammar access"))
+    assert prepared.main(asked, work) == 1
+    assert "tree-sitter-language-pack is missing" in capsys.readouterr().out
+    assert list(work.iterdir()) == []
+
+
 @pytest.mark.action("--prepare-languages")
 @pytest.mark.passes
 def test_preparing_no_language_downloads_no_grammar(prepared, work, monkeypatch, capsys):
@@ -291,6 +306,8 @@ def published(prepared, work, monkeypatch):
     return runtime
 
 
+@pytest.mark.action("--update-runtime")
+@pytest.mark.passes
 def test_an_update_is_published_only_once_it_is_verified(published, monkeypatch):
     before = published.active()
     staged = []
@@ -323,11 +340,24 @@ def test_an_update_that_fails_says_why_and_leaves_the_active_generation(prepared
 
 @pytest.mark.action("--update-runtime")
 @pytest.mark.reports
+@pytest.mark.parametrize("uv, said", [("absent-uv", "absent-uv"), (sys.executable, "found uv 0.1.0")], ids=["no-uv", "another-release-of-uv"])
+def test_an_update_without_the_uv_it_requires_writes_nothing(prepared, work, monkeypatch, capsys, uv, said):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
+    monkeypatch.setattr(prepared.runtime.subprocess, "check_output", lambda *a, **kw: "uv 0.1.0")
+    monkeypatch.setattr(prepared.runtime.subprocess, "run", lambda *a, **kw: pytest.fail("the update went on"))
+    assert prepared.main(["--update-runtime", str(work / uv)], work) == 1
+    assert said in capsys.readouterr().err and list(work.iterdir()) == []
+
+
+@pytest.mark.action("--update-runtime")
+@pytest.mark.reports
 def test_an_update_naming_no_uv_prints_the_usage(prepared, work, capsys):
     assert prepared.main(["--update-runtime"], work) == 2
     assert "--update-runtime UV" in capsys.readouterr().out
 
 
+@pytest.mark.action("--update-runtime")
+@pytest.mark.passes
 def test_an_update_leaves_the_generation_a_running_child_uses(published, monkeypatch):
     before = published.active()
     monkeypatch.setattr(published, "verify", lambda folder: None)
@@ -335,6 +365,8 @@ def test_an_update_leaves_the_generation_a_running_child_uses(published, monkeyp
     assert published.active() != before and before.is_dir()
 
 
+@pytest.mark.action("--update-runtime")
+@pytest.mark.reports
 def test_a_second_update_is_refused_while_one_is_under_way(published, monkeypatch):
     before = published.active()
     refused = []

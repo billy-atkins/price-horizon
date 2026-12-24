@@ -695,7 +695,7 @@
       ```
 
   - **Fixture:** log-of-a-reassessment-at-the-step-back \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment whose Cause is a step back for a run of flaws, holding its Decision and its Diagnosis, and a goals-agreed \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a design-reassessment whose Cause is a step back for a run of flaws, holding its Decision and its Diagnosis \
     **Snippet:**
 
       ```markdown
@@ -707,10 +707,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
@@ -718,14 +714,10 @@
           **Cause:** step back: a run of flaws \
           **Decision:** split \
           **Diagnosis:** `.ai/tmp/design-specs/ferry-times-in-the-guide/diagnosis/1.md`
-
-        - **Entry:** goals-agreed-2 \
-          **Timestamp:** 2026-01-01T00:00:04Z \
-          **Design Version:** 2.0.0
       ```
 
   - **Fixture:** log-of-a-reassessment-for-a-changed-foundation \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment whose Cause is a changed foundation naming quay-rebuilt finished and pier-closed gone, holding neither a Decision nor a Diagnosis, and a goals-agreed \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a design-reassessment whose Cause is a changed foundation naming quay-rebuilt finished and pier-closed gone, holding neither a Decision nor a Diagnosis \
     **Snippet:**
 
       ```markdown
@@ -737,23 +729,15 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 2.0.0 \
           **Cause:** changed foundation: quay-rebuilt finished; pier-closed gone
-
-        - **Entry:** goals-agreed-2 \
-          **Timestamp:** 2026-01-01T00:00:04Z \
-          **Design Version:** 2.0.0
       ```
 
   - **Fixture:** log-of-a-reassessment-holding-no-cause \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment holding no Cause, its Decision and its Diagnosis alone, and a goals-agreed \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a design-reassessment holding no Cause, its Decision and its Diagnosis alone \
     **Snippet:**
 
       ```markdown
@@ -765,24 +749,16 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 2.0.0 \
           **Decision:** rescope \
           **Diagnosis:** `.ai/tmp/design-specs/ferry-times-in-the-guide/diagnosis/1.md`
-
-        - **Entry:** goals-agreed-2 \
-          **Timestamp:** 2026-01-01T00:00:04Z \
-          **Design Version:** 2.0.0
       ```
 
   - **Fixture:** log-of-a-reassessment-entry-of-an-old-log \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a reassessment entry holding a Decision and a Running Work, a goals-agreed, and an entered entry whose Reason is sent back for a dependency \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a reassessment entry holding a Decision and a Running Work \
     **Snippet:**
 
       ```markdown
@@ -794,29 +770,16 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
         - **Entry:** reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 2.0.0 \
           **Decision:** rescope \
           **Running Work:** none
-
-        - **Entry:** goals-agreed-2 \
-          **Timestamp:** 2026-01-01T00:00:04Z \
-          **Design Version:** 2.0.0
-
-        - **Entry:** entered-2 \
-          **Timestamp:** 2026-01-01T00:00:05Z \
-          **Design Version:** 2.0.0 \
-          **Reason:** sent back for a dependency
       ```
 
   - **Fixture:** log-of-a-changed-foundation-holding-a-decision \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment whose Cause is a changed foundation naming quay-rebuilt finished and pier-closed gone, holding a Decision \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a design-reassessment whose Cause is a changed foundation naming quay-rebuilt finished and pier-closed gone, holding a Decision \
     **Snippet:**
 
       ```markdown
@@ -828,10 +791,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
@@ -841,7 +800,7 @@
       ```
 
   - **Fixture:** log-of-a-step-back-holding-no-diagnosis \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment whose Cause is a step back for a run of flaws, holding a Decision and no Diagnosis \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a design-reassessment whose Cause is a step back for a run of flaws, holding a Decision and no Diagnosis \
     **Snippet:**
 
       ```markdown
@@ -853,10 +812,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
@@ -866,7 +821,7 @@
       ```
 
   - **Fixture:** log-of-a-reassessment-of-a-cause-in-neither-form \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment whose Cause is it seemed time, holding a Decision and a Diagnosis \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a design-reassessment whose Cause is it seemed time, holding a Decision and a Diagnosis \
     **Snippet:**
 
       ```markdown
@@ -878,10 +833,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
@@ -1012,6 +963,33 @@
         - **Entry:** adversarial-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.1.0
+      ```
+
+  - **Fixture:** log-review-started-by-its-assignment-alone \
+    **Holds:** a Design Log Entries section whose drafting is finished at its history boundary, then a self-review holding no Activity and a review-started of the same version whose Activity holds its subject alone \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0 \
+          **Activity:** {"subject":"goals-agreed-1","value":["yes","yes","goals-agreed-1"]}
+
+        - **Entry:** self-review-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** review-started-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.0 \
+          **Activity:** {"subject":"adversarial-review-1"}
       ```
 
   - **Fixture:** log-review-started-after-a-send-back \
@@ -1147,12 +1125,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z
 
-        - **Entry:** frame-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z
-
-        - **Entry:** drafting-finished-1 \
-          **Timestamp:** 2026-01-01T00:00:03Z
-
         - **Entry:** step-back-1 \
           **Timestamp:** 2026-01-01T00:00:04Z
 
@@ -1178,12 +1150,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z
 
-        - **Entry:** frame-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z
-
-        - **Entry:** drafting-finished-1 \
-          **Timestamp:** 2026-01-01T00:00:03Z
-
         - **Entry:** step-back-1 \
           **Timestamp:** 2026-01-01T00:00:04Z
 
@@ -1199,7 +1165,7 @@
       ```
 
   - **Fixture:** log-reassessment-chosen \
-    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `design reassessment` a design-reassessment and then a goals-agreed \
+    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `design reassessment`, a design-reassessment and then a goals-agreed \
     **Snippet:**
 
       ```markdown
@@ -1212,12 +1178,6 @@
 
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z
-
-        - **Entry:** frame-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z
-
-        - **Entry:** drafting-finished-1 \
-          **Timestamp:** 2026-01-01T00:00:03Z
 
         - **Entry:** step-back-1 \
           **Timestamp:** 2026-01-01T00:00:04Z
@@ -1250,12 +1210,6 @@
 
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z
-
-        - **Entry:** frame-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z
-
-        - **Entry:** drafting-finished-1 \
-          **Timestamp:** 2026-01-01T00:00:03Z
 
         - **Entry:** step-back-1 \
           **Timestamp:** 2026-01-01T00:00:04Z
@@ -1309,7 +1263,7 @@
       ```
 
   - **Fixture:** log-return-with-feedback \
-    **Holds:** a Design Log Entries section holding an apply, a feedback-received and then an entered whose Reason is sent back, with no feedback-resolved \
+    **Holds:** a Design Log Entries section holding an apply, a history-started naming it, a feedback-received and then an entered whose Reason is sent back, with no feedback-resolved \
     **Snippet:**
 
       ```markdown
@@ -1333,7 +1287,7 @@
       ```
 
   - **Fixture:** log-return-after-resolution \
-    **Holds:** a Design Log Entries section holding an apply, a feedback-received, a feedback-resolved and then an entered whose Reason is sent back \
+    **Holds:** a Design Log Entries section holding an apply, a history-started naming it, a feedback-received, a feedback-resolved and then an entered whose Reason is sent back \
     **Snippet:**
 
       ```markdown
@@ -1562,6 +1516,69 @@
           **Timestamp:** 2026-01-01T00:00:04Z
       ```
 
+  - **Fixture:** log-plan-approved-during-its-apply \
+    **Holds:** a Design Log Entries section whose plan-approval, apply-authorized and apply stand in order, then a second plan-approval with no `entered` entry between \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"plan-approval-1","value":["yes","yes","plan-approval-1"]}
+
+        - **Entry:** apply-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z
+
+        - **Entry:** plan-approval-2 \
+          **Timestamp:** 2026-01-01T00:00:05Z
+      ```
+
+  - **Fixture:** log-apply-authorized-again-after-a-send-back \
+    **Holds:** a Design Log Entries section whose plan-approval, apply-authorized and apply stand in order, then an `entered` entry sent back, a second apply-authorized and a second apply with no approval since \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"plan-approval-1","value":["yes","yes","plan-approval-1"]}
+
+        - **Entry:** apply-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z
+
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Reason:** sent back
+
+        - **Entry:** apply-authorized-2 \
+          **Timestamp:** 2026-01-01T00:00:06Z
+
+        - **Entry:** apply-2 \
+          **Timestamp:** 2026-01-01T00:00:07Z
+      ```
+
   - **Fixture:** log-branch-unknown-base \
     **Holds:** a Design Log Entries section holding a branch-authorized for the branch guide whose base is `unknown` \
     **Snippet:**
@@ -1640,6 +1657,132 @@
         - **Entry:** branch-created-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Activity:** {"subject":"branch-authorized-1","value":["guide","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+      ```
+
+  - **Fixture:** log-edit-reverted-without-places \
+    **Holds:** a Design Log Entries section whose edit-reverted names the edit undone and no places affected \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** edit-reverted-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"a fare typed into the guide"}
+      ```
+
+  - **Fixture:** log-summary-returned-with-a-detail \
+    **Holds:** a Design Log Entries section whose summary-returned holds a value beside its subject \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** summary-returned-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"docs/guide.md","value":"the ferry guide"}
+      ```
+
+  - **Fixture:** log-audit-repeated-from-its-last-request \
+    **Holds:** a Design Log Entries section whose audit-repeated names the second of two audit-requested entries for the audit of the specs \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** audit-requested-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-1.md \
+          **Audit Kind:** full \
+          **Settled Sub-scopes:** documentation
+
+        - **Entry:** audit-failed-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-1.md \
+          **Request:** audit-requested-1
+
+        - **Entry:** audit-requested-2 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-2.md \
+          **Audit Kind:** full \
+          **Settled Sub-scopes:** documentation
+
+        - **Entry:** audit-failed-2 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-2.md \
+          **Request:** audit-requested-2
+
+        - **Entry:** audit-repeated-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Activity:** {"subject":"audit-requested-2"}
+      ```
+
+  - **Fixture:** log-audit-repeated-from-an-earlier-request \
+    **Holds:** a Design Log Entries section whose audit-repeated names the first of two audit-requested entries for the audit of the specs \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** audit-requested-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-1.md \
+          **Audit Kind:** full \
+          **Settled Sub-scopes:** documentation
+
+        - **Entry:** audit-failed-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-1.md \
+          **Request:** audit-requested-1
+
+        - **Entry:** audit-requested-2 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-2.md \
+          **Audit Kind:** full \
+          **Settled Sub-scopes:** documentation
+
+        - **Entry:** audit-failed-2 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/run-2.md \
+          **Request:** audit-requested-2
+
+        - **Entry:** audit-repeated-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Activity:** {"subject":"audit-requested-1"}
       ```
 
   - **Fixture:** ferry-proposal \

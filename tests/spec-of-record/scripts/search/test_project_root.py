@@ -7,8 +7,9 @@ import pytest
 from search_set import HERON, PROJECT_FILES, READS_HERON, SKILL_FOLDER, places_in, project, run_entry, search
 
 
-@pytest.fixture(params=["the-project-root", "a-copy-version-control-made", "under-no-version-control"])
-def folders(work, request):
+@pytest.fixture(params=["the-project-root", pytest.param("a-copy-version-control-made", marks=pytest.mark.reads(
+    "search-heron-project.md", "common-folder-of-a-worktree", "git-file-of-a-worktree")), "under-no-version-control"])
+def folders(work, fixtures, request):
     """The folder under test and the project it belongs to, using Git's on-disk layout."""
     root = work / "main"
     root.mkdir(parents=True)
@@ -21,8 +22,8 @@ def folders(work, request):
     second.mkdir(parents=True)
     metadata = root / ".git" / "worktrees" / "second"
     metadata.mkdir(parents=True)
-    (second / ".git").write_text(f"gitdir: {metadata.as_posix()}\n", encoding="utf-8")
-    (metadata / "commondir").write_text("../..\n", encoding="utf-8")
+    (second / ".git").write_text(fixtures["git-file-of-a-worktree"].replace("{metadata}", metadata.as_posix()), encoding="utf-8")
+    (metadata / "commondir").write_text(fixtures["common-folder-of-a-worktree"], encoding="utf-8")
     return second, root
 
 

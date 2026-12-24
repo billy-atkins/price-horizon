@@ -145,14 +145,28 @@ The methodology's rules are the rules of the methodology's files and of [`specs/
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The file \
 **Input Values:**
-  - The file: "a file no scope names", "code", "a fixture file", "any other file in scope"
+  - The file: "a file no scope names", "code", "a fixture file", "the project's root AGENTS.md", "any other file in scope"
 
 | The file | The Rules That Reach It |
 |---|---|
 | "a file no scope names" | none |
 | "code" | the constitutional principles, the rules in [`specs/methodology/code.md`](/specs/methodology/code.md) and the rules that file cites for code |
 | "a fixture file" | the constitutional principles, and the rules [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill) states for the tests and their fixtures |
+| "the project's root AGENTS.md" | every rule that would reach any other file in scope, for what Spec of Record adds to the file. None reaches the rest of the file |
 | "any other file in scope" | every rule, but one whose own text scopes it to something the file is not |
+
+**What Spec of Record adds to the root `AGENTS.md`.** Adopting Spec of Record adds one section to the project's root `AGENTS.md`, titled "Spec of Record". The section names [`specs/AGENTS.md`](/specs/AGENTS.md) as the entry point to Spec of Record. An agent starting from the root file then finds it. Adopting only adds to the file. It never has the project reformat, reorder or reword what the file already holds. Many projects use Spec of Record, and one may come to it with a root `AGENTS.md` it has long worked by. Spec of Record is the authority for itself and for what it explicitly governs. It is not the project's root authority, and the rest of the file is the project's own. So a check or an audit reading the root `AGENTS.md` reads that section with the sections beneath it, and nothing else of the file.
+
+#### Script Checks
+
+**Records:**
+  - **Name:** added-section-stands \
+    **Tests:** the project's root `AGENTS.md` holds the section Spec of Record adds to it, under the title this section gives it. A project with no root `AGENTS.md` is not reported \
+    **Reads:**
+      - `other`
+
+    **Carried Out By:**
+      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 
 ## The Shape of the Scope
 

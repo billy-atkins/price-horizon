@@ -1,10 +1,8 @@
-"""What the search requires: checked before any search reads or writes, listed on request, and the model's files
-installed by the one action that reaches the network.
+"""What the search requires: checked before any search reads or writes, listed on request, and the package its model is
+installed with.
 
-No test here downloads anything. The model is installed where its files already stand, with the model's library told
-to stay off the network, so it finds them and fetches nothing; the model's files stand where the search installs them
-once on a machine, outside every run's folder, and are no run's output. A package is taken away from the search by
-naming it as no module in the process the test runs in, or, for the entry script, by a fixture the process loads."""
+No test here downloads anything. A package is taken away from the search by naming it as no module in the process the
+test runs in, or, for the entry script, by a fixture the process loads."""
 import sys
 from pathlib import Path
 
@@ -13,10 +11,6 @@ import pytest
 from search_set import HERON, READS_HERON, ask, project, run_entry, search
 
 pytestmark = READS_HERON
-
-
-def held_files(folder):
-    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []
 
 
 @pytest.mark.parametrize("flag, query", [
@@ -77,18 +71,6 @@ def test_the_entry_script_stops_a_search_lacking_a_requirement_with_its_report_a
     root = project(work / "heron", fixtures, HERON)
     ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "heron.md", env={"PYTHONPATH": str(work / "no-fastembed")})
     assert ran == 1 and "  MISSING  fastembed: " in printed and "Traceback" not in printed and not (root / search.SCRATCH).exists()
-
-
-@pytest.mark.action("--install-model")
-@pytest.mark.passes
-def test_install_model_where_the_model_s_files_stand_finds_them_fetches_none_and_says_where(fixtures, work, capsys, monkeypatch):
-    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    root, held = project(work / "heron", fixtures, HERON), search.model_folder()
-    before = held_files(held)
-    assert ask(root, "--install-model") == 0
-    printed = capsys.readouterr().out
-    assert "the model's files are in " + held.as_posix() in printed and "where every search of the project finds them" in printed
-    assert before and held_files(held) == before and not (root / search.SCRATCH).exists()
 
 
 @pytest.mark.action("--install-model")

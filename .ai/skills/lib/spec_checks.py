@@ -1698,9 +1698,9 @@ def glossary_findings(scope):
 
 # @canon-spec specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
 def abbreviation_findings(scope):
-    """An abbreviation inside the house, in the glossary's Abbreviation column or recorded in the application specs
-    as "(abbreviated X)", is used in no specification, file of agent instructions or skill, its scripts among it, but where it is recorded, and is
-    recorded once; the term is spelled out everywhere else, and the short form is for people."""
+    """An abbreviation inside the house, in the glossary's Abbreviation column or recorded in the application specs as
+    "(abbreviated X)", is bare, is recorded once, and is used in no specification, file of agent instructions or skill,
+    its scripts among it, but where it is recorded."""
     root = scope.root
     got = glossary_terms(root)
     names = [abbreviation for _, _, abbreviation, _, _, _, _ in got[1] if abbreviation] if got else []
@@ -1866,8 +1866,10 @@ TEMPLATE_HEADING = re.compile(r"^#{1,6} \S")
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def _form_parts(root, path, lineage):
-    """The headings a form's table of parts gives, in its order: the first literal of each Heading cell of the table
-    keyed by Part in the section `lineage` of `path` -> [heading], or None where the section holds no such table."""
+    """The parts a form's table of parts gives, in its order, each as a template lays it out, a heading or a field's key
+    in bold, and the text of the section `lineage` of `path` holding the table -> ([part], text), or None where the
+    section holds no such table. A table keyed by Part gives each as the first literal of its Heading or its Form cell;
+    one keyed by Section gives level-two headings, and one keyed by Field gives fields."""
     f = root / path
     if not f.is_file():
         return None
@@ -1875,21 +1877,32 @@ def _form_parts(root, path, lineage):
     span = sections(text).get(lineage)
     if not span:
         return None
-    table = table_holding("\n".join(text.split("\n")[span[0]:span[1]]), "Part")
-    if table is None or "Heading" not in table[0]:
-        return None
-    k = table[0].index("Heading")
-    literals = [re.search(r"`([^`]+)`", cells[k]) for cells in table[1] if k < len(cells)]
-    return [m.group(1).strip() for m in literals if m]
+    held = "\n".join(text.split("\n")[span[0]:span[1]])
+    table = table_holding(held, "Part")
+    column = next((c for c in ("Heading", "Form") if table and c in table[0]), None)
+    if column:
+        k = table[0].index(column)
+        literals = [re.search(r"`([^`]+)`", cells[k]) for cells in table[1] if k < len(cells)]
+        return [m.group(1).strip() for m in literals if m], held
+    for key, laid_out in (("Section", "## %s"), ("Field", "**%s:**")):
+        for t in basic_tables(text).get(lineage, []):
+            if t["key"] == [key]:
+                k = t["header"].index(key)
+                return [laid_out % cells[k].strip() for _, cells in t["rows"] if k < len(cells)], held
+    return None
 
 
 # @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def form_template_findings(scope):
     """Each form template, the core canon's and the skills', a file whose name ends
-    `-form-template`, cites a section in its first placeholder; each heading it lays out, outside a fence, is a part's
-    heading that section's table of parts gives, in the table's order; and each field it lays out with a placeholder
-    citing a record type's section is a field that type declares, in the type's order, a record's first field opening
-    the next record."""
+    `-form-template`, cites in its first placeholder a section holding a table of its form's parts; each heading it lays
+    out, outside a fence, is a part's heading that table gives, in the table's order, one of a level the table gives
+    none of being named in the section's words; where the table gives fields, each field under the title is one of them,
+    in that order; and each field it lays out with a placeholder citing a record type's section is a field that type
+    declares, in the type's order, a record's first field opening the next record."""
+    def level(part):
+        return len(part) - len(part.lstrip("#"))
+
     root = scope.root
     homes = {spec["home"]: spec for spec in TYPES.values()}
     out = []
@@ -1903,21 +1916,32 @@ def form_template_findings(scope):
         if not cite:
             out.append((FORM_TEMPLATE_RULE, rel, 1, "a form template whose first placeholder cites no section stating its form"))
             continue
-        parts = _form_parts(root, cite.group(1), cite.group(2).strip())
-        lines, at = body.split("\n"), -1
+        form = _form_parts(root, cite.group(1), cite.group(2).strip())
+        if form is None:
+            out.append((FORM_TEMPLATE_RULE, rel, body[:first.start()].count("\n") + 1,
+                        f"a form template citing a section that holds no table of its form's parts: {cite.group(1)} § {cite.group(2).strip()}"))
+        parts, words = form or ([], "")
+        levels = {level(p) for p in parts}
+        lines, at, under_title = body.split("\n"), -1, True
         order = {}
         stands = reading.lines(body)
         for i, line in enumerate(lines):
             if stands[i].fenced:
                 continue
-            if parts is not None and stands[i].kind == reading.HEADING and TEMPLATE_HEADING.match(line):
-                heading = line.strip()
-                if heading not in parts:
-                    out.append((FORM_TEMPLATE_RULE, rel, i + 1, f"a heading no part of its form gives: {heading}"))
-                elif parts.index(heading) <= at:
-                    out.append((FORM_TEMPLATE_RULE, rel, i + 1, f"a heading out of its form's order: {heading}"))
-                else:
-                    at = parts.index(heading)
+            laid = None
+            if stands[i].kind == reading.HEADING and TEMPLATE_HEADING.match(line):
+                laid, what = line.strip(), "heading"
+                under_title = under_title and level(laid) == 1
+            elif under_title and 0 in levels and line.startswith("**") and (field := TEMPLATE_FIELD.match(line)):
+                laid, what = f"**{field.group(1).strip()}:**", "field"
+            if form and laid:
+                if laid in parts:
+                    if parts.index(laid) <= at:
+                        out.append((FORM_TEMPLATE_RULE, rel, i + 1, f"a {what} out of its form's order: {laid}"))
+                    else:
+                        at = parts.index(laid)
+                elif level(laid) in levels or laid.lstrip("# ") not in words:
+                    out.append((FORM_TEMPLATE_RULE, rel, i + 1, f"a {what} no part of its form gives: {laid}"))
             m = TEMPLATE_FIELD.match(line)
             if not m:
                 continue
@@ -2141,6 +2165,19 @@ def candidate_groups(root):
     return search.candidate_groups(root)
 
 
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File § Script Checks [Name: added-section-stands]
+def added_section_findings(scope):
+    """The project's root instructions, in a project holding the specs' entry point, hold the section Spec of Record adds."""
+    text = scope.text_of.get(spec_text.ROOT_INSTRUCTIONS)
+    if text is None or not (scope.root / SPECS_AGENTS).is_file() or spec_text.lines_reached(spec_text.ROOT_INSTRUCTIONS, text):
+        return []
+    return [(ADDED_SECTION_STANDS, spec_text.ROOT_INSTRUCTIONS, 1, 'no section titled "%s", which Spec of Record adds to '
+             "name %s as its entry point" % (spec_text.ADDED_SECTION, SPECS_AGENTS))]
+
+
+ADDED_SECTION_STANDS = "scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File § Script Checks [Name: added-section-stands]"
+
+
 ONE_FILE_CHECKS = (block_field_findings, literal_text_findings, bold_span_findings, italic_opening_findings,
                    numbered_findings, working_file_named_findings, loose_section_findings, heading_findings,
                    scenario_findings, mermaid_flowchart_findings, diagram_source_findings, image_findings)
@@ -2158,10 +2195,11 @@ def check(root, warned=None):
     """The audit's run over the scope -> [(rule, path, line, message)]: the scope read once from the root, or the
     scope given, each file handed to each check of one file and each check reading across files, and the scope
     handed to each check of the whole scope. A warning, what the specs record as a gap of the system, is appended to
-    `warned` where a list is given, and is never a finding."""
+    `warned` where a list is given, and is never a finding. Of the project's root instructions, only what stands in
+    the part Spec of Record adds is reported, and the lack of that part."""
     scope = root if isinstance(root, Scope) else Scope.read_from(root)
     if warned is not None:
-        warned += scope.warned
+        warned += spec_text.reached(scope.root, scope.warned, 1)
     found = []
     for path, text in scope.text_of.items():
         for unit in ONE_FILE_CHECKS:
@@ -2170,4 +2208,4 @@ def check(root, warned=None):
             found += [(rule, path, line, message) for rule, line, message in unit(path, text, scope)]
     for unit in SCOPE_CHECKS:
         found += unit(scope)
-    return found
+    return spec_text.reached(scope.root, found, 1) + added_section_findings(scope)

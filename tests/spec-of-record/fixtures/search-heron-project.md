@@ -107,8 +107,8 @@
       A heron in another plan, citing `specs/target.md § Target` too.
       ```
 
-  - **Fixture:** plan-holding-a-class-line \
-    **Holds:** a Markdown file titled Another Plan whose one section holds a sentence about a heron in the reeds and a line of Python opening a class Heron \
+  - **Fixture:** plan-on-a-heron-in-the-reeds \
+    **Holds:** a Markdown file titled Another Plan whose one section holds a sentence about a heron in the reeds \
     **Snippet:**
 
       ```markdown
@@ -117,8 +117,6 @@
       ## Notes
 
       The heron stands in the reeds of another plan.
-
-      class Heron:
       ```
 
   - **Fixture:** follow-ups-naming-a-heron \
@@ -221,4 +219,59 @@
 
       ```text
       no repository git can read
+      ```
+
+  - **Fixture:** heron-spec-with-a-nest-section \
+    **Holds:** a Markdown file titled Target File with a section Target of one sentence about a heron and, under it, a section Nest of one sentence \
+    **Snippet:**
+
+      ```markdown
+      # Target File
+
+      ## Target
+
+      The heron stands in the reeds.
+
+      ### Nest
+
+      The heron's nest stands in the reeds too.
+      ```
+
+  - **Fixture:** index-of-the-bird-specs \
+    **Holds:** an index titled Birds, a table of one row naming a file `bird.md` \
+    **Snippet:**
+
+      ```markdown
+      # Birds
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `bird.md` | Where the heron stands |
+      ```
+
+  - **Fixture:** script-importing-a-heron-module \
+    **Holds:** a Python script importing one module, `heron` \
+    **Snippet:**
+
+      ```python
+      import heron
+      ```
+
+  - **Fixture:** git-file-of-a-worktree \
+    **Holds:** the text of a worktree's `.git` file, naming its metadata's folder, a placeholder the test fills \
+    **Snippet:**
+
+      ```text
+      gitdir: {metadata}
+      ```
+
+  - **Fixture:** common-folder-of-a-worktree \
+    **Holds:** the text of the `commondir` file in a worktree's metadata, the way up to the repository's own folder \
+    **Snippet:**
+
+      ```text
+      ../..
       ```

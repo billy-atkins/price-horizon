@@ -5,8 +5,9 @@ import pytest
 
 from audit_set import constructs, messages, scope, spec_checks
 
-pytestmark = [pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")]
 DUES = "specs/dues.md"
+APPLICATION = {"index-of-a-layered-harbor-guide": "specs/index.md", "index-of-the-harbor-application": "specs/application/index.md",
+               "index-of-the-harbor-product": "specs/application/product/index.md"}
 QUESTION = "specs/methodology/spec-placement/open-question.md § Open Question"
 RECORD = "specs/methodology/modeling-constructs.md § Constructs § Record Form"
 
@@ -18,10 +19,10 @@ def harbor(fixtures, key):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 # @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-records.md", "dues-with-open-questions-last")
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")
 def test_a_record_section_of_its_type_in_its_place_passes(fixtures):
     held = harbor(fixtures, "dues-with-open-questions-last")
     assert spec_checks.record_form_findings(DUES, held.text_of[DUES], held) == []
@@ -39,6 +40,7 @@ def test_a_record_section_of_its_type_in_its_place_passes(fixtures):
         ("dues-with-moorings-let", RECORD, 3, "a record section titled with no declared type's Plural Name: Moorings Let"),
     ]
 ])
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")
 def test_a_record_section_out_of_its_type_is_reported(fixtures, key, rule, line, message):
     held = harbor(fixtures, key)
     findings = spec_checks.record_form_findings(DUES, held.text_of[DUES], held)
@@ -51,6 +53,7 @@ def test_a_record_section_out_of_its_type_is_reported(fixtures, key, rule, line,
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-records.md", "dues-with-open-questions-last")
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")
 def test_fields_each_in_their_place_pass(fixtures):
     held = harbor(fixtures, "dues-with-open-questions-last")
     assert spec_checks.field_place_findings(DUES, held.text_of[DUES], held) == []
@@ -66,6 +69,7 @@ def test_fields_each_in_their_place_pass(fixtures):
         ("dues-with-a-caption", "the Caption field outside the place its form gives it"),
     ]
 ])
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")
 def test_a_field_out_of_its_place_is_reported(fixtures, key, message):
     held = harbor(fixtures, key)
     findings = spec_checks.field_place_findings(DUES, held.text_of[DUES], held)
@@ -80,6 +84,7 @@ def test_a_field_out_of_its_place_is_reported(fixtures, key, message):
     pytest.param("quay-height-without-type", ["a record without the field its type requires: Type"],
                  marks=[pytest.mark.reports, pytest.mark.reads("audit-records.md", "quay-height-without-type")]),
 ])
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")
 def test_fact_record_requires_its_type(fixtures, key, expected):
     held = harbor(fixtures, key)
     assert messages(spec_checks.record_form_findings(DUES, held.text_of[DUES], held)) == expected
@@ -89,6 +94,7 @@ def test_fact_record_requires_its_type(fixtures, key, expected):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-records.md", "mooring-field-defaults")
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")
 def test_default_corrections_match_each_fields_requirement(fixtures):
     held = harbor(fixtures, "mooring-field-defaults")
     found, _, _ = constructs.run_checks({DUES: held.text_of[DUES]})
@@ -107,6 +113,43 @@ def test_default_corrections_match_each_fields_requirement(fixtures):
     pytest.param("harbor-chart-standard-without-title", ["a record without the field its type requires: Title"],
                  marks=[pytest.mark.reports, pytest.mark.reads("audit-records.md", "harbor-chart-standard-without-title")]),
 ])
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")
 def test_external_reference_record_requires_its_title(fixtures, key, expected):
     held = harbor(fixtures, key)
     assert messages(spec_checks.record_form_findings(DUES, held.text_of[DUES], held)) == expected
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide", "mooring-type-titled-with-the")
+def test_a_record_types_section_titled_with_an_article_is_reported(fixtures):
+    assert [f[1:] for f in harbor(fixtures, "mooring-type-titled-with-the").construct_found] == [
+        (DUES, 5, "a record type's section titled other than with the type's name, bare: The Mooring")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide", "guest-mooring-in-a-block-without-its-berth")
+def test_a_blocks_type_holds_the_fields_of_the_type_it_extends(fixtures):
+    held = harbor(fixtures, "guest-mooring-in-a-block-without-its-berth")
+    assert [f[1:] for f in spec_checks.record_form_findings(DUES, held.text_of[DUES], held)] == [
+        (29, "a record without the field its type requires: Berth")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+@pytest.mark.action("--check-scope")
+@pytest.mark.reads("audit-records.md", "mooring-type-with-records-in-a-block")
+@pytest.mark.parametrize("path, indexes, expected", [
+    pytest.param(DUES, {"index-of-a-harbor-dues-guide": "specs/index.md"}, [], id="a-type-of-the-canon", marks=[pytest.mark.passes,
+        pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")]),
+    pytest.param("specs/application/product/moorings.md", APPLICATION, [
+        (14, "a record section titled with no declared type's Plural Name: Moorings")], id="a-type-of-the-application",
+        marks=[pytest.mark.reports, pytest.mark.reads("audit-layered-indexes.md", *APPLICATION)]),
+])
+def test_a_blocks_records_take_the_canons_types_and_none_of_the_applications(fixtures, path, indexes, expected):
+    held = scope(fixtures, {**indexes, "mooring-type-with-records-in-a-block": path})
+    assert [f[1:] for f in spec_checks.record_form_findings(path, held.text_of[path], held)] == expected

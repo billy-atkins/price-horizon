@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** ferry-plan-reading \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: a Goal Judgment and three Frame Judgments, each met, three Builder Checks, and the Delivery Records of the goal, the step Objective and the Frame Outcome \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: a Goal Judgment and three Frame Judgments, each met, and three Builder Checks \
     **Snippet:**
 
       ```markdown
@@ -70,30 +70,6 @@
             - `docs/guide.md § The Ferry`
 
           **Result:** The section still names the ferry and gives no time.
-
-      ## Delivery Records
-
-      **Records:**
-        - **Delivers:** guide-says-when-the-ferry-runs \
-          **Kind:** goal \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** The section gives the ferry's crossing times.
-
-        - **Delivers:** section-gives-the-first-and-last-crossing \
-          **Kind:** step Objective \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** The section names the first and the last crossing.
-
-        - **Delivers:** crossing-planned-from-the-guide \
-          **Kind:** Frame Outcome \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** A reader plans a crossing from the section alone.
 
       ## Settlement
 
@@ -207,6 +183,115 @@
         - **Check:** hours-table \
           **Kind:** construct choice \
           **Construct:** Decision Table \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The new decision table distinguishes winter from the other seasons.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** applied-ferry-review-its-construct-choice-naming-a-table \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: four Builder Checks, one a construct choice at the ferry's section whose Construct is `a table`, and no judgments, Traces or Script Output \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+        - **Check:** hours-table \
+          **Kind:** construct choice \
+          **Construct:** a table \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The new decision table distinguishes winter from the other seasons.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** applied-ferry-review-its-construct-choice-naming-none \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: four Builder Checks, one a construct choice at the ferry's section holding no Construct, and no judgments, Traces or Script Output \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+        - **Check:** hours-table \
+          **Kind:** construct choice \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -555,7 +640,7 @@
       ```
 
   - **Fixture:** old-guide-review-tracing-both-tables \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice naming a Decision Table at both of two cited sections, and its two Traces of those sections \
+    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice naming a Decision Table at both of two cited sections, and its two Traces of those sections \
     **Snippet:**
 
       ```markdown
@@ -594,7 +679,7 @@
       ```
 
   - **Fixture:** old-guide-review-missing-one-table \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice naming a Decision Table at both of two cited sections, and its one Trace the ferry's \
+    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice naming a Decision Table at both of two cited sections, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -627,7 +712,7 @@
       ```
 
   - **Fixture:** old-guide-review-reading-the-ferry-alone \
-    **Holds:** the Traces and Builder Checks of a self-review, its Reads and its one Trace the ferry's alone, its construct choice naming a Decision Table at both of two cited sections \
+    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads and its one Trace the ferry's alone, its construct choice naming a Decision Table at both of two cited sections \
     **Snippet:**
 
       ```markdown
@@ -659,7 +744,7 @@
       ```
 
   - **Fixture:** old-guide-review-naming-no-construct \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice citing two sections, holding no Construct and saying both sections hold a decision table, and its one Trace the ferry's \
+    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice citing two sections, holding no Construct and saying both sections hold a decision table, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown

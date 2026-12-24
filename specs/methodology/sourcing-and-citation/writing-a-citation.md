@@ -95,6 +95,8 @@ See example [`§ Writing a Citation § Citing From Code § Example of writing sp
 
 In a language with block comments only, each annotation is a block comment of its own on one line. Its citation ends before the closer. A heading holding that language's comment closer cannot be cited from code in that language.
 
+**What an annotation covers.** An annotation covers the function, the method or the class starting under it, or else the one it stands in. An annotation that opens its file, with none of these starting under it, covers the module, which is the whole file. Any other annotation covers the statement under it.
+
 **Several annotations together.** A unit or a copy may answer to several specs, a product promise and the technical section making it true among them. It carries an annotation for each, one citation to a line, on consecutive lines. One citation to a line keeps each citation readable, and makes its change a line of its own in a diff. It also leaves a heading free to hold any punctuation. The annotations are sorted in plain character order of the citation. The list then has one order whoever writes it, and two changes to it collide less often.
 
 **Naming the canon.** In a registered skill's scripts, the code the skills share and the tests' code, a spec annotation is the one place the canon is named. No other comment and no docstring names a section of the canon by a section sign. None names a file of the canon by its path or its file name. A name in prose beside the code is read by no check, so when the canon changes, nothing points at it. An annotation is checked as a citation is.

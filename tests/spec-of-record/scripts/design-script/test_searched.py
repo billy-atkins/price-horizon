@@ -673,6 +673,22 @@ def test_tactical_fix_over_applied_work_covering_each_search_it_owes_passes(fixt
     assert "== check-settled-report %s\n0 problems" % POST_APPLY in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes", "index-listing-two-files",
+                   "post-apply-review-taken-up-its-nit-handed-on-beside-a-proposed-change")
+def test_post_apply_cause_of_a_nit_handed_on_holding_a_proposed_change_is_reported(fixtures, work, monkeypatch, capsys):
+    root = applied(work, fixtures, "ferry-design-applying-to-the-guide-and-the-notes",
+                   "post-apply-review-taken-up-its-nit-handed-on-beside-a-proposed-change")
+    assert acted(monkeypatch, root, dd.check_settled_report, POST_APPLY) == 1
+    out = capsys.readouterr().out
+    assert "Cause times-by-season holds a Proposed Change" in out and "1 problem" in out, out
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports

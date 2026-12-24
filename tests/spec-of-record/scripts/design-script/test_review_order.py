@@ -606,9 +606,8 @@ def withdrawn_under_review(work, fixtures, monkeypatch):
     return project(work, fixtures, {"goals-structure": RETURNED})
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-handed-back", "--log-entry", "--stamp-settled-report", "--check-design")
-@pytest.mark.passes("--check-handed-back", "activity-evidence-complete")
+@pytest.mark.passes
 @reading_steps
 @pytest.mark.reads("design-script-handed-back.md", "goals-structure")
 def test_withdrawal_preserves_a_returning_step_review(work, fixtures, monkeypatch, capsys):

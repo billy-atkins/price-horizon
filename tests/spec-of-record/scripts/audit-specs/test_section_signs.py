@@ -24,6 +24,7 @@ def test_section_signs_in_backticks_pass(fixtures, key):
     for key in [
         "section-sign-in-prose",
         "section-sign-in-a-table-cell",
+        "section-sign-after-an-unpaired-backtick",
     ]
 ])
 def test_a_section_sign_outside_backticks_is_reported(fixtures, key):

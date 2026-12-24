@@ -129,3 +129,48 @@
           **Type:** number \
           **Means:** how hot the oven is
       ```
+
+  - **Fixture:** bread-order-protocol-baked-in-one-batch \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order, declared a protocol, whose state baking is governed by the file's second machine, an oven batch with one terminal state, and is left by one transition with no trigger and no guard \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to collected.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Protocol:** true \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, not yet baked | true | false |
+      | baking | in the oven, governed by `§ Oven Batch` | false | false |
+      | collected | taken home by the customer | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger |
+      |---|---|---|
+      | placed | baking | the baker loads the oven |
+      | baking | collected | none |
+
+      ## Oven Batch
+
+      One batch of loaves in the oven, from loaded to baked.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | loaded | the loaves in the hot oven | true | false |
+      | baked | the loaves done | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger |
+      |---|---|---|
+      | loaded | baked | the oven timer rings |
+      ```

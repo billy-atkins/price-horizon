@@ -197,3 +197,83 @@
           **Relation:** adopts \
           **Covers:** publishing quay heights
       ```
+
+  - **Fixture:** mooring-type-titled-with-the \
+    **Holds:** a declaration of a record type of one field, Berth, Plural Name Moorings, in a section titled The Mooring \
+    **Snippet:**
+
+      ```markdown
+      ## The Mooring
+
+      A berth in the harbor.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Moorings \
+      **Reference Key:** Berth
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | true | true | | text | the berth |
+      ```
+
+  - **Fixture:** guest-mooring-in-a-block-without-its-berth \
+    **Holds:** a file declaring a record type Mooring keyed by Berth, then a fenced Markdown block declaring a type Guest Mooring that extends Mooring and adds the field Guest, and holding a Guest Moorings section of one record, which gives a Guest and no Berth \
+    **Snippet:**
+
+      ````markdown
+      ## Mooring
+
+      A berth in the harbor.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Moorings \
+      **Reference Key:** Berth
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | true | true | | text | the berth |
+
+      ```markdown
+      ## Guest Mooring
+
+      A berth let to a guest.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `specs/dues.md § Mooring` \
+      **Plural Name:** Guest Moorings
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Guest | false | true | | text | the guest |
+
+      ## Guest Moorings
+
+      **Records:**
+        - **Guest:** the harbor master
+      ```
+      ````
+
+  - **Fixture:** mooring-type-with-records-in-a-block \
+    **Holds:** a file declaring a record type Mooring keyed by Berth, then a fenced Markdown block that declares no type and holds a Moorings section of one record giving a Berth \
+    **Snippet:**
+
+      ````markdown
+      ## Mooring
+
+      A berth in the harbor.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Moorings \
+      **Reference Key:** Berth
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | true | true | | text | the berth |
+
+      ```markdown
+      ## Moorings
+
+      **Records:**
+        - **Berth:** North
+      ```
+      ````

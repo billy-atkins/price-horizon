@@ -214,10 +214,16 @@ def test_an_answer_another_code_of_the_search_computed_is_not_given_by_this_code
     assert not s.terms("heron").kept and s.terms("heron").kept
 
 
-def test_the_code_of_the_search_s_own_reading_is_built_again_the_same_from_its_script_and_the_shared_modules_it_imports(monkeypatch):
-    held = search.own_reading()
-    monkeypatch.setattr(search, "_OWN_READING", None)
-    assert search.own_reading() == held and search.SNAPSHOT.fullmatch(held)
+@pytest.mark.reads("search-heron-project.md", "egret-function", "heron-class", "heron-function", "script-importing-a-heron-module")
+def test_the_code_of_the_search_s_own_reading_changes_with_a_module_its_script_imports_and_with_no_other(fixtures, work, monkeypatch):
+    lib = work / ".ai/skills/lib"
+    placed = {"script-importing-a-heron-module": "search.py", "heron-function": "heron.py", "egret-function": "egret.py"}
+    monkeypatch.setattr(search, "__file__", str(project(lib, fixtures, placed) / "search.py"))
+    held = search.code_reading()
+    project(lib, fixtures, {"heron-class": "egret.py"})
+    assert search.SNAPSHOT.fullmatch(held) and search.code_reading() == held
+    project(lib, fixtures, {"heron-class": "heron.py"})
+    assert search.code_reading() != held
 
 
 @pytest.mark.passes
@@ -236,12 +242,12 @@ def test_no_answer_is_kept_of_a_search_by_meaning_or_of_one_for_constructions(fi
 @pytest.mark.action("--show-term-uses", "--show-similar-passages", "--show-code-structure")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
-    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "plan-holding-a-class-line", "stack-naming-one-code-root")
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "plan-on-a-heron-in-the-reeds", "stack-naming-one-code-root")
 def test_after_another_target_s_files_changed_a_kept_kind_gives_what_it_kept_and_the_others_are_computed_anew(fixtures, opened, work):
     root = heron(work, fixtures)
     first = opened(root, scratch=work / "index")
     first.terms("heron"), first.meaning("The heron stands in the reeds."), first.code_structure("constructs", "Heron")
-    project(root, fixtures, {"plan-holding-a-class-line": HERON["plan-citing-the-heron"]})
+    project(root, fixtures, {"plan-on-a-heron-in-the-reeds": HERON["plan-citing-the-heron"]})
     opened(root, scratch=work / "index", target=search.WORKING, paths=[".ai/plans"]).terms("heron")
     s = opened(root, scratch=work / "index")
     meaning, constructs = s.meaning("The heron stands in the reeds."), s.code_structure("constructs", "Heron")

@@ -12,8 +12,9 @@ def written(work, fixtures, name="served"):
     return project(work / name, fixtures, {"heron-spec": "specs/target.md"})
 
 
-@pytest.fixture(params=["project", "independent", "linked"])
-def route(work, request):
+@pytest.fixture(params=["project", "independent", pytest.param("linked", marks=pytest.mark.reads(
+    "search-heron-project.md", "common-folder-of-a-worktree", "git-file-of-a-worktree"))])
+def route(work, fixtures, request):
     """Only the project folder is served, even when a copy shares its repository."""
     root = work / "main"
     root.mkdir(parents=True)
@@ -24,8 +25,8 @@ def route(work, request):
     if request.param == "linked":
         metadata = root / ".git" / "worktrees" / "copy"
         metadata.mkdir(parents=True)
-        (folder / ".git").write_text("gitdir: ../main/.git/worktrees/copy\n", encoding="utf-8")
-        (metadata / "commondir").write_text("../..\n", encoding="utf-8")
+        (folder / ".git").write_text(fixtures["git-file-of-a-worktree"].replace("{metadata}", "../main/.git/worktrees/copy"), encoding="utf-8")
+        (metadata / "commondir").write_text(fixtures["common-folder-of-a-worktree"], encoding="utf-8")
         assert search.project_root_of(folder) == root.resolve()
     return root, folder, search.Local
 

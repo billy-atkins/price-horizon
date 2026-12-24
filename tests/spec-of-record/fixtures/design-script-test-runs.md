@@ -2,14 +2,11 @@
 
 **Records:**
   - **Fixture:** test-runner-settings \
-    **Holds:** the settings of a runner of tests written for pytest: its tests under scripts in files named test_, each module imported by its path, no cache, the report in the xunit2 form, and four markers declared, action, passes, reports and reads \
+    **Holds:** the settings of a runner of tests written for pytest: each module imported by its path, no cache, and four markers declared, action, passes, reports and reads \
     **Snippet:**
 
       ```ini
       [pytest]
-      testpaths = scripts
-      python_files = test_*.py
-      junit_family = xunit2
       addopts = -p no:cacheprovider --import-mode=importlib
       markers =
           action: an action of its script the test holds
@@ -19,30 +16,22 @@
       ```
 
   - **Fixture:** test-runner-conftest \
-    **Holds:** the conftest.py of a runner of tests written for pytest, standing beside its settings: it takes the folder of its run from the variable SPEC_OF_RECORD_TEST_RUN, or the project's .ai/tmp/tests, and puts the runner's temporary folders there; given --test-links and a file, it writes into that file, as JSON, a row of each test found, its node id, its file from the project's root, the actions it names, no Script Check, the ways its markers give with the names each holds, and the fixtures its reads markers name; and it hands a test work, a folder of its own in the run's folder, fixtures, the whole text of each fixture file the test names under each key the test names of it, and check, a function asserting that what it is given holds \
+    **Holds:** the conftest.py of a runner of tests written for pytest, standing beside its settings: given --test-links and a file, it writes into that file, as JSON, a row of each test found, its node id, its file from the project's root, the actions it names, no Script Check, the ways its markers give with the names each holds, and the fixtures its reads markers name; and it hands a test fixtures, the whole text of each fixture file the test names under each key the test names of it, and check, a function asserting that what it is given holds \
     **Snippet:**
 
       ```python
-      """Hands each test of a project its folder, its fixtures and a check, and writes what each test names where
-      asked."""
+      """Hands each test of a project its fixtures and a check, and writes what each test names where asked."""
       import json
-      import os
       from pathlib import Path
 
       import pytest
 
       TESTS = Path(__file__).resolve().parent
       ROOT = TESTS.parent.parent
-      RUN = Path(os.environ.get("SPEC_OF_RECORD_TEST_RUN") or ROOT / ".ai" / "tmp" / "tests")
 
 
       def pytest_addoption(parser):
           parser.addoption("--test-links", default=None)
-
-
-      def pytest_configure(config):
-          if not config.option.basetemp:
-              config.option.basetemp = str(RUN / "runner")
 
 
       def named(item, marker):
@@ -59,13 +48,6 @@
                       for item in items]
               Path(links).parent.mkdir(parents=True, exist_ok=True)
               Path(links).write_text(json.dumps(rows), encoding="utf-8")
-
-
-      @pytest.fixture
-      def work(request):
-          folder = RUN / "work" / request.node.name
-          folder.mkdir(parents=True, exist_ok=True)
-          return folder
 
 
       @pytest.fixture
@@ -241,7 +223,6 @@
       ACTIONS = (
           ("--show-guide", "", None, "show the guide"),
       )
-      print("the guide")
       ```
 
   - **Fixture:** test-report-of-two-tests \
@@ -309,4 +290,50 @@
       <?xml version="1.0" encoding="utf-8"?>
       <testsuites name="pytest tests">
         <testsuite name="pytest" errors="0" fail
+      ```
+
+  - **Fixture:** guide-audit-assignment-of-a-later-revision \
+    **Holds:** an audit's assignment as JSON, holding the revision later alone \
+    **Snippet:**
+
+      ```json
+      {"revision": "later"}
+      ```
+
+  - **Fixture:** guide-audit-assignment-of-two-cases \
+    **Holds:** an audit's assignment as JSON, holding the revision current, the judgment guide of no file and that judgment's two cases, the guide's tests of the quay and of no pier \
+    **Snippet:**
+
+      ```json
+      {"revision": "current", "judgments": {"guide": []}, "cases": {"guide": ["scripts.guide.test_guide::test_the_quay_is_named", "scripts.guide.test_guide::test_no_pier_is_named"]}}
+      ```
+
+  - **Fixture:** guide-audit-report-of-its-case-results \
+    **Holds:** the Case Results of an audit's report, its fenced block holding CASES, which a test fills with the results its run left \
+    **Snippet:**
+
+      ````markdown
+      ## Case Results
+
+      ```json
+      CASES
+      ```
+      ````
+
+  - **Fixture:** address-of-a-serving-process \
+    **Holds:** the address a serving process records, as JSON: a port, a key, and PID and STARTED, which a test fills with the process's number and the time it started \
+    **Snippet:**
+
+      ```json
+      {"port": 1, "key": "k", "pid": "PID", "started": "STARTED"}
+      ```
+
+  - **Fixture:** saved-search-results-of-no-route \
+    **Holds:** a design's saved search results as JSON, holding no route \
+    **Snippet:**
+
+      ```json
+      {
+        "routes": []
+      }
       ```

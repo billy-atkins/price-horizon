@@ -81,7 +81,7 @@ Which reference a design's builder reads is decided by the design's Scope and by
 | "canon-specs" | - | `.ai/skills/design-specs/references/canon-specs.md` | |
 | "code" | - | `.ai/skills/implement-specs/`, in place of this skill | |
 | "documentation" | - | neither reference | |
-| "other" | true | `.ai/skills/design-specs/references/canon-specs.md` | its step on adding or changing a skill holds both `AGENTS.md` files to agent-agnostic instructions |
+| "other" | true | `.ai/skills/design-specs/references/canon-specs.md` | its step on adding or changing a skill holds what Spec of Record adds to that file to agent-agnostic instructions |
 | "other" | false | neither reference | |
 
 A change needing both kinds is split, as `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` has it. A canon change finds what it leaves in the application specs by `.ai/skills/design-specs/references/canon-specs.md § Workflow`. An application change needing the canon hands that need on by `.ai/skills/design-specs/references/app-specs.md § Workflow`.
@@ -195,7 +195,7 @@ Hold each name the text coins to `§ Names carry claims`. Hold each figure it qu
 
 ### Check what you wrote, then the post-apply review, the audit and the commit
 
-Take the applied work through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews`, state by state, with the settling and stamping steps `§ Workflow § Refactor and refine, then the reviews and the approval` names due there too. At the scripts over what you wrote, run `--refresh-links` first, and `--check-constructs` on each file within the steps' bound that holds a construct the writing changed.
+Take the applied work through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews`, state by state, with the settling and stamping steps `§ Workflow § Refactor and refine, then the reviews and the approval` names due there too. At the scripts over what you wrote, run `--refresh-links` first, and `--check-constructs` on each file you changed that holds a construct.
 
 The audits then come before the finish:
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits`, at auditing.
@@ -293,6 +293,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --check-constructs <spec-file>
     python .ai/skills/design-specs/scripts/design-specs.py --check-design <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --show-dependents <design-document> <name>
+    python .ai/skills/design-specs/scripts/design-specs.py --rename-part <design-document> <old-name> <new-name>
     python .ai/skills/design-specs/scripts/design-specs.py --check-workstack [plans-dir]
     python .ai/skills/design-specs/scripts/design-specs.py --show-workstack [plans-dir]
     python .ai/skills/design-specs/scripts/design-specs.py --show-design <design-document-or-name>
@@ -321,6 +322,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --show-test-times
     python .ai/skills/design-specs/scripts/design-specs.py --show-index-rows <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --show-phase <design-document>
+    python .ai/skills/design-specs/scripts/design-specs.py --show-flaw-set <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --prepare-assignment <report>
     python .ai/skills/design-specs/scripts/design-specs.py --check-self-review <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --check-audits <design-document>
@@ -336,6 +338,7 @@ The script's actions are the code the skills share in `.ai/skills/lib/design_doc
 - `--show-validation` prints a design's stamped hash, its hash as it stands, and whether it is validated, stale or never stamped. The script compares the hashes, and they are never compared by hand.
 - `--check-scope` checks every place a step's What names, and every directory it names as created under, against the bound `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` gives the design's Scope. It reports a working file a What names, whatever the Scope.
 - `--show-dependents` lists every part of a design naming or citing the part named, in the order `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts` gives a change. It writes no file and decides nothing.
+- `--rename-part` writes a goal's or a step Objective's new Name wherever the design's plan names the part, once the design's Name Bindings hold the rename, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding` has it recorded. It lists each line of the plan still holding the old Name, for you to read.
 - `--check-design-names` reports what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` has it report. It lists beside that each unfinished design the design names. `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` says what each name means.
 - `--free-design` writes what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` gives, and refuses a design whose Status is no state.
 - `--show-design` shows one design's header and goals, and nothing else of it. It takes a file, or a name as a Depends On Designs gives it. It names each field missing or not valid, and shows nothing of a design standing in no plans folder.
@@ -354,6 +357,7 @@ A design written under the earlier dependency rules is read and brought to the f
 - `--stamp-settled-report` validates a settled report, as `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp` has it validated. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks` gives the checks it runs for a self-review. Over applied work it runs the selected tests only once the other checks pass.
 - `--check-activities` reads the design's log and writes no file, as `§ Workflow § Record the work as it happens` has it run.
 - `--show-phase` lists the reports of the current phase's record, with the number of Misses each holds and of all. Over applied work it also gives how many passes in a row over the current fixes each found a flaw. It writes no file.
+- `--show-flaw-set` lists the design's flaw set, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment` has a diagnosis read one. Each flaw is the citation a diagnosis's Flaw is keyed by, with the verdict it was settled at. It writes no file.
 - `--draft-admissions` drafts a rebuilt frame's question links, and lists what still wants research.
 - `--write-assessed-areas` writes the frame's Assessed Areas from the design's research, and lists each carried question still wanting research.
 - `--show-research` shows the evidence the original reports hold for one goal at one place, given as one quoted argument, and keeps the view in the design's temporary folder.

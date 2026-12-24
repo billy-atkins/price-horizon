@@ -109,31 +109,20 @@
             - **Name:** ferry-case-visible
       `````
 
-  - **Fixture:** nested-legacy \
-    **Holds:** a list of fixture records with no Test Fixtures heading: a first whose Snippet holds a fenced schedule, its fences as long as the Snippet's own, and a second record after it \
+  - **Fixture:** records-under-no-heading \
+    **Holds:** a Records field of one fixture record, opening the file with no heading above it \
     **Snippet:**
 
-      ``````text
+      ````markdown
       **Records:**
-        - **Fixture:** nested-quay \
-          **Holds:** a quay note containing a fenced schedule \
-          **Snippet:**
-
-            ````markdown
-                ````text
-                Monday
-                ````
-            After the schedule.
-            ````
-
         - **Fixture:** after-quay \
           **Holds:** a note about the pier \
           **Snippet:**
 
-            ````markdown
+            ```markdown
             Pier closed.
-            ````
-      ``````
+            ```
+      ````
 
   - **Fixture:** nested-early-close \
     **Holds:** a Test Fixtures section whose first Snippet holds a fenced schedule indented four further spaces, its fences as long as the Snippet's own, and a second record after it \

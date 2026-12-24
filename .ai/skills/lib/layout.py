@@ -94,9 +94,10 @@ _RULES = {}
 # @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 def rules(text=None):
     """-> (the rows of the canon's Decision Table of blank lines, each {column: cell}, its conditions, its outcome
-    column and its fields' values, or None, and the problems with reading it), read from the canon beside the script's own code once, whatever root a
-    check is given; or, given the text of the table's file as a scope holds it, read from that text, citations' links
-    stripped, so the module's copy of the table's names is held against the file a check is handed."""
+    column and its fields' values, or None, and the problems with reading it), read from the canon beside the script's
+    own code once, whatever root a check is given; or, given the text of the table's file as a scope holds it, read
+    from that text, citations' links stripped, so the module's copy of the table's names is held against the file a
+    check is handed."""
     root = own_files()
     if text is None and root in _RULES:
         return _RULES[root]
@@ -149,6 +150,7 @@ NESTED = "Nested beneath the field above?"
 CONDITIONS = (ABOVE, BELOW, ENDS, NESTED)
 
 
+# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 def decide(table, given):
     """-> whether a blank line stands between the element above and the element below, by the canon's table of
     blank lines as it is written, run by constructs.evaluate; a case the table decides no outcome for, or decides

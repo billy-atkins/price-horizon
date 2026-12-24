@@ -374,19 +374,19 @@ def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypa
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
-@pytest.mark.parametrize("now, said", [
-    ("", "Builder Check hours-table holds no Construct, which its form requires where its Kind is construct choice"),
-    ("    **Construct:** a table \\\n", "the Construct field holds a value its type does not allow: a table"),
+@pytest.mark.parametrize("review, said", [
+    pytest.param(review, said, marks=pytest.mark.reads("design-script-self-reviewed.md", review)) for review, said in [
+        ("applied-ferry-review-its-construct-choice-naming-none",
+         "Builder Check hours-table holds no Construct, which its form requires where its Kind is construct choice"),
+        ("applied-ferry-review-its-construct-choice-naming-a-table",
+         "the Construct field holds a value its type does not allow: a table"),
+    ]
 ])
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
-@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-owing-the-season-table")
-def test_construct_choice_naming_no_construct_is_reported(fixtures, work, monkeypatch, capsys, action, heading, now, said):
-    root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
-                    design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    report = root / SELF
-    report.write_text(report.read_text(encoding="utf-8").replace("    **Construct:** Decision Table \\\n", now), encoding="utf-8")
+def test_construct_choice_naming_no_construct_is_reported(fixtures, work, monkeypatch, capsys, action, heading, review, said):
+    root = reviewed(work, fixtures, review, design="ferry-design-applying", guide="guide-holding-the-hours-table")
     monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: ("", []))
     assert acted(monkeypatch, root, action, SELF) == 1
     out = capsys.readouterr().out
@@ -395,21 +395,20 @@ def test_construct_choice_naming_no_construct_is_reported(fixtures, work, monkey
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
-@pytest.mark.passes("--check-settled-report", "report-in-its-form")
+@pytest.mark.reports("--check-settled-report", "report-in-its-form")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
-@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-owing-the-season-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-its-construct-choice-naming-none")
 def test_construct_choice_stamped_before_the_field_is_not_asked_for_it(fixtures, work, monkeypatch, capsys):
-    root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
+    root = reviewed(work, fixtures, "applied-ferry-review-its-construct-choice-naming-none",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    report = root / SELF
-    report.write_text(report.read_text(encoding="utf-8").replace("    **Construct:** Decision Table \\\n", ""), encoding="utf-8")
-    acted(monkeypatch, root, dd.check_settled_report, SELF)
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 1
     assert "holds no Construct" in capsys.readouterr().out
     monkeypatch.chdir(root)
     stamped_as_earlier(root, "self-review")
-    acted(monkeypatch, root, dd.check_settled_report, SELF)
+    # it still reports what else the review owes
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 1
     assert "holds no Construct" not in capsys.readouterr().out
 
 
@@ -506,7 +505,6 @@ def test_self_review_binds_the_proposal_before_drafting(fixtures, work, monkeypa
     assert "Review Basis: proposal:" in (root / SELF).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")

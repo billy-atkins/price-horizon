@@ -554,11 +554,20 @@ def test_a_feature_file_is_searched_as_text_and_owes_no_structure(nest, fixtures
 @NEST[0]
 @NEST[1]
 @GO
-def test_a_source_added_brings_its_language_and_a_narrowed_search_leaves_it_out(nest, fixtures, opened, work):
+def test_a_source_added_brings_its_language(nest, fixtures, opened, work):
     index = opened(nest, scratch=work / "index")
     project(nest, fixtures, {"ledger-go": "other/ledger.go"})
     index.update()
     assert index.selected_languages == {"go", "python"}
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@NEST[0]
+@NEST[1]
+def test_a_search_for_a_structure_narrowed_to_a_folder_leaves_out_a_source_outside_it(nest, fixtures, opened, work):
+    index = opened(project(nest, fixtures, {"heron-function": "other/heron.py"}), scratch=work / "index")
+    assert paths_of(index.code_structure("defines", "heron")) == [STEPS, "other/heron.py"]
     assert paths_of(index.code_structure("defines", "heron", narrowed=["code"])) == [STEPS]
 
 

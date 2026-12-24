@@ -103,6 +103,20 @@ def test_entry_recording_a_move_writes_the_designs_status(work, fixtures, monkey
     assert stood == ["in-progress", "approved", "approved", "applying", "in-progress"]
 
 
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_refused_apply_leaves_the_copy_the_apply_under_way_kept(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    monkeypatch.setattr(dd, "last_commit", lambda root: None)
+    for entry in (["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
+    kept = dd.design_folder(root / DESIGN) / dd.APPLYING_COPY / dd.KEPT_REVISION
+    kept.write_text("as the apply began", encoding="utf-8")
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "apply"]) == 1
+    assert kept.read_text(encoding="utf-8") == "as the apply began"
+
+
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--log-entry", "--check-design-form")
 @pytest.mark.passes
@@ -129,6 +143,7 @@ def test_entry_is_appended_to_a_design_whose_other_parts_do_not_parse(fixtures, 
     assert "**Design Version:** 1.0.1\n\n%s\n\n## Out of Scope" % block in now and now.replace("\n\n" + block, "", 1) == before
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("kind, fields", [
@@ -139,6 +154,7 @@ def test_entry_in_its_type_has_no_problem(kind, fields):
     assert dd.entry_problems(kind, fields, *log_type()) == []
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("kind, fields, said", [
@@ -452,23 +468,23 @@ def test_legacy_autopilot_proves_only_agreement(work, fixtures, builder):
     path = DESIGN.replace("design-specs", builder)
     design = project(work, fixtures, {"log-early-autopilot": path}) / path
     fields = dd.history_fields(design, design.read_text(encoding="utf-8"))
-    assert dd.activity_data(dict(fields))["value"][:2] == ["yes", "unknown"]
+    assert dd.activity_data(dict(fields))["value"][:3] == ["yes", "unknown", "autopilot-enabled-1"]
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, expected", [
-    history_case("log-review-settled-after-a-send-back", ["unknown", "unknown"]),
-    history_case("log-review-settled-after-a-reassessment", ["no", "no"]),
-    history_case("log-review-settled-after-a-steer-to-the-frame", ["no", "no"]),
-    history_case("log-review-started-after-a-send-back", ["yes", "yes"]),
-    history_case("log-review-of-a-later-version-than-the-steer", ["yes", "yes"]),
+    history_case("log-review-settled-after-a-send-back", ["unknown", "unknown", "entered-1"]),
+    history_case("log-review-settled-after-a-reassessment", ["no", "no", "design-reassessment-1"]),
+    history_case("log-review-settled-after-a-steer-to-the-frame", ["no", "no", "steer-1"]),
+    history_case("log-review-started-after-a-send-back", ["yes", "yes", "adversarial-review-1"]),
+    history_case("log-review-of-a-later-version-than-the-steer", ["yes", "yes", "adversarial-review-1"]),
 ])
 def test_review_restores_only_what_no_entry_withdrew_after_it_began(work, fixtures, key, expected):
     design = project(work, fixtures, {key: DESIGN}) / DESIGN
     fields = dd.history_fields(design, dd.read(design))
-    assert dd.activity_data(dict(fields))["value"][:2] == expected
+    assert dd.activity_data(dict(fields))["value"][:3] == expected
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -543,8 +559,10 @@ def test_completion_requires_acceptance(fixtures, work, key, expected):
 @pytest.mark.parametrize("key, expected", [
     history_case("log-apply-authorized-before-the-rebuilds-approval", "apply-authorized-1: no plan-approval before it"),
     history_case("log-apply-authorized-after-the-plans-approval"),
+    history_case("log-apply-authorized-again-after-a-send-back", "apply-authorized-2: no plan-approval before it"),
+    history_case("log-plan-approved-during-its-apply", "plan-approval-2: a plan is approved before its apply, never during it"),
 ])
-def test_apply_follows_an_approval_of_its_major_version(fixtures, work, key, expected):
+def test_apply_follows_an_approval_of_its_plan(fixtures, work, key, expected):
     check_history(fixtures, work, key, expected)
 
 
@@ -557,6 +575,19 @@ def test_apply_follows_an_approval_of_its_major_version(fixtures, work, key, exp
     history_case("log-branch-as-chosen"),
 ])
 def test_branch_must_match_its_authorization(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-edit-reverted-without-places", "missing activity detail"),
+    history_case("log-summary-returned-with-a-detail", "an activity detail its kind does not take"),
+    history_case("log-audit-repeated-from-an-earlier-request", "not the last audit-requested entry of an audit: audit-requested-1"),
+    history_case("log-audit-repeated-from-its-last-request"),
+    history_case("log-review-started-by-its-assignment-alone"),
+])
+def test_activity_holds_the_subject_and_value_its_kind_takes(fixtures, work, key, expected):
     check_history(fixtures, work, key, expected)
 
 
@@ -801,6 +832,7 @@ def test_repeat_owed_over_applied_work_is_due_again_at_the_next_apply(work, fixt
     assert "repeat post-apply-review before approval" in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-taken-up.md", "review-taken-up-cut-short-by-a-freeing")
@@ -850,6 +882,56 @@ LATER = pytest.mark.parametrize("later", [
 @pytest.mark.passes
 def test_send_backs_short_of_their_limit_owe_no_step_back():
     assert not dd.step_back_due(sent_back(["sent back"] * (dd.run_limit("send-back") - 1)))
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.parametrize("led_to, due", [
+    pytest.param("awaiting the commit", False, marks=pytest.mark.passes),
+    pytest.param("proving the fixes", True, marks=pytest.mark.reports),
+])
+def test_apply_reaching_awaiting_the_commit_sets_the_run_of_send_backs_back(led_to, due):
+    before = sent_back(["sent back"] * (dd.run_limit("send-back") - 1))
+    triaged = ("audit-triaged", 1, {"Led To": led_to})
+    assert dd.step_back_due(before + [triaged] + sent_back(["sent back"])) == due
+
+
+ACCEPTED = ("result-reviewed", 1, {"Activity": '{"subject":"apply-1","value":"approved"}'})
+
+
+def bypassed(audit):
+    return ("audit-bypass", 1, {"Audit": audit})
+
+
+def requested(audit):
+    return ("audit-requested", 1, {"Audit": audit})
+
+
+def triaged(led_to, flaws="0"):
+    return ("audit-triaged", 1, {"Audit": "specs", "Led To": led_to, "Design Flaws": flaws})
+
+
+def passed(flaws="0"):
+    return ("self-review", 2, {"Design Flaws": "0", "Implementation Flaws": flaws})
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.parametrize("applied, due", [
+    pytest.param([ACCEPTED, bypassed("specs")], False, marks=pytest.mark.passes, id="result-approved-and-audit-bypassed"),
+    pytest.param([ACCEPTED, bypassed("specs"), bypassed("code")], False, marks=pytest.mark.passes, id="both-audits-bypassed"),
+    pytest.param([triaged("proving the fixes"), passed()], False, marks=pytest.mark.passes, id="audits-fixes-proved"),
+    pytest.param([ACCEPTED], True, marks=pytest.mark.reports, id="result-approved-alone"),
+    pytest.param([bypassed("specs")], True, marks=pytest.mark.reports, id="result-not-approved"),
+    pytest.param([ACCEPTED, requested("code"), ("audit-failed", 1, {"Audit": "code"}), bypassed("specs")], True,
+                 marks=pytest.mark.reports, id="other-audit-failed"),
+    pytest.param([triaged("proving the fixes"), passed("1")], True, marks=pytest.mark.reports, id="pass-not-converged"),
+    pytest.param([triaged("proving the fixes", "1"), passed()], True, marks=pytest.mark.reports, id="audit-found-a-design-flaw"),
+    pytest.param([triaged("proving the fixes"), ("steer", 1, {}), passed()], True, marks=pytest.mark.reports, id="steers-closed"),
+])
+def test_apply_no_entry_says_reached_awaiting_the_commit_is_read_from_its_entries(applied, due):
+    before = sent_back(["sent back"] * (dd.run_limit("send-back") - 1))
+    assert dd.step_back_due(before + [("apply", 1, {})] + applied + sent_back(["sent back"])) == due
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]

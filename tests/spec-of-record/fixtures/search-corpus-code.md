@@ -6,8 +6,6 @@
     **Snippet:**
 
       ```python
-      """A sample of Python the search reads as code."""
-
       # @canon-spec specs/target.md § Table
       LIMIT = 3
 
@@ -19,8 +17,6 @@
       # @app-spec specs/target.md § Target
       # @app-spec specs/target.md § Target § Child
       class Ledger(Base):
-          """Posts each entry exactly once."""
-
           def post(self, entry):
               text = "Fake() and calls_in_a_string()"  # calls_in_a_comment()
               receipt = Receipt(entry)
@@ -64,7 +60,7 @@
       ```
 
   - **Fixture:** ledger-typescript-returning-a-copy \
-    **Holds:** a TypeScript file with a class Ledger extending Base and implementing Auditable, a method that constructs a Receipt and calls appendEntry, and a function appendEntry returning a copy of the receipt it is given \
+    **Holds:** a TypeScript file with a class Ledger extending Base and implementing Auditable, a method that constructs a Receipt and calls appendEntry, a different constructor and call inside a string and another call inside a comment, an app-spec annotation of `specs/target.md` over the class, and a function appendEntry returning a copy of the receipt it is given, where that of ledger-typescript returns the receipt \
     **Snippet:**
 
       ```typescript
@@ -143,6 +139,16 @@
       # @app-spec specs/application/product/bird.md § Target
       def bird():
           return "heron"
+      ```
+
+  - **Fixture:** bird-citing-a-child-of-the-target \
+    **Holds:** an application function citing the section Nest, under Target, of the bird product spec \
+    **Snippet:**
+
+      ```python
+      # @app-spec specs/application/product/bird.md § Target § Nest
+      def nest():
+          return "reeds"
       ```
 
   - **Fixture:** ledger-tsx \
@@ -423,7 +429,7 @@
       ```
 
   - **Fixture:** catalog-relations \
-    **Holds:** grammar and source followed by expected lines for constructing Receipt in Ledger.post, extending Base and implementing Auditable in Ledger. A null leaves that operation unverified \
+    **Holds:** grammar and source followed by expected lines for constructing Receipt in Ledger.post, extending Base and implementing Auditable in Ledger. A null leaves that operation unverified. Each source closes with a comment holding a class Fake that extends, implements and constructs Fake \
     **Snippet:**
 
       ```json
@@ -454,8 +460,8 @@
 
       ```json
       [
-        ["ptx",".func post() {\n call appendEntry;\n ret;\n}\n// Fake()"],
-        ["jinja2","{% macro post() %}{{ appendEntry() }}{% endmacro %}\n{# Fake() #}"]
+        ["ptx",".func post() {\n call appendEntry;\n ret;\n}"],
+        ["jinja2","{% macro post() %}{{ appendEntry() }}{% endmacro %}"]
       ]
       ```
 

@@ -411,8 +411,6 @@
 
       ## Starter
 
-      See example `§ Starter § Example of feeding a starter`.
-
       ### Example of feeding a starter
 
       #### Example Introductions
@@ -435,8 +433,6 @@
 
       ## Starter
 
-      See example `§ Starter § Example of feeding a starter`.
-
       ### Example of feeding a starter
 
       #### Example Introductions
@@ -458,8 +454,6 @@
       # Bread
 
       ## Starter
-
-      See example `§ Starter § Example of feeding a starter`.
 
       ### Example of feeding a starter
 
@@ -498,8 +492,6 @@
 
       ## Starter
 
-      See example `§ Starter § Example of feeding a starter`.
-
       ### Example of feeding a starter
 
       ```text
@@ -537,18 +529,16 @@
       ```markdown
       # Bread
 
-      See example `§ Starter § Example of feeding a starter`.
-
       ## Example of feeding a starter
 
-      #### Example Introductions
+      ### Example Introductions
 
       **Records:**
         - **Name:** feeding-a-starter \
           **Purpose:** Example to follow \
           **Expected Behavior:** Measure equal weights of water and flour.
 
-      #### Specimen
+      ### Specimen
 
       Mix 50 grams of flour with 50 grams of water.
       ```
@@ -561,8 +551,6 @@
       # Bread
 
       ## Starter
-
-      See example `§ Starter § Example of feeding a starter`.
 
       ### Example of feeding a starter
 
@@ -590,8 +578,6 @@
       # Bread
 
       ## Starter
-
-      See example `§ Starter § Example of feeding a starter`.
 
       ### Example of feeding a starter
 
@@ -623,8 +609,6 @@
       # Bread
 
       ## Starter
-
-      See example `§ Starter § Example of feeding a starter`.
 
       ### Example of feeding a starter
 

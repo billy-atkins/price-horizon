@@ -56,6 +56,7 @@ def test_earlier_triage_kinds_are_read_only(fixtures, work, monkeypatch, capsys,
     (request_audit(path=".ai/tmp/audit-specs/../elsewhere.md"), "repository-relative"),
     (request_audit(path=".ai/tmp/audit-specs/./next.md"), "repository-relative"),
     (request_audit(path="/tmp/run.md"), "repository-relative"),
+    (request_audit(path=".ai/tmp/design-specs/ferry-times-in-the-guide/audit-specs/run.md"), "under .ai/tmp/audit-specs/"),
     (SPECS[:-1], "requires Settled Sub-scopes for specs only"),
     ([item for item in SPECS if not item.startswith("Audit Kind=")], "Audit Kind"),
     (CODE + ["Settled Sub-scopes=documentation"], "requires Settled Sub-scopes for specs only"),
@@ -131,11 +132,32 @@ def test_returned_report_still_needs_triage(fixtures, work, monkeypatch, capsys,
     refused(root, monkeypatch, capsys, entry, reason)
 
 
+CODE_REPORT = "heron-code-report-complete"
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.parametrize("report, lacking", [
+    pytest.param("heron-code-report-its-inventory-alone",
+                 "it holds no Review Observations, no Check Evidence Records, no Case Results",
+                 marks=pytest.mark.reads("design-script-reports.md", "heron-code-report-its-inventory-alone")),
+    pytest.param("heron-code-report-leaving-a-judgment-out", "it holds no Check Evidence Record of Terms defined",
+                 marks=pytest.mark.reads("design-script-reports.md", "heron-code-report-leaving-a-judgment-out")),
+])
+def test_code_report_lacking_what_a_completed_one_holds_is_no_hand_back(fixtures, work, monkeypatch, capsys, report, lacking):
+    root = applying(work, fixtures)
+    assert acted(monkeypatch, root, dd.log_entry, CODE) == 0
+    project(work, fixtures, {report: CODE_RUN})
+    refused(root, monkeypatch, capsys, audit_response("audit-completed"), lacking)
+
+
 def both_returned(work, fixtures, monkeypatch):
     """-> the root of a project whose two requests are both returned, the first one's triage stamped."""
     root = returned_audit(work, fixtures, monkeypatch, REPORT)
     assert acted(monkeypatch, root, dd.log_entry, CODE) == 0
-    project(work, fixtures, {RUN: CODE_RUN})
+    project(work, fixtures, {CODE_REPORT: CODE_RUN})
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed", 2)) == 0
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
     return root
@@ -146,7 +168,7 @@ def both_returned(work, fixtures, monkeypatch):
 @pytest.mark.reports("--log-entry", "audit-events-identify-one-run")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("design-script-settled.md", RUN)
-@pytest.mark.reads("design-script-reports.md", REPORT)
+@pytest.mark.reads("design-script-reports.md", REPORT, CODE_REPORT)
 @pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_stamped_triage_cannot_settle_the_other_completed_request(fixtures, work, monkeypatch, capsys):
     root = both_returned(work, fixtures, monkeypatch)
@@ -158,7 +180,7 @@ def test_stamped_triage_cannot_settle_the_other_completed_request(fixtures, work
 @pytest.mark.reports("--log-entry", "audit-events-identify-one-run")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("design-script-settled.md", RUN)
-@pytest.mark.reads("design-script-reports.md", REPORT)
+@pytest.mark.reads("design-script-reports.md", REPORT, CODE_REPORT)
 @pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_request_already_triaged_takes_no_second_triage(fixtures, work, monkeypatch, capsys):
     root = both_returned(work, fixtures, monkeypatch)
@@ -224,13 +246,13 @@ def test_a_triage_entry_names_its_requests_report(fixtures, work, monkeypatch):
 @pytest.mark.action("--log-entry", "--free-design")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-applying-naming-an-unfinished-design", "quay-rebuilt-in-progress")
-@pytest.mark.reads("design-script-settled.md", RUN)
+@pytest.mark.reads("design-script-reports.md", CODE_REPORT)
 def test_freeing_preserves_a_return_and_an_unanswered_request_without_the_files(fixtures, work, monkeypatch):
     root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying-naming-an-unfinished-design": DESIGN,
                                     "quay-rebuilt-in-progress": ".ai/plans/design-specs/quay-rebuilt.md"})
     for request in [SPECS, CODE]:
         assert acted(monkeypatch, root, dd.log_entry, request) == 0
-    project(work, fixtures, {RUN: CODE_RUN})
+    project(work, fixtures, {CODE_REPORT: CODE_RUN})
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed", 2)) == 0
     (root / CODE_RUN).unlink()
     (root / ".ai/plans/design-specs/quay-rebuilt.md").unlink()

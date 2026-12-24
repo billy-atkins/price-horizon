@@ -207,6 +207,7 @@ def test_a_tabular_constructs_why_column_out_of_step_with_the_copy_is_reported(f
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-bed-watering-why-after-its-fields")

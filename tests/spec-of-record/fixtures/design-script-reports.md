@@ -188,7 +188,6 @@
           **How Settled:** Rewrite the Objective to state what the visitor learns.
       ```
 
-
   - **Fixture:** ferry-self-review-unexplained-stop \
     **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, stopped at the structure, holding three Builder Checks, no Finding and no settlement of one \
     **Snippet:**
@@ -341,7 +340,7 @@
       ```
 
   - **Fixture:** ferry-design-with-replaced-goal \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 2.0.1, its one goal guide-identifies-available-crossings, and a log holding a self-review at version 1.0.1, a design-reassessment and a second goals-agreed at version 2.0.0 \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 2.0.1, its one goal guide-identifies-available-crossings, and a log holding a plan-change at version 1.0.1, a design-reassessment and a second goals-agreed at version 2.0.0, and a second plan-change \
     **Snippet:**
 
       ```markdown
@@ -438,16 +437,6 @@
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** self-review-1 \
-          **Timestamp:** 2026-01-01T00:00:03Z \
-          **Design Version:** 1.0.1 \
-          **Model:** a model \
-          **Effort:** medium \
-          **Design Flaws:** 0 \
-          **Implementation Flaws:** 0 \
-          **Nits:** 0 \
-          **Dropped:** 0
-
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:04Z \
           **Design Version:** 2.0.0 \
@@ -467,7 +456,7 @@
       ```
 
   - **Fixture:** ferry-review-report \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide, read at version 1.0.1: one reviewer's Reading, one Finding marked an implementation flaw naming the design's goal, one Search by meaning naming no goal, one Cause holding a Miss and a revision of the design's step, and a Settlement keeping the finding on the builder's authority \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide, read at version 1.0.1: one reviewer's Reading, one Finding marked an implementation flaw naming the design's goal, one Cause holding a Miss and a revision of the design's step, and a Settlement keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown
@@ -510,21 +499,6 @@
           **Possible Fix:**
             - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
-
-      ## Searches
-
-      **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
 
       ## Causes
 
@@ -1197,6 +1171,144 @@
       ```
       ````
 
+  - **Fixture:** heron-code-report-leaving-a-judgment-out \
+    **Holds:** a code audit's report on `code/bird.py`: no Review Observations, an inventory of the judgments Scope membership and Terms defined, an evidence record for Scope membership alone, and no cases \
+    **Snippet:**
+
+      ````markdown
+      # Code audit
+
+      ## Review Observations
+
+      none
+
+      ## Check Inventory
+
+      ```json
+      {"scope":["code"],"revision":"REVISION","judgments":{"Scope membership":["code/bird.py"],"Terms defined":["code/bird.py"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** satisfied \
+          **Basis:** The bird function lies under the declared code root.
+
+      ## Case Results
+
+      ```json
+      {"revision":"REVISION","cases":{}}
+      ```
+      ````
+
+  - **Fixture:** heron-code-report-its-inventory-alone \
+    **Holds:** a code audit's report on `code/bird.py` as its assignment starts it, holding an inventory of the judgments Scope membership and Terms defined and nothing else \
+    **Snippet:**
+
+      ```markdown
+      ## Check Inventory
+
+      ~~~json
+      {"scope":["code"],"revision":"REVISION","judgments":{"Scope membership":["code/bird.py"],"Terms defined":["code/bird.py"]}}
+      ~~~
+      ```
+
+  - **Fixture:** heron-code-report-its-finding-of-scope-membership \
+    **Holds:** a code audit's report on `code/bird.py`: no Review Observations, an inventory of the judgments Scope membership and Terms defined, an evidence record for each examining that file, that of Scope membership a finding, no cases, and one Finding \
+    **Snippet:**
+
+      ````markdown
+      # Code audit
+
+      ## Review Observations
+
+      none
+
+      ## Check Inventory
+
+      ```json
+      {"scope":["code"],"revision":"REVISION","judgments":{"Scope membership":["code/bird.py"],"Terms defined":["code/bird.py"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** finding \
+          **Basis:** The bird function lies under the declared code root.
+
+        - **Judgment:** Terms defined \
+          **Required By:** code reading \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** satisfied \
+          **Basis:** The function defines heron locally.
+
+      ## Case Results
+
+      ```json
+      {"revision":"REVISION","cases":{}}
+      ```
+
+      ## Findings
+
+      - **Location.** `code/bird.py`
+      - **Rule.** `specs/heron.md`
+      ````
+
+  - **Fixture:** heron-code-report-its-finding-of-no-judgment \
+    **Holds:** a code audit's report on `code/bird.py`: no Review Observations, an inventory of the judgments Scope membership and Terms defined, an evidence record for each examining that file, both satisfied, no cases, and one Finding \
+    **Snippet:**
+
+      ````markdown
+      # Code audit
+
+      ## Review Observations
+
+      none
+
+      ## Check Inventory
+
+      ```json
+      {"scope":["code"],"revision":"REVISION","judgments":{"Scope membership":["code/bird.py"],"Terms defined":["code/bird.py"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** satisfied \
+          **Basis:** The bird function lies under the declared code root.
+
+        - **Judgment:** Terms defined \
+          **Required By:** code reading \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** satisfied \
+          **Basis:** The function defines heron locally.
+
+      ## Case Results
+
+      ```json
+      {"revision":"REVISION","cases":{}}
+      ```
+
+      ## Findings
+
+      - **Location.** `code/bird.py`
+      - **Rule.** `specs/heron.md`
+      ````
+
   - **Fixture:** heron-code-report-of-a-targeted-run \
     **Holds:** the Check Inventory of a code audit's report, its scope `code/bird.py` and `code/egret.py` and its one judgment, Terms defined, given the bird file alone \
     **Snippet:**
@@ -1266,8 +1378,6 @@
         - `.ai/tmp/audit-specs/ferry.md`
       ```
 
-
-
   - **Fixture:** ferry-route-diagram \
     **Holds:** a section holding a flowchart of a crossing from the mainland to the island, its Caption, and its Sources naming `specs/fees/nightly.md § The Ferry` \
     **Snippet:**
@@ -1321,7 +1431,7 @@
       ```
 
   - **Fixture:** ferry-plan-pass \
-    **Holds:** the report of the design-refactor-refine-1 entry of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, the Delivery Records of its goal, step Objective and Frame Outcome, and a Settlement naming no earlier report \
+    **Holds:** the report of the design-refactor-refine-1 entry of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -1336,54 +1446,6 @@
       **Reads:**
         - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
         - `docs/guide.md`
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** steers-read-against-the-messages \
-          **Kind:** steers against the user's messages \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Result:** The design records no steer, and the user gave none.
-
-        - **Check:** work-handed-on \
-          **Kind:** linked work \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
-
-          **Result:** The design hands no work on.
-
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-
-          **Result:** The section still names the ferry and gives no time.
-
-      ## Delivery Records
-
-      **Records:**
-        - **Delivers:** guide-says-when-the-ferry-runs \
-          **Kind:** goal \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** The section gives the ferry's crossing times.
-
-        - **Delivers:** section-gives-the-first-and-last-crossing \
-          **Kind:** step Objective \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** The section names the first and the last crossing.
-
-        - **Delivers:** crossing-planned-from-the-guide \
-          **Kind:** Frame Outcome \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** A reader plans a crossing from the section alone.
 
       ## Settlement
 

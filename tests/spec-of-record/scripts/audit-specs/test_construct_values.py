@@ -47,3 +47,14 @@ def test_under_a_changed_convention_a_condition_opening_with_no_listed_word_is_r
         constructs.check_decisions(BEDS, fixtures["bed-fields-required-on-conditions"], found)
     assert [(line, message) for _, _, line, message in found if "Required marker" in message] == [
         (13, "invalid Required marker: after harvest, expected yes or no or a condition")]
+
+
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-record-values.md", "bed-fields-required-on-conditions")
+def test_under_a_changed_convention_a_canon_holding_no_table_of_opening_words_is_reported_once(fixtures, monkeypatch):
+    monkeypatch.setattr(constructs.opening_words, "held", set())
+    monkeypatch.setattr(constructs, "OPENING_WORDS_HOME", (constructs.OPENING_WORDS_HOME[0], "Retitled"))
+    found, _, _ = constructs.run_checks({BEDS: fixtures["bed-fields-required-on-conditions"]}, draft=True,
+                                        decisions={"Field.Required": ("yes", "no")})
+    assert [message for _, _, _, message in found if "words that open" in message or "after harvest" in message] == [
+        "no table of the words that open a condition for presence under § Retitled"]

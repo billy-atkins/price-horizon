@@ -236,7 +236,7 @@ REBUILT = pytest.mark.action("--free-design", "--log-entry")
 
 
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
-@pytest.mark.reports
+@pytest.mark.reports(CARRIED)
 @pytest.mark.parametrize("original,admission,rebuild,reason", [
     pytest.param("search-only-original-ferry-verdict", "direct-ferry-verdict-admission", True, "direct assignment",
         marks=[REBUILT, pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "search-only-original-ferry-verdict"),

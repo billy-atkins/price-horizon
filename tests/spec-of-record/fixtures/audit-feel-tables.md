@@ -367,7 +367,7 @@
       ```
 
   - **Fixture:** kept-words-shown-only-in-an-example \
-    **Holds:** a Names section with a kept-word table inside a fenced example \
+    **Holds:** a Names section holding only a fenced example, in which a table with the Reference Key Kept Word lists unless \
     **Snippet:**
 
       ````markdown
@@ -378,6 +378,7 @@
       #### Names
 
       ```markdown
+      **Reference Key:** Kept Word
 
       | Kept Word |
       |---|

@@ -29,6 +29,15 @@ def test_a_departure_citing_its_row_and_the_reasons_in_step_pass(fixtures, row):
 
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-departures.md", "crusts-departing-in-their-mapping", "register-of-one-standard")
+def test_a_departure_told_in_the_mapping_itself_passes(fixtures):
+    placed = BAKERY | {"crusts-departing-in-their-mapping": CRUSTS}
+    assert spec_checks.mapping_rule_findings(scope(fixtures, placed)) == []
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+@pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-departures.md", "crusts-departing-citing-the-row", "departure-reasons-row-of-two-kinds", "register-of-one-standard")
 def test_the_reasons_out_of_step_with_the_departs_for_row_are_reported(fixtures):
@@ -42,13 +51,19 @@ def test_the_reasons_out_of_step_with_the_departs_for_row_are_reported(fixtures)
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-departures.md", "crusts-departing-citing-no-row", "departure-reasons-row-in-order", "register-of-one-standard")
-def test_a_departure_in_prose_citing_no_row_is_reported(fixtures):
-    placed = BAKERY | {"crusts-departing-citing-no-row": CRUSTS, "departure-reasons-row-in-order": ROW}
+@pytest.mark.reads("audit-departures.md", "departure-reasons-row-in-order", "register-of-one-standard")
+@pytest.mark.parametrize("key, line, sentence", [
+    pytest.param(key, line, sentence, marks=pytest.mark.reads("audit-departures.md", key))
+    for key, line, sentence in [
+        ("crusts-departing-citing-no-row", 5, "A crust's colour departs from BreadML, as the ovens need."),
+        ("crusts-departing-in-a-table-cell", 7, "dark, which departs from BreadML"),
+    ]
+])
+def test_a_departure_in_prose_or_a_cell_citing_no_row_is_reported(fixtures, key, line, sentence):
+    placed = BAKERY | {key: CRUSTS, "departure-reasons-row-in-order": ROW}
     found = spec_checks.mapping_rule_findings(scope(fixtures, placed))
-    assert [(path, line, message) for _, path, line, message in found] == [
-        (CRUSTS, 5, "a departure from BreadML named in prose, citing no row of its mapping: "
-                    "A crust's colour departs from BreadML, as the ovens need.")]
+    assert [(path, n, message) for _, path, n, message in found] == [
+        (CRUSTS, line, f"a departure from BreadML named in prose, citing no row of its mapping: {sentence}")]
 
 
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
