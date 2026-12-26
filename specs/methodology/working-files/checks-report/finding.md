@@ -2,13 +2,11 @@
 
 A Finding is what a check reports of the work, whatever its verdict. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) sorts it.
 
-**What it bears on.** A Finding whose Verdict is a mark, as [`§ Verdicts`](#verdicts) gives the marks, names what it bears on:
-- The parts of the design plan stand in its Affected Goals, its Affected Frame Outcomes and its Affected Step Objectives.
-- The rules of the canon the work breaks stand in its Broken Rules.
+**What it bears on.** A Finding whose Verdict is a mark, as [`§ Verdicts`](#verdicts) gives the marks, names what it bears on in at least one of the fields Affected Goals, Affected Frame Outcomes, Affected Step Objectives and Broken Rules.
 
 **The version its Names are read in.** Each Name resolves in the version its report read, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#name-binding) specifies for a goal or a step Objective. For a goal judgment, the Finding refers to the goal as it stood in the version reviewed. The script may know the earlier goals or the earlier frame only from the reviewer's account:
-- Where the original goals are unavailable, the Goal Judgment citing the Finding supplies the goal's Name and wording. The report discloses the comparison, as [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment) has it.
-- Where the original frame is unavailable, the failed Frame Judgment and the Finding's evidence identify the affected frame part, as [`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment) has a finding identify it.
+- Where the earlier goals are unavailable, the Goal Judgment citing the Finding supplies the goal's Name and wording. The report discloses the comparison, as [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment) has it.
+- Where the earlier frame is unavailable, the failed Frame Judgment and the Finding's evidence identify the affected frame part, as [`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment) has a finding identify it.
 
 **A finding on a steer.** A Finding names no steer. A review judges the design, so a finding pressing on a steer names the part of the design carrying the steer's choice. [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) has the builder settle such a finding.
 
@@ -22,7 +20,7 @@ The records sit in a report's Findings:
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Finding | true | true | | text | its key, its reviewer's file's name before it |
+| Finding | true | true | | text | the finding's key. Where a reviewer wrote the finding, the name of that reviewer's file stands before the key |
 | Verdict | false | true | | [`§ Verdicts`](#verdicts) | its writer's word on it |
 | Decision | false | where its Verdict is a mark | | text | the decision of the design it touches, in its writer's words |
 | Affected Goals | false | false | none | text | the goals of the design it bears on, a list, one goal's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name a goal |
@@ -104,6 +102,6 @@ A fix's kind, held by a Possible Fix and a Proposed Change. [`specs/methodology/
 
 | Kind | Means |
 |---|---|
-| design fix | the fix changes a decision of the goals or the frame |
-| step fix | the fix changes a decision of a step |
-| tactical fix | the fix changes no decision of the design plan |
+| design fix | a design fix, as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines one |
+| step fix | a step fix, as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines one |
+| tactical fix | a tactical fix, as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines one |

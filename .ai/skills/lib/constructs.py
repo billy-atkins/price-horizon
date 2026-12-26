@@ -764,6 +764,7 @@ def construct_named(value):
 TABLE_OPENERS = ("Table Name", "Reference Key", "Required", "Why")
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 def declarations(body, sections, problems=None):
     """-> [(line, construct, fields, tables, lineage)] for each **Construct:** field in live text, at the margin or
     opening a construct nested beneath a field, the declaration, the fields it sets and the Table Name opening each of
@@ -892,8 +893,12 @@ def cited_records_constructs(cite, place, nested):
             if part and (k[0], home) == place and all((names[-1], v) in pairs for names, v in part)}
 
 
-# what a step or a transition runs, and what a task's work does
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# what a step or a transition runs
 RUN_KINDS = ("Algorithm", "Decision Table")
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# what does a task's work
 WORK_KINDS = (*RUN_KINDS, "DAG")
 
 
@@ -954,15 +959,11 @@ def construct_findings(r, body, found, sections):
     lines = body.split(chr(10))
     for line, name, fields, tables, lineage in decls:
         _paragraphs(r, lines, line, fields, found)
-        # a State Machine: each of its tables opens with the Table Name its definition gives it
-        if name == "State Machine" and [t.get("name") for t in tables[:2]] != ["States", "Transitions"]:
-            found.append(("modeling-constructs.md § Constructs § State Machine", r, line,
-                          f"a State Machine's tables named {[t.get('name') for t in tables[:2]]}, not their Table Names, States and Transitions"))
     # a field a construct sets, outside the block a Construct field opens; but a Reference Key a construct's definition
     # declares, or a Table Name, a Reference Key or a Required opening a Basic Table, the others between it and the table
     owned = {ln for _, _, fields, _, _ in decls for ln, _, _ in fields}
     own_keys = {k for keys in OWN_FIELDS.values() for k in keys}
-    definitions = [(h, end) for lin, (h, end) in sections.items() if r == "specs/methodology/modeling-constructs.md"
+    definitions = [(h, end) for lin, (h, end) in sections.items() if r == HOME
                    and lin.startswith("Constructs § ") and lin.count(" § ") == 1 and lin.split(" § ")[1] in DEFINITIONS]
     for i, l in enumerate(lines, 1):
         f = _margin_field(l)
@@ -1007,6 +1008,10 @@ def construct_findings(r, body, found, sections):
         if not nested and not any(l.strip() and reading.starts(l) is None and not FIELD.match(l) for l in lines[h + 1:line - 1]):
             found.append((DECLARED_RULE, r, line, f"{_a(name)} whose section opens with no description before its Construct field"))
         _fields(r, line, name, fields, found)
+        # a State Machine: each of its tables opens with the Table Name its definition gives it
+        if name == "State Machine" and [t.get("name") for t in tables[:2]] != ["States", "Transitions"]:
+            found.append((f"{RULE} § State Machine", r, line,
+                          f"a State Machine's tables named {[t.get('name') for t in tables[:2]]}, not their Table Names, States and Transitions"))
         # a Record Form: a type extending another may leave out its table of record fields, and so hold none
         if not tables and not (name == "Record Form" and extends(fields)):
             found.append((DECLARING, r, line, f"{_a(name)} declared with no table"))
@@ -1022,9 +1027,8 @@ def construct_findings(r, body, found, sections):
         # a Decision Table's annotations may be left empty, describing no row
         notes = [c.strip() for _, k, v in fields if k == "Annotations" for c in v.split(",")]
         for k, (table, form) in enumerate(zip(tables, forms)):
-            header = table["header"]
+            header, extra = table["header"], OPTIONAL_COLUMNS.get((name, k), [])
             if table["written"] != header and not in_application_specs(r):
-                extra = OPTIONAL_COLUMNS.get((name, k), [])
                 found.append((TABULAR, r, table["line"], f"{_a(name)} table headed {table['written']}, not {form}"
                               + (f" and then any of {extra}, in order" if extra else "")))
             named = header[:1] == ["Name"] and k in NAMEABLE.get(name, set())
@@ -1036,7 +1040,6 @@ def construct_findings(r, body, found, sections):
             # a Decision Table's annotation headed Why is the column the Tabular Construct has close a table
             if name == "Decision Table" and WHY_COLUMN in notes and header[-1:] != [WHY_COLUMN]:
                 found.append((TABULAR, r, table["line"], "a Decision Table's Why annotation that does not close its table"))
-            extra = OPTIONAL_COLUMNS.get((name, k), [])
             if form is not None and cols not in [form + [x for i, x in enumerate(extra) if n >> i & 1] for n in range(2 ** len(extra))]:
                 found.append((TABULAR, r, table["line"], block_refusal(f"{_a(name)}'s table", cols, form + extra, form,
                                                                        noun="column", owner="its form")))
@@ -1202,17 +1205,18 @@ def _fields(r, line, name, fields, found):
         listed = quoted_values(field_values(name, key))
         if listed is not None and value not in listed:
             found.append((field_rule(name, key), r, ln, f"the {key} field holds a value its definition does not allow: {value}"))
-    values = dict((k, v) for _, k, v in fields)
-    if values.get("Hit Policy") in ("Priority", "Output order") and "Output Values" not in values:
-        found.append((FIELD_RULE["Output Values"], r, line, f"a {values['Hit Policy']} table with no Output Values field"))
-    # a hit policy DMN names other than Unique, its why owed; a policy DMN does not name is reported as none of DMN's,
-    # so it takes no second finding. A fault of the fields, it is read beside the groups _decision_table gates, and gates none of them
-    policy = values.get("Hit Policy")
-    if name == "Decision Table" and policy in POLICIES and "Why" not in values:
-        found.append((RULE + " § Decision Table", r, line, f"a {policy} table with no Why field"))
-    for ln, key, value in fields:
-        if key == "Hit Policy" and value not in POLICIES + (DEFAULTS["Hit Policy"],):
-            found.append((RULE + " § Decision Table", r, ln, f"a Hit Policy that is none of DMN's: {value}"))
+    # a Hit Policy other than Unique: one DMN names owes a Why, and two of them an Output Values; one DMN does not
+    # name is reported as that alone
+    for ln, key, policy in fields:
+        if key != "Hit Policy" or policy == DEFAULTS["Hit Policy"]:
+            continue
+        if policy not in POLICIES:
+            found.append((RULE + " § Decision Table", r, ln, f"a Hit Policy that is none of DMN's: {policy}"))
+            continue
+        if policy in ("Priority", "Output order") and "Output Values" not in keys:
+            found.append((FIELD_RULE["Output Values"], r, line, f"a {policy} table with no Output Values field"))
+        if name == "Decision Table" and "Why" not in keys:
+            found.append((RULE + " § Decision Table", r, line, f"a {policy} table with no Why field"))
 
 
 # ---------------------------------------------------------------- State Machine
@@ -1221,6 +1225,8 @@ def _fields(r, line, name, fields, found):
 def _machine(r, line, name, fields, tables, found, facts=None):
     rule = f"{RULE} § {name}"
     states, transitions = tables
+    # where From stands: after a Name column, where the table opens with one
+    off = 1 if transitions["header"][:1] == ["Name"] else 0
     # a Guard or an Effect column is written only where some cell of it is not none
     for col in ("Guard", "Effect"):
         if col in transitions["header"]:
@@ -1231,14 +1237,13 @@ def _machine(r, line, name, fields, tables, found, facts=None):
     if dict((k, v) for _, k, v in fields).get("Protocol") == answers("State Machine.Protocol")[0]:
         if "Effect" in transitions["header"]:
             found.append((rule, r, transitions["line"], "a protocol machine with an Effect column"))
-        at = 1 if transitions["header"][:1] == ["Name"] else 0
         for ln, row in transitions["rows"]:
-            if row[at + 2] == NONE_CELL:
+            if row[off + 2] == NONE_CELL:
                 found.append((rule, r, ln, "a protocol machine's transition with no trigger"))
     names = [row[0] for _, row in states["rows"]]
     for ln, row in states["rows"]:
         if "," in row[0] or "and" in row[0].split():
-            found.append((f"{RULE} § State Machine", r, ln, f"a state's name holding a comma or the word and: {row[0]}"))
+            found.append((rule, r, ln, f"a state's name holding a comma or the word and: {row[0]}"))
         if row[2] not in answers("State.Initial") or row[3] not in answers("State.Terminal"):
             pair = answers("State.Initial")
             issue = f"neither {' nor '.join(pair)}" if pair == answers("State.Terminal") else "outside the declared answers"
@@ -1250,7 +1255,6 @@ def _machine(r, line, name, fields, tables, found, facts=None):
     if len(initial) != 1:
         found.append((rule, r, states["line"], f"{'no initial state' if not initial else 'more than one initial state'}"))
     known = set(names)
-    off = 1 if transitions["header"][:1] == ["Name"] else 0
     edges, triggers, outgoing = [], {}, set()
     forks, joins = [], []
     for ln, row in transitions["rows"]:
@@ -1687,8 +1691,7 @@ def trigger_key(trigger):
 
 
 def _fact_scopes(text_of, sections, strip_fences):
-    """Each file's own facts -> {file: {name: (Type, Values, May Be Absent)}}, its Facts sections'; a construct reads a
-    fact another file declares through its Reads alone, never by the fact's name."""
+    """-> {file: {name: (Type, Values, May Be Absent)}}, the facts each file's own Facts sections declare."""
     return {r: facts_of(fact_records(strip_fences(body), sections(body))) for r, body in text_of.items()}
 
 
@@ -1995,6 +1998,8 @@ def recorded_in_findings(text_of, found, sections, strip_fences, citation, resol
 
 # ---------------------------------------------------------------- Decision Table
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# a cell listing quoted values or giving a range, `null` before it or after it or neither
 LIST_OR_RANGE = re.compile(r'(?:null\s*,\s*)?(?:' + QUOTED + r'|[\[\(].+\.\..+[\]\)])(?:\s*,\s*null)?')
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # a Reads item: a fact's or an outcome's name, a colon, and the citation of where it is declared or decided
@@ -2729,11 +2734,11 @@ def _dag(r, line, name, fields, tables, found, facts=None):
     graph = {}
     for ln, row in rows:
         if "," in row[0]:
-            found.append((f"{RULE} § DAG", r, ln, f"a task's name holding a comma: {row[0]}"))
+            found.append((rule, r, ln, f"a task's name holding a comma: {row[0]}"))
         if "and" in row[0].split():
-            found.append((f"{RULE} § DAG", r, ln, f"a task's name holding the word and: {row[0]}"))
+            found.append((rule, r, ln, f"a task's name holding the word and: {row[0]}"))
         if row[0].endswith(ENDED):
-            found.append((f"{RULE} § DAG", r, ln, f"a task's name ending in the word ended: {row[0]}"))
+            found.append((rule, r, ln, f"a task's name ending in the word ended: {row[0]}"))
         deps = [] if row[di] == "none" else [_dep(d) for d in row[di].split(",")]
         for d in deps:
             if d not in names:
@@ -3522,12 +3527,13 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
     # every Algorithm's steps, read once
     algos, unread = {}, set()
     for key, (line, name, values, tables) in decls.items():
-        if name == "Algorithm" and (not tables or not table_ready(tables[0])):
+        if name != "Algorithm":
+            continue
+        if not tables or not table_ready(tables[0]):
             unread.add(key)
-        if name != "Algorithm" or not tables or not table_ready(tables[0]):
             continue
         rows = tables[0]["rows"]
-        if values.get("Extends", "none") == "none" and [row[0] for _, row in rows] != [str(n) for n in range(1, len(rows) + 1)]:
+        if not extends(values) and [row[0] for _, row in rows] != [str(n) for n in range(1, len(rows) + 1)]:
             found.append((rule, key[0], tables[0]["line"], "steps not numbered from 1 in order"))
             unread.add(key)
             continue
@@ -3727,6 +3733,7 @@ NOTHING_ENFORCES = re.compile(r'nothing: \S')
 # when a rule holds, as its Applies To writes it: `always`, or `after` or `before` the citation of an operation; the
 # one copy of the form
 APPLIES_TO = re.compile(r'always|(?P<when>after|before) (?P<cite>`[^`]+`)')
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 # a record section, which states no operation: its records under **Records:**
 RECORDS_FIELD = "**Records:**"
 

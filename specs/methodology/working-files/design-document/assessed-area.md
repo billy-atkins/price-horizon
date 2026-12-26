@@ -45,13 +45,13 @@ An earlier verdict is a verdict the original report gave at one area for the ori
 
 **How it is derived.** The design script derives what each link carries from the original reports, files and search requests. The detail is kept in the design's temporary folder under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder). A reader can inspect each verdict by goal and place. The script rebuilds missing or stale detail from verified inputs. A missing input leaves the corresponding question open.
 
-**What is left to research.** The builder settles each earlier verdict a link reaches by [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict). A place newly reached by one search can already be covered by another assignment. So the builder checks the question against all current support before calling it a gap. A current verdict supersedes the corresponding earlier one. No earlier verdict can hide another's gap.
+**What is left to research.** The builder settles each earlier verdict a link reaches by [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict). A place newly reached by one search can already be covered by another assignment. So the builder checks the question against all current support before calling it a gap. No earlier verdict can hide another's gap.
 
-The original report keeps its historical reading. Older plans with Verdicts and Searches retain their original interpretation and validation inputs. The plan's approval freezes the verified inputs for that plan, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) has the frame freeze. A link carries no finding, miss, settlement or round count. Those stay with the major version they were made in.
+A link leaves the original report as it was written. An older design that carried research by the records of [`§ Assessed Area § Research Carried Forward § Verdict Admission`](#verdict-admission) and [`§ Assessed Area § Research Carried Forward § Search Admission`](#search-admission) is still read and validated by those records. The verified inputs a link's detail is derived from freeze with the evidence, as [`§ Assessed Area`](#assessed-area) has the evidence freeze at the plan's approval. A link carries no finding, miss, settlement or round count. Those stay with the major version they were made in.
 
 #### Question Link
 
-A question that one agreed goal carries from an earlier major version. Its records sit in the Links field of the Question Links of a design's frame. An older design titles that part Research Carried Forward, and is read under that title.
+A question that one agreed goal carries from an earlier major version. Its records sit in the Links field of the Question Links of a design's frame. An older design titles that part `Research Carried Forward`, and is read under that title.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Question Links \

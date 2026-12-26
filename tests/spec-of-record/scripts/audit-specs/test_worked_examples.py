@@ -110,7 +110,7 @@ def test_a_citation_reaching_no_dedicated_case_section_is_reported(fixtures, key
     for key, reported in [
         ("starter-introduced-with-no-name", (7, FEEDING + "missing Name")),
         ("starter-introduced-with-no-purpose", (7, FEEDING + "missing Purpose")),
-        ("starter-issue-with-no-warning-sign", (20, FORGETTING + "missing Warning Sign")),
+        ("starter-issue-with-no-warning-sign", (7, FORGETTING + "missing Warning Sign")),
         ("starter-with-fence-first", (5, FEEDING + "expected one Example Introductions section first")),
         ("starter-with-no-heading", (1, "worked-example file has no dedicated example section")),
         ("starter-with-file-heading", (3, "Example of feeding a starter: expected a containing topic")),

@@ -2,13 +2,11 @@
 
 **Records:**
   - **Fixture:** island-guide \
-    **Holds:** a guide to an island: a line saying a visitor arrives by water, a section The Ferry naming the north quay the ferry leaves from, and a section The Lighthouse naming its keeper \
+    **Holds:** a guide to an island: a section The Ferry naming the north quay the ferry leaves from, and a section The Lighthouse naming its keeper \
     **Snippet:**
 
       ```markdown
       # The Island Guide
-
-      A visitor reaches the island by water.
 
       ## The Ferry
 
@@ -20,22 +18,16 @@
       ```
 
   - **Fixture:** island-guide-its-ferry-line-wrapped \
-    **Holds:** a guide to an island, its section The Ferry naming the north quay in a sentence broken over two lines, and a section The Lighthouse naming its keeper \
+    **Holds:** a guide to an island, its section The Ferry naming the north quay in a sentence broken over two lines \
     **Snippet:**
 
       ```markdown
       # The Island Guide
 
-      A visitor reaches the island by water.
-
       ## The Ferry
 
       The ferry leaves
       from the north quay.
-
-      ## The Lighthouse
-
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
       ```
 
   - **Fixture:** ferry-diagnosis \
@@ -72,37 +64,27 @@
       ```
 
   - **Fixture:** island-guide-with-new-timetable \
-    **Holds:** the island guide with a revised timetable in the ferry section \
+    **Holds:** a guide to an island, its one section The Ferry saying the timetable is revised and naming the north quay \
     **Snippet:**
 
       ```markdown
       # The Island Guide
-
-      A visitor reaches the island by water.
 
       ## The Ferry
 
       A revised timetable.
 
       The ferry leaves from the north quay.
-
-      ## The Lighthouse
-
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
       ```
 
   - **Fixture:** island-guide-with-winter-crossing \
-    **Holds:** a guide to an island: a line saying a visitor arrives by water, and a section The Ferry naming the north quay and holding a table of one crossing, winter \
+    **Holds:** a guide to an island, its one section The Ferry holding a table of one crossing, winter \
     **Snippet:**
 
       ```markdown
       # The Island Guide
 
-      A visitor reaches the island by water.
-
       ## The Ferry
-
-      The ferry leaves from the north quay.
 
       **Reference Key:** Name \
       **Required:** Crossing
@@ -133,8 +115,6 @@
 
       ```markdown
       # The Island Guide
-
-      A visitor reaches the island by water.
 
       ## The Ferry
 

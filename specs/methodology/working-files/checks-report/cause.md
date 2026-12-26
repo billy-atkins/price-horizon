@@ -1,6 +1,6 @@
 ## Cause
 
-A Cause is what let one or more of a round's findings into the design, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes`](/specs/methodology/design-workflow/design-refactor-refine.md#the-round-at-its-causes) has a round settled at its causes. It holds why the builder missed each flaw it settles, in its Misses, and the change the round proposes at it, in its Proposed Change. The round makes that change once it is settled.
+A Cause is what let one or more of a round's findings into the design, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes`](/specs/methodology/design-workflow/design-refactor-refine.md#the-round-at-its-causes) has a round settled at its causes. The round makes a Cause's Proposed Change once the round is settled.
 
 **A change waiting on the user.** The change waits for the user's call where the Cause settles a tertiary finding or its Proposed Change reaches a tertiary place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop. It is then made as the user decides. Each Settlement naming the Cause records that decision in its User Decision. Where the user hands the line on or cuts it off, the Proposed Change holds nothing that call leaves out.
 
@@ -41,8 +41,8 @@ Whether a Cause holds a Proposed Change is decided by its answers to the questio
 
 ### When a Cause Holds Misses
 
-Whether a Cause holds Misses is decided by its answers to the questions. The Settlements read are the round's own and those of the judgments settled with it ([`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round)):
-- **A flaw cites this Cause?** Whether a Settlement of a design flaw or an implementation flaw names this Cause.
+Whether a Cause holds Misses is decided by its answers to the questions:
+- **A flaw cites this Cause?** Whether a Settlement of a design flaw or an implementation flaw names this Cause. The Settlements read are the round's own and those of the judgments settled with the round ([`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round)).
 - **Settled judgments known?** Whether it is known which judgments were settled with the round. It is known as the round is first settled, and on a recheck of an entry that holds Settled Judgments.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \

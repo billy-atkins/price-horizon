@@ -100,7 +100,7 @@ If the fact has a home, the work is a citation, plus what `specs/methodology/sou
 
 ### Decide its altitude, and its file
 
-`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` decides index versus architecture versus detail. `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` decides which file and which folder, whether content standing alone takes a file of its own, and where the file's row sits in its directory's `index.md`. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain § Home of New Product Content` decides the domain new product content belongs to. `specs/methodology/spec-placement/product-module.md § A Product Module` gives the product module that follows from the domain.
+`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` decides index versus architecture versus detail. `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` decides which file and which folder, whether content standing alone takes a file of its own, and where the file's row sits in its directory's `index.md`. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` says how the domain new product content belongs to is found. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain § Home of New Product Content` decides the file the content goes in. `specs/methodology/spec-placement/product-module.md § A Product Module` gives the product module that follows from the domain.
 
 Before the design plans a new section, file, domain or notation, hold it to `§ Never propose structure before proving the existing structure fails`.
 
@@ -209,7 +209,7 @@ The search is cheap and mechanical. Take the fact's distinctive nouns as Searche
 
 `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` says what to do when you find a home, and how to choose one for the first time.
 
-**Your own recent work is not exempt.** A document you edited earlier in the session is searched and read like any other, by `§ Recall picks the direction; the file supplies the words`.
+**Your own recent work.** A document you edited earlier in the session is searched and read like any other, by `§ Recall picks the direction; the file supplies the words`.
 
 ## Compression distortion
 
@@ -280,7 +280,7 @@ Verify a number before stating it, or state none. `§ Workflow § Strip drafting
 
 A proposal silently omitting something looks identical to one that never considered it, and the next reader raises it again.
 
-When the design's own words could be read to include a change you reject, say so and why in an item of the design's Out of Scope, as the Out of Scope row of `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item. A change nothing in the design could be read to include takes no item. When work is real but the design does not take it in, bring it to the user by `§ Workflow § Bring each problem the design did not cause to the user, with its route`. A statement that something was deliberately left alone is worth as much to the next reader as the changes.
+When the design's own words could be read to include a change you reject, say so and why in an item of the design's Out of Scope, as the Out of Scope row of `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item. When work is real but the design does not take it in, bring it to the user by `§ Workflow § Bring each problem the design did not cause to the user, with its route`. A statement that something was deliberately left alone is worth as much to the next reader as the changes.
 
 ## Verifying a proposal
 
@@ -355,7 +355,7 @@ A design written under the earlier dependency rules is read and brought to the f
 - `--check-handed-back` checks the parts a cold agent wrote, as the agent hands its report back. It writes no file.
 - `--take-up-report` makes the same checks again and takes the report up, as `specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow` has a report taken up.
 - `--check-settled-report` checks a settled report, as `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp` has it checked. It reads a self-review's report with the Script Output `--stamp-settled-report` would write into it.
-- `--stamp-settled-report` validates a settled report, as `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp` has it validated. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks` gives the checks it runs for a self-review. Over applied work it runs the selected tests only once the other checks pass.
+- `--stamp-settled-report` validates a settled report, as `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp` has it validated. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks` gives the checks it runs for a self-review. Over applied work it runs the selected tests too, in the order `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` gives.
 - `--check-activities` reads the design's log and writes no file, as `§ Workflow § Record the work as it happens` has it run.
 - `--show-phase` lists the reports of the current phase's record, with the number of Misses each holds and of all. Over applied work it also gives how many passes in a row over the current fixes each found a flaw. It writes no file.
 - `--show-flaw-set` lists the design's flaw set, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment` has a diagnosis read one. Each flaw is the citation a diagnosis's Flaw is keyed by, with the verdict it was settled at. It writes no file.
@@ -372,7 +372,7 @@ A design written under the earlier dependency rules is read and brought to the f
 - `--check-constructs` runs the construct checks on one Markdown file in scope as it stands, and never on a design, whose Drafts `--check-design` checks. It lists apart, as candidates, each construct whose completeness it cannot decide.
 - `--check-work` runs the script checks over the design's work, and reports them as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews` has it. For a canon change that excludes application research, it lists apart the findings `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration` has kept apart.
 - `--check-tests` runs the tests of the files you name, or of those `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline` selects where you name none. Read `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` before you write, change or run a test. Run the flag yourself before you bring the user a direct edit changing one of a script's files, and show the user what it gave, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits` has it.
-- `--show-test-coverage` shows each action and each check that no test holds both where it passes and where it reports. It fails nothing for what it shows, and is no run.
+- `--show-test-coverage` lists what the tests leave without the coverage `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` requires. It runs no test.
 - `--show-test-times` lists each test of the last run with its result and its time, so the slow tests are found without running anything.
 - `--show-index-rows` lists each `index.md` with a row the design's changes reach, and under each the files and subdirectories the design added, changed or removed. It writes no file.
 - `--prepare-assignment` writes the readings a self-review over applied work owes into its report.

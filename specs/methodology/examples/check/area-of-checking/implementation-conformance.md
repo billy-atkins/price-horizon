@@ -42,6 +42,6 @@ def annotation_findings(root, sections):
             yield unit.path, unit.line, "expected a first-line reference to an existing section"
 ```
 
-The rule guards that code carries out what the specs state. Its check falls in implementation conformance, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. An annotation links the two, held where the unit it marks starts. The example has two kinds. Each governed unit's annotation names an application spec, and the check reads it. The script unit's own annotation names the check that unit carries out.
+The rule guards that code carries out what the specs state. Its check falls in implementation conformance, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. An annotation links the two, held where the unit it marks starts. Each governed unit's annotation names an application spec, and the check reads it. The script unit's own annotation names the check that unit carries out.
 
 The check stands under the rule the annotations keep. The check reads the governed code and the application specs the code's annotations name, so the check's Reads holds both scopes. The check's Carried Out By names the invented skill that checks the code.

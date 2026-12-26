@@ -161,8 +161,7 @@ def test_run_keeps_evidence_report_and_turn_in_its_own_folder(fixtures, work, te
 
 
 # the runs of one project root taking turns at its run folder: each given a project of the guide's set of tests
-TURNS = [pytest.mark.action("--check-tests"),
-         pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings"),
+TURNS = [pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings"),
          pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
                            "guide-set-tests", "index-listing-one-file")]
 
@@ -172,6 +171,10 @@ def turns(test):
 
 
 def turn_inputs(test):
+    return pytest.mark.action("--check-tests")(turn_reads(test))
+
+
+def turn_reads(test):
     for mark in reversed(TURNS):
         test = mark(test)
     return test
@@ -323,14 +326,16 @@ def test_audit_takes_a_pass_already_made_into_its_own_revision(fixtures, work):
     assert "0 executed, 1 reused" in output and bundle["revision"] == "later" and proven()
 
 
-@turn_inputs
+@pytest.mark.action("--check-audits")
+@turn_reads
 @LATER
 @pytest.mark.reports
 def test_pass_an_audit_took_proves_nothing_once_its_inputs_change(fixtures, work):
     assert not audited_from_a_pass(work, fixtures)[3]("changed")
 
 
-@turn_inputs
+@pytest.mark.action("--check-audits")
+@turn_reads
 @LATER
 @pytest.mark.reports
 def test_pass_an_audit_took_proves_nothing_once_its_assignment_changes(fixtures, work):
@@ -349,6 +354,7 @@ def test_changed_fixture_runs_its_reader_again(fixtures, work):
     assert not errors and "1 executed, 0 reused" in output
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
 @turns
 def test_pass_whose_evidence_is_corrupt_is_run_again(fixtures, work):
     root = make_test_set(work, fixtures)
@@ -379,6 +385,7 @@ def test_fix_to_a_file_of_tests_runs_that_files_cases_alone(work, fixtures, brok
     assert len(rerun) == count and all(changed.endswith(key.split("::")[0]) for key in rerun)
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "ferry-teardown")
@@ -402,6 +409,8 @@ def test_edited_lookup_cannot_establish_pass(work, fixtures):
     assert not dd.read_results(run)
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
@@ -419,6 +428,7 @@ def test_input_changed_as_runner_finished_is_not_credited(work, fixtures, monkey
     assert {r["status"] for r in dd.read_results(root / TEST_RUN).values()} == {"pending"}
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.parametrize("rename", [False, True])
@@ -471,6 +481,7 @@ def test_a_module_a_script_imports_is_among_its_cases_inputs_though_no_set_names
     assert before != after and all(module in inputs[GUIDE_TESTS + "::reader"][1] for inputs in (before, after))
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-sets.md", "tides-set-conftest")
@@ -674,6 +685,7 @@ def test_a_run_ends_each_serving_process_an_earlier_run_left_and_leaves_another_
         theirs.kill()
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("placed, left_out, said", [

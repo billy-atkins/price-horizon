@@ -73,7 +73,7 @@
       ```
 
   - **Fixture:** records-without-code \
-    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a section Scopes of a record to every scope but code, each with its parent, whose Named By fields name `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other scopes' files in plain words \
+    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a section Scopes of a record to every scope but code, each with its parent and naming no files \
     **Snippet:**
 
       ```markdown
@@ -89,52 +89,35 @@
 
         - **Name:** specs \
           **Parent:** spec-of-record \
-          **Holds:** what the bakery bakes \
-          **Named By:**
-            - `specs/`
+          **Holds:** what the bakery bakes
 
         - **Name:** canon-specs \
           **Parent:** specs \
-          **Holds:** how the bakery bakes \
-          **Named By:**
-            - the tests' folder
+          **Holds:** how the bakery bakes
 
         - **Name:** core-canon \
           **Parent:** canon-specs \
-          **Holds:** the bakery's rules \
-          **Named By:**
-            - the rules' folder
+          **Holds:** the bakery's rules
 
         - **Name:** skills \
           **Parent:** canon-specs \
-          **Holds:** the bakery's tools \
-          **Named By:**
-            - the registry of skills
+          **Holds:** the bakery's tools
 
         - **Name:** application-specs \
           **Parent:** specs \
-          **Holds:** the bakery's recipes \
-          **Named By:**
-            - the recipes' folder
+          **Holds:** the bakery's recipes
 
         - **Name:** documentation \
           **Parent:** spec-of-record \
-          **Holds:** the bakery's notices \
-          **Named By:**
-            - `README.md`
-            - `docs/`
+          **Holds:** the bakery's notices
 
         - **Name:** working-files \
           **Parent:** spec-of-record \
-          **Holds:** the bakery's day sheets \
-          **Named By:**
-            - the working files' own rules
+          **Holds:** the bakery's day sheets
 
         - **Name:** other \
           **Parent:** spec-of-record \
-          **Holds:** how an agent works in the bakery \
-          **Named By:**
-            - `AGENTS.md`
+          **Holds:** how an agent works in the bakery
       ```
 
   - **Fixture:** scope-section-without-records \

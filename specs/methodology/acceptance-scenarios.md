@@ -48,13 +48,12 @@ The scenarios a capability's own section owes, one for each claim the section st
 | false | that one concrete case reaches the outcome the claim promises |
 | true | that the guardrail triggers in place of the promise |
 
-A guardrail is a stated boundary, exception or fallback, or a stated "instead of" clause. A promise is any other claim the section states, such as "the output includes X" or "the system does Y." A capability whose own section states no guardrail gets only its promise scenarios. It owes no pair of a happy path and a guardrail.
-
+A guardrail is a stated boundary, exception or fallback, or a stated "instead of" clause. A promise is any other claim the section states, such as "the output includes X" or "the system does Y."
 If a scenario would need a case that the section's prose does not already assert, the prose is what is incomplete. Fix the prose first, in whichever section governs the behavior, then write the scenario against the corrected prose.
 
 A guarantee stated only in a cross-cutting file, rather than in one capability's own section, gets no scenario under that capability. It gets one only where the section stating it is a capability of its own, and then in that section's `Test Scenarios`.
 
-**A cross-cutting capability.** A capability may be available within other capabilities, as an export is available within each report. It may state a promise or a boundary for each of several choices it offers, as an export does for each file format. Its scenarios take no different shape. It only owes more of them, one for each promise and each boundary of each choice. Such a capability may act on a result that already exists. Its `Given` then states that result, and its `When` acts on it.
+**A cross-cutting capability.** A capability may be available within other capabilities, as an export is available within each report. It may state a promise or a boundary for each of several choices it offers, as an export does for each file format. Each choice's promise or boundary is a claim of its own. Such a capability may act on a result that already exists. Its `Given` then states that result, and its `When` acts on it.
 
 ## Keeping a Scenario and Its Prose in Sync
 

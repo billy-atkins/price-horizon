@@ -38,6 +38,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** 1 to 20 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -52,7 +53,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** research-handed-back-reading-the-design \
@@ -140,6 +143,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** 1 to 20 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -155,7 +159,9 @@
                 - changes
                 - none
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** research-handed-back-naming-a-goal-not-held \
@@ -190,6 +196,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** 1 to 20 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -204,7 +211,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** ferry-design-agreed-researched \
@@ -539,7 +548,7 @@
       ```
 
   - **Fixture:** ferry-design-agreed-researched-and-approved \
-    **Holds:** the design ferry-times-in-the-guide approved at version 1.0.0, its goal, frame and one step written, and a log of three entries: entered, goals-agreed and a handed-off-judgment \
+    **Holds:** the design ferry-times-in-the-guide approved at version 1.0.0, its goal, frame and one step written, and its stamp current, and a log of four entries: entered, goals-agreed, a handed-off-judgment and plan-approval \
     **Snippet:**
 
       ```markdown
@@ -552,7 +561,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** none
+      **Validated:** 2026-01-01T00:00:03Z sha256:18aea0ed17bb017a
 
       ## The Problem
 
@@ -641,6 +650,11 @@
           **Implementation Flaws:** 0 \
           **Nits:** 0 \
           **Dropped:** 0
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.0 \
+          **Approval:** approved
 
       ## Out of Scope
 
@@ -1012,6 +1026,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** 1 to 20 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -1026,7 +1041,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** second-research-handed-back-assessing-the-ferry-again-for-steer-1 \
@@ -1114,6 +1131,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** 1 to 20 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -1129,6 +1147,8 @@
                 - changes
 
               **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none \
               **Assessed Again For:** a second look
       ```
 
@@ -1279,7 +1299,7 @@
       ```
 
   - **Fixture:** research-taken-up \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide taken up, read at version 1.0.0, its Hand-back part holding the fingerprint of each part its cold agent wrote, and a Settlement naming no earlier report \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide taken up, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry with an Impact of changes, its Hand-back part holding the fingerprint of each part its cold agent wrote, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -2299,6 +2319,10 @@
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Steering Decision:** research-the-island
+
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
@@ -2428,6 +2452,10 @@
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Steering Decision:** research-the-island
+
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
@@ -2555,6 +2583,10 @@
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
+
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Steering Decision:** research-the-island
 
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
@@ -2685,6 +2717,10 @@
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Steering Decision:** research-the-island
+
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
@@ -2812,6 +2848,10 @@
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
+
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Steering Decision:** research-the-island
 
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
@@ -3111,6 +3151,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** 1 to 20 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -3125,7 +3166,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** direct-ferry-verdict-admission \
@@ -3460,6 +3503,7 @@
         - **Place:** `docs/guide.md` \
           **Goals:**
             - guide-says-when-the-ferry-runs
+            - passenger-fares
 
       ## Read Assessments
 
@@ -3540,6 +3584,7 @@
         - **Place:** `docs/guide.md § The Ferry` \
           **Goals:**
             - guide-says-when-the-ferry-runs
+            - passenger-fares
 
       ## Read Assessments
 
@@ -3934,6 +3979,7 @@
       **Records:**
         - **Search:** crossing-by-terms \
           **For:** where the design names the crossing \
+          **Navigation:** true \
           **Goals:**
             - none
 
@@ -3941,7 +3987,6 @@
           **Query:** crossing \
           **Target:** working-files \
           **Narrowed To:** .ai/plans/design-specs/ferry-times-in-the-guide.md \
-          **Navigation:** true \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - none

@@ -76,7 +76,7 @@
       ```
 
   - **Fixture:** dues-with-moorings-let \
-    **Holds:** a Markdown file on harbor dues of one section, Moorings Let, holding a Records field and one record with a Name and a Boat \
+    **Holds:** a Markdown file on harbor dues of one section, Moorings Let, holding a Records field and one record with a Name \
     **Snippet:**
 
       ```markdown
@@ -85,8 +85,7 @@
       ## Moorings Let
 
       **Records:**
-        - **Name:** North Buoy \
-          **Boat:** Curlew
+        - **Name:** North Buoy
       ```
 
   - **Fixture:** dues-with-a-tide-height \
@@ -143,7 +142,7 @@
       ```
 
   - **Fixture:** harbor-chart-standard \
-    **Holds:** a reference for publishing quay heights under version 1.0 of HarborChart \
+    **Holds:** a reference giving its Title, Harbor Chart Format, for publishing quay heights under version 1.0 of HarborChart \
     **Snippet:**
 
       ```markdown
@@ -160,7 +159,7 @@
       ```
 
   - **Fixture:** mooring-field-defaults \
-    **Holds:** a mooring declaration with `none` as the default for Boat, Owner and Flag and an empty default for Berth, Arrival and Note \
+    **Holds:** a mooring declaration of two required fields, two required `where occupied` and two optional: one of each pair, Boat, Owner and Flag, gives `none` as its default, and the other, Berth, Arrival and Note, an empty one \
     **Snippet:**
 
       ```markdown

@@ -36,6 +36,7 @@ def test_a_rule_out_of_its_form_is_reported(fixtures, key, found):
     assert findings(fixtures, key) == found
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-constraints.md", "plot-requests", "request-rules")

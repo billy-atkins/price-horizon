@@ -35,7 +35,7 @@ def searched(work, fixtures, design, guide="island-guide", notes="walkers-notes"
 def test_reach_lists_each_line_holding_a_retired_phrase(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, searched(work, fixtures, "ferry-design-drafted-retiring-the-north-quay"), dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "== show-reach " + NAME in out and "2 lines" in out and "docs/guide.md:7  " + QUAY in out
+    assert "== show-reach " + NAME in out and "2 lines" in out and "docs/guide.md:5  " + QUAY in out
     assert "docs/notes.md:3  (outside the steps' bound)  [north quay]  A walker's notes: the north quay is slippery after rain." in out
 
 
@@ -49,7 +49,7 @@ def test_reach_asks_for_exact_and_lists_no_line_holding_a_retired_phrase_s_words
     root = searched(work, fixtures, "ferry-design-drafted-retiring-the-north-quay", notes="walkers-notes-naming-the-north-wall-of-the-quay")
     assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "== show-reach " + NAME in out and "1 line" in out and "docs/guide.md:7  " + QUAY in out and "docs/notes.md" not in out
+    assert "== show-reach " + NAME in out and "1 line" in out and "docs/guide.md:5  " + QUAY in out and "docs/notes.md" not in out
 
 
 @pytest.mark.action("--show-reach")
@@ -92,7 +92,7 @@ def test_steps_bound_holding_no_retired_phrase_passes(fixtures, work, monkeypatc
 def test_steps_bound_holding_a_retired_phrase_is_reported(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, searched(work, fixtures, "ferry-design-applying-retiring-the-north-quay"), dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "docs/guide.md\n  line 7 holds north quay, retired for north pier: The ferry leaves from the north quay." in out and "1 problem" in out
+    assert "docs/guide.md\n  line 5 holds north quay, retired for north pier: The ferry leaves from the north quay." in out and "1 problem" in out
 
 
 TIDES = "ferry-design-applying-retiring-the-north-quay-and-creating-under-the-tides"
@@ -137,7 +137,7 @@ def test_reach_marks_only_the_lines_outside_the_steps_bound(fixtures, work, monk
     root = creating_under_the_tides(work, fixtures)
     assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "docs/guide.md:7  " + QUAY in out and "docs/notes.md:3  (outside the steps' bound)" in out
+    assert "docs/guide.md:5  " + QUAY in out and "docs/notes.md:3  (outside the steps' bound)" in out
     assert "docs/tides/spring.md:3  " in out and "docs/tides/spring.md:3  (outside" not in out
 
 
@@ -148,7 +148,7 @@ def test_retired_wording_reads_the_standing_file_and_the_file_created_under_a_di
     root = creating_under_the_tides(work, fixtures)
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "docs/guide.md\n  line 7 holds north quay" in out and "docs/tides/spring.md\n  line 3 holds" in out
+    assert "docs/guide.md\n  line 5 holds north quay" in out and "docs/tides/spring.md\n  line 3 holds" in out
     assert "docs/notes.md" not in out and "2 problems" in out
 
 
@@ -187,7 +187,7 @@ def test_reach_lists_a_fixture_file_within_the_steps_bound_alone(fixtures, work,
     root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file")
     assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "3 lines" in out and "docs/guide.md:7  " + QUAY in out and "%s:9  %s" % (FIXTURE_FILE, QUAY) in out
+    assert "3 lines" in out and "docs/guide.md:5  " + QUAY in out and "%s:9  %s" % (FIXTURE_FILE, QUAY) in out
     assert "docs/notes.md:3  (outside the steps' bound)" in out and OTHER_FIXTURE_FILE not in out
 
 
@@ -202,7 +202,7 @@ def test_retired_wording_is_found_in_a_fixture_file_within_the_steps_bound(fixtu
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
     assert "%s\n  line 9 holds north quay, retired for north pier: The ferry leaves from the north quay." % FIXTURE_FILE in out
-    assert "docs/guide.md\n  line 7 holds north quay" in out and "2 problems" in out and OTHER_FIXTURE_FILE not in out
+    assert "docs/guide.md\n  line 5 holds north quay" in out and "2 problems" in out and OTHER_FIXTURE_FILE not in out
 
 
 @pytest.mark.action("--show-reach")
@@ -228,7 +228,7 @@ def test_retired_wording_is_found_in_no_fixture_file_outside_the_steps_bound(fix
     root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay")
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "docs/guide.md\n  line 7 holds north quay" in out and "1 problem" in out and "tests/spec-of-record" not in out
+    assert "docs/guide.md\n  line 5 holds north quay" in out and "1 problem" in out and "tests/spec-of-record" not in out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
@@ -717,9 +717,9 @@ def test_tactical_fix_over_applied_work_leaving_the_fixture_files_out_is_reporte
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-@pytest.mark.reads("design-script-searched.md", "review-taken-up-making-no-search-its-builder-adding-a-search-of-the-design")
+@pytest.mark.reads("design-script-searched.md", "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
 def test_builder_adds_the_searches_part_to_a_review_whose_reviewer_made_none(fixtures, work, monkeypatch, capsys):
-    root = tactical(work, fixtures, "review-taken-up-making-no-search-its-builder-adding-a-search-of-the-design")
+    root = tactical(work, fixtures, "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
     out = capsys.readouterr().out
     assert "== check-settled-report %s\n0 problems" % REVIEW in out and "cold agent" not in out
@@ -731,9 +731,9 @@ def test_builder_adds_the_searches_part_to_a_review_whose_reviewer_made_none(fix
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-@pytest.mark.reads("design-script-searched.md", "review-taken-up-making-no-search-its-builder-adding-a-search-of-the-design")
+@pytest.mark.reads("design-script-searched.md", "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
 def test_round_entry_accepts_the_builders_search_added_after_handback(fixtures, work, monkeypatch, capsys):
-    root = tactical(work, fixtures, "review-taken-up-making-no-search-its-builder-adding-a-search-of-the-design")
+    root = tactical(work, fixtures, "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out

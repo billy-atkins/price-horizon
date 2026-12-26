@@ -23,7 +23,7 @@ Progressive disclosure governs when to read, not how much. Whatever is loaded is
 
 ### Citing a Worked Example
 
-At the canon instruction a worked example illustrates, write `See example` followed by a citation to the full section lineage of that case. Cite each distinct case separately where the instruction offers more than one. The destination follows [`specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction`](/specs/methodology/spec-style/clear-prose.md#example-introduction). When applying an unfamiliar instruction, follow its case citation and read the introduction before using the specimen. Browse the topic directory and its index when choosing among examples. Use the existing citation spelling in [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation).
+At the canon instruction a worked example illustrates, write `See example` followed by a citation to the full section lineage of that case. Cite each distinct case separately where the instruction offers more than one. The destination follows [`specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction`](/specs/methodology/spec-style/clear-prose.md#example-introduction). When applying an unfamiliar instruction, follow its case citation and read the introduction before using the specimen. Browse the topic directory and its index when choosing among examples. Write the citation as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) has one written.
 
 #### Script Checks
 
@@ -47,4 +47,4 @@ At the canon instruction a worked example illustrates, write `See example` follo
 
 #### Specimen
 
-For a dependency graph, open `examples/construct/dag/`. For a calendar, open `examples/time/calendar/`.
+For a dependency graph, open [`specs/methodology/examples/construct/dag/`](/specs/methodology/examples/construct/dag). For a calendar, open [`specs/methodology/examples/time/calendar/`](/specs/methodology/examples/time/calendar).

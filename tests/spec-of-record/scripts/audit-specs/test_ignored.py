@@ -47,7 +47,6 @@ def test_a_working_file_left_unignored_is_reported(fixtures, table, ignore, mess
     assert [(rule, detail) for rule, _, _, detail in findings] == [(WORKING_FILES + " § Kinds of Working File", message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 @pytest.mark.reads("audit-ignored.md", "bakery-working-files-under-a-table-of-ovens")
 def test_the_table_of_working_files_is_found_by_its_reference_key_wherever_its_column_stands(fixtures):
     assert spec_text.working_files_table(fixtures["bakery-working-files-under-a-table-of-ovens"]) == [".bakery/drafts/", ".bakery/oven-log.md"]

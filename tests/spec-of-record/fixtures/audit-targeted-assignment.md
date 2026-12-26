@@ -20,8 +20,6 @@
       ```markdown
       ## Crossings
 
-      The ferry crosses twice a day.
-
       ### Morning
 
       The morning ferry leaves the harbour at seven and reaches the island by eight.
@@ -37,8 +35,6 @@
 
       ```markdown
       ## Crossings
-
-      The ferry crosses twice a day.
 
       ### Morning
 
@@ -57,8 +53,6 @@
 
       ```markdown
       ## Crossings
-
-      The ferry crosses twice a day.
 
       ### Morning
 

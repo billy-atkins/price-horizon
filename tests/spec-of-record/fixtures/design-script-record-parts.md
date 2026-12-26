@@ -13,13 +13,11 @@
       ```
 
   - **Fixture:** triages-under-a-table-of-ferries \
-    **Holds:** a section Kept Observation holding a section Triages of a table of ferries, then a table keyed by its last column, Triage, of the triages folded in and open, an escaped pipe in the cell before folded in \
+    **Holds:** a section Triages of a table of ferries, then a table keyed by its last column, Triage, of the triages folded in and open, an escaped pipe in the cell before folded in \
     **Snippet:**
 
       ```markdown
-      ## Kept Observation
-
-      ### Triages
+      ## Triages
 
       | Ferry | Berth |
       |---|---|

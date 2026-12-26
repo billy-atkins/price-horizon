@@ -1322,6 +1322,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** 1 to 20 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -1347,7 +1348,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** research-searching-both-ways-under-an-earlier-target-name \
@@ -1421,7 +1424,7 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its reviewer handing back no Searches part, and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step \
     **Snippet:**
 
       ```markdown
@@ -1719,124 +1722,6 @@
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - none
-
-      ## Hand-back
-
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
-      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
-
-      ## Causes
-
-      **Records:**
-        - **Cause:** times-by-season \
-          **Decision:** the times the section gives \
-          **Misses:**
-            - **Miss:** winter-hours-not-read \
-              **Kind:** place not read \
-              **Place:** `docs/guide.md § The Ferry` \
-              **Reads:**
-                - `docs/guide.md § The Ferry`
-
-          **Proposed Change:**
-            - **Kind:** tactical fix \
-              **Search:** first-crossing-named \
-              **Reason:** The Objective's meaning stands, and only its wording names one season. \
-              **Places:**
-                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]` \
-                  **Order:** primary \
-                  **Settles:**
-                    - reviewer-1-last-crossing-in-winter
-
-      ## Settlement
-
-      **Ending:** its own settling \
-      **Earlier Reports:**
-        - none
-
-      **Settling Reads:**
-        - `docs/guide.md § The Ferry`
-
-      **Settlements:**
-        - **Settlement:** times-by-season-kept \
-          **Settled Findings:**
-            - reviewer-1-last-crossing-in-winter
-
-          **Verdict:** implementation flaw \
-          **Required By:** the goals \
-          **Justifying Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
-          **Order:** primary \
-          **Fix Authority:** the builder's \
-          **Cause:** times-by-season \
-          **How Settled:** The Objective was revised to give each season's first and last crossing.
-      ```
-
-  - **Fixture:** review-taken-up-making-no-search-its-builder-adding-a-search-of-the-design \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide whose reviewer handed no Searches part back, taken up and settled by a tactical fix naming first-crossing-named, and a Searches part holding that Search by terms of the design document added after the take-up, its Places and the fix's the Objective of the design's step \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
-
-      ## Reading
-
-      **Design Version:** 1.0.1 \
-      **Reviewer Readings:**
-        - **Reviewer:** reviewer-1 \
-          **Collecting Reads:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-            - `docs/guide.md`
-
-          **Earlier Reports:**
-            - none
-
-          **Weighing Reads:**
-            - `docs/guide.md § The Ferry`
-
-      ## Findings
-
-      **Records:**
-        - **Finding:** reviewer-1-last-crossing-in-winter \
-          **Verdict:** implementation flaw \
-          **Decision:** the times the section gives \
-          **Affected Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
-          **Evidence:**
-            - **Description:** The section names one quay and no season. \
-              **Places:**
-                - `docs/guide.md § The Ferry`
-
-          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
-          **Possible Fix:**
-            - **Kind:** step fix \
-              **Delivers:** An Objective giving the first and the last crossing of each season.
-
-      ## Searches
-
-      **Records:**
-        - **Search:** first-crossing-named \
-          **For:** every place of the design naming the first crossing \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Kind:** terms \
-          **Query:** first crossing \
-          **Exact:** true \
-          **Target:** working-files \
-          **Narrowed To:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]`
 
       ## Hand-back
 

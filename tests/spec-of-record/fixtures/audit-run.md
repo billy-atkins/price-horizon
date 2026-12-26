@@ -115,7 +115,7 @@
       ```
 
   - **Fixture:** tide-guide \
-    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats \
+    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats and saying nothing of the ferry \
     **Snippet:**
 
       ```markdown
@@ -210,7 +210,7 @@
       ```
 
   - **Fixture:** tide-product-overview \
-    **Holds:** the overview of the specs' harbor folder, of two sections, Posting and Moorings, the first saying where the harbor posts its tides \
+    **Holds:** the overview of the specs' harbor folder, of two sections, Posting and Moorings, the first saying where the harbor posts its tides and naming no hour they are read out \
     **Snippet:**
 
       ```markdown
@@ -285,7 +285,7 @@
       ```
 
   - **Fixture:** tide-harbor-folder-index \
-    **Holds:** the index of the specs' harbor folder, its table naming the folder's overview and its file `posting.md` \
+    **Holds:** the index of the specs' harbor folder, its table naming the folder's overview and its file `posting.md`, described by the tides alone \
     **Snippet:**
 
       ```markdown
@@ -317,7 +317,7 @@
       ```
 
   - **Fixture:** tide-product-harbor-of-two-sections \
-    **Holds:** a file of the specs' harbor folder, of two sections, Harbor and Moorings \
+    **Holds:** a file of the specs' harbor folder, of two sections, Harbor and Moorings, the second naming no bar \
     **Snippet:**
 
       ```markdown
@@ -388,7 +388,7 @@
       ```
 
   - **Fixture:** tide-fixture-file \
-    **Holds:** a file of two fixtures of a harbor's tests, a high tide and a low tide \
+    **Holds:** a file of two fixtures of a harbor's tests, a high tide and a low tide at 12:25 \
     **Snippet:**
 
       ````markdown
@@ -438,7 +438,7 @@
       ````
 
   - **Fixture:** tide-fixture-tests \
-    **Holds:** the tests of a harbor's clock, one taking a high tide and one taking a high and a low tide \
+    **Holds:** the tests of a harbor's clock, one taking a high tide and one taking a high and a low tide and asserting that the low one's hour is the later \
     **Snippet:**
 
       ```python
@@ -488,7 +488,7 @@
       ```
 
   - **Fixture:** tide-guide-of-boats \
-    **Holds:** a guide of one section, Harbor Boats, whose own text is only the label of its records, of one boat named ferry \
+    **Holds:** a guide of one section, Harbor Boats, whose own text is only the label of its records, of one boat named ferry, berthed at the outer slipway \
     **Snippet:**
 
       ```markdown

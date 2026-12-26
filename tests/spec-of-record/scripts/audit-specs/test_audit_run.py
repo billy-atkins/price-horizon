@@ -193,7 +193,8 @@ def test_an_answer_is_kept_and_a_later_run_owes_nothing_while_its_text_stands(wo
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
-@pytest.mark.passes
+@pytest.mark.passes("--pack-shares", "--join-answers")
+@pytest.mark.reports("kept-answer-good-only-on-its-text")
 @pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
 def test_a_run_started_again_takes_no_kept_answer_as_good(work, fixtures):
@@ -758,7 +759,8 @@ def test_a_later_run_of_the_same_change_lists_what_a_kept_further_line_names(wor
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
-@pytest.mark.passes
+@pytest.mark.passes("--pack-shares")
+@pytest.mark.reports("kept-answer-good-only-on-its-text")
 @pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-run.md", "tide-guide-neaps-changed")
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-further-search")
@@ -925,7 +927,8 @@ def test_a_cited_section_is_listed_as_a_pair_with_the_passage_citing_it(work, fi
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
-@pytest.mark.passes
+@pytest.mark.passes("--pack-shares")
+@pytest.mark.reports("kept-answer-good-only-on-its-text")
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide-of-boats",
                    "tide-guide-of-boats-ferry-moved", "tide-notes-citing-the-boats")
 def test_a_cited_section_holding_only_its_records_is_read_with_them(work, fixtures):

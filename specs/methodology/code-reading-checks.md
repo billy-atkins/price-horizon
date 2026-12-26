@@ -1,6 +1,6 @@
 ## Code Reading Checks
 
-These checks identify the rules enforced when examining an implementation. Where Reads Changes is `true`, a run reading a change also reads each unit the change wrote against the text it replaced.
+The table gives each check [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) makes of an implementation, how it is made and the rule it enforces. A flag named under How is one of that skill's script. Where Reads Changes is `true`, a run reading a change also reads each unit the change wrote against the text it replaced.
 
 **Reference Key:** Check \
 **Required:** How, Reads Changes, Enforces

@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** headings-titled-plainly \
-    **Holds:** a Markdown file on a harbor of a title and three sections, one of them holding two sections of its own, each heading a plain title unlike its siblings' \
+    **Holds:** a Markdown file on a harbor of a title and two sections, one of them holding two sections of its own, each heading a plain title unlike its siblings' \
     **Snippet:**
 
       ```markdown
@@ -23,10 +23,6 @@
       ## Tides
 
       The harbor dries at low water.
-
-      ## Fees
-
-      A visiting boat pays by the night.
       ```
 
   - **Fixture:** heading-numbered \

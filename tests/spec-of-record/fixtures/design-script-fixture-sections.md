@@ -140,7 +140,6 @@
                 ````text
                 Monday
                 ````
-            After the schedule.
             ````
 
         - **Fixture:** after-quay \
@@ -153,7 +152,7 @@
       ``````
 
   - **Fixture:** nested-protected \
-    **Holds:** a Test Fixtures section whose first Snippet holds a fenced schedule, the Snippet's own fence longer than the schedule's, and a second record after it \
+    **Holds:** a Test Fixtures section whose first Snippet holds a fenced schedule, the Snippet's own fence longer than the schedule's, then the line `After the schedule.`, and a second record after it \
     **Snippet:**
 
       ``````text
@@ -213,7 +212,6 @@
             ````text
             Monday
             ````
-            After the schedule.
             ````
 
         - **Fixture:** after-quay \

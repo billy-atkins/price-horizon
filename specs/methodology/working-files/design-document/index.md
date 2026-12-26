@@ -15,8 +15,8 @@
 | `design-documents-checks.md` | What the validation review checks of a design document, which research it reads, how it reads a changed decision convention, and the stamp it leaves. |
 | `spawning-a-change-of-its-own.md` | Which problems stand on a design's path, and the routes for a problem the design did not cause, a spawned design or a follow-up among them. The route the builder recommends, and what becomes of a problem left unfixed. |
 | `what-blocks-what.md` | What blocks a design, what a design that comes to be blocked does first, how a design is freed, and when it is archived. How the user chooses whether to archive each brief it cites, and how a design written under the earlier rules is read. |
-| `form-the-methodology-is-still-adding.md` | How a design's record keeps the form in force while a form is being added, and how a design changing the process works under the rules it writes. |
-| `change-needing-both-kinds.md` | How a change needing both kinds of specs is split, and where a canon change the application work needs is made. |
+| `form-the-methodology-is-still-adding.md` | How a design's own working files keep the form in force while the design adds a form, and how a design changing the process works under the rules it writes. |
+| `change-needing-both-kinds.md` | How a change needing both kinds of specs is split, and where a canon change the application work needs is made. How a change to the specs is split from the code it leaves out of sync. |
 | `design-changing-code.md` | How a design changing code differs, and how it carries out one product module. |
 | `applying-and-committing.md` | What the builder applies and commits, and which files a design changed. |
 | `changes-after-approval.md` | How findings after approval are settled, and how a tactical fix is made after the apply. |

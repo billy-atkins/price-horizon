@@ -817,8 +817,8 @@ def test_lapse_the_user_has_repeated_owes_the_repeat(work, fixtures, monkeypatch
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities", "--log-entry")
-@pytest.mark.passes("--check-activities", "activity-evidence-complete")
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 @pytest.mark.parametrize("kind", ["adversarial-review", "post-apply-review"])
 def test_repeat_owed_does_not_hold_back_the_review_repeating_it(work, fixtures, monkeypatch, kind):

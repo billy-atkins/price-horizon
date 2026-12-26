@@ -60,4 +60,4 @@ def rota_findings(root):
                 yield path, rota.line, f"invalid assignment for {shift}"
 ```
 
-The rule guards that a construct's instance is unambiguous. Its check falls in model semantics, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The check stands under the construct's definition, and that place links it to what it checks. A rota may stand in the methodology's worked examples or in the application specs, so the check's Reads names both scopes. The script's unit cites the check's record.
+The rule guards that a construct's instance is complete and unambiguous. Its check falls in model semantics, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The check stands under the construct's definition, and that place links it to what it checks. A rota may stand in the methodology's worked examples or in the application specs, so the check's Reads names both scopes. The script's unit cites the check's record.

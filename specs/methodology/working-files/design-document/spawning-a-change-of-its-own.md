@@ -15,7 +15,7 @@ A spawned design's Spawned By names the design it came from, so each design, and
 Whether a problem the design did not cause stands on the design's path is decided by its answers to the questions:
 - **Off any path by its Scope?** Whether it is work of another Scope or work in another product module. [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) splits off work of another Scope. [`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § One Product Module`](/specs/methodology/working-files/design-document/design-changing-code.md#one-product-module) splits off work in another module.
 - **Keeps a goal from being delivered?** Whether one of the design's goals cannot be delivered while it stands.
-- **In a place the steps change?** Whether it stands in the text the design's steps rewrite, such as a case the text misses or a decision gone wrong that the rewrite carries over. That text is each unit their change is written whole in, as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has a unit. It is never all that a heading a step's What cites holds.
+- **In a place the steps change?** Whether it stands in the text the design's steps rewrite, such as a case the text misses or a decision gone wrong that the rewrite carries over. That text is each unit the steps' change is written whole in, as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has a unit. A step's What may cite a heading. The text rewritten is then those units alone, and not everything under the heading.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Off any path by its Scope?, Keeps a goal from being delivered?, In a place the steps change?
@@ -51,7 +51,7 @@ What the builder recommends for a problem the design did not cause is decided by
 
 ### A Problem Left Unfixed
 
-A design may neither fix a problem it did not cause nor wait on a design that fixes it, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a design wait. This section decides what becomes of such a problem in two cases: the problem keeps a goal from being delivered, whether or not it is given a change of its own, or it is given none. The answers to the questions decide it:
+A design sometimes leaves a problem it did not cause unfixed, and waits on no design that fixes it, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a design wait. This section decides what becomes of a problem that keeps a goal from being delivered, whether or not the problem is given a change of its own. It also decides what becomes of any other problem given no change of its own. The answers to the questions decide it:
 - **Keeps a goal from being delivered?** As [`§ Spawning a Change of Its Own § The Design's Path`](#the-designs-path) asks it.
 - **Plan approved?** Whether the user has approved the design's plan.
 - **On the path?** Whether the problem stands on the design's path.
