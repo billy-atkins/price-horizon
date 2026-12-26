@@ -6,7 +6,8 @@ import pytest
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
 
 DIAGNOSIS = ".ai/tmp/design-specs/%s/diagnosis/1.md" % NAME
-STEP_BACK = [("Cause", "step back: a run of flaws"), ("Decision", "a different approach"), ("Diagnosis", DIAGNOSIS)]
+STEP_BACK = [("Cause", "step back: a run of flaws"), ("Decision", "reassess"),
+             ("Diagnosis", DIAGNOSIS), ("Reach", "agreement changes")]
 NOT_LOGGED = "== log-entry, not logged"
 RULE = "[Name: diagnosis-whole-and-in-form]"
 
@@ -180,10 +181,10 @@ def test_entry_out_of_its_type_is_reported(kind, fields, said):
     (["step-back", "Cuts Short=adversarial-review-1"], "a Cuts Short, written in no entry now"),
     (["self-review", "Model=a model", "Effort=medium"], "a check's entry whose report does not stand in the design's folder: " + REPORTS + "/self-review/1.md"),
     (["design-reassessment"], "a design-reassessment entry holding no Cause: it states what caused the design reassessment"),
-    (["design-reassessment", "Decision=rescope", "Diagnosis=" + DIAGNOSIS], "a design-reassessment entry holding no Cause"),
-    (["design-reassessment", "Cause=step back: the user's word", "Decision=carry on", "Diagnosis=" + DIAGNOSIS],
-     "a design-reassessment entry's Decision is not one of rescope, split, a different approach: carry on"),
-    (["design-reassessment", "Cause=changed foundation: quay-rebuilt finished", "Decision=rescope", "Diagnosis=" + DIAGNOSIS], "which --free-design alone appends"),
+    (["design-reassessment", "Decision=reassess", "Diagnosis=" + DIAGNOSIS, "Reach=agreement changes"], "a design-reassessment entry holding no Cause"),
+    (["design-reassessment", "Cause=step back: the user's word", "Decision=carry on", "Diagnosis=" + DIAGNOSIS, "Reach=agreement changes"],
+     "missing or inconsistent diagnosis decision"),
+    (["design-reassessment", "Cause=changed foundation: quay-rebuilt finished", "Decision=reassess", "Diagnosis=" + DIAGNOSIS, "Reach=agreement changes"], "which --free-design alone appends"),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis", "island-guide")
@@ -218,19 +219,19 @@ def test_entry_to_a_design_in_no_plans_folder_is_refused(fixtures, work, monkeyp
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 # @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
-@pytest.mark.action("--log-entry", "--check-design-form")
+@pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("cause", ["a run of flaws", "a run of send-backs", "passes that did not converge", "the user's word"])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis", "island-guide")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-log.md", "ferry-diagnosis-empty")
 def test_reassessment_at_the_step_back_is_appended_with_its_decision_and_diagnosis(fixtures, work, monkeypatch, capsys, cause):
-    root = a_project(work, fixtures, **{"ferry-diagnosis": DIAGNOSIS})
-    entry = [DESIGN, "design-reassessment", "Cause=step back: " + cause, "Decision=rescope", "Diagnosis=" + DIAGNOSIS]
+    root = a_project(work, fixtures, **{"ferry-diagnosis-empty": DIAGNOSIS})
+    entry = [DESIGN, "design-reassessment", "Cause=step back: " + cause, "Decision=reassess", "Diagnosis=" + DIAGNOSIS, "Reach=agreement changes"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     now = (root / DESIGN).read_text(encoding="utf-8")
     assert "- **Entry:** design-reassessment-1" in capsys.readouterr().out and "**Version:** 2.0.0" in now
-    assert "**Cause:** step back: %s \\\n    **Decision:** rescope \\\n    **Diagnosis:** %s" % (cause, DIAGNOSIS) in now
-    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+    assert "**Cause:** step back: %s \\\n    **Decision:** reassess \\\n    **Diagnosis:** %s" % (cause, DIAGNOSIS) in now
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -277,8 +278,8 @@ def diagnosed(work, fixtures, monkeypatch, design, placed, count=1, named=DIAGNO
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("design, diagnosis, count", [
-    pytest.param("ferry-design-drafted", "ferry-diagnosis", 1, marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
-        pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")]),
+    pytest.param("ferry-design-drafted", "ferry-diagnosis-empty", 1, marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
+        pytest.mark.reads("design-script-log.md", "ferry-diagnosis-empty")]),
     pytest.param("ferry-design-freed-of-a-complete-design", "ferry-diagnosis-of-the-second-reassessment", 2,
         marks=[pytest.mark.reads("design-script-log.md", "ferry-diagnosis-of-the-second-reassessment"),
         pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design")]),
@@ -305,6 +306,16 @@ def test_first_diagnosis_of_a_design_freed_before_is_appended_with_its_second_re
 # @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide", "ferry-diagnosis")
+def test_diagnosis_rejects_unretained_finding(fixtures, work, monkeypatch):
+    problems = diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted", {"ferry-diagnosis": DIAGNOSIS})
+    assert any("not a retained finding" in p for p in problems)
+
+
+# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
 @pytest.mark.parametrize("placed, said", [
     ({}, "the design-reassessment entry's Diagnosis names no diagnosis standing in the design's folder"),
     pytest.param({"ferry-diagnosis-holding-no-scope": DIAGNOSIS}, "the diagnosis", marks=pytest.mark.reads("design-script-log.md",
@@ -326,10 +337,12 @@ def test_first_diagnosis_of_a_design_freed_before_is_appended_with_its_second_re
     pytest.param({"ferry-diagnosis-its-root-cause-holding-no-account": DIAGNOSIS}, "Root Cause one-season-assumed holds no Account",
         marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-root-cause-holding-no-account")),
 ])
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-log.md", "ferry-design-drafted-its-review-logged")
+@pytest.mark.reads("design-script-reports.md", "ferry-review-report")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_diagnosis_missing_or_out_of_its_form_is_reported(fixtures, work, monkeypatch, placed, said):
-    problems = diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted", placed)
+    sources = {"ferry-review-report": REPORTS + "/adversarial-review/1.md"}
+    problems = diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted-its-review-logged", {**placed, **sources})
     assert any(said in p for p in problems) and all(RULE in p for p in problems)
 
 
@@ -347,11 +360,13 @@ def test_diagnosis_numbered_other_than_its_count_among_the_diagnoses_is_reported
 # @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("diagnosis, problems", [
-    pytest.param("ferry-diagnosis", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")]),
+    pytest.param("ferry-diagnosis-logged", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-logged")]),
     pytest.param("ferry-diagnosis-resolved", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-resolved")]),
     pytest.param("ferry-diagnosis-its-flaw-citing-another-finding",
      ["%s: it leaves out adversarial-review/1.md [Finding: reviewer-1-last-crossing-in-winter], a finding of its flaw set (%s)" % (DIAGNOSIS,
-         dd.DIAGNOSIS_RULE)], marks=[pytest.mark.reports, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-citing-another-finding")]),
+         dd.DIAGNOSIS_RULE),
+      "%s: not a retained finding: adversarial-review/1.md [Finding: reviewer-1-another-finding] (%s)" % (DIAGNOSIS, dd.DIAGNOSIS_RULE)],
+     marks=[pytest.mark.reports, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-citing-another-finding")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-log.md", "ferry-design-drafted-its-review-logged")
@@ -967,3 +982,206 @@ def test_step_back_after_send_backs_is_answered_by_the_users_choice(reasons, lat
 @pytest.mark.reports
 def test_choice_at_a_stop_of_send_backs_leaves_a_run_of_flaws_counting():
     assert dd.step_back_due(rounds("dd") + sent_back(["sent back to the step back"]) + [step_back(), answered()] + rounds("d", 3))
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+@pytest.mark.parametrize("fields, enabled", [
+    (dict(STEP_BACK, Reach="within agreement"), True),
+    (dict(STEP_BACK), False),
+    ({"Cause": "changed foundation: quay finished"}, False),
+    ({"Decision": "a different approach"}, False),
+])
+def test_reassessment_keeps_only_supported_agreement(fields, enabled):
+    entry = (dd.DESIGN_REASSESSMENT, 1, fields)
+    assert dd.autopilot_enabled([(dd.AUTOPILOT_ENABLED, 1, {}), entry]) is enabled
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("event", ["pending", "settling", "settled", "another", "missing", "other", "diagnosed",
+                                  "goals-agreed", "frame-agreed", "plan-change", "review-started", "plan-approval", "apply"])
+def test_restart_after_reassess(event):
+    def choice(n):
+        key = "step-back-" + str(n)
+        return [("step-back", n, {"Entry": key}),
+                ("step-back-choice", n, dict(dd.activity_fields(key, "design reassessment"), Entry="step-back-choice-" + str(n)))]
+
+    first = (dd.DESIGN_REASSESSMENT, 1, dict(STEP_BACK))
+    second = (dd.DESIGN_REASSESSMENT, 2, dict(STEP_BACK, Diagnosis="diagnosis/2.md", Cause="step back:a run of flaws"))
+    history = choice(1) + [first] + choice(2)
+    settlement = (dd.REVIEWS[0], 1, {"Entry": "adversarial-review-1"})
+    cases = {"pending": [], "settling": [settlement], "settled": [settlement], "another": choice(3) + [second],
+             "missing": [(dd.DESIGN_REASSESSMENT, 2, {"Cause": "step back: a run of flaws"})],
+             "other": [(dd.DESIGN_REASSESSMENT, 2, {"Cause": "changed foundation: other finished"})],
+             "diagnosed": [second]}
+    if event in cases:
+        trial = history + cases[event]
+        gaps = dd.diagnosis_gaps(trial, dd.REVIEWS[0]) if event == "settling" else dd.diagnosis_gaps(trial)
+        assert bool(gaps) == (event not in ("settling", "diagnosed"))
+        if event == "pending":
+            assert gaps == ["resume diagnosis for step-back-2"]
+    else:
+        early = history + [(event, 1, {"Entry": event + "-1"})]
+        assert dd.diagnosis_gaps(early, event)
+        assert dd.diagnosis_gaps(early + [second])
+
+
+# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+@pytest.mark.parametrize("links, valid", [
+    ("form", True), ("form; timing", True), ("", False),
+    ("form;", False), ("form; form", False), ("form; lost", False),
+])
+def test_joint_causes(links, valid):
+    keys = {"form", "timing"}
+    if valid:
+        assert dd.linked_causes({"Root Cause": links}, keys) == links.split("; ")
+    else:
+        with pytest.raises(ValueError):
+            dd.linked_causes({"Root Cause": links}, keys)
+
+
+# A user answer overrides the setting when attributing a call.
+@pytest.mark.parametrize("reach, answered, expected", [
+    ("within agreement", False, True), ("within agreement", True, False),
+    ("agreement changes", False, False),
+])
+def test_attribution_after_correction(reach, answered, expected):
+    prefix = [(dd.AUTOPILOT_ENABLED, 1, {}), (dd.DESIGN_REASSESSMENT, 1, {"Reach": reach})]
+    assert dd.autopilot_call(prefix, answered) is expected
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-log.md", "ferry-before-inventory", "ferry-after-step-removal")
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+def test_two_frame_change_appends(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-before-inventory": DESIGN})
+    path = root / DESIGN
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-change", "Subject=fares"]) == 0
+    captured_log = "## Design Log Entries" + dd.read(path).split("## Design Log Entries")[1]
+    path.write_text(fixtures["ferry-after-step-removal"].replace("<captured-log>", captured_log), encoding="utf8")
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-change", "Subject=times"]) == 0
+    log = dd.read(path)
+    captured = dd.inventory_queue(dd.log_entries(log), {})
+    assert [dd.activity_data(c)["value"][0] for c in captured] == ["1", "0"]
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def test_step_only_steer_needs_no_inventory():
+    minor = ("steer", 1, {"Steering Decision": "example", "Frame Changes": "none"})
+    assert dd.frame_links([], minor, {"example": "the steps"}, replay=True) == "none"
+
+
+def two_captures(fixtures):
+    def capture(key, subject, number):
+        return dict(dd.frame_change_activity(fixtures[key], subject), Entry="frame-change-" + number)
+    return [capture("ferry-design-agreed-undrafted", "times", "1"),
+            capture("ferry-design-drafted", "fares", "2")]
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted", "ferry-design-drafted")
+@pytest.mark.parametrize("links", [None, "none", "frame-change-2", "frame-change-2; frame-change-1",
+                                   "frame-change-1; frame-change-1", "frame-change-1; frame-change-2"])
+def test_frame_change_precedes_delayed_steer(fixtures, links):
+    queue = two_captures(fixtures)
+    changes = dict.fromkeys(("times", "fares"), "the goals")
+    close = ("steer", 1, {"Steering Decision": "times; fares", "Frame Changes": links})
+    correct = "frame-change-1; frame-change-2"
+    if links in (None, correct):
+        assert dd.frame_links(queue, close, changes, replay=links is not None) == correct
+    else:
+        with pytest.raises(ValueError):
+            dd.frame_links(queue, close, changes, replay=True)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted", "ferry-design-drafted")
+@pytest.mark.parametrize("action", ["plan-approval", "frame-agreed", "review-started", "apply", "pending", "close"])
+def test_pending_inventory(fixtures, action):
+    queue = two_captures(fixtures)
+    start = ("inventory-started", 1, dict(dd.activity_fields("none"), Entry="inventory-started-1"))
+    events = [start] + [("frame-change", n, event) for n, event in enumerate(queue, 1)]
+    changes = dict.fromkeys(("times", "fares"), "the goals")
+    if action == "pending":
+        assert dd.inventory_queue(events, changes) == queue
+    elif action == "close":
+        close = ("steer", 1, {"Steering Decision": "times; fares", "Entry": "steer-1",
+                              "Frame Changes": "frame-change-1; frame-change-2"})
+        assert not dd.inventory_queue(events + [close], changes)
+    else:
+        with pytest.raises(ValueError, match="unresolved frame change"):
+            dd.inventory_queue(events + [(action, 1, {"Entry": action + "-1"})], changes)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("close", [False, True])
+def test_inventory_boundary(close):
+    old = [("history-started", 1, {"Entry": "history-started-1"}),
+           ("steer", 1, {"Entry": "steer-1", "Steering Decision": "times"}),
+           ("steer", 2, {"Entry": "steer-2", "Steering Decision": "example"})]
+    boundary = ("inventory-started", 1, dict(dd.activity_fields("steer-2"), Entry="inventory-started-1"))
+    changes = {"times": "the goals"}
+    if close:
+        with pytest.raises(ValueError, match="unmatched"):
+            dd.inventory_queue(old + [boundary, ("steer", 3, {"Entry": "steer-3", "Steering Decision": "times"})], changes)
+    else:
+        assert dd.inventory_queue(old + [boundary], changes) == []
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted", "ferry-design-drafted")
+@pytest.mark.parametrize("case", ["empty", "stale", "current"])
+def test_step_answer_uses_original_capture(fixtures, case):
+    first, saved = two_captures(fixtures)
+    step = "ferry-times-stated"
+    answer = {"Kind": "step at frame change", "Result": "Removed when times left the guide.",
+              "Places Checked": dd.cite((DESIGN, "Design Log Entries", "Entry: frame-change-2")),
+              "Check": ("frame-change-1--" if case == "stale" else "frame-change-2--") + step}
+    if case == "empty":
+        assert not dd.missing_step_answers(DESIGN, first, [])
+    else:
+        assert dd.missing_step_answers(DESIGN, saved, [answer]) == ({step} if case == "stale" else set())
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("milestones, at_step_back, reviewed, offered", [
+    ((True, False), True, True, False),
+    ((True, True), False, False, False),
+    ((True, True), True, False, True),
+    ((True, True), False, True, True),
+])
+def test_apply_offer(milestones, at_step_back, reviewed, offered):
+    assert dd.offer_allowed(milestones, at_step_back, reviewed) is offered
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("fields, expected", [
+    ({"Reach": "within agreement"}, (True, True)),
+    ({"Cause": "changed foundation: quay finished"}, (False, False)),
+])
+def test_local_restart_retains_the_plan(fields, expected):
+    prior = [("frame-agreed", 1, {}), ("drafting-finished", 1, {})]
+    assert dd.activity_progress(prior + [(dd.DESIGN_REASSESSMENT, 1, fields)], {}) == expected
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-log.md", "ferry-stop-before-draft")
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+def test_approval_before_drafting_is_refused(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-stop-before-draft": DESIGN})
+    path = root / DESIGN
+    prior = path.read_bytes()
+    answer = [DESIGN, "step-back-choice", "Subject=step-back-1", "Value=approved"]
+    assert acted(monkeypatch, root, dd.log_entry, answer) == 1
+    assert "invalid step-back answer" in capsys.readouterr().out
+    assert path.read_bytes() == prior
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-log.md", "log-apply-before-the-first-settlement")
+def test_apply_at_empty_stop_reloads(fixtures):
+    entries = dd.log_entries(fixtures["log-apply-before-the-first-settlement"])
+    answer = dd.activity_data(entries[-1][2])
+    assert dd.step_back_answer(answer["value"], dd.activity_progress(entries, {}) == (True, True),
+                               set(), logged=True) == ("apply", set())

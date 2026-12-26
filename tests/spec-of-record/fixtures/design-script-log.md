@@ -10,7 +10,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -38,7 +38,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -70,7 +70,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-4 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -103,7 +103,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -136,7 +136,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -161,7 +161,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-resolved \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies false and a Why Not, and a Scope holding a question and its answer \
+    **Holds:** the first diagnosis citing the logged adversarial review, the winter finding resolved with a reason \
     **Snippet:**
 
       ```markdown
@@ -169,7 +169,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -203,7 +203,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -237,7 +237,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -270,7 +270,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -294,7 +294,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-of-the-second-reassessment \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide whose Design Reassessment is design-reassessment-2, one Flaw citing a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
+    **Holds:** the second reassessment after freeing the ferry design with no earlier diagnosis, no retained finding and a scope answer \
     **Snippet:**
 
       ```markdown
@@ -307,27 +307,20 @@
 
       ## Flaws
 
-      **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** true \
-          **Root Cause:** one-season-assumed
+      **Records:** none
 
       ## Root Causes
 
-      **Records:**
-        - **Root Cause:** one-season-assumed \
-          **Question:** What did every flaw take for granted? \
-          **Description:** The design took the ferry to keep one set of hours all year. \
-          **Account:** The rebuilt goals name each season.
+      **Records:** none
 
       ## Scope
 
-      **Question:** Is the scope too narrow or too wide? \
-      **Answer:** Too narrow: it left the seasons out.
+      **Question:** Are any trips omitted? \
+      **Answer:** None of the checks found an omission.
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-citing-another-finding \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment: one Flaw citing the finding reviewer-1-another-finding of its first adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
+    **Holds:** the first diagnosis citing the logged adversarial review, another finding substituted for the retained winter finding \
     **Snippet:**
 
       ```markdown
@@ -335,7 +328,7 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** none \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
@@ -1963,4 +1956,727 @@
       ## Out of Scope
 
       Nothing the research found is left out.
+      ```
+
+  - **Fixture:** log-apply-before-the-first-settlement \
+    **Holds:** the entries for a step back and Apply while there are no findings, in an agreed design with a draft \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** step-back-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z
+
+        - **Entry:** step-back-choice-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Activity:** {"subject":"step-back-1","value":"apply"}
+      ```
+
+  - **Fixture:** ferry-before-inventory \
+    **Holds:** the drafted ferry design with history started, goals and frame agreed and drafting complete before the first inventory \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+      ```
+
+  - **Fixture:** ferry-after-step-removal \
+    **Holds:** the ferry design with its step removed and a placeholder for the log after capture of the first inventory \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.0 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      Not yet drafted.
+
+      <captured-log>
+      ```
+
+  - **Fixture:** ferry-stop-before-draft \
+    **Holds:** the ferry design stopped after frame agreement, without steps, drafting completion or an answer \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.0 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      Not yet drafted.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** step-back-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z
+      ```
+
+  - **Fixture:** ferry-triage-log \
+    **Holds:** a design header and empty log for the first settlement before a step back \
+    **Snippet:**
+
+      ```markdown
+      # Design
+
+      ## Design Log Entries
+
+      **Records:**
+      ```
+
+  - **Fixture:** ferry-before-return \
+    **Holds:** the ferry design after its first post-apply review with the digests of its first self-review and that report to fill and no following self-review \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** applying \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** self-review-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Report Digests:** <first>
+
+        - **Entry:** post-apply-review-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Design Version:** 1.0.1 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 1 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** proving the fixes \
+          **Settled Judgments:** none \
+          **Report Digests:** <digest>
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-source-audit-specs \
+    **Holds:** a audit-specs entry for the ferry design with one retained implementation flaw about winter hours and an unstamped settlement \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-specs-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw
+
+      ## Settlement
+
+      **Settlements:**
+        - **Settlement:** winter-hours \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw
+      ```
+
+  - **Fixture:** ferry-source-verify-spec-implementation \
+    **Holds:** a verify-spec-implementation entry for the ferry design with one retained implementation flaw about winter hours and an unstamped settlement \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** verify-spec-implementation-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw
+
+      ## Settlement
+
+      **Settlements:**
+        - **Settlement:** winter-hours \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw
+      ```
+
+  - **Fixture:** ferry-source-post-apply-review \
+    **Holds:** a post-apply-review entry for the ferry design with one retained implementation flaw about winter hours and an unstamped settlement \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** post-apply-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw
+
+      ## Settlement
+
+      **Settlements:**
+        - **Settlement:** winter-hours \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw
+      ```
+
+  - **Fixture:** ferry-failed-at-reading-1 \
+    **Holds:** the third self-review of the ferry design with one retained implementation flaw about winter hours citing applied-reading-1 \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-3
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: applied-reading-1]`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw
+
+      ## Settlement
+
+      **Settlements:**
+        - **Settlement:** winter-hours \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw
+      ```
+
+  - **Fixture:** ferry-failed-at-reading-2 \
+    **Holds:** the third self-review of the ferry design with one retained implementation flaw about winter hours citing applied-reading-2 \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-3
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: applied-reading-2]`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw
+
+      ## Settlement
+
+      **Settlements:**
+        - **Settlement:** winter-hours \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw
+      ```
+
+  - **Fixture:** ferry-completed-pass-1 \
+    **Holds:** the ferry design's first self-review with a validation stamp and no retained finding \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+      ## Settlement
+
+      **Validated:** 2026-01-01T00:00:05Z sha256:1234567890abcdef
+      ```
+
+  - **Fixture:** ferry-completed-pass-2 \
+    **Holds:** the validated self-review 2 of the ferry design citing applied-reading-1 before any failed pass \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-2
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: applied-reading-1]`
+
+      ## Settlement
+
+      **Validated:** 2026-01-01T00:00:08Z sha256:1234567890abcdef
+      ```
+
+  - **Fixture:** ferry-completed-pass-4 \
+    **Holds:** the validated self-review 4 of the ferry design citing applied-reading-3 with verification of the winter crossing finding recovered after restart \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-4
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: applied-reading-3]`
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** self-review-3--1 \
+          **Kind:** applied issue \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: self-review-3]`
+
+          **Result:** verified the correction for reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Validated:** 2026-01-01T00:00:08Z sha256:1234567890abcdef
+      ```
+
+  - **Fixture:** ferry-diagnosis-empty \
+    **Holds:** the first diagnosis of the drafted ferry design with no earlier diagnosis or retained flaw and a scope answer \
+    **Snippet:**
+
+      ```markdown
+      # Diagnosis
+
+      **Design:** ferry-times-in-the-guide \
+      **Design Reassessment:** design-reassessment-1 \
+      **Flaw Set:** none \
+      **Earlier Diagnoses:** none
+
+      ## Flaws
+
+      **Records:** none
+
+      ## Root Causes
+
+      **Records:** none
+
+      ## Scope
+
+      **Question:** Are any trips omitted? \
+      **Answer:** None of the checks found an omission.
+      ```
+
+  - **Fixture:** ferry-diagnosis-logged \
+    **Holds:** the first diagnosis naming the logged adversarial review and its retained winter finding linked to one-season-assumed \
+    **Snippet:**
+
+      ```markdown
+      # Diagnosis
+
+      **Design:** ferry-times-in-the-guide \
+      **Design Reassessment:** design-reassessment-1 \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Earlier Diagnoses:** none
+
+      ## Flaws
+
+      **Records:**
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+          **Still Applies:** true \
+          **Root Cause:** one-season-assumed
+
+      ## Root Causes
+
+      **Records:**
+        - **Root Cause:** one-season-assumed \
+          **Question:** What did every flaw take for granted? \
+          **Description:** The design took the ferry to keep one set of hours all year. \
+          **Account:** The rebuilt goals name each season.
+
+      ## Scope
+
+      **Question:** Is the scope too narrow or too wide? \
+      **Answer:** Too narrow: it left the seasons out.
       ```

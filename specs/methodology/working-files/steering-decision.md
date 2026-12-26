@@ -33,11 +33,11 @@ The builder takes each steer in as [`specs/methodology/design-workflow/design-re
 
 A steer is an agreement where the user only agrees to one of the options the builder framed, a literal selection. Every other steer is a directive, whatever its form, such as emphasis, a negative remark, a nudge or a strong direction for the design.
 
-An agreement takes up the builder's own framing. A directive originates with the user. So the builder's triage, its recommendations, its revisions and its design reassessments answer to the directives, never to an earlier agreement. The reviews hold the design to its directives. They read its agreements as how the design came to be.
+An agreement takes up the builder's own framing. A directive originates with the user. So the builder's triage, its recommendations, its revisions and its design reassessments answer to the directives. Under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-reassessment), a local correction remains bound by the agreement. A rebuild answers to directives and seeks fresh agreement without treating the earlier agreement as binding. Reviews check the directives and the current agreement. Superseded agreements explain how the design came to be.
 
 A steer's type takes no call from the user. Every call [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides) gives the user stays the user's, whatever steer stands behind the part it changes.
 
-An older design's steers may hold the types `selection` and `perspective`. A `selection` is read as an agreement, and a `perspective` as a directive. Those steers are brought to the current names as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has a working file brought to the form in force.
+An older design's steers may hold the types `selection` and `perspective`. A `selection` is read as an agreement. A `perspective` as a directive. Those steers are brought to the current names as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has a working file brought to the form in force.
 
 ### Telling a Steer Apart
 
@@ -85,7 +85,7 @@ The builder takes in what the user says as [`specs/methodology/design-workflow/d
 
 ###### Specimen
 
-"yes, fold in the tactical fixes", "rerun the validation review", "approved and apply", "the applied result is approved", "create the branch", "medium effort", "G1 to G6 are design flaws", "approve it" or "rescope it" at the step back, the new scope then steered at framing.
+"yes, fold in the tactical fixes", "rerun the validation review", "approved and apply", "the applied result is approved", "create the branch", "medium effort", "G1 to G6 are design flaws", "reassess" or "apply the standing plan" at the step back.
 
 ##### Example of recognizing applied feedback
 
