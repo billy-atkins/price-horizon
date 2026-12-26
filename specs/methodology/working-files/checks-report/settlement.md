@@ -1,5 +1,9 @@
 ## Settlement
 
+**Issues carried into Apply.** At the step back the builder identifies each retained flaw and nit by report path and Finding key. The set spans all major versions and includes interrupted checks with settled findings. Dropped findings, observations and findings set aside do not enter it. Recording verification or uncertainty under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records`](/specs/methodology/working-files/design-log-entry.md#what-an-activity-records) leaves earlier reports' authority unchanged.
+
+After Apply at a step back, use [`§ Settlement § Issues Due at a Reading`](#issues-due-at-a-reading) to find the issues the reading must answer. Evidence for one correction can stand when a separate issue fails. [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) governs the receipt and the effect of recording an unsuccessful pass.
+
 A Settlement says how the builder settled one or more findings sharing a verdict. Whatever became of a kept finding, its Settlement holds the finding's two indicators ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), in fields of their own and in the builder's own words. It holds the findings' order and lineage too, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) gives them.
 
 **A finding with no fix.** A finding The Test drops has no fix. Its Settlement holds what requires it, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) justified it, and the reason it is dropped. A review observation takes no fix either. Its Settlement holds the builder's sift of it, as [`§ Settlement § Sifts`](#sifts) has one sifted.
@@ -39,10 +43,24 @@ The records sit in the Settlements of a report's Settlement:
 | Cause | false | where the report holds Causes and its Verdict is a mark | | text | the cause they lie in |
 | Lands On | false | where they land on an earlier change of the design's current major version, or a finding it settles names one | | text | the earlier change they land on, whatever their order, or `none` where a finding names one they do not land on |
 | Departure Reason | false | where it departs from a finding it settles, other than by a verdict its Confirmed By's research confirmed | | text | why the builder departs from the finding's writer |
-| Confirmed By | false | where it settles a finding its writer marked a design flaw as a verdict other than a design flaw or set aside | | text | the research report confirming its verdict, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-flaw) has a reported design flaw confirmed |
+| Confirmed By | false | where the writer marked a design flaw and the Settlement verdict is neither design flaw nor set aside | | text | the research report confirming its verdict, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-flaw) has a reported design flaw confirmed |
 | Carried By | false | false | none | text | the Name of the step whose rework carries them into the rebuilt plan, where a send-back leaves their fix to the rework of their text, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has it |
 | Places | false | where its findings' fix is made and no Cause of the report carries it | | a list of [`specs/methodology/working-files/checks-report/cause.md § Proposed Change § Changed Place`](/specs/methodology/working-files/checks-report/cause.md#changed-place) | the places their fix changes. An audit's triage, a nit fixed after the apply and a self-review's fix are such fixes |
 | How Settled | false | true | | text | what became of them |
+
+### Issues Due at a Reading
+
+Identify each issue by source report and Finding key. A settlement after the start first counts at the next reading. An issue from an unsuccessful pass needs the verified failure receipt. A reading left incomplete supplies no verification.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Retained flaw or nit by the start?, Source evidence accepted?, Already verified?
+
+| Retained flaw or nit by the start? | Source evidence accepted? | Already verified? | Answer due? |
+|---|---|---|---|
+| false | - | - | false |
+| true | false | - | false |
+| true | true | true | false |
+| true | true | false | true |
 
 ### Orders
 

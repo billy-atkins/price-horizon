@@ -23,9 +23,9 @@ A flaw is one finding of a diagnosis's flaw set. [`specs/methodology/design-work
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Flaw | true | true | | text | its key, the citation of a finding of the flaw set |
-| Still Applies | false | true | | "true", "false" | whether the flaw still applies to the design as the step back left it. So the rebuild knows which flaws are still to be removed |
+| Still Applies | false | true | | "true", "false" | whether the flaw still applies to the design as the step back left it. The builder uses this answer to distinguish corrections still needed from earlier fixes whose causes deserve investigation |
 | Why Not | false | where its Still Applies is `false` | | text | why the flaw no longer applies, the change that fixed it |
-| Root Cause | false | true | | text | the Root Cause it falls under, whether or not the flaw still applies |
+| Root Cause | false | true | | text | the distinct Root Cause keys it falls under, one or more separated by semicolons, whether or not the flaw still applies |
 
 ### Root Cause
 
@@ -39,8 +39,8 @@ A root cause is a cause a design reassessment found by reading the design's flaw
 |---|---|---|---|---|---|
 | Root Cause | true | true | | text | its key |
 | Question | false | true | | text | the question that found it, one of those [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has a diagnosis ask or another the builder asks of the flaws |
-| Description | false | true | | text | what it is |
-| Account | false | true | | text | how the rebuild is to answer it, checked in the rebuilt design's self-review as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: diagnosis answered]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it |
+| Description | false | true | | text | the assumption, decision or omission behind the failures, why earlier corrections and diagnoses missed it and the work that depends on it |
+| Account | false | true | | text | which decision must change, what stands and why, and the original and related cases that should demonstrate correction in the next self-review as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: diagnosis answered]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it |
 
 ### Script Checks
 

@@ -536,10 +536,10 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
       - [`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) \
-    **Leaves:** a log holding no `design-reassessment` entry between the step back and the rebuilt goals' `goals-agreed` entry, or one whose Cause is a step back and whose Diagnosis names no diagnosis \
+    **Leaves:** no diagnosis for the recorded choice, or a dependent action that preceded the diagnosis even if one was recorded later \
     **Caught By:**
       - [`specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]`](/specs/methodology/working-files/diagnosis.md#script-checks), where the entry stands
-      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks), where no entry stands
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks), for a missing or late entry
       - the user
 
   - **Failure:** a nit judged harmless that harms the work \

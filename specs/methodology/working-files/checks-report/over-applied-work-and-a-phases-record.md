@@ -10,7 +10,7 @@
 
 ### Which Reports Bind
 
-A report's findings bind the design while what it read stands. Another design's reports never bind it. Neither a commit nor a steer unbinds one of its own. Whether one of its own reports binds it is decided by the report's answers to the questions:
+Only a design's own reports can bind that design. Neither a commit nor a steer releases it from a binding report. The following questions determine which reports bind the design:
 - **Of the current major version?** Whether the report is of the design's current major version.
 - **Cut short?** Whether the report's check was cut short. The report's Ending says so, as [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement) has it stated. A report owing no statement, or written before the statement was owed, was cut short where the Cuts Short of a `reassessment` or `steer` entry names its entry ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)).
 - **Over an apply?** Whether the report lies over an apply.
@@ -22,7 +22,7 @@ A report's findings bind the design while what it read stands. Another design's 
 
 | Of the current major version? | Cut short? | Over an apply? | Replaced by a later apply? | Binds the Design | Why |
 |---|---|---|---|---|---|
-| false | - | - | - | false | a design reassessment starts a major version, and the design the report read is made afresh |
+| false | - | - | - | false | the reading concerns an earlier agreement |
 | true | true | - | - | false | |
 | true | false | true | true | false | the next apply's writing replaced what it read |
 | true | false | true | false | true | |
@@ -36,7 +36,7 @@ A phase's record is the reports binding the design whose entries stand in the ph
 
 **Where a phase starts.** It is decided by the answers to the questions:
 - **The review.** Which review's phase it is.
-- **Restarted?** Whether the log holds a restarting entry: a `design-reassessment` entry, or an `entered` entry whose Reason is a send-back's. A send-back's Reasons are `sent back`, `sent back for a dependency` and `sent back to the step back`.
+- **Restarted?** Whether the log holds a restarting entry: a `design-reassessment` entry that starts a new major version under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version), or an `entered` entry whose Reason is a send-back's. A send-back's Reasons are `sent back`, `sent back for a dependency` and `sent back to the step back`.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The review, Restarted? \
@@ -53,6 +53,15 @@ A phase's record is the reports binding the design whose entries stand in the ph
 
 **The runs.** No phase bounds a run. An adversarial round counts in the runs across a send-back. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) says what sets a run back.
 
-**A self-review that follows a round's change.** A self-review follows a round's change where both of these hold:
-- the last review entry of the phase before the self-review names a report holding a Proposed Change;
-- no other self-review's entry stands after that review entry.
+#### A Self-Review That Follows a Round's Change
+
+Use the phase's latest review before the self-review. An intervening self-review is one logged between them.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Latest review proposed a change?, Intervening self-review?
+
+| Latest review proposed a change? | Intervening self-review? | Follows the change? |
+|---|---|---|
+| false | - | false |
+| true | true | false |
+| true | false | true |

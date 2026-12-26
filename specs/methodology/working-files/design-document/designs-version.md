@@ -13,7 +13,7 @@ Comparing two versions' majors is the standard's precedence.
 
 The design script alone works the version out from the log, by the entries raising it in the order they stand. A raised counter clears each counter after it. The script writes the version to the header, leaving it out at 0.1.0, its default. It refuses a header version the log does not give. Each entry is stamped at the version of the design its work read, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) has it stamped. Which counter an entry raises is decided by its answers to the questions:
 - **Entry.** The entry's kind.
-- **Starts a major version?** Whether the entry is a `design-reassessment` entry, or an old `reassessment` entry whose Decision is other than `go on`. Each records a design reassessment, which starts a major version as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has one start a major version.
+- **Starts a major version?** Whether the entry is a `design-reassessment` entry for a changed foundation, a change of agreement or a historical rebuild without recorded reach, or an old `reassessment` entry whose Decision is other than `go on`. Each records a design reassessment, which starts a major version as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has one start a major version.
 - **In initial development?** Whether the version's major is 0.
 - **Changes the goals or the frame?** A `steer` entry names the Steering Decisions of its set, and each lists the parts it changes ([`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision)). The answer is true where one of those parts is the goals or a part of the frame.
 
@@ -25,7 +25,7 @@ The design script alone works the version out from the log, by the entries raisi
 |---|---|---|---|---|---|
 | "design-reassessment", "reassessment" | true | false | - | major | |
 | "design-reassessment", "reassessment" | true | true | - | nothing | a design with no report has nothing to make afresh |
-| "design-reassessment", "reassessment" | false | - | - | nothing | an old `reassessment` entry whose Decision is `go on` records no design reassessment |
+| "design-reassessment", "reassessment" | false | - | - | nothing | the agreement and foundation still stand. A later revision of the steps counts separately |
 | "goals-agreed" | - | true | - | major | |
 | "goals-agreed" | - | false | - | nothing | the major version whose goals it agrees was already raised by the design reassessment before it |
 | "steer" | - | - | true | minor | a set of steers raises it once, since its one `steer` entry names each of its Steering Decisions |
@@ -45,6 +45,7 @@ A row gives each departure from the standard, as [`specs/methodology/sourcing-an
 | version increment | 6, 7, 8 | differs: worked out from the design's log by the design script, never set by hand | the canon's form | the log records each event that raises a counter, so a version set by hand could say what the record does not |
 | normal version | 2 | differs: 0.1.0 left out of the header and an entry, as a field's default value is | the canon's form | a field at its default is left out, as [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) has a default left |
 | 1.0.0 | 5 | differs: marks the user's agreement to the design's goals, never a release | the standard's gap | a design publishes no interface. Its goals stand for one, and the user's agreement defines them, so that agreement marks the version |
-| MINOR | 7 | differs: raised once by a set of steers changing the goals or the frame, which may change or drop a goal | the standard's gap | the standard's minor only adds, while a design's reports stay binding across a change to its goals, judged against the goals as they then stand, and no counter of the standard's holds that change |
+| MAJOR | 8 | differs: identifies a rebuild even when goals remain compatible | the standard's gap | a change of foundation can require a fresh design without changing the goals |
+| MINOR | 7 | differs: raised once by a set of steers changing the goals or the frame | the standard's gap | a steer can remove a goal while earlier reports remain binding. The builder weighs each finding against the goals in force when settling it |
 | pre-release version | 9 | not written | no need yet | a design's state is its Status, and its log records each event, so no spec needs a pre-release part |
 | build metadata | 10 | not written | no need yet | no spec needs to tell apart two builds of one version of a design |

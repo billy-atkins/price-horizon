@@ -1,5 +1,7 @@
-"""The builder's self-review: the Builder Checks required of it, the script output its stamp writes into it, the
+"""The builder's self-review: the Builder Checks required of it, the output of --stamp-settled-report, the
 Traces its phase gives it and its reading after a round's change, each action called over a project of fixtures."""
+import hashlib
+
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, applied_evidence, design_documents as dd, held, project, stamped_as_earlier
@@ -79,7 +81,21 @@ def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work,
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval")
+    check = dd.stamp_problems
+    verified = []
+
+    def replace_after_check(*args, **kwargs):
+        result = check(*args, **kwargs)
+        path = root / SELF
+        verified.append(path.read_text(encoding="utf8"))
+        path.write_text(verified[-1] + "replaced", encoding="utf8")
+        return result
+
+    monkeypatch.setattr(dd, "stamp_problems", replace_after_check)
     assert "- **Entry:** self-review-1" in appended(root, monkeypatch, capsys)
+    fields = dd.log_entries(dd.read(root / DESIGN))[-1][2]
+    assert fields["Report Digests"] == dd.report_digests(verified)
+    assert fields["Report Digests"] != dd.report_digests([dd.read(root / SELF)])
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
@@ -515,3 +531,301 @@ def test_absent_steps_cannot_stop_a_proposal_at_structure(fixtures, work, monkey
     root = reviewed(work, fixtures, "ferry-self-review-structural-stop", design="ferry-proposal")
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 1
     assert "proposal has no steps" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+@pytest.mark.parametrize("case", ["post", "stale", "proposal", "incomplete", "complete"])
+def test_local_diagnosis_still_needs_an_answer(case):
+    local = (dd.DESIGN_REASSESSMENT, 1, {"Reach": "within agreement", "Diagnosis": "first.md"})
+    def round_entries(n, stage):
+        name = "adversarial-review-" + str(n)
+        launch = dict(dd.activity_fields(name, ["self-review-" + str(n), "digest"]))
+        launch.update({"Entry": "review-started-" + str(n), dd.BASIS: stage + ":digest"})
+        return [("review-started", n, launch), (dd.REVIEWS[0], n, {"Entry": name, "Led To": "changing"})]
+
+    post = dict(dd.activity_fields("post-apply-review-1", ["self-review-1", "digest"]),
+                Entry="review-started-3")
+    history = [("review-started", 3, post), (dd.REVIEWS[1], 1, {"Entry": "post-apply-review-1"}),
+               ("entered", 2, {"Entry": "entered-2", "Reason": "sent back"})]
+    proposal = history + [local] + round_entries(1, "proposal")
+    stale = proposal + round_entries(2, "steps")
+    reading = ("self-review", 2, dict(dd.activity_fields("self-review-2", "digest"),
+                                     Entry="self-review-2", **{dd.BASIS: "steps:digest"}))
+    steps = proposal + [reading] + round_entries(2, "steps")
+    entries = {"post": [local] + history, "stale": stale, "proposal": proposal,
+               "incomplete": steps, "complete": steps}[case]
+    expected = [] if case == "complete" else ["first.md"]
+    assert dd.diagnoses_due(entries, len(entries), lambda e: case != "incomplete") == expected
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def test_diagnosis_withdraws_the_prior_reading():
+    local = (dd.DESIGN_REASSESSMENT, 1, {"Reach": "within agreement", "Diagnosis": "first.md"})
+    reading = ("self-review", 2, dict(dd.activity_fields("self-review-2", "digest"), Entry="self-review-2"))
+    assert dd.reading_before([reading, local], "self-review") == (None, None)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("mislinked", [True, False])
+def test_answer_identifies_its_source(mislinked):
+    first, second = ("first.md", "warning"), ("second.md", "warning")
+    design = ".ai/plans/design-specs/ferry-times-in-the-guide.md"
+    sources = [("adversarial-review-1", [first]), ("adversarial-review-2", [second])]
+    def check(entry, result):
+        return {"Kind": "applied issue", "Check": entry + "--1", "Result": result,
+                "Places Checked": dd.cite((design, "Design Log Entries", "Entry: " + entry))}
+    earlier = check(sources[0][0], "verified first case now emits its warning")
+    current = check(sources[1][0], "open second case uncertain")
+    if mislinked:
+        with pytest.raises(ValueError, match="unknown applied issue"):
+            list(dd.applied_answers(design, sources, [dict(current, Check=earlier["Check"])]))
+    else:
+        verified, pending = dd.applied_answers(design, sources, [earlier, current])
+        assert verified[0] == first and pending[0] == second
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("case", ["partial", "open", "missing", "resolved"])
+def test_open_issue_survives_a_verified_sibling(case):
+    first, second = ("first.md", "warning"), ("second.md", "warning")
+    verified = (first, "verified first case now emits its warning")
+    pending = (second, "open second case uncertain")
+    if case in ("partial", "missing"):
+        with pytest.raises(ValueError, match="missing applied issue"):
+            dd.issues_after_pass({first, second}, [verified]) if case == "partial" else dd.issues_after_pass({second}, [])
+    elif case == "open":
+        assert dd.issues_after_pass({first, second}, [verified, pending]) == {second}
+    else:
+        assert not dd.issues_after_pass({second}, [(second, "verified second case emits its warning")])
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("complete", [True, False])
+def test_apply_after_settlement(complete):
+    retained = {("review.md", "first"), ("review.md", "second")}
+    answer = ["apply", "review.md", "first", "verified", "warning seen",
+              "review.md", "second", "open", "needs the actual file"]
+    if complete:
+        assert dd.issues_at_apply(retained, answer) == {("review.md", "second")}
+    else:
+        with pytest.raises(ValueError, match="missing applied issue"):
+            dd.issues_at_apply(retained, answer[:5])
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("logged", [False, True])
+@pytest.mark.parametrize("standing, retained, error", [
+    (True, set(), None), (False, set(), "standing plan"),
+    (True, {("earlier.md", "warning")}, "missing applied issue"),
+])
+def test_return_after_apply_choice(logged, standing, retained, error):
+    choice = dd.activity_data(dict(dd.activity_fields("step-back-1", "apply")))["value"]
+    if error:
+        with pytest.raises(ValueError, match=error):
+            dd.step_back_answer(choice, standing, retained, logged)
+    else:
+        assert dd.step_back_answer(choice, standing, retained, logged) == ("apply", set())
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("logged, standing", [(True, True), (False, True), (False, False), (True, False)])
+def test_approval_with_no_application(logged, standing):
+    if standing:
+        assert dd.step_back_answer("approved", standing, set(), logged) == ("approved", set())
+    else:
+        with pytest.raises(ValueError):
+            dd.step_back_answer("approved", standing, set(), logged)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("logged", [False, True])
+@pytest.mark.parametrize("state, reason", [("verified partly", "needs proof"), ("verified", " "), ("open now", "missing")])
+def test_apply_state_is_a_whole_value(logged, state, reason):
+    with pytest.raises(ValueError, match="invalid Apply state"):
+        dd.step_back_answer(["apply", "earlier.md", "warning", state, reason], True,
+                            {("earlier.md", "warning")}, logged)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("sequence, error", [
+    ("sae", None), ("sea", None), ("ase", "missing applied issue"),
+    ("ae", "unmatched reading"), ("sare", "unmatched reading"),
+    ("ac", "unresolved applied issues"), ("ca", None),
+])
+def test_pass_boundary_is_its_logged_start(sequence, error):
+    events = {"s": ("applied-reading", "applied-reading-1", "self-review-4", []),
+              "c": ("approval", "result-reviewed-1", None, []),
+              "a": ("settlement", ("adversarial-review-2", [("r.md", "warning")]), None, []),
+              "r": ("applied-reading", "applied-reading-2", "self-review-4", []),
+              "e": ("self-review", ("self-review-4", []), "applied-reading-1", [])}
+    history = [events[k] for k in sequence]
+    if error:
+        with pytest.raises(ValueError, match=error):
+            dd.replay_apply(set(), "apply", history, DESIGN, [])
+    else:
+        assert dd.replay_apply(set(), "apply", history, DESIGN, []) == {("r.md", "warning")}
+
+
+# The expected bytes use LF regardless of the line endings supplied.
+@pytest.mark.parametrize("break_at", ["\n", "\r\n", "\r"])
+def test_accepted_reports_use_lf(break_at):
+    assert dd.report_digests(["first" + break_at + "second"]) == hashlib.sha256(b"first\nsecond").hexdigest()
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def test_empty_apply_is_a_scalar():
+    with pytest.raises(ValueError, match="invalid Apply decision"):
+        dd.issues_at_apply(set(), ["apply"])
+
+
+from .test_suite_review import unsuccessful, with_runner
+
+
+@pytest.mark.reads("design-script-log.md", "ferry-before-return", "ferry-source-post-apply-review", "ferry-completed-pass-2")
+@pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
+@pytest.mark.reads("design-script-log.md", "ferry-completed-pass-1")
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@with_runner
+@pytest.mark.parametrize("case", [
+    pytest.param("mismatch", marks=[pytest.mark.reports, pytest.mark.reads("design-script-log.md", "ferry-failed-at-reading-1")]),
+    *[pytest.param(name, marks=[pytest.mark.passes("--log-entry"), pytest.mark.reports("--stamp-settled-report"),
+                                pytest.mark.reads("design-script-log.md", "ferry-failed-at-reading-2", *extra)])
+      for name, extra in [("absent", []), ("changed", []), ("issue", []), ("receipt", []), ("tampered", []),
+                          ("recover", ["ferry-completed-pass-4"])]],
+])
+def test_failed_pass_retains_issue_on_restart(fixtures, work, monkeypatch, capsys, case):
+    mismatch = case == "mismatch"
+    from . import test_suite_review as suite
+    applied = suite.applied
+
+    def with_history(*args, **kwargs):
+        kwargs.update(design="ferry-before-return", report=failed)
+        root = applied(*args, **kwargs)
+        text = dd.read(root / DESIGN)
+        first = fixtures["ferry-completed-pass-1"]
+        first_path = dd.report_file(root / DESIGN, "self-review", 1)
+        first_path.parent.mkdir(exist_ok=True, parents=True)
+        first_path.write_text(first, encoding="utf8")
+        text = text.replace("<first>", dd.report_digests([first]))
+        prior = REPORTS + "/post-apply-review/1.md"
+        old = fixtures["ferry-source-post-apply-review"]
+        old = dd.with_report_stamp(old, "2026-01-01T00:00:06Z sha256:0011223344556677")
+        (root / prior).parent.mkdir(exist_ok=True, parents=True)
+        (root / prior).write_text(old, encoding="utf8")
+        text = text.replace("<digest>", dd.report_digests([old]))
+        issue, = dd.last_words(dd.read_report(old))
+        choice = ["apply", prior, issue, "verified", "the corrected guide records the sailing"]
+        for kind, data in [("frame-agreed", []), ("drafting-finished", []),
+                           ("entered", [("Reason", "sent back to the step back")]),
+                           ("step-back", []),
+                           ("step-back-choice", dd.activity_fields("step-back-1", choice)),
+                           ("plan-approval", [("Approval", "approved and apply")]),
+                           ("apply-authorized", []), ("apply", []),
+                           ("applied-reading", dd.activity_fields("self-review-2", "step-back-choice-1"))]:
+            text, _ = dd.with_entry(text, kind, data)
+        assert not dd.proving_fixes(dd.log_entries(text))
+        text = completed(root, text, 2, 1)
+        assert dd.proving_fixes(dd.log_entries(text))
+        (root / DESIGN).write_text(text, encoding="utf8")
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "history-started"]) == 0
+        text, _ = dd.with_entry(dd.read(root / DESIGN), "applied-reading",
+                                dd.activity_fields("self-review-3", "step-back-choice-1"))
+        (root / DESIGN).write_text(text, encoding="utf8")
+        return root
+
+    def completed(root, text, number, start_number):
+        key = "self-review-" + str(number)
+        body = fixtures["ferry-completed-pass-" + str(number)].replace("<answers>", "")
+        stamp = dd.report_stamp(body)
+        path = dd.report_file(root / DESIGN, "self-review", number)
+        path.write_text(body, encoding="utf8")
+        fields = [("Model", "a model"), ("Effort", "medium"), ("Design Flaws", "0"),
+                  ("Implementation Flaws", "0"), ("Nits", "0"), ("Dropped", "0"),
+                  *dd.activity_fields(key, stamp), ("Report Digests", dd.report_digests([body]))]
+        return dd.with_entry(text, "self-review", fields)[0]
+
+    monkeypatch.setattr(suite, "applied", with_history)
+    project_files = suite.project
+    failed = "ferry-failed-at-reading-" + ("1" if mismatch else "2")
+    def with_reading(work, fixtures, files):
+        return project_files(work, fixtures, {failed if key == "review-taken-up-and-settled" else key: path
+                                             for key, path in files.items()})
+
+    monkeypatch.setattr(suite, "project", with_reading)
+    root, path, receipt = unsuccessful(fixtures, work, monkeypatch, capsys)
+    before = (root / DESIGN).read_bytes()
+    status = acted(monkeypatch, root, dd.log_entry, [DESIGN, "self-review", "Model=a model", "Effort=medium"])
+    if mismatch:
+        assert status == 1 and "unmatched reading" in capsys.readouterr().out
+        assert (root / DESIGN).read_bytes() == before
+        return
+    assert status == 0
+    def recover():
+        return dd.applied_history(root, DESIGN, "step-back-choice-1", dd.read(root / DESIGN))
+
+    prior = root / REPORTS / "post-apply-review/1.md"
+    if case != "recover":
+        target, error = {
+            "absent": (prior, "missing settlement evidence"), "changed": (prior, "changed settlement evidence"),
+            "issue": (root / path, "changed issue evidence"), "receipt": (receipt, "missing failure receipt"),
+            "tampered": (receipt, "failure receipt mismatch"),
+        }[case]
+        if case in ("absent", "receipt"):
+            target.unlink()
+        else:
+            target.write_bytes(target.read_bytes() + b"changed")
+        with pytest.raises(ValueError, match=error):
+            recover()
+        return
+    due, passed, history = recover()
+    source = history[-1][1]
+    assert source[1] and not passed and due == set(source[1])
+    text, _ = dd.with_entry(dd.read(root / DESIGN), "applied-reading",
+                            dd.activity_fields("self-review-4", "step-back-choice-1"))
+    text = completed(root, text, 4, 3)
+    (root / DESIGN).write_text(text, encoding="utf8")
+    due, passed, _ = recover()
+    assert not due and passed
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("kind", [
+    pytest.param(kind, marks=pytest.mark.reads("design-script-log.md", "ferry-source-" + kind))
+    for kind in sorted(dd.HISTORICAL_TRIAGES)
+])
+@pytest.mark.parametrize("case", ["missing", "open", "lost"])
+@pytest.mark.reads("design-script-log.md", "ferry-triage-log")
+def test_apply_replays_earlier_triage_as_only_source(fixtures, work, kind, case):
+    name = kind + "-1"
+    path = dd.report_file(work / DESIGN, kind, 1)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    report = fixtures["ferry-source-" + kind]
+    stamp = "2026-01-01T00:00:00Z " + dd.report_hash(work, report, [])
+    body = dd.with_report_stamp(report, stamp)
+    path.write_text(body, encoding="utf8")
+    key, = dd.last_words(dd.read_report(body))
+    pair = (path.relative_to(work).as_posix(), key)
+    text = fixtures["ferry-triage-log"]
+    text, _ = dd.with_entry(text, kind, [("Implementation Flaws", "1")])
+    text, _ = dd.with_entry(text, "step-back", [])
+    def candidate(value):
+        return dd.with_entry(text, "step-back-choice", dd.activity_fields("step-back-1", value))[0]
+
+    def due(saved):
+        return dd.applied_history(work, DESIGN, "step-back-choice-1", saved)[0]
+
+    if case == "missing":
+        with pytest.raises(ValueError, match="missing applied issue"):
+            due(candidate("apply"))
+        return
+    pending = candidate(["apply", *pair, "open", "check the crossing"])
+    assert due(pending) == {pair}
+    saved = work / DESIGN
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_text(pending, encoding="utf8")
+    if case == "open":
+        assert due(dd.read(saved)) == {pair}
+        return
+    path.unlink()
+    with pytest.raises(ValueError, match="missing settlement evidence"):
+        due(dd.read(saved))

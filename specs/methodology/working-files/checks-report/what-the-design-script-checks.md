@@ -111,7 +111,7 @@ Where the project is under version control, the files the Searches owe are the o
 
 Of a self-review, the design script checks:
 - the Traces owed under [`§ What the Design Script Checks § Trace Obligations at Review Time`](#trace-obligations-at-review-time);
-- each Builder Check [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) requires of it, its Places Checked covering each item it is required for;
+- each Builder Check [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) requires of it, with Places Checked covering each required item, answers to the diagnosis and a distinct answer for each step in the original inventory, including steps removed since capture;
 - that a self-review following a round's change covers, in its Reads, each place a Miss of the phase names;
 - its Script Output, written by `--stamp-settled-report`.
 
@@ -119,6 +119,8 @@ Of a self-review over applied work, it checks too:
 - a Delivery Record naming a place for each goal, step Objective and Frame Outcome, where [`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record) has them written;
 - its inventory and evidence against the assigned units, before any test runs, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](/specs/methodology/working-files/check-evidence.md#script-checks) has it;
 - the results of each affected case, once the semantic checks pass, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks) has them established and written.
+
+For Apply at a step back, the script compares answers to the issues due under [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement). Each issue needs exactly one answer naming its source and explaining the result. The script rejects unrelated or stale answers. The reviewer judges whether the evidence establishes the correction.
 
 ### Of a Round's Settlement
 

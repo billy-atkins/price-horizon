@@ -602,6 +602,7 @@ def withdrawn_under_review(work, fixtures, monkeypatch):
     returned."""
     root = before_launch(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-change", "Subject=changed grounds"]) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-invalidated", "Subject=changed grounds"]) == 0
     return project(work, fixtures, {"goals-structure": RETURNED})
 
@@ -757,6 +758,7 @@ def proposal_withdrawn(work, fixtures, monkeypatch):
     """-> the root of a project whose proposal was withdrawn while its review was out, and that review stopped."""
     root = before_launch(work, fixtures, monkeypatch, steps=False)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-change", "Subject=changed grounds"]) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-invalidated", "Subject=changed grounds"]) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "review-stopped", "Subject=review-started-1"]) == 0
     return root
@@ -924,3 +926,45 @@ def test_pass_counting_a_flaw_is_counted_unsuccessful():
 ])
 def test_latest_self_review_is_a_reading_only_where_it_did_not_fail(entries, reading):
     assert dd.reading_before(entries, "self-review") == reading
+
+
+WINTER_SOURCE = "ferry-step-with-goal-source-and-winter-sailings-"
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "applying")
+@pytest.mark.parametrize("variant, stands", [
+    pytest.param("holding-the-sections-goal", True, marks=[pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "holding-the-sections-goal")]),
+    pytest.param("changing", False, marks=[pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "changing")]),
+])
+def test_agreement_survives_new_evidence_only_for_unchanged_impact(fixtures, variant, stands):
+    original = fixtures[WINTER_SOURCE + "applying"]
+    current = fixtures[WINTER_SOURCE + variant]
+    ferry = dd.place_of("`docs/guide.md § The Ferry`")
+    winter = dd.place_of("`docs/guide.md § The Ferry § Winter Sailings`")
+    prior = {(ferry, "guide-says-when-the-ferry-runs"): ({"changes"}, REPORTS + "/handed-off-judgment/1.md"),
+             (winter, "passenger-fares"): ({"applies"}, REPORTS + "/handed-off-judgment/2.md")}
+    restored = dd.proposal_with_prior_sources(current, prior)
+    assert (dd.review_basis(restored, "proposal") == dd.review_basis(original, "proposal")) is stands
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "applying")
+@pytest.mark.parametrize("variant", [
+    pytest.param(name, marks=pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + name))
+    for name in ("holding-the-sections-goal", "changing")
+])
+def test_new_evidence_changes_the_steps_basis(fixtures, variant):
+    first = fixtures[WINTER_SOURCE + "applying"]
+    assert dd.review_basis(first, "steps") != dd.review_basis(fixtures[WINTER_SOURCE + variant], "steps")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "applying")
+@pytest.mark.parametrize("other, same", [
+    pytest.param(name, same, marks=pytest.mark.reads("design-script-designs.md", name))
+    for name, same in [(WINTER_SOURCE + "holding-the-sections-goal", True), ("ferry-times-and-fares-drafted", False)]
+])
+def test_research_account_does_not_change_the_cases(fixtures, other, same):
+    first = fixtures[WINTER_SOURCE + "applying"]
+    assert (dd.proposal_decisions(first) == dd.proposal_decisions(fixtures[other])) is same
