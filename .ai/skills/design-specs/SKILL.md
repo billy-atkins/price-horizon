@@ -284,7 +284,7 @@ When the design's own words could be read to include a change you reject, say so
 
 ## Verifying a proposal
 
-The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` has a script's checks. `§ Verifying a proposal § What a Run Exits With` gives a run's exit status. Take in what each check reports, and each refusal, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The step of `§ Workflow` running a flag says when to run it.
+The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` has a script's checks. `specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § What a Run Exits With` gives a run's exit status. Take in what each check reports, and each refusal, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The step of `§ Workflow` running a flag says when to run it.
 
     python .ai/skills/design-specs/scripts/design-specs.py --check-cited-headings <proposal>
     python .ai/skills/design-specs/scripts/design-specs.py --check-design-form <design-document>
@@ -344,6 +344,7 @@ The script's actions are the code the skills share in `.ai/skills/lib/design_doc
 - `--show-design` shows one design's header and goals, and nothing else of it. It takes a file, or a name as a Depends On Designs gives it. It names each field missing or not valid, and shows nothing of a design standing in no plans folder.
 - `--show-workstack` draws the tree of the designs standing in the plans folders. It marks each as blocked, waiting to be freed, validated or stale, and counts the kept observations whose Triage is open. It lists the designs ready to work, the one the most designs wait on first. It lists apart the blocked ones, those whose Status is no state, and each finished design not yet archived. It prints a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named. The action refuses a directory that is no plans folder.
 - `--check-workstack` reads the same designs. It reports a header field out of its form, an approved or applying design naming an unfinished one, and a loop in Depends On Designs or Spawned By. A finished or gone name is `--check-design-names`'s to report.
+- `--archive-design` archives one finished design, or refuses it, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived` decides.
 - `--find-brief` finds the brief a reference names, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` has it.
 - `--archive-brief` archives a brief the user chose to archive, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs` has it.
 
@@ -402,42 +403,6 @@ A design written under the earlier dependency rules is read and brought to the f
 It resolves a filename given in shorthand by path suffix over the operative files (`specs/methodology/glossary/glossary.md`), because a proposal is prose for a reviewer and refers back to a file whose full path it gave once. A suffix matching several operative files is reported rather than guessed. See example `§ Verifying a proposal § Example of resolving a bare architecture filename`.
 
 It skips a citation with no path, since a proposal is not the file it cites into.
-
-### What a Run Exits With
-
-A run's exit status tells its caller whether anything is wrong, so a run can gate a proposal. A candidate is no problem, and neither is what an action only shows. The status is decided by the answers to the questions:
-- **Refused or unable?** Whether the script does not take the form the run was asked in, or the action refuses what was asked or cannot do it. A design it does not find is one case, and a tool it needs and does not find is another.
-- **Problem reported?** Whether the action reports a problem in what it read.
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Refused or unable?, Problem reported?
-
-| Refused or unable? | Problem reported? | Exit Status |
-|---|---|---|
-| true | - | 1 or 2, as the action has it, with the reason printed |
-| false | true | 1 |
-| false | false | 0 |
-
-A run given several actions exits with the highest status among them.
-
-### Whether a Design Is Archived
-
-`--archive-design` archives one finished design, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` has a finished design archived. It checks the design before changing either folder. It deletes the design's folder under `.ai/tmp/` first and moves the document last, so an action cut short is finished by running it again. Activity unresolved? is true when an activity check reports a gap or a validation attempt remains pending (`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`).
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
-**Conditions:** In a plans folder?, Finished?, Activity unresolved?, Its name archived? \
-**Why:** A design may meet more than one reason at once, one standing in an archive unfinished among them, and the action gives the first reason it checks, the rows' order its one home. Written Unique, each row would hold the reasons above it as conditions too, so a change to the order of the checks would rewrite each row it moves past.
-
-| In a plans folder? | Finished? | Activity unresolved? | Its name archived? | `--archive-design` |
-|---|---|---|---|---|
-| false | - | - | - | refuses it, as standing in no plans folder |
-| - | false | - | - | refuses it, as not yet finished, its Status neither complete nor abandoned |
-| - | - | true | - | refuses it until the activity gaps and pending validation attempts are resolved |
-| - | - | - | true | refuses it, as an archived design already holds its name |
-| - | - | - | - | archives it |
-
-Where it refuses, it moves and deletes nothing.
 
 ### Example of resolving a bare architecture filename
 

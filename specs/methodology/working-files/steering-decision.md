@@ -46,7 +46,7 @@ An older design's steers may hold the types `selection` and `perspective`. A `se
 The builder takes in what the user says as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in, before it decides which kind of answer it is. An answer carrying more than one kind is taken a part at a time. Which kind a part is, where it is recorded and what it tells a reviewer are decided by the questions:
 - **The user's own edit?** Whether the part tells of an edit the user made to a file.
 - **About other work?** Whether it decides something about work other than the design being worked.
-- **Decides what the design is?** Whether it settles a part of the design, its goals, its frame or a step's outcome among them. A request for a design fix does, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) tells one, and so does a go-ahead to one. A request of the applied result for a step fix does too. Before the apply, a go-ahead to a round's step fix does not. The rounds revise the design plan there as the builder's work, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) has it. A tactical fix ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) never does.
+- **Decides what the design is?** Whether it settles a part of the design, its goals, its frame or a step's outcome among them. The user's own request for a design fix or a step fix does, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) tells each, before the apply and after it. A go-ahead to a design fix or a step fix does too, except a go-ahead given before the apply to a round's step fix. The rounds revise the design plan there as the builder's work, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) has it. A tactical fix ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) never does.
 - **Changes the applied result?** Whether it asks for a change to the applied result. A go-ahead to a check's findings is not such a request.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -161,7 +161,9 @@ A decision about other work is recorded where that work is held. So whoever take
 
 #### Work an Approved or Applying Design Holds
 
-The builder asks the user whether to reopen the design for the decision, and takes the answer in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. An applying design is reopened only by a steer, which sends it back ([`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)).
+The builder asks the user whether to reopen the design for the decision, and takes the answer in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. An applying design is reopened only by a steer, which sends it back ([`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)). Where the user leaves the design closed, the builder asks whether to keep the decision for later. What becomes of the decision is decided by the user's answers to the questions:
+- **Reopened?** Whether the user reopens the design for the decision.
+- **Kept for later?** Whether the user keeps a decision the design is not reopened for.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Reopened?, Kept for later?
@@ -174,7 +176,9 @@ The builder asks the user whether to reopen the design for the decision, and tak
 
 #### Work Nothing Open Holds
 
-The builder asks the user to choose between a not-started design recorded for the decision and a new follow-up, and takes the answer in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in.
+The builder asks the user to choose between a not-started design recorded for the decision and a new follow-up, and takes the answer in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. Where the decision is recorded is decided by the questions:
+- **A design chosen?** Whether the user chooses the not-started design.
+- **Asks for the work?** Whether the decision, in the user's words, asks for the new design's work to be done, rather than settling only how that work is to be done.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** A design chosen?, Asks for the work?
@@ -196,21 +200,23 @@ Where what a steer decided is the user's, the builder brings the user the steer,
 #### What Becomes of a Steer Pressed On
 
 What becomes of what a steer decided, where a cause presses on the steer, is decided by the questions:
-- **Breaks a rule?** Whether what the steer decided breaks a rule.
+- **Breaks a principle?** Whether what the steer decided breaks a constitutional principle ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). No rule below the principles relaxes one, as [`specs/AGENTS.md § Constitutional Principles`](/specs/AGENTS.md#constitutional-principles) has it. So the user cannot keep what breaks one.
+- **Breaks another rule?** Whether it breaks a rule below the principles.
 - **Type.** The steer's Type, as [`§ Steering Decision § A Steer's Type`](#a-steers-type) has it.
 - **Serves the goals better?** Whether the change serves the design's goals better than what the steer decided.
 - **Fixed without it?** Whether the cause is fixed while this steer stands, by the agreements the builder revises on its own call.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Breaks a rule?, Type, Serves the goals better?, Fixed without it? \
+**Conditions:** Breaks a principle?, Breaks another rule?, Type, Serves the goals better?, Fixed without it? \
 **Input Values:**
   - Type: "agreement", "directive"
 
-| Breaks a rule? | Type | Serves the goals better? | Fixed without it? | What It Decided |
-|---|---|---|---|---|
-| true | - | - | - | the user's to keep or to replace |
-| false | "agreement" | true | - | revised by the builder, on its own call and with no stop for the user |
-| false | "agreement" | false | true | stands |
-| false | "agreement" | false | false | the user's to revise |
-| false | "directive" | - | true | stands |
-| false | "directive" | - | false | the user's to revise |
+| Breaks a principle? | Breaks another rule? | Type | Serves the goals better? | Fixed without it? | What It Decided |
+|---|---|---|---|---|---|
+| true | - | - | - | - | the user's to replace |
+| false | true | - | - | - | the user's to keep or to replace |
+| false | false | "agreement" | true | - | revised by the builder, on its own call and with no stop for the user |
+| false | false | "agreement" | false | true | stands |
+| false | false | "agreement" | false | false | the user's to revise |
+| false | false | "directive" | - | true | stands |
+| false | false | "directive" | - | false | the user's to revise |

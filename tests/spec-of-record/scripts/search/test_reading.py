@@ -145,3 +145,51 @@ def test_comments_whose_grammar_cannot_be_loaded_are_said_unread_with_why(fixtur
 def test_an_underlined_heading_and_a_fence_within_html_hold_no_prose(fixtures):
     runs = search.markdown_prose(fixtures["prose-beside-underlined-headings-and-html"])
     assert [[line for line, _ in run] for run in runs] == [[4], [9]]
+
+
+@pytest.mark.reads("search-reading-forms.md", "fence-marks-continuing-a-paragraph")
+def test_a_line_indented_as_code_beneath_a_paragraph_continues_it_whatever_it_holds(fixtures):
+    read = reading.lines(fixtures["fence-marks-continuing-a-paragraph"])
+    assert [ln.stands_in for ln in read[:3]] == [reading.TEXT] * 3 and [ln.continues for ln in read[:3]] == [False, True, True]
+    assert [h.title for h in reading.headings(fixtures["fence-marks-continuing-a-paragraph"])] == ["The Harbor Wall"]
+
+
+@pytest.mark.reads("search-reading-forms.md", "stray-backtick-above-spans")
+def test_a_stray_backtick_changes_no_code_span_outside_its_paragraph(fixtures):
+    text = fixtures["stray-backtick-above-spans"]
+    assert [held for _, held in reading.spans(text)] == ["reeds", "nest", "heron"]
+    assert all(text[at:].startswith("`" + held) for at, held in reading.spans(text))
+
+
+@pytest.mark.reads("search-reading-forms.md", "typescript-commented-throughout")
+def test_comments_left_unread_in_a_language_not_selected_are_said(fixtures):
+    unread = []
+    runs = search.markdown_prose(fixtures["typescript-commented-throughout"], selected=set(), unread=unread)
+    assert [said for run in runs for _, said in run] == ["the tide in meters"]
+    assert unread == ["The project does not select typescript, so only the comments opening a block of it were read. "
+                      "Run setup-spec-of-record.py --add-language typescript"]
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+@pytest.mark.reads("search-reading-forms.md", "annotations-of-each-reach")
+def test_an_annotation_names_the_unit_it_covers(fixtures):
+    text = fixtures["annotations-of-each-reach"]
+    units, _, _, comments = search.read_units(text, "tides", "python")
+    covered = {line: search.unit_covered(units, comments, text.split("\n"), line)
+               for line, *_ in search.comment_annotations(text.split("\n"))}
+    assert covered == {1: "tides", 5: "tide", 7: "tide", 12: "DEPTHS", 16: "WALL", 19: ""}
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+@pytest.mark.reads("search-reading-forms.md", "two-classes-with-a-method-post")
+def test_the_reach_of_a_change_to_two_units_of_one_name_holds_both(fixtures):
+    text = fixtures["two-classes-with-a-method-post"]
+    assert search.code_reach({"ledger.py": {3, 8}}, {"ledger.py": text}) == {"ledger.py": {2, 3, 7, 8, 11, 12, 15, 16}}
+
+
+def test_a_sentence_too_short_to_rank_joins_the_long_one_after_it():
+    long = " ".join(["the reeds stand"] * (search.PASSAGE // 16)) + "."
+    text = "A hold costs nothing. " + long
+    pieces = search.split_passage(text)
+    assert len(text) > search.PASSAGE and all(len(piece) >= search.SENTENCE for piece in pieces)
+    assert pieces[0].startswith("A hold costs nothing. the reeds")

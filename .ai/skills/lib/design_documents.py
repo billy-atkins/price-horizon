@@ -17,8 +17,7 @@ and its records cover what the canon has the design script check of them, its co
 a review's report, and a handed-off judgment's report, is checked by the same units before it is taken in.
 
 A design document must hold the form the canon sets for it, and the workstack its lineage draws must hold
-together. Its actions are flags, as a skill's script takes them. The exit status is 0 when
-every check passes, 1 when one finds a problem, and 2 for a usage error.
+together. Its actions are flags, as a skill's script takes them.
 
 Standard library only, git aside, which the actions reading a design's changes against the last commit read through, and run by
 no agent directly: each skill writing design documents calls main from its own entry script with its own plans
@@ -449,13 +448,21 @@ def apply_under(entries, i):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
-def binding(entries, design=None, replaced=lambda i: False):
+def later_apply_replaced(entries, i):
+    """-> whether a later apply replaced what the report of the entry at index i read: whether a `post-apply-review`
+    entry stands after an `apply` entry later than the one the report lies over."""
+    under = apply_under(entries, i)
+    later = next((n for n in range(under + 1, len(entries)) if entries[n][0] == "apply"), None) if under is not None else None
+    return later is not None and any(e[0] == REVIEWS[1] for e in entries[later + 1:])
+
+
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
+def binding(entries, design=None, replaced=later_apply_replaced):
     """-> the indexes of the log entries whose reports bind the design, as the canon's table of which reports bind
     answers. Whether a report's check was cut short is read from the report's Ending where the design is given and the
     report states one, else from an old log's Cuts Short. Without the design, as for the stamp's hash, the Cuts Short
-    alone is read, so a cut-short report's entry stamped there only makes the stamp go stale sooner. `replaced`
-    answers, by its index, whether a later apply replaced what an entry's report read. Left out, no report is read as
-    replaced, so a line of fixes and the research behind it hold across a later apply."""
+    alone is read, so a cut-short report's entry stamped there only makes the stamp go stale sooner. `replaced`,
+    called with the entries and an index, answers whether a later apply replaced what that entry's report read."""
     cut, current = cut_short(entries), set(of_current_major(entries))
     values, rows, conditions = draft_decision_table("Which Reports Bind", OVER_APPLIED_HOME, level=3)
     answers = {}
@@ -471,7 +478,7 @@ def binding(entries, design=None, replaced=lambda i: False):
 
     def binds(i):
         # a report of an earlier major version is read no further
-        facts = (i in current, i in current and stopped(i), apply_under(entries, i) is not None, replaced(i))
+        facts = (i in current, i in current and stopped(i), apply_under(entries, i) is not None, replaced(entries, i))
         if facts not in answers:
             answers[facts] = constructs.evaluate(values, rows, conditions, ["Binds the Design"], dict(zip(
                 ("Of the current major version?", "Cut short?", "Over an apply?", "Replaced by a later apply?"), facts)))["Binds the Design"]
@@ -535,9 +542,10 @@ def report_fields(fields):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def log_type():
-    """The Design Log Entry type as its declaration gives it -> ({field: its quoted values, or () for any text},
-    {field: whether it holds a count}, {kind: its fields beside Entry and Timestamp, in the kinds table's order}, problems
-    with the declaration). A count's Holds opens "the count"."""
+    """The Design Log Entry type, read from its declaration -> ({field: its quoted values, or () for any text}, {field:
+    whether it holds a count}, {kind: its fields beside Entry and Timestamp}, problems with the declaration). A count's
+    Holds opens "the count". The kinds are those of the kinds table, in its order, then those of HISTORICAL_TRIAGES,
+    which earlier logs hold and the table does not give, their fields worked out from the current triage kind's."""
     rows, problems = declared_type(LOG_HOME, LOG, key="Entry")
     values = {row[0]: tuple(re.findall(r'"([^"]+)"', row[4])) for row in rows if len(row) > 5}
     counts = {row[0]: row[5].startswith("the count") for row in rows if len(row) > 5}
@@ -549,7 +557,7 @@ def log_type():
             kind = cells[0].strip("`")
             problems.extend((LOG_HOME[0], f"{kind} names an undeclared log field: {key}") for key in given if key not in values)
             kinds[kind] = tuple(given)
-    # Earlier triages keep their original check fields and independent report sequences.
+    # an earlier triage kind holds the check's fields of today's, and the audit's fields it was logged with
     if TRIAGE in kinds:
         check = tuple(key for key in kinds[TRIAGE] if key not in ("Audit", "Audit Report", "Request"))
         for kind, audit in HISTORICAL_TRIAGES.items():
@@ -810,6 +818,8 @@ BLOCKS_RULE = "specs/methodology/working-files/design-document/what-blocks-what.
 # folder
 UNFINISHED_NAME = "unfinished"
 PAST_THE_FRAME = ("drafting-finished", "review-started", "validation", "apply-authorized", "plan-change", "design-refactor-refine", "self-review", "another-round", "plan-approval", "step-back", "apply")
+# those of them entering a check, which checks the proposal's goals and frame until the user agrees to them
+CHECKING_ENTRIES = ("review-started", "validation", "self-review", "another-round")
 NO_PLANS_FOLDER = "it stands in no plans folder, so it is read as no design of the workstack and written by no action (%s)" % BLOCKS_RULE
 
 
@@ -842,10 +852,10 @@ def own_names(design):
 def held_back(design, kind):
     """-> why --log-entry appends no entry of kind to the design at this path, by where it stands and what its Depends
     On Designs names, or [] where the entry may be appended: a design in no plans folder, or whose Status is no state,
-    is written by no action; one
-    naming a finished or gone design takes only observation triage until freed; one naming an unfinished design takes no
-    entry that begins or continues work past its frame. A complete or an abandoned design's names are its history,
-    and hold nothing back."""
+    is written by no action; one naming a finished or gone design takes only observation triage until freed; one naming
+    an unfinished design takes no entry that begins or continues work past its frame, which an entry of a check does
+    not while the proposal is what is checked. A complete or an abandoned design's names are its history, and hold
+    nothing back."""
     names = own_names(design)
     if names is None:
         return [NO_PLANS_FOLDER]
@@ -860,9 +870,8 @@ def held_back(design, kind):
         return ["its Depends On Designs names %s: its foundation has changed, and only observation triage is allowed until "
                 "--free-design frees it (%s)" % ("; ".join(changed), BLOCKS_RULE)]
     blocking = [d for d, r in names if r == UNFINISHED_NAME]
-    if blocking and kind in PAST_THE_FRAME:
-        if kind in ("review-started", "validation", "self-review", "another-round") and review_stage(read(Path(design))) == "proposal":
-            return []
+    checks_the_proposal = kind in CHECKING_ENTRIES and review_stage(read(Path(design))) == "proposal"
+    if blocking and kind in PAST_THE_FRAME and not checks_the_proposal:
         return ["%s %s entry begins or continues work past the frame, and its Depends On Designs names %s, unfinished: a "
                 "blocked design is worked no further than its agreed goals and frame (%s)"
                 % ("an" if kind[0] in "aeiou" else "a", kind, "; ".join(blocking), BLOCKS_RULE)]
@@ -870,24 +879,27 @@ def held_back(design, kind):
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § The Research the Validation Reads
-def read_entries(entries, changes, design=None):
+def read_entries(entries, changes, design=None, replaced=later_apply_replaced):
     """-> the indexes, among a design's log entries as log_entries gives them, of each `handed-off-judgment` entry whose
-    report the validation review reads: each binding it, of the design's current major version and not cut short, but one standing after the log's last `plan-approval` entry, where neither an `entered` entry nor
-    a `steer` entry material by changes, as steer_changes gives them, follows that approval. So the validation reads
-    the research binding the design, shared among agents by area or assessing an area again for a cause; research
-    logged after the plan's approval, the frame frozen, leaves the validation as it stood; and a design sent back, or
-    one whose goals or frame a set of steers changed after the approval, reads the research rebuilt for it."""
+    report the validation review reads: each binding the design, as binding answers with the `replaced` given. The
+    plan's approval freezes that reading until an `entered` entry, or a `steer` entry material by changes as
+    steer_changes gives them, follows the log's last `plan-approval` entry. While it is frozen, no research logged after
+    the approval is read, and whether a later apply replaced a report is answered from the entries before the
+    approval."""
     approvals = [i for i, e in enumerate(entries) if e[0] == "plan-approval" and i >= major_start(entries)]
     last = approvals[-1] if approvals else None
     if last is not None and any(e[0] == "entered" or material(e, changes) for e in entries[last + 1:]):
         last = None
-    return [i for i in binding(entries, design) if (last is None or i < last) and entries[i][0] == JUDGMENT]
+    read_ = entries if last is None else entries[:last]
+    bound = binding(entries, design, lambda _, i: i < len(read_) and replaced(read_, i))
+    return [i for i in bound if i < len(read_) and entries[i][0] == JUDGMENT]
 
 
 # @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 def stamped_entry_lines(lines):
     """-> the 0-based lines of each log entry naming a report the validation review reads, which a design's stamp takes
-    in, though it leaves out the rest of its Design Log Entries."""
+    in, though it leaves out the rest of its Design Log Entries. A stamp takes in a report a later apply replaced too, so
+    a report's ceasing to bind makes no stamp stale."""
     twos = level_two("\n".join(lines))
     head = next((n for title, n in twos if title == LOG), None)
     if head is None:
@@ -901,7 +913,8 @@ def stamped_entry_lines(lines):
         if m:
             entries.append((m.group(1), int(m.group(2)), f))
             spans.append(it["lines"])
-    return {head + 1 + n for i in read_entries(entries, steer_changes("\n".join(lines))) for n in spans[i]}
+    stamped = read_entries(entries, steer_changes("\n".join(lines)), replaced=lambda entries, i: False)
+    return {head + 1 + n for i in stamped for n in spans[i]}
 
 
 # @canon-spec specs/methodology/working-files/stamp.md § A Stamp
@@ -2266,6 +2279,7 @@ def snippet_lines(text):
     return lines[lead:end], lead
 
 
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def own_text_alone(lines):
     """Whether a Snippet standing for a section holds its own text alone: one heading, its first line, and no other."""
     return [h.line for h in reading.headings("\n".join(lines))] == [1]
@@ -2409,20 +2423,21 @@ def stand_step(files, drafts):
                     raise ValueError("multiple Drafts identify the same item")
                 seen.add(key)
                 start, end, replacement, record = keyed_edit(files, d, bounds, tables)
-                edits.append((start, end, key, replacement, record))
+                edits.append((start, end, key, replacement, record, d))
             first, last = bounds
             lines = body.split("\n")[first:last]
-            result = []
+            result, spans = [], []
             cursor = first
-            for start, end, key, replacement, record in sorted(edits):
+            for start, end, key, replacement, record, d in sorted(edits, key=lambda e: e[:3]):
                 result.extend(lines[cursor-first:start-first])
                 if record and start == end and result and result[-1].strip() not in ("", "**Records:**"):
                     result.append("")
+                spans.append((d, len(result), len(replacement)))
                 result.extend(replacement)
                 cursor = end
             lines = result + lines[cursor-first:]
             proxy = dict(members[0], selector=None, text="\n".join(lines), projected_lines=lines)
-            proxies.append((proxy, members))
+            proxies.append((proxy, spans))
         except (ValueError, TypeError) as exc:
             errors.update((id(d), str(exc)) for d in members)
     if errors:
@@ -2434,9 +2449,11 @@ def stand_step(files, drafts):
         except ValueError as exc:
             return files, {id(d): str(exc) if d["path"] == path else "its step contains an invalid keyed change"
                            for d in drafts}
-    for proxy, members in proxies:
-        placed = where.pop(id(proxy))
-        where.update((id(d), placed) for d in members)
+    for proxy, spans in proxies:
+        path, at, _, _ = where.pop(id(proxy))
+        # each keyed Draft stands on its own item's lines, a removal on none
+        where.update((id(d), (path, at + first, at + first + count - 1, snippet_lines(d["text"] or "")[1]))
+                     for d, first, count in spans)
     return after, where
 
 
@@ -2674,33 +2691,38 @@ def specimen_blocks(body):
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-def heading_findings(files, spans, root):
-    """-> a finding (rule, path, 1-based line, message) for each citation of a heading a Snippet in spans makes that
-    the files, as the Drafts leave them, do not hold, a citation naming no file reading the file its Snippet stands in,
-    as check_citations resolves one, including live selectors in fixture files."""
-    out = []
-    for _, (path, first, last, _) in spans:
-        lines = files[path].split("\n")
-        examples = list(fixture_examples(path, files[path], files, root))
-        specimens = specimen_blocks(files[path])
-        for n in range(first, last + 1):
-            for _, held in reading.spans(lines[n]):
+def heading_findings(files, root):
+    """-> a finding (rule, path, 1-based line, message) for each citation in the Markdown files given that names a file or
+    a heading they do not hold, and for each keyed citation of a fixture file, or in one or in a worked example, that
+    selects no part. A citation naming no file is read in the file it stands in, one in a worked example in the file the
+    example depicts. A citation a fixture holds as test input is passed over."""
+    out, headings = [], {}
+    for path, text in files.items():
+        if not path.endswith(".md"):
+            continue
+        examples = list(fixture_examples(path, text, files, root))
+        specimens = specimen_blocks(text)
+        for n, line in enumerate(text.split("\n")):
+            for _, held in reading.spans(line):
                 if any(start <= n < end and (literals is None or held in literals)
                        for start, end, literals in examples):
                     continue
                 c = reading.parse_citation(held)
                 if c is None or not c.lineage or (c.file and not c.file.endswith(".md")):
                     continue
-                cited = (c.file or path).lstrip("/")
-                body = held_text(cited, files)
                 specimen = next((b for b in specimens if b.opens <= n < b.closes - 1), None)
                 if specimen and not c.file:
-                    cited = record_types.block_path(path, specimen.opens - 1)
-                    body = specimen.content
+                    cited, body = record_types.block_path(path, specimen.opens - 1), specimen.content
+                else:
+                    cited = (c.file or path).lstrip("/")
+                    body = held_text(cited, files)
                 if body is None:
                     out.append((DRAFT_RULE, path, n + 1, "a citation naming a file no file holds as its step leaves "
                                 "them: " + held))
-                elif c.path not in lineages(body):
+                    continue
+                if body not in headings:
+                    headings[body] = lineages(body)
+                if c.path not in headings[body]:
                     out.append((DRAFT_RULE, path, n + 1, "a citation naming a heading %s does not hold as its step "
                                 "leaves it: %s" % (cited, held)))
                 elif c.selector and (specimen or durable_kind(path) == FIXTURE or durable_kind(cited) == FIXTURE):
@@ -2869,9 +2891,10 @@ def decision_migration(before, files, checked):
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def draft_problems(design, text, root):
-    """Check each step in the files its Drafts would leave. File and section Drafts own findings on
-    their Snippet lines. Keyed changes also own findings newly caused elsewhere in the resulting
-    files, including references from surviving Markdown and code. Code Drafts supply annotations."""
+    """-> the problems of each step, read in the files its Drafts would leave. A step answers for each finding on a line
+    of a Draft's Snippet, a file's, a section's or a keyed item's, and for each finding its change newly causes anywhere in those files, a
+    surviving citation or annotation of a part or heading it removes among them. Of a code Draft, its annotations are
+    read."""
     from spec_text import FIXTURES_INDEX, spec_texts
     # the files at the last commit while the design is applying, its writing among the files, and while a send-back's
     # or a design reassessment's changes are kept, as check_cited_headings reads a Draft's citations then
@@ -2884,6 +2907,7 @@ def draft_problems(design, text, root):
     keyed_sections = set()
     source_annotations = None
     code_drafts = {}
+    found = None
     for s, before, files, drafts, outside in stood:
         name = s["name"]
         problems += list(outside.values())
@@ -2913,14 +2937,16 @@ def draft_problems(design, text, root):
             projected_targets.update(draft_targets(path, files[path], owner))
         previous, _ = constructs.draft_conventions(before.get(constructs.HOME, ""))
         proposed, _ = constructs.draft_conventions(files.get(constructs.HOME, ""))
-        compare_targets = bool(keyed or prior_targets != projected_targets or previous != proposed)
-        if compare_targets:
+        changed = {d["path"] for d, _ in spans}
+        removed_headings = {(path, heading) for path in changed
+                            for heading in lineages(before.get(path, "")) - lineages(files.get(path, ""))}
+        if keyed or prior_targets != projected_targets or previous != proposed or removed_headings:
             keyed_sections.update((d["path"], d["lineage"]) for d, _ in keyed)
             keyed_sections.update((path, owner) for path, owner, _ in prior_targets | projected_targets)
             removed = prior_targets - projected_targets
             removed.update((d["path"], d["lineage"], reading.parse_citation(d["place"]).part)
                            for d, _ in keyed if d["operation"] == "remove")
-            if removed:
+            if removed or removed_headings:
                 if source_annotations is None:
                     from spec_checks import canon_spec_annotations
                     source_annotations = collections.defaultdict(list)
@@ -2938,35 +2964,30 @@ def draft_problems(design, text, root):
                         citation = reading.parse_citation(match.group(2)) if match and match.group(1) == "canon" else None
                         if citation and (citation.file, citation.path, citation.part) in removed:
                             problems.append(f"design plan step {name}: {path}, line {line}: annotation cites a removed item: {match.group(2)}")
+                        elif citation and (citation.file, citation.path) in removed_headings:
+                            problems.append(f"design plan step {name}: {path}, line {line}: annotation cites a removed heading: {match.group(2)}")
         for draft in proposed_code:
             code_drafts[draft["path"]] = [(n, line) for n, line in enumerate(draft["text"].splitlines(), 1)
                                            if reading.ANNOTATION.match(line)]
-        ordinary = [(d, w) for d, w in spans if not d.get("selector")]
-        existing = collections.Counter()
-        if compare_targets:
-            # Compare the same checks even when this is the first declaration of a role.
-            installed = prior_decisions(source)
-            coverage = {role: installed[role] for role in proposed if role in installed}
-            coverage.update(previous)
-            baseline = definitions or definitions_in(before)
-            old, _, _ = constructs.run_checks({p: before[p] for p in checked if p in before}, definitions=baseline,
-                                               citations=True, draft=True, decisions=coverage)
-            from spec_text import sections
-            old_spans = {}
-            new_spans = {}
-            for draft, where in keyed:
-                path, section = draft["path"], draft["lineage"]
-                if (path, section) not in old_spans:
-                    first, end = sections(before[path])[section]
-                    old_spans[path, section] = (draft, (path, first, end - 1, 0))
-                    new_spans[path, section] = (draft, where)
-            # Include surviving descriptions outside the edited spans in both readings.
-            touched = {d["path"] for d, _ in spans}
-            for path in before:
-                if path not in touched and durable_kind(path) == FIXTURE and "[" in before[path]:
-                    span = (None, (path, 0, len(before[path].splitlines()) - 1, 0))
-                    old_spans[path, None] = new_spans[path, None] = span
-            old += heading_findings(before, old_spans.values(), source)
+        if spans:
+            # the same checks read the files before the step and after it, a role the step first declares among them. A
+            # step changing no decision convention is compared with the reading the step before it ended on
+            if found is None or previous != proposed:
+                installed = prior_decisions(source)
+                coverage = {role: installed[role] for role in proposed if role in installed}
+                coverage.update(previous)
+                old, _, _ = constructs.run_checks({p: before[p] for p in checked if p in before},
+                                                  definitions=definitions or definitions_in(before),
+                                                  citations=True, draft=True, decisions=coverage)
+                old += heading_findings(before, source)
+            else:
+                old = found
+            if changed & {constructs.HOME, constructs.DIAGRAMS_HOME}:
+                definitions = definitions_in(files)
+            found, _, _ = constructs.run_checks({p: files[p] for p in checked if p in files}, definitions=definitions,
+                                                citations=True, draft=True)
+            found += heading_findings(files, source)
+
             def identity(finding, state, cache):
                 rule, path, line, message = finding
                 if path not in cache:
@@ -2975,44 +2996,32 @@ def draft_problems(design, text, root):
                 source_line = lines[line - 1].strip() if line and 0 < line <= len(lines) else ""
                 return rule, path, message, source_line
             old_lines, new_lines = {}, {}
-            existing.update(identity(f, before, old_lines) for f in old)
+            existing = collections.Counter(identity(f, before, old_lines) for f in old)
             migration = collections.Counter()
-            if constructs.HOME in touched and not application_research_chosen(text)[0]:
+            if constructs.HOME in changed and not application_research_chosen(text)[0]:
                 migration.update(identity(f, before, old_lines)
                                  for f in decision_migration(before, files, checked)
-                                 if constructs.in_application_specs(f[1]) and f[1] not in touched)
+                                 if constructs.in_application_specs(f[1]) and f[1] not in changed)
                 migration -= existing
             deferred = 0
-        if any(w[0] in (constructs.HOME, constructs.DIAGRAMS_HOME) for _, w in spans):
-            definitions = definitions_in(files)
-        if spans:
-            found, _, _ = constructs.run_checks({p: files[p] for p in checked if p in files}, definitions=definitions,
-                                                citations=True, draft=True)
-            if compare_targets:
-                found += heading_findings(files, new_spans.values(), source)
-                on_snippet = []
-                for finding in found:
-                    rule, path, line, message = finding
-                    if any(path == at and line and first < line <= last + 1 for _, (at, first, last, _) in ordinary):
-                        on_snippet.append(finding)
-                        continue
-                    signature = identity(finding, files, new_lines)
-                    if existing[signature]:
-                        existing[signature] -= 1
-                    elif migration[signature]:
-                        migration[signature] -= 1
-                        deferred += 1
-                    else:
-                        problems.append("design plan step %s: %s, line %s: %s: %s" % (name, path, line, rule, message))
-                if deferred:
-                    print(f"{name} leaves {deferred} application findings for migration", file=sys.stderr)
-                found = on_snippet
-            found += heading_findings(files, ordinary, source)
-            for rule, path, line, msg in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)):
-                for d, (at, first, last, lead) in ordinary:
-                    if at == path and line is not None and first + 1 <= line <= last + 1:
-                        problems.append("design plan step %s's Draft, line %d: %s: %s" % (
-                            name, d["line"] + 2 + lead + line - 1 - first, rule, msg))
+            for finding in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)):
+                rule, path, line, message = finding
+                held = [(d, first, lead) for d, (at, first, last, lead) in spans
+                        if at == path and line is not None and first + 1 <= line <= last + 1]
+                problems += ["design plan step %s's Draft, line %d: %s: %s" % (
+                    name, d["line"] + 2 + lead + line - 1 - first, rule, message) for d, first, lead in held]
+                if held:
+                    continue
+                signature = identity(finding, files, new_lines)
+                if existing[signature]:
+                    existing[signature] -= 1
+                elif migration[signature]:
+                    migration[signature] -= 1
+                    deferred += 1
+                else:
+                    problems.append("design plan step %s: %s, line %s: %s: %s" % (name, path, line, rule, message))
+            if deferred:
+                print(f"{name} leaves {deferred} application findings for migration", file=sys.stderr)
         problems += ["design plan step %s's Draft, line %d: %s" % (name, d["line"] + 2 + n, msg)
                      for d in proposed_code
                      for n, msg in annotation_findings(d["text"], files, keyed_sections, d["path"])]
@@ -5693,7 +5702,7 @@ def _clear_read_only(remove, path, _):
     remove(path)
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived
 def archive_design(value):
     """--archive-design DESIGN: archives a finished design, deleting its folder of working files,
     `.ai/tmp/<skill-name>/<design>/`, whole, then moving its design document to the `archive/` beneath its plans
@@ -5859,8 +5868,7 @@ LOG_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log En
 CUTS_SHORT = "Cuts Short"
 DIAGNOSIS_RULE = "specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]"
 # @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis
-# a diagnosis's Title fields, as its parts table gives them, and the fields a Root Cause record requires, as its
-# record type declares them
+# a diagnosis's Title fields, as its parts table gives them
 DIAGNOSIS_FIELDS = ("Design", "Design Reassessment", "Flaw Set", "Earlier Diagnoses")
 DIAGNOSIS_HOME = "specs/methodology/working-files/diagnosis.md"
 
@@ -6297,8 +6305,6 @@ def log_entry(value):
         if kind in (REQUEST, "audit-completed"):
             run = current[held["Audit"]]
             path = audit_destination(repo_root(), AUDIT_SKILLS[run.audit], run.path, fresh=kind == REQUEST)
-            if not run.path.startswith(".ai/tmp/" + AUDIT_SKILLS[run.audit] + "/") and not path.is_relative_to(design_folder(design).absolute()):
-                raise ValueError("Audit Report belongs to another design")
             if kind == "audit-completed":
                 mismatch = assignment_scope_problems(path, run.scope, run.targeted)
                 if run.audit == CODE:
@@ -7004,6 +7010,13 @@ def report_counts(rep):
     return {field: words[word] for field, word in COUNTED.items()}
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 def require(out, where, rec, key, required, condition):
     """Holds a field its condition requires to the record, and one its condition does not give out of it."""
     if required and key not in rec:
@@ -7693,8 +7706,7 @@ def departure_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement departing from a finding it settles, in Verdict, in Lies In or in Lands On,
     holding no Departure Reason, a departure in Verdict from a writer's design flaw to the verdict its Confirmed By's
     research confirmed aside; one settling a finding its writer marked a design flaw as a verdict other than a design
-    flaw or set aside on the builder's authority, dropped or its Fix Authority the builder's, naming in no Confirmed By
-    the research report confirming that verdict; and one holding a Confirmed By where it settles no such finding so, or
+    flaw or set aside, whoever has the call on it, naming in no Confirmed By the research report confirming that verdict; and one holding a Confirmed By where it settles no such finding so, or
     naming in it no report a `handed-off-judgment` entry of the design's log names. A Lands On is compared by the
     place it cites, `none` or no Lands On naming none, and a Lies In only where the finding holds one. A report the log
     holds already, settled before a field none of its Settlements holds, is refused for nothing that field is checked
@@ -7717,9 +7729,9 @@ def departure_problems(rep, ctx):
                 if place and not (place[1] is None and place[0] in research):
                     out.append((rule, "%s's %s names %s, which is no research report a %s entry of the design's log "
                                 "names" % (where, CONFIRMED_BY, s[CONFIRMED_BY].strip(), JUDGMENT)))
-            elif reported and s.get("Fix Authority") != AUTHORITIES[1]:
-                out += [(rule, "%s settles Finding %s, which its writer marked a design flaw, as %s on the builder's "
-                         "authority, and names in no %s the research report confirming that verdict"
+            elif reported:
+                out += [(rule, "%s settles Finding %s, which its writer marked a design flaw, as %s, and names in no %s "
+                         "the research report confirming that verdict"
                          % (where, f.get("Finding", ""), s.get("Verdict", "no verdict"), CONFIRMED_BY)) for f in reported]
         if DEPARTURE_REASON in s or DEPARTURE_REASON in ctx.get("written_before", ()):
             continue
@@ -7812,7 +7824,7 @@ def order_problems(rep, ctx, named):
     """-> [(rule, message)]: a Settlement or a Changed Place stating an order other than its lineage gives, as the
     canon has the design script work it out: a Settlement's from its own Lands On and from the Lands On of each finding
     it settles, taking the deeper. A Lands On counts only where the report it cites is of the design's current major
-    version and not cut short, and the change it names counts for its line whatever decision settled it, so a finding
+    version, and the change it names counts for its line whatever decision settled it, so a finding
     landing on a secondary finding's fix is tertiary whatever was approved up its line."""
     out, settling, causing = [], ctx["rule"]("Settlement"), ctx["rule"]("Causes")
     reports = dict(named, **{ctx["report_rel"]: rep})
@@ -7827,7 +7839,7 @@ def order_problems(rep, ctx, named):
         if earlier is None:
             return None
         if place[0] not in ctx["counted"]:
-            return ORDERS[0], "it lands on %s, of no report binding the design in its current major version" % value
+            return ORDERS[0], "it lands on %s, of no report of the design's current major version" % value
         return deeper(earlier), "it lands on %s, whose order is %s" % (value, earlier)
 
     for s in rep["settlements"]:
@@ -9333,13 +9345,10 @@ def script_assignment_gaps(collected, assigned):
 
 # @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
 def audit_owner(root, report):
-    """Resolve an audit under the working folder of an active design, or a standalone audit."""
+    """-> the applying design whose log requests the audit whose report stands at this path, or None for a standalone
+    audit. An audit's report stands in its own skill's folder, never in a design's. Raises ValueError for a path anywhere
+    else, and where more than one applying design claims the report."""
     parts = report.resolve().relative_to(root.resolve() / ".ai" / "tmp").parts
-    if len(parts) >= 4 and parts[2] in AUDIT_SKILLS.values():
-        design = root / ".ai" / "plans" / parts[0] / (parts[1] + ".md")
-        if not design.is_file() or not is_applying(read(design)):
-            raise ValueError("audit owner is not an applying design")
-        return design
     if len(parts) < 2 or parts[0] not in AUDIT_SKILLS.values():
         raise ValueError("expected a report inside the audit working directory")
     # The caller gives the auditor a neutral path. Resolve the owner privately from
@@ -9389,6 +9398,7 @@ def publish_audit_results(run, audit, selected, state):
     atomic_result(path.with_suffix(".cases.json"), json.dumps(bundle, indent=2).encode())
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 def audit_proof_matches(root, path, identity, row, inputs, state, run, parsed):
     name = row.get("verification")
     if not isinstance(name, str) or not re.fullmatch("[a-f0-9]{64}\\.proof\\.json", name):
@@ -9434,10 +9444,33 @@ def audit_tests(root, path):
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+def receipt_outcomes(receipt, revision):
+    """-> {case: its outcome} as a runner's XML result or an eval's graded trial gives it, or {} where the file cannot be
+    read in its form or names another revision than the one given."""
+    if receipt.suffix == ".xml":
+        results, document = read_test_report(receipt)
+        outcomes = {r["test"]: r["outcome"] for r in results or []}
+        whole = results and len(results) == len(outcomes)
+        return outcomes if whole and all(s.get("name") == revision for s in document.iter("testsuite")) else {}
+    if receipt.suffix != ".json":
+        return {}
+    try:
+        trial = json.loads(receipt.read_text(encoding="utf-8"), object_pairs_hook=unique_evidence_fields)
+    except (OSError, ValueError):
+        return {}
+    grades = trial.get("cases") if isinstance(trial, dict) and trial.get("revision") == revision else None
+    return {key: grade["status"] for key, grade in (grades.items() if isinstance(grades, dict) else ())
+            if isinstance(grade, dict) and isinstance(grade.get("basis"), str) and grade["basis"].strip()
+            and grade.get("status") in ("passed", "failed")}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=(), root=None):
-    """Each assigned case needs a completed result from the same revision and evidence of its execution."""
-    import json
+    """-> the gaps in an audit report's Case Results: each assigned case needs a completed result borne out by its
+    evidence. An outcome of the audited revision is borne out by a result naming that revision. A pass reused from an
+    earlier execution is borne out by its verification alone, and a verification given for any other script outcome is
+    checked beside its result."""
     expected = manifest.get("cases")
     if not isinstance(expected, dict) or set(expected) != set(manifest["judgments"]):
         return ["assignment lacks a case inventory for its required checks"]
@@ -9478,54 +9511,23 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
         if case in eval_cases and receipt.suffix != ".json":
             gaps.append("missing graded trial for declared eval case: " + case)
             continue
-        if receipt.suffix == ".xml" and (row["status"] == "passed" or "verification" in row):
-            if row["status"] == "failed":
-                # A failure is evidence for a finding only on its execution revision.
-                results, document = read_test_report(receipt)
-                if not results or any(s.get("name") != manifest["revision"] for s in document.iter("testsuite")):
-                    gaps.append("execution evidence disagrees or is missing: " + case)
-                    continue
-            if "verification" not in row:
-                gaps.append("execution evidence disagrees or is missing: " + case)
-                continue
-            if verification is None and root is not None:
-                try:
-                    owner = audit_owner(root, report_path)
-                    run = design_folder(owner) / "tests" if owner else test_run_folder(root)
-                    with tempfile.TemporaryDirectory(dir=report_path.parent) as tmp:
-                        collected, issue = collect_test_links(root, Path(tmp))
-                    if not issue:
-                        verification = (case_inputs(root, script_test_suites(root), collected), read_results(run), run, {})
-                except (OSError, ValueError):
-                    pass
-            if not verification or not audit_proof_matches(root, report_path, case, row, *verification):
-                gaps.append("execution evidence disagrees or is missing: " + case)
-            continue
-        if name not in receipts:
-            if receipt.suffix == ".xml":
-                results, document = read_test_report(receipt)
-                receipts[name] = {}
-                if results:
-                    suites = list(document.iter("testsuite"))
-                    current = all(suite.get("name") == manifest["revision"] for suite in suites)
-                    outcomes = {r["test"]: r["outcome"] for r in results}
-                    if current and len(results) == len(outcomes):
-                        receipts[name] = outcomes
-            elif receipt.suffix == ".json":
-                try:
-                    trial = json.loads(receipt.read_text(encoding="utf-8"), object_pairs_hook=unique_evidence_fields)
-                except (OSError, ValueError):
-                    trial = None
-                receipts[name] = {}
-                if isinstance(trial, dict) and trial.get("revision") == manifest["revision"]:
-                    grades = trial.get("cases")
-                    if isinstance(grades, dict):
-                        receipts[name] = {key: grade["status"] for key, grade in grades.items()
-                                          if isinstance(grade, dict) and isinstance(grade.get("basis"), str)
-                                          and grade["basis"].strip() and grade.get("status") in ("passed", "failed")}
-            else:
-                receipts[name] = {}
-        if receipts[name].get(case) != row["status"]:
+        verified = receipt.suffix == ".xml" and "verification" in row
+        if verified and verification is None and root is not None:
+            try:
+                owner = audit_owner(root, report_path)
+                run = design_folder(owner) / "tests" if owner else test_run_folder(root)
+                with tempfile.TemporaryDirectory(dir=report_path.parent) as tmp:
+                    collected, issue = collect_test_links(root, Path(tmp))
+                if not issue:
+                    verification = (case_inputs(root, script_test_suites(root), collected), read_results(run), run, {})
+            except (OSError, ValueError):
+                pass
+        borne_out = not verified or bool(verification) and audit_proof_matches(root, report_path, case, row, *verification)
+        if borne_out and not (verified and row["status"] == "passed"):
+            if name not in receipts:
+                receipts[name] = receipt_outcomes(receipt, manifest["revision"])
+            borne_out = receipts[name].get(case) == row["status"]
+        if not borne_out:
             gaps.append("execution evidence disagrees or is missing: " + case)
     evidence = map(dict, records(section(text, "Check Evidence Records")) or [])
     results = {row.get("Judgment"): row.get("Result") for row in evidence}
@@ -10745,11 +10747,7 @@ def phase_record(design, entries, applied, root):
 def carried_reports(entries, design=None):
     """-> [(kind, n)] for each check's entry over an apply the design was sent back from whose report binds the design
     still, one whose apply no later apply under a post-apply review has replaced."""
-    def replaced(i):
-        under = apply_under(entries, i)
-        later = next((n for n in range(under + 1, len(entries)) if entries[n][0] == "apply"), None) if under is not None else None
-        return later is not None and any(e[0] == REVIEWS[1] for e in entries[later + 1:])
-    return [(entries[i][0], entries[i][1]) for i in binding(entries, design, replaced)
+    return [(entries[i][0], entries[i][1]) for i in binding(entries, design)
             if entries[i][0] in REVIEWS + (JUDGMENT,) + AUDITS and apply_under(entries, i) is not None
             and any(e[0] == "entered" for e in entries[i + 1:])]
 
@@ -11284,12 +11282,12 @@ def steer_cut(design_text, kind, n, read_at=None):
     return any(material(e, changes) and entry_version(e) > read_at for e in before)
 
 
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def counted_reports(root, design, entries):
-    """-> the reports of the checks' entries among these of the design's current major version and not
-    cut short, whose changes count in a later finding's order; a set of steers changing the
-    goals leaves every line counting."""
+    """-> the reports a line of fixes is read through, whose changes count in a later finding's order: those of the
+    checks' entries among these of the design's current major version, whether or not a report still binds."""
     kinds = log_type()[2]
-    return {rel_to(report_file(design, entries[i][0], entries[i][1]), root) for i in binding(entries, design)
+    return {rel_to(report_file(design, entries[i][0], entries[i][1]), root) for i in of_current_major(entries)
             if report_fields(kinds.get(entries[i][0], ()))}
 
 
@@ -11317,9 +11315,10 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
     held = []
 
     def assessed():
-        """-> the Area of each Read Assessment in the report of a handed-off judgment the design's log names, read once."""
+        """-> each area assessed in the research that stands for the design, read once: the areas of the verdicts carried
+        forward from an earlier major version, then the Area of each Read Assessment in a handed-off judgment's report
+        that binds the design."""
         if not held:
-            # the research of the current major version alone stands
             admitted, _, _ = admitted_research(design, design_text, read_plan(design_text))
             held.append([p for p, _ in admitted] + [p for k, m, _ in (entries[i] for i in binding(entries, design)) if k == JUDGMENT
                          for a in load_report(design, k, m)["records"]["Read Assessments"]
@@ -11327,9 +11326,9 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
         return held[0]
 
     return {"assessed": assessed, "design_path": design, "stage": stage,
-            # a round the user ended: an adversarial round whose phase holds the approval before its entry, or one a
-            # set of steers changing the goals or the frame ended while it ran or was settled
-            # True, False, or None where a logged round's steer leaves it undecided, held then to neither rule of Causes
+            # whether the user ended the round: True of an adversarial round whose phase holds the approval before its
+            # entry, and of one a set of steers changing the goals or the frame ended while it ran or was settled; None
+            # where a logged round's steer leaves it undecided, the round then held to neither rule of Causes
             "ended": kind == REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
                 design_text, kind, n, report_version(read_report(read(path))) if path.is_file() else None)),
             "root": root, "kind": kind, "entry": "%s-%d" % (kind, n), "design": fields.get("Name", design.stem),
@@ -11919,17 +11918,16 @@ def script_check_records(root):
     for path in md_files(root):
         if not rel_to(path, root).startswith("specs/"):
             continue
-        lines, heading, fenced = read(path).replace("\r\n", "\n").split("\n"), "", False
-        for i, line in enumerate(lines):
-            if line.lstrip().startswith(("```", "~~~")):
-                fenced = not fenced
-            if line.startswith("#") and not fenced:
-                heading = line
-            named = SCRIPT_CHECK_NAMED.match(line)
-            if not named or fenced or not heading.rstrip().endswith("Script Checks"):
+        stands, heading = reading.lines(read(path).replace("\r\n", "\n")), ""
+        named = [None if ln.fenced else SCRIPT_CHECK_NAMED.match(ln.text) for ln in stands]
+        for i, line in enumerate(stands):
+            if line.kind == reading.HEADING:
+                heading = line.text
+            if not named[i] or not heading.rstrip().endswith("Script Checks"):
                 continue
-            end = next((j for j in range(i + 1, len(lines)) if SCRIPT_CHECK_NAMED.match(lines[j]) or lines[j].startswith("#")), len(lines))
-            out[named.group(1)] = set(CARRIED_BY_SKILL.findall("\n".join(lines[i:end]).partition("**Carried Out By:**")[2]))
+            end = next((j for j in range(i + 1, len(stands)) if named[j] or stands[j].kind == reading.HEADING), len(stands))
+            held = "\n".join(ln.text for ln in stands[i:end] if not ln.fenced)
+            out[named[i].group(1)] = set(CARRIED_BY_SKILL.findall(held.partition("**Carried Out By:**")[2]))
     return out
 
 
@@ -12506,6 +12504,8 @@ def pass_applies(run, record, fingerprint, identity, parsed):
     return result_matches(run, record, fingerprint, identity, parsed, "passed")
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 def result_matches(run, record, fingerprint, identity, parsed, status):
     """A failed result can support an audit finding but cannot authorize reuse."""
     if record.get("status") != status or record.get("inputs") != fingerprint:
@@ -12880,8 +12880,10 @@ def self_review_output(root, design, design_text):
     """-> the output of the design script's checks the self-review runs for its phase, under a Review Basis line while the
     proposal or the steps are reviewed. Before the apply they are --check-cited-headings, --check-scope and, once the
     steps are drafted and the design records Retired Phrases, --show-reach. At the apply they are --check-constructs on
-    each changed file holding a construct, --check-work, --check-retired-wording and --check-changed-files. Stamping an
-    applied self-review adds the output of tests_run."""
+    each changed file holding a construct, --check-work, --check-retired-wording and, where version control lists the
+    files changed, --check-changed-files, a line saying so where none does. Stamping an applied self-review adds the
+    output of tests_run."""
+    unlisted = False
     value = str(design)
     if not over_applied(log_entries(design_text)):
         runs = [("--check-cited-headings", check_cited_headings, value), ("--check-scope", check_scope_of_steps, value)]
@@ -12893,8 +12895,10 @@ def self_review_output(root, design, design_text):
         text_of = spec_texts(root)
         runs = [("--check-constructs", check_constructs, str(root / p)) for p in sorted(changes)
                 if p in text_of and any(constructs.declarations(strip_fences(text_of[p]), sections(text_of[p])))]
-        runs += [("--check-work", check_work, value), ("--check-retired-wording", check_retired_wording, value),
-                 ("--check-changed-files", check_changed_files, value)]
+        runs += [("--check-work", check_work, value), ("--check-retired-wording", check_retired_wording, value)]
+        unlisted = git_changes() is None
+        if not unlisted:
+            runs.append(("--check-changed-files", check_changed_files, value))
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         stage = review_stage(design_text, self_review=True)
@@ -12903,6 +12907,8 @@ def self_review_output(root, design, design_text):
         for flag, run, arg in runs:
             print("$ %s %s" % (flag, rel_to(arg, root)))
             print("exit %d\n" % run(arg))
+        if unlisted:
+            print("--check-changed-files not run: no version control lists the files changed\n")
     return out.getvalue()
 
 
@@ -13242,8 +13248,10 @@ def report_stamp_files(root, design_text, kind, entries, design=None):
 
 
 def report_hash(root, report_text, files, judgments=None, report_path=None, digest=None):
-    """-> the content hash of a report's text, its stamp's own field left out, and of each file given, read as it
-    stands."""
+    """-> the content hash a report's stamp holds: of the report's text, its stamp's own field left out, and of each file
+    given, read as it stands. The hash takes in three things more, each where the caller gives what it is read from: the
+    assignment beside report_path, where the report holds a Check Inventory or that file stands; the reports of
+    `judgments`, the judgments settled with the round; and `digest`, the digest of the plan."""
     if report_path is not None and (section(report_text, "Check Inventory") or report_path.with_suffix(".assignment.json").is_file()):
         files = [*files, rel_to(report_path.with_suffix(".assignment.json"), root)]
     others = [(p, (Path(root) / p).read_bytes() if (Path(root) / p).is_file() else None) for p in files]
@@ -13671,15 +13679,16 @@ def logged_places(text, kind):
 def check_changed_files(value):
     """--check-changed-files DESIGN: each file changed against the last commit, a new untracked one among them,
     outside the working files and the steps' bound, a file created under a directory a step's What names within it, a
-    user's edit or a direct edit the log names marked; -> 1 where one stands that no entry names."""
+    user's edit or a direct edit the log names marked; -> 1 where one stands that no entry names, and 2 where the design
+    is not found or the files changed cannot be listed, the project having no version control."""
     design = design_file(value)
     if design is None:
         return 2
     _, fields, _, text = read_design(design)
     changes = git_changes()
     if changes is None:
-        print("== check-changed-files %s\nno version control, so the files changed cannot be listed\n" % design.stem)
-        return 0
+        sys.stderr.write("--check-changed-files %s: no version control, so the files changed cannot be listed\n" % design.stem)
+        return 2
     created = {path for status, path in changes if status == "??" or status[0] == "A"}
     places = step_places(text)
     users, directs = logged_places(text, "user-edit"), logged_places(text, "direct-edit")
@@ -14253,6 +14262,7 @@ FLAGS = (
 )
 
 
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § What a Run Exits With
 def main(argv, plans=PLANS):
     global PLANS
     PLANS = plans

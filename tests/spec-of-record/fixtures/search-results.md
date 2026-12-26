@@ -553,7 +553,7 @@
       ```
 
   - **Fixture:** unterminated-missing-source-line \
-    **Holds:** a saved result ending immediately after a hit with no source line \
+    **Holds:** a JSON string encoding a saved result that ends immediately after a hit with no source line \
     **Snippet:**
 
       ```json

@@ -60,6 +60,24 @@ def test_an_install_over_a_verified_model_verifies_it_again_downloads_nothing_an
 
 
 @pytest.mark.action("--install-model")
+@pytest.mark.passes
+def test_an_install_removes_each_older_model_and_leaves_one_a_process_holds(work, installing, monkeypatch):
+    installed = search.install_model(work)
+    older, held = installed.parent / "model", installed.parent / "model-held"
+    older.mkdir(), held.mkdir()
+    rename = Path.rename
+
+    def renamed(folder, target):
+        if folder == held:
+            raise PermissionError("in use")
+        return rename(folder, target)
+
+    monkeypatch.setattr(Path, "rename", renamed)
+    assert search.install_model(work) == installed
+    assert {folder for folder in installed.parent.iterdir() if folder.is_dir()} == {installed, held}
+
+
+@pytest.mark.action("--install-model")
 @pytest.mark.reports
 def test_failing_install_keeps_the_previous_model_location(work, monkeypatch):
     import fastembed

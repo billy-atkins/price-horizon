@@ -42,13 +42,7 @@ The autopilot's work is shown to the user where the design's work reaches its co
 
 Each call [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides § The User's Calls`](/specs/methodology/design-workflow/design-refactor-refine.md#the-users-calls) lists stands here once, or is read as a call that does. Beside it stands the action the autopilot takes for it while the autopilot is enabled on the design. The rule holding each call settles the call as it always does. The autopilot gives the answer the action names, where the user would otherwise give it.
 
-The condition named The call holds a call that section lists. A finding is read as the most specific call naming it. The findings read as themselves are:
-- a design flaw;
-- a finding the builder cannot settle within the goals and the frame;
-- a directive a round's change presses on;
-- a post-apply review's finding lying in the design plan.
-
-A finding the design did not cause is read as the route of a problem the design did not cause. For other findings, use the call for a fix the user decides whenever the user holds that decision. Among them is a finding over applied work that is not the builder's to fix in place, settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
+The condition named The call holds a call that section lists. The call a finding is read as is decided by [`§ Autopilot § The Design Workflow's Calls § The Call a Finding Is Read As`](#the-call-a-finding-is-read-as).
 
 The table's other conditions are asked only of a fix:
 - **A goal requires its fix?** Whether its Settlement's Required By names the goals, alone or with the rules, and one of its Justifying Goals is a goal the design holds ([`specs/methodology/working-files/checks-report/settlement.md § Settlement § Requirements`](/specs/methodology/working-files/checks-report/settlement.md#requirements)).
@@ -114,3 +108,20 @@ An annotation that stops the work is one [`specs/methodology/code.md § Changing
 | "an audit's bypass" | - | - | - | - | - | - | none | |
 | "an unfinished audit" | - | - | - | - | - | - | none | |
 | "whether to archive a cited brief" | - | - | - | - | - | - | none | |
+
+#### The Call a Finding Is Read As
+
+Which call a finding is read as is decided by its answers to the questions:
+- **Caused by the design?** Whether the design caused what the finding reports. A problem it did not cause is brought to the user with its route, as [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) has it.
+- **A call of its own?** Whether the finding is one a call names: a design flaw, a finding the builder cannot settle within the goals and the frame, a directive a round's change presses on, or a post-apply review's finding lying in the design plan.
+- **The user's to decide?** Whether the user decides the finding's fix. A finding over applied work that is not the builder's to fix in place is one, settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Caused by the design?, A call of its own?, The user's to decide?
+
+| Caused by the design? | A call of its own? | The user's to decide? | Read As |
+|---|---|---|---|
+| false | - | - | the route of a problem the design did not cause |
+| true | true | - | the call naming it |
+| true | false | true | a fix the user decides |
+| true | false | false | no call, since the fix is the builder's |

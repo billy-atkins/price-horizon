@@ -149,7 +149,7 @@ def test_a_drafted_protocol_differing_from_its_role_binding_is_reported(fixtures
 def test_a_drafted_citation_resolving_to_no_heading_is_reported_at_its_line(fixtures, work, key, count):
     body = fixtures[key]
     files = {dd.constructs.HOME: fixtures["draft-decision-roles"], REGISTER: body}
-    errors = dd.heading_findings(files, [(None, (REGISTER, 0, len(body.splitlines()) - 1, 0))], work)
+    errors = dd.heading_findings(files, work)
     assert len(errors) == count
     assert errors[-1][2] == body[:body.rindex("See")].count("\n") + 1
 
@@ -1034,6 +1034,26 @@ def test_keyed_drafts_project_as_one_step(fixtures, work, monkeypatch, capsys):
     assert "docs/clock.md" in output and "sold at" in output
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_a_keyed_draft_answers_for_an_earlier_problem_on_its_own_lines_alone(fixtures, work):
+    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES)
+    fares, design = root / "docs/fares.md", root / DESIGN
+    # the fare the step replaces and the age band it leaves each hold a Type of no known kind before the step
+    fares.write_text(fares.read_text(encoding="utf-8").replace("**Type:** number", "**Type:** coins")
+                     .replace("**Type:** string", "**Type:** bands"), encoding="utf-8", newline="\n")
+    design.write_text(design.read_text(encoding="utf-8").replace("**Type:** number", "**Type:** coins"),
+                      encoding="utf-8", newline="\n")
+    text = design.read_text(encoding="utf-8")
+    problems = dd.draft_problems(DESIGN, text, root)
+    at = next(n for n, line in enumerate(text.split("\n"), 1) if "- **Name:** fare \\" in line)
+    assert len(problems) == 1 and "Draft, line %d:" % at in problems[0] and "coins" in problems[0]
+
+
 def facts_edited(work, fixtures):
     """-> (the files the first step's Drafts change, those files as they leave them, the Drafts) of the design editing
     the fares' facts by key."""
@@ -1171,13 +1191,13 @@ def test_form_reports_a_drafts_runs_when_leaving_out_a_runner_in_another_file(fi
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
 @pytest.mark.action("--check-design-form")
-@pytest.mark.passes
-def test_form_passes_a_draft_breaking_another_file(fixtures, work, monkeypatch, capsys):
-    # the Draft leaves an Effect cell of docs/crossing.md citing no Algorithm, a problem on no Snippet's lines, which
-    # no check reads before the apply
+@pytest.mark.reports
+def test_form_reports_a_draft_breaking_a_construct_of_another_file(fixtures, work, monkeypatch, capsys):
+    # the Draft leaves an Effect cell of docs/crossing.md citing no Algorithm
     root = a_design(work, fixtures, "ferry-design-drafting-the-fare-stamp-into-the-log", **FARES)
-    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
-    assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "design plan step fare-stamp-logged: docs/crossing.md, line " in out and "1 problem" in out
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -1185,12 +1205,30 @@ def test_form_passes_a_draft_breaking_another_file(fixtures, work, monkeypatch, 
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
 @pytest.mark.action("--check-design-form")
-@pytest.mark.passes
-def test_form_passes_a_draft_leaving_another_files_part_citation_matching_no_part(fixtures, work, monkeypatch, capsys):
-    # the Draft drops the Name docs/crossing.md cites the child's fare by, a problem on no Snippet's lines
+@pytest.mark.reports
+def test_form_reports_a_draft_leaving_another_files_part_citation_matching_no_part(fixtures, work, monkeypatch, capsys):
+    # the Draft drops the Name docs/crossing.md cites the child's fare by
     root = a_design(work, fixtures, "ferry-design-dropping-the-child-fares-name", **FARES)
-    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
-    assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "design plan step fares-by-age: docs/crossing.md, line " in out and "1 problem" in out
+
+
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_a_whole_file_draft_answers_for_the_citations_of_a_section_it_drops(fixtures, work, monkeypatch):
+    import spec_text
+    before = {"docs/fares.md": fixtures["fares-fares"], "docs/crossing.md": fixtures["fares-crossing"]}
+    monkeypatch.setattr(spec_text, "spec_texts", lambda source: before)
+    whole = fixtures["fares-fares"]
+    edit = dict(path="docs/fares.md", lineage=None, place="docs/fares.md", info="markdown", line=0,
+                text=whole[:whole.index("## Fares")] + whole[whole.index("## Facts"):])
+    after, placed = dd.stand_step(before, [edit])
+    monkeypatch.setattr(dd, "stood_steps", lambda *args: [({"name": "fares-dropped"}, before, after, [(edit, placed[id(edit)])], {})])
+    errors = dd.draft_problems(DESIGN, "", work)
+    assert any("step fares-dropped: docs/crossing.md, line " in e and "a heading docs/fares.md does not hold" in e for e in errors), errors
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -1283,7 +1321,10 @@ def test_form_reports_a_drafts_part_citation_matching_no_part(fixtures, work, mo
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
     out = capsys.readouterr().out
     assert "design plan step infants-fared's Draft, line 76" in out
-    assert "a part citation matches no part" in out and "[Name: Infant Fare]" in out and "1 problem" in out
+    assert "a part citation matches no part" in out and "[Name: Infant Fare]" in out
+    # the Draft takes the place of the one citation naming a fare by its Name column
+    assert "design plan step infants-fared: docs/fares.md, line " in out and "a Name column no citation" in out
+    assert "2 problems" in out
 
 
 CODE_DESIGN = ".ai/plans/implement-specs/code-design.md"

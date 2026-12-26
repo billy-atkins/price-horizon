@@ -70,7 +70,7 @@ A Name Binding is a record type ([`specs/methodology/modeling-constructs.md § C
 
 ### What a Design's Citations Read
 
-Each citation in a design names a heading its reader finds in the files the citation reads. Every part of a design but a step's Drafts cites the files as they stood before the design's apply. So it cites no heading that its own apply or a dependency's has yet to write. It goes on citing a heading that its own apply removes or retitles.
+Each citation in a design names a heading its reader finds in the files the citation reads. No part of a design but a step's Drafts cites a heading that the design's own apply or a dependency's has yet to write. Each such part goes on citing a heading that the design's own apply removes or retitles.
 
 Every reading of a design's citations reads the files this section gives, the design script's check of the headings a design cites among them. None reports a heading that the design's own apply removed or retitled. Which files a citation reads is decided by its answers to the questions:
 - **The citation stands in.** The part of the design holding the citation.

@@ -6,9 +6,9 @@ An agent may have many skills available. `specs/methodology/skills/registered-sk
 
 ## Constitutional Principles
 
-A constitutional principle (`specs/methodology/glossary/glossary.md`) binds code as it binds every other file in Spec of Record's scope. `specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed` says which files may cite one. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` says when a skill's text may. No rule, skill or instruction below the principles relaxes one. None exempts itself from one, and none overrides one.
+Which files a constitutional principle (`specs/methodology/glossary/glossary.md`) binds is decided by `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File`. `specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed` says which files may cite one. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` says when a skill's text may. No rule, skill or instruction below the principles relaxes one. None exempts itself from one, and none overrides one.
 
-A principle stands on its own from its admission. It governs all the work after it. An amendment to a constitution stands on its own the same way. The change admitting a principle states it. That change cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line. Each passage below the principles that conflicts with the principle is aligned afterward, by a migration the user hands on, spawned as a design or logged as a follow-up (`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`). Until that migration, new work follows the principle wherever such a passage conflicts with it.
+A principle stands on its own from its admission. It governs all the work after it. An amendment to a principle stands on its own the same way. The change admitting or amending a principle states it. That change cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line. Each passage below the principles that conflicts with the principle is aligned afterward, by a migration the user hands on, spawned as a design or logged as a follow-up (`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`). Until that migration, new work follows the principle wherever such a passage conflicts with it.
 
 A rule may be a constitutional principle only where it meets every requirement this section's table tests. A reader applies each requirement to the rule as stated, its own text and every exception it makes. The reader never applies one to the canon around the rule. So no principle needs the canon reconciled to be admitted. The table asks each requirement as one of its questions:
 - **Universal?** The rule holds for every change to every file in scope, with no exception.
@@ -118,7 +118,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
     **Unit:** per rule
 
   - **Name:** principle-admitted-by-its-own-change \
-    **Tests:** each change admitting a constitutional principle, or amending a constitution, stands on its own as this section has it stand. It states the principle as admitted or amended. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
+    **Tests:** each change admitting or amending a constitutional principle stands on its own as this section has it stand. It states the principle as admitted or amended. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
     **Reads:**
       - `canon-specs`
 

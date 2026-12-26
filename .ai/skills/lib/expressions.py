@@ -18,12 +18,13 @@ QUESTION = re.compile(r"[^,]*[^,\s]\?")
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # a header computing the value its column tests, DMN's input expression, and no fact's name: one holding `+`, `*`,
 # `/`, `<`, `>`, `=`, a bracket, a parenthesis, a minus between spaces, or a dot between two words, and not a question
-COMPUTING = re.compile(r'[()+*/<>=\[\]]| - |(?<=[^\W\d])\.(?=[^\W\d])')
+COMPUTING = re.compile(r"[()+*/<>=\[\]]| - |[^\W\d][\w']*\.(?=[^\W\d])")
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
-# a value as FEEL writes one, each part a group: a date, a date and time to the second with its offset, a time of day,
-# a duration of either kind; the one copy, which the construct checks read too
+# a value as FEEL writes one, each part a group: a date, a date and time to the second, a time of day, each time with
+# its offset or none, a duration of either kind; one in a named time zone is left out, since it does not write its
+# offset; the one copy, which the construct checks read too
 LITERAL = {
-    "date and time": re.compile(r'date and time\("(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|[+-]\d{2}:\d{2})"\)'),
+    "date and time": re.compile(r'date and time\("(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|[+-]\d{2}:\d{2})?"\)'),
     "date": re.compile(r'date\("(\d{4})-(\d{2})-(\d{2})"\)'),
     "time": re.compile(r'time\("(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|[+-]\d{2}:\d{2})?"\)'),
     "years and months duration": re.compile(r'duration\("(-?)P(?=\d)(?:(\d+)Y)?(?:(\d+)M)?"\)'),
@@ -42,9 +43,10 @@ AT_FORMS = (
 DURATIONS = ("days and time duration", "years and months duration")
 TEMPORAL = ("date", "date and time", "time")
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
-# the words FEEL keeps for itself, which no name opens with; the one copy, held to the file's list by keyword_findings
-KEYWORDS = {"and", "between", "else", "every", "external", "false", "for", "function", "if", "in", "instance", "not",
-            "null", "of", "or", "return", "satisfies", "some", "then", "true"}
+# the words FEEL keeps for itself, which no name opens with, in the order the file lists them; the one copy, held to the
+# file's list by keyword_findings
+KEYWORDS = ("and", "between", "else", "every", "external", "false", "for", "function", "if", "in", "instance", "not",
+            "null", "of", "or", "return", "satisfies", "some", "then", "true")
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions
 # the types' names, the longest first, as `instance of` and a function's parameter name them
@@ -797,15 +799,14 @@ class _Parser:
         return None
 
     def name(self):
-        """A name: a bound one, innermost first; then a declared fact or a built-in function, the longest matching
-        run of words winning (DMN 10.3.1.6)."""
-        for var, kind in reversed(self.bound):
-            parts = var.split()
-            if all(self.peek(k) == ("word", p) for k, p in enumerate(parts)):
-                self.i += len(parts)
-                return kind
-        for n, parts in _names_by_length(set(self.facts) | set(FUNCTIONS)):
+        """A name in scope, the longest matching run of words winning (DMN 10.3.1.6): a bound one, the innermost of two
+        named alike, before a declared fact of its name, and either before a built-in function of its name."""
+        bound = dict(self.bound)  # a name bound twice keeps the kind bound last, the innermost
+        for n, parts in _names_by_length(set(bound) | set(self.facts) | set(FUNCTIONS)):
             if all(self.peek(k)[1] == p[1] for k, p in enumerate(parts)):
+                if n in bound:
+                    self.i += len(parts)
+                    return bound[n]
                 if n in self.facts:
                     self.i += len(parts)
                     if self.used is not None:
@@ -1006,10 +1007,14 @@ def keyword_findings(text):
         return problems
     listed = {cells[0]: line for line, cells in rows}
     anchor = spans[owner][0] + 1
-    return ([(listed[word], f"a word FEEL keeps the script's copy does not hold: {word}")
-             for word in sorted(listed.keys() - KEYWORDS)] +
-            [(anchor, f"a word the script keeps the file does not list: {word}")
-             for word in sorted(KEYWORDS - listed.keys())])
+    found = ([(line, f"a word FEEL keeps the script's copy does not hold: {word}")
+              for word, line in listed.items() if word not in KEYWORDS] +
+             [(anchor, f"a word the script keeps the file does not list: {word}")
+              for word in KEYWORDS if word not in listed])
+    # the words both hold, each in its own order, the first out of its place alone reported
+    pairs = zip((w for w in listed if w in KEYWORDS), (w for w in KEYWORDS if w in listed))
+    moved = next((word for word, kept in pairs if word != kept), None)
+    return found + ([(listed[moved], f"a word FEEL keeps out of the order of the script's copy: {moved}")] if moved else [])
 
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions

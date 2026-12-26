@@ -2261,7 +2261,7 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-naming-a-search-by-meaning \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause whose change is a tactical fix naming each-season-named, a Search by meaning the builder added to the Searches part after the reviewer's, and a Settlement keeping the finding on the builder's authority \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause whose change is a tactical fix naming each-season-named, a Search by meaning standing alone in a Searches part the builder added, and a Settlement keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown
@@ -2375,7 +2375,7 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-citing-a-search-not-held \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause whose change is a tactical fix naming no-such-search, which the report does not hold, beside a Search by meaning the builder added to the Searches part, and a Settlement keeping the finding on the builder's authority \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Searches part, one Cause whose change is a tactical fix naming no-such-search, and a Settlement keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown

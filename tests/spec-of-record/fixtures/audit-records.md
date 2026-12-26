@@ -131,7 +131,7 @@
       ```
 
   - **Fixture:** quay-height-without-type \
-    **Holds:** a numeric fact giving the quay height, with the Type field omitted \
+    **Holds:** a fact giving the quay height, with no Type field \
     **Snippet:**
 
       ```markdown

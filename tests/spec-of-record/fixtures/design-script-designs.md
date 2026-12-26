@@ -1573,7 +1573,7 @@
       ```
 
   - **Fixture:** ferry-design-agreed-undrafted \
-    **Holds:** the ferry design at 1.0.0 with both agreements recorded and drafting still open \
+    **Holds:** the ferry design at 1.0.0 with both agreements recorded and drafting still open, its log opening with the history-started entry of a new design \
     **Snippet:**
 
       ```markdown
@@ -2776,7 +2776,7 @@
       ```
 
   - **Fixture:** code-design-drafted \
-    **Holds:** the design code-design whose Scope is code in progress at version 1.0.1, its steps naming `src/ferry.py`, its one Assessed Area and its step's What that file, its reports under the implementation skill's working files, and a log of three entries \
+    **Holds:** the design code-design whose Scope is code in progress at version 1.0.1, its one Assessed Area and its one step's What each `src/ferry.py`, its reports under the implementation skill's working files, and a log of three entries \
     **Snippet:**
 
       ```markdown
@@ -7312,7 +7312,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-a-table-citing-in-a-cell \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's Draft holding the guide's section The Ferry with a Decision Table written Unique, an outcome cell of its winter row opening with a citation's link \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's Draft holding the guide's section The Ferry with a Decision Table giving no Hit Policy, an outcome cell of its winter row opening with a citation's link \
     **Snippet:**
 
       ````markdown
@@ -9897,7 +9897,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-facts-leaving-out-a-fact-the-fares-name \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its first step drafting Fares, its Decision Table testing age against majority, and replacing age band with age and adding majority, and its second removing majority, and Fares, its opening reworded and its table testing against majority still \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its first step drafting Fares, its Decision Table testing age against majority, and replacing age band with age and adding majority, and its second drafting Fares again, its opening reworded and its table testing against majority still, and removing majority \
     **Snippet:**
 
       ````markdown

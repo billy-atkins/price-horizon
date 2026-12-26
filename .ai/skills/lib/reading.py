@@ -201,6 +201,11 @@ def _read(text):
             continuing_code = True
             prev = out[-1]
             continue
+        if rel >= 4:
+            # a line indented so far beneath a paragraph's line continues the paragraph, whatever it holds
+            out.append(Line(i + 1, original, TEXT, True, indent, holder, continues=holder_before == holder))
+            prev = out[-1]
+            continue
         quote = QUOTE.match(raw)
         quoted = expand(raw[quote.end():])[1] if quote else None
         m = opens_fence(quoted.lstrip(" ")) if quote else opens_fence(content)
@@ -383,31 +388,33 @@ def code_span(text):
 
 
 def spans(text):
-    """-> [(offset, the text a code span holds)] for each code span, read outside every fenced block and then within
-    each block's own lines, so a fence's backticks never pair with a span's and a span never runs across a fence or a
-    blank line. An offset is a place in the text as written."""
+    """-> [(offset, the text a code span holds)] for each code span, read within each run of lines one can run across:
+    outside a fenced block, a paragraph with the list item's line it follows, or a heading's or a table row's line;
+    within a block, its lines between two blank ones. So a fence's backticks never pair with a span's, and a stray
+    backtick changes no span outside its own run. An offset is a place in the text as written."""
     read = lines(text)
     starts_at, at = [], 0
     for ln in read:
         starts_at.append(at)
         at += len(ln.text) + 1
-    regions = [(live(text, front_matter=True), 0)]
-    for b in blocks(text):
-        run = []
-        # a line written as a fence inside a longer one is no span's text, so a block's lines are read in the runs
-        # such lines part
-        for ln in list(read[b.opens:b.closes - (1 if b.closed else 0)]) + [None]:
-            if ln is not None and not FENCE.match(ln.text.expandtabs(4).strip()):
-                run.append(ln)
-            elif run:
-                regions.append(("\n".join(x.text for x in run), starts_at[run[0].number - 1]))
-                run = []
-    out = []
-    for region, base in regions:
-        for m in SPAN.finditer(region):
-            if "\n\n" not in m.group(2):
-                out.append((base + m.start(), m.group(2)))
-    return sorted(out)
+    fences = {n for b in blocks(text) for n in ((b.opens, b.closes) if b.closed else (b.opens,))}
+    out, run = [], []
+
+    def close():
+        for m in SPAN.finditer("\n".join(ln.text for ln in run)):
+            out.append((starts_at[run[0].number - 1] + m.start(), m.group(2)))
+        run.clear()
+
+    for ln in read:
+        # a line written as a fence inside a longer one is no span's text
+        apart = (not QUOTE.sub("", ln.text).strip() or ln.kind == FRONT_MATTER or ln.number in fences
+                 or ln.kind == FENCED and FENCE.match(ln.text.expandtabs(4).strip()))
+        if apart or not (ln.continues or ln.kind == FENCED):
+            close()
+        if not apart:
+            run.append(ln)
+    close()
+    return out
 
 
 def line_at(text, offset):

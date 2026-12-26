@@ -269,3 +269,38 @@ def test_a_cell_that_is_one_expression_opening_with_not_passes(fixtures):
     for key in ("watering-need-two-negations", "watering-need-negation-beside-a-test")])
 def test_a_negation_among_several_tests_is_reported(fixtures, key):
     assert any(line == 10 and "a not given a string, not a boolean" in message for _, line, message in checked(fixtures, key)[0])
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need-a-number-against-words")
+def test_a_cell_of_another_kind_than_its_columns_values_is_reported(fixtures):
+    assert checked(fixtures, "watering-need-a-number-against-words")[0] == [(RULE, 14, "a cell outside its column's values: soil")]
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-a-depth-other-than-five")
+def test_a_negated_cell_is_not_met_by_a_value_of_another_kind(fixtures):
+    values, rows, conditions = table_of(fixtures["watering-by-a-depth-other-than-five"])
+    assert constructs.evaluate(values, rows, conditions, ["water"], {"depth": 6})["water"] == "light"
+    with pytest.raises(constructs.Undecided):
+        constructs.evaluate(values, rows, conditions, ["water"], {"depth": "deep"})
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-an-instant-with-no-offset")
+def test_two_rows_overlapping_on_an_instant_with_no_offset_are_reported(fixtures):
+    assert checked(fixtures, "watering-by-an-instant-with-no-offset")[0] == [
+        (RULE, 14, "a case two rows match, where the hit policy is Unique")]
+
+
+@pytest.mark.parametrize("header, computes", [
+    ("tier.rate", True), ("tier1.rate", True), ("grower's.rate", True), ("bed 1", False), ("tier1", False)])
+def test_a_header_with_a_dot_between_two_words_computes(header, computes):
+    assert constructs.computing(header) is computes

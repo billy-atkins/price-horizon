@@ -39,6 +39,16 @@ def test_a_basic_table_out_of_its_form_is_reported(fixtures, key, line, message)
     assert [(n, m) for _, n, m in spec_checks.table_findings(BOATS, held.text_of[BOATS], held)] == [(line, message)]
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-tables.md", "visiting-boats-table-with-headers-of-no-words")
+def test_a_header_holding_no_word_is_reported(fixtures):
+    held = scope(fixtures, {"visiting-boats-table-with-headers-of-no-words": BOATS})
+    assert [(n, m) for _, n, m in spec_checks.table_findings(BOATS, held.text_of[BOATS], held)] == [
+        (5, "a header that is no field label: " + header) for header in ("", "...", "-")]
+
+
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes

@@ -17,7 +17,7 @@ The application work the Impact holds goes to the application design the canon d
 
 A finding made in the canon design's apply may lie in the application specs. [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it. A finding handed on there is application work too, handed on the same way. So the canon design completes without editing the application specs.
 
-A design changing the specs that leaves code out of sync edits none of the code either. It records the code it leaves out of sync in its Out of Scope. That work goes to a design changing code, spawned or logged the same way. A design changing code edits none of the specs. A finding of its apply that lies in the specs goes to a design changing the specs, spawned or logged the same way.
+Whatever a design's Scope, its steps change only what [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) lets them reach. Work beyond that reach, a finding of the design's apply among it, goes to a design whose Scope takes it in, spawned or logged as [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) has it. So a design changing code edits none of the specs. A design changing the specs edits none of the code it leaves out of sync, and records that code in its Out of Scope.
 
 ### A Canon Change the Application Work Needs
 

@@ -88,6 +88,31 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
     assert "docs/tides/spring.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § What a Run Exits With
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_changed_files_that_cannot_be_listed_fail_the_run(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
+    monkeypatch.setattr(dd, "git_changes", lambda: None)
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 2
+    assert "no version control, so the files changed cannot be listed" in capsys.readouterr().err
+
+
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_a_self_review_with_no_version_control_leaves_the_changed_files_check_out(fixtures, work, monkeypatch):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
+    monkeypatch.chdir(root)
+    monkeypatch.setattr(dd, "git_changes", lambda: None)
+    output = dd.self_review_output(root, root / DESIGN, fixtures["ferry-design-applying-to-the-guide-and-the-tides"])
+    assert "$ --check-work" in output and "$ --check-changed-files" not in output
+    assert "--check-changed-files not run: no version control" in output
+
+
 def steps_naming_two_files_of_a_folder(work, fixtures):
     """-> the root of a committed project whose design's steps change the guide and the notes in one folder and state
     them nowhere else, both since changed; the fares beside them no step names."""
@@ -205,11 +230,11 @@ for case in (test_a_full_run_whose_answers_are_good_accounts_for_the_change,
 @pytest.mark.action("--check-audits")
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
 @pytest.mark.parametrize("revision, expected", [
-    pytest.param("pytest", ["execution evidence disagrees or is missing"], marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")]),
+    pytest.param("pytest", [], marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")]),
     pytest.param("next", ["execution evidence disagrees or is missing"], marks=[pytest.mark.reports, pytest.mark.reads(
         "audit-case-evidence.md", "quay-assignment-next", "quay-results-next-xml")]),
 ])
-def test_audit_requires_execution_proof_even_for_xml_naming_the_audited_revision(fixtures, work, revision, expected):
+def test_a_pass_with_no_verification_counts_only_from_a_result_of_the_audited_revision(fixtures, work, revision, expected):
     import json
     case = "scripts.guide.test_guide::test_the_quay_is_named"
     (work / "run.xml").write_text(fixtures["test-report-of-two-tests"], encoding="utf-8")
@@ -217,6 +242,16 @@ def test_audit_requires_execution_proof_even_for_xml_naming_the_audited_revision
     report = fixtures["quay-results-" + revision + "-xml"]
     gaps = dd.case_evidence_gaps(work / "audit.md", report, manifest)
     assert gaps == [reason + ": " + case for reason in expected]
+
+
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+def test_a_report_in_a_designs_folder_is_no_audits(fixtures, work):
+    root = project(work, fixtures, {"ferry-design-applying": DESIGN})
+    with pytest.raises(ValueError, match="expected a report inside the audit working directory"):
+        dd.audit_owner(root, root / (".ai/tmp/design-specs/%s/audit-specs/run.md" % NAME))
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]

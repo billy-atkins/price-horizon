@@ -13,7 +13,7 @@ A Skill Registration registers one skill and names the homes of the rules it ser
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Skill | true | true | | text | the skill's name, the name of its folder under [`.ai/skills/`](/.ai/skills) |
-| The Rules It Serves | false | true | | text | the homes of the rules the skill serves, as a list, an item to each home |
+| The Rules It Serves | false | true | | text | the homes of the rules the skill serves, as a list, an item to each home: each home its `## Workflow` cites, the definition a Construct field cites aside, and each home a check it carries out enforces |
 
 ### Skill Registrations
 
@@ -27,12 +27,17 @@ A Skill Registration registers one skill and names the homes of the rules it ser
     **The Rules It Serves:**
       - [`specs/methodology/diagrams.md § Diagrams`](/specs/methodology/diagrams.md#diagrams)
       - [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback)
+      - [`specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`](/specs/methodology/semantic-check-methods/diagram-currency.md#diagram-currency)
+      - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder)
 
   - **Skill:** setup-spec-of-record \
     **The Rules It Serves:**
-      - [`§ Registered Skills § Running a registered skill`](#running-a-registered-skill)
+      - [`§ Registered Skills`](#registered-skills)
       - [`specs/methodology/scope/agent-agnostic.md § Agent Agnostic`](/specs/methodology/scope/agent-agnostic.md#agent-agnostic)
       - [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback)
+      - [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File`](/specs/methodology/scope/what-spec-of-record-governs.md#the-rules-that-reach-a-file)
 
   - **Skill:** survey-project-for-specs \
     **The Rules It Serves:**
@@ -40,6 +45,11 @@ A Skill Registration registers one skill and names the homes of the rules it ser
       - [`specs/methodology/spec-placement/environments.md § Environments`](/specs/methodology/spec-placement/environments.md#environments)
       - [`specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure`](/specs/methodology/spec-placement/product-module.md#project-structure)
       - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)
+      - [`§ Registered Skills § Running a registered skill`](#running-a-registered-skill)
+      - [`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback)
+      - [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)
+      - [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)
 
   - **Skill:** design-specs \
     **The Rules It Serves:**
@@ -49,6 +59,9 @@ A Skill Registration registers one skill and names the homes of the rules it ser
   - **Skill:** manage-follow-ups \
     **The Rules It Serves:**
       - [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up)
+      - [`§ Registered Skills § Running a registered skill`](#running-a-registered-skill)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
 
   - **Skill:** implement-specs \
     **The Rules It Serves:**
@@ -77,6 +90,20 @@ A Skill Registration registers one skill and names the homes of the rules it ser
       - [`specs/methodology/design-workflow/cold-agent-briefs.md § A Review's Brief`](/specs/methodology/design-workflow/cold-agent-briefs.md#a-reviews-brief)
       - [`specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief`](/specs/methodology/design-workflow/cold-agent-briefs.md#a-research-brief)
       - [`specs/methodology/design-workflow/reviews-effort.md § A Review's Effort`](/specs/methodology/design-workflow/reviews-effort.md#a-reviews-effort)
+      - [`specs/AGENTS.md`](/specs/AGENTS.md)
+      - [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure)
+      - [`specs/methodology/design-workflow/builders-steps.md § The Builder's Steps`](/specs/methodology/design-workflow/builders-steps.md#the-builders-steps)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
+      - [`specs/methodology/working-files/design-goal.md § Design Goal`](/specs/methodology/working-files/design-goal.md#design-goal)
+      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step`](/specs/methodology/working-files/design-plan-step.md#design-plan-step)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision)
+      - [`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation)
+      - [`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)
+      - [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence)
+      - [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code)
+      - [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)
 
   - **Skill:** search-spec-of-record-scope \
     **The Rules It Serves:**
@@ -89,6 +116,17 @@ A Skill Registration registers one skill and names the homes of the rules it ser
       - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)
       - [`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search)
       - [`specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording`](/specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md#a-passage-still-stating-replaced-wording)
+      - [`§ Registered Skills § Running a registered skill`](#running-a-registered-skill)
+      - [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)
+      - [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)
+      - [`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-review-reads)
+      - [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references)
+      - [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#a-definition-and-its-instances)
+      - [`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability)
+      - [`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack)
 
   - **Skill:** audit-spec-implementation \
     **The Rules It Serves:**
@@ -97,6 +135,20 @@ A Skill Registration registers one skill and names the homes of the rules it ser
       - [`specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes`](/specs/methodology/spec-placement/index-architecture-detail.md#what-an-overview-describes)
       - [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views)
       - [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check)
+      - [`specs/AGENTS.md`](/specs/AGENTS.md)
+      - [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)
+      - [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)
+      - [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure)
+      - [`specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`](/specs/methodology/design-workflow/audit-assignment.md#an-audit-assignment)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
+      - [`specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs`](/specs/methodology/semantic-check-methods/code-against-its-specs.md#the-code-against-its-specs)
+      - [`specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code`](/specs/methodology/semantic-check-methods/technical-overview-against-the-code.md#the-technical-overview-against-the-code)
+      - [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact)
+      - [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code)
+      - [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)
+      - [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
 
 ### Running a registered skill
 

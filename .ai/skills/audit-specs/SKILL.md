@@ -5,7 +5,7 @@ description: Audit the project against the rules that govern it by reading it. U
 
 # Auditing the specifications
 
-The methodology and `specs/AGENTS.md` govern the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. This skill reads no code. Checking that those rules held splits into separate jobs.
+The methodology and `specs/AGENTS.md` govern the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. This skill checks that those rules held, and leaves the application's code to `.ai/skills/audit-spec-implementation/`. The checking splits into separate jobs.
 
 A script decides whether a citation resolves, whether a front matter list is sorted and whether a fenced block is well-formed. Everything that has gone wrong here was a statement that resolved perfectly and was wrong anyway. A blueprint omitting the security control its own directory calls primary passes every mechanical check ever written.
 
@@ -119,22 +119,6 @@ The script checks the conditions in `specs/methodology/audit-script-checks.md §
 
 **The script's scope.** The pre-pass, `--check-scope`, reads the operative files (`specs/methodology/glossary/glossary.md`) that `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` names, the application's code and the tests' folder aside. These files are the script's scope. The shared listing of operative files finds the Markdown among them. It takes each spec that the index tables name, from `specs/index.md` down, and each Markdown file of the other places the scope names. The pre-pass also reads the code of each registered skill and the code the skills share. One check reads the project's `.gitignore`: the check that keeps the working files out of version control.
 
-**What checks another file.** The pre-pass reads no working file, as `specs/methodology/scope/rules-and-skills.md § Rules and Skills` has no audit read one. Which script checks a file is decided by the kind of file it is.
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The file \
-**Input Values:**
-  - The file: "a file of the script's scope", "the application's code", "a fixture file or another file of the tests' folder", "a design's plan", "a share, an answers file or the kept answers", "a report a design's log names"
-
-| The file | Checked By |
-|---|---|
-| "a file of the script's scope" | this skill's `--check-scope` |
-| "the application's code" | the script of `.ai/skills/audit-spec-implementation/` |
-| "a fixture file or another file of the tests' folder" | the `--check-tests` of `.ai/skills/design-specs/` and `.ai/skills/implement-specs/`, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` has those checks made |
-| "a design's plan" | the script of the skill that writes it, `.ai/skills/design-specs/` or `.ai/skills/implement-specs/` |
-| "a share, an answers file or the kept answers" | this skill's `--join-answers` |
-| "a report a design's log names" | the `--check-handed-back`, `--take-up-report`, `--check-settled-report` and `--stamp-settled-report` of `.ai/skills/design-specs/` and `.ai/skills/implement-specs/`, as `specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks` has a report checked |
-
 **Candidates.** `--list-candidates` lists places to read for these audits:
 - Ordinals and counts
 - Markup
@@ -148,6 +132,28 @@ The script checks the conditions in `specs/methodology/audit-script-checks.md §
 The candidates print apart from the findings. A candidate list decides nothing (`specs/methodology/glossary/glossary.md`).
 
 **A run's sub-scopes.** Given `--sub-scope` with one or more of the sub-scopes `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews` has an audit given, `--check-scope` reports only the findings and warnings lying in those sub-scopes' files, and `--list-candidates` lists only the candidates lying in them, each file placed as the tree places it for a run. Its checks still run over the whole of the script's scope, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read` has a script check read. A file inside the selected sub-scopes can contain a broken citation to a file outside them. Given no sub-scope, it reports every finding, warning and candidate.
+
+### Which Script Checks a File
+
+The pre-pass reads no working file, as `specs/methodology/scope/rules-and-skills.md § Rules and Skills` has no audit read one. Which script checks a file is decided by the kind of file it is. A specs audit's working file is a share, an answers file, the kept answers or a report no design's log names.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** The file \
+**Input Values:**
+  - The file: "a file of the script's scope", "the application's code", "a fixture file or another file of the tests' folder", "a design's plan", "a report a design's log names", "a specs audit's working file", "a code audit's report no design's log names", "the follow-up list", "a survey's brief", "any other working file"
+
+| The file | Checked By |
+|---|---|
+| "a file of the script's scope" | this skill's `--check-scope` |
+| "the application's code" | the script of `.ai/skills/audit-spec-implementation/` |
+| "a fixture file or another file of the tests' folder" | the `--check-tests` of `.ai/skills/design-specs/` and `.ai/skills/implement-specs/`, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` has those checks made |
+| "a design's plan" | the script of the skill that writes it, `.ai/skills/design-specs/` or `.ai/skills/implement-specs/` |
+| "a report a design's log names" | the `--check-handed-back`, `--take-up-report`, `--check-settled-report` and `--stamp-settled-report` of `.ai/skills/design-specs/` and `.ai/skills/implement-specs/`, as `specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks` has a report checked |
+| "a specs audit's working file" | this skill's `--join-answers` |
+| "a code audit's report no design's log names" | the `--check-report` of `.ai/skills/audit-spec-implementation/` |
+| "the follow-up list" | the `--check-follow-ups` of `.ai/skills/manage-follow-ups/` |
+| "a survey's brief" | the `--check-brief` of `.ai/skills/survey-project-for-specs/` |
+| "any other working file" | no script |
 
 ## What is deliberately not audited
 

@@ -2,7 +2,7 @@
 methodology, by a section or by the whole file, nor the methodology a product spec."""
 import pytest
 
-from audit_set import messages, scope, spec_checks
+from audit_set import constructs, messages, scope, spec_checks
 
 pytestmark = [pytest.mark.reads("audit-directions.md", "product-berths"),
               pytest.mark.reads("audit-layered-indexes.md", "index-of-a-layered-harbor-guide", "index-of-the-harbor-application",
@@ -28,6 +28,16 @@ def harbor(fixtures, path=None, key=None):
 @pytest.mark.reads("audit-directions.md", "method-tides", "moorings-citing-berths")
 def test_a_product_spec_citing_a_product_spec_passes(fixtures):
     held = harbor(fixtures)
+    assert spec_checks.direction_findings(MOORINGS, held.text_of[MOORINGS], held) == []
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-directions.md", "method-tides", "moorings-holding-a-nested-table")
+def test_a_nested_constructs_field_citing_its_definition_passes(fixtures):
+    held = harbor(fixtures, MOORINGS, "moorings-holding-a-nested-table")
+    held.known = held.known | {constructs.HOME}  # the definitions stand in the scope, as in any project
     assert spec_checks.direction_findings(MOORINGS, held.text_of[MOORINGS], held) == []
 
 

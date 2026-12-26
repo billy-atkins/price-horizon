@@ -16,11 +16,9 @@ A Goal Judgment is a reader's judgment of one goal of the design, in the version
 
 **An answer.** Each answer is `met` or the key of a design flaw. The flaw is one the reader upheld in the same report, on that item and that question. A single finding may establish more than one failure.
 
-**The comparison bases.** A full review states how the design's goals were compared with the goals an earlier review read. It states the same of the design's frame parts, apart from the goals. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of the Goal and Frame Evidence § Which Comparison Is Available`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#which-comparison-is-available) decides which comparison is available:
-- **Goal Comparison.** It holds `compared with reviewed goals` where the reviewed set of goals can be verified.
-- **Frame Comparison.** It holds `compared with reviewed frame` where the reviewed set of frame parts can be verified.
-
-Each otherwise holds `reviewer's account only`.
+**The comparison bases.** A comparison basis says how what the reader judged was compared with what an earlier review read. The Goal Comparison compares the design's goals. The Frame Comparison compares its frame parts, apart from the goals. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of the Goal and Frame Evidence § Which Comparison Is Available`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#which-comparison-is-available) decides which of its values each holds:
+- **Goal Comparison.** `compared with reviewed goals` or `reviewer's account only`.
+- **Frame Comparison.** `compared with reviewed frame` or `reviewer's account only`.
 
 ### A Directional Judgment
 

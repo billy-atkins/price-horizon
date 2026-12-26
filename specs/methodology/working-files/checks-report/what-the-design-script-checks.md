@@ -137,7 +137,7 @@ Of each Settlement, the design script checks what [`specs/methodology/working-fi
 - its Fix Authority, its User Decision, its Sift and its Kept As stand where the Required column of a Settlement's fields calls for them, and nowhere else;
 - each kept Sift names in its Kept As, for each Finding it settles, a record of the design's Kept Observations whose Source names that Finding;
 - each departure from a finding it settles, in Verdict, in Lies In or in Lands On, holds its Departure Reason;
-- its Confirmed By, where it settles a design flaw as another verdict on the builder's authority or drops it, names a research report that a `handed-off-judgment` entry of the design's log names.
+- its Confirmed By stands where the Required column of a Settlement's fields calls for it, and nowhere else, and names a research report that a `handed-off-judgment` entry of the design's log names.
 
 **A fix the user approves.** [`specs/methodology/working-files/checks-report/settlement.md § Settlement § User Decisions`](/specs/methodology/working-files/checks-report/settlement.md#user-decisions) says which decision approves a fix a goal requires, and which approves any other. The script reads from the Settlement's Required By whether a goal requires the fix.
 
@@ -296,7 +296,7 @@ Whether the script runs a Search, and what it holds the Search to, is decided by
 | "a navigation lookup, as research is read together" | - | not run | nothing, and it gives no evidence and no coverage |
 | "an evidence search, as research is read together" | - | as asked, or a verified current result is used again | each current match has coverage, and each answer that rests on the search still stands |
 
-No later cycle runs a Search of a report other than research's. A search narrowed to some paths cannot show that it found every place outside them.
+Once a report's entry is appended, no check runs a Search of the report again, unless the report is one of research. A search narrowed to some paths cannot show that it found every place outside them.
 
 **The question a Search asks.** Where the search refuses what a Search asked, the report is refused. A Search of research must also ask something. Its term or passage yields a word, its citation resolves, and each path it is narrowed to holds a file of its Target. Outside research, a Search that asks nothing gives no place.
 
@@ -386,3 +386,7 @@ The builder takes the gaps in as [`specs/methodology/design-workflow/design-refa
 #### The Results Kept at Approval
 
 At the plan's approval, the script saves the verified results of the research's Searches in the design's temporary folder, under `research/{version}.json`. It saves each result by its original report and its Search's key. An inspection after the approval reads the results from that file. A missing or changed original report leaves a gap. A derived inspection view may be rebuilt. Neither the places the original report records nor a search of the applied files ever stands in for the saved results.
+
+### What a Run Exits With
+
+A run of the design script exits with 0 only where it did what was asked and found no problem to report. Any other run exits with a status above 0 and prints the reason. A run that refuses or cannot do its work is one of those. So a caller can gate its work on whether the status is 0, and takes nothing more from it. A candidate is no problem, and neither is what an action only shows. A run given several actions exits with the highest status among them.

@@ -138,11 +138,11 @@
 
 ## Design Log Entries
 
-{the entries `--log-entry` appends (`specs/methodology/working-files/design-log-entry.md § Design Log Entry`)}
+{this section only once the design's first entry is appended, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has it, left out with its heading until then. It holds the entries `--log-entry` appends (`specs/methodology/working-files/design-log-entry.md § Design Log Entry`).}
 
 ## Out of Scope
 
-- **{what the item leaves out}.** {why it is left out, and where it goes where it is a stage or hands work on} ({the citation of the steer approving it, whose Changes holds `Out of Scope item`}). {what of the design's own words could be read to include it} (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)
+- **{what the item leaves out (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)}.** {why it is left out, and where it goes where it is a stage or hands work on (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} ({the citation of the steer approving it, whose Changes holds `Out of Scope item` (`specs/methodology/working-files/steering-decision.md § Steering Decision`)}).
 
 ## Kept Observations
 

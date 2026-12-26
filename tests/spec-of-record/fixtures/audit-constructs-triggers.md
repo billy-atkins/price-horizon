@@ -132,7 +132,7 @@
       ```
 
   - **Fixture:** bread-order-at-one-day-spaced-two-ways \
-    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two transitions from ready are taken at the pickup day, one trigger written with one space before its `+` and the other with two, each guarded by a comparison of the loaves left with the loaves ordered, and a Facts section declaring the three \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two transitions from ready are taken the day after the pickup day, one trigger written with one space before its `+` and the other with two, each guarded by a comparison of the loaves left with the loaves ordered, and a Facts section declaring the three \
     **Snippet:**
 
       ```markdown

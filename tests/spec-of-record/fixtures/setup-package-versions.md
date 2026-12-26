@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** workspace-package-series \
-    **Holds:** the package names and synthetic release series read by the workspace check, with fastembed on series 99.42, the other packages on 99.41, and Python on the series the test gives in place of `{python}` \
+    **Holds:** the package names and synthetic release series read by the workspace check, with fastembed on series 99.42, the other packages on 99.41, and the placeholder `{python}` as Python's \
     **Snippet:**
 
       ```markdown

@@ -48,12 +48,12 @@ Option A is always shown. It is "Required only", the required sub-scopes alone, 
 
 #### The Sub-scopes of a Design's Audit
 
-A design's files are the files its steps' What names and, once its apply has begun, the files its apply changed, its changes read as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has them read. A change its work did not make is not among them. The design's sub-scopes are those the tree of scopes ([`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)) gives its files for a design's change under the design's Scope. They are its required sub-scopes, and the default of its audit, targeted or full. The questions ask of the design's files that a leaf names by its path:
+A design's files are the files its steps' What names and, once its apply has begun, the files its apply changed, its changes read as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has them read. A change its work did not make is not among them. The design's sub-scopes are those the tree of scopes ([`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)) gives its files for a design's change under the design's Scope. They are its required sub-scopes, and the default of its audit, targeted or full. The questions ask of the design's files that a leaf names by its path, and of those no scope names:
 - **Core canon changed?** Whether `core-canon` names one of them.
 - **Skills changed?** Whether `skills` names one.
 - **Application specs changed?** Whether `application-specs` names one.
 - **Documentation changed?** Whether `documentation` names one.
-- **Other files changed?** Whether one lies in `other` for the design's change, as the tree has a file no scope names lie there.
+- **Other files changed?** Whether `other` names one, or no scope names one. The tree has a file no scope names lie in `other` for the design's change.
 
 Each row names one of the design's sub-scopes and the sub-scopes downstream of it. A canon change's impact on the application specs is assessed in a run of its own given `application-specs`. That run is made once the canon changes are complete, so it reads many changes together.
 

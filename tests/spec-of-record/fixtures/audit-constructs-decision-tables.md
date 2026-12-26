@@ -324,7 +324,7 @@
       ```
 
   - **Fixture:** watering-unique \
-    **Holds:** a Unique watering table with no default \
+    **Holds:** a Unique watering table with no default, whose two rows give any soil but clay light water in winter and heavy water in summer, so no row matches clay \
     **Snippet:**
 
       ```markdown
@@ -403,7 +403,7 @@
       ```
 
   - **Fixture:** watering-first \
-    **Holds:** a garden decision table using First and the columns soil, season, water \
+    **Holds:** a garden decision table using First, whose three rows all match sand in summer, giving heavy water, then light, then little \
     **Snippet:**
 
       ```markdown
@@ -423,7 +423,7 @@
       ```
 
   - **Fixture:** watering-rule-order \
-    **Holds:** a garden decision table using Rule order and the columns soil, season, water \
+    **Holds:** a garden decision table using Rule order, whose three rows all match sand in summer, giving heavy water, then light, then little \
     **Snippet:**
 
       ```markdown
@@ -443,7 +443,7 @@
       ```
 
   - **Fixture:** watering-output-order \
-    **Holds:** a garden decision table using Output order and the columns soil, season, water \
+    **Holds:** a garden decision table using Output order, whose three rows all match sand in summer, giving heavy water, then light, then little, and whose Output Values rank the three the other way round \
     **Snippet:**
 
       ```markdown
@@ -464,7 +464,7 @@
       ```
 
   - **Fixture:** bed-tasks \
-    **Holds:** a garden decision table using Collect and the columns soil, season, task \
+    **Holds:** a garden decision table using Collect, whose two rows give a clay bed aerate in any season and any bed mulch in winter, so both match clay in winter and neither matches sand in summer \
     **Snippet:**
 
       ```markdown
@@ -503,7 +503,7 @@
       ```
 
   - **Fixture:** frost-tasks \
-    **Holds:** a garden decision table using Unique and the columns frost?, task \
+    **Holds:** a garden decision table using Unique, whose two rows give cover where there is frost and water where there is none \
     **Snippet:**
 
       ```markdown
@@ -522,7 +522,7 @@
       ```
 
   - **Fixture:** rainfall-shortfall \
-    **Holds:** a garden decision table using Unique and the columns rainfall, water \
+    **Holds:** a garden decision table using Unique, whose two rows test the rainfall against the weekly need, giving the shortfall below it and none otherwise \
     **Snippet:**
 
       ```markdown
@@ -541,7 +541,7 @@
       ```
 
   - **Fixture:** litres-sum \
-    **Holds:** a garden decision table using Collect sum and the columns soil, season, litres \
+    **Holds:** a garden decision table using Collect sum, whose two rows, clay in any season giving 2 litres and any soil in winter giving 3, both match clay in winter \
     **Snippet:**
 
       ```markdown
@@ -560,7 +560,7 @@
       ```
 
   - **Fixture:** litres-count \
-    **Holds:** a garden decision table using Collect count and the columns soil, season, litres \
+    **Holds:** a garden decision table using Collect count, whose two rows, clay in any season giving 2 litres and any soil in winter giving 3, both match clay in winter \
     **Snippet:**
 
       ```markdown
@@ -579,7 +579,7 @@
       ```
 
   - **Fixture:** litres-min \
-    **Holds:** a garden decision table using Collect min and the columns soil, season, litres \
+    **Holds:** a garden decision table using Collect min, whose two rows, clay in any season giving 2 litres and any soil in winter giving 3, both match clay in winter \
     **Snippet:**
 
       ```markdown
@@ -598,7 +598,7 @@
       ```
 
   - **Fixture:** litres-max \
-    **Holds:** a garden decision table using Collect max and the columns soil, season, litres \
+    **Holds:** a garden decision table using Collect max, whose two rows, clay in any season giving 2 litres and any soil in winter giving 3, both match clay in winter \
     **Snippet:**
 
       ```markdown
@@ -793,4 +793,66 @@
           **Type:** string \
           **Values:** "clay", "loam", "sand" \
           **Means:** the bed's soil
+      ```
+
+  - **Fixture:** watering-need-a-number-against-words \
+    **Holds:** a file titled Watering of one section, Watering Need, declaring a Decision Table with a Conditions field naming soil and an Input Values list giving soil every word but "clay", whose first row, on line 14, tests the number 5 and whose second row, on line 15, tests sand \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Watering Need
+
+      How much water a garden bed is given, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil \
+      **Input Values:**
+        - soil: not("clay")
+
+      | soil | water |
+      |---|---|
+      | 5 | light |
+      | sand | heavy |
+      ```
+
+  - **Fixture:** watering-by-a-depth-other-than-five \
+    **Holds:** a file titled Watering of one section, Watering Need, declaring a Decision Table with a Conditions field naming depth, whose one row tests any depth but the number 5 \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Watering Need
+
+      How much water a garden bed is given, by its depth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** depth
+
+      | depth | water |
+      |---|---|
+      | not(5) | light |
+      ```
+
+  - **Fixture:** watering-by-an-instant-with-no-offset \
+    **Holds:** a file titled Watering of one section, Watering Need, declaring a Decision Table with a Conditions field naming planted, whose two rows, on lines 13 and 14, test a date and time before nine and before ten of one morning, each written with no offset, so both take an hour before nine \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Watering Need
+
+      How much water a garden bed is given, by when it was planted.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** planted \
+      **Default Output:** little
+
+      | planted | water |
+      |---|---|
+      | < date and time("2024-07-01T09:00:00") | light |
+      | < date and time("2024-07-01T10:00:00") | heavy |
       ```

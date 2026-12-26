@@ -133,3 +133,35 @@
       def bake(loaf):
           return loaf
       ```
+
+  - **Fixture:** loaves-spec-showing-a-check-in-a-nested-fence \
+    **Holds:** a spec on loaves whose Script Checks subsection holds a fenced example of a Markdown file, itself holding a fenced Script Check record named loaf-cooled, and after it one Script Check record, loaf-proved-an-hour, carried out by `bake-bread` \
+    **Snippet:**
+
+      `````markdown
+      # Loaves
+
+      ## Proving
+
+      A loaf proves for an hour.
+
+      ### Script Checks
+
+      ````markdown
+      ```markdown
+      **Records:**
+        - **Name:** loaf-cooled \
+          **Carried Out By:**
+            - `.ai/skills/cool-bread/` `--check-cooling`
+      ```
+      ````
+
+      **Records:**
+        - **Name:** loaf-proved-an-hour \
+          **Tests:** every loaf's proving lasts an hour, as the Proving rule has it \
+          **Reads:**
+            - `canon-specs`
+
+          **Carried Out By:**
+            - `.ai/skills/bake-bread/` `--check-proving`
+      `````

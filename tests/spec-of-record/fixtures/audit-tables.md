@@ -237,3 +237,17 @@
         |---|---|
         | Curlew | Whitby |
       ```
+
+  - **Fixture:** visiting-boats-table-with-headers-of-no-words \
+    **Holds:** a Markdown file titled Visiting Boats holding a table on line 5 whose headers are Boat, a blank, an ellipsis and a hyphen \
+    **Snippet:**
+
+      ```markdown
+      # Visiting Boats
+
+      **Reference Key:** Boat
+
+      | Boat |  | ... | - |
+      |---|---|---|---|
+      | Curlew | Dover | nine | two |
+      ```

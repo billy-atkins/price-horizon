@@ -489,9 +489,9 @@ def quoted_values(cell):
 
 
 def _value(s):
-    """A number, or a FEEL date, date and time to the second with its offset, time of day or duration -> (its
-    place on one line of its kind, its kind); None for anything else, a date or a time that does not exist
-    among it."""
+    """A number, or a FEEL date, date and time to the second, time of day or duration -> (its place on one line of its
+    kind, its kind), a time written with no offset placed as UTC; None for anything else, a date or a time that does not
+    exist among it, and one in a named time zone, whose offset it does not write."""
     s = s.strip()
     at = re.fullmatch(r'@"([^"]*)"', s)
     if at:
@@ -505,7 +505,7 @@ def _value(s):
         m = DATE_TIME.fullmatch(s)
         if m:
             *parts, frac, off = m.groups()
-            tz = timezone.utc if off == "Z" else timezone(
+            tz = timezone.utc if off in (None, "Z") else timezone(
                 (1 if off[0] == "+" else -1) * timedelta(hours=int(off[1:3]), minutes=int(off[4:6])))
             return datetime(*map(int, parts), tzinfo=tz).timestamp() + float(frac or 0), "date and time"
         m = TIME.fullmatch(s)
@@ -622,7 +622,8 @@ def symbolic(cell):
 def matches(cell, x, absent=False):
     """-> whether a value, or an absent one, meets a cell. `absent` says whether the column's values hold an absent one,
     which `-` then meets. A test against a fact whose value is not given is no hit, so a check reading what a cell
-    matches sets such a cell aside first."""
+    matches sets such a cell aside first. A test of a word against a number, or of a number against a word, gives null,
+    and `not` of null is null, so a negated cell holding one is never met."""
     neg, tests = cell
     if neg and ("unknown",) in tests:
         return False
@@ -632,6 +633,8 @@ def matches(cell, x, absent=False):
         return all(t[0] == "is" or t[0] == "sym" and t[1].startswith("=") for t in tests)
     hit = False
     for test in tests:
+        if neg and test[0] in ("is", "iv") and isinstance(x, str) != isinstance(test[1], str):
+            return False
         if test[0] == "any":
             hit = True
         elif test[0] == "is":
@@ -669,6 +672,7 @@ def _points(*cells):
     return sorted(words) + ["\x00a value no cell names"] + tail
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def overlap(a, b):
     """Whether one case can match both cells; a cell testing against a fact is set aside, never overlapping."""
     if symbolic(a) or symbolic(b):
@@ -680,10 +684,14 @@ def overlap(a, b):
 FORM_OPENING = re.compile(r'not\(|[<>=!\[\]\("@{]|-$|(?:date and time|date|time|duration)\(')
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 def outside(cell, dom):
-    """Whether a cell names a value its column's Input Values do not hold, or matches none they hold."""
+    """Whether a cell names a value its column's Input Values do not hold, one of another kind among them, or matches none
+    they hold."""
     if symbolic(cell):
         return False
+    if _kind(dom) and not _kind(cell) <= _kind(dom):
+        return True
     if any(not matches(dom, t[1]) for t in cell[1] if t[0] == "is"):
         return True
     if any(t[0] == "null" for t in cell[1]) and not matches(dom, NULL):
@@ -1520,13 +1528,33 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
     nothing; a description citing another machine's whole section names it so; one machine at most; no machine
     governing itself; no protocol machine's state governed; no governed state terminal; and a governed state left, of
     its transitions with no trigger, as its machine's exits have it. A transition with a trigger is UML's group
-    Transition, which the form leaves free. `citation` and `resolve` are the citation check's own."""
-    machines = {}
+    Transition, which the form leaves free. A machine extending another governs with its base's states and its own, read
+    as one machine, and its own states are left unchecked, its tables holding a part of a machine. `citation` and
+    `resolve` are the citation check's own."""
+    machines, bases, states_of = {}, {}, {}
     for r, body in text_of.items():
         for line, name, fields, tables, lineage in placed_declarations(strip_fences(body), sections(body)):
-            if name == "State Machine" and len(tables) == 2 and not extends(fields):
-                protocol = dict((k, v) for _, k, v in fields).get("Protocol") == answers("State Machine.Protocol")[0]
-                machines[(r, lineage)] = (protocol, tables)
+            if name != "State Machine":
+                continue
+            values = dict((k, v) for _, k, v in fields)
+            if extends(fields):
+                bases[(r, lineage)] = [resolve(c, r) for c in citation.findall(values["Extends"])]
+            elif len(tables) == 2:
+                machines[(r, lineage)] = (values.get("Protocol") == answers("State Machine.Protocol")[0], tables)
+            else:
+                continue
+            states_of[(r, lineage)] = [row for t in tables if t["header"][:1] == ["State"] for _, row in t["rows"]]
+
+    def with_bases(key):
+        """The machine `key` with every machine it extends."""
+        todo, got = [key], []
+        while todo:
+            at = todo.pop()
+            if at not in got:
+                got.append(at)
+                todo += bases.get(at, [])
+        return got
+
     governs = {}
     for (r, lineage), (protocol, (states, transitions)) in machines.items():
         header = transitions["header"]
@@ -1545,13 +1573,13 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
                     found.append((SUBMACHINE, r, ln, f"a part of a machine cited after the words governed by: {row[0]}"))
             keys = [resolve(c, r) for c in named if "[" not in c]
             for key in keys:
-                if key not in machines:
+                if key not in states_of:
                     found.append((SUBMACHINE, r, ln, f"the words governed by naming no State Machine: {row[0]}"))
             for c in citation.findall(row[1]):
                 key = resolve(c, r)
-                if "[" not in c and key in machines and key != (r, lineage) and c not in named:
+                if "[" not in c and key in states_of and key != (r, lineage) and c not in named:
                     found.append((SUBMACHINE, r, ln, f"a state citing a machine's whole section without the words governed by: {row[0]}"))
-            governing = [key for key in keys if key in machines]
+            governing = [key for key in keys if key in states_of]
             if not governing:
                 continue
             if protocol:
@@ -1563,7 +1591,7 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
             if row[3] == answers("State.Terminal")[0]:
                 found.append((SUBMACHINE, r, ln, f"a governed state that is terminal: {row[0]}"))
                 continue
-            exits = {s[0] for _, s in machines[gov][1][0]["rows"] if len(s) > 3 and s[3] == answers("State.Terminal")[0]}
+            exits = {s[0] for m in with_bases(gov) for s in states_of.get(m, ()) if len(s) > 3 and s[3] == answers("State.Terminal")[0]}
             # its machine's end: the transitions with no trigger; one with a trigger is a group Transition
             ends = [(tl, t) for tl, t in rows if t[off] == row[0] and t[off + 2] == NONE_CELL]
             in_join = any(row[0] in t[off].split(" and ") for _, t in rows if " and " in t[off])
@@ -1588,6 +1616,11 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
                 found.append((SUBMACHINE, r, ln, f"a governed state left by no transition for its machine's terminal state: {x}"))
             for x in sorted({x for x in left if left.count(x) > 1}):
                 found.append((SUBMACHINE, r, ln, f"a governed state left by two transitions for one terminal state: {x}"))
+    # a machine extending another holds the governed states of its base
+    for key in bases:
+        held = {g for m in with_bases(key) for g in governs.get(m, ())}
+        if held:
+            governs[key] = held
     # no machine governs itself, directly or through the machines it governs
     for start in governs:
         seen, todo = set(), list(governs[start])
@@ -1869,10 +1902,9 @@ def guard_value_findings(text_of, found, sections, strip_fences):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def guard_fact_findings(text_of, found, sections, strip_fences):
-    """A fact an exclusive choice's guard compares a fact with, in a test the checks read,
-    is one a guard of its choice tests, its machine's file declares or its Reads cites, or `exit`, of the kind of the fact
-    it is compared with; a guard in any other of FEEL's forms names no other fact, and is otherwise read. A machine
-    extending another names its base's facts too, so none of its guards is judged."""
+    """Each fact an exclusive choice's guard names is one its machine's file declares or its Reads cites, or `exit`, and
+    two facts it compares, in a test the checks read, are of one kind. A machine extending another names its base's facts
+    too, so none of its guards is judged."""
     for r, body in text_of.items():
         own = facts_of(fact_records(strip_fences(body), sections(body)))
         for line, name, fields, tables, lineage in declarations(strip_fences(body), sections(body)):
@@ -1885,15 +1917,17 @@ def guard_fact_findings(text_of, found, sections, strip_fences):
                 if len(rows) < 2:
                     continue
                 parsed = [(ln, guard(g) or {}) for ln, g in rows]
-                tested = {f for _, p in parsed for f in p if f != GENERAL}
                 seen = {}
                 for _, p in parsed:
                     for f, c in p.items():
                         seen.setdefault(f, set()).update(_kind(c))
                 kinds = dict(kind_of)
                 kinds.update({f: next(iter(ks)) for f, ks in seen.items() if f not in kind_of and len(ks) == 1})
-                scope = {f: kinds.get(f) for f in tested | set(declared) | {"exit"}}
+                scope = {f: kinds.get(f) for f in set(declared) | {"exit"}}
                 for ln, p in parsed:
+                    named = {f for f in p if f != GENERAL} | {f for c in p.values() for t in c[1] if t[0] == "sym" for f in t[2]}
+                    for f in sorted(named - set(scope)):
+                        found.append((f"{RULE} § State Machine", r, ln, f"a guard naming a fact its file does not declare and its Reads does not cite: {f}"))
                     for fact, c in p.items():
                         if fact == GENERAL:
                             for m in expressions.check(c[1][0][1], scope)[1]:
@@ -1905,9 +1939,7 @@ def guard_fact_findings(text_of, found, sections, strip_fences):
                                 for m in expressions.check_tests(t[1], scope):
                                     found.append((f"{RULE} § State Machine", r, ln, f"{m}, in a guard testing {fact}"))
                         for f in {f for t in c[1] if t[0] == "sym" for f in t[2]}:
-                            if f not in tested and f not in declared:
-                                found.append((f"{RULE} § State Machine", r, ln, f"a guard comparing a fact with one no guard of its choice tests, its file declares or its Reads cites: {f}"))
-                            elif kinds.get(f) and kinds.get(fact) and kinds[f] != kinds[fact]:
+                            if kinds.get(f) and kinds.get(fact) and kinds[f] != kinds[fact]:
                                 found.append((f"{RULE} § State Machine", r, ln, f"a guard comparing a {kinds[fact]} fact with a {kinds[f]} one: {f}"))
 
 
@@ -4087,7 +4119,7 @@ def definition_findings(text, sections):
     section, against DEFINITIONS, this script's copy of them; each Extends citing a definition before it, one alone but an
     interface's, an interface extending interfaces and no other definition an interface, every definition but Construct and
     an interface giving one; each Implements citing an interface before it; no definition giving a field or a column a
-    definition it extends gives; each member a definition sets or bounds one of an interface it implements, its bases'
+    definition it extends gives, an interface's members among them; each member a definition sets or bounds one of an interface it implements, its bases'
     and the interfaces they extend among them, and set by no definition it extends; and every concrete definition
     implementing an interface giving each member Specified By Definition, and none giving one Specified By Instance; every
     interface after Construct. -> [(rule, line, message)]"""
@@ -4198,6 +4230,9 @@ def definition_findings(text, sections):
 
     for name, d in defs.items():
         if d["Modifier"] == "Interface":
+            for base in sorted(interfaces_of(d["Extends"]) - {name}):
+                for x in sorted(d["lists"] & defs.get(base, {}).get("lists", set())):
+                    out.append((INHERITANCE, d["line"], f"a field § Constructs § {base} gives, given again by {name}: {x}"))
             continue
         chain = chain_of(name)
         implemented = interfaces_of([i for n in [name, *chain] for i in defs.get(n, {}).get("Implements", [])])

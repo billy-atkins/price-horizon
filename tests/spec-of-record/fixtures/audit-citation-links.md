@@ -42,3 +42,13 @@
 
       A boat leaves at high water ([`docs/tides.md § Springs`](/docs/tides.md#neaps)).
       ```
+
+  - **Fixture:** harbor-readme-citing-a-script-bare \
+    **Holds:** a Markdown file titled The Harbor whose third line cites `tools/tide.py`, a file of Python, in a code span carrying no link \
+    **Snippet:**
+
+      ```markdown
+      # The Harbor
+
+      The tide is worked out ahead (`tools/tide.py`).
+      ```

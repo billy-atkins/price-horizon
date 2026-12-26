@@ -1,6 +1,6 @@
 ## Trace
 
-A Trace records what a check judged of one mechanism the design changes. Before the apply, it holds whether the design's goals and frame cover the mechanism. After the apply, it holds the paths traced through the mechanism as applied. Whoever made the check writes it, as [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) has a report's parts written. The records sit in a report's Traces:
+A Trace records what a check judged of one mechanism the design changes. It can hold whether the design's goals and frame cover the mechanism, as its Outcome, and what each path through the mechanism as applied does, as its Paths. Whoever made the check writes it, as [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) has a report's parts written. The records sit in a report's Traces:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Traces \

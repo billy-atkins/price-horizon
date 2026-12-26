@@ -31,8 +31,8 @@ The evidence record lists unit identifiers in Required Evidence and Examined as 
 
 ### What a Targeted Code Audit Is Assigned
 
-A targeted code audit's assignment fixes the parts of the change each check reads. It also fixes which changed sources of its assigned checks the auditor must assess. Its script is given the report of a full code audit of the same apply, where one stands settled. The assignment names that report as accounting for each reading the full audit already made. Whether a reading of a unit is assigned to the targeted run is decided by the questions:
-- **Full code audit settled?** Whether a full code audit of the same apply stands settled.
+A targeted code audit's assignment fixes the parts of the change each check reads. It also fixes which changed sources of its assigned checks the auditor must assess. Its script is given the report of a full code audit of the same apply, where one stands settled, and the assignment names that report. Whether a reading of a unit is assigned to the targeted run is decided by the questions:
+- **Full code audit settled?** Whether a full code audit of the same apply stands settled, its attempt settled as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § An Audit Attempt`](/specs/methodology/working-files/design-log-entry.md#an-audit-attempt) gives an attempt its state.
 - **File unchanged since?** Whether the unit's file is unchanged since the full audit read it.
 - **Against what it replaced?** Whether the reading is of a change against what it replaced.
 
@@ -56,13 +56,13 @@ Where a check accounts for the judgments it owes is decided by which check it is
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The check \
 **Input Values:**
-  - The check: "an audit of the specs", "the code audit", "an applied self-review", "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review", "a check only the builder makes"
+  - The check: "an audit of the specs", "the code audit", "an applied self-review", "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review", "the builder's triage of an audit", "a check only the builder makes"
 
 | The check | Accounts In |
 |---|---|
 | "an audit of the specs" | the answers it keeps, as [`§ Check Evidence § Kept Answer`](#kept-answer) has them |
 | "the code audit", "an applied self-review" | a Check Evidence Record for each required judgment, for the revision and scope its report names |
-| "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review" | the evidence its report's form asks of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
+| "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review", "the builder's triage of an audit" | the evidence its report's form asks of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
 | "a check only the builder makes" | a record of [`specs/methodology/working-files/checks-report/builder-check.md § Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#builder-check) |
 
 ### Audit Hand-Back
@@ -348,7 +348,7 @@ A cited section read as one side of a pair is read as [`specs/methodology/semant
 
 **An earlier finding.** A breach whose answer is good still stands. The report holds it as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has a finding held.
 
-**Where the answers are kept.** The kept answers stand in the audit skill's scratch space, which [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space`](/specs/methodology/working-files/kinds-of-working-file.md#a-skills-scratch-space) gives a skill. They stand in the main project's copy of it, which every worktree of the project shares. An answer is kept under its Fingerprint and its Share, so an answer whose text stands in no working copy is never read. In a run the user has made again from the start, each answer given is kept beside those kept before.
+**Where the answers are kept.** The kept answers stand in the audit skill's scratch space, which [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space`](/specs/methodology/working-files/kinds-of-working-file.md#a-skills-scratch-space) gives a skill. They stand in the main project's copy of it, which every worktree of the project shares. An answer is kept under its Fingerprint and its Share, so an answer whose text stands in no working copy is never read. In a run the user has made again from the start, each answer given is kept beside those kept before. No kept answer is ever deleted.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Kept Answers \

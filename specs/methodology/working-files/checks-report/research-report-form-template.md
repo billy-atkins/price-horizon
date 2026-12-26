@@ -126,7 +126,7 @@
     **Justifying Rules:**
       - {kept where its Required By names the rules: the rules of the canon the design's own text breaks without their fix, one place to an item ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))}
 
-    **Assessment:** {the builder's assessment of them against each goal and each rule the Settlement names, or why nothing requires them ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
+    **Assessment:** {the builder's assessment of them against each goal and each rule the Settlement names, or why nothing requires them. For a review observation, why it is kept or passed over ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
     **Order:** {their order ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
     **Fix Authority:** {kept where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark: whose authority they are fixed or left on ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
     **User Decision:** {kept where its Fix Authority is the user's: the decision the user made on them ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \

@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** forms-spec \
-    **Holds:** a Markdown file titled Forms that cites `specs/target.md` in many forms, plain, with a doubled space, broken across two lines, carrying a link, and of a keyed part, and holds a tilde fence, a fence indented in a list item, a fence nested in a longer one, a heading path standing twice with a record under each, one term in several written forms, and the word quillwort in running text, a keyed table, an unkeyed table, records, a fenced block, an indented code block and a heading \
+    **Holds:** a Markdown file titled Forms that cites `specs/target.md` in many forms, plain, with a doubled space, broken across two lines, carrying a link, of a keyed part, and bare in a fenced block, and mentions it once outside any code span. It holds a tilde fence, a fence indented in a list item, a fence nested in a longer one that holds a same-file citation, a heading path standing twice with a record under each, one term in several written forms and by its other names LE and journal line, and the word quillwort in running text, a keyed table, an unkeyed table, records, a fenced block, an indented code block and a heading. A row of the keyed table has an escaped pipe in its key and cites the section Table. Two of the records share one key, and another's key stands in a code span \
     **Snippet:**
 
       `````markdown
@@ -135,7 +135,7 @@
       `````
 
   - **Fixture:** target-spec \
-    **Holds:** a Markdown file titled Target File holding text before its first section, a section Target with two records and a child section, and a section Table with a named table of two states \
+    **Holds:** a Markdown file titled Target File holding text before its first section, a section Target whose text uses the term ledger entry, with two records and a child section, and a section Table with a named table of two states \
     **Snippet:**
 
       ```markdown

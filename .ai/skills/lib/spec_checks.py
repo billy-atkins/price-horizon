@@ -395,8 +395,8 @@ def header_findings(r, body, found):
     for i, header in _headed_tables(body, nested=True):
         for h in header:
             # a label's first word opens with a capital, a later word made of digits alone
-            if not h or h in ("...", "-") or h.startswith("`") or (all(constructs.LABEL_WORD.match(w) or OWN_CASING.match(w) for w in h.split(" "))
-                                                                     and not h.split(" ")[0].isdigit()):
+            if h.startswith("`") or (all(constructs.LABEL_WORD.match(w) or OWN_CASING.match(w) for w in h.split(" "))
+                                     and not h.split(" ")[0].isdigit()):
                 continue
             found.append((TABLES, r, i + 1, f"a header that is no field label: {h}"))
 
@@ -1116,8 +1116,8 @@ def citation_findings(path, text, scope):
 # @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
 def direction_findings(path, text, scope):
     """A citation, of a section or of a whole file, never points down a layer or crosses between the application and
-    the methodology but where the layers allow it, a Construct field citing its construct's definition from any
-    layer."""
+    the methodology but where the layers allow it, a Construct field, a nested construct's among them, citing its
+    construct's definition from any layer."""
     found, layer = [], layer_of(path)
     # naming a whole file of another layer is the same dependency as naming a section of it; only a file the scope
     # holds is read so, never the mention of a folder
@@ -1125,7 +1125,7 @@ def direction_findings(path, text, scope):
         if not cited.lineage and cited.stands_in != reading.FENCED and cited.file in scope.known:
             direction(layer, cited.file, path, cited.line, found, section=False)
     for i, _, cited, target, _, line in _citations(text, path):
-        if cited in scope.known and not (line.startswith("**Construct:** ") and cited == constructs.HOME and target.startswith("Constructs § ")):
+        if cited in scope.known and not (line.lstrip().startswith("**Construct:** ") and cited == constructs.HOME and target.startswith("Constructs § ")):
             direction(layer, cited, path, i, found)
     return _found(path, found)
 
@@ -1699,8 +1699,8 @@ def glossary_findings(scope):
 # @canon-spec specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
 def abbreviation_findings(scope):
     """An abbreviation inside the house, in the glossary's Abbreviation column or recorded in the application specs as
-    "(abbreviated X)", is bare, is recorded once, and is used in no specification, file of agent instructions or skill,
-    its scripts among it, but where it is recorded."""
+    "(abbreviated X)", is bare, is recorded once, and is used in no specification, documentation, file of agent
+    instructions, skill, its scripts among it, or tests' code but where it is recorded."""
     root = scope.root
     got = glossary_terms(root)
     names = [abbreviation for _, _, abbreviation, _, _, _, _ in got[1] if abbreviation] if got else []
@@ -1805,7 +1805,7 @@ CANON_NAMED = CITING_FROM_CODE + " § Script Checks [Name: canon-named-only-in-a
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
 def canon_spec_findings(scope):
-    """Each canon-spec annotation in a registered skill's scripts or the code the skills share: in its
+    """Each canon-spec annotation in a registered skill's scripts, the code the skills share or the tests' code: in its
     form, citing the specs' entry point or a methodology file, or a section of one, that exists, a part it cites
     being a check's record, matching one record, and each run of them on consecutive lines sorted in plain character order."""
     root = scope.root

@@ -144,7 +144,7 @@ What [`§ Writing a Citation`](#writing-a-citation) has as no citation carries n
 - a link where none belongs.
 
 Whether a citation carries a link, and what the link reaches, is decided by the facts:
-- **Do links belong here?** `true` in `README.md`, in the files under [`docs/`](/docs) and in every spec but [`specs/AGENTS.md`](/specs/AGENTS.md), outside a fenced block and outside front matter.
+- **Do links belong here?** `true` in `README.md`, in the files under [`docs/`](/docs) and in every spec but [`specs/AGENTS.md`](/specs/AGENTS.md), outside a fenced block, outside front matter and outside a heading.
 - **Does version control track the target?** `true` for a file GitHub serves.
 - **The citation.** What it is, as the values list it.
 

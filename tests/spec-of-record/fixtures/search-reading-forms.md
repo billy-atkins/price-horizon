@@ -135,3 +135,97 @@
       | `reeds` | where the heron stands |
       | nest | where the heron sleeps |
       ```
+
+  - **Fixture:** fence-marks-continuing-a-paragraph \
+    **Holds:** a Markdown file of a paragraph on lines 1 to 3, its second line a run of three backticks and its third a hash and two words, each indented four columns, and a heading, The Harbor Wall, on line 5 \
+    **Snippet:**
+
+      ````markdown
+      The tide turns twice a day,
+          ```
+          # and never
+
+      ## The Harbor Wall
+      ````
+
+  - **Fixture:** stray-backtick-above-spans \
+    **Holds:** a Markdown file whose first line holds one backtick that opens no code span, whose third line holds the spans `reeds` and `nest`, whose fifth to seventh lines are a fenced block, and whose ninth line holds the span `heron` \
+    **Snippet:**
+
+      ````markdown
+      The mark ` is written alone.
+
+      The `reeds` stand by the `nest`, and a mark ` stands alone here too.
+
+      ```text
+      held
+      ```
+
+      The `heron` waits.
+      ````
+
+  - **Fixture:** typescript-commented-throughout \
+    **Holds:** a Markdown file of one TypeScript block, a line comment, `the tide in meters`, opening it on line 2, code on line 3 followed by the comment `at noon`, and a block comment, `the wall holds`, on line 4 \
+    **Snippet:**
+
+      ````markdown
+      ```typescript
+      // the tide in meters
+      const tide = 3; // at noon
+      /* the wall holds */
+      ```
+      ````
+
+  - **Fixture:** annotations-of-each-reach \
+    **Holds:** a Python module whose annotations stand over the module on line 1, over a function on line 5, over a statement in that function's body on line 7, over an entry of the table DEPTHS on line 12, over the constant WALL on line 16 and over a bare call on line 19 \
+    **Snippet:**
+
+      ```python
+      # @canon-spec specs/tides.md § Tides
+      import harbor
+
+
+      # @canon-spec specs/tides.md § Tides
+      def tide():
+          # @canon-spec specs/tides.md § Tides
+          return harbor.depth()
+
+
+      DEPTHS = {
+          # @canon-spec specs/tides.md § Tides
+          "spring": 9,
+      }
+
+      # @canon-spec specs/tides.md § Tides
+      WALL = 4
+
+      # @canon-spec specs/tides.md § Tides
+      harbor.open()
+
+
+      def last():
+          return 0
+      ```
+
+  - **Fixture:** two-classes-with-a-method-post \
+    **Holds:** a Python module of two classes, Ledger and Bell, each with a method post, on lines 2 and 3 and on lines 7 and 8, the first calling count, on lines 11 and 12, and the second calling ring, on lines 15 and 16 \
+    **Snippet:**
+
+      ```python
+      class Ledger:
+          def post(self):
+              return count()
+
+
+      class Bell:
+          def post(self):
+              return ring()
+
+
+      def count():
+          return 1
+
+
+      def ring():
+          return 2
+      ```

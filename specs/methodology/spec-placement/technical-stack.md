@@ -10,7 +10,7 @@ The technical specs hold one stack document, `stack.md`, at their root. Where it
 | Column | Holds |
 |---|---|
 | Part | the part |
-| Language | the language it is written in |
+| Language | the language it is written in, its name opening the cell, even where another part is written in it too |
 | Framework | the framework it builds on, and the libraries that shape how its code is written. A client library for a service the part reaches is no framework |
 | Build Tool | the tools that build it, its lint tools and any tool generating files among them |
 | Test Framework | the framework its tests are written in, the executable copies of the acceptance scenarios among them ([`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)). For a user interface, that may be a browser automation framework such as Playwright or Selenium |

@@ -50,6 +50,14 @@ def test_a_name_holding_a_kept_word_after_its_first_passes(fixtures):
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "loaves-in-stock-within-a-loop-of-loaves")
+def test_a_fact_wins_over_a_shorter_name_a_loop_binds(fixtures):
+    assert checked(fixtures, "loaves-in-stock-within-a-loop-of-loaves")[1] == []
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+@pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "in-stock-and-one")
 def test_a_name_opening_with_a_kept_word_is_reported(fixtures):
@@ -73,6 +81,15 @@ def test_kept_words_listed_out_of_sync_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "kept-words-listed-with-unless", f"{FEEL} § Names") == [
         "a word FEEL keeps the script's copy does not hold: unless",
         "a word the script keeps the file does not list: satisfies"]
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-with-every-before-else")
+def test_kept_words_listed_in_another_order_than_the_copy_are_reported(fixtures):
+    assert held_to_home(fixtures, "kept-words-listed-with-every-before-else", f"{FEEL} § Names") == [
+        "a word FEEL keeps out of the order of the script's copy: every"]
 
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
