@@ -32,7 +32,7 @@ A design past its framing may come to name an unfinished design. [`§ What Block
 
 **One design written.** No action of the design script writes a design document other than the one it is run on. So a design's finishing writes nothing in the designs naming it, and no builder releases, moves back or otherwise writes a design it is not working.
 
-**A finished design.** A design finishes as its Status enters complete or abandoned ([`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through)). As it finishes, its builder archives it by the design script's `--archive-design`, a complete design once its changes are committed. The action deletes the design's folder under `.ai/tmp/` whole, none of it archived. Then it moves the design document to the `archive/` beneath its plans folder, which keeps its record of what was decided and why. It refuses a design not yet finished, so no agent deletes a design's files by hand. No design reads a finished design for anything but its Status. An archived design stands in no plans folder, so every design naming it reads it as gone. `--show-workstack` lists each finished design not yet archived, to be archived. When a design is abandoned, each open design it spawned goes on as a design of its own, or is abandoned with it, as the user decides. A Spawned By naming a design since archived or deleted stays, as the spawned design's history.
+**A finished design.** A design finishes as its Status enters complete or abandoned ([`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through)). As it finishes, its builder archives it by the design script's `--archive-design`, a complete design once its changes are committed. The action deletes the design's folder under `.ai/tmp/` whole, none of it archived. Then it moves the design document to the `archive/` beneath its plans folder, which keeps its record of what was decided and why. What it refuses is as [`§ What Blocks What § Whether a Design Is Archived`](#whether-a-design-is-archived) has it. No agent deletes a design's files by hand. No design reads a finished design for anything but its Status. An archived design stands in no plans folder, so every design naming it reads it as gone. `--show-workstack` lists each finished design not yet archived, to be archived. When a design is abandoned, each open design it spawned goes on as a design of its own, or is abandoned with it, as the user decides. A Spawned By naming a design since archived or deleted stays, as the spawned design's history.
 
 The user chooses whether to archive each brief the design cites, as [`§ What Blocks What § Cited Briefs`](#cited-briefs) has the choice asked. The design's own archiving waits on no such choice.
 
@@ -51,6 +51,29 @@ A design whose frame is agreed may come to name an unfinished design in its Depe
 | "in-progress" | settles any round already handed back, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design) routes the design |
 | "approved" | moves the design back to in-progress, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) has it moved |
 | "applying" | sends the design back, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it sent back, its changes kept as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) keeps a send-back's |
+
+### Whether a Design Is Archived
+
+`--archive-design` archives one finished design, as [`§ What Blocks What`](#what-blocks-what) has a finished design archived. It checks the design before changing either folder. It deletes the design's folder under `.ai/tmp/` first and moves the document last, so an action cut short is finished by running it again. Whether it archives the design is decided by the answers to the questions:
+- **In a plans folder?** Whether the design stands in a plans folder.
+- **Finished?** Whether the design's Status is complete or abandoned.
+- **Activity unresolved?** Whether an activity check reports a gap or a validation attempt remains pending ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)).
+- **Its name archived?** Whether an archived design already holds the design's name.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Hit Policy:** First \
+**Conditions:** In a plans folder?, Finished?, Activity unresolved?, Its name archived? \
+**Why:** A design may meet more than one reason at once, one standing in an archive unfinished among them, and the action gives the first reason it checks, the rows' order its one home. Written Unique, each row would hold the reasons above it as conditions too, so a change to the order of the checks would rewrite each row it moves past.
+
+| In a plans folder? | Finished? | Activity unresolved? | Its name archived? | `--archive-design` |
+|---|---|---|---|---|
+| false | - | - | - | refuses it, as standing in no plans folder |
+| - | false | - | - | refuses it, as not yet finished |
+| - | - | true | - | refuses it until the activity gaps and pending validation attempts are resolved |
+| - | - | - | true | refuses it, as an archived design already holds its name |
+| - | - | - | - | archives it |
+
+Where it refuses, it moves and deletes nothing.
 
 ### Cited Briefs
 

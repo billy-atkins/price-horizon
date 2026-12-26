@@ -268,6 +268,18 @@ def test_without_the_language_pack_the_script_says_so_and_writes_nothing(prepare
     assert list(work.iterdir()) == []
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+@pytest.mark.reports
+@pytest.mark.parametrize("asked", [pytest.param(asked, marks=pytest.mark.action(asked[0])) for asked in (
+    ["--add-language", "Go"], ["--remove-language", "Go"], ["--prepare-languages"])], ids=lambda asked: asked[0].strip("-"))
+def test_without_git_the_script_says_so_and_writes_nothing(prepared, work, monkeypatch, capsys, asked):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
+    monkeypatch.setattr(prepared.languages.shutil, "which", lambda name: None)
+    assert prepared.main(asked, work) == 1
+    assert "Git is missing" in capsys.readouterr().out
+    assert list(work.iterdir()) == []
+
+
 @pytest.mark.action("--prepare-languages")
 @pytest.mark.passes
 def test_preparing_no_language_downloads_no_grammar(prepared, work, monkeypatch, capsys):

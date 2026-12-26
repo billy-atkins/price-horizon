@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 from contextlib import contextmanager
@@ -44,19 +45,23 @@ def canonical(name):
     return ALIASES.get(lower, lower)
 
 
-# the packages a caller may require, each with why
-WHY = {"tree-sitter-language-pack": "it recognizes a source file whose extension this script does not list, and holds each language's grammar",
+# what a caller may require, Git and each package, with why
+WHY = {"Git": "it reads the project's ignore files, which say what is no file of the project",
+       "tree-sitter-language-pack": "it recognizes a source file whose extension this script does not list, and holds each language's grammar",
        "tree-sitter": "it reads a source file by its language's grammar"}
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
-def require(*packages):
-    """Raise where a package named, a key of WHY, is missing, saying which, why it is needed and how to install it. A
+def require(*names):
+    """Raise where anything named, a key of WHY, is missing, saying which, why it is needed and how to install it. A
     caller asks before it reads or writes."""
-    missing = [name for name in packages if not importlib.util.find_spec(name.replace("-", "_"))]
+    missing = [name for name in names
+               if not (shutil.which("git") if name == "Git" else importlib.util.find_spec(name.replace("-", "_")))]
     if missing:
-        raise RuntimeError("; ".join(f"{name} is missing, and {WHY[name]}" for name in missing)
-                           + ". Update the private runtime through setup-spec-of-record to install it.")
+        remedies = ["Install Git or correct PATH for this Python process."] if "Git" in missing else []
+        if missing != ["Git"]:
+            remedies.append("Update the private runtime through setup-spec-of-record to install each package.")
+        raise RuntimeError("; ".join(f"{name} is missing, and {WHY[name]}" for name in missing) + ". " + " ".join(remedies))
 
 
 def variant(path):

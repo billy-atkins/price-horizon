@@ -5,7 +5,7 @@ description: Check that code truthfully carries out the application specs govern
 
 # Auditing the code against its specs
 
-This skill is to code what `audit-specs` is to the specs. It is the independent check that runs once the builder's self-review is done, never the builder reading its own work. The project runs its application tests as its own pipeline sets. The auditor runs each offline eval declared for the code audit and grades the outcome under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations`. It records the trial under `specs/methodology/working-files/check-evidence.md § Check Evidence § Graded Trial`. A run is targeted or full, and is given no design, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit.
+This skill is to code what `audit-specs` is to the specs. It is the independent check that runs once the builder's self-review is done, never the builder reading its own work. The project runs its application tests as its own pipeline sets. A run is targeted or full, and is given no design, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit.
 
 ## Workflow
 
@@ -25,7 +25,7 @@ Where it reports no stack file naming a code root, the project has no code this 
 
 Use the caller's exact `REPORT` path or, for a standalone run without one, choose a fresh Markdown file in this skill's scratch space as `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back` directs. For a design audit, `REPORT` belongs under `.ai/tmp/audit-spec-implementation/` per `specs/methodology/working-files/design-log-entry.md § Design Log Entry`.
 
-Run `--prepare-assignment REPORT` to prepare the inventory under `specs/methodology/working-files/check-evidence.md § Check Evidence`. For a targeted code audit add `--base REVISION`, and the assignment uses the change since that revision. Where you are given a full code audit's report, add `--full-run FULL_REPORT` too. The assignment then names the full audit's report as accounting for the units of each unchanged file, as `specs/methodology/working-files/check-evidence.md § Check Evidence` has a targeted code run assigned. Handle preparation failure under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. Assign the inventory's readings under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`.
+Run `--prepare-assignment REPORT` to prepare the inventory under `specs/methodology/working-files/check-evidence.md § Check Evidence`. For a targeted code audit add `--base REVISION`, and the assignment uses the change since that revision. Where you are given a full code audit's report, add `--full-run FULL_REPORT` too. The assignment then names the full audit's report as accounting for the readings `specs/methodology/working-files/check-evidence.md § Check Evidence § What a Targeted Code Audit Is Assigned` leaves to it. Handle preparation failure under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. Assign the inventory's readings under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`.
 
 In a targeted run, assess each assigned rule comparison before extending the reading. Compare both versions independently under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`. Record the decision and its basis under `specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`. Keep each judgment the assignment holds due. Account for each additional place examined against the changed obligation alone.
 
@@ -35,7 +35,7 @@ In a targeted run, assess each assigned rule comparison before extending the rea
 - a citation of anything but a product or technical spec;
 - a list out of order.
 
-It also reports a code root the stack names that does not exist, read from the stack as `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` has a code root named. `--list-candidates` lists the spec sections no annotation cites and the files in the code roots carrying none. The reading takes both as `specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs` has a candidate list taken.
+It also reports a code root the stack names that does not exist, read from the stack as `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` has a code root named. It reports a part of the stack whose Language cell opens with no language's name too, by the same section. `--list-candidates` lists the spec sections no annotation cites and the files in the code roots carrying none. The reading takes both as `specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs` has a candidate list taken.
 
 ### Stop at annotations out of sync
 
@@ -48,6 +48,10 @@ Make this reading as `specs/methodology/semantic-check-methods/code-against-its-
 ### Read the technical overview against the code
 
 Make this reading as `specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code` has it made.
+
+### Run the offline evals
+
+Run each offline eval declared for the code audit, and grade its outcome under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations`. Record the trial under `specs/methodology/working-files/check-evidence.md § Check Evidence § Graded Trial`.
 
 ### Report, and settle as an audit
 

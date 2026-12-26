@@ -56,7 +56,7 @@ Reading the design's own work, its changes against the last commit and its own r
 
 ### The Goals and the Frame
 
-Before it proposes goals in a major version of a design, at the design's first taking up and after a design reassessment alike, the builder reads each place the design's Problem names against the files as they stand. Where the files no longer bear out a part of the Problem, the builder brings that part to them. It brings the user the Problem as it then stands with the goals it proposes. Goals proposed from a Problem the files no longer bear out answer a problem the user does not have. The reading is the builder's own. No cold agent makes it. The builder records the reading in its first self-review of the major version, as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: problem re-evaluation]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it recorded.
+Each time it is to propose goals, at the design's first taking up and after a design reassessment alike, the builder reads each place the design's Problem names against the files as they stand. Where the files no longer bear out a part of the Problem, the builder brings that part to them. It brings the user the Problem as it then stands with the goals it proposes. Goals proposed from a Problem the files no longer bear out answer a problem the user does not have. The reading is the builder's own. No cold agent makes it. The builder records the reading in its first self-review of the major version, as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: problem re-evaluation]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it recorded.
 
 Each time the builder reads the Problem again, it reads it against the user's own words too, those the design's Source and its steers quote. Where the Problem holds less than those words ask, the builder brings the Problem to them. What the Problem then holds of those words is as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has it.
 
@@ -396,7 +396,7 @@ The builder makes its self-review ([`specs/methodology/glossary/glossary.md`](/s
 
 #### What the User Says at the Apply
 
-The builder takes in each thing the user says of the work as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has it taken in. At the apply, the builder tells apart each thing the user says, a steer, feedback on the applied result, direction or a decision about other work, by [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart), before acting on it. It then acts by that thing's route. Where the user's words ask for a route the canon does not have, it says so and names the canon's route before acting.
+The builder takes in each thing the user says of the work as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has it taken in. At the apply, the builder tells apart each thing the user says by [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart), before acting on it. It then acts by that thing's route. Where the user's words ask for a route the canon does not have, it says so and names the canon's route before acting.
 
 ### A Handed-off Judgment
 
@@ -616,7 +616,7 @@ Whoever starts an audit gives it what the run needs beyond its task. What that i
 - **In a design's apply?** Whether the audit runs in a design's apply.
 - **The Audit.** Which audit runs.
 - **Targeted?** Whether the run is targeted, and not full.
-- **A full code audit stands?** Whether a full code audit of the same apply still stands, as [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) has one stand.
+- **A full code audit stands?** Whether a full code audit of the same apply stands settled, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § What a Targeted Code Audit Is Assigned`](/specs/methodology/working-files/check-evidence.md#what-a-targeted-code-audit-is-assigned) has one stand settled.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Order:** any \
@@ -743,13 +743,16 @@ The goal requires newcomers to choose the correct case. The outcome counts only 
 Judge an implementation flaw ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) against the agreed scope, the governing rules and the files the design must keep in sync. See example [`§ Design, Refactor, Refine § Converging, or Not § An Implementation Flaw § Example of omitting an agreed case from the steps`](#example-of-omitting-an-agreed-case-from-the-steps). Whether a wording rule's breach is one is as [`§ Design, Refactor, Refine § Converging, or Not § A Nit`](#a-nit) has it. Where a round follows, the reviewer's next round checks the fix of an implementation flaw settled before the approval. Otherwise the post-apply review checks it. How the builder settles an implementation flaw depends on which check found it:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Found By
+**Conditions:** Found By \
+**Input Values:**
+  - Found By: "a check before the approval", "the builder's self-review of the applied work", "the post-apply review", "an audit"
 
 | Found By | Settled |
 |---|---|
-| a check before the approval | as [`§ Design, Refactor, Refine § Settling a Round`](#settling-a-round) has a round settled |
-| the post-apply review | as [`§ Design, Refactor, Refine § The Post-Apply Review`](#the-post-apply-review) has it |
-| an audit | as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it |
+| "a check before the approval" | as [`§ Design, Refactor, Refine § Settling a Round`](#settling-a-round) has a round settled |
+| "the builder's self-review of the applied work" | by the builder's fix where the finding is made, in the writing or in a pass proving the fixes. A finding not fixed there is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it |
+| "the post-apply review" | as [`§ Design, Refactor, Refine § The Post-Apply Review`](#the-post-apply-review) has it |
+| "an audit" | as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it |
 
 ##### Example of omitting an agreed case from the steps
 
@@ -839,7 +842,7 @@ The step back ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glo
 
 Which runs the step back sets back is as [`§ Design, Refactor, Refine § Converging, or Not § The Runs`](#the-runs) has it. Nothing the user decides at the step back changes that.
 
-At the step back, the work still open is stopped or continued on the user's call, as [`§ Design, Refactor, Refine § Who Decides § A Set of Steers`](#a-set-of-steers) has work at a set's close stopped or continued. Where a run reaching its length brings the step back, a check still running is cut short. A check stopped or cut short has its findings settled and its entry appended where it handed back a report, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) has a check settled. Its report states how it ended. Its findings go where [`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending) sends them.
+At the step back, the work still open is stopped or continued on the user's call, as [`§ Design, Refactor, Refine § Converging, or Not § The Runs § The Decision at the Step Back § Open Work at the Step Back`](#open-work-at-the-step-back) has the call made. Where a run reaching its length brings the step back, a check still running is cut short. Unless the user abandons the design, a check stopped or cut short has its findings settled and its entry appended where it handed back a report, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) has a check settled. Its report states how it ended. Its findings go where [`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending) sends them.
 
 Where a design reaching the step back steps back is decided by its answers to the questions:
 - **Names an unfinished design?** Whether the design's Depends On Designs names a design not yet finished, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has one block it.
@@ -962,28 +965,24 @@ An apply can make an edit outside the steps' bound, in a file a step's What coul
 #### How an Edit Is Made
 
 How an edit is made is decided by its answers to the questions:
-- **What the edit is to an apply.** What the edit is to the apply of a design:
-  - `the steps' writing`, where it writes what the design's steps decide, within the steps' bound;
-  - `a fix of the applied work`, where it answers a finding over the applied work or the user's feedback on it, or puts right a passage the apply leaves false;
-  - `neither`, any other edit, one unrelated to a design that happens to be applying among them.
+- **A fix of the applied work?** Whether the edit answers a finding over a design's applied work or the user's feedback on it, or puts right a passage the apply leaves false.
+- **Writes what the steps decide?** Whether the edit writes what the steps of an applying design decide, within the steps' bound. An edit unrelated to a design that happens to be applying answers false here, and to whether it is a fix of the applied work.
 - **Of governed code?** Whether the edit changes governed code ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 - **A tactical fix?** Whether the edit is a tactical fix ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 - **Small and low in risk?** Whether the edit is small, narrow in scope and low in risk.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** What the edit is to an apply, Of governed code?, A tactical fix?, Small and low in risk? \
-**Input Values:**
-  - What the edit is to an apply: "the steps' writing", "a fix of the applied work", "neither"
+**Conditions:** A fix of the applied work?, Writes what the steps decide?, Of governed code?, A tactical fix?, Small and low in risk?
 
-| What the edit is to an apply | Of governed code? | A tactical fix? | Small and low in risk? | The Edit |
-|---|---|---|---|---|
-| "the steps' writing" | - | - | - | is made under the plan's approval, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has it |
-| "neither" | true | - | - | takes the route [`specs/methodology/code.md § Changing Code § The Route of a Change`](/specs/methodology/code.md#the-route-of-a-change) gives it |
-| "neither" | false | true | true | may be applied directly, once the user approves it, as [`§ Design, Refactor, Refine § Who Decides`](#who-decides) has the call made |
-| "neither" | false | true | false | goes through this process |
-| "neither" | false | false | - | goes through this process |
-| "a fix of the applied work" | - | true | - | is made and approved as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it |
-| "a fix of the applied work" | - | false | - | is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it |
+| A fix of the applied work? | Writes what the steps decide? | Of governed code? | A tactical fix? | Small and low in risk? | The Edit |
+|---|---|---|---|---|---|
+| false | true | - | - | - | is made under the plan's approval, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has it |
+| false | false | true | - | - | takes the route [`specs/methodology/code.md § Changing Code § The Route of a Change`](/specs/methodology/code.md#the-route-of-a-change) gives it |
+| false | false | false | true | true | may be applied directly, once the user approves it, as [`§ Design, Refactor, Refine § Who Decides`](#who-decides) has the call made |
+| false | false | false | true | false | goes through this process |
+| false | false | false | false | - | goes through this process |
+| true | - | - | true | - | is made and approved as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it |
+| true | - | - | false | - | is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it. Where the edit answers the user's feedback, that feedback is a steer, by [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart) |
 
 ### A New Branch
 
@@ -1030,7 +1029,7 @@ The calls the canon gives the user in a design's work, each with what sets how i
 | a kept observation's triage | the triage, made whenever the user chooses, or never. A problem a check reports as a review observation has its route decided here | [`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation) has it recorded |
 | a fix the user decides | the fix of a finding, before the apply and after it, a tertiary finding's and an unjustified finding's among them | [`§ Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](#whose-fix-it-is) gives it to the user |
 | a finding the builder cannot settle within the goals and the frame | | [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes`](#the-round-at-its-causes) has it brought |
-| a directive a round's change presses on | | [`specs/methodology/working-files/steering-decision.md § Steering Decision § Revisiting a Steer § What Becomes of a Steer Pressed On`](/specs/methodology/working-files/steering-decision.md#what-becomes-of-a-steer-pressed-on) has it decided |
+| a directive a round's change presses on | a directive, or an agreement, that the cited section leaves to the user | [`specs/methodology/working-files/steering-decision.md § Steering Decision § Revisiting a Steer § What Becomes of a Steer Pressed On`](/specs/methodology/working-files/steering-decision.md#what-becomes-of-a-steer-pressed-on) has it decided |
 | a post-apply review's finding lying in the design plan | | [`§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](#placing-a-finding) places one |
 | a finding over applied work that is not the builder's to fix in place | a post-apply review's finding outside the steps' bound or handed on, a self-review's finding left unfixed, and each audit finding [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) keeps | [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles each |
 | the goals and the frame | the user's agreement to them as they stand after each adjustment, each answer a steer | [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame) has them agreed |
@@ -1039,7 +1038,7 @@ The calls the canon gives the user in a design's work, each with what sets how i
 | a direct edit | | [`§ Design, Refactor, Refine § Direct Edits`](#direct-edits) has one made |
 | an annotation that stops the work | which side is wrong, the code or the specs, where an annotation in the code is out of sync | [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) has it triaged |
 | a canon change an application design needs | whether it is spawned or logged | [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it decided |
-| where a decision about other work goes | a decision whose work an approved or applying design holds, or no open design holds | [`specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work`](/specs/methodology/working-files/steering-decision.md#a-decision-about-other-work) has it placed |
+| where a decision about other work goes | a decision whose work an approved or applying design holds, or neither an open design nor a follow-up holds | [`specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work`](/specs/methodology/working-files/steering-decision.md#a-decision-about-other-work) has it placed |
 | a change the builder did not write and no entry logs | whether the change was intended | [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart § The User's Own Edit`](/specs/methodology/working-files/steering-decision.md#the-users-own-edit) has it confirmed |
 | the migration of a standing table | whether a table keeps the construct its declaration gives | [`specs/methodology/modeling-constructs.md § When to Use Which`](/specs/methodology/modeling-constructs.md#when-to-use-which) has it decided |
 | a new branch | the branch, and how work is split across branches | [`§ Design, Refactor, Refine § A New Branch`](#a-new-branch) has one made |
@@ -1052,7 +1051,7 @@ The calls the canon gives the user in a design's work, each with what sets how i
 | the choice after passes that did not converge | | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: choosing after the passes]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made |
 | acknowledging a review lapse or deciding its outcome | a review that ran without a proven start, both the acknowledgement and the choice that follows it | [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/design-log-entry.md#readiness-for-review) has a lapse brought |
 | the step back | the word to step back, given while the design is in-progress, approved or applying, and what the user decides there | [`§ Design, Refactor, Refine § Converging, or Not § The Runs`](#the-runs) has the step back reached and decided |
-| the close of a set of steers | the close, and whether the work still open at it, or at the step back, is stopped or continued | [`§ Design, Refactor, Refine § Who Decides § A Set of Steers`](#a-set-of-steers) has the calls made |
+| the close of a set of steers | the word that no more feedback is coming | [`§ Design, Refactor, Refine § Who Decides § A Set of Steers`](#a-set-of-steers) has a set closed |
 | the audit to run | the targeted audit, a full audit or both, and in the same call the sub-scopes an audit of the specs runs over | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: auditing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has the call brought |
 | a canon design's research of the application | | [`§ Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](#the-sweeps-bound) has the choice made |
 | another audit or the commit | | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: awaiting the commit]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made |
@@ -1100,11 +1099,11 @@ The steers the user gives are gathered into a set of steers ([`specs/methodology
 
 The highest part the Changes of the set's steers name, read as [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision) orders the parts, decides once whether the set ends a round. It decides too which part the design is rebuilt from. A set changing the goals or the frame ends the round, running or being settled. A set changing the steps, an Out of Scope item or nothing joins the round's settling. Its change is made with the round's. A round a set ends is settled as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes`](#the-round-at-its-causes) has one settled. It still counts in the runs by the flaws it found ([`§ Design, Refactor, Refine § Converging, or Not § The Runs`](#the-runs)).
 
-At the set's close, the builder brings the user the work still open. That is each researcher and reviewer still working, and each round handed back whose settling has not ended. The builder brings a recommendation with each. It judges the recommendation from the work's brief against what the set changes:
-- **Stop it.** Recommended where the set changes what the work judges against for most of what it reads, or remakes most of what it reads.
-- **Continue it.** Recommended where the work still stands for the design rebuilt from the set, the recommendation stating what the rebuild then waits on.
+Once the set closes, the builder goes on with the work, before the apply and in it. It stops or continues each piece of work still open, and asks the user for no call on it. The work still open is each researcher and reviewer still working, and each round handed back whose settling has not ended. The builder tells the user which work it stopped, which it continued and what the rebuild then waits on. It decides each from the work's brief against what the set changes:
+- **Stop it.** The set changes what the work judges against for most of what it reads, or remakes most of what it reads.
+- **Continue it.** The set does neither, so most of what the work finds still stands for the design rebuilt from the set.
 
-So no check is stopped at a set's close except on the user's call, before the apply or in it. The set's close, not each steer, decides a send-back ([`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)). The exception is held feedback that needs a design fix or a step fix. Placing it decides the send-back while its set is still open, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: set closed?]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) has it.
+The set's close, not each steer, decides a send-back ([`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)). The exception is feedback placed in proving the fixes, which can decide the send-back while its set is still open, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: proving the fixes]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it.
 
 The research the set needs is handed off once the set closes, at a version that carries the set. The design is rebuilt once the set closes and the work continued is handed back.
 
@@ -1113,7 +1112,7 @@ The research the set needs is handed off once the set closes, at a version that 
 Stopping a check is cutting it short. The report of a check stopped after it handed back findings states that it was cut short at the set's close. Such a report binds nothing, as [`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending) has it. Work stopped before it handed anything back has its brief handed again where the rebuild needs it.
 
 What the set's entry records of the work stopped, and the version each check's entry stands at, is as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) has it. Whether each researcher's and reviewer's work has an entry of its own is decided by its answers to the questions:
-- **Stopped?** Whether the user stopped the work, rather than continued it.
+- **Stopped?** Whether the builder stopped the work, rather than continued it.
 - **Handed anything back?** Whether the work handed anything back before the set closed.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -1412,6 +1411,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - `--stamp-settled-report` of the design script
       - `--log-entry` of the design script
       - `--check-tests` of the design script
+      - `--check-work` of the design script
 
     **Leaves:**
       - The validation a review round or the user's approval waits on is the validation review's.
@@ -1487,6 +1487,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
       - `--check-handed-back` of the design script
+      - `--check-work` of the design script
 
     **Leaves:**
       - What lies past what the post-apply review reads is an audit's.
@@ -1513,6 +1514,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Semantic Checks [Name: script-follows-the-canon]`](/specs/methodology/scope/rules-and-skills.md#semantic-checks)
       - `--check-scope` of the audit script of `audit-specs`
       - `--join-answers` of the audit script of `audit-specs`
+      - `--check-annotations` of the audit script of `audit-spec-implementation`
 
     **Leaves:**
       - Settling its findings is the builder's where it runs in a design's apply, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has an audit's report read.
@@ -1754,7 +1756,7 @@ A file the apply created under a directory a step's What names is not handed off
 
 Each place the Evidence of a marked finding names is covered by the round's Settling Reads or by a Read Assessment. The assessment may stand in the report of any handed-off judgment the design's log names, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Round's Settlement`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-rounds-settlement) has it. In an adversarial round, the assessments alone cover those places, since the builder reads none of them.
 
-In a post-apply round, the builder reads fresh, as [`§ Design, Refactor, Refine § Reading Fresh`](#reading-fresh) has a file read, each such place that no assessment covers. It reads too what the round's change rewrites and what that writing follows. A new place whose assessment is other than `none` is among what it follows. The builder records that reading in the round's Settling Reads, as [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement) has it.
+In a post-apply round, the builder reads fresh, as [`§ Design, Refactor, Refine § Reading Fresh`](#reading-fresh) has a file read, each such place that no assessment covers. What it reads fresh before it makes the round's change is as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`](#the-zoom-out) has it for a fix at the apply. A new place the fix follows, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group § A New Place a Finding Names`](#a-new-place-a-finding-names) decides it, is read too. The builder records these readings in the round's Settling Reads, as [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement) has it.
 
 The builder groups the round's findings by the decision of the design each touches, such as a rule the design states, a form it chooses, a unit it writes or its frame's reach. The groups take in the findings of the earlier rounds of the phase's record too, as [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#over-applied-work-and-a-phases-record) bounds it. They take in too the findings of each handed-off judgment settled with the round, as [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round) decides which are.
 

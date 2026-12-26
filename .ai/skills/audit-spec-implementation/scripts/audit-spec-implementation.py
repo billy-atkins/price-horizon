@@ -34,7 +34,7 @@ FLAGS = (
     ('--list-candidates', None,
      'list the spec sections no annotation cites and the files citing none, places for the reading to look; never findings'),
     ('--check-report', 'REPORT',
-     'compare the saved code report with its independent assignment and the current revision before hand-back, and list each check with no test case'),
+     'compare the saved code report with its independent assignment and the current revision before hand-back, and list each check with no test case; it runs alone'),
     ('--prepare-assignment', 'REPORT',
      'write the independent code audit assignment beside the requested REPORT under .ai/tmp/audit-spec-implementation/'),
 )

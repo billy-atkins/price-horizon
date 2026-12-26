@@ -208,3 +208,11 @@
       ```feel
       loaves in stock = null and loaves in stock > 5
       ```
+
+  - **Fixture:** loaves-in-stock-within-a-loop-of-loaves \
+    **Holds:** a FEEL expression whose loop binds the name loaves, and whose result names the loaves in stock, a longer name opening with it, and then loaves \
+    **Snippet:**
+
+      ```feel
+      for loaves in [1, 2] return loaves in stock * loaves
+      ```

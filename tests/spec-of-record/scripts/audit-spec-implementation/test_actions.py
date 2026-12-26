@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from code_checks import check_annotations
+from code_checks import STACK, check_annotations, stack_languages
 
 
 @pytest.fixture
@@ -49,6 +49,25 @@ def test_a_missing_annotation_target_names_the_source_and_target(application, wo
     assert check_annotations(work) == [
         ("code/bird.py", 1, "names no file that exists: specs/application/product/bird.md")
     ]
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+@pytest.mark.action("--check-annotations")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-naming-each-parts-language")
+def test_a_part_naming_its_language_first_passes(application, work, fixtures):
+    (work / STACK).write_text(fixtures["stack-naming-each-parts-language"], encoding="utf-8")
+    assert check_annotations(work) == [] and stack_languages(work) == ["csharp"]
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+@pytest.mark.action("--check-annotations")
+@pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-leaving-a-language-to-another-part")
+def test_a_part_leaving_its_language_to_another_part_is_reported(application, work, fixtures):
+    (work / STACK).write_text(fixtures["stack-leaving-a-language-to-another-part"], encoding="utf-8")
+    assert check_annotations(work) == [
+        ("stack.md", 0, "a part's Language cell opening with no language's name: Same as the backend")]
 
 
 @pytest.mark.action("--check-annotations")

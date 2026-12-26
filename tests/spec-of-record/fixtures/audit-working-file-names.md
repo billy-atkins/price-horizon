@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** prose-naming-no-working-file \
-    **Holds:** a Markdown file on a bus timetable naming a file of its own folder, and holding a fenced block that names a plans folder under a hidden folder \
+    **Holds:** a Markdown file on a bus timetable naming a file of its own folder, and holding a fenced block that names a file in the plans folder under the hidden ai folder \
     **Snippet:**
 
       ````markdown
@@ -36,7 +36,7 @@
       ```
 
   - **Fixture:** prose-naming-the-tmp-folder \
-    **Holds:** a Markdown file on a bus timetable whose paragraph names the tmp folder under the hidden ai folder \
+    **Holds:** a Markdown file on a bus timetable whose paragraph names a file in the tmp folder under the hidden ai folder \
     **Snippet:**
 
       ```markdown

@@ -14,9 +14,10 @@ from pathlib import Path, PurePosixPath
 SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL.parent / "lib"))
 import reading
+from design_documents import kebab
 
 FLAGS = (
-    ("--write-map", "Write the project's map to FILE"),
+    ("--write-map", "Write the project's map to FILE, which must not stand yet"),
     ("--show-next-run", "Show the next run number for PROJECT"),
     ("--check-brief", "Check FILE against the template and the maps of its run"),
 )
@@ -380,8 +381,8 @@ def mapped_paths(text: str):
 
 def maps_of(brief: Path) -> list[Path]:
     """-> each map of a brief's run, in the run's folder of the scratch space, which the brief's name gives."""
-    named = re.fullmatch(r"survey-([a-z0-9]+(?:-[a-z0-9]+)*-run-[0-9]+)\.md", brief.name)
-    if not named:
+    named = re.fullmatch(r"survey-(.+-run-[0-9]+)\.md", brief.name)
+    if not named or kebab(named[1]) != named[1]:
         raise ValueError(f"{brief.name} is no survey brief's name, survey-<project>-run-<n>.md, so its run's maps cannot be found")
     maps = sorted((SCRATCH / named[1]).glob("*.md"))
     if not maps:
@@ -419,16 +420,16 @@ def main(argv: list[str]) -> int:
         actions.add_argument(flag, help=help_text)
     parser.add_argument("--root", type=Path, help="project root for mapping, defaulting to the working folder")
     parser.add_argument("--folder", help="map one project-relative folder")
-    parser.add_argument("--exclude", action="append", help="omit a folder, repeat for each")
+    parser.add_argument("--excluded-folder", action="append", help="omit a folder, repeat for each")
     parser.add_argument("--lines", type=int, help="folder line budget (300)")
     args = parser.parse_args(argv)
-    if not args.write_map and any(x is not None for x in (args.root, args.folder, args.exclude, args.lines)):
+    if not args.write_map and any(x is not None for x in (args.root, args.folder, args.excluded_folder, args.lines)):
         parser.error("mapping options require --write-map")
     if args.lines is not None and args.lines < 1:
         parser.error("--lines must be positive")
     try:
         if args.show_next_run is not None:
-            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.show_next_run):
+            if not args.show_next_run or kebab(args.show_next_run) != args.show_next_run:
                 parser.error("give the project name in kebab-case")
             print(next_run(args.show_next_run, BRIEFS))
         elif args.check_brief:
@@ -438,11 +439,13 @@ def main(argv: list[str]) -> int:
                 print("\n".join(problems), file=sys.stderr)
                 return 1
         else:
-            languages.require("tree-sitter-language-pack")
+            languages.require("Git", "tree-sitter-language-pack")
             root = (args.root or Path.cwd()).resolve(strict=True)
             folder = (root / (args.folder or ".")).resolve().relative_to(root).as_posix()
-            text, count = survey(root, "" if folder == "." else folder, args.exclude or [], args.lines or 300)
             output = Path(args.write_map)
+            if output.exists():
+                raise ValueError(f"{output} already stands, and a map is never written over. Name another file")
+            text, count = survey(root, "" if folder == "." else folder, args.excluded_folder or [], args.lines or 300)
             output.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as pending:
                 partial = Path(pending.name)

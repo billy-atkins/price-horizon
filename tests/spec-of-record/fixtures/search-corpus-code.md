@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** ledger-python \
-    **Holds:** a Python module with a class Ledger extending Base, a method that constructs a Receipt and calls append_entry, a different constructor and call inside a string and another call inside a comment, a canon-spec annotation over a constant and two app-spec annotations of `specs/target.md` over the class \
+    **Holds:** a Python module defining a constant, the classes Base, Ledger and Receipt and the function append_entry, with Ledger extending Base, a method that constructs a Receipt and calls append_entry, a different constructor and call inside a string and another call inside a comment, a canon-spec annotation over the constant and two app-spec annotations of `specs/target.md` over the class Ledger \
     **Snippet:**
 
       ```python
@@ -33,7 +33,7 @@
       ```
 
   - **Fixture:** ledger-typescript \
-    **Holds:** a TypeScript file with a class Ledger extending Base and implementing Auditable, a method that constructs a Receipt and calls appendEntry, a different constructor and call inside a string and another call inside a comment, and an app-spec annotation of `specs/target.md` over the class \
+    **Holds:** a TypeScript file defining the interface Auditable, the classes Base and Ledger and the function appendEntry, with Ledger extending Base and implementing Auditable, a method that constructs a Receipt and calls appendEntry, a different constructor and call inside a string and another call inside a comment, and an app-spec annotation of `specs/target.md` over the class Ledger \
     **Snippet:**
 
       ```typescript
@@ -87,7 +87,7 @@
       ```
 
   - **Fixture:** ledger-csharp \
-    **Holds:** a C# file with a class Ledger extending Base and implementing IAuditable, a method that constructs a Receipt and calls AppendEntry, a different constructor and call inside a string and another call inside a comment, and an app-spec annotation of `specs/target.md` over the class \
+    **Holds:** a C# file defining the classes Base and Ledger, with Ledger extending Base and implementing IAuditable, a method that constructs a Receipt and calls AppendEntry, a method of Ledger's own, a different constructor and call inside a string and another call inside a comment, and an app-spec annotation of `specs/target.md` over the class Ledger \
     **Snippet:**
 
       ```csharp

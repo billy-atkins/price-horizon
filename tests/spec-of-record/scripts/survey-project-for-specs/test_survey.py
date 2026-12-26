@@ -54,7 +54,7 @@ def test_the_map_leaves_out_what_the_project_ignores(survey, work, fixtures):
 @pytest.mark.passes
 @pytest.mark.reads("survey-project-for-specs.md", "layout")
 def test_the_map_leaves_out_an_excluded_folder(survey, work, fixtures):
-    text = mapped(survey, laid_out(work, fixtures["layout"]), "--exclude", "vendor")
+    text = mapped(survey, laid_out(work, fixtures["layout"]), "--excluded-folder", "vendor")
     assert set(survey.mapped_paths(text)) == {".", "app", "ignored", "lib", "{api}"}
 
 
@@ -77,6 +77,7 @@ def test_an_option_narrows_the_folders_mapped(survey, work, fixtures, options, s
 
 def no_git(survey, root, monkeypatch):
     monkeypatch.setenv("PATH", "")
+    monkeypatch.setattr(survey.os, "scandir", lambda path: pytest.fail("a folder scanned before Git was looked for"))
 
 
 def no_folder(survey, root, monkeypatch):
@@ -97,28 +98,37 @@ def test_the_map_of_an_empty_project_says_no_file_was_seen(survey, work):
     assert "\n0 files seen" in mapped(survey, laid_out(work, ""))
 
 
-def fails_and_keeps_the_map(survey, work, monkeypatch, capsys, deny):
-    """A project mapped, then scanned again under what `deny` takes away: the scan fails, and the map stands."""
+def fails_and_writes_no_map(survey, work, monkeypatch, capsys, deny, said):
+    """A project scanned under what `deny` takes away: the scan fails, saying why, and no map stands."""
     root = laid_out(work, "")
-    before = mapped(survey, root)
-    (root / "new.xml").touch()
     deny(survey, root, monkeypatch)
     assert survey.main(["--write-map", str(work / "map.md"), "--root", str(root)]) == 1
-    assert "Survey failed" in capsys.readouterr().err
+    assert "Survey failed: " + said in capsys.readouterr().err
+    assert not (work / "map.md").exists()
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.reports
+@pytest.mark.reads("survey-project-for-specs.md", "layout")
+def test_a_map_is_never_written_over_one_that_stands(survey, work, fixtures, capsys):
+    root = laid_out(work, fixtures["layout"])
+    before = mapped(survey, root)
+    assert survey.main(["--write-map", str(work / "map.md"), "--root", str(root), "--folder", "app"]) == 1
+    assert "already stands" in capsys.readouterr().err
     assert (work / "map.md").read_text(encoding="utf-8") == before
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 @pytest.mark.action("--write-map")
 @pytest.mark.reports
-def test_a_scan_with_no_git_says_so_and_keeps_the_map_written_before(survey, work, monkeypatch, capsys):
-    fails_and_keeps_the_map(survey, work, monkeypatch, capsys, no_git)
+def test_a_scan_with_no_git_says_so_and_writes_no_map(survey, work, monkeypatch, capsys):
+    fails_and_writes_no_map(survey, work, monkeypatch, capsys, no_git, "Git is missing")
 
 
 @pytest.mark.action("--write-map")
 @pytest.mark.reports
-def test_a_scan_denied_a_folder_says_so_and_keeps_the_map_written_before(survey, work, monkeypatch, capsys):
-    fails_and_keeps_the_map(survey, work, monkeypatch, capsys, no_folder)
+def test_a_scan_denied_a_folder_says_so_and_writes_no_map(survey, work, monkeypatch, capsys):
+    fails_and_writes_no_map(survey, work, monkeypatch, capsys, no_folder, "folder inaccessible")
 
 
 @pytest.mark.action("--write-map")

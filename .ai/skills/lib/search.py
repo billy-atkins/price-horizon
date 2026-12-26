@@ -79,7 +79,7 @@ SCRATCH = ".ai/tmp/" + SKILL
 OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DIMENSIONS = 384
-SCHEMA = "18"
+SCHEMA = "19"
 RANKED = 20       # the places a search by meaning gives where its caller asks for no part of its ranking
 CANDIDATES = 50   # the first tier of candidate passages from each ranking
 EMBED_RUN = 256   # the texts given the model in one run, their vectors written before the next
@@ -285,8 +285,8 @@ _HOME = None
 
 def home():
     """-> the project that keeps what the search needs beside the files it reads, the model's files: the project root
-    of the project the search's own skill stands in. A copy of the project's files gives the same one, wherever the
-    copy stands, so what was set up once on the machine is found from each."""
+    of the project the search's own skill stands in. A worktree gives the same one, wherever it stands, so what was set
+    up once is found from each. Any other copy of the project's files is a home of its own."""
     global _HOME
     if _HOME is None:
         _HOME = project_root_of(Path(__file__).resolve().parents[3])
@@ -411,8 +411,22 @@ def check_requirements(root):
         raise MissingRequirements(text)
 
 
+def remove_old_models(active):
+    """Remove each model folder but the active one, a stale output. One a process holds open cannot be renamed on Windows,
+    so it stays for a later run. Elsewhere the process keeps reading the files it has open."""
+    for folder in [active.parent / "model", *active.parent.glob("model-*")]:
+        if folder == active or not folder.is_dir():
+            continue
+        retired = folder if folder.name.endswith("-retired") else folder.with_name(folder.name + "-retired")
+        try:
+            folder.rename(retired)
+        except OSError:
+            continue
+        shutil.rmtree(retired, ignore_errors=True)
+
+
 def install_model(root):
-    """Reuse an offline-verified cache, or publish a verified replacement generation."""
+    """Reuse an offline-verified cache, or publish a verified replacement generation, then remove each older one."""
     package = next(r for r in REQUIREMENTS if r.name == "fastembed")
     if not package.present(root):
         raise MissingRequirements(f"{SKILL}: the required fastembed release is missing, and it downloads the model's files.\n  install it with: {package.install}")
@@ -433,10 +447,12 @@ def install_model(root):
     if folder is not None and folder.is_dir():
         try:
             verify(folder)
-            return folder
         except Exception:
             # The downloaded cache may be partial. Keep it in place while verifying the replacement.
             pass
+        else:
+            remove_old_models(folder)
+            return folder
     generation = Path(tempfile.mkdtemp(prefix="model-", dir=scratch))
     try:
         model = TextEmbedding(model_name=MODEL, cache_dir=str(generation), threads=model_threads())
@@ -454,6 +470,7 @@ def install_model(root):
     except Exception as error:
         shutil.rmtree(generation)
         raise MissingRequirements(f"{SKILL}: could not install and verify {MODEL}: {error}") from error
+    remove_old_models(generation)
     return generation
 
 
@@ -595,13 +612,15 @@ def sentences(text):
 
 
 def split_passage(text):
+    """-> the passages a text is ranked as, none shorter than SENTENCE: a sentence too short to stand alone joins the one
+    after it, however long."""
     if len(text) < SENTENCE:
         return []
     if len(text) <= PASSAGE:
         return [text]
     out, cur = [], ""
     for sentence in re.split(r"(?<=[.?!]) ", text):
-        if cur and len(cur) + len(sentence) + 1 > PASSAGE:
+        if len(cur) >= SENTENCE and len(cur) + len(sentence) + 1 > PASSAGE:
             out.append(cur)
             cur = ""
         cur = (cur + " " + sentence).strip()
@@ -908,11 +927,25 @@ def comment_annotations(lines):
     return out
 
 
-def unit_under(units, line):
-    """-> the name of the unit an annotation on `line` stands over: the first unit opening after it, the run of
-    annotations and comments between them passed over, or the file's own unit where none opens after it."""
-    after = sorted((u for u in units if u[2] > line and u[1] != "module" and u[1] != "file"), key=lambda u: u[2])
-    return after[0][0] if after else units[0][0]
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+def unit_covered(units, comments, lines, line):
+    """-> the name of the unit an annotation on `line` covers: the function, method or class starting under it, comments,
+    blank lines and the unit's own decorators passed over; or else the narrowest one it stands in; or else the file's own
+    unit, where nothing but comments stands above it. Any other covers the statement under it, named by the constant the
+    statement gives or stands in, and '' where there is none."""
+    def passed(n):
+        return n in (comments or ()) or not lines[n - 1].strip() or bool(ANNOTATION.match(lines[n - 1]))
+
+    under = next((n for n in range(line + 1, len(lines) + 1) if not passed(n)), len(lines) + 1)
+    definitions = [u for u in units if u[1] not in ("module", "file", "constant")]
+    marks = under
+    if under <= len(lines) and lines[under - 1].lstrip()[:1] in ("@", "["):
+        while marks < len(lines) and lines[marks - 1].strip() and all(u[2] != marks for u in definitions):
+            marks += 1
+    held = ([u for u in definitions if u[2] in (under, marks)] or [u for u in definitions if u[2] <= line <= u[3]]
+            or (units[:1] if all(map(passed, range(1, line))) else [])
+            or [u for u in units if u[1] == "constant" and u[2] <= under <= u[3]])
+    return min(held, key=lambda u: u[3] - u[2])[0] if held else ""
 
 
 def read_python(text, stem):
@@ -1500,7 +1533,8 @@ def markdown_prose(text, offset=0, selected=None, unread=None):
     paragraph, its lines one run, a list's item among them; a field's value in a record form, which the hard line break
     ending it bounds; and a table's cell. A fenced block naming Markdown is read as Markdown. One naming a language the
     search parses gives the prose of that language's code, or, where `selected` leaves the language out, its opening
-    `//` comments alone. HTML holds no prose. `offset` is the number of lines standing above the text in its file."""
+    `//` comments alone, `unread` saying so where the block may hold others. HTML holds no prose. `offset` is the number
+    of lines standing above the text in its file."""
     from markdown_it import MarkdownIt
     read, underlined = reading.lines(text), reading.underlined_headings(text)
     held = ["" if ln.kind in NO_PROSE or ln.number in underlined else ln.text for ln in read]
@@ -1523,9 +1557,16 @@ def markdown_prose(text, offset=0, selected=None, unread=None):
             runs += markdown_prose(block.content, above, selected, unread)
         elif named in CODE_FENCES:
             language = CODE_FENCES[named]
-            known = selected is None or language == "python" or languages.canonical(language) in selected
-            runs += [[(line + above, said) for line, said in run]
-                     for run in (code_prose(block.content, language, unread) if known else opening_comments(block.held))]
+            name = languages.canonical(language)
+            if selected is None or language == "python" or name in selected:
+                found = code_prose(block.content, language, unread)
+            else:
+                found = opening_comments(block.held)
+                rest = block.held[found[-1][0][0] if found else 0:]
+                if unread is not None and any(re.search(r"//|/\*", line) for line in rest):
+                    unread.append(f"The project does not select {name}, so only the comments opening a block of it were read. "
+                                  f"Run setup-spec-of-record.py --add-language {name}")
+            runs += [[(line + above, said) for line, said in run] for run in found]
     return sorted(runs, key=lambda run: run[0][0])
 
 
@@ -2046,7 +2087,7 @@ def code_reach(changes, texts):
     """-> {path: 1-based lines} of the reach in code from `changes`, {path: the 1-based lines a change wrote}: the unit
     holding each change, the units it calls and the units calling it among `texts`, {path: text}, the files of its
     language; a file whose units no parser reads, whole. A unit is a definition, the narrowest one holding a line, or
-    the rest of the file outside every definition."""
+    the rest of the file outside every definition. Two units of one name are told apart by their lines."""
     def every(path):
         return set(range(1, len(texts[path].split("\n")) + 1))
 
@@ -2055,8 +2096,8 @@ def code_reach(changes, texts):
         around = [u for u in held if u[1] <= line <= u[2]]
         if around:
             name, first, last = min(around, key=lambda u: u[2] - u[1])
-            return name, set(range(first, last + 1))
-        return None, every(path) - {n for _, first, last in held for n in range(first, last + 1)}
+            return name, frozenset(range(first, last + 1))
+        return None, frozenset(every(path) - {n for _, first, last in held for n in range(first, last + 1)})
 
     families = {language_family(p) for p in changes} - {None}
     read = {p: definitions_and_calls(p, t) for p, t in texts.items() if language_family(p) in families}
@@ -2065,7 +2106,7 @@ def code_reach(changes, texts):
         if not read.get(path):
             reach.setdefault(path, set()).update(every(path))
             continue
-        for name, own in {name: (name, own) for name, own in (unit_at(path, line) for line in sorted(lines))}.values():
+        for name, own in {unit_at(path, line) for line in lines}:
             reach.setdefault(path, set()).update(own)
             called = {to for to, line in read[path][1] if line in own}
             for other in (p for p in read if read[p] and language_family(p) == language_family(path)):
@@ -3351,7 +3392,7 @@ class Search:
             for line, written, path, lineage, key in comment_annotations(lines):
                 if comments is not None and line not in comments:
                     continue
-                db.execute("insert into citations values(?,?,?,?,?,?,?,?,?,?)", (sha, line, "", "annotation", 0, written, path, lineage, key, unit_under(units, line)))
+                db.execute("insert into citations values(?,?,?,?,?,?,?,?,?,?)", (sha, line, "", "annotation", 0, written, path, lineage, key, unit_covered(units, comments, lines, line)))
             if language == "python":
                 try:
                     for node in ast.walk(ast.parse(text)):
@@ -3801,7 +3842,7 @@ class Search:
             result.notes.append("the term reduces to no word, so the search asked of nothing by it")
             result.names_nothing.append(NO_WORD)
         for path, why in sorted(self._unread.items()):
-            result.notes.append(f"`{path}`: its code's comments were not read, so words apart in them are missing here. {why}. "
+            result.notes.append(f"`{path}`: its code's comments were not all read, so words apart in them are missing here. {why}. "
                                 "Run setup-spec-of-record.py --prepare-languages, then search again")
         return result
 
@@ -3917,7 +3958,8 @@ class Search:
             for path, line, unit, written in rows:
                 if self._within(path, narrowed):
                     places.append(self._place(path, line))
-                    notes.append(f"`{path}` line {line}: the unit `{unit}`, annotated with `{written}`")
+                    covered = f"the unit `{unit}`" if unit else "the statement under it"
+                    notes.append(f"`{path}` line {line}: {covered}, annotated with `{written}`")
         else:
             wanted = [structure] + (["calls"] if structure == "constructs" else [])
             classes = {r[0] for r in self.db.execute("select distinct s.name from structures s join units u on u.sha=s.sha and u.name=s.unit "

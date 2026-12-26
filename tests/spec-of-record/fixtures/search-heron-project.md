@@ -275,3 +275,33 @@
       ```text
       ../..
       ```
+
+  - **Fixture:** stack-leaving-a-language-to-another-part \
+    **Holds:** a technical stack of two parts sharing the code root `code`: the backend, whose Language is C#, and the tests, whose Language says it is the same as the backend \
+    **Snippet:**
+
+      ```markdown
+      # Stack
+
+      ## The Stack
+
+      | Part | Language | Code Roots | Excluded |
+      |---|---|---|---|
+      | Backend | C# 14 | `code` | |
+      | Tests | Same as the backend | `code` | |
+      ```
+
+  - **Fixture:** stack-naming-each-parts-language \
+    **Holds:** a technical stack of two parts sharing the code root `code`: the backend, whose Language is C#, and the tests, whose Language opens with C# and then names the backend \
+    **Snippet:**
+
+      ```markdown
+      # Stack
+
+      ## The Stack
+
+      | Part | Language | Code Roots | Excluded |
+      |---|---|---|---|
+      | Backend | C# 14 | `code` | |
+      | Tests | C#, with the same compiler as the backend | `code` | |
+      ```

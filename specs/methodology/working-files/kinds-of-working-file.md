@@ -34,7 +34,7 @@ No design's work reads another design's working files to bring them to its form.
 
 ### A Stale Citation
 
-A design's change can leave a citation in a working file stale. What becomes of the citation is decided by the questions:
+A design's change can leave a citation in a working file stale. The changing design's own document is set aside here, since [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#what-a-designs-citations-read) says what becomes of its citations. What becomes of any other citation is decided by the questions:
 - **Kept as history?** Whether the citation stands in a record kept as it was written, such as a log entry, a steer's record or a report whose entry is appended.
 - **The changing design's own file?** Whether the file is one of the changing design's own.
 
@@ -49,7 +49,7 @@ A design's change can leave a citation in a working file stale. What becomes of 
 
 ### A Design's Folder
 
-A design's folder is `.ai/tmp/<skill-name>/<design>/`. Every file a design's work leaves under `.ai/tmp/` sits in the design's folder, under the folder of the skill writing the design. So a reader and a script find a design's files by where they sit. A file no design's work writes, such as an audit run's report with the files of the run beside it, or a diagram's render, stays where its own skill puts it. The kinds of file a design's folder holds, each where its row has it:
+A design's folder is `.ai/tmp/<skill-name>/<design>/`. Every file a design's work leaves under `.ai/tmp/` sits in the design's folder, under the folder of the skill writing the design. So a reader and a script find a design's files by where they sit. A file no design's work writes, such as an audit run's report with the files of the run beside it, or the render of a diagram drawn outside a design's work, stays where its own skill puts it. The kinds of file a design's folder holds, each where its row has it:
 
 **Reference Key:** Kind \
 **Required:** Sits In
@@ -74,7 +74,7 @@ A report with no entry yet can turn out to be written in another form than the o
 
 Each skill keeps its output in `.ai/tmp/<skill-name>/`, a directory of its own, so one skill's output is never mistaken for another's. The skill creates the directory if it is not there. A skill does not delete its output when it finishes. The output is usually the whole point, and something downstream, an agent or a person, is about to read it.
 
-What a skill should clean is its *stale* output, a file left behind from a previous run that no longer corresponds to anything. A reader has no way to tell such a file from a current one. Output that some work still needs is not stale. A superseded report goes together with the assignment and evidence of its run, once no work needs the run. A design's later targeted run of an audit supersedes none of its earlier ones. The design's log names each run's report. The code audit's runs join for the commit, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit`](/specs/methodology/working-files/design-log-entry.md#audit-credit) has them. Output whose own rule says when it goes, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) does for a kept answer, goes only then.
+What a skill should clean is its *stale* output, a file left behind from a previous run that no longer corresponds to anything. A reader has no way to tell such a file from a current one. Output that some work still needs is not stale. A superseded report goes together with the assignment and evidence of its run, once no work needs the run. A design's later targeted run of an audit supersedes none of its earlier ones. The design's log names each run's report. The code audit's runs join for the commit, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit`](/specs/methodology/working-files/design-log-entry.md#audit-credit) has them. Output whose own rule says when it goes, goes only then. An audit's kept answers never go, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has it.
 
 ### A Skill's Serving Process
 
@@ -82,18 +82,18 @@ A skill whose script runs one process serving the project's callers keeps that p
 
 ### Where a Test Run Writes
 
-Where a run of the tests writes is decided by the kind of run. No test output goes in the design document. The project's turn file sits in `.ai/tmp/tests/` for every run. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) sets what a run writes, how a project root's runs take turns, what clears a run's files and what a run leaves.
+No test output goes in the design document. The project's turn file sits in `.ai/tmp/tests/` for every run. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) sets what a run writes, how a project root's runs take turns, what clears a run's files and what a run leaves. Where a run writes is decided by its answers to the questions:
+- **Started by another run?** Whether another run of the tests started it, one made in a design's work or outside one.
+- **In a design's work?** Whether it is made in a design's work.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The run \
-**Input Values:**
-  - The run: "a design's", "standalone", "nested in another run"
+**Conditions:** Started by another run?, In a design's work?
 
-| The run | Writes In |
-|---|---|
-| "a design's" | where the `test run` kind sits in [`§ Kinds of Working File § A Design's Folder`](#a-designs-folder) |
-| "standalone" | `.ai/tmp/tests/` |
-| "nested in another run" | under its parent run |
+| Started by another run? | In a design's work? | Writes In |
+|---|---|---|
+| true | - | a folder of its own under the run that started it |
+| false | true | where the `test run` kind sits in [`§ Kinds of Working File § A Design's Folder`](#a-designs-folder) |
+| false | false | `.ai/tmp/tests/` |
 
 ### Briefs
 

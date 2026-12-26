@@ -1125,3 +1125,42 @@
       |---|---|---|
       | 1 < 2 | always | nothing: a sum |
       ```
+
+  - **Fixture:** garden-forms-an-interface-repeating-a-member \
+    **Holds:** a file titled Garden Forms whose section Constructs holds three subsections: Construct, of Modifier Abstract; Declared Construct, an interface whose table of members holds Construct and Extends; and Ordered Construct, an interface extending Declared Construct whose table of members holds Order and Extends \
+    **Snippet:**
+
+      ```markdown
+      # Garden Forms
+
+      ## Constructs
+
+      ### Construct
+
+      The root every form of the garden's builds on.
+
+      **Modifier:** Abstract
+
+      ### Declared Construct
+
+      The contract of a form that names itself.
+
+      **Modifier:** Interface
+
+      | Field | Specified By | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Construct | Instance | true | | text | the form's definition |
+      | Extends | Instance | false | none | text | the form it extends |
+
+      ### Ordered Construct
+
+      The contract of a form whose beds stand in an order.
+
+      **Modifier:** Interface \
+      **Extends:** `§ Constructs § Declared Construct`
+
+      | Field | Specified By | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Order | Instance | false | any | text | the order of its beds |
+      | Extends | Instance | false | none | text | the form it extends |
+      ```

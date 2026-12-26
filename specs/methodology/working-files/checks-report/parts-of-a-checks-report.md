@@ -159,7 +159,7 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** audit-observations-carried \
-    **Tests:** an audit's triage names in its Reads the audit report it settles. The triage carries every review observation of that report, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has the triage hold them. Both are asked only while that report stands \
+    **Tests:** an audit's triage names in its Reads the audit report it settles. The triage carries every review observation of that report, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has the triage hold them. Both are asked until the log holds the triage's entry, and until then the audit report has to stand \
     **Reads:**
       - `working-files`
 
@@ -170,7 +170,7 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** audit-findings-carried \
-    **Tests:** the Audit Findings of an audit's triage name each finding of the audit report it settles, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has it named. They name no other finding. Both are asked only while that report stands \
+    **Tests:** the Audit Findings of an audit's triage name each finding of the audit report it settles, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has it named. They name no other finding. Both are asked until the log holds the triage's entry, and until then the audit report has to stand \
     **Reads:**
       - `working-files`
 

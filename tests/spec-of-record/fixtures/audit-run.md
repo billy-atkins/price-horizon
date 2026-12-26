@@ -644,7 +644,7 @@
       ```
 
   - **Fixture:** tide-clock-citing-the-style \
-    **Holds:** a harbor clock's code citing the rule of style four times by a spec annotation: at its head, over a constant, over a function and over a method with a decorator \
+    **Holds:** a harbor clock's code citing the rule of style four times by a spec annotation: at its head, over a constant with a second constant on the line right after it, over a function and over a method with a decorator \
     **Snippet:**
 
       ```python

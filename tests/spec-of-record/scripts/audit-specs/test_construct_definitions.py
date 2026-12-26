@@ -379,3 +379,12 @@ def test_a_canon_construct_field_giving_a_bare_name_is_reported(fixtures):
 def test_a_construct_field_citing_an_abstract_definition_is_reported(fixtures):
     assert instance_findings(fixtures, "watering-rules-under-an-abstract-definition", CANON_WATERING) == [
         (MODIFIERS, 7, "a Construct field naming an abstract definition, which no instance declares: Tabular Construct")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-an-interface-repeating-a-member")
+def test_an_interface_repeating_a_member_it_inherits_is_reported(fixtures):
+    assert held_to_home(fixtures, "garden-forms-an-interface-repeating-a-member", INHERITANCE) == [
+        (22, "a field § Constructs § Declared Construct gives, given again by Ordered Construct: Extends")]

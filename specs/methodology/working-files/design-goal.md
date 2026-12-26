@@ -19,7 +19,7 @@ A design goal is a record type ([`specs/methodology/modeling-constructs.md § Co
 
 **Records:**
   - **Name:** goal-states-an-outcome \
-    **Tests:** each goal states the result the user needs across ways to deliver it, with a particular means required only where replacing it would lose a user requirement, as this section has a goal written \
+    **Tests:** each goal states the result the user needs across ways to deliver it, with a particular means required only where this section lets a tool or method into a goal \
     **Reads:**
       - `working-files`
 

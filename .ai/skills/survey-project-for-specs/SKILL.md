@@ -56,7 +56,7 @@ From the map, name each folder that is not the project's own code, and record it
 - a folder holding its own license or its own repository: code from elsewhere, vendored or downloaded;
 - generated or downloaded output the ignore rules missed, such as a build's or a package manager's.
 
-Keep the original map. Give each focused or filtered map a distinct filename. Where such folders crowd the map, map it again with `--exclude <folder>` for each.
+Keep the original map. Give each focused or filtered map a distinct filename. `--write-map` refuses a file that already stands, so no later map replaces an earlier one. Where such folders crowd the map, map it again with `--excluded-folder <folder>` for each.
 
 ### Read the declarations
 
@@ -97,12 +97,12 @@ Check the completed brief with `--check-brief <file>`. It reads every map in the
 - each claim, including each version and task, against the file it cites, supplying a missing path and moving a claim no file supports to `Left Open`;
 - each inclusion and exclusion against the project's evidence, and the reason for each omission;
 - each unresolved call against `Left Open`;
-- the slice order against dependencies;
+- each project's slice against `§ Workflow § Write the brief § A Project's Slice`, and the slice order against dependencies;
 - the whole brief for any statement of what a project or a service is for, which comes out.
 
 #### A Project's Slice
 
-The slice a project goes in, the shared slice aside, is decided by its answers to the questions:
+The slice a project goes in, the shared slice aside, is decided by its answers to this section's questions. The reading that closes `§ Workflow § Write the brief` checks each project's slice against them. The questions:
 - **A part's tests?** Whether the project holds the tests of a part.
 - **Starts a program or serves an API?** Whether it is itself a part that runs.
 - **Parts referencing it.** How many parts reference it.
@@ -174,6 +174,6 @@ The brief is titled `Survey for Application Specs`. Its introduction, a paragrap
 | `--show-next-run <project>` | Show the next run number for this project, counting its briefs in `.ai/plans/briefs/` and its `archive/`, as `§ Workflow § Number the run` defines it. |  |
 | `--check-brief <file>` | Check the brief's sections against `§ The Survey's Brief` for order, uniqueness and content. Report unexpected sections, unfilled template placeholders and explicit folder paths from the maps of the brief's run absent from the brief. Report a run holding no map. | `specs/methodology/scope/form-templates.md § Form Templates` |
 | `--folder <path>` | Map only this folder under the root. |  |
-| `--exclude <folder>` | Omit this folder. Repeat for each exclusion. |  |
+| `--excluded-folder <folder>` | Omit this folder. Repeat for each exclusion. |  |
 | `--lines <n>` | Set the folder line budget. The default is 300. |  |
 | `--root <folder>` | Map this project root. The default is the working folder. |  |

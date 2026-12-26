@@ -162,6 +162,43 @@ def test_new_apply_carries_the_reports_of_checks_alone():
     assert dd.carried_reports(log) == [("audit-triaged", 1)]
 
 
+RESEARCHED_OVER_AN_APPLY = [APPLY, ("handed-off-judgment", 1, {}), ("entered", 1, {"Reason": "sent back"}), ("plan-approval", 1, {})]
+REPLACED = [("apply", 2, {}), ("post-apply-review", 1, {})]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
+@pytest.mark.parametrize("later, binds", [([], True), (REPLACED[:1], True), (REPLACED, False)],
+                         ids=["sent-back", "applied-again", "reviewed-after-the-later-apply"])
+def test_research_over_an_apply_binds_until_a_later_apply_replaces_it(later, binds):
+    log = RESEARCHED_OVER_AN_APPLY + later
+    assert (1 in dd.binding(log)) is binds
+    assert dd.carried_reports(log) == [("handed-off-judgment", 1)] * binds
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § The Research the Validation Reads
+@pytest.mark.parametrize("later, read", [(REPLACED, [1]), (REPLACED + [("entered", 2, {"Reason": "sent back"})], [])],
+                         ids=["frozen-by-the-approval", "sent-back-since"])
+def test_validation_reads_the_research_the_approval_froze_until_the_design_is_sent_back(later, read):
+    assert dd.read_entries(RESEARCHED_OVER_AN_APPLY + later, {}) == read
+
+
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
+def test_a_line_of_fixes_is_read_through_a_report_that_no_longer_binds(work):
+    log = [APPLY, ("post-apply-review", 1, {}), ("entered", 1, {"Reason": "sent back"}), ("apply", 2, {}), ("post-apply-review", 2, {})]
+    design = work / ".ai/plans/design-specs/ferry.md"
+    assert 1 not in dd.binding(log)
+    assert dd.rel_to(dd.report_file(design, "post-apply-review", 1), work) in dd.counted_reports(work, design, log)
+
+
+# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
+def test_a_stamp_takes_in_research_a_later_apply_replaced():
+    log = RESEARCHED_OVER_AN_APPLY + REPLACED + [("entered", 2, {"Reason": "sent back"})]
+    records = "".join("  - **Entry:** %s-%d%s\n\n" % (kind, n, "".join(" \\\n    **%s:** %s" % f for f in fields.items()))
+                      for kind, n, fields in log)
+    lines = ("# Design Document\n\n## Design Log Entries\n\n**Records:**\n" + records).split("\n")
+    assert ["handed-off-judgment-1" in lines[n] for n in sorted(dd.stamped_entry_lines(lines)) if lines[n].strip()] == [True]
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes

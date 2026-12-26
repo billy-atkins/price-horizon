@@ -63,23 +63,38 @@ def stack_table(root):
     return combined
 
 
-def stack_languages(root):
-    from languages import ALIASES, TEST_DEFINITIONS, canonical
+def language_cells(root):
+    """-> [(a Language cell of the stack's table of parts, the language its name opens with, or None)]. A cell opens with
+    none where it is blank, or where its first word is no language the scripts list and it names another part, whose
+    language it leaves to that part's row."""
+    from languages import ALIASES, CODE, canonical
     rows = stack_table(root)
     if not rows or "Language" not in rows[0]:
         return []
-    column = rows[0].index("Language")
-    selected = set()
-    for row in rows[2:]:
+    column, part = rows[0].index("Language"), rows[0].index("Part") if "Part" in rows[0] else None
+    known = {canonical(name) for name in CODE.values()} | set(ALIASES.values())
+    parts = [row[part].replace("`", "").strip().casefold() if part is not None else "" for row in rows[2:]]
+    out = []
+    for n, row in enumerate(rows[2:]):
         value = row[column].replace("`", "").strip().casefold()
-        if re.match(r"^(same|as|inherited|uses)\b", value):
-            # An inherited part also has a row of its own, in either order.
-            continue
         name = next((alias for alias in ALIASES if " " in alias and value.startswith(alias)), None)
         token = re.match(r"[\w#+.-]+", value)
-        if name or token:
-            selected.add(canonical(name or token.group()))
-    return sorted(selected.difference(TEST_DEFINITIONS.values()))
+        language = canonical(name or token.group()) if name or token else None
+        if language not in known and any(other and other in value for k, other in enumerate(parts) if k != n):
+            language = None
+        out.append((row[column], language))
+    return out
+
+
+def stack_languages(root):
+    from languages import TEST_DEFINITIONS
+    return sorted({name for _, name in language_cells(root) if name}.difference(TEST_DEFINITIONS.values()))
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+def unnamed_languages(root):
+    return [("stack.md", 0, "a part's Language cell opening with no language's name: " + (cell or "blank"))
+            for cell, name in language_cells(root) if name is None]
 
 
 def code_roots(root):
@@ -141,7 +156,7 @@ def check_annotations(root):
     stack = code_roots(root)
     if stack is None:
         return [("stack.md", 0, "no stack file naming a code root: " + STACK)]
-    found, heads = missing_roots(root, *stack), {}
+    found, heads = missing_roots(root, *stack) + unnamed_languages(root), {}
     for f, rel in code_files(root, *stack):
         run = []
         for n, line in annotations(f) + [(None, None)]:

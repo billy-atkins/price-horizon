@@ -27,3 +27,7 @@ The fix a finding of this check takes:
 | a term used in the methodology's sense with a different meaning | false | the use is reworded |
 | a term used in the methodology's sense with a different meaning | true | the side that is wrong is corrected, which may be the glossary |
 | an abbreviation coined and not recorded | - | its term is spelled out in its place, as [`specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation`](/specs/methodology/glossary/using-an-abbreviation.md#using-an-abbreviation) has an inside-the-house term written |
+| a term that earns an entry and has none | - | its entry is written, as [`specs/methodology/glossary/writing-an-entry.md § Writing an Entry`](/specs/methodology/glossary/writing-an-entry.md#writing-an-entry) has one written |
+| an entry of a term that earns none | - | the entry is removed. Where the term has a meaning of its own, the section using it defines it |
+| an entry not written as [`specs/methodology/glossary/writing-an-entry.md § Writing an Entry`](/specs/methodology/glossary/writing-an-entry.md#writing-an-entry) has one written | - | the entry is rewritten as that section has it |
+| a glossary word used in its ordinary sense, where a reader could take it for the methodology's sense | - | the use is reworded |

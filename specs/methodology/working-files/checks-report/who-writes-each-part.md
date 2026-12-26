@@ -64,7 +64,7 @@ A check's report moves from its first writing to its entry in the design's log. 
 | handed back | the cold agent's check passed, and the builder has yet to take the report up | false | false |
 | with the builder | the builder took the report up, and writes its parts | false | false |
 | settled | the report's validation passed, and its stamp is current | false | false |
-| unsuccessful | a completed pass proving fixes has a counted finding and a verified failure receipt, without approval | false | false |
+| unsuccessful | a pass proving the fixes is complete with a flaw found, and its failure receipt stands in place of a stamp | false | false |
 | entered | the report's entry is appended | false | true |
 
 **Table Name:** Transitions
@@ -73,8 +73,8 @@ A check's report moves from its first writing to its entry in the design's log. 
 |---|---|---|---|
 | being written | handed back | `--check-handed-back` reports no problem | independent author? |
 | being written | settled | `--stamp-settled-report` stamps the report | not(independent author?) |
-| being written | unsuccessful | `--stamp-settled-report` records the unsuccessful pass | a pass proving fixes has a counted finding |
-| unsuccessful | entered | `--log-entry` appends the unsuccessful pass | the failure receipt matches the report and inputs |
+| being written | unsuccessful | `--stamp-settled-report` records the unsuccessful pass | the report is of a pass proving the fixes, and a Settlement of it marks a design flaw or an implementation flaw |
+| unsuccessful | entered | `--log-entry` appends the unsuccessful pass | the failure receipt still matches the report and the files the pass read |
 | handed back | with the builder | `--take-up-report` reports no problem | none |
 | handed back | being written | `--take-up-report` reports a problem | none |
 | with the builder | settled | `--stamp-settled-report` stamps the report | none |
@@ -84,6 +84,8 @@ A check's report moves from its first writing to its entry in the design's log. 
 | with the builder | being written | the design script returns the report to its cold agent, clearing every part the builder and the take-up wrote | a part the cold agent wrote no longer matches the fingerprint the take-up wrote of it |
 
 **Taking a report up.** Each action checks the parts [`§ Who Writes Each Part § Which Action Checks a Part`](#which-action-checks-a-part) gives it. `--check-handed-back` refuses any part the cold agent does not write. `--take-up-report`, where its check passes, writes the report's Hand-back. The Hand-back holds a fingerprint of each part the cold agent wrote. For a report of research, it holds too the evidence [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict) has the take-up keep. The builder's own Searches after a review's Searches stand outside the fingerprint. `--stamp-settled-report` stamps the report as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has a report stamped.
+
+**An unsuccessful pass.** A pass proving the fixes can be complete and still find a design flaw or an implementation flaw. `--stamp-settled-report` then writes no stamp, since the fixes are not proven. It writes a failure receipt beside the report, a hash of the report and of the files the pass read. A later check compares the receipt with both, and so tells that neither has changed since the pass. The pass is then recorded as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/design-log-entry.md#readiness-for-review) has an unsuccessful pass recorded.
 
 **A report sent back.** The design script returns a report to its cold agent with what the check reports. So the builder never edits or strips a cold part. The cold agent puts the refused part right and hands the report back. `--take-up-report` then reads it as a report newly handed back, so a research share so returned binds once it is taken up again. Where the agent in use cannot continue a report that goes back, its check is run again with the same brief.
 

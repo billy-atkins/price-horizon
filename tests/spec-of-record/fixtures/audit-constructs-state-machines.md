@@ -335,7 +335,7 @@
       ```
 
   - **Fixture:** holiday-order-extending-the-bread-order \
-    **Holds:** a file on a bakery's holiday orders: a State Machine extending the Bread Order of `specs/bakery/orders.md`, declaring no fact of its own, whose transitions from placed are guarded by a comparison of the loaves with the box size, two of them on one trigger and one at the pickup day, and whose Trigger Classes table gives a member to the class the shop closes, a trigger only the Bread Order takes \
+    **Holds:** a file on a bakery's holiday orders: a State Machine extending the Bread Order of `specs/bakery/orders.md`, declaring no fact of its own, which takes an order from placed by two transitions on one trigger, each guarded by a comparison of the loaves with the box size, and by one at the pickup day with no guard, and whose Trigger Classes table gives a member to the class the shop closes, a trigger only the Bread Order takes \
     **Snippet:**
 
       ```markdown
@@ -453,4 +453,30 @@
           **Type:** string \
           **Values:** `§ Wrappings` \
           **Means:** what the customer asked the order be packed in
+      ```
+
+  - **Fixture:** bakery-order-guards-on-a-fact-nothing-declares \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two transitions from placed on one trigger, on lines 18 and 19, are guarded by loaves of 5 or more and loaves under 5, with no Facts section and no Reads field \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread placed at a bakery, from placed to boxed or bagged.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | placed | ordered, not yet baked | true | false |
+      | boxed | packed in a box | false | true |
+      | bagged | packed in a bag | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Guard |
+      |---|---|---|---|
+      | placed | boxed | the baker packs it | loaves >= 5 |
+      | placed | bagged | the baker packs it | loaves < 5 |
       ```

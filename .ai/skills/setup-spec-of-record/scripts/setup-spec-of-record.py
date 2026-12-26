@@ -126,7 +126,7 @@ def prepare_languages(root, argv):
     parser.add_argument("--prepare-languages", action="store_true")
     args = parser.parse_args(argv)
     try:
-        languages.require("tree-sitter-language-pack", *(["tree-sitter"] if args.prepare_languages else []))
+        languages.require("Git", "tree-sitter-language-pack", *(["tree-sitter"] if args.prepare_languages else []))
     except RuntimeError as error:
         print(f"Cannot select or prepare a language: {error}")
         return 1

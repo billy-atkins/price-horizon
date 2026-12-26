@@ -3044,7 +3044,7 @@
       ```
 
   - **Fixture:** ferry-and-fares-both-verdicts \
-    **Holds:** a report of an initial sweep assigned the section The Ferry for the goals of the timetable and the fares, its Read Assessment giving the timetable an Impact of changes and the fares one of none \
+    **Holds:** a report of an initial sweep assigned the section The Ferry for the goals of the timetable and the fares, holding one Search by meaning, for the timetable, and a Read Assessment giving the timetable an Impact of changes and the fares one of none \
     **Snippet:**
 
       ```markdown

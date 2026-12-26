@@ -28,4 +28,4 @@
 
 ## Left out
 
-{what the survey did not read and each folder ruled out, or `None ruled out.` (`.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`)}
+{what the survey did not read and why, and each file it opened to settle a question. Then each folder ruled out, with why, or `None ruled out.` where there is none (`.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`)}

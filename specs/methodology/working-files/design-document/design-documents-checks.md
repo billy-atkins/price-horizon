@@ -50,7 +50,7 @@ A construct writes each yes or no decision in a pair of words. The Role table of
 - **A role's reach.** A role denotes its declaration's decision wherever inherited. `Field.Required` covers the presence column of field and part declarations. It leaves a table's list of required columns alone. A role without a row keeps its current convention.
 - **The pair.** Each role takes two distinct unquoted words of letters. A malformed table, an unknown or repeated role and a conflict with a definition are errors. A field's Values list quotes each word, as [`specs/methodology/modeling-constructs.md § Constructs § Construct § Values`](/specs/methodology/modeling-constructs.md#values) has a list quote its members.
 - **A condition for presence.** Under a changed `Field.Required`, an answer outside the pair is a condition only when it starts with a word of [`§ A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence`](#words-that-open-a-condition-for-presence), followed by a space and nonblank text.
-- **What stays.** Other rules in prose and Checks retain their meaning in the specifications in force.
+- **What stays.** The pair alone changes. Every other rule of a construct keeps the meaning the specifications give it before the design's apply, whether its definition states the rule in prose or under its Checks lead-in.
 
 #### Words That Open a Condition for Presence
 

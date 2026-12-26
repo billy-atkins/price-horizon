@@ -114,9 +114,9 @@ class Resolver:
         c = reading.parse_citation(span)  # the one reading of a citation's form
         if c is None:
             return None
-        if c.file and not c.file.endswith(".md"):
-            return None if c.lineage else self.directory_target(c.file)
         if c.lineage:
+            if c.file and not c.file.endswith(".md"):
+                return None  # only a Markdown file holds a heading
             rel = c.file or host
             if not self.served(rel):
                 return None
@@ -127,7 +127,7 @@ class Resolver:
             return f"#{anchor}" if not c.file else f"/{rel}#{anchor}"
         # a whole file is cited by its path from the repository's root; a bare file name, as a row of a folder's index
         # naming a file beside it or words naming a kind of file, is no citation
-        return f"/{c.file}" if self.served(c.file) else None
+        return f"/{c.file}" if self.served(c.file) else self.directory_target(c.file)
 
 
 def strip(text):

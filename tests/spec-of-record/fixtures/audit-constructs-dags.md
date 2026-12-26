@@ -160,7 +160,7 @@
       ```
 
   - **Fixture:** morning-bake-task-names \
-    **Holds:** a DAG of twelve independent tasks whose names hold a comma, the word and or the ending ended, alone and in each combination, and four whose names are and alone, ended alone, and and before or after another word, beside one holding none of these \
+    **Holds:** a DAG of twelve independent tasks: seven whose names hold a comma, the word and or the ending ended, alone and in each combination, four whose names are and alone, ended alone, and and before or after another word, and one whose name holds none of these \
     **Snippet:**
 
       ```markdown

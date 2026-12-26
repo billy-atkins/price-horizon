@@ -83,13 +83,13 @@ A layout trap is invisible in the source and obvious on render. The traps, by wh
 **Records:**
   - **Name:** mistaking-a-source-node-for-the-root \
     **Purpose:** Issue to recognize \
-    **Expected Behavior:** Give the node an incoming edge, if one is accurate. For something that applies *at* other nodes rather than flowing into them, undirected links (`A -.- B`) place it beside the spine instead of above it, and avoid asserting a direction the prose never claims. \
+    **Expected Behavior:** Give the node an incoming edge, if one is accurate. For something that applies *at* other nodes rather than flowing into them, draw an undirected link from each of those nodes to it, as `Validate -.- Audit`. The renderer ranks the second node of a link lower than the first, so the node no longer stands above the flow. The link also asserts no direction the prose never claims. \
     **Warning Sign:** A node floats to the top, reading as the diagram's root. \
     **Consequence:** A reader starts at the wrong node.
 
 #### Specimen
 
-The checkout drawing has arrows from Audit to Validate and Charge, and from Validate to Charge. Audit has no incoming edge. In a top-down rendering, it appears at the top beside the actual starting point, Validate, even though auditing applies throughout.
+The checkout drawing has arrows from Audit to Validate and Charge, and from Validate to Charge. Audit has no incoming edge. In a top-down rendering, it appears alone at the top, above the actual starting point, Validate, even though auditing applies throughout.
 
 ### Example of placing a caveat above its flow
 
@@ -104,7 +104,7 @@ The checkout drawing has arrows from Audit to Validate and Charge, and from Vali
 
 #### Specimen
 
-The label "Manual approval required" hangs off an unconnected Policy source. The renderer puts Policy and its caveat above Receive order. Readers see the exception before they see the order it qualifies.
+An edge from Policy to Receive order carries the label "Manual approval required". Policy has no incoming edge. So the renderer puts Policy and its caveat above Receive order. Readers see the exception before they see the order it qualifies.
 
 ### Example of drawing a forbidden relationship
 
@@ -243,7 +243,7 @@ Submit connects to the Payment subgraph's own ID. The rendered arrow lands on th
 
 ## What you cannot control
 
-**Subgraph placement order.** Mermaid has no mechanism for it. So the layout engine may silently invert a diagram whose meaning depends on one subgraph reading before another. See example `§ What you cannot control § Example of using an invisible link to order subgraphs`. The only reliable fixes are structural: merge the subgraphs, put the ordering in the labels where a reader cannot miss it, or accept that this subject does not want to be two subgraphs. `§ When not to add one` says what a diagram that keeps fighting this is telling you.
+**Subgraph placement order.** Mermaid has no setting for it. So the layout engine may silently invert a diagram whose meaning depends on one subgraph reading before another. See example `§ What you cannot control § Example of using an invisible link to order subgraphs`. The only reliable fixes are structural: merge the subgraphs, put the ordering in the labels where a reader cannot miss it, or accept that this subject does not want to be two subgraphs. `§ When not to add one` says what a diagram that keeps fighting this is telling you.
 
 **`direction` inside a subgraph, reliably.** The documented rule is that if any node in a subgraph is linked from outside it, the subgraph's own `direction` is ignored, and the subgraph inherits the parent graph's. In practice, the directive may be honored anyway, depending on which layout engine is running. That is worse than its not working at all. The diagram looks right, and is one renderer change away from silently reflowing. Check the render rather than trusting the directive, and do not build a diagram whose readability rests on it.
 
@@ -262,7 +262,7 @@ Submit connects to the Payment subgraph's own ID. The rendered arrow lands on th
 
 #### Specimen
 
-`A ~~~ B`, the invisible link, is documented as altering where nodes sit. It constrains node rank and does not move subgraphs. Tested on two subgraphs, it did not change their placement at all. Flipping `TD` to `LR` only moves the problem to the other axis.
+One subgraph holds A. Another holds B with an edge to B2. An edge also runs from B2 to A, so the renderer puts the subgraph holding B first. The author adds `A ~~~ B`, the invisible link, to put the subgraph holding A first. The link only constrains the rank of the nodes it joins, and the edge already ranks B above A. So the subgraphs stay as they were. Flipping `TD` to `LR` only moves the problem to the other axis.
 
 ### Example of pinning the diagram layout engine
 

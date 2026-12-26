@@ -1519,7 +1519,7 @@
       ```
 
   - **Fixture:** ferry-design-approved-researched-naming-a-gone-design \
-    **Holds:** the design ferry-times-in-the-guide approved at version 1.0.1, its Validated a stamp current with its content, a log of five entries: entered, goals-agreed, a handed-off-judgment naming its first research report, plan-change and plan-approval, and its Depends On Designs naming tide-tables-printed \
+    **Holds:** the design ferry-times-in-the-guide approved at version 1.0.1, its Validated a stamp current with its content, its one goal guide-says-when-the-ferry-runs, its one Assessed Area, the guide's section The Ferry, resting on its first research report, a log of five entries: entered, goals-agreed, a handed-off-judgment naming that report, plan-change and plan-approval, and its Depends On Designs naming tide-tables-printed \
     **Snippet:**
 
       ```markdown

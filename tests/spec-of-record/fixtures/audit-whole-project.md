@@ -477,7 +477,7 @@
       ```
 
   - **Fixture:** project-code-checks \
-    **Holds:** the verification table for the harbor project, of one check made by reading \
+    **Holds:** the verification table for the harbor project, of one check, Terms defined, made by reading and enforcing the glossary's section \
     **Snippet:**
 
       ```markdown

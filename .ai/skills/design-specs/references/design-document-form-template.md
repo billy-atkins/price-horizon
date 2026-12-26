@@ -148,7 +148,7 @@
 
 ## Out of Scope
 
-- **{what the item leaves out (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)}.** {why it is left out, and where it goes where it is a stage or hands work on (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} ({the citation of the steer approving it, whose Changes holds `Out of Scope item` (`specs/methodology/working-files/steering-decision.md § Steering Decision`)}). {what of the design's own words could be read to include it (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)}
+- **{what the item leaves out (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)}.** {why it is left out, and where it goes where it is a stage or hands work on (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} ({the citation of the steer approving it, whose Changes holds `Out of Scope item` (`specs/methodology/working-files/steering-decision.md § Steering Decision`)}).
 
 ## Kept Observations
 

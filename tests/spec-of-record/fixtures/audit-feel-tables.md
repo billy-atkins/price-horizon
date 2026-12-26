@@ -385,3 +385,40 @@
       | unless |
       ```
       ````
+
+  - **Fixture:** kept-words-listed-with-every-before-else \
+    **Holds:** a file containing FEEL's names, its keyed table listing the twenty words a name never opens with, every on line 13 standing before else on line 14 \
+    **Snippet:**
+
+      ```markdown
+      ## Expressions
+
+      ### FEEL
+
+      #### Names
+
+      **Reference Key:** Kept Word
+
+      | Kept Word |
+      |---|
+      | and |
+      | between |
+      | every |
+      | else |
+      | external |
+      | false |
+      | for |
+      | function |
+      | if |
+      | in |
+      | instance |
+      | not |
+      | null |
+      | of |
+      | or |
+      | return |
+      | satisfies |
+      | some |
+      | then |
+      | true |
+      ```

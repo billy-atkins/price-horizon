@@ -64,3 +64,21 @@
 
       A mooring is laid at low water, which `specs/methodology/tides.md` tells.
       ```
+
+  - **Fixture:** moorings-holding-a-nested-table \
+    **Holds:** a Markdown file on a harbor's moorings: a list item holding, indented, a Decision Table of a mooring's fee, whose Construct field cites `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+    **Snippet:**
+
+      ```markdown
+      # Moorings
+
+      - The fee of a mooring:
+
+        **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+        **Conditions:** boat length
+
+        | boat length | fee |
+        |---|---|
+        | < 10 | 5 |
+        | >= 10 | 8 |
+      ```

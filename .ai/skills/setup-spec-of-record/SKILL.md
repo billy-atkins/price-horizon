@@ -12,7 +12,7 @@ description: Check access to project skills and prepare or repair a Spec of Reco
 - The Python search packages `fastembed`, `numpy`, `sqlite-vec`, `tree-sitter`, `tree-sitter-language-pack`, `markdown-it-py` and `uniseg`, plus the SQLite capabilities and local model listed by `python -B .ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py --check-requirements`.
 - pytest for required test collection.
 
-Each package's Version in `specs/methodology/external-references.md § External References` gives its required major.minor release series. `--launch-runtime` reports Python, or a Python package, that is missing or outside its series. `--check-workspace` reports on the rest, as `§ Workflow § Check the workspace` says. Take in each report as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Use the coordinated update in `§ Workflow § Select the environment` for repairs.
+Each package's Version in `specs/methodology/external-references.md § External References` gives its required major.minor release series. `--launch-runtime` reports Python, or a Python package, that is missing or outside its series. `--check-workspace` reports on the rest, uv aside, as `§ Workflow § Check the workspace` says. Take in each report as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. `§ Workflow § Offer to install or repair` says how one is repaired.
 
 ## Workflow
 
@@ -41,7 +41,25 @@ Discovery settings stay outside version control, as `specs/methodology/scope/age
 
 ### Add the section to the root instructions
 
-A project's root `AGENTS.md` holds the section `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File` has Spec of Record add. Where a new project's file lacks it, write the section as that rule gives it, show it to the user and ask before adding it. With the user's agreement, add it at the end of the file and change nothing else there. Where the project has no root `AGENTS.md`, offer to create one holding that section alone. Take in the user's answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Where the user declines, report the section as still to add.
+A project's root `AGENTS.md` holds the section `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File` has Spec of Record add. Where the project lacks the section, write it as that rule gives it, show it to the user and ask before adding it. Take in the user's answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in, and act as `§ Workflow § Add the section to the root instructions § The Section Added` decides.
+
+#### The Section Added
+
+What becomes of the section is decided by the answers to the questions:
+- **A root `AGENTS.md`?** Whether the project has a root `AGENTS.md`.
+- **Holds the section?** Whether that file holds the section.
+- **The user agrees?** Whether the user agrees to the section being added.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** A root `AGENTS.md`?, Holds the section?, The user agrees?
+
+| A root `AGENTS.md`? | Holds the section? | The user agrees? | The Section |
+|---|---|---|---|
+| true | true | - | left as it stands |
+| true | false | true | added at the end of the file, with nothing else there changed |
+| true | false | false | reported as still to add |
+| false | - | true | written to a new root `AGENTS.md` holding it alone |
+| false | - | false | reported as still to add |
 
 ### Select the environment
 
@@ -100,7 +118,7 @@ What becomes of missing model files is decided by what the user asked for and by
 
 Take in what the check reported as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Show what failed, which interpreter or machine setting is affected, and any checks that were blocked. Offer to perform the missing installs or repairs, and let the user choose how, by `§ Workflow § Offer to install or repair § The User's Choice of Repair`. Take in the user's answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Reuse the existing model files and repair packages through the private update in `§ Workflow § Select the environment`. If Git is missing, offer the host's Git installer or package manager and verify that a fresh test process can find it.
 
-On Windows, a failed long-path probe with disabled policy can require administrator access. Explain that enabling `LongPathsEnabled` changes a machine-wide setting for long-path-aware applications. Offer that change by `§ Workflow § Offer to install or repair § The User's Choice of Repair` too. For this change, the command below takes the place of the commands that table names, and no Python executable runs it. Obtain the user's explicit choice before elevation. For an authorized change, use an administrator PowerShell session:
+On Windows, a failed long-path probe with disabled policy can require administrator access. Explain that enabling `LongPathsEnabled` changes a machine-wide setting for long-path-aware applications. Offer that change by `§ Workflow § Offer to install or repair § The User's Choice of Repair` too. Obtain the user's explicit choice before elevation. The change's command runs in an administrator PowerShell session:
 
 ```powershell
 New-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -PropertyType DWord -Value 1 -Force
@@ -112,7 +130,7 @@ Rerun `--check-workspace` in a fresh Python process after a change. Report readi
 
 #### The User's Choice of Repair
 
-What becomes of a repair is the user's to choose:
+What becomes of a repair is the user's to choose. A repair's command that Python runs names the selected executable by its actual path.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The user chooses \
@@ -121,13 +139,13 @@ What becomes of a repair is the user's to choose:
 
 | The user chooses | The Repair |
 |---|---|
-| "agent installation" | made by you: the agreed commands, run with the selected executable |
-| "manual instructions" | made by the user: the same commands, given with that executable's actual path and with how to resume |
+| "agent installation" | made by you, running the agreed commands |
+| "manual instructions" | made by the user, given the same commands and how to resume |
 | "deferral" | left outstanding, and reported as an action still to take |
 
 ## Why the checks run in the selected workspace
 
-A version check verifies the interpreter. The workspace check also tests result-file readback, offline inference and Git availability in the test process. See example `§ Why the checks run in the selected workspace § Example of a Windows workspace that cannot reopen a result`.
+A version check verifies the interpreter alone. What a later step needs can still fail in this workspace, under this Python. So the workspace check tries there each thing `§ Workflow § Check the workspace` has it report. See example `§ Why the checks run in the selected workspace § Example of a Windows workspace that cannot reopen a result`.
 
 ### Example of a Windows workspace that cannot reopen a result
 

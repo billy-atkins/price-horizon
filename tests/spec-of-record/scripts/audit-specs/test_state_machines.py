@@ -111,3 +111,12 @@ def test_a_guard_testing_a_closed_sets_key_kept_in_backticks_passes(fixtures):
 def test_a_guard_testing_a_value_outside_backticked_keys_is_reported(fixtures):
     (_, line, message), = findings(fixtures, "bakery-order-wrapped-in-a-crate")
     assert line == 19 and "crate" in message
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-guards-on-a-fact-nothing-declares")
+def test_a_choice_guarded_by_a_fact_its_file_neither_declares_nor_reads_is_reported(fixtures):
+    said = "a guard naming a fact its file does not declare and its Reads does not cite: loaves"
+    assert findings(fixtures, "bakery-order-guards-on-a-fact-nothing-declares") == [(RULE, 18, said), (RULE, 19, said)]

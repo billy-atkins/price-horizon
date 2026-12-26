@@ -203,6 +203,14 @@ def test_script_carries_out_each_script_check_whose_record_names_a_skill_whose_s
     assert records == {PROVED: {"bake-bread"}} and dd.held_by_script(files, records) == carried
 
 
+@pytest.mark.reads("audit-script-checks-carried-out.md", "index-of-the-bakery-specs")
+@pytest.mark.reads("audit-canon-spec-annotations.md", "loaves-spec-showing-a-check-in-a-nested-fence")
+def test_a_check_record_shown_in_a_nested_fence_is_no_record(fixtures, work):
+    root = project(work, fixtures, {"index-of-the-bakery-specs": "specs/index.md",
+                                    "loaves-spec-showing-a-check-in-a-nested-fence": "specs/loaves.md"})
+    assert dd.script_check_records(root) == {PROVED: {"bake-bread"}}
+
+
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-citing-a-script-check")
 def test_runner_reads_the_checks_a_test_cites_from_the_annotations_above_it(fixtures):
     cited = spec_text.test_annotations(fixtures["guide-set-tests-citing-a-script-check"])

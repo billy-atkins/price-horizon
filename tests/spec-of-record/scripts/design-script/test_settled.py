@@ -294,9 +294,24 @@ def test_design_flaw_settled_otherwise_with_no_research_confirming_it_is_reporte
     before = held(root, "docs")
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
     out = capsys.readouterr().out
-    assert (KEPT + " settles Finding %s, which its writer marked a design flaw, as implementation flaw on the builder's "
-            "authority, and names in no Confirmed By the research report confirming that verdict" % FINDING) in out
+    assert (KEPT + " settles Finding %s, which its writer marked a design flaw, as implementation flaw, and names in no "
+            "Confirmed By the research report confirming that verdict" % FINDING) in out
     assert held(root, "docs") == before
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.parametrize("verdict, owed", [
+    pytest.param("nit", True, marks=pytest.mark.reports),
+    pytest.param("set aside", False, marks=pytest.mark.passes),
+])
+def test_a_design_flaw_the_user_settles_as_a_lesser_verdict_still_owes_its_research(work, verdict, owed):
+    rep = {"records": {"Findings": [{"Finding": FINDING, "Verdict": "design flaw"}]},
+           "settlements": [{"_line": 0, "Settlement": "kept", "Verdict": verdict, "Fix Authority": "user", "Settled Findings": FINDING,
+                            "Departure Reason": "The user has the call."}]}
+    ctx = {"rule": lambda part: part, "design_path": work / DESIGN, "root": work, "entries": []}
+    problems = [message for _, message in dd.departure_problems(rep, ctx)]
+    assert ["names in no Confirmed By" in p for p in problems] == [True] * owed
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]

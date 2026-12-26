@@ -52,6 +52,29 @@
 
     **Lands On:** {left out where it is none: the earlier change of the design's current major version it lands on, as its writer traces it, one place ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))}
 
+## Searches
+
+{the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where a search was run ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. This note is removed with its braces once the part is written}
+
+**Records:**
+  - **Search:** {its key, opening with the reviewer's file's name and a hyphen where a reviewer ran it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **For:** {what the search was for: the fact whose home it sought, the defect whose every place it found, or what the research it serves sought ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Goals:**
+      - {the Name of a design goal the search serves, one to an item, or `none` alone where [`specs/methodology/working-files/checks-report/search.md § Search § When Goals Holds None`](/specs/methodology/working-files/checks-report/search.md#when-goals-holds-none) gives it}
+
+    **Kind:** {the kind of search made ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Query:** {what was asked, as it was given the search: a citation, a term, a structure with its name, a passage or, for a search by pattern, a regular expression ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Exact:** {left out where it is `false`: whether a search by terms was asked for exact, as [`specs/methodology/working-files/checks-report/search.md § Search § Who Asks for Exact`](/specs/methodology/working-files/checks-report/search.md#who-asks-for-exact) decides} \
+    **Target:** {left out where it is `current-operative-files`: the target the search was run with, as [`specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`](/specs/methodology/working-files/checks-report/search.md#which-target-a-search-asks) decides} \
+    **Commit:** {left out where it is none: the full name of the commit the search was asked to read, as its result holds it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Narrowed To:**
+      - {kept where the Target is `working-files`, and wherever the search was narrowed: the paths it was narrowed to, one to an item ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
+
+    **Ranking Part:** {kept where the Kind is `meaning`: the part of the ranking read, as the search's result states it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Snapshot:** {the snapshot code the search's result carried ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Places:**
+      - {a place the search gave, one to an item, or `none` alone where it gave none ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
+
 ## Settlement
 
 {the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
@@ -74,7 +97,7 @@
     **Justifying Rules:**
       - {kept where its Required By names the rules: the rules of the canon the design's own text breaks without their fix, one place to an item ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))}
 
-    **Assessment:** {the builder's assessment of them against each goal and each rule the Settlement names, or why nothing requires them ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
+    **Assessment:** {the builder's assessment of them against each goal and each rule the Settlement names, or why nothing requires them. For a review observation, why it is kept or passed over ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
     **Order:** {their order ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
     **Fix Authority:** {kept where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark: whose authority they are fixed or left on ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \
     **User Decision:** {kept where its Fix Authority is the user's: the decision the user made on them ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement))} \

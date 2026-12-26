@@ -16,9 +16,11 @@ def findings(fixtures, key):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-constructs-submachines.md", "bread-order-baked-in-one-batch")
-def test_a_governed_state_left_by_its_machines_one_end_passes(fixtures):
-    assert findings(fixtures, "bread-order-baked-in-one-batch") == []
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-constructs-submachines.md", key))
+    for key in ("bread-order-baked-in-one-batch", "bread-order-baked-in-a-batch-extending-another")])
+def test_a_governed_state_left_by_its_machines_one_end_passes(fixtures, key):
+    assert findings(fixtures, key) == []
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
@@ -28,6 +30,10 @@ def test_a_governed_state_left_by_its_machines_one_end_passes(fixtures):
     pytest.param(key, found, marks=pytest.mark.reads("audit-constructs-submachines.md", key))
     for key, found in [
         ("bread-order-baked-in-a-batch-of-two-ends", [
+        (RULE, 20, "a transition from a governed state guarded by no terminal state of its machine: none"),
+        (RULE, 11, "a governed state left by no transition for its machine's terminal state: baked"),
+        (RULE, 11, "a governed state left by no transition for its machine's terminal state: burnt")]),
+        ("bread-order-baked-in-an-extending-batch-with-an-end-of-its-own", [
         (RULE, 20, "a transition from a governed state guarded by no terminal state of its machine: none"),
         (RULE, 11, "a governed state left by no transition for its machine's terminal state: baked"),
         (RULE, 11, "a governed state left by no transition for its machine's terminal state: burnt")]),

@@ -9,7 +9,7 @@ An open question is recorded in the specs whose area it applies to: methodology,
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Name | true | true | | text | a short name for what is undecided |
-| Open Question | false | true | | text | what is undecided, asked as a question |
+| Open Question | true | true | | text | what is undecided, asked as a question |
 | Provisional Answer | false | true | | text | what the specs rely on until it is settled, stated as settled prose would state it |
 | Impacts | false | true | | text | prose naming each thing that relies on the provisional answer, with a citation of the section holding it, or, where that section holds more, of the part of a construct that relies on it ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). A data field that relies on it is named by what it says beside its section's citation |
 

@@ -20,11 +20,13 @@ These are the steps a change to the application specs owes beyond the Workflow o
 
 **Keep the counterpart in sync.** Within `.ai/skills/design-specs/SKILL.md § Workflow § State each step as its outcome`, research the counterpart of each spec the step changes, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep` has research handed off. Take in the research's report as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Name each counterpart in the step's What as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On` has an area named. Within `.ai/skills/design-specs/SKILL.md § Workflow § Synchronize whatever restates what you changed`, keep a product spec and its technical counterpart aligned, as `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts` has it. Have each name the other, as `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` has it.
 
+**Check what an added statement changes.** Within `.ai/skills/design-specs/SKILL.md § Workflow § Write the text in the form the rules give it`, hold each sentence the text adds to `§ Adding a statement changes which rules apply to it`.
+
 ## Adding a statement changes which rules apply to it
 
 Conventions here are often conditional. `specs/methodology/acceptance-scenarios.md § Deciding What to Write` exempts a guarantee stated *only* in a cross-cutting file from needing a scenario under each capability relying on it. See example `§ Adding a statement changes which rules apply to it § Example of copying a cross-cutting guarantee into a capability`.
 
-Before adding a sentence, check which conventions currently apply because of where the fact is *not* stated. Citing the existing statement rather than restating it usually keeps the condition intact and owes nothing further. Citing it is also what `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` asks for.
+Before adding a sentence, check which conventions currently apply because of where the fact is *not* stated. `§ Workflow` checks each added sentence this way. Citing the existing statement rather than restating it usually keeps the condition intact and owes nothing further. Citing it is also what `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` asks for.
 
 ### Example of copying a cross-cutting guarantee into a capability
 

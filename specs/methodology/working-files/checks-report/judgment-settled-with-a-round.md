@@ -1,6 +1,6 @@
 ## A Judgment Settled with a Round
 
-A judgment the builder handed off, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has one handed off, is settled with a review's round or on its own. A round takes its judgments once, as it is first settled. A judgment whose report does not identify it waits until the report is put right.
+A judgment the builder handed off, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has one handed off, is settled with a review's round or on its own. A round takes its judgments once, as it is first settled.
 
 Where a judgment is settled is decided by its answers to the questions:
 - **Research?** Whether its report is a report of research.
