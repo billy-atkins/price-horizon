@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** design-retargeting-a-proving-check \
-    **Holds:** a replacement proving check and code annotations citing the old and new keys \
+    **Holds:** a design whose one step holds three Drafts: one removing the check loaf-proved-an-hour, one adding the check dough-proved, and one of `.ai/skills/lib/oven.py` with an annotation citing each \
     **Snippet:**
 
       ````markdown
@@ -408,7 +408,7 @@
       ````
 
   - **Fixture:** route-table-repaired-reference \
-    **Holds:** a structural change adding required service information and replacing a west route, repairing the crossing reference in the same step \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step holding two Drafts: one writes Routes with a required Service column, a row East and, in zone A, no West Pier row spelled with two spaces, and the other writes Crossing to cite the row East in zone A \
     **Snippet:**
 
       ````markdown
@@ -948,7 +948,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one goal the guide saying when the ferry runs, its frame a case of a visitor planning a crossing, a principle that a visitor can find the current times in the guide and an outcome that a visitor can choose a crossing from the guide alone, its one step stating the times in `docs/guide.md § The Ferry`, and a log of three entries: entered, goals-agreed and plan-change \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its problem that the guide `names the ferry without saying when it runs`, its one goal the guide saying when the ferry runs, its frame a case of a visitor planning a crossing, a principle that a visitor can find the current times in the guide and an outcome that a visitor can choose a crossing from the guide alone, its one step stating the times in `docs/guide.md § The Ferry`, and a log of three entries: entered, goals-agreed and plan-change \
     **Snippet:**
 
       ```markdown
@@ -1139,14 +1139,6 @@
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
-        - **Entry:** goals-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z \
-          **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
-
       ## Out of Scope
 
       Nothing the research found is left out.
@@ -1240,14 +1232,6 @@
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
-
-        - **Entry:** goals-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z \
-          **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
       ## Out of Scope
 
@@ -1351,6 +1335,10 @@
         - **Entry:** plan-change-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.1
+
+        - **Entry:** plan-change-2 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.2
 
       ## Out of Scope
 
@@ -3799,7 +3787,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:432a98d4acbf2ef9
+      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
 
       ## The Problem
 
@@ -3821,6 +3809,8 @@
             - guide-says-when-the-ferry-runs
 
           **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
 
       ### Assessed Areas
 
@@ -4703,7 +4693,7 @@
       ```
 
   - **Fixture:** ferry-design-with-renamed-timetable \
-    **Holds:** the drafted ferry design with original and renamed timetable bindings \
+    **Holds:** the drafted ferry design whose Name Bindings rename its goal to new-timetable, the goal and each part resting on it already naming new-timetable \
     **Snippet:**
 
       ```markdown
@@ -6254,7 +6244,7 @@
       ````
 
   - **Fixture:** design-drafting-a-fixture-catalog-quote \
-    **Holds:** a step drafting a synthetic harbor notice and its catalog row, which quotes the sample and cites an independent operative rule \
+    **Holds:** a design whose one step drafts a synthetic harbor notice and its row in the fixtures' `index.md`, which quotes the notice's `docs/guide.md § Invented Harbor` and cites `docs/guide.md § The Ferry` \
     **Snippet:**
 
       `````markdown
@@ -6305,7 +6295,7 @@
       `````
 
   - **Fixture:** design-drafting-a-catalog-with-a-malformed-sibling \
-    **Holds:** a quoted notice sharing a fixture file with a record lacking its Snippet \
+    **Holds:** a design whose one step drafts `harbor-input.md`, a quoted notice beside a record lacking its Snippet, and the fixtures' `index.md`, whose row quotes `docs/guide.md § Invented Harbor` and cites `docs/guide.md § The Ferry` \
     **Snippet:**
 
       `````markdown
@@ -6601,7 +6591,7 @@
       `````
 
   - **Fixture:** design-drafting-fixture-unclosed \
-    **Holds:** a design excerpt whose Draft contains a fixture with an unclosed tilde fence \
+    **Holds:** a design excerpt whose Draft holds a fixture with an unclosed tilde fence, a citation of `docs/guide.md § Invented Harbor` within it \
     **Snippet:**
 
       `````markdown
@@ -6794,7 +6784,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:fff13f0b211da9ed
+      **Validated:** 2026-01-01T00:00:00Z sha256:e72a3455711a2c2d
 
       ## The Problem
 
@@ -6805,6 +6795,9 @@
       **Records:**
         - **Name:** guide-says-when-the-ferry-runs \
           **Description:** The guide says when the ferry runs.
+
+        - **Name:** passenger-fares \
+          **Description:** The guide says what a crossing costs a passenger.
 
       ## The Design Frame
 
@@ -6922,7 +6915,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:5660514a37b1f617
+      **Validated:** 2026-01-01T00:00:00Z sha256:de2870f98b5be905
 
       ## The Problem
 
@@ -6933,6 +6926,9 @@
       **Records:**
         - **Name:** guide-says-when-the-ferry-runs \
           **Description:** The guide says when the ferry runs.
+
+        - **Name:** passenger-fares \
+          **Description:** The guide says what a crossing costs a passenger.
 
       ## The Design Frame
 
@@ -7053,7 +7049,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:162cad942f68b978
+      **Validated:** 2026-01-01T00:00:00Z sha256:ad52d94122b160ce
 
       ## The Problem
 
@@ -7064,6 +7060,9 @@
       **Records:**
         - **Name:** guide-says-when-the-ferry-runs \
           **Description:** The guide says when the ferry runs.
+
+        - **Name:** passenger-fares \
+          **Description:** The guide says what a crossing costs a passenger.
 
       ## The Design Frame
 
@@ -11555,64 +11554,40 @@
       ```
 
   - **Fixture:** draft-invalid-presence \
-    **Holds:** an abstract Record Form Vessel and a Record Form Ferry extending it, the Required of its Berth `treu` \
+    **Holds:** a Record Form Ferry of an Identifier and a Berth, the Required of its Berth `treu` \
     **Snippet:**
 
       ```markdown
-      ## Vessel
-
-      Each vessel has a register identifier.
-
-      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
-      **Plural Name:** Vessels \
-      **Modifier:** Abstract \
-      **Reference Key:** Identifier
-
-      | Field | Unique | Required | Default Value | Values | Holds |
-      |---|---|---|---|---|---|
-      | Identifier | true | true | | text | the vessel identifier |
-
       ## Ferry
 
       A moored ferry has an assigned berth.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
-      **Extends:** `§ Vessel` \
-      **Plural Name:** Ferries
+      **Plural Name:** Ferries \
+      **Reference Key:** Identifier
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
       | Berth | false | treu | | text | the mooring |
       ```
 
   - **Fixture:** draft-old-presence \
-    **Holds:** an abstract Record Form Vessel and a Record Form Ferry extending it, the Required of its Berth `yes` \
+    **Holds:** a Record Form Ferry of an Identifier and a Berth, the Required of its Berth `yes` \
     **Snippet:**
 
       ```markdown
-      ## Vessel
-
-      Each vessel has a register identifier.
-
-      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
-      **Plural Name:** Vessels \
-      **Modifier:** Abstract \
-      **Reference Key:** Identifier
-
-      | Field | Unique | Required | Default Value | Values | Holds |
-      |---|---|---|---|---|---|
-      | Identifier | true | true | | text | the vessel identifier |
-
       ## Ferry
 
       A moored ferry has an assigned berth.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
-      **Extends:** `§ Vessel` \
-      **Plural Name:** Ferries
+      **Plural Name:** Ferries \
+      **Reference Key:** Identifier
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
       | Berth | false | yes | | text | the mooring |
       ```
 
@@ -11641,10 +11616,6 @@
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Extends:** `§ Vessel` \
       **Plural Name:** Ferries
-
-      | Field | Unique | Required | Default Value | Values | Holds |
-      |---|---|---|---|---|---|
-      | Berth | false | where moored | | text | the mooring |
 
       ## Ferries
 
@@ -11855,7 +11826,7 @@
       ```
 
   - **Fixture:** draft-unknown-quay \
-    **Holds:** a section Quay holding two register examples, the first a Route citing `§ Quay [Name: East]` beside a table of quays whose one row is West \
+    **Holds:** a section Quay holding two register examples, the first a Route citing `§ Quay [Name: East]` beside a table of quays whose one row is West, the second a Route citing a Quay the example does not hold \
     **Snippet:**
 
       ````markdown
@@ -11909,7 +11880,7 @@
       ````
 
   - **Fixture:** draft-external-route \
-    **Holds:** a section Quay holding two register examples, the first a Route citing `specs/methodology/modeling-constructs.md § Route` \
+    **Holds:** a section Quay holding two register examples, the first a Route citing `specs/methodology/modeling-constructs.md § Route`, the second a Route citing a Quay the example does not hold \
     **Snippet:**
 
       ````markdown
@@ -11963,7 +11934,7 @@
       ````
 
   - **Fixture:** draft-outside-route \
-    **Holds:** a section Quay citing `§ Route`, a heading only its two register examples hold \
+    **Holds:** a section Quay citing `§ Route`, a heading only its two register examples hold, the second a Route citing a Quay the example does not hold \
     **Snippet:**
 
       ````markdown
@@ -12017,7 +11988,7 @@
       ````
 
   - **Fixture:** draft-renamed-ledger \
-    **Holds:** a section Quay holding two register examples, the block of each standing under the title Ferry ledger \
+    **Holds:** a section Quay holding two register examples, the block of each standing under the title Ferry ledger, the second a Route citing a Quay the example does not hold \
     **Snippet:**
 
       ````markdown
@@ -12071,7 +12042,7 @@
       ````
 
   - **Fixture:** draft-empty-ledger \
-    **Holds:** a section Quay holding two register examples, neither block holding a heading above its citation of a quay \
+    **Holds:** a section Quay holding two register examples, neither block holding a heading above its citation of a quay, the second citing a Quay its block does not hold \
     **Snippet:**
 
       ````markdown

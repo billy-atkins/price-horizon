@@ -220,7 +220,6 @@ def test_a_default_output_in_no_form_or_none_is_judged_as_written(fixtures, key,
     assert [(line, message) for _, line, message in checked(fixtures, key)[0]] == reported
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need-no-default-and-no-values")

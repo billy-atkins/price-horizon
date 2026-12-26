@@ -447,26 +447,13 @@
       ```
 
   - **Fixture:** starter-issue-with-no-warning-sign \
-    **Holds:** a file on bread whose section Starter holds two examples, of feeding a starter and of forgetting the flour, the second introduced as an issue with a Consequence and no Warning Sign \
+    **Holds:** a file on bread whose section Starter holds one example, of forgetting the flour, introduced as an issue with a Consequence and no Warning Sign \
     **Snippet:**
 
       ```markdown
       # Bread
 
       ## Starter
-
-      ### Example of feeding a starter
-
-      #### Example Introductions
-
-      **Records:**
-        - **Name:** feeding-a-starter \
-          **Purpose:** Example to follow \
-          **Expected Behavior:** Measure equal weights of water and flour.
-
-      #### Specimen
-
-      Mix 50 grams of flour with 50 grams of water.
 
       ### Example of forgetting the flour
 

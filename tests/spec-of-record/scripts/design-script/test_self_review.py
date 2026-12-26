@@ -521,6 +521,7 @@ def test_self_review_binds_the_proposal_before_drafting(fixtures, work, monkeypa
     assert "Review Basis: proposal:" in (root / SELF).read_text(encoding="utf-8")
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")

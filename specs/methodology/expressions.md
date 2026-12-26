@@ -319,7 +319,7 @@ Adding one month to January 31, 2024 gives February 29. Adding one month to that
 
 A list never changes: a function gives a new one. A value where a list is wanted is a list of that value alone. A list of one value where a value is wanted is that value (DMN 10.3.2.9.4). A filter's test reads its item as [`§ Expressions § FEEL § Names`](#names) has it (DMN 10.3.2.5). See example [`§ Expressions § FEEL § Lists, Contexts and Functions § Example of filtering overdue installments`](#example-of-filtering-overdue-installments).
 
-A context never changes either. `context put` gives a new one, in which every entry it does not set holds what that entry held. So an entry derived from others is not derived again when they change. A context's entry may read the entries before it, never itself or one after it (DMN 10.3.2.6). What a function's body may name is as [`§ Expressions § FEEL § Names`](#names) has it. A function written as a context's entry is named by that entry's name (DMN 10.3.2.13.2, 10.3.2.13.4).
+A context never changes either. `context put` gives a new one, in which every entry it does not set holds what that entry held. So an entry derived from others is not derived again when they change. What a context's entry (DMN 10.3.2.6) and a function's body may name is as [`§ Expressions § FEEL § Names`](#names) has it. A function written as a context's entry is named by that entry's name (DMN 10.3.2.13.2, 10.3.2.13.4).
 
 A type in `instance of` or a function's parameter is a type's name from [`§ Expressions § FEEL § Its Values`](#its-values), `Any`, `Null`, `list<T>`, `range<T>`, `context<name: T, …>` or `function<T, …> -> U` (DMN 10.3.1.2, grammar rule 52; 10.3.2.9).
 

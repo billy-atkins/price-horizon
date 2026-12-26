@@ -847,7 +847,8 @@
           **Timestamp:** 2026-01-01T00:00:00Z
 
         - **Entry:** autopilot-enabled-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Words:** "turn the autopilot on"
       ```
 
   - **Fixture:** log-review-settled-after-a-send-back \
@@ -864,7 +865,8 @@
 
         - **Entry:** plan-approval-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
-          **Design Version:** 1.0.0
+          **Design Version:** 1.0.0 \
+          **Approval:** approved
 
         - **Entry:** apply-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
@@ -877,7 +879,14 @@
 
         - **Entry:** adversarial-review-1 \
           **Timestamp:** 2026-01-01T00:00:04Z \
-          **Design Version:** 1.0.0
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating
       ```
 
   - **Fixture:** log-review-settled-after-a-reassessment \
@@ -899,7 +908,14 @@
 
         - **Entry:** adversarial-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.0
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating
       ```
 
   - **Fixture:** log-review-settled-after-a-steer-to-the-frame \
@@ -911,6 +927,10 @@
 
       **Records:**
         - **Name:** guide-covers-winter \
+          **Prompted By:** the builder's question whether the guide covers the winter crossings \
+          **Type:** directive \
+          **Steer:** "Cover the winter too" \
+          **Decision:** The guide covers the winter crossings. \
           **Changes:** the Scope
 
       ## Design Log Entries
@@ -927,7 +947,14 @@
 
         - **Entry:** adversarial-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.0
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating
       ```
 
   - **Fixture:** log-review-of-a-later-version-than-the-steer \
@@ -939,6 +966,10 @@
 
       **Records:**
         - **Name:** guide-covers-winter \
+          **Prompted By:** the builder's question whether the guide covers the winter crossings \
+          **Type:** directive \
+          **Steer:** "Cover the winter too" \
+          **Decision:** The guide covers the winter crossings. \
           **Changes:** the Scope
 
       ## Design Log Entries
@@ -955,7 +986,14 @@
 
         - **Entry:** adversarial-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.1.0
+          **Design Version:** 1.1.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating
       ```
 
   - **Fixture:** log-review-started-by-its-assignment-alone \
@@ -977,11 +1015,19 @@
 
         - **Entry:** self-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.0
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0
 
         - **Entry:** review-started-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
           **Activity:** {"subject":"adversarial-review-1"}
       ```
 
@@ -1009,11 +1055,20 @@
         - **Entry:** review-started-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
           **Activity:** {"subject":"adversarial-review-1"}
 
         - **Entry:** adversarial-review-1 \
           **Timestamp:** 2026-01-01T00:00:04Z \
-          **Design Version:** 1.0.0
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating
       ```
 
   - **Fixture:** log-frame-withdrawn \
@@ -1129,7 +1184,7 @@
       ```
 
   - **Fixture:** log-reassessment-declined \
-    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `do not reassess` and then a design-reassessment \
+    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `approved` and then a design-reassessment \
     **Snippet:**
 
       ```markdown
@@ -1148,7 +1203,7 @@
 
         - **Entry:** step-back-choice-1 \
           **Timestamp:** 2026-01-01T00:00:05Z \
-          **Activity:** {"subject":"step-back-1","value":"do not reassess"}
+          **Activity:** {"subject":"step-back-1","value":"approved"}
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:06Z \
@@ -1467,7 +1522,8 @@
           **Timestamp:** 2026-01-01T00:00:00Z
 
         - **Entry:** plan-approval-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Approval:** approved
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
@@ -1496,7 +1552,8 @@
           **Timestamp:** 2026-01-01T00:00:00Z
 
         - **Entry:** plan-approval-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Approval:** approved
 
         - **Entry:** history-started-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
@@ -1521,7 +1578,8 @@
           **Timestamp:** 2026-01-01T00:00:00Z
 
         - **Entry:** plan-approval-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Approval:** approved
 
         - **Entry:** history-started-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
@@ -1534,7 +1592,8 @@
           **Timestamp:** 2026-01-01T00:00:04Z
 
         - **Entry:** plan-approval-2 \
-          **Timestamp:** 2026-01-01T00:00:05Z
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Approval:** approved
       ```
 
   - **Fixture:** log-apply-authorized-again-after-a-send-back \
@@ -1549,7 +1608,8 @@
           **Timestamp:** 2026-01-01T00:00:00Z
 
         - **Entry:** plan-approval-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Approval:** approved
 
         - **Entry:** history-started-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \

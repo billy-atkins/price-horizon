@@ -591,4 +591,4 @@ A service established to be fast is described as "fast, reliable and scalable".
 
 #### Specimen
 
-The decision is described as "an enablement of cross-team alignment".
+The billing and orders teams agreed to share one schema for a customer's address. The decision is described as "an enablement of cross-team alignment".

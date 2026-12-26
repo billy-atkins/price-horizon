@@ -36,7 +36,7 @@ A Goal Verdict is the evidence and the Impact for one goal, at the exact Area of
 
 ### Search Facts
 
-The reader identifies the facts an answer rests on, and the checker never infers them from the Reason. An answer resting on a passage alone needs no claim about how the search found the passage.
+The reader identifies the facts an answer rests on, and the design script never infers them from the Reason. An answer resting on a passage alone needs no claim about how the search found the passage.
 
 Each fact about a search that an answer may rest on, held by a Goal Verdict's Search Evidence:
 
@@ -52,7 +52,7 @@ Each fact about a search that an answer may rest on, held by a Goal Verdict's Se
 | rank | the place standing at an absolute position of the result | the position |
 | unverified | the answer rests on a fact that cannot be captured or verified. The answer is given no reuse | nothing more, not even the Search's key |
 
-A fact is compared only within the reach its request is proven to have. An empty window cannot prove that nothing stands anywhere.
+A fact is compared only within the reach its request is proven to have. So a result of a search by meaning proves nothing of the places outside its Requested Window ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search)), and an empty one never proves that nothing stands anywhere.
 
 ### Read Assessment Impacts
 

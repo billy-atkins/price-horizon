@@ -77,7 +77,7 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
 
 **Records:**
   - **Name:** report-stamped-only-where-its-checks-pass \
-    **Tests:** a settled report is stamped only where every check of it the design script makes passes. For a self-review over applied work, the tests' run is one of those checks. Where a check fails, a stamp the report holds is cleared, as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has it cleared \
+    **Tests:** a settled report is stamped only where it passes every check the design script makes of it. For a self-review over applied work, the tests' run is one of those checks. Where a check fails, a stamp the report holds is cleared, as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has it cleared \
     **Reads:**
       - `canon-specs`
       - `fixture-files`

@@ -97,7 +97,6 @@ def test_a_key_headed_in_backticks_reaches_its_row_and_no_other(fixtures):
         "a row citation matches 0 rows: § Doughs [`rise`: `never`]"]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 @pytest.mark.action("--list-candidates")
 @pytest.mark.parametrize("key, lines", [
     pytest.param("bakery-citing-outside-its-clauses", [], marks=[pytest.mark.passes,

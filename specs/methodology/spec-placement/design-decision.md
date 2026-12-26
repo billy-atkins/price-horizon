@@ -4,8 +4,7 @@ A Design Decision preserves the judgment behind a standing choice. Explain the c
 
 Use [`§ Design Decision § What Earns a Design Decision`](#what-earns-a-design-decision) to decide which choices to record. The same test applies to a choice made in a design discussion or in settling an open question under [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). Write the record as [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like) has a spec written.
 
-Keep the record in the file that owns the choice under [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact). Put it in the file's `Design Decisions` section. Cite the record by name where the alternative would occur to a reader. When no single passage raises the question, use a name that identifies the choice to a reader scanning the section.
-
+Keep the record in the file that owns the choice under [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact). Put it in the file's `Design Decisions` section. Cite the record by name where the alternative would occur to a reader.
 Keep the decision current while the choice stands. When it ceases to qualify, remove the record and its citations. Remove the section when it is empty.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
@@ -14,7 +13,7 @@ Keep the decision current while the choice stands. When it ceases to qualify, re
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | true | true | | text | a short name identifying the choice |
+| Name | true | true | | text | a short name identifying the choice to a reader scanning the section |
 | Rationale | false | true | | text | the choice, the plausible alternative and why the benefit justified what was given up, including any assumption whose change would warrant reconsideration |
 
 ### What Earns a Design Decision

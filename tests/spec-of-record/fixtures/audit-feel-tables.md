@@ -76,7 +76,7 @@
       ```
 
   - **Fixture:** built-in-functions-listed-whole \
-    **Holds:** a file containing FEEL's built-in functions, a table headed Function, Takes, Gives, Accepts Items and Does of 104 rows, from date taking from to today taking `()`, the description of count containing an escaped pipe, with the rows for min, max, sum, mean, all, any, product, median, stddev and mode declaring that they accept list items as separate arguments \
+    **Holds:** a file containing FEEL's built-in functions, a table headed Function, Takes, Gives, Accepts Items and Does of 104 rows, from date taking from to today taking `()`, count giving a number, its description containing an escaped pipe, with the rows for min, max, sum, mean, all, any, product, median, stddev and mode declaring that they accept list items as separate arguments \
     **Snippet:**
 
       ```markdown

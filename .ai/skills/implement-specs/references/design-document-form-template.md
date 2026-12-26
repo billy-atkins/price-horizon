@@ -146,7 +146,7 @@
 
 ## Kept Observations
 
-{kept once the builder keeps its first observation, left out with its heading otherwise (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`): this note removed with its braces}
+{kept once the builder keeps its first observation, left out with its heading otherwise (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)}
 
 **Records:**
   - **Name:** {the observation's slug (`specs/methodology/working-files/kept-observation.md § Kept Observation`)} \

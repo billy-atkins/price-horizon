@@ -46,7 +46,7 @@
       ```markdown
       ## Bread Order
 
-      An order for bread waiting on a bakery's shelf, from ready to collected or given away.
+      An order for bread waiting on a bakery's shelf, from ready to given away.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
       **Table Name:** States
@@ -54,14 +54,12 @@
       | State | Description | Initial | Terminal |
       |---|---|---|---|
       | ready | baked and waiting on the shelf | true | false |
-      | collected | taken home by the customer | false | true |
       | given away | handed to the food bank | false | true |
 
       **Table Name:** Transitions
 
       | From | To | Trigger |
       |---|---|---|
-      | ready | collected | the customer collects it |
       | ready | given away | after pickup day |
 
       ## Facts
@@ -79,7 +77,7 @@
       ```markdown
       ## Bread Order
 
-      An order for bread waiting on a bakery's shelf, from ready to collected or given away.
+      An order for bread waiting on a bakery's shelf, from ready to given away.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
       **Table Name:** States
@@ -87,14 +85,12 @@
       | State | Description | Initial | Terminal |
       |---|---|---|---|
       | ready | baked and waiting on the shelf | true | false |
-      | collected | taken home by the customer | false | true |
       | given away | handed to the food bank | false | true |
 
       **Table Name:** Transitions
 
       | From | To | Trigger |
       |---|---|---|
-      | ready | collected | the customer collects it |
       | ready | given away | when loaves left |
 
       ## Facts
@@ -112,7 +108,7 @@
       ```markdown
       ## Bread Order
 
-      An order for bread waiting on a bakery's shelf, from ready to collected or given away.
+      An order for bread waiting on a bakery's shelf, from ready to given away.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
       **Table Name:** States
@@ -120,14 +116,12 @@
       | State | Description | Initial | Terminal |
       |---|---|---|---|
       | ready | baked and waiting on the shelf | true | false |
-      | collected | taken home by the customer | false | true |
       | given away | handed to the food bank | false | true |
 
       **Table Name:** Transitions
 
       | From | To | Trigger |
       |---|---|---|
-      | ready | collected | the customer collects it |
       | ready | given away | at today() + @"P1D" |
       ```
 

@@ -1,10 +1,10 @@
 ## Check Evidence
 
-A Check Evidence Record is the account of one required judgment. It gives the rule making the judgment due, the places due and those examined, the result and its basis. So a reader can tell what a check read from what it left out.
+A Check Evidence Record is the account of one required judgment. It lets a reader tell what a check read from what it left out.
 
-Where a check accounts for the judgments it owes is as [`§ Check Evidence § Where a Check Accounts`](#where-a-check-accounts) has it. An audit of the specs holds no assignment and no Check Evidence Record. An applied self-review carries its records in a Check Evidence Records section. A review or a builder's check may refer to a common evidence record without repeating its judgment.
+Where a check accounts for the judgments it owes is as [`§ Check Evidence § Where a Check Accounts`](#where-a-check-accounts) has it. An audit of the specs holds no assignment. An applied self-review's records stand in its report's `Check Evidence Records` section. A review or a builder's check may refer to a common evidence record without repeating its judgment.
 
-A code audit's or an applied self-review's assignment holds the revision, the scope and the judgments the check owes, fixed before its reading starts. The script action preparing the assignment saves it beside the report, under the report's name with `.assignment.json` in place of the final extension. It writes the same revision, scope and judgments into the report, as its Check Inventory ([`§ Check Evidence § Check Inventory`](#check-inventory)). The assignment is encoded as the inventory is, and stays with the report. So the checker can identify an omitted unit even when all readers omitted it from their returns.
+A code audit and an applied self-review each have an assignment. It holds the check's inventory as [`§ Check Evidence § Check Inventory`](#check-inventory) has one fixed, with the fields that section gives an assignment alone, encoded the same way. The script action preparing the assignment saves it beside the report, under the report's name with `.assignment.json` in place of the final extension. It writes the inventory into the report too. The assignment stays with the report. So the script checking the report can find an omitted unit even when all readers omitted it from their returns.
 
 Each judgment identifies its governing method, the places due and each required comparison. Scope membership is a judgment of its own, named `Scope membership`. The completed records refer to the same identifiers.
 
@@ -31,7 +31,7 @@ The evidence record lists unit identifiers in Required Evidence and Examined as 
 
 ### What a Targeted Code Audit Is Assigned
 
-A targeted code audit's assignment fixes the parts of the change each check reads. It also fixes which changed sources of its assigned checks the auditor must assess. Its script is given the report of a full code audit of the same apply, where one stands settled, and the assignment names that report. Whether a reading of a unit is assigned to the targeted run is decided by the questions:
+A targeted code audit's assignment fixes the parts of the change each check reads. It also fixes which changed sources of its assigned checks the auditor must assess. Its script is given the report of a full code audit of the same apply, where one stands settled. The assignment names that report as [`§ Check Evidence § Check Inventory`](#check-inventory) has its Accounted By name one. Whether a reading of a unit is assigned to the targeted run is decided by the questions:
 - **Full code audit settled?** Whether a full code audit of the same apply stands settled, its attempt settled as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § An Audit Attempt`](/specs/methodology/working-files/design-log-entry.md#an-audit-attempt) gives an attempt its state.
 - **File unchanged since?** Whether the unit's file is unchanged since the full audit read it.
 - **Against what it replaced?** Whether the reading is of a change against what it replaced.
@@ -123,7 +123,7 @@ A line names each judgment and each candidate by the name its share gives it. Th
 | `further` | `searches` | true | `"all"`, or an array of searches. Each search is an object whose `kind` and `query` keys give the Kind and Query of [`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search). A search is over the current operative files, the only Target its `target` key may give |
 | `further` | `reason` | true | why the reading is owed |
 
-The script keeps a `further` line as [`§ Check Evidence § Kept Answer`](#kept-answer) has one kept. The judgments the line names are listed as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has them listed.
+The script keeps a `further` line as [`§ Check Evidence § Kept Answer`](#kept-answer) has one kept. The judgments the line reaches are listed as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has them listed.
 
 ##### An Unanswered Judgment
 
@@ -185,12 +185,12 @@ The audit skill's script writes the one report of an audit of the specs as its r
 | Part | Holds |
 |---|---|
 | Revision, Scope, Base Revision | the fields opening the report: the Revision the run read, as [`§ Check Evidence § Check Inventory`](#check-inventory) gives an audit its Revision, the sub-scopes the run covered and, for a targeted run alone, the Base Revision its change is read from |
-| `## Findings` | each judgment of the audit's list whose good answer is a finding, with its Basis, or `none`. A finding stands as [`§ Check Evidence § Kept Answer`](#kept-answer) has differing answers stand, and one readers differed on says so |
+| `## Findings` | each judgment of the audit's list whose good answer is a finding, with its Basis, or `none`. A finding stands as [`§ Check Evidence § Kept Answer`](#kept-answer) has differing answers stand. Where readers differed on a finding, its entry says that they did |
 | `## Script Checks` | each finding the script's own checks report in the run's sub-scopes, or `none`. Its `### Warnings` holds each warning those checks list there, or `none` |
 | `## Candidates Declined` | each candidate a reader declined, with its reason, or `none` |
 | `## Review Observations` | each `observation` line of a reader's answers file, held as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has an audit run's report hold a review observation. Its text is the Description, and its place is named in the Rationale |
-| `## Unanswered Judgments` | each judgment of the audit's list owed an answer as the run ends, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed, named by its check, its unit and the place read with it, with its fingerprint and why no answer passed. The reason is that none was written, that the script's check refused its line, or that its reader left it open, given with the reader's Basis. `none` where no judgment is owed an answer |
-| `## Measurements` | the count of judgments on the list. Of those, the count answered by the run's readers, the count answered by an answer kept before, the count covered by the answers on their parts, and the count unanswered, which add up to the list. The readers the run started, the judgments each answered and left, and each answer the script's check refused, with why. A judgment is counted at each place it stands for |
+| `## Unanswered Judgments` | each judgment of the audit's list owed an answer as the run ends, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed. Each is named by its check, its unit and the place read with it. Its fingerprint and the reason no answer passed stand beside it. The reason is that none was written, that the script's check refused its line, or that its reader left it open, given with the reader's Basis. `none` where no judgment is owed an answer |
+| `## Measurements` | the count of judgments on the list. Of those, the count answered by the run's readers, the count answered by an answer kept before, the count covered by good answers to other judgments, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment covered, and the count unanswered. These counts add up to the list. The readers the run started, the judgments each answered and left, and each answer the script's check refused, with why. A judgment is counted at each place it stands for |
 | `## Case Results` | the script cases the audit owes, as [`§ Check Evidence § Audit Case Result`](#audit-case-result) has them, or `none recorded` where the run holds none |
 
 What follows a report naming unanswered judgments is the user's to choose, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § An Unfinished Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-unfinished-audit) has the choice.
@@ -240,7 +240,7 @@ What follows a report naming unanswered judgments is the user's to choose, as [`
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--pack-shares`, `--join-answers`
 
   - **Name:** audit-report-accounts-for-every-judgment \
-    **Tests:** the report of an audit of the specs accounts for each judgment of the audit's list once, as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has the report written. A judgment whose good kept answer is a finding stands among the report's Findings. A judgment owed an answer as the run ends stands among the report's Unanswered Judgments. Every other judgment is owed no answer, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed, and the report names no such judgment \
+    **Tests:** the report of an audit of the specs accounts for each judgment of the audit's list once, as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has the report written. A judgment whose good kept answer is a finding stands under the report's `## Findings`. A judgment owed an answer as the run ends stands under the report's `## Unanswered Judgments`. Every other judgment is owed no answer, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed, and the report names no such judgment \
     **Reads:**
       - `spec-of-record`
       - `fixture-files`
@@ -273,17 +273,28 @@ Before examining additional places, record in Impacts the reading [`specs/method
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Revision | false | true | | text | For an audit, it is the hexadecimal SHA-256 digest of the operative and fixture files in path order. Each file gives its UTF-8 path, then its content. Each of the two is preceded by its length, eight bytes, big-endian. UTF-8 text without a null byte is read with LF endings. For an applied self-review and each of its passes, it is a JSON object keyed by each of its units' citations. Each unit's value is its digest as its assignment was prepared: the first sixteen hexadecimal digits of the SHA-256 of its text. A unit no longer standing has null |
-| Scope | false | true | | text | JSON array, sorted by name. For a full code audit, it holds `code`. For a targeted code audit, it holds the places of the change the run reads. For an applied self-review or pass, it holds the files holding the units assigned to it |
+| Revision | false | true | | text | For an audit, it is the hexadecimal SHA-256 digest of the operative and fixture files in path order. Each file gives its UTF-8 path, then its content. Each of the two is preceded by its length, eight bytes, big-endian. UTF-8 text without a null byte is read with LF endings. For an applied self-review and each of its passes, it is a JSON object keyed by each of its units' citations. Each unit's value is its digest as its assignment was prepared, made as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp § The Digest a Unit Takes`](/specs/methodology/working-files/checks-report/reports-stamp.md#the-digest-a-unit-takes) has one made. A unit no longer standing has null |
+| Scope | false | true | | text | JSON array, sorted by name, of what this section's table gives the check |
 | Base Revision | false | in a targeted run's assignment only | | text | the revision the run's change is read from, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-runs-change-is-read-against) has the change read |
 | Accounted By | false | in a targeted code run's assignment where a full code audit of the same apply stands settled only | | text | the report of that full code audit, which accounts for the units the assignment leaves it |
 | Judgments | false | true | | text | JSON object mapping each prescribed reading's table name to the distinct units and comparisons it requires. Additional judgments use distinct keys |
 | Cases | false | in a code audit's independent assignment only | | text | JSON object mapping each judgment to its case identities under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation`](/specs/methodology/skills/authoring-a-skill.md#audit-coverage-reconciliation) |
 | Impacts | false | in the report of a targeted code audit with assigned rule comparisons | | text | JSON object keyed by the assigned comparison identifiers, each value an array of [`§ Check Evidence § Check Inventory § Affected Requirement`](#affected-requirement) records |
 
+What an inventory's Scope holds, by the check:
+
+**Reference Key:** Check \
+**Required:** Scope Holds
+
+| Check | Scope Holds |
+|---|---|
+| a full code audit | `code` |
+| a targeted code audit | the places of the change the run reads |
+| an applied self-review or a pass of one | the files holding the units assigned to it |
+
 #### Affected Requirement
 
-An Affected Requirement is one requirement a changed rule affects, with the reading made for it. It is an element of an Impacts array. It is a JSON object with its field names in lowercase. The checker reproduces the population from the check's units or the union of the searches. Restrict the results to that check's assigned scope. Examine each remaining match, including those that turn out to be inapplicable. An empty result needs a reason in the judgment's Basis. Any missing examination leaves the judgment open.
+An Affected Requirement is one requirement a changed rule affects, with the reading made for it. It is an element of an Impacts array. It is a JSON object with its field names in lowercase. The code audit's script works out the population again from the check's units or the union of the searches, within the check's assigned scope. The auditor examines each match there, including those that turn out to be inapplicable. An empty result needs a reason in the judgment's Basis. Any missing examination leaves the judgment open.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Affected Requirements \
@@ -330,7 +341,7 @@ A code audit grades each offline eval it runs in a trial file. The trial file id
 
 ### Kept Answer
 
-A kept answer is a reader's answer to one judgment of an audit of the specs, kept for later audits to use. The audit skill's script keeps every answer it accepts to a judgment of an audit of the specs, a finding as much as a satisfied one, with a fingerprint of the text the answer was given on. An audit of the specs owes its readers the judgments on its list that [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has owed an answer, and no others. So an audit that stopped loses nothing, an audit after a fix answers only the judgments whose text the fix changed, and a later audit only those whose text changed since.
+A kept answer is a reader's answer to one judgment of an audit of the specs, kept for later audits to use. The audit skill's script keeps every answer it accepts, a finding as much as a satisfied one. With each it keeps a fingerprint of the text the answer was given on. An audit of the specs owes its readers the judgments on its list that [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has owed an answer, and no others. So an audit that stopped loses nothing. An audit after a fix, or at any later time, answers only the judgments whose text changed since.
 
 **The fingerprint.** A judgment's fingerprint is the hexadecimal SHA-256 digest of its texts, joined in order:
 - the unit's text;
@@ -342,7 +353,7 @@ A cited section read as one side of a pair is read as [`specs/methodology/semant
 
 **One question at many places.** Judgments with one fingerprint ask one question, since a reader would read the same texts for each of them. So one reader answers it once, for every place it stands for. A finding is reported at each of those places. A satisfied answer closes them all.
 
-**Answers that differ.** No reader's answer is overwritten by another's, whichever share or run either came from. Where two answers to one fingerprint differ, the finding stands, and the report says that readers differed. A finding dropped for a satisfied answer would be lost with nobody told. A reader changing its own answers file changes its own answer.
+**Answers that differ.** No reader's answer is overwritten by another's, whichever share or run either came from. Where two answers to one fingerprint differ, the finding stands. A finding dropped for a satisfied answer would be lost with nobody told. A reader changing its own answers file changes its own answer.
 
 **A new place.** A place newly read with a unit is a new judgment. It leaves the answers of the unit's other judgments good.
 

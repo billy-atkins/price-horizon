@@ -22,7 +22,7 @@ Whatever a design's Scope, its steps change only what [`specs/methodology/workin
 ### A Canon Change the Application Work Needs
 
 Application work may find that the canon needs a change. Where the change is made is decided by its answers to the questions:
-- **In what the canon design writes?** The application work follows a canon design. The answer is true where the change is to something that canon design decides.
+- **In what the canon design writes?** Whether the application work follows a canon design, and the change is to something that canon design writes.
 - **Not yet applying?** Whether that canon design is not-started, in-progress or approved.
 - **Application design applying?** Whether the application design is already applying. Once it is, it keeps to what was approved.
 

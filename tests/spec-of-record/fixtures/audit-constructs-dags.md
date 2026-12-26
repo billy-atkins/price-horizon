@@ -77,7 +77,7 @@
       ```
 
   - **Fixture:** morning-bake-waiting-on-a-missing-task \
-    **Holds:** a file on a bakery's morning bake: a DAG of two tasks done outside the specs, the second depending on a task named proof dough that its table does not hold, and a Facts section declaring the dough and the loaves \
+    **Holds:** a file on a bakery's morning bake: a DAG of two tasks done outside the specs, the second depending on a task named proof dough that its table does not hold \
     **Snippet:**
 
       ```markdown
@@ -90,23 +90,12 @@
 
       | Task | Work | Depends On |
       |---|---|---|
-      | mix dough | none, leaving dough | none |
-      | bake loaves | none, leaving loaves | proof dough |
-
-      ## Facts
-
-      **Records:**
-        - **Name:** dough \
-          **Type:** number \
-          **Means:** the dough mixed for the morning
-
-        - **Name:** loaves \
-          **Type:** number \
-          **Means:** how many loaves the morning baked
+      | mix dough | none | none |
+      | bake loaves | none | proof dough |
       ```
 
   - **Fixture:** morning-bake-in-a-circle \
-    **Holds:** a file on a bakery's morning bake: a DAG of two tasks done outside the specs, each depending on the other, and a Facts section declaring the dough and the loaves \
+    **Holds:** a file on a bakery's morning bake: a DAG of two tasks done outside the specs, each depending on the other \
     **Snippet:**
 
       ```markdown
@@ -119,19 +108,8 @@
 
       | Task | Work | Depends On |
       |---|---|---|
-      | mix dough | none, leaving dough | bake loaves |
-      | bake loaves | none, leaving loaves | mix dough |
-
-      ## Facts
-
-      **Records:**
-        - **Name:** dough \
-          **Type:** number \
-          **Means:** the dough mixed for the morning
-
-        - **Name:** loaves \
-          **Type:** number \
-          **Means:** how many loaves the morning baked
+      | mix dough | none | bake loaves |
+      | bake loaves | none | mix dough |
       ```
 
   - **Fixture:** morning-bake-two-mixers \
@@ -229,7 +207,7 @@
       ```
 
   - **Fixture:** bed-care-run-by-a-beds-machine \
-    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting a State Machine whose state open is worked by the Bed Care; and Bed Care, a DAG whose Runs When cites that record \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting a State Machine whose state open is worked by the Bed Care; and Bed Care, a DAG of one task whose Runs When cites that record \
     **Snippet:**
 
       ```markdown
@@ -276,11 +254,10 @@
       | Task | Work | Depends On |
       |---|---|---|
       | weed | none | none |
-      | rake | none | weed |
       ```
 
   - **Fixture:** bed-care-run-by-an-uncited-beds-machine \
-    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting a State Machine whose state open is worked by the Bed Care; and Bed Care, a DAG whose Runs When names an occurrence alone \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting a State Machine whose state open is worked by the Bed Care; and Bed Care, a DAG of one task whose Runs When names an occurrence alone \
     **Snippet:**
 
       ```markdown
@@ -327,7 +304,6 @@
       | Task | Work | Depends On |
       |---|---|---|
       | weed | none | none |
-      | rake | none | weed |
       ```
 
   - **Fixture:** flour-weighed-surely \
@@ -353,10 +329,6 @@
         - **Name:** flour \
           **Type:** number \
           **Means:** the weight of the flour
-
-        - **Name:** rye ordered? \
-          **Type:** boolean \
-          **Means:** whether a customer ordered rye bread
       ```
 
   - **Fixture:** flour-topped-up-under-a-guard \
@@ -458,10 +430,6 @@
         - **Name:** flour \
           **Type:** number \
           **Means:** the weight of the flour
-
-        - **Name:** rye ordered? \
-          **Type:** boolean \
-          **Means:** whether a customer ordered rye bread
       ```
 
   - **Fixture:** flour-weighed-past-a-tolerated-failure \
@@ -498,10 +466,6 @@
         - **Name:** flour \
           **Type:** number \
           **Means:** the weight of the flour
-
-        - **Name:** rye ordered? \
-          **Type:** boolean \
-          **Means:** whether a customer ordered rye bread
       ```
 
   - **Fixture:** morning-bake-defaulting-as-it-is-weighed \

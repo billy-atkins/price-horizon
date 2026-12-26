@@ -131,9 +131,11 @@ def test_a_scan_denied_a_folder_says_so_and_writes_no_map(survey, work, monkeypa
     fails_and_writes_no_map(survey, work, monkeypatch, capsys, no_folder, "folder inaccessible")
 
 
-@pytest.mark.action("--write-map")
-@pytest.mark.reports
-@pytest.mark.parametrize("args", [[], ["--wri", "file"], ["--write-map", "file", "--lin", "2"]])
+@pytest.mark.parametrize("args", [
+    [],
+    pytest.param(["--wri", "file"], marks=[pytest.mark.action("--write-map"), pytest.mark.reports]),
+    pytest.param(["--write-map", "file", "--lin", "2"], marks=[pytest.mark.action("--write-map"), pytest.mark.reports]),
+])
 def test_action_and_options_must_be_explicit(survey, args):
     with pytest.raises(SystemExit) as error:
         survey.main(args)

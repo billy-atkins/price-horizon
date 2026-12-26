@@ -12,7 +12,6 @@ import os
 import posixpath
 import re
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -22,10 +21,10 @@ import layout
 import reading
 import spec_text
 from record_types import (
-    CONSTRUCT_KEYS, FACT_HOME, FIELD_KEYS, FIELD_LINE, KEY_VALUE, LAST_TOP_LEVEL, NAME_CITED, RECORD_FORM,
-    TYPES, _TEXT_OF, basic_tables, block_findings, block_path, cited_value_findings, closed_set, closed_set_findings,
-    _indent, construct_keys, declared_types, derive, nested_lines, opens_key, parse_records, part_citation, read_block, read_fact,
-    is_form_template, read_for_records, record_citation, row_citation, table_holding, type_of, value_of)
+    CONSTRUCT_KEYS, FIELD_KEYS, FIELD_LINE, KEY_VALUE, NAME_CITED, RECORD_FORM,
+    TYPES, _TEXT_OF, basic_tables, block_findings, block_path, closed_set, closed_set_findings,
+    _indent, construct_keys, declared_types, nested_lines, opens_key, parse_records, read_block,
+    is_form_template, read_for_records, record_citation, table_holding, type_of, value_of)
 from spec_text import (
     CODE_READING_CHECKS, READING_CHECKS, section_at_level, REGISTRY, REGISTRY_RULE, SCOPE_HOME, headings, indexed, lineages, md_files, methodology_files, parse_citation, read, registry, resolve, scope_paths,
     sections, skill_dirs, strip_fences)
@@ -67,17 +66,6 @@ SCRIPT_SUFFIXES = {".py", ".ps1", ".sh"}
 # the name the tests' code is listed under where code is listed by the skill holding it: it is a file of the
 # skills and belongs to none of them, so nothing it cites counts as a skill's unit carrying a check out
 TESTS_CODE = "tests"
-
-
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-def test_scripts(root):
-    """-> each file of code kept under the tests' folder that is no fixture file, in its paths' order: the tests'
-    code and what every test is handed, which the checks of the skills' code reach as they reach
-    the code the skills share."""
-    import spec_text
-    base = root / spec_text.TESTS
-    return sorted(f for f in base.rglob("*") if f.suffix in SCRIPT_SUFFIXES and "__pycache__" not in f.parts
-                  and spec_text.durable_kind(f.relative_to(root).as_posix()) == spec_text.OPERATIVE) if base.is_dir() else []
 # @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
 LAYER = {"methodology": "specs/methodology/", "product": "specs/application/product/",
          "technical": "specs/application/technical/"}
@@ -110,15 +98,12 @@ MAPPING = "sourcing-and-citation/external-reference.md § External Reference § 
 # the kinds of a departure's reason, in their order: the one copy, held to the mapping's Departs For row by
 # mapping_rule_findings
 DEPARTS_FOR = ("the standard's gap", "the canon's form", "no need yet")
-# the environments document, one file or a folder named for it, and the closed set of kinds
-ENVIRONMENTS = "specs/application/technical/environments.md"
-ENVIRONMENTS_FOLDER = "specs/application/technical/environments/"
-
-
-def in_environments(r):
-    """Whether `r` is a file of the environments document, its one file or a file of the folder named for it."""
-    return r == ENVIRONMENTS or r.startswith(ENVIRONMENTS_FOLDER)
 # @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# the environments document, one file or a folder named for it
+ENVIRONMENTS = "specs/application/technical/environments.md"
+ENVIRONMENTS_FOLDER = ENVIRONMENTS.removesuffix(".md") + "/"
+# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# the closed set of an environment's kinds
 KINDS = ("local", "integration", "shared", "production")
 # bold marks only a field or a lead-in label, both opening a line, and italic, the one emphasis,
 # never opens one.
@@ -162,6 +147,21 @@ CANDIDATE = [
         r"part|bullet|row|column|line|entry|item|point|section|step)s?\b", re.I)),
 ]
 NUMBERED_COMMENT = re.compile(r'^\s*(?:#\s*)?\d+[.)]\s')
+
+
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+def test_scripts(root):
+    """-> each file of code kept under the tests' folder that is no fixture file, in its paths' order: the tests'
+    code and what every test is handed, which the checks of the skills' code reach as they reach
+    the code the skills share."""
+    base = root / spec_text.TESTS
+    return sorted(f for f in base.rglob("*") if f.suffix in SCRIPT_SUFFIXES and "__pycache__" not in f.parts
+                  and spec_text.durable_kind(f.relative_to(root).as_posix()) == spec_text.OPERATIVE) if base.is_dir() else []
+
+
+def in_environments(r):
+    """Whether `r` is a file of the environments document, its one file or a file of the folder named for it."""
+    return r == ENVIRONMENTS or r.startswith(ENVIRONMENTS_FOLDER)
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
@@ -513,10 +513,11 @@ def field_findings(r, body, found):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 def basic_findings(r, body, found, standards):
-    """A Basic Table's Reference Key names columns its header holds, each row's
-    values under them are identifying values, unique alone or together; its Required names columns its header holds beside
-    its key; and a row leaves no cell blank under either. A mapping onto a standard out of its own form is left at
-    that, its key and the order of its fields being part of the form mapping_table_findings reports."""
+    """What a table's opening fields get wrong. Of a Basic Table: a Reference Key naming no column of its header, or a
+    key value blank or held by two rows; a Required naming no column, or one of the key; and a blank cell under a
+    Required column. A mapping onto a standard out of its own form is left at that, its key and the order of its fields
+    being part of the form mapping_table_findings reports. Of a section's tables, a construct's among them: a Table Name
+    that is no field label or that another table declares, and two tables keyed alike sharing one or both unnamed."""
     for lineage, t in ((lin, t) for lin, ts in basic_tables(body).items() for t in ts):
         missing = [k for k in t["required"] if k not in t["header"]]
         if missing:
@@ -547,22 +548,18 @@ def basic_findings(r, body, found, standards):
             if values in seen:
                 found.append((TABLES, r, ln, f"two rows sharing their key: {values}"))
             seen.add(values)
-    # of tables in one section keyed by the same declared columns, all but one declare a distinct Table Name, a construct's keyed tables among them
-    live = strip_fences(body)
-    keyed = {}
+    # each section's tables by their names and by their keys, its Basic Tables' and its constructs'
+    names, keyed = {}, {}
     for lineage, ts in basic_tables(body).items():
+        names.setdefault(lineage, []).extend((t["name"], t["field"]) for t in ts if t["name"])
         keyed.setdefault(lineage, []).extend((tuple(t["key"]), t["name"], t["field"]) for t in ts if t["key"])
-    for _, construct, _, tables, lineage in constructs.declarations(live, sections(body)):
+    for _, construct, _, tables, lineage in constructs.declarations(strip_fences(body), sections(body)):
+        names.setdefault(lineage, []).extend((t["name"], t["line"]) for t in tables if t.get("name"))
         for key, k in CONSTRUCT_KEYS.get(construct, {}).items():
             column = key.split(".")[-1]
             for t in (tables if k is None else tables[k:k + 1]):
                 if column in t["header"]:
                     keyed.setdefault(lineage, []).append(((column,), t.get("name"), t["line"]))
-    names = {}
-    for lineage, ts in basic_tables(body).items():
-        names.setdefault(lineage, []).extend((t["name"], t["field"]) for t in ts if t["name"])
-    for _, _, _, tables, lineage in constructs.declarations(live, sections(body)):
-        names.setdefault(lineage, []).extend((t["name"], t["line"]) for t in tables if t.get("name"))
     for lineage, ns in names.items():
         for n, (name, ln) in enumerate(ns):
             if not all(constructs.LABEL_WORD.match(w) for w in name.split(" ")) or name.split(" ")[0].isdigit():
@@ -1259,8 +1256,7 @@ def image_findings(path, text):
 
 
 def in_place(root, path):
-    """-> where a table of the project's data a check reads stands: in the scope it checks, and nowhere else, so a
-    scope holding no such table has its check report the table missing, never read the one beside the script's own code in its place."""
+    """-> the path, within the scope a check reads, of a file holding a table of the project's data."""
     return root / path
 
 
@@ -1787,7 +1783,6 @@ def canon_named_findings(scope):
     registered skill and each module the skills share, handed on whole."""
     root = scope.root
     import code_checks
-    import spec_text
     canon, out = spec_text.canon_files(root), []
     for name in skill_dirs(root):
         for f in sorted((root / ".ai/skills" / name).rglob("*.py")):

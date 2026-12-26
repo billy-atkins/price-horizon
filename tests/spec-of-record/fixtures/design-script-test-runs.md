@@ -2,12 +2,12 @@
 
 **Records:**
   - **Fixture:** test-runner-settings \
-    **Holds:** the settings of a runner of tests written for pytest: each module imported by its path, no cache, and four markers declared, action, passes, reports and reads \
+    **Holds:** the settings of a runner of tests written for pytest: no cache, and four markers declared, action, passes, reports and reads \
     **Snippet:**
 
       ```ini
       [pytest]
-      addopts = -p no:cacheprovider --import-mode=importlib
+      addopts = -p no:cacheprovider
       markers =
           action: an action of its script the test holds
           passes: the test holds what it names where that passes
@@ -20,7 +20,6 @@
     **Snippet:**
 
       ```python
-      """Hands each test of a project its fixtures and a check, and writes what each test names where asked."""
       import json
       from pathlib import Path
 
@@ -64,7 +63,7 @@
       ```
 
   - **Fixture:** ferry-departures \
-    **Holds:** a file of one test written for pytest, marked passes and naming the action `--show-guide`, run over five hours of departure \
+    **Holds:** a file of one test written for pytest, marked passes and naming the action `--show-guide` \
     **Snippet:**
 
       ```python
@@ -73,9 +72,8 @@
 
       @pytest.mark.action("--show-guide")
       @pytest.mark.passes
-      @pytest.mark.parametrize("hour", [8, 9, 10, 11, 12])
-      def test_departure(hour):
-          assert 8 <= hour <= 12
+      def test_departure():
+          assert 8 < 12
       ```
 
   - **Fixture:** ferry-return \
@@ -113,7 +111,7 @@
       ```
 
   - **Fixture:** guide-set-tests-one-failing \
-    **Holds:** a file of two tests written for pytest, each naming the action `--show-guide`: one marked passes, reading the fixture quay-line of the fixture file guide.md and checking that it names a quay, and one marked reports, checking that two and two make five \
+    **Holds:** a file of two tests written for pytest, each naming the action `--show-guide`: one marked passes, reading the fixture quay-line of the fixture file guide.md and checking that it names a quay, and one marked reports, checking that two and two make five under the message `two and two make four` \
     **Snippet:**
 
       ```python
@@ -207,7 +205,6 @@
     **Snippet:**
 
       ```python
-      """Shows the island's guide, and checks it."""
       FLAGS = (
           ("--show-guide", "", None, "show the guide"),
           ("--check-guide", "", None, "check the guide"),
@@ -219,7 +216,6 @@
     **Snippet:**
 
       ```python
-      """Shows the island's guide."""
       ACTIONS = (
           ("--show-guide", "", None, "show the guide"),
       )
@@ -232,7 +228,7 @@
       ```xml
       <?xml version="1.0" encoding="utf-8"?>
       <testsuites name="pytest tests">
-        <testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.050" timestamp="2026-11-25T10:00:00.000000+00:00" hostname="harbor">
+        <testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.050">
           <testcase classname="scripts.guide.test_guide" name="test_the_quay_is_named" time="0.010" />
           <testcase classname="scripts.guide.test_guide" name="test_no_pier_is_named" time="0.030">
             <failure message="AssertionError: two and two make four">AssertionError: two and two make four</failure>
@@ -329,11 +325,13 @@
       ```
 
   - **Fixture:** saved-search-results-of-no-route \
-    **Holds:** a design's saved search results as JSON, holding no route \
+    **Holds:** a design's saved search results as JSON, one report's one search giving no place \
     **Snippet:**
 
       ```json
       {
-        "routes": []
+        ".ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md": {
+          "ferry-times-by-meaning": []
+        }
       }
       ```

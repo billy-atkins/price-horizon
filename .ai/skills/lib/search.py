@@ -2122,16 +2122,20 @@ def code_reach(changes, texts):
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 # @canon-spec specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording
 def zoom_out_reach(root, places, code=False, replaced=()):
-    """-> {path: 1-based lines} the zoom-out reaches from `places`, {path: the 1-based lines a change wrote}: around,
-    the parent of each section whole; up, each ancestor's text before its first child heading; across, each place
-    citing what it reached around or an ancestor, or the file whole, and each passage still stating what the change
-    replaced: `replaced`, the text each change replaced, read from the files at the run's base, its distinctive
-    phrases, the bold terms and the code spans it holds but a citation's or a path's, asked of the search by terms,
-    which finds each in whatever form it takes, and the text itself asked of the search by meaning, its ranking's
-    first part read as one, a text closing on a question put as a statement of the rule answering it; each passage reached across in Markdown read around and up in turn and no further, and
-    one in any other file read as it stands; for code, the unit holding the change, its callees and its callers, among
-    the code roots' files where `code` is true, and among the scope's scripts and the tests otherwise; any other file,
-    one whose units no parser reads among it, whole."""
+    """-> {path: 1-based lines} the zoom-out reaches from `places`, {path: the 1-based lines a change wrote}.
+    In Markdown it reaches:
+      around, the parent of each section, whole;
+      up, each ancestor's text before its first child heading;
+      across, each place citing what it reached around, an ancestor or the file whole, and each passage still stating
+      what the change replaced. A passage reached across in Markdown is read around and up in turn and no further, and
+      one in any other file as it stands.
+    `replaced` is the text each change replaced, read from the files at the run's base. Its distinctive phrases, the
+    bold terms and the code spans it holds but a citation's or a path's, are asked of the search by terms, which finds
+    each in whatever form it takes. The text itself is asked of the search by meaning, whose ranking's first part is
+    read. A text closing on a question is asked as a statement of the rule answering it.
+    In code it reaches the unit holding the change, its callees and its callers, among the code roots' files where
+    `code` is true, and among the scope's scripts and the tests otherwise. Any other file is reached whole, one whose
+    units no parser reads among it."""
     import design_documents as designs
     root = Path(root)
     reach = {}
@@ -3539,11 +3543,10 @@ class Search:
         return hashlib.sha256("\1".join(asked + [selection[0] if selection else ""]).encode()).hexdigest()
 
     def kept_answer(self, kind, query, narrowed, exact=False):
-        """-> the answer the search kept for this question, or None where it kept none that still stands: the same kind
-        of search, Query, asking for exact or by default, Target, with the Commit, and paths, kept under the snapshot
-        code the Target's files now take and under the search's own reading (`own_reading`). An answer is kept only of a kind resting on its Target's files alone: none of a search by meaning,
-        and none of a search of the structure `constructs`. Each other answer the search computes is kept so, with the
-        index."""
+        """-> the answer the search kept for this question, or None where it kept none that still stands. The question
+        is the kind of search, the Query, asking for exact or by default, the Target, with the Commit, and the paths. An
+        answer still stands where the snapshot code of the Target's files and the search's own reading
+        (`own_reading`) are those it was kept under. `_keeps` says which kinds of search an answer is kept of."""
         if not self._keeps(kind, query):
             return None
         row = self.db.execute("select snapshot, reading, operative, held from answers where asked=?", (self._asked(kind, query, narrowed, exact),)).fetchone()
@@ -5005,10 +5008,11 @@ def launch(root, owner=None, began_with=None):
 
 def dispose(root, project=None):
     """Dispose of the process serving the project in `root` -> whether one was up. It DELETEs the process's resource,
-    which has it stand down, and waits for it to end and let go of every file it held, its watcher's too. Where anything but its own process's answer is had at its
-    address, or the search it ran has not finished STAND after the DELETE, it ends the process outright, by what its
-    folder records, marking the search its run record names as `mark_run` has it. `project` is the project's own
-    folder where a test names the one it wrote; a dispose reads the serving folder of `root` either way."""
+    which has the process stand down. It then waits for the process to end and to let go of every file it and its
+    watcher held. It ends the process outright, by what its folder records, where anything but that process answers at
+    its address, or where the search it ran has not finished STAND after the DELETE. It then marks the search the run
+    record names as `mark_run` has it. `project` is the project's own folder where a test names the one it wrote; a
+    dispose reads the serving folder of `root` either way."""
     root = Path(root).resolve()
     folder = root / PROCESS
     address = read_address(folder)

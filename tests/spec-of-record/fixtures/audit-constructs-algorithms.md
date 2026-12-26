@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** watering-ration \
-    **Holds:** a file on a garden's watering: an Algorithm taking the bed's area and the week's rain and giving the water to pour, rounded half up, its one comparison going to an End or on to a step setting the water, which another End follows, and a Facts section declaring the area, the rain and the water \
+    **Holds:** a file on a garden's watering: an Algorithm taking the week's rain and giving the water to pour, rounded half up, its one comparison going to an End or on to a step setting the water, which another End follows, and a Facts section declaring the rain and the water \
     **Snippet:**
 
       ```markdown
@@ -12,7 +12,6 @@
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
       **Inputs:**
-        - bed area
         - rain
 
       **Output:**
@@ -24,18 +23,14 @@
       | Step | Action |
       |---|---|
       | 1 | Set water to 0 |
-      | 2 | If rain >= bed area * 25; otherwise, Go to step 4 |
+      | 2 | If rain >= 25; otherwise, Go to step 4 |
       | 3 | End |
-      | 4 | Set water to bed area * 25 - rain |
+      | 4 | Set water to 25 - rain |
       | 5 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** bed area \
-          **Type:** number \
-          **Means:** the area of the bed
-
         - **Name:** rain \
           **Type:** number \
           **Means:** the rain the bed took this week
@@ -143,7 +138,7 @@
       ```
 
   - **Fixture:** watering-ration-rounded-to-nearest \
-    **Holds:** a file on a garden's watering: an Algorithm whose Rounding Mode is nearest, and a Facts section declaring the bed's area and the water \
+    **Holds:** a file on a garden's watering: an Algorithm whose Rounding Mode is nearest, and a Facts section declaring the water \
     **Snippet:**
 
       ```markdown
@@ -152,9 +147,7 @@
       How much water a garden bed takes in a week.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - bed area
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -163,16 +156,12 @@
 
       | Step | Action |
       |---|---|
-      | 1 | Set water to bed area * 25 |
+      | 1 | Set water to 10 |
       | 2 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** bed area \
-          **Type:** number \
-          **Means:** the area of the bed
-
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week
@@ -306,7 +295,7 @@
       ```
 
   - **Fixture:** watering-ration-rounded-by-a-fact-elsewhere \
-    **Holds:** a file on a garden's watering: an Algorithm whose Rounding Mode names the fact ration rounding, which its Inputs cite from `specs/garden/rounding.md`, and a Facts section declaring the rain and the water \
+    **Holds:** a file on a garden's watering: an Algorithm whose Rounding Mode names the fact ration rounding, which its Inputs cite from `specs/garden/rounding.md`, and a Facts section declaring the water \
     **Snippet:**
 
       ```markdown
@@ -316,7 +305,6 @@
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
       **Inputs:**
-        - rain
         - ration rounding: `specs/garden/rounding.md § Facts [Name: ration rounding]`
 
       **Output:**
@@ -327,16 +315,12 @@
 
       | Step | Action |
       |---|---|
-      | 1 | Set water to rain / 3 |
+      | 1 | Set water to 10 / 3 |
       | 2 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** rain \
-          **Type:** number \
-          **Means:** the rain the bed took this week
-
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week
@@ -395,9 +379,7 @@
           **Care:** watered as told
 
             **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-            **Inputs:**
-              - rain
-
+            **Inputs:** none \
             **Output:**
               - water
 
@@ -413,9 +395,7 @@
       How much water a garden bed takes in a week.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - rain
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -423,16 +403,12 @@
 
       | Step | Action |
       |---|---|
-      | 1 | Set water to 25 - rain |
+      | 1 | Set water to 10 |
       | 2 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** rain \
-          **Type:** number \
-          **Means:** the rain the bed took this week
-
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week
@@ -463,9 +439,7 @@
           **Care:** watered as told
 
             **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-            **Inputs:**
-              - rain
-
+            **Inputs:** none \
             **Output:**
               - water
 
@@ -481,9 +455,7 @@
       How much water a garden bed takes in a week.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - rain
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -491,16 +463,12 @@
 
       | Step | Action |
       |---|---|
-      | 1 | Set water to 25 - rain |
+      | 1 | Set water to 10 |
       | 2 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** rain \
-          **Type:** number \
-          **Means:** the rain the bed took this week
-
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week
@@ -531,9 +499,7 @@
           **Care:** watered as told
 
             **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-            **Inputs:**
-              - rain
-
+            **Inputs:** none \
             **Output:**
               - water
 
@@ -548,9 +514,7 @@
           **Care:** watered as told
 
             **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-            **Inputs:**
-              - rain
-
+            **Inputs:** none \
             **Output:**
               - water
 
@@ -558,7 +522,7 @@
 
             | Step | Action |
             |---|---|
-            | 1 | Set water to rain |
+            | 1 | Set water to 10 |
             | 2 | End |
 
       ## Watering Ration
@@ -566,9 +530,7 @@
       How much water a garden bed takes in a week.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - rain
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -576,16 +538,12 @@
 
       | Step | Action |
       |---|---|
-      | 1 | Set water to 25 - rain |
+      | 1 | Set water to 10 |
       | 2 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** rain \
-          **Type:** number \
-          **Means:** the rain the bed took this week
-
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week
@@ -708,9 +666,7 @@
       The watering a gardener does each morning.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - rain
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -726,9 +682,7 @@
       How much water a garden bed takes in a week.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - rain
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -736,16 +690,12 @@
 
       | Step | Action |
       |---|---|
-      | 1 | Set water to 25 - rain |
+      | 1 | Set water to 10 |
       | 2 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** rain \
-          **Type:** number \
-          **Means:** the rain the bed took this week
-
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week
@@ -761,9 +711,7 @@
       The watering a gardener does each morning.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - rain
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -779,9 +727,7 @@
       How much water a garden bed takes in a week.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Inputs:**
-        - rain
-
+      **Inputs:** none \
       **Output:**
         - water
 
@@ -789,16 +735,12 @@
 
       | Step | Action |
       |---|---|
-      | 1 | Set water to 25 - rain |
+      | 1 | Set water to 10 |
       | 2 | End |
 
       ## Facts
 
       **Records:**
-        - **Name:** rain \
-          **Type:** number \
-          **Means:** the rain the bed took this week
-
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week

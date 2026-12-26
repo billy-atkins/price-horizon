@@ -27,9 +27,9 @@ def test_triggers_giving_their_openings_kinds_pass(fixtures):
 @pytest.mark.parametrize("key, found", [
     pytest.param(key, found, marks=pytest.mark.reads("audit-constructs-triggers.md", key))
     for key, found in [
-        ("bread-order-after-a-date", [(RULE, 19, "a trigger `after` whose expression gives date, not days and time duration "
+        ("bread-order-after-a-date", [(RULE, 17, "a trigger `after` whose expression gives date, not days and time duration "
                                              "or years and months duration: after pickup day")]),
-        ("bread-order-when-a-count", [(RULE, 19, "a trigger `when` whose expression gives number, not boolean: when loaves left")]),
+        ("bread-order-when-a-count", [(RULE, 17, "a trigger `when` whose expression gives number, not boolean: when loaves left")]),
     ]
 ])
 def test_a_trigger_giving_another_kind_than_its_opening_takes_is_reported(fixtures, key, found):
@@ -52,7 +52,7 @@ def test_triggers_reading_time_from_facts_pass(fixtures):
 @pytest.mark.reads("audit-constructs-triggers.md", "bread-order-at-tomorrow")
 def test_a_trigger_reading_the_wall_clock_by_today_is_reported(fixtures):
     assert findings(fixtures, "bread-order-at-tomorrow") == [
-        (RULE, 19, "a trigger reading the wall clock by today() or now(), which `after` and `at` read: at today() + @\"P1D\"")]
+        (RULE, 17, "a trigger reading the wall clock by today() or now(), which `after` and `at` read: at today() + @\"P1D\"")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine

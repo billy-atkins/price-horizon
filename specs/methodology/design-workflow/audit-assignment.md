@@ -11,10 +11,10 @@ The coordinator fills each field of the audit assignment template, [`specs/metho
 
 | Field | Description |
 |---|---|
-| Audit and revision | The audit kind, audited revision and report |
+| Audit And Revision | The audit kind, audited revision and report |
 | Scope | For a full audit, `code`. For a targeted audit, the change its run reads, from the revision its Base Revision names. For either kind, the reading methods governing its checks too |
 | Assignment | The units and judgments the reader owns |
-| Shared comparisons | The relationships the reader judges or supplies evidence for |
+| Shared Comparisons | The relationships the reader judges or supplies evidence for |
 | Return | The place for results, evidence and outstanding judgments |
 
 ### An Audit's Run
@@ -51,13 +51,13 @@ A pass allows a share the share size times the pass's size factor. [`§ An Audit
 | 11 | If judgments owed > 0 and answers added > 0, Go to step 2; otherwise, continue | judgments unanswered(kept answers) |
 | 12 | Write the report [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report) gives. End | none |
 
-**Who runs it.** Starting readers and running the script ask no judgment and no coldness: the script packs, the brief is fixed, and no answer passes through whoever runs the audit. So anyone able to start agents runs an audit, the builder among them. Whoever runs it reads no audited file and no reader's answer, and adds no reading of its own. Every reader is a cold agent ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
+**Who runs it.** Starting readers and running the script take no reasoning about the audited files and no coldness: the script packs, the brief is fixed, and no answer passes through whoever runs the audit. So anyone able to start agents runs an audit, the builder among them. Whoever runs it reads no audited file and no reader's answer, and adds no reading of its own. Every reader is a cold agent ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 
 ### A Share
 
 A share is what one reader is given: the judgments it answers, and everything it opens to answer them. The script packs the owed judgments into shares:
 - Each judgment is in exactly one share of a pass. Judgments with one fingerprint go in as one, naming every place it stands for, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has one reader answer them. So no two readers of a pass answer one question.
-- The judgments of one check over one file go together where one share holds them all. More checks over the file join them while their entry cost leaves the share room to read the file.
+- The judgments of one check over one file go together where one share holds them all. More checks over the file join them while the share keeps room to read the file. Each check costs the share its entry cost, the figure `E` of [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share).
 - A unit's pairs go together while they fit. A unit with more pairs than one share holds has them spread over more shares, the unit in each.
 - A judgment too large for a share is a share of its own. Its unit alone may be too large, or its unit with what is read with it.
 - No other share gives its reader more to open than the pass allows, as [`§ An Audit Assignment § An Audit's Run`](#an-audits-run) has it. A share's size counts everything it gives its reader to open.
@@ -78,7 +78,7 @@ The size of a share follows from the figures a share is limited by. A figure no 
 | `k` | Work per token read | 1.5 | a guess | a reader spends tokens reasoning and writing for each token it reads, and a share that left no room for them would stop its reader short |
 | `N` | Readers at once | 4 | a guess | too many agents at once has stopped work on a user's machine |
 
-The share size is the most a share of the first pass gives its reader to open. [`§ An Audit Assignment § Facts [Name: share size]`](#facts) works it out from these figures.
+[`§ An Audit Assignment § Facts [Name: share size]`](#facts) works the share size out from these figures.
 
 ### Facts
 

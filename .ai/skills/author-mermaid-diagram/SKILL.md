@@ -316,7 +316,7 @@ Draw a group of nodes with no edges between them as `specs/methodology/diagrams.
 
 ## A new diagram changes the existing ones
 
-Check a new diagram against every existing one of its set, for each convention `specs/methodology/diagrams.md § Diagrams` has a set's diagrams share. Three breaches recur:
+Check a new diagram against every existing one of its set, for each convention `specs/methodology/diagrams.md § Diagrams` has a set's diagrams share. The breaches that recur:
 - See example `§ A new diagram changes the existing ones § Example of changing an arrow convention`.
 - See example `§ A new diagram changes the existing ones § Example of changing the meaning of green`.
 - See example `§ A new diagram changes the existing ones § Example of renaming an order across diagrams`.

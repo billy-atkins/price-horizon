@@ -36,7 +36,7 @@ A phase's record is the reports binding the design whose entries stand in the ph
 
 **Where a phase starts.** It is decided by the answers to the questions:
 - **The review.** Which review's phase it is.
-- **Restarted?** Whether the log holds a restarting entry: a `design-reassessment` entry that starts a new major version under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version), or an `entered` entry whose Reason is a send-back's. A send-back's Reasons are `sent back`, `sent back for a dependency` and `sent back to the step back`.
+- **Restarted?** Whether the log holds a restarting entry: a `design-reassessment` entry that starts a new major version under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version), or an `entered` entry whose Reason is one of the send-backs [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: entry reason]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) gives.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The review, Restarted? \
@@ -51,7 +51,7 @@ A phase's record is the reports binding the design whose entries stand in the ph
 
 **A report over an apply the design was sent back from.** It joins the record of no phase after the send-back. The builder's self-review before the plan's next approval reads it for the findings it carries, as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has a carried finding checked.
 
-**The runs.** No phase bounds a run. An adversarial round counts in the runs across a send-back. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) says what sets a run back.
+**The runs.** No phase bounds a run. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) says which runs carry across a send-back and what sets a run back.
 
 #### A Self-Review That Follows a Round's Change
 

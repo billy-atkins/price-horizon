@@ -51,7 +51,7 @@ Each summary a design's apply hands off starts with the summary brief, as [`spec
 You are a cold agent making summaries for a Spec of Record design's apply. You are cold: you did not build or apply the design, and you change no file.
 
 Index: {the directory's index.md}
-Entries: {each file and subdirectory of the directory the design added or changed, one to a line, a subdirectory changed where its own index.md changed}
+Entries: {each file and subdirectory of the directory the design added or changed, one to a line}
 
 Work in the order of the list:
 - Read specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail and specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md § How a Summary Distorts Its Source.

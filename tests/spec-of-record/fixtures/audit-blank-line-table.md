@@ -57,14 +57,13 @@
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** The element above, The element below, Ends a list item?, Nested beneath the field above? \
-      **Annotations:** Why \
       **Input Values:**
         - The element above: "front matter", "a heading", "a paragraph", "a field", "a record", "a list item", "a table", "a code block", "a thematic break"
         - The element below: "a heading", "a paragraph", "a field", "a record", "a list item", "a table", "a code block", "a thematic break"
 
-      | The element above | The element below | Ends a list item? | Nested beneath the field above? | A blank line between? | Why |
-      |---|---|---|---|---|---|
-      | - | - | - | - | true | groups that differ |
+      | The element above | The element below | Ends a list item? | Nested beneath the field above? | A blank line between? |
+      |---|---|---|---|---|
+      | - | - | - | - | true |
       ```
 
   - **Fixture:** blank-line-table-naming-a-quote \
@@ -78,12 +77,11 @@
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** The element above, The element below, Ends a list item?, Nested beneath the field above? \
-      **Annotations:** Why \
       **Input Values:**
         - The element above: "front matter", "a heading", "a paragraph", "a field", "a record", "a list item", "a table", "a code block", "a thematic break"
         - The element below: "a heading", "a paragraph", "a field", "a record", "a list item", "a table", "a code block", "a thematic break", "a quote"
 
-      | The element above | The element below | Ends a list item? | Nested beneath the field above? | A blank line between? | Why |
-      |---|---|---|---|---|---|
-      | - | - | - | - | true | groups that differ |
+      | The element above | The element below | Ends a list item? | Nested beneath the field above? | A blank line between? |
+      |---|---|---|---|---|
+      | - | - | - | - | true |
       ```

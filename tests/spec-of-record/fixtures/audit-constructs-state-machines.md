@@ -368,7 +368,7 @@
       ```
 
   - **Fixture:** bakery-order-wrapped-by-backticked-keys \
-    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two guards test the wrapping, a Basic Table of the wrappings, a box and a bag, each key in backticks, and a Facts section declaring the wrapping, its Values the table's citation \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two guards test the wrapping for box and for bag, a Basic Table of the wrappings, a box and a bag, each key in backticks, and a Facts section declaring the wrapping, its Values the table's citation \
     **Snippet:**
 
       ```markdown

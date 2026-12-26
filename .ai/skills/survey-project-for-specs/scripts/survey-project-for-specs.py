@@ -336,7 +336,7 @@ def survey(root: Path, start: str, excludes: list[str], budget: int) -> tuple[st
         lines.extend(f"- `{variant}` from `{path}`" for variant, path in sorted(tree.examples.items()))
     readmes = [f for f in tree.readmes if not start or f.startswith(start + "/")]
     if readmes:
-        lines += ["", "## READMEs", "", f"{len(readmes):,} READMEs, each to be read in full."]
+        lines += ["", "## READMEs", "", f"{len(readmes):,} READMEs."]
         lines += [f"- `{f}`" + (f" ({size // 1000:,} KB)" if (size := tree.size(f)) >= BIG else "") for f in readmes]
     if (rep := tree.repeated(start)):
         lines += ["", "## Names declared in three folders or more", ""] + rep
