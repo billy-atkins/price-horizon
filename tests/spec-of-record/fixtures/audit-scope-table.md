@@ -158,6 +158,58 @@
       Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
       ```
 
+  - **Fixture:** bakery-agent-instructions-titling-the-added-section-otherwise \
+    **Holds:** the bakery's agent instructions with the same faults in two sections, the second titled Spec-of-Record \
+    **Snippet:**
+
+      ```markdown
+      # Bakery Agent Instructions
+
+      ## The Bakery's Own
+
+      Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
+
+      ## Spec-of-Record
+
+      Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
+      ```
+
+  - **Fixture:** bakery-agent-instructions-without-the-added-section \
+    **Holds:** the bakery's agent instructions of its own section alone, whose paragraph holds the same faults \
+    **Snippet:**
+
+      ```markdown
+      # Bakery Agent Instructions
+
+      ## The Bakery's Own
+
+      Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
+      ```
+
+  - **Fixture:** bakery-agent-instructions-with-a-section-beneath-the-added-one \
+    **Holds:** the bakery's agent instructions with the same faults in two sections, a section on ovens beneath the one titled Spec of Record and a section on closing after it, each setting a word in bold mid-line \
+    **Snippet:**
+
+      ```markdown
+      # Bakery Agent Instructions
+
+      ## The Bakery's Own
+
+      Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
+
+      ## Spec of Record
+
+      Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
+
+      ### Ovens
+
+      Heat **both** ovens.
+
+      ## Closing
+
+      Sweep **all** floors.
+      ```
+
   - **Fixture:** bakery-readme \
     **Holds:** a bakery's readme, a title and one sentence \
     **Snippet:**

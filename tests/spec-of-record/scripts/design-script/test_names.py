@@ -247,7 +247,7 @@ def test_design_past_its_framing_naming_an_unfinished_design_is_reported(fixture
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
 @pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
-def test_design_short_of_its_framing_or_finished_is_no_problem_of_the_workstack(fixtures, work, key, at):
+def test_design_neither_approved_nor_applying_is_no_problem_of_the_workstack(fixtures, work, key, at):
     root = workstack(work, fixtures, {key: at})
     assert dd.check_stack(root / PLANS)[1] == [] and dd.check_stack(root / CODE_PLANS)[1] == []
 

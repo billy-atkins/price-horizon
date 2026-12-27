@@ -181,19 +181,26 @@ def turn_reads(test):
 
 
 @turns
-def test_empty_selection_and_reuse_preserve_the_completed_report(fixtures, work, monkeypatch):
+def test_empty_selection_and_reuse_preserve_the_completed_report(fixtures, work):
     root = make_test_set(work, fixtures)
     run = root / TEST_RUN
     first, errors = dd.tests_run(root, ["docs/guide.md"])
     assert not errors and "2 executed, 0 reused" in first
     original = (run / "report.xml").read_bytes()
-    monkeypatch.setenv("TRACE_TOOL_CALL_ID", "second-invocation")
-    monkeypatch.setenv("TRACE_THREAD_ID", "reviewer")
-    monkeypatch.setenv("TRACE_SESSION_ID", "other-session")
     assert dd.tests_run(root, ["docs/notes.md"])[1] == []
     retry, errors = dd.tests_run(root, ["docs/guide.md"])
     assert not errors and "0 executed, 2 reused" in retry
     assert (run / "report.xml").read_bytes() == original
+
+
+@turns
+def test_a_pass_is_reused_whatever_identifiers_the_caller_runs_under(fixtures, work, monkeypatch):
+    root = make_test_set(work, fixtures)
+    assert "2 executed, 0 reused" in dd.tests_run(root, ["docs/guide.md"])[0]
+    monkeypatch.setenv("TRACE_TOOL_CALL_ID", "second-invocation")
+    monkeypatch.setenv("TRACE_THREAD_ID", "reviewer")
+    monkeypatch.setenv("TRACE_SESSION_ID", "other-session")
+    assert "0 executed, 2 reused" in dd.tests_run(root, ["docs/guide.md"])[0]
 
 
 @turns
@@ -737,9 +744,20 @@ def test_set_naming_its_code_as_one_path_cannot_be_read(fixtures, work):
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script",
     "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
-def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work, monkeypatch):
+def test_runner_takes_no_pytest_setting_of_its_caller(fixtures, work, monkeypatch):
     monkeypatch.setenv("PYTEST_ADDOPTS", "--ignore=" + GUIDE_TESTS)
     monkeypatch.setenv("PYTEST_PLUGINS", "unavailable_optional_plugin")
+    root = make_test_set(work, fixtures)
+    rows, why = dd.collect_test_links(root, root / TEST_RUN)
+    assert why is None and [row["file"] for row in rows] == [GUIDE_TESTS, GUIDE_TESTS]
+
+
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script",
+    "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
+def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work):
     root = make_test_set(work, fixtures)
     rows, why = dd.collect_test_links(root, root / TEST_RUN)
     assert why is None and rows == [

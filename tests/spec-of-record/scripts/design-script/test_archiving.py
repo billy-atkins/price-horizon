@@ -21,22 +21,44 @@ def test_brief_with_a_designs_heading_is_not_archived_as_a_design(work, fixtures
     assert (root / BRIEF).is_file()
 
 
-@pytest.mark.action("--find-brief", "--archive-brief")
-@pytest.mark.passes
-@pytest.mark.parametrize("name", ["notes.md", "-notes.md", "--help"])
-def test_original_name_follows_a_selected_brief(work, monkeypatch, capsys, name):
-    active = work / ".ai/plans/briefs" / name
-    active.parent.mkdir(parents=True)
-    active.write_bytes(b"thoughts")
+NAMES = pytest.mark.parametrize("name", ["notes.md", "-notes.md", "--help"])
+
+
+def brief_at(work, monkeypatch, path):
+    """-> a brief written at a path of the briefs' folder, the project's folder made the current one."""
+    brief = work / ".ai/plans/briefs" / path
+    brief.parent.mkdir(parents=True)
+    brief.write_bytes(b"thoughts")
     monkeypatch.chdir(work)
     monkeypatch.setattr(dd, "PLANS", PLANS)
+    return brief
+
+
+@pytest.mark.action("--find-brief")
+@pytest.mark.passes
+@NAMES
+def test_brief_is_found_by_its_name_and_given_its_selection(work, monkeypatch, capsys, name):
+    brief_at(work, monkeypatch, name)
     assert dd.main(["design-specs.py", "--find-brief", "./" + name]) == 0
     path, selection = capsys.readouterr().out.splitlines()
-    assert path == ".ai/plans/briefs/" + name
-    assert dd.main(["implement-specs.py", "--archive-brief", "./" + name, selection.removeprefix("Selection: ")], CODE_PLANS) == 0
-    archived = active.parent / "archive" / active.name
-    assert archived.read_bytes() == b"thoughts" and not active.exists()
-    capsys.readouterr()
+    assert path == ".ai/plans/briefs/" + name and selection == "Selection: " + dd.locate_brief("./" + name)[1]
+
+
+@pytest.mark.action("--archive-brief")
+@pytest.mark.passes
+@NAMES
+def test_selected_brief_is_archived_under_its_own_name(work, monkeypatch, name):
+    active = brief_at(work, monkeypatch, name)
+    selection = dd.locate_brief("./" + name)[1]
+    assert dd.main(["implement-specs.py", "--archive-brief", "./" + name, selection], CODE_PLANS) == 0
+    assert (active.parent / "archive" / name).read_bytes() == b"thoughts" and not active.exists()
+
+
+@pytest.mark.action("--find-brief")
+@pytest.mark.passes
+@NAMES
+def test_archived_brief_is_found_by_its_own_name(work, monkeypatch, capsys, name):
+    brief_at(work, monkeypatch, "archive/" + name)
     assert dd.main(["design-specs.py", "--find-brief", "./" + name]) == 0
     assert capsys.readouterr().out.strip() == ".ai/plans/briefs/archive/" + name
 

@@ -232,9 +232,16 @@ def test_a_table_whose_default_output_is_none_is_listed_for_its_coverage(fixture
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-ranked-by-two-columns")
+def test_a_table_ranked_by_two_outcome_columns_passes(fixtures):
+    assert checked(fixtures, "watering-ranked-by-two-columns")[0] == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-ranked-by-two-columns")
 def test_rows_rank_by_their_outcome_columns_from_left_to_right(fixtures):
     values, rows, conditions = table_of(fixtures["watering-ranked-by-two-columns"])
-    assert checked(fixtures, "watering-ranked-by-two-columns")[0] == []
     assert constructs.evaluate(values, rows, conditions, ["water", "shade"], {"frost?": True})["water"] == "heavy"
 
 

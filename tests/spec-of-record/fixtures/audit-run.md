@@ -643,6 +643,40 @@
       A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
       ```
 
+  - **Fixture:** tide-agents-with-a-line-added-to-the-harbors-own \
+    **Holds:** the root instructions file citing the rule of style twice, the project's own section opening with a line on winding the clock \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      ## The Harbor's Own
+
+      Wind the clock.
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+
+      ## Spec of Record
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+      ```
+
+  - **Fixture:** tide-agents-telling-of-the-slipway-twice \
+    **Holds:** a root instructions file of two sections, the project's own and the one titled Spec of Record, each saying in the same words that the slipway floods and citing the rule of style \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      ## The Harbor's Own
+
+      A tide table gives each time in the harbor's own time, and the slipway floods, as `docs/style.md § Tide Style` has it.
+
+      ## Spec of Record
+
+      A tide table gives each time in the harbor's own time, and the slipway floods, as `docs/style.md § Tide Style` has it.
+      ```
+
   - **Fixture:** tide-clock-citing-the-style \
     **Holds:** a harbor clock's code citing the rule of style four times by a spec annotation: at its head, over a constant with a second constant on the line right after it, over a function and over a method with a decorator \
     **Snippet:**
@@ -662,6 +696,34 @@
       # @canon-spec docs/style.md § Tide Style
       def hour(time):
           return time.hour
+
+
+      class Clock:
+          # @canon-spec docs/style.md § Tide Style
+          @property
+          def now(self):
+              return hour(self.time)
+      ```
+
+  - **Fixture:** tide-clock-with-its-hour-changed \
+    **Holds:** the harbor clock's code citing the rule of style four times, its function giving the hour after \
+    **Snippet:**
+
+      ```python
+      # @canon-spec docs/style.md § Tide Style
+      """The harbor's clock."""
+
+      HOURS = 24
+
+      # @canon-spec docs/style.md § Tide Style
+      OFFSETS = {
+          "spring": 1}
+      UNSET = None
+
+
+      # @canon-spec docs/style.md § Tide Style
+      def hour(time):
+          return time.hour + 1
 
 
       class Clock:

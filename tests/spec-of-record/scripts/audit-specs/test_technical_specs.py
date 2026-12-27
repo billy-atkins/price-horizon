@@ -24,6 +24,12 @@ def harbor(fixtures, path=None, key=None):
     return scope(fixtures, {k: p for p, k in files.items()})
 
 
+def surveyed(fixtures, moorings):
+    """-> the scope of the harbor's project, its chain survey citing the moorings, the fixture given standing as them."""
+    files = {**HARBOUR, MOORINGS: moorings, SURVEY: "chain-survey-citing-the-moorings"}
+    return scope(fixtures, {k: p for p, k in files.items()})
+
+
 # @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
@@ -41,12 +47,19 @@ def test_a_product_spec_naming_its_technical_files_in_order_passes(fixtures):
         pytest.mark.reads("audit-technical-specs.md", "moorings-naming-the-berth-ledger-alone")]),
 ])
 @pytest.mark.reads("audit-technical-specs.md", "chain-survey-citing-the-moorings")
-def test_a_product_file_not_naming_a_technical_file_citing_it_is_a_candidate_and_no_finding(fixtures, moorings, listed):
-    files = {**HARBOUR, MOORINGS: moorings, SURVEY: "chain-survey-citing-the-moorings"}
-    held = scope(fixtures, {k: p for p, k in files.items()})
-    assert spec_checks.technical_specs_findings(SURVEY, held.text_of[SURVEY], held) == []
+def test_a_product_file_not_naming_a_technical_file_citing_it_is_a_candidate(fixtures, moorings, listed):
+    held = surveyed(fixtures, moorings)
     assert [(path, line, cited) for path, line, pattern, cited in search.counterpart_candidates(held.text_of)
             if pattern == "a product file not naming this file"] == listed
+
+
+# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-technical-specs.md", "chain-survey-citing-the-moorings", "moorings-naming-the-berth-ledger-alone")
+def test_a_technical_file_citing_a_product_file_not_naming_it_passes(fixtures):
+    held = surveyed(fixtures, "moorings-naming-the-berth-ledger-alone")
+    assert spec_checks.technical_specs_findings(SURVEY, held.text_of[SURVEY], held) == []
 
 
 @pytest.mark.action("--list-candidates")
