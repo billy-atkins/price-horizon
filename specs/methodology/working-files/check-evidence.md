@@ -391,7 +391,7 @@ Whether a run takes a kept answer as good is decided by the questions:
 
 #### The Text Read With a Unit
 
-The text a fingerprint takes in beside the unit's is decided by the kind of judgment.
+The text a fingerprint takes in beside the unit's is decided by the kind of judgment. Where that is a unit's text as a revision held it, and the unit's file held no unit of that name then, the text is the whole file's as the revision held it. Where the revision held no such file, the text is empty. A file's text outside its sections is read as the revision held that text, whatever lines it stood on.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The judgment \

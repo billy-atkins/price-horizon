@@ -133,6 +133,8 @@ Compare each promised result with an assertion that would fail for a plausible d
 
 A path of `SCRIPT_FILES` ending in a slash names each file beneath it.
 
+The tests holding a check stand in each set whose script carries the check out, and in no other. A set's script carries a check out where its files hold the entry script of a skill responsible for the check. For a check with a record, those are the skills its Carried Out By names. For a check with a table entry alone, it is the skill responsible for the entry.
+
 **The form of a script's actions.** A script holding tests states its actions in one form. The file its set names in `ACTIONS_IN` holds a tuple named `FLAGS` at its top level, with a row to each action, each row opening with the action's flag. So a check reads a script's actions from its file alone, running nothing.
 
 **What a test says.** A test says what it holds by a canon-spec annotation and by pytest's markers, which `pytest.ini` declares:
@@ -457,7 +459,7 @@ Each scoped check lists its associated case identities, including an empty list 
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 
   - **Name:** tests-pass-at-the-self-review \
-    **Tests:** each required case has a current pass, on inputs that still match, as the report of an applied self-review or of a pass proving fixes is stamped. The report's semantic checks and its checks independent of the tests passed before any script test ran, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has them ordered. The report's Script Output records the executions, the verified prior results and the outstanding cases \
+    **Tests:** each required case has a current pass, on inputs that still match, both as `--check-tests` runs and as the report of an applied self-review or of a pass proving fixes is stamped. At a stamping, the report's semantic checks and its checks independent of the tests passed before any script test ran, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has them ordered. The report's Script Output records the executions, the verified prior results and the outstanding cases \
     **Reads:**
       - `canon-specs`
       - `fixture-files`
@@ -465,11 +467,11 @@ Each scoped check lists its associated case identities, including an empty list 
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`, `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`, `--stamp-settled-report`
 
   - **Name:** each-script-check-and-action-held-by-a-test \
-    **Tests:** each check a unit of a script carries out is held by tests where it passes and where it reports. The check is read from the unit's canon-spec annotation, which names the check's record, or the section its table entry enforces where the check has no record. The tests cite the same place. They stand in each set whose script carries the check out, and in no other. A set's script carries a check out where its files hold the entry script of a skill the record's Carried Out By names, or of the skill responsible for the table entry. Where a script holds tests, each action it states is held the same two ways, by tests marked with the action. The script states its actions in the form [`§ Authoring a Skill § Script Tests`](#script-tests) gives. No test names a check, a section or an action its script does not hold. A test's citation never counts as a unit's \
+    **Tests:** each check a unit of a script carries out is held by tests where it passes and where it reports. The check is read from the unit's canon-spec annotation, which names the check's record, or the section its table entry enforces where the check has no record. The tests cite the same place, and stand in the sets [`§ Authoring a Skill § Script Tests`](#script-tests) has a check's tests stand in. Where a script holds tests, each action it states is held the same two ways, by tests marked with the action. The script states its actions in the form that section gives. No test names a check, a section or an action its script does not hold. No test's citation counts as a unit's, as that section has it \
     **Reads:**
       - `canon-specs`
 

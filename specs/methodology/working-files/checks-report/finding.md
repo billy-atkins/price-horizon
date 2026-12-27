@@ -46,7 +46,7 @@ A piece of a finding's evidence. The records sit in a Finding's Evidence:
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Description | true | true | | text | the evidence, in its writer's words |
-| Quoted Words | false | where the evidence quotes a file | | text | the words quoted, a list, one unbroken run of words to an item, each in double quotation marks and as its Places hold it, markup and all. The design script finds them there, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Finding's Quoted Words`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-findings-quoted-words) has them found |
+| Quoted Words | false | where the evidence quotes a file | | text | the words quoted, a list, one unbroken run of words to an item. Each item stands in double quotation marks. It gives the words as its Places hold them, markup and all. The design script finds them there, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Finding's Quoted Words`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-findings-quoted-words) has them found |
 | Places | false | true | | text | the places it is drawn from, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 
 ## Possible Fix

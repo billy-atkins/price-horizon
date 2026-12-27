@@ -53,7 +53,7 @@ The apply may create a file or a folder beneath a directory a step's What names.
 
 A step's Objective may quote wording or a name as the user chose it. A fix rewording what the Objective quotes changes what that step decides. The quoted wording is a state the Objective holds.
 
-The fixes pair with the flaws. A design flaw's fix changes what the goals or the frame decide. The design's steps are revised from the changed goals or frame only where the change reaches them. An implementation flaw's fix leaves those decisions standing, and this section's table tells whether it is a step fix or a tactical fix. An implementation flaw whose fix must change what the goals or the frame decide is a design flaw, and its verdict is confirmed as one.
+The fixes pair with the flaws. A design flaw's fix changes what the goals or the frame decide. The design's steps are revised from the changed goals or frame only where the change reaches them. An implementation flaw's fix leaves those decisions standing, and this section's table tells whether it is a step fix or a tactical fix. An implementation flaw whose fix must change what the goals or the frame decide is a design flaw. Its verdict is confirmed as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-flaw) has a design flaw's confirmed.
 
 Every fix, whatever its kind, is a revision at its unit, as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has it. A tactical fix is made at every place its defect stands.
 

@@ -1,6 +1,6 @@
 ## Read Assessment
 
-A Read Assessment is what a cold agent's research found of one area, for each goal it was asked about. Which verdict governs a place, and where the builder places what the research found, are as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) has them. An area holding both `applies` and `changes` is followed as changed.
+A Read Assessment is what a cold agent's research found of one area, for each goal it was asked about. Which verdict governs a place, how an area holding several impacts is followed, and where the builder places what the research found are as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) has them.
 
 The records sit in a research report's Read Assessments:
 

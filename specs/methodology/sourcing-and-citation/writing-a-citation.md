@@ -43,6 +43,8 @@ A dotted path maps onto JSONPath's notation for selecting a member ([`specs/meth
 
 **A file name that names a kind of file rather than one particular file.** It names whatever file plays that part, in any directory or project the rule reaches, rather than the one file at a path. So it is not a citation. It is written as the bare file name, without a path. Where it matters whose file it is, the name is qualified by its owner, as in the product specs' `architecture.md`. See example [`§ Writing a Citation § Example of distinguishing a kind of file from a particular file`](#example-of-distinguishing-a-kind-of-file-from-a-particular-file).
 
+**A file an `index.md`'s row summarizes.** The row names the file, or the folder, by its bare name, since it stands beside the `index.md`. The name is no citation.
+
 ### Where a Citation Sits
 
 A sentence making several claims, each with its citation, is split into a sentence for each claim.
@@ -109,7 +111,7 @@ In a language with block comments only, each annotation is a block comment of it
 | false | false | true | the module, which is the whole file |
 | false | false | false | the statement under it |
 
-**Several annotations together.** A unit, or a copy a script holds of values a spec states, may answer to several specs, a product promise and the technical section making it true among them. It carries an annotation for each, one citation to a line, on consecutive lines. One citation to a line keeps each citation readable, and makes its change a line of its own in a diff. It also leaves a heading free to hold any punctuation. The annotations are sorted in plain character order of the citation. The list then has one order whoever writes it, and two changes to it collide less often.
+**Several annotations together.** A unit, or a copy a script holds of values a spec states, may answer to several specs, a product promise and the technical section making it true among them. It carries an annotation for each. The annotations stand on consecutive lines. Each line holds one citation. One citation to a line keeps each citation readable, and makes its change a line of its own in a diff. It also leaves a heading free to hold any punctuation. The annotations are sorted in plain character order of the citation. The list then has one order whoever writes it, and two changes to it collide less often.
 
 **Naming the canon.** In a registered skill's scripts, the code the skills share and the tests' code, a spec annotation is the one place the canon is named. No other comment and no docstring names a section of the canon by a section sign. None names a file of the canon by its path or its file name. A name in prose beside the code is read by no check, so when the canon changes, nothing points at it. An annotation is checked as a citation is.
 
