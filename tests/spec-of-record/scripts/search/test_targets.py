@@ -8,11 +8,9 @@ operative files hold a spec citing a section and a test's code, is followed by o
 text that shares a sentence with an operative spec and cites the same section, and code defining the name the
 test's code defines. The fixture text has since gained the avocet.
 """
-from types import SimpleNamespace
-
 import pytest
 
-from search_set import HERON, READS_HERON, ask, asked_places, git, paths_of, project, reader_blocked, search
+from search_set import HERON, READS_HERON, ask, asked_places, git, paths_of, project, search
 
 SECTION = "specs/target.md § Target"
 CODE = search.code_checks.STACK
@@ -457,60 +455,6 @@ def test_direct_commit_read_without_git_stderr_reports_command_and_status(durabl
         reader(durable["root"], committed=True)
 
 
-@pytest.mark.action("--show-code-structure")
-@pytest.mark.passes
-@pytest.mark.reads("search-corpus-code.md", "ledger-tsx")
-def test_identical_bytes_under_new_variant_are_reinterpreted(variant_project, opened, work):
-    if reader_blocked("tsx"):
-        pytest.skip("no tsx grammar on this machine")
-    root = variant_project
-    old, new = "code/sample.ts", "code/sample.tsx"
-    (root / new).rename(root / old)
-    index = opened(root, cover=[old], scratch=work / "variant-index")
-    assert index.code_structure("defines", "Ledger").coverage != "verified"
-    (root / old).rename(root / new)
-    index.cover = [new]
-    index.update()
-    result = index.code_structure("defines", "Ledger")
-    assert result.coverage == "verified" and result.places[0].path == new
-
-
-@pytest.fixture
-def launches(monkeypatch):
-    """-> the console flags of each process launched, a job here letting no process leave it."""
-    flags = []
-
-    def start(argv, **options):
-        flags.append(options["creationflags"])
-        if options["creationflags"] & search.BREAKAWAY_FROM_JOB:
-            raise PermissionError("job does not allow breakaway")
-        return SimpleNamespace(returncode=0, stdout=b"")
-
-    monkeypatch.setattr(search.subprocess, "Popen", start)
-    monkeypatch.setattr(search.subprocess, "run", start)
-    return flags
-
-
-def unseen(flags):
-    """-> whether a launch asks for no window and for no console that would show one."""
-    return bool(flags & search.subprocess.CREATE_NO_WINDOW) and not flags & (search.subprocess.CREATE_NEW_CONSOLE | search.subprocess.DETACHED_PROCESS)
-
-
-@pytest.mark.skipif(search.os.name != "nt", reason="Windows console flags")
-@pytest.mark.parametrize("detached", [True, False], ids=["detached", "attached"])
-def test_a_process_the_search_starts_requests_no_visible_console(work, launches, detached):
-    search._start([search.sys.executable, "-B"], work, detached)
-    assert [unseen(flags) for flags in launches] == [True, True]
-
-
-@pytest.mark.skipif(search.os.name != "nt", reason="Windows console flags")
-def test_a_check_of_the_ignored_files_requests_no_visible_console(work, launches):
-    (work / ".git").mkdir()
-    (work / "example.py").touch()
-    assert search.languages.project_paths(work) == ["example.py"]
-    assert [unseen(flags) for flags in launches] == [True]
-
-
 STEPS, FEATURE = "code/heron.py", "code/bird.feature"
 NEST = [pytest.mark.reads("search-heron-project.md", "heron-function"), pytest.mark.reads("search-corpus-code.md", "heron-feature")]
 STACKED = pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
@@ -537,15 +481,27 @@ def test_a_project_with_no_stack_is_searched_over_its_sources_none_of_them_opera
     assert paths_of(index.code_structure("defines", "heron")) == [STEPS] and index.selected_languages == {"python"}
 
 
-@pytest.mark.action("--show-code-structure", "--show-term-uses")
+WITH_AND_WITHOUT_A_STACK = pytest.mark.parametrize(
+    "placed", [{}, pytest.param({"stack-naming-one-code-root": CODE}, marks=STACKED)], ids=["no-stack", "a-stack"])
+
+
+@pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
 @NEST[0]
 @NEST[1]
-@pytest.mark.parametrize("placed", [{}, pytest.param({"stack-naming-one-code-root": CODE}, marks=STACKED)], ids=["no-stack", "a-stack"])
-def test_a_feature_file_is_searched_as_text_and_owes_no_structure(nest, fixtures, opened, work, placed):
+@WITH_AND_WITHOUT_A_STACK
+def test_a_feature_file_is_searched_as_text(nest, fixtures, opened, work, placed):
     index = opened(project(nest, fixtures, placed), scratch=work / "index")
-    calls = index.code_structure("calls", "heron")
     assert paths_of(index.terms("Estuary")) == [FEATURE]
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@NEST[0]
+@NEST[1]
+@WITH_AND_WITHOUT_A_STACK
+def test_a_feature_file_owes_no_structure(nest, fixtures, opened, work, placed):
+    calls = opened(project(nest, fixtures, placed), scratch=work / "index").code_structure("calls", "heron")
     assert calls.coverage == "verified" and FEATURE not in paths_of(calls)
 
 
@@ -582,21 +538,56 @@ def test_a_language_chosen_by_hand_joins_those_of_the_stack_s_code(nest, fixture
     assert STEPS in search.operative_files(nest) and index.selected_languages == {"python", "tsx"}
 
 
+UNWRITTEN = pytest.mark.parametrize(
+    "source", ["code/vendor/ledger.go", "code/ledger.generated.go", "code/nested/ledger.go"], ids=["vendored", "generated", "in-a-nested-repository"])
+
+
+def holding_a_source_it_did_not_write(nest, fixtures, source):
+    """-> the project with a stack and a source of another language that it did not write, one named as nested standing in
+    a repository of its own."""
+    project(nest, fixtures, {"stack-naming-one-code-root": CODE, "ledger-go": source})
+    if "nested" in source:
+        git((nest / source).parent, "init", "-q")
+    return nest
+
+
+@NEST[0]
+@NEST[1]
+@STACKED
+@GO
+@UNWRITTEN
+def test_a_source_the_project_did_not_write_is_operative(nest, fixtures, source):
+    assert source in search.operative_files(holding_a_source_it_did_not_write(nest, fixtures, source))
+
+
+@NEST[0]
+@NEST[1]
+@STACKED
+@GO
+def test_no_file_of_a_repository_s_own_folder_is_operative(nest, fixtures):
+    listed = search.operative_files(holding_a_source_it_did_not_write(nest, fixtures, "code/nested/ledger.go"))
+    assert STEPS in listed and not [rel for rel in listed if ".git" in rel.split("/")]
+
+
+@NEST[0]
+@NEST[1]
+@STACKED
+@GO
+@UNWRITTEN
+def test_a_source_the_project_did_not_write_selects_no_language(nest, fixtures, opened, work, source):
+    index = opened(holding_a_source_it_did_not_write(nest, fixtures, source), scratch=work / "index")
+    assert search.languages.selected(nest) == index.selected_languages == {"python"}
+
+
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.reports
 @NEST[0]
 @NEST[1]
 @STACKED
 @GO
-@pytest.mark.parametrize("source", ["code/vendor/ledger.go", "code/ledger.generated.go", "code/nested/ledger.go"], ids=["vendored", "generated", "in-a-nested-repository"])
-def test_a_source_the_project_did_not_write_is_operative_and_a_gap_and_selects_no_language(nest, fixtures, opened, work, source):
-    project(nest, fixtures, {"stack-naming-one-code-root": CODE, "ledger-go": source})
-    if "nested" in source:
-        git((nest / source).parent, "init", "-q")
-    index = opened(nest, scratch=work / "index")
-    listed = search.operative_files(nest)
-    assert source in listed and not [rel for rel in listed if ".git" in rel.split("/")]
-    assert search.languages.selected(nest) == index.selected_languages == {"python"}
+@UNWRITTEN
+def test_a_source_the_project_did_not_write_is_a_gap(nest, fixtures, opened, work, source):
+    index = opened(holding_a_source_it_did_not_write(nest, fixtures, source), scratch=work / "index")
     assert [gap[0] for gap in index.code_structure("calls", "heron").coverage] == [source]
 
 

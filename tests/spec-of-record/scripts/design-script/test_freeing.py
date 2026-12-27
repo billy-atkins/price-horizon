@@ -100,16 +100,26 @@ def test_design_freed_holds_its_form(fixtures, work, monkeypatch, capsys, key):
     assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-@pytest.mark.action("--free-design", "--check-design-names", "--log-entry")
-@pytest.mark.passes
-@pytest.mark.parametrize("key", [pytest.param("ferry-design-drafted-naming-a-complete-design",
+TO_FREE = pytest.mark.parametrize("key", [pytest.param("ferry-design-drafted-naming-a-complete-design",
     marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
     pytest.param("ferry-design-applying-naming-a-gone-design", marks=pytest.mark.reads("design-script-workstack.md",
     "ferry-design-applying-naming-a-gone-design"))])
-def test_design_freed_takes_the_entry_of_its_framing(fixtures, work, monkeypatch, capsys, key):
+
+
+@pytest.mark.action("--free-design", "--check-design-names")
+@pytest.mark.passes
+@TO_FREE
+def test_design_freed_names_no_design_that_holds_it_back(fixtures, work, monkeypatch, key):
     root, _, status = freed(work, fixtures, monkeypatch, key)
     assert status == 0 and acted(monkeypatch, root, dd.check_design_names, DESIGN) == 0
-    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "goals-agreed"]) == 0
+
+
+@pytest.mark.action("--free-design", "--log-entry")
+@pytest.mark.passes
+@TO_FREE
+def test_design_freed_takes_the_entry_of_its_framing(fixtures, work, monkeypatch, capsys, key):
+    root, _, status = freed(work, fixtures, monkeypatch, key)
+    assert status == 0 and acted(monkeypatch, root, dd.log_entry, [DESIGN, "goals-agreed"]) == 0
     assert "- **Entry:** goals-agreed-2" in capsys.readouterr().out and "**Version:** 2.0.0 \\" in (root / DESIGN).read_text(encoding="utf-8")
 
 
@@ -168,25 +178,34 @@ def taken_up(root, text):
     return dd.with_report_stamp(text, "2026-01-01T00:00:00Z " + dd.report_hash(root, text, []))
 
 
-def ferry_admission(fixtures, work, monkeypatch, report_key, admission_key, rebuild=True):
-    source = REPORTS + "/handed-off-judgment/1.md"
-    design_key = "ferry-design-approved-researched-naming-a-gone-design" if rebuild else "ferry-design-agreed-researched"
-    root = workstack(work, fixtures, {design_key: DESIGN, report_key: source})
+ADMITTED, SOURCE = dd.place_of("`docs/guide.md § The Ferry`"), REPORTS + "/handed-off-judgment/1.md"
+
+
+def researched(fixtures, work, monkeypatch, design_key, report_key):
+    """-> (the root of a project holding a design and its first research report taken up, the report's text)."""
+    root = workstack(work, fixtures, {design_key: DESIGN, report_key: SOURCE})
     monkeypatch.chdir(root)
     original = taken_up(root, fixtures[report_key])
-    (root / source).write_text(original, encoding="utf-8")
-    if rebuild:
-        assert acted(monkeypatch, root, dd.free_design, DESIGN) == 0
-        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "goals-agreed"]) == 0
+    (root / SOURCE).write_text(original, encoding="utf-8")
+    return root, original
+
+
+def with_digests(root, text, original):
+    """-> a text whose admission's tokens give way to the fingerprints of the report and of the area as they stand."""
+    text = text.replace("REPORT-DIGEST", dd.fingerprint(original.splitlines()))
+    return text.replace("AREA-DIGEST", dd.evidence_fingerprint(root, ADMITTED, []))
+
+
+def ferry_admission(fixtures, work, monkeypatch, report_key, admission_key):
+    root, original = researched(fixtures, work, monkeypatch, "ferry-design-approved-researched-naming-a-gone-design", report_key)
+    assert acted(monkeypatch, root, dd.free_design, DESIGN) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "goals-agreed"]) == 0
     text = (root / DESIGN).read_text(encoding="utf-8")
     goal = dd.read_plan(text)["goals"][0]
-    area = dd.place_of("`docs/guide.md § The Ferry`")
-    block = fixtures[admission_key].strip()
-    block = block.replace("REPORT-DIGEST", dd.fingerprint(original.splitlines()))
-    block = block.replace("AREA-DIGEST", dd.evidence_fingerprint(root, area, []))
+    block = with_digests(root, fixtures[admission_key].strip(), original)
     text = text.replace("### Approach\n", block + "\n\n### Approach\n")
     plan = dd.read_plan(text)
-    return root, text, plan, area, goal, source, original
+    return root, text, plan, ADMITTED, goal, SOURCE, original
 
 
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
@@ -232,27 +251,32 @@ def test_fingerprint_rewritten_to_the_changed_evidence_admits_no_verdict(fixture
     assert not evidence and problems
 
 
-REBUILT = pytest.mark.action("--free-design", "--log-entry")
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+@pytest.mark.action("--free-design", "--log-entry")
+@pytest.mark.reports(CARRIED)
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+@pytest.mark.parametrize("original,admission,reason", [
+    pytest.param("search-only-original-ferry-verdict", "direct-ferry-verdict-admission", "direct assignment",
+        marks=pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "search-only-original-ferry-verdict")),
+    pytest.param("direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict", "Attribution",
+        marks=pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict")),
+])
+def test_ineligible_original_evidence(fixtures, work, monkeypatch, original, admission, reason):
+    root, text, plan, *_ = ferry_admission(fixtures, work, monkeypatch, original, admission)
+    evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
+    assert not evidence
+    assert any(reason in problem for problem in problems), problems
 
 
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.reports(CARRIED)
-@pytest.mark.parametrize("original,admission,rebuild,reason", [
-    pytest.param("search-only-original-ferry-verdict", "direct-ferry-verdict-admission", True, "direct assignment",
-        marks=[REBUILT, pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "search-only-original-ferry-verdict"),
-        pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")]),
-    pytest.param("direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict", True, "Attribution",
-        marks=[REBUILT, pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict"),
-        pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")]),
-    pytest.param("direct-original-ferry-verdict", "ferry-admission-in-source-major", False, "earlier major",
-        marks=pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict", "ferry-admission-in-source-major",
-        "ferry-design-agreed-researched")),
-])
-def test_ineligible_original_evidence(fixtures, work, monkeypatch, original, admission, rebuild, reason):
-    root, text, plan, *_ = ferry_admission(fixtures, work, monkeypatch, original, admission, rebuild)
-    evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
+@pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict", "ferry-design-admitting-in-its-source-major")
+def test_verdict_of_the_major_it_was_reached_in_is_not_admitted(fixtures, work, monkeypatch):
+    root, original = researched(fixtures, work, monkeypatch, "ferry-design-admitting-in-its-source-major", "direct-original-ferry-verdict")
+    text = with_digests(root, (root / DESIGN).read_text(encoding="utf-8"), original)
+    evidence, _, problems = dd.admitted_research(root / DESIGN, text, dd.read_plan(text))
     assert not evidence
-    assert any(reason in problem for problem in problems), problems
+    assert any("earlier major" in problem for problem in problems), problems
 
 
 def drafted(fixtures, work, monkeypatch, pairs):

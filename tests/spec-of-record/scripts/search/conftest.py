@@ -19,6 +19,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -439,3 +440,24 @@ def reader_blocked(variant):
 def variant_project(work, fixtures):
     """An explicit root so a grammar repair and a rename can share one index."""
     return project(work / "variants", fixtures, {"ledger-tsx": "code/sample.tsx"})
+
+
+@pytest.fixture
+def launches(monkeypatch):
+    """-> the console flags of each process launched, a job here letting no process leave it."""
+    flags = []
+
+    def start(argv, **options):
+        flags.append(options["creationflags"])
+        if options["creationflags"] & search.BREAKAWAY_FROM_JOB:
+            raise PermissionError("job does not allow breakaway")
+        return SimpleNamespace(returncode=0, stdout=b"")
+
+    monkeypatch.setattr(search.subprocess, "Popen", start)
+    monkeypatch.setattr(search.subprocess, "run", start)
+    return flags
+
+
+def unseen(flags):
+    """-> whether a launch asks for no window and for no console that would show one."""
+    return bool(flags & search.subprocess.CREATE_NO_WINDOW) and not flags & (search.subprocess.CREATE_NEW_CONSOLE | search.subprocess.DETACHED_PROCESS)

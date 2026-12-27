@@ -48,12 +48,29 @@
       ```
       ````
 
-  - **Fixture:** mermaid-flowchart-of-no-layout-styled-late \
-    **Holds:** a mermaid block opening on line 1 with no front matter, its flowchart naming the class moored on line 4 and giving it on line 5 \
+  - **Fixture:** mermaid-flowchart-of-no-layout \
+    **Holds:** a mermaid block opening on line 1 with no front matter, its flowchart giving the class moored before naming it \
     **Snippet:**
 
       ````markdown
       ```mermaid
+      flowchart TD
+        boat --> berth
+        classDef moored fill:#eef
+        class boat,berth moored
+      ```
+      ````
+
+  - **Fixture:** mermaid-flowchart-styled-late \
+    **Holds:** a mermaid block whose front matter names the dagre layout, its flowchart naming the class moored on line 8 and giving it on line 9 \
+    **Snippet:**
+
+      ````markdown
+      ```mermaid
+      ---
+      config:
+        layout: dagre
+      ---
       flowchart TD
         boat --> berth
         class boat,berth moored
