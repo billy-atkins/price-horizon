@@ -268,7 +268,6 @@ def test_without_the_language_pack_the_script_says_so_and_writes_nothing(prepare
     assert list(work.iterdir()) == []
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 @pytest.mark.reports
 @pytest.mark.parametrize("asked", [pytest.param(asked, marks=pytest.mark.action(asked[0])) for asked in (
     ["--add-language", "Go"], ["--remove-language", "Go"], ["--prepare-languages"])], ids=lambda asked: asked[0].strip("-"))

@@ -948,7 +948,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one goal the guide saying when the ferry runs, its frame a case of a visitor planning a crossing, a principle that a visitor can find the current times in the guide and an outcome that a visitor can choose a crossing from the guide alone, its one step stating the times in `docs/guide.md § The Ferry`, and a log of three entries: entered, goals-agreed and plan-change \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1 without a validation stamp, a documentation Scope, a Problem describing how the guide names the ferry without giving its times, its one goal the guide saying when the ferry runs, its frame a case of a visitor planning a crossing, a principle that a visitor can find the current times in the guide and an outcome that a visitor can choose a crossing from the guide alone, its one step stating the times in `docs/guide.md § The Ferry`, the first-and-last-crossing objective linked to the goal and frame outcome, and a log of three entries: entered, goals-agreed and plan-change \
     **Snippet:**
 
       ```markdown
@@ -3076,7 +3076,7 @@
       ```
 
   - **Fixture:** ferry-design-applying \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Validated a stamp current with its content, and a log of five entries: entered, goals-agreed, plan-change, plan-approval and apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1 in documentation scope, its step naming `docs/guide.md § The Ferry`, its frame outcome crossing-planned-from-the-guide, its Validated a stamp current with its content, and a log of five entries: entered, goals-agreed, plan-change, plan-approval and apply \
     **Snippet:**
 
       ```markdown
@@ -3300,7 +3300,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-and-the-tides \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its one step naming the guide and, as created under, the folder docs/tides/, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its one step naming the guide and, as created under, the folder docs/tides/, and a log of five entries ending in apply with no user edit outside the step \
     **Snippet:**
 
       ```markdown
@@ -11259,6 +11259,33 @@
       See `§ Quay`.
       ```
       ````
+
+  - **Fixture:** ferry-research-after-two-applies \
+    **Holds:** a log with a research report from the first apply, a second apply and its review, and both returns to drafting \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1
+
+        - **Entry:** handed-off-judgment-1
+
+        - **Entry:** entered-1 \
+          **Reason:** sent back
+
+        - **Entry:** plan-approval-1
+
+        - **Entry:** apply-2
+
+        - **Entry:** post-apply-review-1
+
+        - **Entry:** entered-2 \
+          **Reason:** sent back
+      ```
 
   - **Fixture:** ferry-plan-before-reading \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its log holding history-started, entered, goals-agreed, frame-agreed and plan-change, and no entry of a reading \

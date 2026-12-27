@@ -1098,7 +1098,7 @@
       ```
 
   - **Fixture:** research-taken-up-searching-both-ways \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for north quay, taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning requesting up to twenty results from rank one and returning only that section and in ferry-times-by-terms, a Search by terms for north quay, taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote \
     **Snippet:**
 
       ```markdown
@@ -1123,7 +1123,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -1154,7 +1155,7 @@
 
       - Title: bd170efe703e0fe9bfb4bb2282411467169c792819febf653416223ced887a59
       - Reading: d09c580559a7934a8b2489384503c29d1a108cb31eb8cced18358a9ceaf131e6
-      - Searches: b8c4f12b2a2e287df50bc7877e12f5062afb09d5b67e807cc5bae2f7d6282c55
+      - Searches: 08d8c1326d09532af0760d4928b7135066c3ba8f28e4b8c8efc3ca55d505d690
       - Read Assessments: 8c0b8bda58043e615846ef27d64154688b69cd2589e97a705d928a98851756ef
 
       ## Settlement
@@ -1165,7 +1166,7 @@
       ```
 
   - **Fixture:** research-searching-both-ways-narrowed-to-the-guide \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for north quay, its Search by terms narrowed to docs/guide.md, with a Settlement and no Hand-back part \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning requesting up to twenty results from rank one and returning only that section and in ferry-times-by-terms, a Search by terms for north quay, its Search by terms narrowed to docs/guide.md, with a Settlement and no Hand-back part \
     **Snippet:**
 
       ```markdown
@@ -1190,7 +1191,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -1228,7 +1230,7 @@
       ```
 
   - **Fixture:** research-searching-both-ways-its-meaning-narrowed-to-the-guide \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for north quay, its Search by meaning narrowed to docs/guide.md, with a Settlement and no Hand-back part \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning requesting up to twenty results from rank one and returning only that section and in ferry-times-by-terms, a Search by terms for north quay, its Search by meaning narrowed to docs/guide.md, with a Settlement and no Hand-back part \
     **Snippet:**
 
       ```markdown
@@ -1256,7 +1258,8 @@
           **Narrowed To:**
             - `docs/guide.md`
 
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -1291,7 +1294,7 @@
       ```
 
   - **Fixture:** research-handed-back-searching-by-terms-for-no-word \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for three dots, as its cold agent hands it back \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning requesting up to twenty results from rank one and returning only that section and in ferry-times-by-terms, a Search by terms for three dots, as its cold agent hands it back \
     **Snippet:**
 
       ```markdown
@@ -1322,7 +1325,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -1351,7 +1355,7 @@
       ```
 
   - **Fixture:** research-searching-both-ways-under-an-earlier-target-name \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for north quay, each Search naming its target current-durable-files and narrowed to docs and specs, with a Settlement and no Hand-back part \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning requesting up to twenty results from rank one and returning only that section and in ferry-times-by-terms, a Search by terms for north quay, each Search naming its target current-durable-files and narrowed to docs and specs, with a Settlement and no Hand-back part \
     **Snippet:**
 
       ```markdown
@@ -1376,12 +1380,13 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
           **Target:** current-durable-files \
           **Narrowed To:**
             - `docs`
             - `specs`
 
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`

@@ -7,7 +7,7 @@ These checks identify the rules enforced when examining an implementation. Where
 
 | Check | How | Reads Changes | Enforces |
 |---|---|---|---|
-| Annotations | `--check-annotations`, then reading | false | [`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code) |
+| Annotations | `--check-annotations`, then reading | false | [`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code) and [`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack) |
 | Governed code and wiring | reading, from `--list-candidates` | false | [`specs/methodology/code.md § Governed Code and Wiring Code`](/specs/methodology/code.md#governed-code-and-wiring-code) |
 | Tests | reading | false | [`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests) |
 | American English in code | reading | false | [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) |

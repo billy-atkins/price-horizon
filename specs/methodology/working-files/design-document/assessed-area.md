@@ -1,12 +1,12 @@
 ## Assessed Area
 
-An Assessed Area holds the verdicts the design's research gave of one area. The builder has the design script write the frame's Assessed Areas from the reports of its research. The script leaves out an area whose change is declined. It leaves out an area whose change is handed on to a design of the application's too. Where that leaves no area, it writes `Not yet stated.` It keeps any prose the builder wrote beside the areas. At validation the script derives the areas again from the same reports, and refuses a frame that differs, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Lineage]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it checked.
-
-**Which verdicts take effect.** Eligible verdicts are read in log order. Only a later verdict for the same exact area and the same goal replaces an earlier one. At any place, the most specific verdict is taken for each goal separately, before the goals' verdicts are combined. An explicit `none` is such a verdict, so it masks a broader one for that goal. It is kept in the evidence even where the area lists no impact.
+An Assessed Area holds the verdicts the design's research gave of one area. The builder has the design script write the frame's Assessed Areas from the reports of its research. The script leaves out an area whose change is declined. It also leaves out an area whose change goes to a separate application design. Where that leaves no area, it writes `Not yet stated.` It keeps any prose the builder wrote beside the areas. At validation the script derives the areas again from the same reports, and refuses a frame that differs, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Lineage]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it checked.
 
 **A verdict a place inherits.** A place may hold a verdict only by inheriting it from an area covering the place. The covering area's entry, and a step naming that area, answer such a verdict. The place needs no entry of its own.
 
-**What a step needs.** Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. A change the design would decline is brought to the user as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has it brought. An application change a canon design's chosen research found is handed on as [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it. The plan's approval freezes the evidence with the frame, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) has the frame freeze.
+**What a step needs.** Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. Bring proposed omissions to the user under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame).
+
+Pass application changes found during canon research to a separate design under [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds). For the evidence kept at approval see [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Results Kept at Approval`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#the-results-kept-at-approval).
 
 An Assessed Area is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)). A design's Assessed Areas sit in its frame's record section of that type, after the frame's Scope:
 
@@ -19,6 +19,32 @@ An Assessed Area is a record type ([`specs/methodology/modeling-constructs.md §
 | Area | true | true | | text | the area, a file or a section, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Impact | false | true | | text | the combined list of the impacts, other than `none`, of the effective verdicts the area holds of its own |
 | Assessments | false | true | | a list of [`§ Assessed Area § Assessment Source`](#assessment-source) | every contributing goal with all its original reports |
+
+### Effective Impact
+
+For one place take the eligible answers covering it. Apply the replacement rule in [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict) before computing impact. Each surviving answer supplies its goal, source, impacts and specificity. A file is less specific than any of its sections. A child section is more specific than its parent.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+**Order:** Take answers in log order. Group contributions by first appearance of the goal, retaining log order within each group. Give impacts in order of first appearance in the contributions. \
+**Inputs:**
+  - answers
+
+**Output:**
+  - contributions
+  - impact
+
+**Runs When:** the script derives the effective verdicts at a place \
+**Why:** Selecting by specificity first lets a narrower `none` mask a broader verdict for the same goal.
+
+| Step | Action |
+|---|---|
+| 1 | Set goals to distinct values(answers.goal) |
+| 2 | Set contributions to flatten(for g in goals return answers[goal = g and specificity = max(answers[goal = g].specificity)]) |
+| 3 | Set effects to distinct values(flatten(contributions.impacts)) |
+| 4 | Set impact to effects[item != "none"] |
+| 5 | End |
+
+Keep every source in contributions even when the resulting impact is empty.
 
 ### Assessment Source
 
@@ -37,15 +63,23 @@ An Assessment Source holds the original evidence for one contributing goal at an
 
 At a design reassessment, the builder may carry research forward from an earlier major version. For each agreed goal that carries an earlier question, the builder records the question and why its earlier verdicts can still bear on the goal. The records are Question Links ([`§ Assessed Area § Research Carried Forward § Question Link`](#question-link)). An omitted link grants no reuse across major versions. A split or combined goal can have several links. Each is judged independently.
 
-**What a link carries.** From each original report of the link's earlier major version, a link carries, as research for the agreed goal:
-- each Search assigned to the original goal, whether or not it returned a match, other than one whose Navigation is true ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search));
-- each earlier verdict [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict) admits.
+**What a link carries.** Apply the following test to each [`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search) in the original reports of the linked major version, including searches with no matches.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Assigned to original goal?, Navigation? \
+**Default Output:** false
+
+| Assigned to original goal? | Navigation? | Carry search? |
+|---|---|---|
+| true | false | true |
+
+Judge the original answers independently under [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict).
 
 An earlier verdict is a verdict the original report gave at one area for the original goal, a `none` among them.
 
-**How it is derived.** The design script derives what each link carries from the original reports, files and search requests. The detail is kept in the design's temporary folder under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder). A reader can inspect each verdict by goal and place. The script rebuilds missing or stale detail from verified inputs. A missing input leaves the corresponding question open.
+**How it is derived.** The script rebuilds each link from the original reports, files and search requests. It keeps the inspection by goal and place in [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder). During the apply, inspection shows the frozen approval and a separate live view of assignments and gaps. The script refuses a missing or corrupt approval basis or protected report. Missing evidence for one answer leaves that question open.
 
-**What is left to research.** The builder settles each earlier verdict a link reaches by [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict). A place newly reached by one search can already be covered by another assignment. So the builder checks the question against all current support before calling it a gap. A current verdict supersedes the corresponding earlier one. No earlier verdict can hide another's gap.
+**What is left to research.** Use the Gap condition in [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict) for each question. Apply replacements under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
 The original report keeps its historical reading. Older plans with Verdicts and Searches retain their original interpretation and validation inputs. The plan's approval freezes the verified inputs for that plan, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) has the frame freeze. A link carries no finding, miss, settlement or round count. Those stay with the major version they were made in.
 
@@ -111,11 +145,11 @@ The builder's admission of one earlier search into a rebuilt frame. Its records 
 
 #### Eligibility of an Earlier Verdict
 
-An earlier verdict may enter the rebuilt frame as it is, or leave a question to research. What is due for each earlier verdict is decided by its answers to the questions:
+Consider the answers still in effect at the end of the earlier version, separately for each question. Omit an answer already superseded for that question. A later answer to a different question at the same area and goal leaves the earlier one in effect. Decide what each answer contributes by the following questions.
 - **Surviving goal?** Whether an agreed goal of the current major version carries the question of the verdict's goal.
-- **Eligible source?** Whether it is the last supported verdict for its original area and goal.
-- **Established basis?** Whether the reason it still holds covers all of these: the question, its attribution to the goal, the evidence it cites and the scope searched for it.
-- **Gap?** Whether a place or a question it does not answer is now within reach.
+- **Eligible source?** Whether it is the latest answer to that question at its original area and goal and has an intact source. A later comparison can preserve that source without giving a new verdict.
+- **Established basis?** Whether the question, its attribution, the searched scope and the evidence still support this answer through each change under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). Use the last verified grounds for the linked question, keeping its original goal distinct from the current one.
+- **Gap?** Whether any question still due for this state remains unanswered after considering current and admitted answers together. Include unresolved interruptions even at a place either covers.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Surviving goal?, Eligible source?, Established basis?, Gap?
@@ -125,5 +159,5 @@ An earlier verdict may enter the rebuilt frame as it is, or leave a question to 
 | false | - | - | - | nothing: the verdict is carried no further |
 | true | false | - | - | research of the question |
 | true | true | false | - | research of the question |
-| true | true | true | true | admission of the verdict, and research of the gap |
-| true | true | true | false | admission of the verdict |
+| true | true | true | true | admission of the answer, and research of the gap |
+| true | true | true | false | admission of the answer |
