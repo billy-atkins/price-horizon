@@ -95,7 +95,7 @@ A Draft is a record type ([`specs/methodology/modeling-constructs.md § Construc
 |---|---|---|---|---|---|
 | Place | true | true | | text | the full citation of the place the Draft changes within its step's What: a file, section or independently cited item of a keyed non-logic construct, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) identifies it |
 | Operation | false | where Place cites a keyed item | | "add", "replace", "remove" | the change the reviewer will see for this key. The operation and Snippet follow [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). |
-| Snippet | false | unless Operation is "remove" | | text | one fenced block naming its language. Markdown holds the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) assigns. Code holds the contract or the algorithm the step would write in the cited file, and is read for its spec annotations. |
+| Snippet | false | unless Operation is "remove" | | text | one fenced block naming its language. Markdown holds the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) assigns. Code holds the contract or the algorithm the step would write in the cited file, and is read for its spec annotations. |
 
 The builder reads the cited place fresh and drafts its resulting text at the same unit. A Draft proposing a change of identity shows the old key removed and the proposed key added. A whole-file Draft includes its sections. A section Draft includes its heading and own text up to the next heading. A step creating a section drafts any missing parent too.
 
@@ -103,28 +103,37 @@ Before review, the builder checks the Drafts against the Objectives. The design 
 
 #### When a Draft Earns Its Place
 
-The builder reads this section's table for each distinct change. Where a complete file or section is already owed, it includes every affected item within its own text. Its items require no separate Drafts. Whether the change owes a Draft, and at what unit, is decided by its answers to the questions:
+The builder reads this section's table for each distinct change. A change owing a Draft owes it at the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) gives. Whether the change owes one is decided by its answers to the questions:
 - **Changes a construct or its definition?** Whether the change creates or updates a construct, or changes a construct's definition, each construct counted under [`specs/methodology/modeling-constructs.md § When to Use Which`](/specs/methodology/modeling-constructs.md#when-to-use-which).
 - **Means in doubt?** Whether a reviewer cannot judge the means from the step's Objectives.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Changes a construct or its definition?, Means in doubt?
+
+| Changes a construct or its definition? | Means in doubt? | Owes a Draft? |
+|---|---|---|
+| true | - | true |
+| false | true | true |
+| false | false | false |
+
+##### A Draft's Unit
+
+The unit is what the Draft shows whole. Where a complete file or section is already owed, it includes every affected item within its own text. Its items require no separate Drafts. The unit a change owes its Draft at is decided by the change's answers to the questions:
 - **Kind of place.** Whether the place changed holds text or code.
 - **Whole text file owed?** Whether the change creates the text file or rewrites it whole.
 - **Confined to independently keyed non-logic items?** Whether every changed item is independently identified under [`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct), and none is owned by a logic construct. [`specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs`](/specs/methodology/modeling-constructs.md#logic-constructs) names those. The answer is false for a change to a construct's definition.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
-**Conditions:** Changes a construct or its definition?, Means in doubt?, Kind of place, Whole text file owed?, Confined to independently keyed non-logic items? \
+**Conditions:** Kind of place, Whole text file owed?, Confined to independently keyed non-logic items? \
 **Input Values:**
   - Kind of place: "text", "code"
 
-**Why:** A change owing no Draft can also match a row for its kind of place. The row owing no Draft is met before any row that selects a unit, so whether to omit the Draft is settled before its unit is.
-
-| Changes a construct or its definition? | Means in doubt? | Kind of place | Whole text file owed? | Confined to independently keyed non-logic items? | Owes |
-|---|---|---|---|---|---|
-| false | false | - | - | - | no Draft |
-| - | - | "code" | - | - | a Draft of the means in the cited file |
-| - | - | "text" | true | - | the complete new or wholly rewritten file |
-| - | - | "text" | false | true | one Draft per addition, changed item or removal, named by its complete declared key |
-| - | - | "text" | false | false | the holding section's own text, including unkeyed collections, section structure and logic constructs |
+| Kind of place | Whole text file owed? | Confined to independently keyed non-logic items? | Owes |
+|---|---|---|---|
+| "code" | - | - | a Draft of the means in the cited file |
+| "text" | true | - | the complete new or wholly rewritten file |
+| "text" | false | true | one Draft per addition, changed item or removal, named by its complete declared key |
+| "text" | false | false | the holding section's own text, including unkeyed collections, section structure and logic constructs |
 
 A Draft of an item holds every value the item owns, nested examples among them. An edit elsewhere in the file is no reason to include an item the change leaves alone. A change to every item of a collection is still confined to its items, since it leaves the collection's definition and its section's structure as they were.
 
@@ -184,7 +193,7 @@ A file or section Draft may change nothing but keyed items, which keyed item Dra
 - `report place`: the script reports the Draft's Place.
 - `report place and keys`: the script reports the Draft's Place and every unchanged item the Draft contains.
 
-A change in another section gives this one no need of its complete text, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has it. The result is decided for each collection by its answers to the questions:
+A change in another section gives this one no need of its complete text, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) has it. The result is decided for each collection by its answers to the questions:
 - **Same owner?** Whether the collection stood under the same owner, with the same declaration, before the step. The answer is false where its file or its owner is new.
 - **Same structure?** Whether the section's text outside the items is the same, ignoring surrounding blank lines.
 - **Same surviving order?** Whether the keys standing both before and after the step keep their order.
@@ -263,7 +272,7 @@ The design script classifies each citation of a step's resulting files before re
     **Unit:** per design plan step
 
   - **Name:** construct-drafted-whole \
-    **Tests:** each text Draft presents its complete reviewable unit as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) assigns it, including the owned values of a keyed record, or identifies a removal explicitly at the item's Place. A finding identifies the Place and the missing or extraneous part \
+    **Tests:** each text Draft presents its complete reviewable unit as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) assigns it, including the owned values of a keyed record, or identifies a removal explicitly at the item's Place. A finding identifies the Place and the missing or extraneous part \
     **Reads:**
       - `working-files`
 

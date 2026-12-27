@@ -2,19 +2,7 @@
 
 A citation must let a cold reader follow it without guessing and without reopening files to re-derive the location. At the citation's target, the reader must find what the citer attributes to it.
 
-The token for referencing a section is `§`. A space follows it. A space precedes it wherever a path or a parent title comes before it. Each form this section gives is written inside a single backtick span. See example [`§ Writing a Citation § Example of writing each form of a citation`](#example-of-writing-each-form-of-a-citation). The form a citation takes:
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** What is cited, In another file?
-
-| What is cited | In another file? | Form |
-|---|---|---|
-| a section | false | the section token, then the section's lineage |
-| a section | true | the file's path, the section token, then the section's lineage |
-| a part of a keyed instance | - | the citation of the section holding it, then the part's key in square brackets |
-| an `index.md` | - | no form. An `index.md` is never cited |
-| any other whole file | - | the file's path |
-| a directory | - | the directory's path, closing with a slash |
+The token for referencing a section is `§`. A space follows it. A space precedes it wherever a path or a parent title comes before it. A citation takes the form [`§ Writing a Citation § A Citation's Form`](#a-citations-form) gives. It is written inside a single backtick span.
 
 A path is given from the project root.
 
@@ -44,6 +32,22 @@ A dotted path maps onto JSONPath's notation for selecting a member ([`specs/meth
 **A file name that names a kind of file rather than one particular file.** It names whatever file plays that part, in any directory or project the rule reaches, rather than the one file at a path. So it is not a citation. It is written as the bare file name, without a path. Where it matters whose file it is, the name is qualified by its owner, as in the product specs' `architecture.md`. See example [`§ Writing a Citation § Example of distinguishing a kind of file from a particular file`](#example-of-distinguishing-a-kind-of-file-from-a-particular-file).
 
 **A file an `index.md`'s row summarizes.** The row names the file, or the folder, by its bare name, since it stands beside the `index.md`. The name is no citation.
+
+### A Citation's Form
+
+The form a citation takes is decided by what it cites, and, for a section, by whether the section stands in another file than the citation. See example [`§ Writing a Citation § Example of writing each form of a citation`](#example-of-writing-each-form-of-a-citation).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** What is cited, In another file?
+
+| What is cited | In another file? | Form |
+|---|---|---|
+| a section | false | the section token, then the section's lineage |
+| a section | true | the file's path, the section token, then the section's lineage |
+| a part of a keyed instance | - | the citation of the section holding it, then the part's key in square brackets |
+| an `index.md` | - | no form. An `index.md` is never cited |
+| any other whole file | - | the file's path |
+| a directory | - | the directory's path, closing with a slash |
 
 ### Where a Citation Sits
 
@@ -83,7 +87,7 @@ Whether a wording is a direction:
 |---|---|---|---|
 | containment, naming what a section or file containing the text holds | false | "this section's life cycle", "this Workflow's steps" | text moved within what it names stays within it |
 | a word whose subject is where something sits | false | a heading one level below another, a node drawn above the flow | it sends the reader to no text |
-| a sentence introducing the block directly under it: a table, a list, a code block or a construct. It may name the block by a word such as "these" or "the following" | false | "These parts:", "The following Algorithm:" | its place joins the two, so both move together |
+| a sentence introducing the block directly under it: a table, a list, a code block or a construct | false | "These parts:", "The following Algorithm:" | its place joins the two, so both move together |
 
 ### Citing From Code
 

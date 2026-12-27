@@ -4246,14 +4246,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4367,14 +4365,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4485,14 +4481,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4603,14 +4597,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4721,14 +4713,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4839,14 +4829,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4941,14 +4929,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.0 \
           **Name:** opening-hours
 
-        - **Binding:** renamed \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.1 \
           **Name:** opening-times
@@ -4994,14 +4980,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.0 \
           **Name:** opening-hours
 
-        - **Binding:** renamed \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.1 \
           **Name:** opening-times

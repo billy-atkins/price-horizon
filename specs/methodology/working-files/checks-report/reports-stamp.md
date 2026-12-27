@@ -37,19 +37,20 @@ Each digest is the one the unit had as the reading read it. Which that is, is de
 - **Owed by the reading?** Whether the reading's assignment holds the unit.
 - **Changed while the reading ran?** Whether the unit's text changed between the reading's start and the stamp.
 - **The apply's first self-review?** Whether the reading is the apply's first self-review.
-- **New since then?** Whether the unit is new since the last stamp or, for the apply's first self-review, since the last commit.
+- **New since the last stamp?** Whether the unit is new since the last stamp.
 - **Under version control?** Whether the project has a last commit to go back to.
+- **New since the last commit?** Whether the unit is new since the last commit.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Owed by the reading?, Changed while the reading ran?, The apply's first self-review?, New since then?, Under version control? \
+**Conditions:** Owed by the reading?, Changed while the reading ran?, The apply's first self-review?, New since the last stamp?, Under version control?, New since the last commit? \
 **Annotations:** Why
 
-| Owed by the reading? | Changed while the reading ran? | The apply's first self-review? | New since then? | Under version control? | The unit's digest | Why |
-|---|---|---|---|---|---|---|
-| true | - | - | - | - | the digest the reading's assignment holds | a fix made in settling the reading is then named as a change |
-| false | false | - | - | - | the digest of the unit as it stands | |
-| false | true | false | false | - | the digest it had at the last stamp | |
-| false | true | false | true | - | none | |
-| false | true | true | - | false | the digest of the unit as it stands | there is no commit to go back to |
-| false | true | true | false | true | the digest it had at the last commit | |
-| false | true | true | true | true | none | |
+| Owed by the reading? | Changed while the reading ran? | The apply's first self-review? | New since the last stamp? | Under version control? | New since the last commit? | The unit's digest | Why |
+|---|---|---|---|---|---|---|---|
+| true | - | - | - | - | - | the digest the reading's assignment holds | a fix made in settling the reading is then named as a change |
+| false | false | - | - | - | - | the digest of the unit as it stands | |
+| false | true | false | false | - | - | the digest it had at the last stamp | |
+| false | true | false | true | - | - | none | |
+| false | true | true | - | false | - | the digest of the unit as it stands | there is no commit to go back to |
+| false | true | true | - | true | false | the digest it had at the last commit | |
+| false | true | true | - | true | true | none | |

@@ -26,8 +26,7 @@
 {this section only where `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has it required; then the original binding and each later change:}
 
 **Records:**
-  - **Binding:** {a unique slug (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
-    **Record:** {the record's stable identity (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
+  - **Record:** {the record's stable identity (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
     **Kind:** {goal or objective (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
     **From:** {the first version it holds in (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)} \
     **Name:** {the name's spelling, left out at retirement (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`)}

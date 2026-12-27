@@ -1078,7 +1078,7 @@ def _citations(text, path):
                    block.split("\n")[offset])
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form
 def names_a_place(citation):
     """-> whether a code span read as a citation is one by its own form: it names a section, a Markdown file or a
     folder. Any other text holding a slash, as `read/write`, may be a citation of a file or none."""

@@ -3673,7 +3673,7 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
 
 # ---------------------------------------------------------------- Constraint
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form
 # a citation of a section, for the checks to search a text by, its span and its form read by the one reading
 class _Citations:
     """A citation of a section in its code span, the span and the citation's form each as the one reading reads
