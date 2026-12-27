@@ -13,7 +13,11 @@ A working file is never committed. No reader of the specs needs one. The project
 
 A design step never edits a working file. The skill writing a design maintains its document. A working file lies in `working-files`, a scope no design declares ([`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares)).
 
-**A changed form.** A design may change the form a working file takes. When a working file takes the new form is decided by whose file it is:
+**An open question.** A question about what is specified is recorded in a spec, per [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). A working file never holds one.
+
+### When a Working File Takes a Changed Form
+
+A design may change the form a working file takes. When a working file takes the new form is decided by whose file it is:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Whose file \
@@ -29,8 +33,6 @@ A design step never edits a working file. The skill writing a design maintains i
 While a design changing a form is designed and reviewed, its own working files are written and checked by the rules in force. So no round judges its record by a form its steps are still writing. A new form changes how a log entry is written, never what the entry records of its event ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before the commit, the builder runs the new form's checks on the changing design itself, wherever that design's records hold what the checks read. A record written before the form may lack a fact a check reads. Only what that check would conclude from the fact is then left open.
 
 No design's work reads another design's working files to bring them to its form. Reading them would fill the builder's context with work that is not its own. Until a working file is brought to the form, it stands as it was written. A check asked of it reports what the form in force does not take. A record it holds from before that form is read under the form the record was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading.
-
-**An open question.** A question about what is specified is recorded in a spec, per [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). A working file never holds one.
 
 ### A Stale Citation
 

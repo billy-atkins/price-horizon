@@ -90,7 +90,7 @@ LOG = "Design Log Entries"
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation
 OBSERVATIONS = "Kept Observations"
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
 # the names a design written before that form holds, each read as the name the form gives now
 FORMER_OBSERVATIONS, FORMER_USER_WORDS = "Observations", "User's Words"
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
@@ -977,7 +977,7 @@ def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTION
     return "sha256:" + digest.hexdigest()[:16]
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
 def hash_as_stamped(text, stamped):
     """-> a design's content hash as it stands, taken the way its stamped hash was: the stamped hash itself where the
     text matches it by the way stamps were once made, else the hash the form in force gives."""
@@ -1530,7 +1530,7 @@ def check_frame_records(plural, body, field="Records", label=None):
 def binding_type():
     """The Name Binding type as its declaration gives it -> (its fields in order, those every binding holds, the kinds
     of record it binds, problems with the declaration)."""
-    rows, problems = declared_type(BINDING_HOME, "Name Bindings", key="Binding")
+    rows, problems = declared_type(BINDING_HOME, "Name Bindings", key="Record, Kind, From")
     kinds = next((re.findall(r'"([^"]+)"', row[4]) for row in rows if len(row) > 4 and row[0] == "Kind"), [])
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), kinds, problems
 
@@ -1540,25 +1540,21 @@ def name_history(text, plan):
     """Read each record's succession of names. Check ownership at every change of name."""
     history = collections.defaultdict(list)
     problems = []
-    bindings = set()
     events = records(section(text, "Name Bindings"))
     if events is None and section(text, "Name Bindings") is not None:
         problems.append("Name Bindings needs a Records field")
     declared, required, kinds, _ = binding_type() if events else ((), (), (), [])
     for row in events or []:
         event = dict(row)
-        kind, record, key = (event.get(k, "") for k in ("Kind", "Record", "Binding"))
+        kind, record = (event.get(k, "") for k in ("Kind", "Record"))
         version = parse_version(event.get("From"))
         name = event.get("Name")
         fields = [k for k in declared if k in required or k in event]
         if ([k for k, _ in row] != fields or not version or kind not in kinds
-                or not all(s and kebab(s) == s for s in (key, record))
+                or not record or kebab(record) != record
                 or name is not None and (not name or kebab(name) != name)):
-            problems.append("malformed Name Binding " + key)
+            problems.append("malformed Name Binding of " + record)
             continue
-        if key in bindings:
-            problems.append("duplicate Name Binding " + key)
-        bindings.add(key)
         history[version[0], kind, record].append((version, name))
     entries = log_entries(text)
     current = design_version(entries, steer_changes(text))
@@ -6756,7 +6752,7 @@ def report_version(rep):
 LEAD_IN_PLACE = re.compile(r"^\s*- \*\*[^\n]+?\*\*\s*((?P<ticks>`+)(?!`)[^\n]+?(?<!`)(?P=ticks)(?!`))", re.M)
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form
 def place_of(text):
     """-> (path, lineage or None, selector or None) for one citation with its path, written as the canon writes a
     citation, alone in its text; else None."""
@@ -11381,7 +11377,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "rule": lambda part: rules.get(part, FORM_RULE)}
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
 def written_before(rep, kind, fields, standing):
     """-> the parts of today's form a report was written before, each named by the field or the part it lacks. A report
     whose entry the log holds, its entry's fields given, is read under the form it was written with. So is one its

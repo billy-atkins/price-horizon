@@ -258,7 +258,7 @@ A run taking the turn moves through its states:
 | From | To | Trigger |
 |---|---|---|
 | waiting for the turn | waiting for started runs | it takes the turn |
-| waiting for started runs | clearing | none |
+| waiting for started runs | clearing | when not(child run marked?) |
 | clearing | running | none |
 | running | ended | its process ends |
 | waiting for the turn | ended | its process ends |
@@ -274,6 +274,13 @@ A run taking the turn moves through its states:
 **Case identity.** A pass belongs to one completed case. The design script links the original JUnit result to the collected case and the inputs it exercised, including the runner and environment. A result needs an unambiguous identity. A failed case does not invalidate completed passes for other cases. An unexplained reversal remains visible in the run history.
 
 **Publication.** Publishing a result takes the project's turn. Keep incomplete work separate from completed evidence. Interrupted writes leave the previous complete report readable. Retain the original result while a check relies on it. A manual run provides diagnostics.
+
+##### Facts
+
+**Records:**
+  - **Name:** child run marked? \
+    **Type:** boolean \
+    **Means:** whether a child run holds its mark in any folder of the project, those inside designs' folders included
 
 #### When Script Tests Run
 

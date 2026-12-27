@@ -58,7 +58,7 @@ A principle the solution applies, one of the principles of a design frame's Appr
 
 ## Frame Outcome
 
-A Frame Outcome's property holds wherever the goals and Scope require it, including relevant cases first encountered while working out the steps. The reviewer judges it against the steps before the apply and against the applied work afterward. The outcome names its goals as [`§ Frame Part`](#frame-part) requires. The step Objectives that uphold it name it as [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) requires.
+An observable property the applied work must have, one of the Frame Outcomes of a design frame ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). The property holds wherever the goals and Scope require it, including relevant cases first encountered while working out the steps. The reviewer judges it against the steps before the apply and against the applied work afterward. The outcome names its goals as [`§ Frame Part`](#frame-part) requires. The step Objectives that uphold it name it as [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) requires.
 
 A design's Frame Outcomes sit in its frame's record section of this type ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)):
 

@@ -16,7 +16,7 @@ For each file or section that moves or goes, choose Searches finding every citat
 - a search for its citers in the committed files at the baseline;
 - a search for its citers in the working files, whose results take in a same-file citation, which gives no path.
 
-Take in the research as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Draw the move map from it before stating the steps: each citation in the files the move reaches, by file and line, and where it goes. A citation in a working file the move leaves stale is rewritten as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has a stale citation handled, and the design names none.
+Take in the research as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Draw the move map from it before stating the steps: each citation in the files the move reaches, by file and line, and where it goes. A citation in a working file the move leaves stale is rewritten as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Stale Citation` has a stale citation handled, and the design names none.
 
 **Take each change to what the specs state to the user.** Within `.ai/skills/design-specs/SKILL.md § Workflow § Record each steer and apply it`, take these to the user:
 - content removed;

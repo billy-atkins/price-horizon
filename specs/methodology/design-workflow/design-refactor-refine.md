@@ -364,6 +364,7 @@ The builder runs `--check-design-form` and `--check-design` itself. The report's
 **Order:** any \
 **Hit Policy:** Collect \
 **Conditions:** The Work Read, Retired Phrases recorded?, Steps judged? \
+**Annotations:** Run For \
 **Input Values:**
   - The Work Read: "a design before its plan's approval", "applied work"
 

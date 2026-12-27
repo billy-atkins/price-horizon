@@ -58,11 +58,10 @@ A Name Binding is a record type ([`specs/methodology/modeling-constructs.md § C
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Name Bindings \
-**Reference Key:** Binding
+**Reference Key:** Record, Kind, From
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Binding | true | true | | text | a unique slug identifying this binding |
 | Record | false | true | | text | a stable slug for one record within its major version, kept across its bindings |
 | Kind | false | true | | "goal", "objective" | the kind of record named |
 | From | false | true | | text | the first design version at which this binding holds |

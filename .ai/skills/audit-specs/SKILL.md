@@ -175,7 +175,7 @@ A check requires the Given to name a defined role.
 
 **Lineages start below the file's title.** `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` states this. See example `§ Traps worth knowing § Example of including the file title in a section address`.
 
-**Not every backtick span containing a section token is a citation.** A rule that discusses the token, or shows a forbidden heading form as an example, mentions the token rather than using it. The script treats a span as a citation only where it takes a form `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` gives. See example `§ Traps worth knowing § Example of recognizing a citation span`.
+**Not every backtick span containing a section token is a citation.** A rule that discusses the token, or shows a forbidden heading form as an example, mentions the token rather than using it. The script treats a span as a citation only where it takes a form `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form` gives. See example `§ Traps worth knowing § Example of recognizing a citation span`.
 
 The script leaves every other span alone. Before it looks for a token outside a span, it strips every inline span. This skill's own documentation tripped that check on its first run. That is the most direct evidence available that the distinction is needed.
 

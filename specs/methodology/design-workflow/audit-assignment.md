@@ -39,17 +39,17 @@ A pass allows a share the share size times the pass's size factor. [`§ An Audit
 | Step | Action | Terminates |
 |---|---|---|
 | 1 | Set size factor to 1 | none |
-| 2 | For each share of packed shares(owed judgments(kept answers), size factor), at once, gathering answers accepted into pass answers: steps 3 to 6 | none |
-| 3 | Wait until fewer readers run than [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) allows at once | none |
-| 4 | Start a fresh reader of the share with the brief of [`§ An Audit Assignment § A Reader's Brief`](#a-readers-brief) | none |
-| 5 | Wait for the reader to end. Its answers file is written as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers`](/specs/methodology/working-files/check-evidence.md#a-readers-answers) has it | none |
-| 6 | Set answers accepted to accepted answers(share) | none |
-| 7 | Set answers added to count(flatten(pass answers)) | none |
-| 8 | Set kept answers to concatenate(kept answers, flatten(pass answers)) | none |
-| 9 | Set judgments owed to count(owed judgments(kept answers)) | none |
-| 10 | Set size factor to size factor / 2 | none |
-| 11 | If judgments owed > 0 and answers added > 0, Go to step 2; otherwise, continue | judgments unanswered(kept answers) |
-| 12 | Write the report [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report) gives. End | none |
+| 2 | For each share of packed shares(owed judgments(kept answers), size factor), at once, gathering answers accepted into pass answers: steps 3 to 4 | none |
+| 3 | Have a fresh reader read the share, from the brief of [`§ An Audit Assignment § A Reader's Brief`](#a-readers-brief) to its end. It writes its answers file as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers`](/specs/methodology/working-files/check-evidence.md#a-readers-answers) has it | none |
+| 4 | Set answers accepted to accepted answers(share) | none |
+| 5 | Set answers added to count(flatten(pass answers)) | none |
+| 6 | Set kept answers to concatenate(kept answers, flatten(pass answers)) | none |
+| 7 | Set judgments owed to count(owed judgments(kept answers)) | none |
+| 8 | Set size factor to size factor / 2 | none |
+| 9 | If judgments owed > 0 and answers added > 0, Go to step 2; otherwise, continue | judgments unanswered(kept answers) |
+| 10 | Write the report [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report) gives. End | none |
+
+**Readers at once.** The readers of one pass read at the same time, never more of them than [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) allows at once. A share beyond that number has its reader started as an earlier reader ends.
 
 **Who runs it.** Starting readers and running the script take no reasoning about the audited files and no coldness: the script packs, the brief is fixed, and no answer passes through whoever runs the audit. So anyone able to start agents runs an audit, the builder among them. Whoever runs it reads no audited file and no reader's answer, and adds no reading of its own. Every reader is a cold agent ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 

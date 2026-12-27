@@ -179,17 +179,14 @@ The design script works out the order each Settlement and each Changed Place sho
 
 ### A Logged Report
 
-A report whose entry the log holds is read under the form it was written with, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has an earlier form read. How the script reads it is decided by each older form the report holds:
+A report whose entry the log holds is read under the form it was written with, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form) has an earlier form read. One report may hold several older forms, and the script reads each on its own. How it reads one is decided by which older form it is:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** Collect \
-**Conditions:** The report holds \
+**Conditions:** The older form \
 **Input Values:**
-  - The report holds: "a Weighs Again", "a Reading with no Design Version", "a Search with no Snapshot", "a Search with no Goals, outside a report of research", "Settlements none of which holds an Order", "Settlements none of which holds another field"
+  - The older form: "a Weighs Again", "a Reading with no Design Version", "a Search with no Snapshot", "a Search with no Goals, outside a report of research", "Settlements none of which holds an Order", "Settlements none of which holds another field"
 
-**Why:** one report may hold several older forms, and each is read by its own row
-
-| The report holds | How it is read |
+| The older form | How it is read |
 |---|---|
 | "a Weighs Again" | as a Lands On |
 | "a Reading with no Design Version" | as a Reading of an unknown version |
@@ -279,24 +276,29 @@ The design script checks a Search with its own report, and checks research again
 #### Whether a Search Is Run
 
 Whether the script runs a Search, and what it holds the Search to, is decided by the questions:
-- **Read as.** Whose Search it is, and at which check. The builder's own Searches include the ones it adds after a cold reviewer's in the reviewer's report.
+- **Checked At.** The check reading the Search. A report handed back or taken up holds a cold agent's Searches alone. Research read together is reports of research alone.
+- **A cold agent's?** Whether a cold agent recorded the Search. The builder's own include the ones it adds after a cold reviewer's in the reviewer's report.
+- **In research?** Whether the Search stands in a report of research.
+- **A navigation lookup?** Whether the Search's Navigation is true. Any other Search of research is an evidence search.
 - **Its Kind Gives.** Whether the search gives every place or a part of a ranking, as [`specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search`](/specs/methodology/working-files/checks-report/search.md#kinds-of-search) has each kind give.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Read as, Its Kind Gives \
+**Conditions:** Checked At, A cold agent's?, In research?, A navigation lookup?, Its Kind Gives \
 **Input Values:**
-  - Read as: "the builder's own, at a check of the settled report", "a cold agent's outside research, at hand-back or take-up", "a cold agent's in research, at hand-back or take-up", "a cold agent's, at a check after the take-up", "a navigation lookup, as research is read together", "an evidence search, as research is read together"
+  - Checked At: "hand-back or take-up", "a check of the settled report", "the reading of research together"
   - Its Kind Gives: "every place", "a part of a ranking"
 
-| Read as | Its Kind Gives | The Search is run | Held to |
-|---|---|---|---|
-| "the builder's own, at a check of the settled report", "a cold agent's outside research, at hand-back or take-up" | "every place" | as asked | its Places cover each place the run gives |
-| "the builder's own, at a check of the settled report", "a cold agent's outside research, at hand-back or take-up" | "a part of a ranking" | not run | its record's form |
-| "a cold agent's in research, at hand-back or take-up" | "every place" | as asked | the request is valid, and its Places are the complete result, an empty one included |
-| "a cold agent's in research, at hand-back or take-up" | "a part of a ranking" | as asked, with its Requested Window | its Ranking Part and its Places, in order, are the positions the run returned, a short or an empty result included |
-| "a cold agent's, at a check after the take-up" | - | not run | the fingerprint [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) has a part held to once its report is taken up |
-| "a navigation lookup, as research is read together" | - | not run | what [`§ What the Design Script Checks § Reading a Search § Coverage of Research's Matches`](#coverage-of-researchs-matches) asks of a navigation lookup |
-| "an evidence search, as research is read together" | - | as asked, or a verified current result is used again | what [`§ What the Design Script Checks § Reading a Search § Coverage of Research's Matches`](#coverage-of-researchs-matches) asks of an evidence search |
+| Checked At | A cold agent's? | In research? | A navigation lookup? | Its Kind Gives | The Search is run | Held to |
+|---|---|---|---|---|---|---|
+| "hand-back or take-up" | - | false | - | "every place" | as asked | its Places cover each place the run gives |
+| "hand-back or take-up" | - | false | - | "a part of a ranking" | not run | its record's form |
+| "hand-back or take-up" | - | true | - | "every place" | as asked | the request is valid, and its Places are the complete result, an empty one included |
+| "hand-back or take-up" | - | true | - | "a part of a ranking" | as asked, with its Requested Window | its Ranking Part and its Places, in order, are the positions the run returned, a short or an empty result included |
+| "a check of the settled report" | false | - | - | "every place" | as asked | its Places cover each place the run gives |
+| "a check of the settled report" | false | - | - | "a part of a ranking" | not run | its record's form |
+| "a check of the settled report" | true | - | - | - | not run | the fingerprint [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) has a part held to once its report is taken up |
+| "the reading of research together" | - | - | true | - | not run | what [`§ What the Design Script Checks § Reading a Search § Coverage of Research's Matches`](#coverage-of-researchs-matches) asks of a navigation lookup |
+| "the reading of research together" | - | - | false | - | as asked, or a verified current result is used again | what [`§ What the Design Script Checks § Reading a Search § Coverage of Research's Matches`](#coverage-of-researchs-matches) asks of an evidence search |
 
 Once a report's entry is appended, no check runs a Search of the report again, unless the report is one of research. A search narrowed to some paths cannot show that it found every place outside them.
 
@@ -328,22 +330,23 @@ A run holds the record to the files as it reads them, whatever Snapshot the Sear
 #### The Files a Run Reads
 
 A Target logged under an earlier name is first read as [`specs/methodology/working-files/checks-report/search.md § Search § Earlier Names of a Target`](/specs/methodology/working-files/checks-report/search.md#earlier-names-of-a-target) reads it. Which files a run then reads is decided by the answers to the questions:
-- **The Search asks.** The files the Search's Target names, and whether the Search names a commit.
+- **The Target's files.** Which files the Search's Target names.
+- **Names a commit?** Whether the Search names a commit. Only a Search of a commit's files may.
 - **Kept changes in the project?** Whether kept changes stand in the project, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has them read.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The Search asks, Kept changes in the project? \
+**Conditions:** The Target's files, Names a commit?, Kept changes in the project? \
 **Annotations:** Why \
 **Input Values:**
-  - The Search asks: "the files as they stand", "a commit's files, naming no commit", "a commit's files, naming a commit", "the working files"
+  - The Target's files: "the files as they stand", "a commit's files", "the working files"
 
-| The Search asks | Kept changes in the project? | The run reads | Why |
-|---|---|---|---|
-| "the files as they stand" | false | the files as they stand | |
-| "the files as they stand" | true | the files as the last commit holds them | the files as they stand hold an apply's unfinished writing |
-| "a commit's files, naming no commit" | - | the files as the last commit holds them | |
-| "a commit's files, naming a commit" | - | the files as that commit holds them | |
-| "the working files" | - | the working files the Search names, as they stand | no commit holds a working file |
+| The Target's files | Names a commit? | Kept changes in the project? | The run reads | Why |
+|---|---|---|---|---|
+| "the files as they stand" | - | false | the files as they stand | |
+| "the files as they stand" | - | true | the files as the last commit holds them | the files as they stand hold an apply's unfinished writing |
+| "a commit's files" | false | - | the files as the last commit holds them | |
+| "a commit's files" | true | - | the files as that commit holds them | |
+| "the working files" | - | - | the working files the Search names, as they stand | no commit holds a working file |
 
 Each is read as it is at the run. So a run of the files as they stand reaches each file the scope has gained since the Search was logged, and a design's own writing once the design applies. The last commit is the one standing at the run, whatever state the design is in. While a design applies, that commit holds the files before the design's work.
 
