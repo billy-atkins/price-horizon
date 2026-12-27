@@ -8,7 +8,7 @@ Of every report, the design script checks that:
 - it holds the form [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives;
 - it holds the layout [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks) tests;
 - each key it cites names a record of a report of the design's current major version, or of a report its own Earlier Reports names;
-- each Lands On cites a change as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has one cited. The script asks this of a Finding's Lands On as the report is handed back, and of a Settlement's Lands On as the report is settled;
+- each Lands On cites a change as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has one cited. The script asks this of a Finding's Lands On as the report is handed back. It asks it of a Settlement's Lands On as the report is settled;
 - each Finding is settled by one Settlement alone;
 - each Settlement's Carried By, but `none`, names a step the design holds;
 - each Finding whose Verdict is a mark names what it bears on, as [`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding) requires;
@@ -73,7 +73,8 @@ Whether the words support the finding takes a reader.
 
 Of a report holding Read Assessments, the design script checks that:
 - each place its Reads holds lies within the Area of one of its Read Assessments, as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has one place cover another, so each report is held to the places it was given to read;
-- each directly assigned place outside the design has one verdict for each goal assigned to it, and no verdict lies outside the assignment, as [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment) has one recorded;
+- each directly assigned place outside the design has one verdict for each goal assigned to it, as [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment) has one recorded;
+- no verdict lies outside the assignment;
 - each Goal Verdict replacing an eligible verdict for the same exact Area and goal holds its Assessed Again For, naming a cause that postdates the earlier verdict for that pair;
 - no Goal Verdict that replaces none names a cause.
 
@@ -112,7 +113,7 @@ Where the project is under version control, the files the Searches owe are the o
 Of a self-review, the design script checks:
 - the Traces owed under [`§ What the Design Script Checks § Trace Obligations at Review Time`](#trace-obligations-at-review-time);
 - each Builder Check [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) requires of it, with Places Checked covering each required item, answers to the diagnosis and a distinct answer for each step in the original inventory, including steps removed since capture;
-- that a self-review following a round's change covers, in its Reads, each place a Miss of the phase names;
+- that a self-review following a round's change covers, in its Reads, each place a Miss of the phase names, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-self-review) has the builder read them;
 - its Script Output, written by `--stamp-settled-report`.
 
 Of a self-review over applied work, it checks too:
@@ -128,7 +129,8 @@ Of a round's settlement, the design script checks that:
 - its Earlier Reports list each report of the phase's record before the round;
 - each place the evidence of a marked Finding names is covered, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has one covered;
 - each Cause holds its Misses, its Proposed Change and its Outcome where [`specs/methodology/working-files/checks-report/cause.md § Cause`](/specs/methodology/working-files/checks-report/cause.md#cause) requires them;
-- each Proposed Change that is a tactical fix cites a Search, and its Places cover each place found by the Searches [`§ What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](#a-tactical-fixs-searches) requires.
+- each Proposed Change that is a tactical fix cites a Search;
+- the Places of each such Proposed Change cover each place found by the Searches [`§ What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](#a-tactical-fixs-searches) requires.
 
 ### Of Each Settlement
 
@@ -272,7 +274,7 @@ A report written before the selection was kept may hold construct-choice Builder
 
 The design script checks a Search with its own report, and checks research again as the research binding the design is read together.
 
-**A file no Search reads.** No Search reads a file within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) that lies outside Spec of Record's scope. The builder searches the text of such a file itself, for a fix's defect and for a retired phrase, and reads each place it finds.
+**A file no Search reads.** No Search reads a file within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) that lies outside Spec of Record's scope. The builder searches such a file itself, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked) has it searched.
 
 #### Whether a Search Is Run
 
@@ -376,10 +378,12 @@ As the research is read together:
 - evidence from working files is read within the bounds its Search recorded;
 - the search facts each answer rests on are checked whether or not the search's current matches have coverage;
 - a missing request, an uncertain input or a failed run leaves a gap;
-- a match that is lost removes that route of discovery alone, and the current shares are checked beside the linked earlier shares before an answer's support is rejected;
+- a match that is lost removes that route of discovery alone;
+- the current shares are checked beside the linked earlier shares before an answer's support is rejected;
 - a new match may already have a judgment that covers it;
 - a share with an empty result and no verdict still has its searches run again;
-- a report in an older form is read under that form's own rules, and where a request in it lacks proof for reuse, current evidence is obtained without changing an approved record.
+- a report in an older form is read as [`§ What the Design Script Checks § A Logged Report`](#a-logged-report) has one read;
+- where a request in such a report lacks proof for reuse, current evidence is obtained without changing an approved record.
 
 The builder takes the gaps in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. It keeps the original report, and resolves only the gaps in current work.
 

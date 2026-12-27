@@ -45,4 +45,4 @@ Assess the result under `specs/methodology/design-workflow/design-refactor-refin
 
 ### Record a design handoff
 
-Follow `specs/methodology/working-files/design-log-entry.md § Design Log Entry`. Pass the recorded choice to the approved write with `--handoff DESIGN_PATH handoff-chosen-N`. Once the write is made, log the entry that section has for a handoff placed. The design script checks the placement as it logs the entry.
+Follow `specs/methodology/working-files/design-log-entry.md § Design Log Entry`. Pass the recorded choice to the approved write with `--handoff DESIGN_PATH handoff-chosen-N`. Once the write is made, log the entry that section has for a handoff placed. The design script checks the placement as it logs the entry. Take in what it reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.

@@ -1,8 +1,8 @@
 ## Form Templates
 
 A form template holds a form's parts for the step that fills it. The form is then copied rather than recalled. A skill's form templates and the core canon's take one form:
-- A form template is a file of its own, named for the form it holds, with `-form-template` ending the name before its extension. See example [`§ Form Templates § Example of naming a design document template`](#example-of-naming-a-design-document-template). A reader listing its folder then tells a form template from instructions or specs without opening it.
-- Its first placeholder cites the section stating the form it holds. It holds the form's parts in the order that section gives, each with a placeholder.
+- A form template is a file of its own. Its name is that of the form it holds, with `-form-template` ending the name before its extension. See example [`§ Form Templates § Example of naming a design document template`](#example-of-naming-a-design-document-template). A reader listing its folder then tells a form template from instructions or specs without opening it.
+- Its first placeholder cites the section stating the form it holds. It holds the form's parts in the order that section gives. Each part has a placeholder.
 - A placeholder is a token in braces, citing the rule or the record type that defines its part. For a value, the token says what kind of value replaces it. For an optional section, the token says when to keep the section. The braces go with the token, whether a value replaces it or a kept section drops it. See example [`§ Form Templates § Example of replacing a placeholder`](#example-of-replacing-a-placeholder).
 - It is read at the step that fills it, as [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure) has an agent load what a step needs.
 - It leaves each rule setting the form to that rule's home.

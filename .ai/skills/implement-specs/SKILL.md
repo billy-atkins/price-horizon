@@ -21,7 +21,7 @@ Take each step where this Workflow names it. `specs/methodology/design-workflow/
 
 The actions the steps name are flags of `.ai/skills/implement-specs/scripts/implement-specs.py`. Take in what each action reports, and each refusal, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The workstack actions print a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named.
 
-Each step runs in the phase its work belongs to (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`). A step deciding what the code does runs on the design's plan steps, before the plan's approval. A step writing the code, or checking what was written, runs at the apply. A step saying when it runs, as `§ Workflow § Stop at annotations out of sync` does, runs then.
+Each step runs in the phase its work belongs to (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`). A step deciding what the code does runs on the design's plan steps, before the plan's approval. A step writing the code, or checking what was written, runs at the apply. `§ Workflow § Stop at annotations out of sync` runs when it says, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` has such a step run.
 
 Where a shared step has a part taken through the skill's drafting steps again, that is `§ Workflow § Write the design § Draft Each Step`, for each step among the parts.
 
@@ -133,7 +133,7 @@ Change governed code only through this design, as `specs/methodology/code.md § 
 
 Once every unit is written, run every build, lint and test task of the local environment before anyone checks the work, as `specs/methodology/spec-placement/environments.md § Environments` has it. That section also says what to present where the specs give no such tasks. Take in a failing task as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
-Then take the applied work through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews`, state by state, with the settling and stamping steps `§ Workflow § Design, Refactor, Refine, then the reviews` names due there too. An annotation breaking `specs/methodology/code.md § Citing the Specs From Code` is settled there as the scripts' other findings are.
+Then take the applied work through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews`, state by state. The settling and stamping steps `§ Workflow § Design, Refactor, Refine, then the reviews` names are due there too. An annotation breaking `specs/methodology/code.md § Citing the Specs From Code` is settled there as the scripts' other findings are.
 
 The audits then come before the finish:
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits`, at auditing.

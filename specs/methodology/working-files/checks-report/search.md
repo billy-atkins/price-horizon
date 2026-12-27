@@ -114,7 +114,7 @@ Whether a reviewer's or a triage's Search serves no goal rests on its recorder's
 | Made for | Goals |
 |---|---|
 | "navigation in research" | `none` alone, and Navigation is true |
-| "a conclusion or a coverage claim of research" | the goals it serves, and the research accounts for its matches |
+| "a conclusion or a coverage claim of research" | the goals it serves |
 | "a reviewer's check or finding resting on a rule alone" | `none` alone |
 | "a defect an audit's triage holds and the design did not cause" | `none` alone |
 | "a tactical fix each of whose Cause's Findings names no goal in its Affected Goals" | `none` alone |
@@ -140,4 +140,4 @@ Whether a search by terms asks for exact is decided by what it is for:
 | "`--check-retired-wording`" | true | asked in the design script's code, it proves a retired phrase's exact wording no longer stands. Words standing apart are other wording, which a reader's search by wording reads for the old fact |
 | "`--show-reach`" | true | asked in the design script's code, it lists the lines a change must rewrite because they hold the exact wording of the phrase it retires. A line holding the words apart is other wording, which a reader's search by wording reads for the old fact |
 
-For a tactical fix made outside a round's Causes, the builder fixes each place the exact wording stands. It reads each place marked `words apart` for the defect itself.
+A tactical fix made outside a round's Causes reaches every place its defect stands, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) has it. So the builder fixes each place the exact wording stands, and reads each place marked `words apart` for the defect itself.
