@@ -1613,6 +1613,27 @@ def test_research_brief_binds_the_selected_report_and_comparison(ferry_research,
     assert item["evidence"]["changes"] == view["changes"] and view["changes"]
 
 
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("comparison", [pytest.param("ferry-comparison-after-bench", marks=FERRY_BASE)])
+@pytest.mark.reads("design-script-researched.md", "ferry-original-settlement", "ferry-design-agreed-researched")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+def test_research_brief_reads_the_research_once_for_all_its_questions(ferry_research, monkeypatch, capsys, comparison):
+    import json
+    root, _, view = inspect_comparison(ferry_research, monkeypatch, capsys, comparison)
+    readings, research_inputs = [], dd.research_inputs
+    monkeypatch.setattr(dd, "research_inputs", lambda *a: readings.append(a) or research_inputs(*a))
+    selection = {"Research Scope": "focused research", "Cause": "the guide changed",
+                 "Assignments": [{"Place": FERRY, "Goals": [GOAL]}, {"Place": dd.cite((dd.place_of(FERRY)[0], None, None)), "Goals": [GOAL]}]}
+    path = root / "selection.json"
+    path.write_text(json.dumps(selection), encoding="utf-8")
+    assert acted(monkeypatch, root, dd.show_research, [DESIGN, "@brief", str(path)]) == 0
+    packet = json.loads(capsys.readouterr().out.split("Assigned places and goals: ")[1].splitlines()[0])
+    assert len(readings) == 1
+    assert packet["Assignments"][0] == view["handoff"]["Assignments"][0] and len(packet["Assignments"]) == 2
+    assert packet[dd.COMPARISONS] == view["handoff"][dd.COMPARISONS]
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--show-research")
 @pytest.mark.reports("research-covers-its-matches")
