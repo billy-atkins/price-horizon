@@ -6867,6 +6867,53 @@ def plans_folder(value, heading):
     return 0
 
 
+def question_keys(inventory):
+    """The identity of a question is local to its owning spec."""
+    if not isinstance(inventory, dict) or not isinstance(inventory.get("questions"), dict):
+        raise ValueError("expected an inventory from --show-open-questions")
+    keys = set()
+    for owner, names in inventory["questions"].items():
+        if not owner or not isinstance(names, list) or not all(isinstance(n, str) and n.strip() for n in names):
+            raise ValueError(f"invalid question list for {owner}")
+        keys.update((owner, name) for name in names)
+        if len(names) != len(set(names)):
+            raise ValueError(f"duplicate question in {owner}")
+    if inventory.get("total") != len(keys):
+        raise ValueError("question count does not match the inventory")
+    return keys
+
+
+def show_open_questions(baseline):
+    """List the indexed application records. An unreadable baseline is never an empty baseline."""
+    try:
+        before = question_keys(json.loads(Path(baseline).read_bytes())) if baseline else None
+        root = Path.cwd()
+        owners = {}
+        for path in sorted(set(indexed(root, spec_text.scope_folder(APPLICATION_SPECS).rstrip("/")))):
+            body = read(path)
+            if "Open Questions" not in sections(body):
+                continue
+            records, problems = record_types.parse_records(body, "Open Questions")
+            if problems:
+                raise ValueError(f"{path}:{problems[0][1] + 1}: {problems[0][2]}")
+            names = []
+            for record in records:
+                fields = {key: value for key, value, _ in record}
+                if not all(fields.get(key) for key in ("Name", "Open Question", "Provisional Answer", "Impacts")):
+                    raise ValueError(f"{path}: incomplete Open Question")
+                names.append(fields["Name"])
+            owners[path.relative_to(root).as_posix()] = sorted(names)
+        inventory = {"total": sum(map(len, owners.values())), "questions": owners}
+        current = question_keys(inventory)
+        if before is not None:
+            inventory["added"] = sorted(current - before)
+        print(json.dumps(inventory, indent=2))
+        return 0
+    except (OSError, ValueError) as error:
+        print(f"Cannot list open questions: {error}", file=sys.stderr)
+        return 1
+
+
 def show_workstack(value):
     folder = plans_folder(value, "show-workstack")
     if not isinstance(folder, Path):
@@ -15834,6 +15881,8 @@ FLAGS = (
      "validate the document against its form, records, references, research lineage and drafts without stamping it. Follow binding research and links to original reports in earlier major versions under working-files/design-document/design-documents-checks.md § A Design Document's Checks"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
+    ("--show-open-questions", "BASELINE", show_open_questions,
+     "list and count application Open Questions by owner and name, with additions since an optional earlier JSON inventory"),
     ("--show-workstack", "PLANS_DIR", show_workstack,
      "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, each design whose Status is no state apart with its Status, never listed to work next, and each finished design, each to archive by --archive-design; beside each design holding kept observations whose triage is open, how many it holds, and nothing beside one holding none; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-design", "DESIGN", show_design,
@@ -15918,6 +15967,8 @@ def main(argv, plans=PLANS):
         # a flag given more than once runs once for each value it is given
         if flag in ("--check-workstack", "--show-workstack"):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=PLANS, action="append", help=help_text)
+        elif flag == "--show-open-questions":
+            parser.add_argument(flag, metavar=metavar, nargs="?", const="", action="append", help=help_text)
         elif flag == "--refresh-links":
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
         elif flag == "--archive-brief":

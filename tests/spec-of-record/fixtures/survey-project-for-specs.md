@@ -393,3 +393,51 @@
       src/a.tsx
       services/main.go
       ```
+
+  - **Fixture:** lead-valid \
+    **Holds:** a slice and its lead with a source and matching owner \
+    **Snippet:**
+
+      ```markdown
+      - **store** covers `app/`.
+
+      | Result or action | Observer | Supporting paths | Responsible slice | Apparent product coverage | Uncertainties |
+      |---|---|---|---|---|---|
+      | Report ready | Operator | `app/report.py` | store | Unknown | Delivery |
+      ```
+
+  - **Fixture:** lead-missing-path \
+    **Holds:** a slice and its lead without a supporting path \
+    **Snippet:**
+
+      ```markdown
+      - **store** covers `app/`.
+
+      | Result or action | Observer | Supporting paths | Responsible slice | Apparent product coverage | Uncertainties |
+      |---|---|---|---|---|---|
+      | Report ready | Operator |  | store | Unknown | Delivery |
+      ```
+
+  - **Fixture:** lead-unknown-slice \
+    **Holds:** a slice and its lead assigned to an undeclared slice \
+    **Snippet:**
+
+      ```markdown
+      - **store** covers `app/`.
+
+      | Result or action | Observer | Supporting paths | Responsible slice | Apparent product coverage | Uncertainties |
+      |---|---|---|---|---|---|
+      | Report ready | Operator | `app/report.py` | other | Unknown | Delivery |
+      ```
+
+  - **Fixture:** lead-missing-slice \
+    **Holds:** a slice and its lead without an owner \
+    **Snippet:**
+
+      ```markdown
+      - **store** covers `app/`.
+
+      | Result or action | Observer | Supporting paths | Responsible slice | Apparent product coverage | Uncertainties |
+      |---|---|---|---|---|---|
+      | Report ready | Operator | `app/report.py` |  | Unknown | Delivery |
+      ```

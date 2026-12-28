@@ -27,8 +27,14 @@ Each directory's own `index.md` lists what the directory holds. [`specs/methodol
 
 **[`specs/methodology/`](/specs/methodology).** The rules for writing a specification here, and for the code the specs govern. They include the workflow that takes a change through its design, its reviews and its approval: who makes each check, how findings are settled and who decides each fix ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)). A small fix of low risk that decides nothing new may skip the workflow once the user approves it as a direct edit ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits)). Code that carries out or checks a spec takes no direct edit ([`specs/methodology/code.md § Changing Code § The Route of a Change`](/specs/methodology/code.md#the-route-of-a-change)). The methodology's overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), describes how its rules fit together, with the skills carrying them out.
 
-**[`specs/application/`](/specs/application).** The specification of the product itself, split by what a reader can rely on and how it is made true:
-- `product/` covers what a user or an integrating caller can experience, rely on or build against. Each is stated as a capability or a guarantee, rather than as an implementation choice. Its overview is [`specs/application/product/architecture.md`](/specs/application/product/architecture.md).
-- `technical/` describes the algorithms, schemas, service boundaries, models and infrastructure that fulfill those promises. Its overview is [`specs/application/technical/architecture.md`](/specs/application/technical/architecture.md).
+**[`specs/application/`](/specs/application).** The application specs divide the subject between two directories.
+
+**Reference Key:** Directory \
+**Required:** Describes, Overview
+
+| Directory | Describes | Overview |
+|---|---|---|
+| `product/` | What people and external systems can rely on, including recipients that never call the application. A visible detail belongs here only when it matters to a capability or guarantee. | [`specs/application/product/architecture.md`](/specs/application/product/architecture.md) |
+| `technical/` | The algorithms, schemas, service boundaries, models and infrastructure behind those capabilities and guarantees. | [`specs/application/technical/architecture.md`](/specs/application/technical/architecture.md) |
 
 A product spec and its technical counterpart are two drawings of one subject, each from its own perspective, kept aligned ([`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#product-and-technical-counterparts)).
