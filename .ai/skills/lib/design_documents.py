@@ -3899,6 +3899,24 @@ def research_findings(design, text, root, entries, named=None):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+def research_design_text(text):
+    """Keep the author's decisions wherever they stand. Recording research must not change its own inputs."""
+    lines = text.split("\n")
+    headings = list(reading.headings(text))
+    header_end = next((h.line - 1 for h in headings if h.level == 2), len(lines))
+    for heading in reversed(headings):
+        end = heading.subtree_ends - 1
+        if tuple(heading.lineage) == (LOG,):
+            del lines[heading.line - 1:end]
+        elif tuple(heading.lineage) == ("The Design Frame", AREAS):
+            before, after = beside_records(lines[heading.line:end])
+            lines[heading.line:end] = [""] + before + after
+    lines[:header_end] = [line for line in lines[:header_end]
+                          if not line.startswith(("**Version:**", "**Validated:**", "**Status:**"))]
+    return "\n".join(lines)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_inputs(design, text, reports, ctx):
     """One inventory and set of file bodies shared by all the questions in this reading.
 
@@ -3943,16 +3961,15 @@ def research_inputs(design, text, reports, ctx):
         for path in searching.listed(tree, root, kind):
             if include(path):
                 add(label, path, text_at(tree, path, ()))
+    active = rel_to(design, root)
+
+    def local_body(path, kept_paths):
+        return research_design_text(text) if path == active else text_at(root, path, kept_paths)
+
     for path in sorted(working):
         if Path(path).is_absolute() or ".." in Path(path).parts or not path:
             raise ValueError("invalid working input " + path)
-        if path == rel_to(design, root):
-            # Keep the independently authored content but not the log of this reading.
-            body = "\n".join(line for line in text[:part_span(text, LOG)[0]].split("\n")
-                             if not line.startswith(("**Version:**", "**Validated:**", "**Status:**")))
-        else:
-            body = text_at(root, path, ())
-        add(WORKING_FILES_TARGET, path, body)
+        add(WORKING_FILES_TARGET, path, local_body(path, ()))
     # Explicit supporting passages can be outside the ordinary inventory.
     known = {p for name in (CURRENT_FILES, CURRENT_FIXTURES, WORKING_FILES_TARGET) for p in files.get(name, {})}
     for _, rep in reports:
@@ -3963,7 +3980,7 @@ def research_inputs(design, text, reports, ctx):
             for path, _, _ in places:
                 if path in known or Path(path).is_absolute() or ".." in Path(path).parts:
                     continue
-                body = text_at(root, path, kept)
+                body = local_body(path, kept)
                 if body is not None:
                     add("support", path, body)
                     known.add(path)
