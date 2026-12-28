@@ -961,6 +961,43 @@ def test_prose_beside_the_areas_is_kept(work, fixtures, monkeypatch):
         assert dd.lineage_problems(root / DESIGN, now) == []
 
 
+def design_input(root, target):
+    """Read the active design through a working-file search or an answer's supporting context."""
+    design = root / DESIGN
+    searches = [{"Target": target, "Narrowed To": DESIGN}] if target == dd.WORKING_FILES_TARGET else []
+    verdict = {"Context": dd.cite((DESIGN, "Design Goals", None))}
+    report = {"records": {"Searches": searches, "Read Assessments": [{"Area": FERRY, "Verdicts": [verdict]}]}}
+    basis, bodies = dd.research_inputs(design, design.read_text(encoding="utf-8"), [(RESEARCH, report)], {"root": root})
+    return bodies[basis["files"][target][DESIGN]]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research", "--write-assessed-areas")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+@pytest.mark.parametrize("target", ["support", dd.WORKING_FILES_TARGET])
+@pytest.mark.parametrize("variant, changed", [
+    pytest.param(key, changed, marks=pytest.mark.reads("design-script-researched.md", key))
+    for key, changed in [
+        ("ferry-design-agreed-researched-logging-no-research", False),
+        ("ferry-design-agreed-researched-and-approved", False),
+        ("ferry-design-agreed-researched-with-prose-beside-its-areas", True),
+        ("ferry-design-agreed-researched-declining-the-ferrys-section", True),
+        ("ferry-design-agreed-researched-and-steered", True),
+    ]
+])
+def test_research_distinguishes_design_decisions_from_its_own_output(work, fixtures, monkeypatch, target, variant, changed):
+    root = framed(work, fixtures)
+    other = fixtures[variant]
+    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([], [], None, False))
+    original = design_input(root, target)
+    assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
+    assert design_input(root, target) == original
+    (root / DESIGN).write_text(other, encoding="utf-8")
+    assert (design_input(root, target) != original) == changed
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
 class FerryResearch:
     """Write each cold return separately and rebuild from the protected reports between actions."""
