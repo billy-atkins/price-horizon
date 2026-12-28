@@ -9,7 +9,9 @@ chosen stay with the Construct choice and form reading audit.
 """
 import contextlib
 import re
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
+from functools import cache
 
 import expressions
 import reading
@@ -764,6 +766,20 @@ def construct_named(value):
 TABLE_OPENERS = ("Table Name", "Reference Key", "Required", "Why")
 
 
+# The checks read the same declarations under one set of definitions. Their tables are read-only
+# to the checks. Keep diagnostics with them even when the first caller did not request them.
+_declarations = ContextVar("declarations", default=None)
+
+
+@contextlib.contextmanager
+def _reuse_declarations():
+    token = _declarations.set({})
+    try:
+        yield
+    finally:
+        _declarations.reset(token)
+
+
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 def declarations(body, sections, problems=None):
     """-> [(line, construct, fields, tables, lineage)] for each **Construct:** field in live text, at the margin or
@@ -771,6 +787,23 @@ def declarations(body, sections, problems=None):
     its tables read as one block of fields through the one reader of a block of fields, a list a field holds given as
     its items one to a line. A field the construct sets standing beneath a Table Name, where only a Table Name opens a
     table, is appended to `problems` as (0-based line, message) where a list is given."""
+    if "Construct" not in body:
+        return []
+    readings = _declarations.get()
+    if readings is None:
+        return _read_declarations(body, sections, problems)
+    key = body, tuple(sections.items())
+    if key not in readings:
+        errors = []
+        readings[key] = _read_declarations(body, sections, errors), errors
+    result, errors = readings[key]
+    if problems is not None:
+        problems.extend(errors)
+    return result
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+def _read_declarations(body, sections, problems):
     import record_types
     body_lines = body.split("\n")
     secs = sorted(sections.items(), key=lambda x: x[1][0])
@@ -3051,6 +3084,7 @@ def _names_in(text, declared=()):
     return list(dict.fromkeys(seen))
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _set(body, names=None):
     """A computation -> (its fact, the part's path or None, its expression), split at the ` to ` whose sides read as
     a fact or its part and a FEEL expression; None for no computation in its form."""
@@ -3088,6 +3122,7 @@ def _run(raw):
     return m["cite"], withs, gives
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _bind(item, names, argument):
     """A run's `with` item, `{input} as {expression}`, or what it gives, `{output}` or `{output} as {fact}` ->
     (the construct's name, the expression or the fact), split at the ` as ` whose left side is a name the construct
@@ -3105,6 +3140,7 @@ def _bind(item, names, argument):
     return None if argument or not _is_name(item) else (item, item)
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _for_each(text, names=None):
     """A loop over a list -> {item, list, order, fact, into, n, m}, split at the ` of ` whose left side is a name and
     whose list is FEEL, preferring, where the names known are given, the cut whose list reads with no name unknown;
@@ -4544,6 +4580,7 @@ def check_decisions(path, body, found):
             found.append((DRAFT_CHECK, path, line, f"invalid May Be Absent for {name}"))
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def run_checks(text_of, definitions=None, citations=False, draft=False, decisions=None):
     """The construct checks whole, over the specs' texts by their paths, references' links stripped ->
     (findings, warnings, candidates). The setup they read runs fresh first: the record types, facts and closed sets
@@ -4556,7 +4593,7 @@ def run_checks(text_of, definitions=None, citations=False, draft=False, decision
     conventions, errors = draft_conventions(text_of.get(HOME, "")) if draft else ({}, [])
     if draft and decisions:
         conventions = decisions
-    with drafted_copy(definitions or {}, conventions):
+    with drafted_copy(definitions or {}, conventions), _reuse_declarations():
         found, warnings, candidates = _run_checks(text_of, citations, draft)
         if draft:
             if answers("Field.Required") != INSTALLED["Field.Required"] and not opening_words():
@@ -4577,7 +4614,11 @@ def run_checks(text_of, definitions=None, citations=False, draft=False, decision
 def _run_checks(text_of, citations=False, draft=False):
     """The construct checks whole, as run_checks has them, over the script's copy of the definitions as it stands."""
     import record_types
-    from spec_text import canon_texts, lineages, parse_citation, sections, strip_fences, resolve
+    from spec_text import canon_texts, parse_citation, sections, strip_fences, resolve
+
+    # Every cross-file check visits the same bodies. Keep only these projections for this run.
+    sections = cache(sections)
+    strip_fences = cache(strip_fences)
 
     # no form template is authored with the constructs, a skill's or the core canon's
     text_of = {r: body for r, body in text_of.items() if not record_types.is_form_template(r)}
@@ -4597,7 +4638,7 @@ def _run_checks(text_of, citations=False, draft=False):
     found = [f for f in found if f[1] in text_of]
     # the parts a reference names, read for the Name column's check; the reference's own findings, the audit-specs
     # script's check that a reference to a part matches exactly one part, kept where they are asked for
-    lineage = {path: lineages(body) for path, body in setup.items()}
+    lineage = {path: sections(body) for path, body in setup.items()}
     for r, body in text_of.items():
         for i, line in enumerate(strip_fences(body).split("\n"), 1):
             for m in CITATION.finditer(line):

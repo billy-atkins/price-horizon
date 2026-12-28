@@ -1986,18 +1986,10 @@ class Result:
 # The index and the searches
 
 def under(base, root):
-    """-> each file under a folder, as a path from the root, a cache a tool leaves aside: the folder one of the files
-    as they stand, or one of a commit's."""
-    if isinstance(base, spec_text.CommitTree):
-        for f in base.rglob("*"):
-            if f.is_file() and "__pycache__" not in f.rel.split("/") and not f.rel.endswith((".pyc", ".pyo")):
-                yield f.rel
-        return
-    for folder, folders, files in os.walk(base):
-        folders[:] = sorted(d for d in folders if d != "__pycache__")
-        for name in sorted(files):
-            if not name.endswith((".pyc", ".pyo")):
-                yield (Path(folder) / name).relative_to(root).as_posix()
+    """Searchable paths below a directory of a checkout or commit, leaving out interpreter caches."""
+    for _, path in spec_text.files_under(base, root, ("**/__pycache__",)):
+        if not path.endswith((".pyc", ".pyo")):
+            yield path
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
@@ -2025,9 +2017,10 @@ def listed(tree, root, kind=spec_text.OPERATIVE, *, explore=False):
 
 # Candidate searches for the reading methods, over the supplied revision.
 
-def candidate_tree(root):
+def candidate_tree(root, paths=None):
     """Read one operative search target for the candidate queries, retaining the caller's revision."""
-    return spec_text.FileTree({path: (root / path).read_bytes() for path in listed(root, root)})
+    return spec_text.FileTree({path: (root / path).read_bytes() for path in listed(root, root)
+                               if paths is None or path in paths or path.endswith("/index.md")})
 
 
 # @canon-spec specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives
@@ -2760,30 +2753,48 @@ def counterpart_candidates(text_of):
                if cited in text_of and cited.startswith(LAYER["product"]) and path not in {named for _, named in listed[cited]}])
 
 
-def candidate_groups(root):
-    """-> [(heading, [(path, line, name, context)], counted)]: each reading audit's candidates, in the order they are
-    listed; counted marks the group of Clear Prose's reader tests, listed as a count for each file unless asked in
-    detail. Of the project's root instructions, only the part Spec of Record adds gives a candidate."""
-    from spec_checks import md_files, read
-    root = candidate_tree(root)
-    text_of = {f.relative_to(root).as_posix(): read(f) for f in md_files(root)}
+def candidate_groups(root, subjects=None):
+    """Return the ordered groups of places to read. A share needs only the checks and files it judges.
+    Local methods still read their reference tables, scope declarations and the complete index walk.
+    Methods comparing files or names across the project retain the whole operative tree."""
+    from spec_checks import CLEAR_PROSE_FILE, FINISHED_STYLE_FILE, GLOSSARY, md_files, read
     groups = [
-        ("Candidates for the Ordinals and counts audit: numbers, places to read, not findings", candidates(root), False),
-        ("Candidates for the Markup audit: places to read, not findings", literal_candidates(root), False),
-        ("Candidates for the Glossary terms audit: places to read, not findings", glossary_candidates(root), False),
-        ("Candidates for the Finished style and Agent agnostic audits: places to read, not findings",
-         style_and_agent_candidates(root), False),
-        ("Candidates for the Finished style audit's reading of Clear Prose and of where a reference sits: places to "
-         "read, not findings", voice_candidates(root), True),
-        ("Candidates for the Skill form audit: places to read, not findings", skill_candidates(root), False),
-        ("Candidates for the Ordinals and counts audit: text pointed at by direction, places to read, not findings",
-         direction_candidates(root), False),
-        ("Candidates for the Construct choice and form audit: places to read, not findings",
-         constructs.run_checks(text_of)[2], False),
-        ("Candidates for the Counterpart currency audit: places to read, not findings",
-         counterpart_candidates(text_of), False),
+        ("Ordinals and counts audit: numbers", candidates, False, True),
+        ("Markup audit", literal_candidates, False, False),
+        ("Glossary terms audit", glossary_candidates, False, True),
+        ("Finished style and Agent agnostic audits", style_and_agent_candidates, False, True),
+        ("Finished style audit's reading of Clear Prose and of where a reference sits", voice_candidates, True, True),
+        ("Skill form audit", skill_candidates, False, False),
+        ("Ordinals and counts audit: text pointed at by direction", direction_candidates, False, True),
+        ("Construct choice and form audit", None, False, False),
+        ("Counterpart currency audit", counterpart_candidates, False, False),
     ]
-    return [(heading, spec_text.reached(root, listed, 0), counted) for heading, listed, counted in groups]
+    selected = []
+    for title, collect, counted, local in groups:
+        heading = "Candidates for the " + title + ("," if ":" in title else ":") + " places to read, not findings"
+        if subjects is None or any(check in heading for check in subjects):
+            selected.append((heading, collect, counted, local))
+    if not selected:
+        return []
+    paths = None
+    if subjects is not None and all(local for _, _, _, local in selected):
+        paths = {spec_text.REGISTRY, CLEAR_PROSE_FILE, FINISHED_STYLE_FILE, GLOSSARY, code_checks.STACK}
+        for files in subjects.values():
+            paths.update(files)
+    tree = candidate_tree(root, paths)
+    text_of, result = None, []
+    for heading, collect, counted, _ in selected:
+        if collect in (None, counterpart_candidates):
+            if text_of is None:
+                text_of = {f.relative_to(tree).as_posix(): read(f) for f in md_files(tree)}
+            rows = collect(text_of) if collect else constructs.run_checks(text_of)[2]
+        else:
+            rows = collect(tree)
+        if subjects is not None:
+            wanted = {path for check, files in subjects.items() if check in heading for path in files}
+            rows = [row for row in rows if row[0] in wanted]
+        result.append((heading, spec_text.reached(tree, rows, 0), counted))
+    return result
 
 
 def operative_files(root, committed=False):

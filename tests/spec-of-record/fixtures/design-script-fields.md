@@ -51,3 +51,27 @@
 
       **Answer:** It is not.
       ```
+
+  - **Fixture:** pending-review \
+    **Holds:** a pending validation for review with no outcome \
+    **Snippet:**
+
+      ```json
+      {"purpose": "review"}
+      ```
+
+  - **Fixture:** pending-approval \
+    **Holds:** a pending validation for approval with no outcome \
+    **Snippet:**
+
+      ```json
+      {"purpose": "approval"}
+      ```
+
+  - **Fixture:** pending-passed-review \
+    **Holds:** a pending validation for review recording a pass \
+    **Snippet:**
+
+      ```json
+      {"purpose": "review", "outcome": "passed"}
+      ```

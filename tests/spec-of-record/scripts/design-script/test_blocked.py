@@ -65,6 +65,7 @@ def test_entry_of_no_work_past_the_frame_is_appended_to_a_blocked_design(fixture
     root = workstack(work, fixtures, {DRAFTED: DESIGN})
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=docs/guide.md"]) == 0
     assert "- **Entry:** user-edit-1" in capsys.readouterr().out
+    assert "- **Entry:** user-edit-1" in (root / DESIGN).read_text(encoding="utf-8")
     assert "**Depends On Designs:** quay-rebuilt" in (root / DESIGN).read_text(encoding="utf-8")
 
 
@@ -79,6 +80,7 @@ def test_entry_of_a_check_is_appended_to_a_blocked_design_once_its_report_is_sta
     entry = [DESIGN, "handed-off-judgment", "Model=a model", "Effort=medium"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     assert "- **Entry:** handed-off-judgment-1" in capsys.readouterr().out
+    assert "- **Entry:** handed-off-judgment-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 @pytest.mark.action("--log-entry")

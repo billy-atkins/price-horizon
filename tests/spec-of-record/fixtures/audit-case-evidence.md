@@ -6,7 +6,7 @@
     **Snippet:**
 
       ```json
-      {"scope": ["documentation"], "ended": true, "judgments": {}, "unanswered": {}}
+      {"scope": ["documentation"], "ended": true, "judgments": {}, "unanswered": {}, "afresh": false, "accounted": 0, "answered": {}, "covered": [], "initial": [], "origins": {}, "boundaries": {}, "complete inventory": true}
       ```
 
   - **Fixture:** ferry-run-ended-over-skills-alone \
@@ -14,7 +14,7 @@
     **Snippet:**
 
       ```json
-      {"scope": ["skills"], "ended": true, "judgments": {}, "unanswered": {}}
+      {"scope": ["skills"], "ended": true, "judgments": {}, "unanswered": {}, "afresh": false, "accounted": 0, "answered": {}, "covered": [], "initial": [], "origins": {}, "boundaries": {}, "complete inventory": true}
       ```
 
   - **Fixture:** ferry-run-ended-over-core-canon-and-documentation \
@@ -22,7 +22,7 @@
     **Snippet:**
 
       ```json
-      {"scope": ["core-canon", "documentation"], "ended": true, "judgments": {}, "unanswered": {}}
+      {"scope": ["core-canon", "documentation"], "ended": true, "judgments": {}, "unanswered": {}, "afresh": false, "accounted": 0, "answered": {}, "covered": [], "initial": [], "origins": {}, "boundaries": {}, "complete inventory": true}
       ```
 
   - **Fixture:** quay-assignment-pytest \
@@ -437,4 +437,20 @@
 
       ```json
       {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"schedule": ["docs/guide.md \u00a7 The Ferry"], "Scope membership": ["docs/guide.md"]}}
+      ```
+
+  - **Fixture:** ferry-unlisted-obligation \
+    **Holds:** a Deep run claiming an empty inventory for citation support with no discovery proof for that inventory \
+    **Snippet:**
+
+      ```json
+      {"scope":["skills"],"selection":{"depth":"deep","include":["citation-support"]},"ended":true,"complete inventory":true,"initial":[],"judgments":{},"unanswered":{},"answered":{},"covered":[],"origins":{},"boundaries":{}}
+      ```
+
+  - **Fixture:** ferry-run-selecting-repeated-rules \
+    **Holds:** an ended documentation assignment with an empty inventory and no answers, selecting repeated rules for its deep reading \
+    **Snippet:**
+
+      ```json
+      {"scope": ["documentation"], "ended": true, "judgments": {}, "unanswered": {}, "afresh": false, "accounted": 0, "answered": {}, "covered": [], "initial": [], "origins": {}, "boundaries": {}, "complete inventory": true, "selection": {"depth": "deep", "include": ["repeated-rules"]}}
       ```

@@ -78,20 +78,33 @@ The frame's scope is the cases the change governs among the areas the sweep's as
 
 The sweep finds that scope. It is research, done as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research`](#research) has research done. Before the user agrees to the goals and the frame, the sweep follows the incoming references and the other dependencies of every area that changes, those the sweep itself finds included. It stops once each affected place and each goal's question there has an answer, and nothing outside the sweep would change one. The user's agreement alone calls for no more research. A design reassessed starts from the answers its earlier research gave, as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`](/specs/methodology/working-files/design-document/assessed-area.md#research-carried-forward) has them carried forward.
 
-The sweep's Searches and places are chosen from the user's own words, which the design's Source and steers quote. Where the user asked for every place of a kind, the Searches find the places, and no list of the builder's bounds them. The Searches run by meaning as well as by the draft's words, since a search built from the draft's terms finds only what the draft already knew about. The sweep reads the operative files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) within the bound [`§ Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](#the-sweeps-bound) gives. Each goal the sweep serves is searched by terms over every file of that bound, and asked by meaning over every file of it too. Which Searches count toward a goal, and which files each is held to cover, is as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) has it.
+The sweep's Searches and places are chosen from the user's own words, which the design's Source and steers quote. Use Searches to find the places in the scope defined under [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document). The sweep reads the operative files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) within the bound [`§ Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](#the-sweeps-bound) gives. For each goal, search every file in the bound both by terms and by meaning. Terms alone find only what the draft already knew to name. Which Searches count toward a goal, and which files each is held to cover, is as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) has it.
 
 The sweep finds:
 - every passage stating part of each rule the change states;
 - every use of each term the change defines or redefines;
 - within its bound, the files a review reads, as [`§ Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](#what-a-review-reads) bounds them.
 
-A fixture file is read only by a Search asking for the fixture files, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has one read. So where the change reaches a script, or a file of the canon a script reads a form from, the sweep searches the fixture files too, before the steps are drafted. It finds each fixture written in that form and the tests reading it, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests) has a script's files and its tests. The step changing those fixture files and tests names them in its What.
+Before drafting steps, decide whether the sweep needs the fixture files under [`§ Design, Refactor, Refine § The Goals and the Frame § Fixture Searches`](#fixture-searches). For a fixture search, find each fixture written in that form and the tests reading it, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests) has a script's files and its tests. The step changing those fixture files and tests names them in its What.
 
 Each area the sweep's assessments find bearing on the design goes where [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) sends it. Where an area goes is decided as [`§ Design, Refactor, Refine § Who Decides`](#who-decides) has the call made. Where the builder would leave out an area whose Impact holds `changes`, it brings the assessment and its own reading to the user, as an Out of Scope item it recommends. The item is the user's call, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has each item made. The builder takes the user's answer in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The answer is a steer ([`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision)). An area the user leaves out is taken up again only where the goals or the frame change. No such answer sets an Impact. An area is assessed again only as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research`](#research) has an assessment stand. An area research turns up outside the frame takes the route [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) gives a place outside the frame.
 
 The Frame Outcomes are settled before the draft. The draft is then judged by the Frame Outcomes, rather than the Frame Outcomes fitted to the draft. Work the builder would add as the design goes on is held to the goals, as a review's findings are. Work that no goal reaches is never folded in, however convenient folding it in would be.
 
-An older breach standing in a unit the design rewrites is the builder's to clean, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § A Rule Written Whole`](#a-rule-written-whole) has it cleaned. The Assessed Areas the design changes show the user that cleanup's reach as the frame is agreed. The work can turn up another problem, one the design did not cause. The builder brings it to the user, with the route [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) recommends for it. The user decides it. A line of fixes reaching a tertiary finding or place stops there for the user's call, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has it. So no line creeps past the goals the user chose.
+An older breach standing in a unit the design rewrites is the builder's to clean, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § A Rule Written Whole`](#a-rule-written-whole) has it cleaned. The Assessed Areas the design changes show the user that cleanup's reach as the frame is agreed. Bring each other pre-existing problem to the user. Recommend the route [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) gives for the problem. The user decides how to proceed. A line of fixes reaching a tertiary finding or place stops there for the user's call, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has it. So no line creeps past the goals the user chose.
+
+#### Fixture Searches
+
+Consider the scripts the change reaches and the canon files from which a script reads a form. Choose the search target under [`specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`](/specs/methodology/working-files/checks-report/search.md#which-target-a-search-asks).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Script affected?, Source of a form affected?
+
+| Script affected? | Source of a form affected? | Search fixtures? |
+|---|---|---|
+| true | - | true |
+| false | true | true |
+| false | false | false |
 
 #### The Sweep's Bound
 
@@ -206,19 +219,24 @@ The builder takes the steps through Design, Refactor, Refine before validation. 
 
 ##### What a Change Reaches in the Research
 
-A change to a goal, or to a case of the frame's Scope, reaches the research by its kind. Every other assessment stands. An assessment names each goal it was made for.
+Consider the whole change against each question, including the ones it raises. Include project edits, changes to goals and cases, and new grounds from steers or findings under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](#how-long-an-assessment-stands). Select places under [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame). Choose each target under [`specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`](/specs/methodology/working-files/checks-report/search.md#which-target-a-search-asks).
+
+Include every question left by unfinished research. Compare from the answer's last verified grounds. An incomplete replacement leaves those grounds unchanged. Before using a returned part, apply [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question § Retaining a Partial Answer`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#retaining-a-partial-answer).
+
+Decide the reading for each question by the following conditions.
+- **Still needed?** Whether the question bears on a current goal, including a question about the truth of a citing claim. An unresolved doubt counts as a need.
+- **Earlier answer?** Whether the research has an answer to this question for this goal. An answer about another claim in the same passage does not answer this one.
+- **Could the answer change?** Whether the change could affect the answer or its support, including an effect of combined edits. Count an effect that cannot be ruled out. A verified loss of the grounds for an identifiable answer is itself cause to read that question afresh. A different way of finding the same evidence alone leaves the answer intact.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The Change \
-**Input Values:**
-  - The Change: "a goal changed", "a goal added", "a goal removed", "a case added", "a case changed", "a case removed"
+**Conditions:** Still needed?, Earlier answer?, Could the answer change?
 
-| The Change | A Cold Agent |
-|---|---|
-| "a goal changed" | assesses again each area with an assessment naming the changed goal |
-| "a goal added" | assesses each area the goal's Searches match |
-| "a goal removed" | assesses nothing again |
-| "a case added", "a case changed", "a case removed" | assesses again each area with an assessment naming a goal the case rests on |
+| Still needed? | Earlier answer? | Could the answer change? | Reading due |
+|---|---|---|---|
+| false | - | - | no assessment of this question, with the reason it falls away |
+| true | false | - | a first reading |
+| true | true | true | a fresh reading of the affected question |
+| true | true | false | keep the answer with the reason it stands |
 
 #### How a Search Is Asked
 
@@ -246,13 +264,13 @@ The builder chooses the places it knows to read by the reach of its zoom-out ([`
 
 The builder hands the research to a cold agent, as [`§ Design, Refactor, Refine § A Handed-off Judgment`](#a-handed-off-judgment) has a judgment handed off. It hands off only the questions the design's standing research leaves missing or uncertain. The cold agent is started with the research brief alone, as [`specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief`](/specs/methodology/design-workflow/cold-agent-briefs.md#a-research-brief) has its blanks filled.
 
-The cold agent records the directly assigned places and their goals in its Reading. It runs the Searches. It checks the assigned questions against the coverage supplied with the brief. It reads the places needing judgment and records a Read Assessment of each area within them, with evidence for every assigned goal ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment)). Each answer records its supporting passages and search facts, as [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict) has it.
+The script supplies the directly assigned places and goals in the handoff for the report's Reading. The cold agent runs the Searches. For each question, it follows [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research). It records the effect of a change in a [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison). For each first or fresh reading it gives a Read Assessment with the supporting passages and search facts under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
 The builder may point the cold agent at anything in the project: a folder, a file, a section, or a part a keyed instance holds. The cold agent reads files, and each of its verdicts is given on a file or a section it read. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) says which text a verdict is given on for each thing pointed at. So the cold agent reads a folder file by file and writes a Read Assessment for each file, never one for the folder, and it reads and judges an `index.md` as the file it is.
 
 The cold agent may leave unread some of what it was pointed at, and some of it may hold no text to read, as a file that is not there. As the report is handed back and as it is taken up, the design script tells of each place pointed at that was not read, and of each file of a folder with no verdict, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has it told. So whoever relies on the research knows what it left unread.
 
-The cold agent locates text by the search alone, each lookup a Search its report records. A check can then run the lookup again or read it. A lookup made outside the search is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches. A file read whole is reading, not a lookup. The cold agent reads no working file its brief does not name.
+The cold agent uses only the search to locate text. It records each lookup as a Search in the report. A check can then run the lookup again or read it. A lookup made outside the search is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches. A file read whole is reading, not a lookup. The cold agent reads no working file its brief does not name.
 
 The builder takes in a research report, and the design script's refusal of its research, as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The builder designs from the assessments, stating a step's Objectives from them. So the builder's context holds what bears on the design, and none of the text that does not.
 
@@ -284,20 +302,34 @@ Each agent runs each Search narrowed to the paths its share's areas lie in. A se
 
 The first sweep judges each area for every agreed goal. Later research judges, at each directly named place and search, the goals its question reaches, as its brief assigns them. [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) says which verdicts take effect, and so how long each one stands. A new area or goal has its first assessment when research reaches it, including when settling a finding.
 
-When reassessment requires a rebuild, the builder and the user agree on the rebuilt goals. The builder establishes which earlier verdicts remain eligible under [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](/specs/methodology/working-files/design-document/assessed-area.md#eligibility-of-an-earlier-verdict). Which earlier searches are carried with them is as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`](/specs/methodology/working-files/design-document/assessed-area.md#research-carried-forward) has it. The builder sends uncovered questions and changed evidence to cold research.
+Rebuild under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version). The builder then establishes which earlier verdicts remain eligible under [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](/specs/methodology/working-files/design-document/assessed-area.md#eligibility-of-an-earlier-verdict). Which earlier searches are carried with them is as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`](/specs/methodology/working-files/design-document/assessed-area.md#research-carried-forward) has it. The builder sends uncovered questions and uncertain effects to cold research.
 
-A replacement requires a cause, coming through a steer or finding. The causes are:
-- a change at the goals or at a case of the frame's Scope, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research) has a change reach the research;
-- the frame's agreement, as presented or adjusted. Research made before the frame cannot judge an area by decisions the frame has yet to make;
-- a finding showing the area's assessment wants a new perspective. The finding is a review's finding, or a finding its writer marks a design flaw, whoever wrote it. A finding marked a design flaw shows it of each area the research confirming it reaches.
+A replacement needs grounds that could alter this answer or its support. The following can supply them.
+- A project edit, a changed goal or case, or verified loss of support under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research).
+- Agreement on the frame. Research before agreement could not weigh the frame's decisions.
+- A review finding showing that the area needs a new perspective. A finding marked as a design flaw by any writer establishes that need for every area its confirming research reaches.
 
-When a step revision or settlement leaves the goals and the frame's Scope unchanged, only such a finding calls for a fresh assessment.
+Give the reader the earlier answer, its reasons, the changes in context and the relevant search facts. An unchanged fingerprint alone establishes no such independence. Use [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands § Who Decides Independence`](#who-decides-independence).
 
-The frame names which areas a cold agent assesses again. The builder's brief names the cause. The cold agent records it in Assessed Again For on the replacing Goal Verdict for that exact area and goal ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict)).
+The reader judges effects on meaning, including whether a citing claim could become false. The reader records a replacement's cause under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
-Before it takes the report up, the builder runs the design script's `--check-handed-back` on it. It takes in what the action prints or refuses as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. From that output it confirms which verdict each replacement supersedes. A cause counts only where the earlier verdict for this area and goal could not have weighed it, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) has a cause count. The design script refuses a replacement for an area and goal without a qualifying cause. The research making the replacement is then made again before it binds. Research handed off while a round is settled names that round's report among its Earlier Reports, beside the reports binding the design. Reports of shares handed off together are no cause for replacing each other's verdicts.
+A retained judgment that a passage needs a change still leaves the writer to find all the affected wording in the current passage under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`](#the-zoom-out).
+
+Before it takes the report up, the builder runs the design script's `--check-handed-back` on it. It takes in what the action prints or refuses as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. From that output it confirms which verdict each replacement supersedes. The script checks the timing of a proposed cause under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments). The design script refuses a replacement for an area and goal without a qualifying cause. The research making the replacement is then made again before it binds. Research handed off while a round is settled names that round's report among its Earlier Reports, beside the reports binding the design. A finding from one share cannot justify reassessment in another share of the same handoff.
 
 The frame freezes at the plan's approval, as [`§ Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](#the-plans-approval) has a change to the frame undo the approval. An area assessed after that approval reaches the design through the finding the research was made for, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](#group) has the finding's places read.
+
+###### Who Decides Independence
+
+Decide who can establish that a change to the route of discovery leaves an earlier answer intact.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Same question?, Same scope?, Same premises?, Only an independent route changed? \
+**Default Output:** the reader
+
+| Same question? | Same scope? | Same premises? | Only an independent route changed? | Who decides |
+|---|---|---|---|---|
+| true | true | true | true | the script |
 
 #### The Zoom-Out
 
@@ -353,7 +385,7 @@ Each pass proving the fixes after a check runs over the scope [`§ Design, Refac
 
 Beside the judgments of the review that follows, the self-review makes the checks only the builder makes, each as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it, where that table requires it. Once a round's change is made, the builder reads each place named by a Miss ([`specs/methodology/working-files/checks-report/cause.md § Miss`](/specs/methodology/working-files/checks-report/cause.md#miss)) the phase's record holds, this round's among them where the record holds its report. What that record holds is as [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#a-phases-record) has it. Each such miss shows what the builder's reading lacked. The builder traces each mechanism as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](#tracing-a-mechanism) has it. For code, it runs the local environment's tasks, as [`specs/methodology/spec-placement/environments.md § Environments`](/specs/methodology/spec-placement/environments.md#environments) sets.
 
-Over applied work, the design script establishes current results for the affected tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) as it validates the report of the self-review and of each pass proving the fixes. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) sets what a design's changes run, and where the tests come among the report's semantic checks and its other checks. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks) sets what keeps the report from being stamped and where each run's result is written. The builder makes and records each differential test as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: differential test]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it.
+Over applied work, the design script establishes current results for the affected tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) as it validates the report of the self-review and of each pass proving the fixes. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) sets what a design's changes run, and where the tests come among the report's semantic checks and its other checks. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks-1) sets what keeps the report from being stamped and where each run's result is written. The builder makes and records each differential test as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: differential test]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it.
 
 The builder records each reading, search, trace and test in its report, as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has it. The report is validated and stamped as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has it. `--log-entry` then appends the self-review's entry, reading of the report only what [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) has the appending read. The builder takes in what each script check and each test reports or refuses as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in.
 
@@ -597,22 +629,22 @@ Where a finding over applied work lies, and what follows from it, is as [`specs/
 
 An audit is a run of its skill, [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs)'s, or for code [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation)'s, made as [`§ Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](#check-roles) has it. An audit's criteria are the rules its checks are instructed to check. Those rules come from the complete specs, never from a design. An audit reports each finding as its skill reports one. It reports anything else it would want different as a review observation. The audit role's Runs gives the checks of both skills. An action listed there names its skill. For a Script Check record listed there, Carried Out By identifies the audit skill that runs it ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)).
 
-An audit is targeted or full, as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines each. A targeted audit runs in a design's apply and reads the design's change from the diff. An audit of the specs, targeted or full, runs over the sub-scopes it is given, and what it reads over them is as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) sets it. What a run's change is read against is as [`§ Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against`](#what-a-runs-change-is-read-against) has it.
+During an apply the default specifications audit is Targeted. An independent specifications request defaults to Standard. In either setting the user can choose Standard or Deep. After any run the user can ask for targeted verification of repairs from a known base. The user may request a Targeted code audit, a Full code audit or both. [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) defines the choices. [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) determines the files. [`§ Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against`](#what-a-runs-change-is-read-against) determines the base of a change.
 
-A fix made anywhere after a run is in the next run's change. What a run lists from its change is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has it. A check comparing a unit with the text it replaced reads that text from the change itself, so the run is given no design.
+What a run lists from its change is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has it. A check comparing a unit with the text it replaced reads that text from the change itself, so the run is given no design.
 
-A unit the apply rewrote is one, as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](#a-unit) gives a unit, that the apply changed since the last commit, its fixes included. A targeted run reports a breach it meets as its answers to the questions decide:
-- **An audit of the specs?** Whether the run is of the audit of the specs, and not of the code audit.
-- **Caused by the apply?** Whether the apply caused the breach, wherever the breach stands.
-- **In a unit the apply rewrote?** Whether the breach stands in a unit the apply rewrote, whichever run meets it.
+Classify a breach in a targeted audit against the work being checked. During an apply that work includes every change since the last commit or the start of an unversioned apply, including fixes across runs. A unit the apply rewrote is any unit changed in that interval under [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](#a-unit). For independent verification use the changes since the identified base. The table asks these questions.
+- **An audit of the specs?** Whether the run examines specifications.
+- **Caused by the work?** Whether the work caused the breach, wherever it stands.
+- **In a rewritten unit?** Whether the breach stands in a unit the work rewrote.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** An audit of the specs?, Caused by the apply?, In a unit the apply rewrote? \
+**Conditions:** An audit of the specs?, Caused by the work?, In a rewritten unit? \
 **Annotations:** Why
 
-| An audit of the specs? | Caused by the apply? | In a unit the apply rewrote? | Reported as | Why |
+| An audit of the specs? | Caused by the work? | In a rewritten unit? | Reported as | Why |
 |---|---|---|---|---|
-| true | - | - | a finding | a reader of an audit of the specs judges the unit it is handed and is given no change to tell an older breach by, so the builder's triage tells whose each finding is |
+| true | - | - | a finding | Readers judge the assigned material. In an apply the builder determines responsibility during triage. |
 | false | true | - | a finding | |
 | false | false | true | a finding | |
 | false | false | false | a review observation | |
@@ -627,46 +659,62 @@ An audit of the specs is run as [`specs/methodology/design-workflow/audit-assign
 
 #### What an Audit Is Given
 
-Whoever starts an audit gives it what the run needs beyond its task. What that is, is decided by its answers to the questions:
-- **In a design's apply?** Whether the audit runs in a design's apply.
-- **The Audit.** Which audit runs.
-- **Targeted?** Whether the run is targeted, and not full.
+Collect the inputs for each audit from the following facts.
+- **In a design's apply?** Whether the audit runs during an apply.
+- **The audit.** Which subject the run examines.
+- **Targeted?** Whether the request concerns a change from an identified base.
 - **A full code audit stands?** Whether a full code audit of the same apply stands settled, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § What a Targeted Code Audit Is Assigned`](/specs/methodology/working-files/check-evidence.md#what-a-targeted-code-audit-is-assigned) has one stand settled.
+- **Verifies repairs?** Whether the targeted specifications run reconciles earlier findings.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Order:** any \
 **Hit Policy:** Collect \
-**Conditions:** In a design's apply?, The Audit, Targeted?, A full code audit stands? \
+**Conditions:** In a design's apply?, The audit, Targeted?, A full code audit stands?, Verifies repairs? \
 **Input Values:**
-  - The Audit: "the audit of the specs", "the code audit"
+  - The audit: "the audit of the specs", "the code audit"
 
-**Why:** One run can need several things. Written Unique, each row would list every one its run needs in one cell.
+**Why:** The subject and the comparison can each require inputs in addition to the destination.
 
-| In a design's apply? | The Audit | Targeted? | A full code audit stands? | Given |
-|---|---|---|---|---|
-| true | - | - | - | a unique report destination that reveals no design identity or change details |
-| - | - | true | - | the base revision |
-| - | "the code audit" | true | true | the report of that full code audit |
-| true | "the audit of the specs" | - | - | the sub-scopes the user settled, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-a-design-settles) has them settled |
+| In a design's apply? | The audit | Targeted? | A full code audit stands? | Verifies repairs? | Given |
+|---|---|---|---|---|---|
+| true | - | - | - | - | a unique report destination revealing no design identity or change details |
+| - | - | true | - | - | the base revision |
+| - | "the code audit" | true | true | - | the report of that full code audit |
+| - | "the audit of the specs" | - | - | - | the sub-scopes determined under [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) |
+| - | "the audit of the specs" | - | - | - | the choice of readings |
+| - | "the audit of the specs" | - | - | - | the revision to examine |
+| - | "the audit of the specs" | true | - | true | the earlier evidence reference for reconciliation outside the readers' work |
 
 #### What a Run's Change Is Read Against
 
-A targeted run's change is read against what its answers to the questions decide:
-- **An audit of the specs?** Whether the run is of the audit of the specs, and not of the code audit.
+A change includes every intervening edit and repair since its base. A targeted audit needs an identified base. The table determines the comparison for the request.
+- **In an apply?** Whether the comparison belongs to a design's apply.
+- **An audit of the specs?** Whether the run examines the specifications.
 - **First targeted run?** Whether the run is the design's first targeted run of its audit.
 - **Under version control?** Whether the project's files are kept under version control.
+- **Snapshot available?** Whether the earlier audit preserved the state needed for comparison.
+- **Equivalent available?** Whether a known equivalent can supply the missing material.
+- **Recovery.** The user's choice when neither source establishes that state.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** An audit of the specs?, First targeted run?, Under version control? \
-**Why:** An audit of the specs keeps an answer to each judgment. So every targeted run of it lists the design's whole change, its readers are handed only what is owed an answer, and the commit reads the same list. The code audit keeps no such answer, so each of its runs reads only what changed since the files the run before it read, and its runs join without a gap or an overlap.
+**Conditions:** In an apply?, An audit of the specs?, First targeted run?, Under version control?, Snapshot available?, Equivalent available?, Recovery \
+**Input Values:**
+  - Recovery: "another known base", "current files", null
 
-| An audit of the specs? | First targeted run? | Under version control? | Change read against |
-|---|---|---|---|
-| true | - | true | the last commit |
-| true | - | false | the copy of the files under review the design script keeps as the design enters applying |
-| false | true | true | the last commit |
-| false | true | false | the copy of the files under review the design script keeps as the design enters applying |
-| false | false | - | the copy of the files the design's last targeted run of the code audit read, which that run kept beside its evidence |
+**Why:** Each targeted specifications run lists the design's entire change. Readers receive only the judgments that still need answers. The commit check uses the same list. Code audits retain no answers by judgment. Each targeted code run therefore starts where the previous targeted run ended so that their intervals join without gaps or overlap.
+
+| In an apply? | An audit of the specs? | First targeted run? | Under version control? | Snapshot available? | Equivalent available? | Recovery | Change read against | Original comparison |
+|---|---|---|---|---|---|---|---|---|
+| true | true | - | true | - | - | - | the last commit | apply comparison |
+| true | true | - | false | - | - | - | the copy of the files under review the design script keeps as the design enters applying | apply comparison |
+| true | false | true | true | - | - | - | the last commit | apply comparison |
+| true | false | true | false | - | - | - | the copy of the files under review the design script keeps as the design enters applying | apply comparison |
+| true | false | false | - | - | - | - | the copy of the files the design's last targeted run of the code audit read, which that run kept beside its evidence | apply comparison |
+| false | - | - | - | true | - | - | the preserved snapshot | available |
+| false | - | - | - | false | true | - | the equivalent state | available |
+| false | - | - | - | false | false | "another known base" | the selected base | unresolved in the report |
+| false | - | - | - | false | false | "current files" | none, read current files | unresolved in the report |
+| false | - | - | - | false | false | null | none, await the user's choice | unresolved |
 
 #### Audit Outcome
 
@@ -1067,7 +1115,7 @@ The calls the canon gives the user in a design's work, each with what sets how i
 | acknowledging a review lapse or deciding its outcome | a review that ran without a proven start, both the acknowledgement and the choice that follows it | [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/design-log-entry.md#readiness-for-review) has a lapse brought |
 | the step back | the word to step back, given while the design is in-progress, approved or applying, and what the user decides there | [`§ Design, Refactor, Refine § Converging, or Not § The Runs`](#the-runs) has the step back reached and decided |
 | the close of a set of steers | the word that no more feedback is coming | [`§ Design, Refactor, Refine § Who Decides § A Set of Steers`](#a-set-of-steers) has a set closed |
-| the audit to run | the targeted audit, a full audit or both, and in the same call the sub-scopes an audit of the specs runs over | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: auditing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has the call brought |
+| the audit to run | which audits to run, the sub-scopes and readings for specifications, and independently a targeted code audit, a full code audit or both | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: auditing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has the call brought |
 | a canon design's research of the application | | [`§ Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](#the-sweeps-bound) has the choice made |
 | another audit or the commit | | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: awaiting the commit]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made |
 | an unfinished audit | what follows an audit of the specs handed back with judgments unanswered | [`§ Design, Refactor, Refine § An Audit § An Unfinished Audit`](#an-unfinished-audit) has the choice brought |
@@ -1224,7 +1272,7 @@ The work a semantic check over a design's work owes a reading of is decided by i
 
 ##### A Unit
 
-A logic construct in this section is one [`specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs`](/specs/methodology/modeling-constructs.md#logic-constructs) names. A unit of code is one the search [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) reads in a language it parses: a definition standing in no other, each definition inside it a part of it, or the rest of the module outside every definition, its imports and its constants among it. Code in a language the search does not parse is any other file. A unit of the work is decided by the answer to the question:
+A logic construct in this section is one [`specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs`](/specs/methodology/modeling-constructs.md#logic-constructs) names. In a language [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) parses, each outermost definition the search identifies is one unit of code. It includes all definitions nested inside it. The rest of the module, including imports and constants outside definitions, forms another unit. A file in a language the search cannot parse falls under any other file. A unit of the work is decided by the answer to the question:
 - **Where the change lies.** The part of a file the changed lines stand in.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -1275,82 +1323,128 @@ The audit skill's script lists an audit's judgments from the files alone. A chec
 
 A targeted audit reads by the part a change wrote, the unit [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](#a-unit) gives the changed lines. Which judgments a targeted audit of the specs lists is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists`](#what-a-targeted-audit-of-the-specs-lists) decides.
 
-A listed judgment is owed an answer unless a good kept answer, or good answers covering the judgment, stand for it. When a kept answer is good is as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has it. A satisfied answer on a file whole with a place was given on every part of the file, so the script keeps it for each unit of the file with that place too. A later change to the file then leaves owed only the units it touched. A section's comparison is covered where each judgment it could call for holds a good kept answer. A run reads that coverage as it packs its shares, and `--check-audits` reads it as it counts answers. Each judgment covering another stands on the list too, so the report holds its answer.
+The report and the independent credit check use the same test. A listed judgment needs an answer unless established by good evidence under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer). A satisfied whole establishes a part only where the evidence proves the identical obligation on that part. A finding on the whole leaves each part undecided.
 
-A reader may name further reading, which is kept with the kept answer of the judgment it follows from, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has an answer kept. While that answer is good, every run listing the judgment also lists the further judgments the reader named. `--check-audits` lists them too. Each is found again in the files as they stand. So further judgments stay owed until the commit, whichever run they were named in and wherever a later change moved a passage.
+For a pair with a whole file, keep the identical check, roles and companion when dividing one side into units. An indivisible comparison cannot be composed from unit pairs. Establish full or partial coverage under [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Coverage by Other Judgments`](#coverage-by-other-judgments).
 
-What an audit reads follows the audit and its kind, targeted or full, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has the two kinds. The table asks:
+Keep any further reading the reader names with the answer that prompted it under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer). While that answer remains good, each run listing the original judgment also lists those further judgments. So does `--check-audits`. Locate each judgment in the current files so a move cannot erase work owed before the commit.
+
+The table gives the work for each permitted combination of audit and choice. The reading of current files is classified by [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units). A targeted run uses all applicable checks in the reach of the change, including any that are additions in a review of current files. An unfinished prerequisite leaves a gap.
 - **A script check?** Whether the check's type is a script check or a semantic check, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) declares the types.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** A script check?, The Audit, Kind of Audit \
+**Conditions:** A script check?, Run \
 **Input Values:**
-  - The Audit: "the audit of the specs", "the code audit"
-  - Kind of Audit: "targeted", "full"
+  - Run: "targeted specs", "standard specs", "deep specs", "targeted code", "full code"
 
-**Why:** A change breaches a reading check at a part it wrote, at a place compared with one, or by changing what the check asks. So a targeted audit's cost follows the change, for the code audit as for the audit of the specs. A full audit's cost follows its sub-scopes.
+**Why:** Choosing files, selecting judgments on those files and establishing the consequences of a change answer different questions. Script checks still need evidence outside the reported files.
 
-| A script check? | The Audit | Kind of Audit | Reads |
-|---|---|---|---|
-| true | - | - | the whole of the script's scope |
-| false | "the audit of the specs" | "full" | every judgment of its sub-scopes |
-| false | "the audit of the specs" | "targeted" | each judgment the script lists for the change. It also reads the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives |
-| false | "the code audit" | "full" | the whole of the code, each reader reading its share in full |
-| false | "the code audit" | "targeted" | each part the change wrote, with the zoom-out's reach from that part. Where the check's method compares a unit with other places, the audit also reads each place the unit's citations, its searches by terms or its searches by meaning match from that part. It reads each such place with the zoom-out around and up from the place and no further, and reads the matches in one section once together. It also reads the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives a changed rule |
+| A script check? | Run | Reads |
+|---|---|---|
+| true | - | the whole of the script's scope |
+| false | "standard specs" | each applicable standard judgment |
+| false | "deep specs" | each applicable standard judgment and every applicable judgment of each selected reading |
+| false | "targeted specs" | each judgment the script lists for the change. It also reads the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives |
+| false | "full code" | the whole of the code, each reader reading its share in full |
+| false | "targeted code" | each part the change wrote, with the zoom-out's reach from that part. Where the check's method compares a unit with other places, the audit also reads each place the unit's citations, its searches by terms or its searches by meaning match from that part. It reads each such place with the zoom-out around and up from the place and no further, and reads the matches in one section once together. It also reads the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives a changed rule |
+
+###### Coverage by Other Judgments
+
+A missing comparison gives no credit. A judgment on present text alone cannot establish what changed. To test coverage by a set of judgments, distinguish the following facts.
+- **Obligation.** A comparison or a pair with a file whole on either side.
+- **Complete set known?** Whether every judgment the comparison could require is known.
+- **Parts prove the whole?** Whether dividing one file into all its units gives pairs that together establish the result for the whole file, under [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read).
+- **All listed?** Whether the list includes the entire set after adding the judgments proposed for coverage.
+- **Any good answers?** Whether at least one judgment in the set has a good answer.
+- **All supported?** Whether good answers with the required evidence establish every judgment in the set.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Obligation, Complete set known?, Parts prove the whole?, All listed?, Any good answers?, All supported? \
+**Input Values:**
+  - Obligation: "comparison", "whole file pair"
+
+| Obligation | Complete set known? | Parts prove the whole? | All listed? | Any good answers? | All supported? | Coverage |
+|---|---|---|---|---|---|---|
+| "comparison" | false | - | - | - | - | retain the comparison |
+| "comparison" | true | - | false | - | - | retain the comparison |
+| "comparison" | true | - | true | - | false | retain the comparison |
+| "comparison" | true | - | true | false | true | retain the comparison |
+| "comparison" | true | - | true | true | true | credit the comparison through the listed answers |
+| "whole file pair" | - | false | - | - | - | retain the original pair |
+| "whole file pair" | - | true | false | - | - | retain the original pair |
+| "whole file pair" | - | true | true | false | - | retain the original pair |
+| "whole file pair" | - | true | true | true | true | credit the pair through the listed answers |
+| "whole file pair" | - | true | true | true | false | retain the good answers and request only the outstanding unit pairs |
 
 ###### What a Targeted Audit of the Specs Lists
 
-A targeted audit of the specs lists the judgments the design's change bears on. Most are judgments a full audit lists too. A judgment of a unit's change against the text it replaced is a targeted audit's alone. Whether a judgment is listed, and how, is decided by its answers to the questions:
-- **The Judgment.** What the judgment reads. Where passages refer to a file whole, a unit of that file is the section they refer to. A file may stand on either side of its pair.
+A targeted run lists what its change raises across every reading. The table applies to the union of earlier and current relationships, including dependencies of moved or removed material. An earlier relationship can require judgment of a surviving place without giving a deleted unit a present answer. A current judgment is the one [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives. For a file comparison, an affected unit is a surviving unit whose contribution to the result might differ because of any change on either side or to material support. An unchanged file can have affected units. Apply the same listing test when determining change credit.
+
+For a change to a skill's code, judge the current definitions and the surviving units whose use of them the change can affect. Follow references across files, including calls through imports and aliases. A removed definition can leave a caller or a test relying on it. The old reference establishes where to look. The surviving code is what must meet the rule.
+
+Give a reader earlier code only for a comparison the check requires. A new definition can hold code taken from another unit. Supply the text it replaced there. For an addition that replaced nothing, say so. The absence of a definition of the same name in the earlier file tells neither which text was replaced nor how much of that file to read. Evidence for what a script did comes from running it or its tests under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage). A reading can identify a case that still needs to be exercised.
+
+The table asks:
+- **The judgment.** What the judgment reads. Where passages refer to a file whole, a unit of that file is the section they refer to. A file may stand on either side of its pair.
 - **File removed?** Whether the change removed the file the judgment reads whole.
 - **File added or moved?** Whether the change added or moved that file.
 - **Its own row written?** Whether the change wrote the file's own row of the index.
-- **Judged text touched?** Whether the change touched the text judged: the unit, a unit of the file read whole, the section referred to, or either side of any other pair.
-- **Referring passage touched?** Whether the change touched the passage referring to the section.
+- **Unit rewritten?** Whether the change wrote or replaced the unit itself.
+- **Current judgment affected?** Whether the change affects the unit, a part of the file read whole, either side of the pair or material support for the judgment, including a change in location that affects the answer.
+- **Citing passage touched?** Whether the change touched the passage citing the section.
+- **Complete unit proof?** Whether a nonempty set of surviving units accounts for the entire effect, including deletions.
+- **File-wide effect?** Whether the change can affect the file as a whole.
+- **Companion preserved?** Whether reducing to units preserves the relationship to the other side.
+- **No effect proved?** Whether [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) establishes that every relevant change, including changes to support, leaves the conclusion unaffected.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The Judgment, File removed?, File added or moved?, Its own row written?, Judged text touched?, Referring passage touched? \
+**Conditions:** The judgment, File removed?, File added or moved?, Its own row written?, Unit rewritten?, Current judgment affected?, Citing passage touched?, Complete unit proof?, File-wide effect?, Companion preserved?, No effect proved? \
 **Annotations:** Why \
 **Input Values:**
-  - The Judgment: "a unit alone", "a unit's change against the text it replaced", "a file whole with its own row of an index", "a file whole with any other place", "a section with a passage referring to it", "any other pair"
+  - The judgment: "a unit alone", "a unit's change against the text it replaced", "a file whole with its own row of an index", "a file whole with any other place", "a cited section with a passage citing it", "any other pair"
 
-| The Judgment | File removed? | File added or moved? | Its own row written? | Judged text touched? | Referring passage touched? | Listed | Why |
-|---|---|---|---|---|---|---|---|
-| "a file whole with its own row of an index", "a file whole with any other place" | true | - | - | - | - | not listed | The file has no text to judge. |
-| "a file whole with its own row of an index", "a file whole with any other place" | false | true | - | - | - | with the file whole | |
-| "a file whole with its own row of an index" | false | false | true | - | - | with the file whole | A new row is held to all it describes. A changed index brings only the files whose own rows the change wrote. |
-| "a file whole with its own row of an index" | false | false | false | true | - | once for each unit of the file the change touched, that unit standing in the file's place | No file is read whole for the sake of a part. |
-| "a file whole with its own row of an index" | false | false | false | false | - | not listed | |
-| "a file whole with any other place" | false | false | - | true | - | once for each unit of the file the change touched, that unit standing in the file's place | No file is read whole for the sake of a part. |
-| "a file whole with any other place" | false | false | - | false | - | not listed | |
-| "a unit alone" | - | - | - | true | - | as a full audit lists it | |
-| "a unit's change against the text it replaced" | - | - | - | true | - | once for each check reading a unit's change against the text it replaced, the unit read with the replaced text | An answer on the change never stands for one on the unit as it stands. |
-| "a section with a passage referring to it" | - | - | - | - | true | as a full audit lists it | |
-| "a section with a passage referring to it" | - | - | - | true | false | only where the comparison [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives a changed section calls for it | The passage depends on text it did not see change, so one comparison decides whether the pair is judged. |
-| "a section with a passage referring to it" | - | - | - | false | false | not listed | |
-| "any other pair" | - | - | - | true | - | as a full audit lists it | Judging the pair costs no more than a comparison that would decide whether to judge it. |
-| "a unit alone", "a unit's change against the text it replaced", "any other pair" | - | - | - | false | - | not listed | |
+| The judgment | File removed? | File added or moved? | Its own row written? | Unit rewritten? | Current judgment affected? | Citing passage touched? | Complete unit proof? | File-wide effect? | Companion preserved? | No effect proved? | Listed | Why |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| "a file whole with its own row of an index", "a file whole with any other place" | true | - | - | - | - | - | - | - | - | - | not listed | The file has no text to judge. |
+| "a file whole with its own row of an index", "a file whole with any other place" | false | true | - | - | - | - | - | - | - | - | with the file whole |  |
+| "a file whole with its own row of an index" | false | false | true | - | - | - | - | - | - | - | with the file whole | A new row is held to all it describes. A changed index brings only the files whose own rows the change wrote. |
+| "a file whole with its own row of an index" | false | false | false | - | true | - | true | false | true | - | once per affected unit | A change outside the file can change what the comparison establishes. |
+| "a file whole with its own row of an index" | false | false | false | - | true | - | false | - | - | - | with the file whole |  |
+| "a file whole with its own row of an index" | false | false | false | - | true | - | true | true | - | - | with the file whole |  |
+| "a file whole with its own row of an index" | false | false | false | - | true | - | true | false | false | - | with the file whole |  |
+| "a file whole with its own row of an index" | false | false | false | - | false | - | - | - | - | - | not listed |  |
+| "a file whole with any other place" | false | false | - | - | true | - | true | false | true | - | once per affected unit | A change outside the file can change what the comparison establishes. |
+| "a file whole with any other place" | false | false | - | - | true | - | false | - | - | - | with the file whole |  |
+| "a file whole with any other place" | false | false | - | - | true | - | true | true | - | - | with the file whole |  |
+| "a file whole with any other place" | false | false | - | - | true | - | true | false | false | - | with the file whole |  |
+| "a file whole with any other place" | false | false | - | - | false | - | - | - | - | - | not listed |  |
+| "a unit alone" | - | - | - | - | true | - | - | - | - | - | as a current judgment |  |
+| "a unit's change against the text it replaced" | - | - | - | true | - | - | - | - | - | - | once for each check reading a unit's change against the text it replaced, the unit read with the replaced text | An answer on the change never stands for one on the unit as it stands. |
+| "a cited section with a passage citing it" | - | - | - | - | - | true | - | - | - | - | as a current judgment |  |
+| "a cited section with a passage citing it" | - | - | - | - | true | false | - | - | - | true | not listed |  |
+| "a cited section with a passage citing it" | - | - | - | - | true | false | - | - | - | false | as a current judgment | An unchanged parent can depend on a changed condition in a subordinate section. |
+| "a cited section with a passage citing it" | - | - | - | - | false | false | - | - | - | - | not listed |  |
+| "any other pair" | - | - | - | - | true | - | - | - | - | - | as a current judgment | Judging the pair costs no more than a comparison that would decide whether to judge it. |
+| "a unit alone", "any other pair" | - | - | - | - | false | - | - | - | - | - | not listed |  |
+| "a unit's change against the text it replaced" | - | - | - | false | - | - | - | - | - | - | not listed |  |
 
-A changed overview brings no file whole: its changed sections are read as [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives a targeted audit an overview's sections. The row of a removed file and each reference to it are the script checks' to find. An overview section still describing a removed file is read where the change touched that section.
+A changed overview brings the sections [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) assigns it. Script checks find obsolete rows and broken links. The reader judges surviving claims affected by a removal. A repair also brings back the original obligation wherever it still applies, even if another selection would omit it. An earlier finding supplies no answer to the reader.
 
 ###### Additional Reading for a Changed Rule
 
-A change can leave text wrong at places it never touched. A changed rule can leave text that met it in breach. A changed section can leave a passage referring to it saying what the section no longer states. So a targeted audit compares the earlier and current text of each such source, and reads further only where the comparison calls for it. Each comparison names its source in the earlier and the current version, a deleted passage among them. It leaves the choice of audits unchanged.
+A change can invalidate text it leaves untouched. Compare a changed check, its method or a rule it enforces with its earlier text. For a changed section cited by an untouched passage, compare the current and earlier section. Use the current reference for each surviving passage. A missing source leaves a gap wherever its effect cannot be established.
+For a cited unit use the check that reads the citation with its source. Its governed places for this comparison are the untouched citing passages, each paired with the cited unit. Apply the coverage test in [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read).
 
-A check is compared whenever its row, its method or a rule its Enforces cites changed. Such a source may lie outside the files the check governs.
-
-A section, or a unit of a file referred to whole, is compared where the change touched it and a passage the change did not touch refers to it. The check reading a section with a passage referring to it makes the comparison. For this comparison, the places that check governs are the untouched passages referring to the section, each judged with the section. When the comparison is owed is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has a listed judgment owed.
-
-The one comparing judges whether a place sound before the change could now be wrong. For a check, the question is whether previously compliant work could now fail an obligation. For a section, the question is whether a passage could rely on what the section no longer states. A place an earlier answer passed is decided like any other. A complete search bounds the cases only if every place that could now be wrong must match at least one of its queries. Where a new failure cannot be ruled out, it is taken as possible. Where no search boundary can be established, no search is taken as bounding the cases. The selected places are examined against what changed alone. A comparison already made in the ordinary reading counts once.
+For an audit of the specs, the question is whether a changed obligation, its removal or the changed meaning of a section could alter a conclusion, including an earlier finding. For code, the question remains whether previously sound work could now be wrong. Uncertainty counts as possible. A search is complete only if every affected place must match. A ranking alone cannot establish completeness. The reader examines the affected obligation. Each comparison counts once.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** New failure possible?, Complete search bounds the cases?
+**Conditions:** Different result possible?, Complete search bounds the cases?
 
-| New failure possible? | Complete search bounds the cases? | Additional reading |
+| Different result possible? | Complete search bounds the cases? | Additional reading |
 |---|---|---|
 | false | - | none |
-| true | true | every match within the check's scope |
-| true | false | every place the check governs within that scope |
+| true | true | every match the check governs in the selected scope |
+| true | false | every place the check governs in the selected scope |
 
 In an audit of the specs, each comparison is a judgment of its own: the changed source, read with its earlier text. Its reader names the additional reading as further judgments, each by a complete search or as every place the check governs, and the audit owes them. The code audit's auditor accounts for the comparison and its coverage under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`](/specs/methodology/working-files/check-evidence.md#check-inventory).
 
@@ -1501,7 +1595,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
 
     **Leaves:**
       - What [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) leaves to the adversarial review is that review's.
-      - The design's place in the workstack is `--check-workstack`'s, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it.
+      - For workstack checks see [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks).
 
   - **Check:** the post-apply review \
     **Made By:** a cold agent, started with the standard brief alone ([`specs/methodology/design-workflow/cold-agent-briefs.md § A Review's Brief`](/specs/methodology/design-workflow/cold-agent-briefs.md#a-reviews-brief)) \

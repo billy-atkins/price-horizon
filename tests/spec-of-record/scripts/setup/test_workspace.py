@@ -268,7 +268,6 @@ def test_without_the_language_pack_the_script_says_so_and_writes_nothing(prepare
     assert list(work.iterdir()) == []
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 @pytest.mark.reports
 @pytest.mark.parametrize("asked", [pytest.param(asked, marks=pytest.mark.action(asked[0])) for asked in (
     ["--add-language", "Go"], ["--remove-language", "Go"], ["--prepare-languages"])], ids=lambda asked: asked[0].strip("-"))
@@ -347,7 +346,9 @@ def test_an_update_through_the_action_publishes_a_new_generation(prepared, publi
 def test_an_update_that_fails_says_why_and_leaves_the_active_generation(prepared, published, work, capsys):
     before = published.active()
     assert prepared.main(["--update-runtime", str(work / "absent-uv")], work) == 1
-    assert "Private runtime: " in capsys.readouterr().err and published.active() == before
+    reason = capsys.readouterr().err
+    assert "Private runtime: " in reason and "absent-uv" in reason
+    assert published.active() == before
 
 
 @pytest.mark.action("--update-runtime")

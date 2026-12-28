@@ -29,6 +29,7 @@ A word this glossary defines is read by where it stands. In a sentence, a term u
 | Constitutional principle |  | A rule of the highest level in Spec of Record, binding every agent and every file in its scope and applying without a citation, every other rule subordinate to it. |
 | Construct |  | A structured form, one of a bounded set the methodology approves, in which a rule, a process, an entity's behavior, a repeated entry, a closed set or items of one kind laid out as a table is written rather than in free prose. Not the programming sense. |
 | Core canon |  | The part of the canon that states the methodology's rules, apart from the skills, which carry them out. Not the canon as a whole, nor the specifications' overview, which describes the canon and the application specs alike. |
+| Deep audit |  | A standard audit with one or more additional readings the user selects. |
 | Design document |  | A plan describing one change, to the specifications, code, documentation or other files, taken through the Design, Refactor, Refine process, from the problem it solves to the steps whose Objectives its applied work holds. Not a design the product's architecture describes. |
 | Design fix |  | A fix that changes what a design's goals or frame decide. Not a step fix, which leaves the goals and the frame as they are. Not a design flaw, the fault a design fix fixes. |
 | Design flaw |  | A fault in a design's goals or its frame. Not an implementation flaw, a fault in a step or in the applied work that carries the goals and the frame out. |
@@ -48,7 +49,7 @@ A word this glossary defines is read by where it stands. In a sentence, a term u
 | File unit |  | Content of a spec standing alone, meant to be read by itself and citing whatever else it relies on, which takes a file of its own. Not content merely cited as one whole, or a unit of code. |
 | Fixture |  | A stored test input identified by its key and described by what it holds. A Test Fixture record holds that input. A pytest fixture function can supply it to a test. |
 | Fixture file |  | A durable file standing in the folder of the tests' fixtures, whatever it holds. Its text governs nothing. Not a fixture, the snippet a file of fixtures holds. |
-| Full audit |  | An audit run with no change as its question. An audit of the specs answers every judgment of its sub-scopes, and a code audit makes every check over the whole of the code. Not a targeted audit. |
+| Full audit |  | A code audit of the whole code. In an earlier record of an audit of the specs, every applicable judgment of the selected sub-scopes as they stood. |
 | Governed code |  | Code that carries out a spec, or a test that checks one. Not code a governance process approves. |
 | Home |  | The one place where a fact or a rule is stated. |
 | Implementation flaw |  | A fault in a design's steps or in its applied work, where the design's goals and frame hold. The fault is an implementation flaw however serious it is. Not a design flaw, a fault in the goals or the frame. |
@@ -103,12 +104,13 @@ A word this glossary defines is read by where it stands. In a sentence, a term u
 | Spec of Record scope |  | The set of files Spec of Record governs, and nothing else. |
 | Specification rule |  | A rule governing what the specifications and the code they govern hold, and how they are written. Not a rule a specification states about the product. |
 | Stamp |  | A field's value recording when a check passed and a hash of the content it passed on. Not a version number or a signature. |
+| Standard audit |  | An audit of the routine judgments on the selected specifications as they stand. |
 | Steering decision |  | A record of a decision the user made about what a design is: what it solves, decides, includes or leaves out, quoting the user's words, and kept in the design it decides. Not the request that opened the design, nor the user's direction about how the work proceeds, nor a tactical fix. |
 | Step back |  | A stop to explain why progress stalled and let the user change course. The user can reassess, abandon or apply a standing plan to resolve outstanding issues in the files. |
 | Step fix |  | A fix that changes what a design's step decides: a place the step's What names, or a state the step's Objectives hold. A step fix leaves the goals and the frame as they are. Not a design fix. Not a tactical fix, which changes nothing a step decides. |
 | Sub-scope |  | A scope at a leaf of the tree of scopes, a part of the Spec of Record scope named for the files it holds, such as the canon's skills or the application specs. Not the Spec of Record scope itself, nor a case of a design frame's Scope. |
 | Tactical fix |  | A fix that brings the text or the code to what is already decided. Within a design, the design plan decides it. Outside one, the specs decide it. A tactical fix changes nothing either decides, however many places it touches. Not a design fix or a step fix. |
-| Targeted audit |  | An audit asking what a design's change raises, each of its checks reading from that change. An audit of the specs lists the judgments the change bears on, within its sub-scopes. Not a full audit. |
+| Targeted audit |  | An audit of what a change raises. In a design it concerns the work of the apply. Outside a design it can examine repairs since a known earlier state of the specifications. |
 | Test |  | A case that checks an observable result against an expectation. Used on its own, the term means a case maintained in the suite. A temporary test is intended to be discarded after use. |
 | Validation review |  | The design script's check of a plan's form, records, references and lineage from eligible research to steps, run before an adversarial round and before approval. |
 | Wiring code |  | Code that connects governed code into a working application, service or system, carrying out no spec of its own. |

@@ -595,7 +595,7 @@
       ```
 
   - **Fixture:** ferry-self-review-before-approval \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, holding a Goal Judgment, three Frame Judgments, each met, and three Builder Checks, no Delivery Records, and a Settlement naming no earlier report \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, holding a Goal Judgment, three Frame Judgments, each met, and three Builder Checks, no Delivery Records, and a Settlement naming no earlier report, with the problem checked only against The Ferry, no trace and no worked case \
     **Snippet:**
 
       ```markdown
@@ -671,7 +671,7 @@
       ```
 
   - **Fixture:** audit-report-finding-nothing \
-    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide and its audit run's report, and a Settlement ended by its own settling, naming no earlier report and holding no stamp \
+    **Holds:** the audit-triaged-1 report of ferry-times-in-the-guide settling the specs audit, read at version 1.0.1, holding no finding: its Reads the guide and its audit run's report, and a Settlement ended by its own settling, naming no earlier report and holding no stamp \
     **Snippet:**
 
       ```markdown

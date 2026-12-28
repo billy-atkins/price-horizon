@@ -1,6 +1,6 @@
 ## Filling a Brief
 
-The builder fills a brief's blanks and adds nothing else. The brief sits in a fenced block, which takes no link, as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#a-references-link) has it.
+Fill only the blanks in the assigned brief. The brief sits in a fenced block, which takes no link, as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#a-references-link) has it.
 
 ## A Review's Brief
 
@@ -20,7 +20,7 @@ Work in the order of the list:
 
 ## A Research Brief
 
-All research a design hands off starts with the research brief, filled from the design as [`§ Filling a Brief`](#filling-a-brief) has a brief filled. Where the research is shared, each cold agent is given the brief with its own share, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) has research shared. The brief holds no part of the research's task, which that section holds. It states no part of the report's form, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has it. It names the form template that holds the form.
+Use the design script to fill this brief for each share under [`specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep`](/specs/methodology/design-workflow/builders-steps.md#researching-the-sweep). Check the selection before giving the reader the generated text. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) governs the limits of the brief.
 
 Where the research is the frame's sweep, the builder reads the filled blanks against the user's own words before the cold agent starts. Those are the words the design's Source and its steers quote. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has the sweep's Searches and places chosen from them. The brief:
 
@@ -32,14 +32,17 @@ Report: {report file}
 Entry: {the entry the research's check is logged as}
 Research Scope: {initial sweep or focused research, as the builder assigned it}
 Cause: {the research's cause, as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research and specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out name it, by the entry, report or key recording it}
-Places to read: {the Spec of Record address of each directly assigned place and the goals to judge there, one place to a line. The goals are those specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands has this research judge.}
-Share: {the Spec of Record address of each place of your share, one to a line; or none, where the research is not shared}
+Assigned places and goals: {the script's handoff for each assigned pair, or none for a search alone}
+Change evidence: {the shared inspection file containing the questions, supporting passages, search facts, edits and interrupted references, or none}
+Share: {each place of your share, one to a line; or none, where the research is not shared}
 Searches: {each Search, its key, what it is for, the goals it serves, its kind, requested start and count for meaning, already covered questions by place or none, its target, what it asks and, where the research is shared, the paths of your share it is narrowed to, one to a line}
 
 Work in the order of the list:
 - Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then the design document whole.
-- Read what each kind of search is for in .ai/skills/search-spec-of-record-scope/. Read when each target is asked in specs/methodology/working-files/checks-report/search.md § Search.
-- Do the research as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research sets it. Keep to the part specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: a judgment the builder hands off] gives you in it.
+- Read .ai/skills/search-spec-of-record-scope/ for the purposes of the search kinds.
+- Choose targets under specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks.
+- Do the research under specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research. Keep to the part specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: a judgment the builder hands off] gives you in it.
+- Judge each change under specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research.
 - Write the report from specs/methodology/working-files/checks-report/research-report-form-template.md, writing only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part gives the cold agent, and check them as that section has them checked before handing the report back.
 ```
 

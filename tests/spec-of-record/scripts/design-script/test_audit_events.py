@@ -57,7 +57,7 @@ def test_earlier_triage_kinds_are_read_only(fixtures, work, monkeypatch, capsys,
     (request_audit(path=".ai/tmp/audit-specs/./next.md"), "repository-relative"),
     (request_audit(path="/tmp/run.md"), "repository-relative"),
     (request_audit(path=".ai/tmp/design-specs/ferry-times-in-the-guide/audit-specs/run.md"), "under .ai/tmp/audit-specs/"),
-    (SPECS[:-1], "requires Settled Sub-scopes for specs only"),
+    (SPECS[:-1], "Settled Sub-scopes must name at least one sub-scope"),
     ([item for item in SPECS if not item.startswith("Audit Kind=")], "Audit Kind"),
     (CODE + ["Settled Sub-scopes=documentation"], "requires Settled Sub-scopes for specs only"),
     (audit_response("audit-failed", 8), "unknown audit Request: audit-requested-8"),
@@ -216,7 +216,7 @@ def test_second_request_can_supply_the_first_stamped_triage(fixtures, work, monk
     assert latest["specs"].entry == "audit-requested-2" and latest["specs"].triage == 1
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -264,3 +264,49 @@ def test_freeing_preserves_a_return_and_an_unanswered_request_without_the_files(
     assert attempts["audit-requested-1"].outcome is None
     assert attempts["audit-requested-2"].outcome == "audit-completed"
     assert attempts["audit-requested-2"].triage is None
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.parametrize("kind", ["deep", "full"])
+def test_a_new_specifications_request_requires_a_valid_selection(work, fixtures, monkeypatch, capsys, kind):
+    root = applying(work, fixtures)
+    refused(root, monkeypatch, capsys, request_audit(kind=kind),
+            "Deep requires" if kind == "deep" else "Audit Kind for specifications")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-selecting-repeated-rules")
+@pytest.mark.reads("design-script-settled.md", RUN)
+def test_a_substituted_reading_cannot_complete_the_request(work, fixtures, monkeypatch, capsys):
+    root = applying(work, fixtures)
+    entry = request_audit(kind="deep") + ["Requested Readings=citation-support"]
+    assert acted(monkeypatch, root, dd.log_entry, entry) == 0
+    project(work, fixtures, {RUN: SPECS_RUN})
+    ended_run(root, fixtures, record="ferry-run-selecting-repeated-rules")
+    refused(root, monkeypatch, capsys, audit_response("audit-completed"), "does not match its selection")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+def test_both_positions_survive_a_failure_and_retry(work, fixtures, monkeypatch):
+    import json
+    root = applying(work, fixtures)
+    dd.keep_files(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY, dd.evidence_revision(root))
+    requested = [{"kind": "targeted"}, {"kind": "deep", "include": ["all"]}]
+    for entry in (request_audit(kind="targeted") + ["Selected Runs=" + json.dumps(requested)],
+                  audit_response("audit-failed"), request_audit(path=NEXT, kind="targeted")):
+        assert acted(monkeypatch, root, dd.log_entry, entry) == 0
+    history = dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))
+    attempts, latest = dd.audit_history(history)
+    run = latest["specs"]
+    assert run.first == attempts["audit-requested-1"].entry
+    assert run.position == 0 and run.remaining[0]["reading"]["all"]
+    assert run.remaining[0]["scope"] == run.selection[0]["scope"]

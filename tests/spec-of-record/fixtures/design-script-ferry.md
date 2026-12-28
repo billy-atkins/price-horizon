@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** island-guide \
-    **Holds:** a guide to an island: a section The Ferry naming the north quay the ferry leaves from, and a section The Lighthouse naming its keeper \
+    **Holds:** a guide to an island: a section The Ferry naming the north quay the ferry leaves from, and a section The Lighthouse placing the lighthouse at the western point and naming its keeper \
     **Snippet:**
 
       ```markdown
@@ -119,6 +119,86 @@
       ## The Ferry
 
       The ferry leaves from the south pier.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      ```
+
+  - **Fixture:** island-guide-with-bench \
+    **Holds:** the guide with a bench at the quay and the same departure point \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      ## The Ferry
+
+      The ferry leaves from the north quay. A bench stands beside the gate.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      ```
+
+  - **Fixture:** island-guide-with-lighthouse-crossing \
+    **Holds:** the same ferry section, with a winter crossing time given under The Lighthouse \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      ## The Ferry
+
+      The ferry leaves from the north quay.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk. In winter the ferry leaves at dusk.
+      ```
+
+  - **Fixture:** island-guide-with-noon-crossing \
+    **Holds:** the ferry section with a daily departure time \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      ## The Ferry
+
+      The ferry leaves from the north quay every day at noon.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      ```
+
+  - **Fixture:** island-guide-with-weekday-crossing \
+    **Holds:** the ferry section with a weekday departure at the same hour \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      ## The Ferry
+
+      The ferry leaves from the north quay on weekdays at noon.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      ```
+
+  - **Fixture:** island-guide-with-hour-alone \
+    **Holds:** the ferry section with a departure hour alone \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      ## The Ferry
+
+      The ferry leaves from the north quay at noon.
 
       ## The Lighthouse
 

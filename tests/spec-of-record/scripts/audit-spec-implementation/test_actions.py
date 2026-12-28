@@ -106,7 +106,7 @@ def test_a_section_whose_child_alone_is_cited_is_a_reading_candidate(auditor, ap
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
 def test_empty_code_root_has_no_candidate(auditor, application, capsys):
     assert auditor.main(["audit-spec-implementation.py", "--list-candidates"]) == 0
-    assert "0 found" in capsys.readouterr().out
+    assert "0 found" in capsys.readouterr().out.splitlines()
 
 
 @pytest.mark.action("--prepare-assignment")
@@ -137,14 +137,14 @@ def test_missing_code_reading_catalog_refuses_an_assignment(auditor, work, capsy
 
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
-@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
-def test_existing_code_assignment_survives_a_second_request(auditor, work, fixtures, capsys):
+@pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest")
+def test_existing_code_assignment_survives_a_second_request(auditor, work, capsys, fixtures):
     path = work / ".ai/tmp/audit-spec-implementation/audit.assignment.json"
     path.parent.mkdir(parents=True)
-    path.write_text(fixtures["ferry-season-assignment"], encoding="utf-8")
+    path.write_text(fixtures["quay-assignment-pytest"], encoding="utf-8")
     assert auditor.main(["audit-spec-implementation.py", "--prepare-assignment", ".ai/tmp/audit-spec-implementation/audit.md"]) == 1
     assert "assignment already exists" in capsys.readouterr().out
-    assert path.read_text(encoding="utf-8") == fixtures["ferry-season-assignment"]
+    assert path.read_text(encoding="utf-8") == fixtures["quay-assignment-pytest"]
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]

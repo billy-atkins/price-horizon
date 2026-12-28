@@ -12,7 +12,7 @@ The coordinator fills each field of the audit assignment template, [`specs/metho
 | Field | Description |
 |---|---|
 | Audit And Revision | The audit kind, audited revision and report |
-| Scope | For a full audit, `code`. For a targeted audit, the change its run reads, from the revision its Base Revision names. For either kind, the reading methods governing its checks too |
+| Scope | For a full code audit, `code`. For a targeted audit, the change its run reads, from the revision its Base Revision names. For either kind, the reading methods governing its checks too |
 | Assignment | The units and judgments the reader owns |
 | Shared Comparisons | The relationships the reader judges or supplies evidence for |
 | Return | The place for results, evidence and outstanding judgments |
@@ -55,14 +55,33 @@ A pass allows a share the share size times the pass's size factor. [`§ An Audit
 
 ### A Share
 
-A share is what one reader is given: the judgments it answers, and everything it opens to answer them. The script packs the owed judgments into shares:
-- Each judgment is in exactly one share of a pass. Judgments with one fingerprint go in as one, naming every place it stands for, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has one reader answer them. So no two readers of a pass answer one question.
+The script packs judgments into shares after finding the pairs to compare. [`§ An Audit Assignment § A Share § Reuse of a Pair Search`](#reuse-of-a-pair-search) determines which searches it can reuse. A recovered pair needs the same judgment as a newly discovered pair.
+
+A share gives one reader its judgments and the material it opens to answer them. The script packs the owed judgments into shares:
+- Each judgment that fits goes to one reader in the pass. For judgments that can share an answer under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § A Shared Answer`](/specs/methodology/working-files/check-evidence.md#a-shared-answer), give that reader the common text once. Include the group name and each location's name so the reader can distinguish locations without another assignment. Only judgments still owed can enter a later pass under [`§ An Audit Assignment § An Audit's Run`](#an-audits-run).
 - The judgments of one check over one file go together where one share holds them all. More checks over the file join them while the share keeps room to read the file. Each check costs the share its entry cost, the figure `E` of [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share).
 - A unit's pairs go together while they fit. A unit with more pairs than one share holds has them spread over more shares, the unit in each.
-- A judgment too large for a share is a share of its own. Its unit alone may be too large, or its unit with what is read with it.
-- No other share gives its reader more to open than the pass allows, as [`§ An Audit Assignment § An Audit's Run`](#an-audits-run) has it. A share's size counts everything it gives its reader to open.
+- If a judgment and its required evidence exceed the limit even on their own, leave the judgment unanswered and report why.
+- No share gives its reader more to open than the pass allows, as [`§ An Audit Assignment § An Audit's Run`](#an-audits-run) has it. A share's size counts everything it gives its reader to open.
 
-For each judgment, a share holds the check with where its method is found, the unit, the exact place read with it and each other place its answer is for. Where a check compares a unit with the text it replaced, that place is the unit's text at the earlier revision. For each file, a share holds the script's candidates.
+For each judgment, a share holds the check with where its method is found, the unit, the exact place read with it and each other place its answer is for. Where a check compares a unit with the text it replaced, that place is the unit's text at the earlier revision. A share includes every candidate for the checks and lines it assigns. A candidate can depend on material outside the share. Selecting fewer files to read must preserve those dependencies.
+
+#### Reuse of a Pair Search
+
+The script decides whether to reuse a search for pairs of rule passages from these facts:
+- **Complete?** Did the search finish, even if it found no pair?
+- **Same target?** Does the search cover the same snapshot?
+- **Same scope?** Does it cover the same selection of files?
+- **Same rules?** Are the rules for discovering pairs unchanged?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Complete?, Same target?, Same scope?, Same rules? \
+**Default Output:** repeat the search \
+**Why:** Only a complete search with identical inputs establishes which pairs a reader must examine.
+
+| Complete? | Same target? | Same scope? | Same rules? | Search |
+|---|---|---|---|---|
+| true | true | true | true | reuse the result |
 
 ### The Limits of a Share
 
@@ -130,17 +149,17 @@ You are a cold agent reading one share of a Spec of Record audit of the specs. Y
 Share: {share file}
 Answers: {answers file}
 
-Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then your share file. The share names judgments. For each it gives the check and where its method is found, the unit and the exact place read with it. For each file it gives the script's candidates.
+Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then your share file. Keep these readings available. Request consecutive readings together when they fit the display in full.
 
 Then print what the share has you read:
 
 python -B .ai/skills/audit-specs/scripts/audit-specs.py --show-share {share file} --piece 1
 
-The first line says how many pieces there are. Print each piece in turn and read it whole. The pieces hold each check's method and rules, then each unit and each place in full. Write no script of your own to pull them out. Where a tool cuts a piece short, read the lines it left out from the file itself. Leave open each judgment whose method, unit or place you did not read whole.
+The first line gives the piece count. Read each piece once in order. Request consecutive pieces together when the display can show them in full. If it cuts off a piece, resume at the missing lines. Follow specs/methodology/semantic-check-methods/reading-units.md § Reading Units for a fixture with many tests or a change to a script.
 
 Read a check's method before you judge by it. Run no search for more to judge, as specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check has a reader read: the share holds everything you judge. You may search to confirm what a unit says about other text. Judge the files as they stand. Read what they replaced only where the share names it.
 
-Answer every judgment of your share. Write your answers to your answers file as you finish each file of the share, in the form specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers gives.
+A table of judgments names the unit in its file and the check above each judgment. A shared line range supplies evidence for each judgment named beside it. Answer each judgment as you finish its file under specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers. Leave a judgment open when you lack evidence.
 
 Other readers work beside you. In the folder of your share, open only your share, your answers file and helper files of your own. Keep each helper file there, its name opening with your share file's name. Run no other action of the audit's script and none of its code. The answers this project keeps are written by that code, and a reader's run could spoil them.
 

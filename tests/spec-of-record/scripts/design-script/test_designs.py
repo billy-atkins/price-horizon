@@ -320,7 +320,7 @@ def test_a_run_is_given_the_leaves_but_code_and_the_working_files():
     assert dd.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "other"]
 
 
-# the targeted audit is shown first, recommended, reading the change since the last commit, and the full audit beside
+# the targeted audit is shown first, recommended, reading the change since the last commit, and a current reading alongside it
 # it, then the sub-scopes either audit of the specs is given, the options in the canon's form
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -332,7 +332,9 @@ def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch,
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
     out = capsys.readouterr().out
     assert ("== show-audit-choice %s\nTargeted specs audit (Recommended): the change since %s, the last commit\n"
-            "Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:" % (NAME, dd.last_commit(root))) in out
+            "Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+            "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
+            "Sub-scopes for every specifications audit:\nChanged:" % (NAME, dd.last_commit(root))) in out
     assert "- A. Required only (Default)" in out and held(root) == before
 
 
@@ -342,7 +344,9 @@ def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch,
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_an_application_design_names_in_the_application_specs(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "application-design-targeting-the-architecture")
-    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- none\nRequired: application-specs\nOptions:\n"
+    assert ("Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+            "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
+            "Sub-scopes for every specifications audit:\nChanged:\n- none\nRequired: application-specs\nOptions:\n"
             "- A. Required only (Default)\n") in out and "core-canon" not in out
 
 
@@ -352,7 +356,9 @@ def test_audit_choice_places_an_overview_an_application_design_names_in_the_appl
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_a_canon_design_names_in_the_core_canon(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "canon-design-targeting-the-index")
-    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- none\nRequired: core-canon\nOptions:\n"
+    assert ("Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+            "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
+            "Sub-scopes for every specifications audit:\nChanged:\n- none\nRequired: core-canon\nOptions:\n"
             "- A. Required only (Default)\n") in out
 
 
@@ -385,8 +391,19 @@ def test_settled_choice_leaving_out_the_core_canon_an_overview_a_canon_design_na
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.action("--log-entry", "--show-audit-choice")
+@pytest.mark.action("--log-entry")
 @pytest.mark.passes
+def test_user_edit_records_the_overview(fixtures, work, monkeypatch):
+    root = a_design(work, fixtures, "ferry-design-applying")
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
+    assert "- **Entry:** user-edit-1" in (root / DESIGN).read_text(encoding="utf-8")
+    assert "specs/index.md" in dd.log_entries(dd.read(root / DESIGN))[-1][2]["Places"]
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--log-entry", "--show-audit-choice")
+@pytest.mark.passes("--show-audit-choice")
 def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overview(fixtures, work, monkeypatch, capsys):
     root = a_design(work, fixtures, "ferry-design-applying")
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
@@ -394,7 +411,9 @@ def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overvie
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
-    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
+    assert ("Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+            "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
+            "Sub-scopes for every specifications audit:\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
             "Options:\n- A. Required only (Default)\n") in capsys.readouterr().out
 
 
@@ -1215,7 +1234,7 @@ def test_form_reports_a_draft_leaving_another_files_part_citation_matching_no_pa
     assert "design plan step fares-by-age: docs/crossing.md, line " in out and "1 problem" in out
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports

@@ -88,7 +88,6 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
     assert "docs/tides/spring.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § What a Run Exits With
 @pytest.mark.action("--check-changed-files")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
@@ -162,10 +161,12 @@ def test_audit_bypassed_since_the_apply_passes(fixtures, work, monkeypatch, caps
 
 
 def full_run(work, fixtures, left=0):
-    """-> a project whose design logs a full audit of the specs over its documentation, requested, completed and
+    """-> a project whose design logs an earlier exhaustive audit of the specs over its documentation, requested, completed and
     triaged, the readers' run of it ended with all but the last `left` of its judgments answered."""
-    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN, "ferry-coverage-triage": TRIAGE,
+    root = project(work, fixtures, {"ferry-design-applying-its-audit-run": DESIGN, "ferry-coverage-triage": TRIAGE,
                                     "ferry-targeted-catalog": dd.spec_text.READING_CHECKS, "tide-limits": LIMITS})
+    dd.keep_files(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY, dd.evidence_revision(root))
+    project(work, fixtures, GUIDE)
     reader_run(root, ".ai/tmp/audit-specs/ferry.md", left=left)
     return root
 
@@ -244,7 +245,6 @@ def test_a_pass_with_no_verification_counts_only_from_a_result_of_the_audited_re
     assert gaps == [reason + ": " + case for reason in expected]
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -667,7 +667,7 @@ def test_rule_comparisons_remain_due_across_separately_assigned_files(work, fixt
         assert any(unit.startswith(f"{path}:{line}-{line} -> rule statements across the scope") for unit in omitted)
 
 
-# a project whose design applies to its guide: the reading table of three audits, the guide and a second
+# a project whose design applies to its guide: the Finished style reading table, the guide and a second
 # documentation file, the design given by the fixture holding its audit entries
 LIMITS = "specs/methodology/design-workflow/audit-assignment.md"
 TARGETED = {"ferry-targeted-catalog": dd.spec_text.READING_CHECKS, "ferry-guide-two-crossings": "docs/guide.md",
@@ -703,13 +703,13 @@ def changed_guide(root, fixtures, key):
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-targeted-and-full-audit-runs")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-targeted-and-exhaustive-audit-runs")
 @pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes", "targeted-run-triage")
 @LIMITS_READ
 def test_commit_rests_on_the_answers_a_targeted_audit_gave(fixtures, work, monkeypatch, capsys):
-    # the targeted run answered every judgment the change raises, so a full audit beside it whose run no report holds
+    # the targeted run answered every judgment the change raises, so an earlier exhaustive audit beside it whose run no report holds
     # leaves nothing owed
-    root = targeted_project(work, fixtures, "ferry-design-applying-its-targeted-and-full-audit-runs")
+    root = targeted_project(work, fixtures, "ferry-design-applying-its-targeted-and-exhaustive-audit-runs")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
     targeted_run(root, fixtures, 1, dd.last_commit(root))
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
@@ -762,39 +762,38 @@ def test_a_judgment_of_the_change_no_answer_accounts_for_is_refused(fixtures, wo
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-full-audit-run")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-exhaustive-audit-run")
 @pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
 @LIMITS_READ
-def test_a_change_the_logs_full_audit_left_unanswered_is_owed_by_each_judgment_it_raises(fixtures, work, monkeypatch, capsys):
-    root = targeted_project(work, fixtures, "ferry-design-applying-its-full-audit-run")
+def test_a_change_the_logs_historical_audit_left_unanswered_is_owed_by_each_judgment_it_raises(fixtures, work, monkeypatch, capsys):
+    root = targeted_project(work, fixtures, "ferry-design-applying-its-exhaustive-audit-run")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "no good answer as the files stand: " in out and "targeted audit neither run nor bypassed" not in out
+    import json
+    inventory = root / (".ai/tmp/design-specs/%s/audit-specs/commit-list.assignment.json" % NAME)
+    expected = json.loads(dd.read(inventory))["judgments"]
+    prefix = "no good answer as the files stand: "
+    reported = [line.partition(prefix)[2] for line in out.splitlines() if prefix in line]
+    assert expected and sorted(reported) == sorted(expected)
+    assert "targeted audit neither run nor bypassed" not in out
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-full-audit-run")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-exhaustive-audit-run")
 @pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
 @LIMITS_READ
-def test_a_full_audit_accounts_for_the_commit_by_the_answers_it_was_given(fixtures, work, monkeypatch):
+def test_a_historical_audit_accounts_for_the_commit_by_the_answers_it_was_given(fixtures, work, monkeypatch):
     # its answers on the text as it stands account for the change, with no targeted audit beside it
-    root = targeted_project(work, fixtures, "ferry-design-applying-its-full-audit-run")
+    root = targeted_project(work, fixtures, "ferry-design-applying-its-exhaustive-audit-run")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
     reader_run(root, ".ai/tmp/audit-specs/full.md")
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-@pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
-@pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
-@LIMITS_READ
-def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(fixtures, work, monkeypatch):
+def targeted_handback(work, fixtures, monkeypatch):
     root = targeted_project(work, fixtures, "ferry-design-applying")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
     path = ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
@@ -804,6 +803,43 @@ def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(f
     reader_run(root, path, dd.last_commit(root))
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")) == 0
     project(work, fixtures, {"audit-report-finding-nothing": TRIAGE})
+    return root
+
+
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--stamp-settled-report")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
+@LIMITS_READ
+def test_the_triage_of_a_targeted_run_is_stamped(fixtures, work, monkeypatch):
+    root = targeted_handback(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    assert dd.report_stamp(dd.read(root / TRIAGE)) is not None
+
+
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
+@LIMITS_READ
+def test_the_triage_of_a_targeted_run_is_entered(fixtures, work, monkeypatch):
+    root = targeted_handback(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
+    assert "- **Entry:** audit-triaged-1" in (root / DESIGN).read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
+@LIMITS_READ
+def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(fixtures, work, monkeypatch):
+    root = targeted_handback(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0

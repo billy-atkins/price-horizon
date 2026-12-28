@@ -948,7 +948,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its problem that the guide `names the ferry without saying when it runs`, its one goal the guide saying when the ferry runs, its frame a case of a visitor planning a crossing, a principle that a visitor can find the current times in the guide and an outcome that a visitor can choose a crossing from the guide alone, its one step stating the times in `docs/guide.md § The Ferry`, and a log of three entries: entered, goals-agreed and plan-change \
+    **Holds:** the unstamped design ferry-times-in-the-guide in progress at version 1.0.1. The guide `names the ferry without saying when it runs`. Its frame covers a visitor planning a crossing and finding current times in the guide. The step stating the times in `docs/guide.md § The Ferry` links its Objective section-gives-the-first-and-last-crossing to the goal guide-says-when-the-ferry-runs and the Frame Outcome crossing-planned-from-the-guide. The log records entered, goals-agreed and plan-change. \
     **Snippet:**
 
       ```markdown
@@ -1561,7 +1561,7 @@
       ```
 
   - **Fixture:** ferry-design-agreed-undrafted \
-    **Holds:** the ferry design at 1.0.0 with both agreements recorded and drafting still open, its log opening with the history-started entry of a new design \
+    **Holds:** the ferry design at 1.0.0 with both agreements recorded and drafting still open, its log opening with the history-started entry of a new design, with no design dependencies and no validation stamp \
     **Snippet:**
 
       ```markdown
@@ -2735,7 +2735,16 @@
         - **Name:** ferry-times-stated \
           **What:** `specs/architecture.md` \
           **Why:** The overview names the ferry and gives no time. \
-          **Depends On Steps:** none
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** ferry-time-listed \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The overview gives the ferry departure time.
       ```
 
   - **Fixture:** canon-design-targeting-the-index \
@@ -2760,7 +2769,16 @@
         - **Name:** ferry-times-stated \
           **What:** `specs/index.md` \
           **Why:** The index names the ferry and gives no time. \
-          **Depends On Steps:** none
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** ferry-time-listed \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The index gives the ferry departure time.
       ```
 
   - **Fixture:** code-design-drafted \
@@ -3064,7 +3082,7 @@
       ```
 
   - **Fixture:** ferry-design-applying \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Validated a stamp current with its content, and a log of five entries: entered, goals-agreed, plan-change, plan-approval and apply \
+    **Holds:** the design ferry-times-in-the-guide targeting `docs/guide.md § The Ferry` in the documentation scope with Frame Outcome crossing-planned-from-the-guide, applying at version 1.0.1, its Validated a stamp current with its content, and a log of five entries: entered, goals-agreed, plan-change, plan-approval and apply \
     **Snippet:**
 
       ```markdown
@@ -3288,7 +3306,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-and-the-tides \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its one step naming the guide and, as created under, the folder docs/tides/, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its one step naming the guide and, as created under, the folder docs/tides/, and a log of five entries ending in apply with no user edit outside the step \
     **Snippet:**
 
       ```markdown
@@ -3634,7 +3652,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-its-audit-run \
-    **Holds:** the ferry design applying with a requested, completed and triaged specs audit over documentation \
+    **Holds:** the ferry design applying with a requested, completed and triaged specs audit over documentation, all three entries naming .ai/tmp/audit-specs/ferry.md \
     **Snippet:**
 
       ```markdown
@@ -10718,8 +10736,8 @@
                 ````
       ``````
 
-  - **Fixture:** ferry-design-applying-its-targeted-and-full-audit-runs \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of five entries ending in apply, then a targeted run's audit-specs entry and a full audit's beside it settling documentation \
+  - **Fixture:** ferry-design-applying-its-targeted-and-exhaustive-audit-runs \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of five entries ending in apply, then a targeted run's audit-specs entry and an earlier exhaustive audit's beside it settling documentation \
     **Snippet:**
 
       ```markdown
@@ -10991,8 +11009,8 @@
       Nothing the research found is left out.
       ```
 
-  - **Fixture:** ferry-design-applying-its-full-audit-run \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of five entries ending in apply, then a full audit's audit-specs entry settling documentation \
+  - **Fixture:** ferry-design-applying-its-exhaustive-audit-run \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of five entries ending in apply, then an earlier exhaustive audit's audit-specs entry settling documentation \
     **Snippet:**
 
       ```markdown
@@ -11242,6 +11260,33 @@
       See `§ Quay`.
       ```
       ````
+
+  - **Fixture:** ferry-research-after-two-applies \
+    **Holds:** a log with a research report from the first apply, a second apply and its review, and both returns to drafting \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1
+
+        - **Entry:** handed-off-judgment-1
+
+        - **Entry:** entered-1 \
+          **Reason:** sent back
+
+        - **Entry:** plan-approval-1
+
+        - **Entry:** apply-2
+
+        - **Entry:** post-apply-review-1
+
+        - **Entry:** entered-2 \
+          **Reason:** sent back
+      ```
 
   - **Fixture:** ferry-plan-before-reading \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its log holding history-started, entered, goals-agreed, frame-agreed and plan-change, and no entry of a reading \

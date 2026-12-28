@@ -4,6 +4,7 @@ what a run of the tests and the scripts starting one share: the run's folder, it
 line stands, in a fenced block or under a heading, and the form a Spec of Record address takes are the one reading's, which each
 function here gives in the shape its callers read. Every skill's script reads the project through it."""
 import fnmatch
+import functools
 import os
 import re
 import subprocess
@@ -224,6 +225,22 @@ class CommitTree:
         return set(self.store.get("tracked", self.store["files"]))
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
+def audit_read(operation, *args, **kwargs):
+    """Retry a busy file at the operation that needs it. Never substitute an empty or cached input."""
+    import errno
+    import time
+    for delay in (0.05, 0.2, None):
+        try:
+            return operation(*args, **kwargs)
+        except OSError as error:
+            if delay is None or not (isinstance(error, (PermissionError, BlockingIOError))
+                                     or error.errno in (errno.EBUSY, errno.ETXTBSY)
+                                     or getattr(error, "winerror", None) in (32, 33)):
+                raise
+            time.sleep(delay)
+
+
 class FileTree(CommitTree):
     """Files held in memory by their paths from the tree's root, a path of the tree as CommitTree gives one: what the
     audit reads a folder's files into once, and what a test hands a check in place of a folder. `files` maps each path to
@@ -241,18 +258,19 @@ class FileTree(CommitTree):
 
     @classmethod
     def of_folder(cls, root):
-        """-> a folder's files read once: every file version control tracks and every untracked file it does not
-        ignore, or, under no version control, every file but the working files' scratch spaces."""
+        """Read tracked and unignored files, or the unpacked project. Stack exclusions need no content."""
         root = Path(root)
-        held, listed = tracked(root), tracked(root, others=True)
+        held, listed = file_inventory(root)
+        tree = scope_tree(root)
         if listed is None:
-            listed = {f.relative_to(root).as_posix() for f in root.rglob("*")
-                      if f.is_file() and not f.relative_to(root).as_posix().startswith(SCRATCH_SPACE)}
+            listed = {p for _, p in files_under(root, root, (SCRATCH_SPACE,), tree.excluded_from_code)}
         files = {}
         for p in sorted(listed):
+            if tree.excluded_from_code(p):
+                continue
             try:
-                files[p] = (root / p).read_bytes()
-            except OSError:
+                files[p] = audit_read((root / p).read_bytes)
+            except FileNotFoundError:
                 continue  # listed by version control and gone from the working tree
         return cls(files, held if held is not None else set(files))
 
@@ -273,6 +291,48 @@ def posix_join(base, rel):
         else:
             out.append(part)
     return "/".join(out)
+
+
+def file_inventory(root):
+    """Return the tracked set and the complete visible set from one Git listing.
+    The question mark marks an untracked path. NUL separators keep path spelling intact."""
+    def has_repository():
+        ceilings = {os.path.normcase(os.path.abspath(p))
+                    for p in os.environ.get("GIT_CEILING_DIRECTORIES", "").split(os.pathsep) if p}
+        folder = Path(root).resolve()
+        for path in (folder, *folder.parents):
+            if path != folder and os.path.normcase(str(path)) in ceilings:
+                break
+            if (path / ".git").exists():
+                return True
+        return False
+
+    def inventory():
+        try:
+            result = subprocess.run(["git", "ls-files", "-t", "-z", "--cached", "--others", "--exclude-standard"],
+                                    cwd=root, capture_output=True, **NO_WINDOW)
+        except FileNotFoundError:
+            if not has_repository():
+                return None
+            raise
+        if not result.returncode:
+            return result.stdout
+        reason = result.stderr.decode("utf-8", "replace").strip()
+        if "not a git repository" in reason.lower() and not has_repository():
+            return None
+        raise PermissionError(f"cannot list files in {root}: {reason}")
+
+    output = audit_read(inventory)
+    if output is None:
+        return None, None
+    held, listed = set(), set()
+    for item in output.split(b"\0"):
+        if item:
+            path = os.fsdecode(item[2:])
+            listed.add(path)
+            if item[:1] != b"?":
+                held.add(path)
+    return held, listed
 
 
 def tracked(root, others=False):
@@ -387,8 +447,10 @@ FIXTURE_FILES = "fixture-files"
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 READING_CHECKS = "specs/methodology/semantic-check-methods/specification-reading-checks.md"
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 CODE_READING_CHECKS = "specs/methodology/code-reading-checks.md"
 # Each skill is responsible only for its own methodology table.
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 OWNED_CHECK_TABLES = {
     "audit-specs": ("specs/methodology/audit-script-checks.md", "Audit Script Checks"),
     "audit-spec-implementation": (CODE_READING_CHECKS, "Code Reading Checks"),
@@ -622,6 +684,7 @@ def run_sub_scopes():
 # the script's copy of the working files the table of their home names, a directory's ending in a slash, held to that
 # table by the audit's check so a difference is reported for the user to review; the paths every skill writes to
 SCRATCH_SPACE = ".ai/tmp/"
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 WORKING_FILE_PATHS = (".ai/plans/", ".ai/follow-ups.md", SCRATCH_SPACE)
 
 
@@ -664,6 +727,61 @@ def serving_table(text, problems):
         return values, rows, conditions, outcome
     problems.append("the tree's home holds no table placing a file serving several sub-scopes")
     return None
+
+
+@functools.lru_cache(maxsize=128)
+def exclusion_patterns(entries):
+    """Compile project-relative stack entries once for a traversal. A match ends at a path boundary."""
+    patterns = []
+    for entry in entries:
+        parts = entry.rstrip("/").split("/")
+        if not entry or "" in parts or any(part in (".", "..") for part in parts):
+            continue
+        while len(parts) > 1 and parts[-1] == "**":
+            parts.pop()  # prune a matched directory before attempting to enumerate its descendants
+        expression = ""
+        for i, part in enumerate(parts):
+            if part == "**":
+                if i == len(parts) - 1:
+                    expression += ".*"
+                else:
+                    expression += "(?:[^/]+/)*"
+            else:
+                expression += re.escape(part).replace(r"\*", "[^/]*")
+                if i < len(parts) - 1:
+                    expression += "/"
+        patterns.append(expression)
+    return re.compile("(?:" + "|".join(patterns) + ")(?:/|$)") if patterns else None
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+def excluded_path(path, entries):
+    """A file and the descendants of an excluded directory have the same status, independent of file access."""
+    pattern = exclusion_patterns(tuple(entries))
+    return bool(pattern and pattern.match(path))
+
+
+def files_under(base, root, excluded=(), skip=None):
+    """Walk files in a checkout or a preserved tree. Reject an excluded name before inspecting its target."""
+    def omitted(name):
+        return ".git" in name.split("/") or excluded_path(name, excluded) or (skip and skip(name))
+
+    if isinstance(base, CommitTree):
+        for file in base.rglob("*"):
+            if not omitted(file.rel) and file.is_file():
+                yield file, file.rel
+        return
+
+    def unreadable(error):
+        raise error
+
+    for folder, folders, files in os.walk(base, onerror=unreadable):
+        prefix = Path(folder).relative_to(root)
+        folders[:] = sorted(name for name in folders if not omitted((prefix / name).as_posix()))
+        for name in sorted(files):
+            rel = (prefix / name).as_posix()
+            if not omitted(rel):
+                yield root / rel, rel
 
 
 class ScopeTree:
@@ -731,12 +849,17 @@ class ScopeTree:
         path = path.rstrip("/")
         return path == named.rstrip("/") or (named.endswith("/") and path.startswith(named))
 
+    def excluded_from_code(self, path):
+        """A stack pattern applies beneath the declared roots alone, including in a whole-project walk."""
+        return (any(self._names_path(p, path) for p in self.named.get(CODE, ()))
+                and excluded_path(path, self.excluded.get(CODE, ())))
+
     def scope_naming(self, path):
         """-> the scope whose Named By names path, the one naming it most closely where a directory one scope names holds
         a path another names; None for a file no scope names."""
         best = None
         for scope in self.names:
-            if any(self._names_path(x.rstrip("/") + "/", path) for x in self.excluded.get(scope, ())):
+            if excluded_path(path, self.excluded.get(scope, ())):
                 continue
             for named in self.named.get(scope, ()):
                 if self._names_path(named, path) and (best is None or len(named.rstrip("/")) > best[0]):
@@ -762,15 +885,16 @@ class ScopeTree:
         return [p for p in paths if not any(o != p and p.startswith(o + "/") for o in paths)]
 
     def walk(self, paths):
-        """-> each file standing at or under the paths given, by its path from the root, a cache's files aside."""
+        """List the declared paths without entering an excluded directory or a cache."""
         out = set()
         for p in {p.rstrip("/") for p in paths}:
+            if self.excluded_from_code(p):
+                continue
             base = self.root / p
             if base.is_file():
                 out.add(p)
             elif base.is_dir():
-                out.update(f.relative_to(self.root).as_posix() for f in base.rglob("*")
-                           if f.is_file() and "__pycache__" not in f.parts)
+                out.update(rel for _, rel in files_under(base, self.root, ("**/__pycache__",), self.excluded_from_code))
         return sorted(out)
 
     def test_sets(self):

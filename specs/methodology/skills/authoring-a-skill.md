@@ -116,6 +116,8 @@ A script's tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/
 
 Compare each promised result with an assertion that would fail for a plausible defect. Branch coverage identifies decisions that execution reached and the paths it missed. A passing assertion establishes only the result it distinguishes.
 
+**Performance measurements.** A separate benchmark may time operations, count work and compare measurements with a recorded baseline. Its workload checks establish that the inputs, results and coverage remain comparable. It can reject a changed workload or an exceeded budget. It gives no credit for a script check or action. A functional guarantee needs an independent pytest case even when the benchmark relies on that behavior.
+
 **Where the tests stand.** The tests stand under [`tests/spec-of-record/`](/tests/spec-of-record). The registered runner's settings, `pytest.ini`, and what every test is handed, `conftest.py`, stand in the folder itself and nowhere else. The tests' code stands under `scripts/`. [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) gives the scopes the folder's files lie in. No file kept under the folder carries the name of an agent instructions file, `AGENTS.md` ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)), so nothing looking for such a file by its name finds one there.
 
 **The runner.** pytest ([`specs/methodology/external-references.md § External References [Name: pytest]`](/specs/methodology/external-references.md#external-references)) runs the tests. It finds, selects and runs each test, and writes the run's report. A test is written for pytest and uses pytest's own means for each thing pytest gives: finding and naming a test, handing a test what it needs, marking it, and running code before and after it. No set of tests holds a runner of its own.
@@ -282,26 +284,71 @@ A run taking the turn moves through its states:
     **Type:** boolean \
     **Means:** whether a child run holds its mark in any folder of the project, those inside designs' folders included
 
+##### Script Checks
+
+**Records:**
+  - **Name:** test-results-read-from-the-report \
+    **Tests:** each result is traceable to the original complete JUnit evidence for that case. A missing, inconsistent or malformed report cannot establish a pass. The design script reports any required execution that could not produce a valid report \
+    **Reads:**
+      - `canon-specs`
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
+
 #### When Script Tests Run
 
-**Selection inputs.** The design script's `--check-tests` selects the tests and runs them. The audit assignment is the report's case inventory identified by `SPEC_OF_RECORD_AUDIT_REPORT`. The apply copy is the project snapshot saved when applying began. A script's inputs include its implementation, its tests, the runner configuration, shared setup, fixtures and the forms it reads. A change to a cited rule reaches the tests and implementations linked to that rule. The builder checks whether their expectations still express the rule. A passing test alone cannot answer that question.
+**Selection inputs.** The design script's `--check-tests` selects the tests and runs them. For an audit, `SPEC_OF_RECORD_AUDIT_REPORT` identifies the report whose run supplies the case inventory. The apply copy is the project snapshot saved when applying began. A script's inputs include its implementation, its tests, the runner configuration, shared setup, fixtures and the forms it reads. A change to a cited rule reaches the tests and implementations linked to that rule. The builder checks whether their expectations still express the rule. A passing test alone cannot answer that question.
 
-**Targeted tests.** The builder recommends targeted tests to the user. The design script selects them, from the source [`§ Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline`](#test-selection-baseline) gives. For a design, it compares each case with its last verified inputs. It works out the affected paths from the design baseline too, which catches new dependencies. It keeps each obligation an earlier attempt left unresolved. Its selection includes additions, deletions, renames, changes to shared inputs and indirect readers. Where it cannot bound the affected set, it requires the whole suite. A removed case supplies no evidence for another case.
-
-**Full execution.** A full run is an explicit choice. Set `SPEC_OF_RECORD_FULL_TESTS=1` for that invocation only. A full test request selects every current case for fresh execution once. Later fixes return to targeted selection unless the user asks again. A request for a full run of the tests asks for no full audit.
+**Selecting the cases.** The builder recommends targeted tests. The design script chooses cases under [`§ Authoring a Skill § Script Tests § When Script Tests Run § The Cases to Run`](#the-cases-to-run). A request to run all tests leaves the choice of audit unchanged.
 
 **Path validation.** `--check-tests` is given the paths of changed files, never a design. It decides every path before it runs a test, as [`§ Authoring a Skill § Script Tests § When Script Tests Run § A Path Given to the Tests`](#a-path-given-to-the-tests) has each decided. It reports each refused path with its reason. Any refusal prevents execution. This keeps an invalid request from appearing to pass. The output of `--check-tests` names each script whose tests it ran.
 
-**Coverage checks.** Coverage is checked even where all required results are reused. For each affected script, require passing and reporting cases for every action, Script Check and check with a table entry. Reject markers naming an action, Script Check or section absent from the script ([`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks)). The reporting case of an action that checks is one where it finds what it checks for. An action that shows tells two states apart, as a search tells finding a place from finding none. Its passing case shows the first. It has two kinds of reporting case. In one it shows the second state, as a search shows that it finds no place. In the other it refuses what it is given. Determine which implementations are affected on either side of the change, including those reached solely through removed or renamed tests, declarations or directories. For each surviving implementation, derive its required checks and actions independently of the remaining test sets. Report every missing required association, even if collection finds no case or the last set disappeared. A script without any coverage obligation may have no tests. Report that absence when the script changes. The design script's `--show-test-coverage` shows the same for every script of the skills when asked, a script holding no tests among them, and fails nothing.
+**Coverage checks.** The design script identifies the affected implementations on both sides of the change, including those reached only through removed or renamed tests, declarations or directories. For each surviving implementation it applies [`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks-1), even when it reuses every result. It derives the obligations from the implementation independently of the remaining test sets. It reports every gap even if collection finds no case or the last set disappeared. For a changed script with no coverage obligation, the script reports an absence of tests for information. Its `--show-test-coverage` gives the same account for every script, including those without tests, and fails nothing.
 
-**Folder checks.** A change under [`tests/spec-of-record/`](/tests/spec-of-record) triggers the folder checks even when no case executes. So does each request covering a script with tests. The folder checks are:
-- No file in the folder carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks)).
-- The fixture index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)).
-- Each fixture file holds fixtures in their declared form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)).
-- At least one test of some set reads each fixture, and each fixture a test names stands ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks)).
-- Comments and docstrings in tests name the canon only in a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#script-checks)).
+A checking action reports when it finds what it checks for. An action that shows information passes when it displays the requested state or result. It reports when it displays the alternative or refuses the input. A search passes when it finds a match. It reports when it finds none.
 
-**In a design and outside one.** The first applied self-review completes its semantic checks, and all report checks independent of test results, before it starts script tests. So does each pass proving fixes, those after post-apply review and after audit among them. A pass whose checks find a flaw or a harmful nit runs no script tests, since its fix would have them run again. Any change to reviewed work reopens the affected checks. `--stamp-settled-report` verifies the required cases before stamping, and [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) says what prevents a stamp. Outside a design, a direct edit of one of a script's files has its tests run before the user approves the edit, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits) has a direct edit made. A change to a script changes its tests in the same change.
+**Folder checks.** The design script decides whether to check the tests folder independently of the number of cases that execute.
+- **Tests changed?** Whether a path under [`tests/spec-of-record/`](/tests/spec-of-record) changed.
+- **Tested script covered?** Whether the request covers a script with tests.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Tests changed?, Tested script covered?
+
+| Tests changed? | Tested script covered? | Run folder checks |
+|---|---|---|
+| true | - | true |
+| false | true | true |
+| false | false | false |
+
+The folder checks are:
+- [`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks-1)
+- [`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks-1)
+- [`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks-1)
+- [`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks-1)
+- [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#script-checks)
+
+**In a design and outside one.** The builder completes the semantic checks and the report checks independent of test results before starting script tests in each applied self-review pass, including passes proving fixes. The builder takes in those results under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). A flaw or harmful nit ends the pass before script tests because the fix would require another run. Any change to reviewed work reopens the affected checks. `--stamp-settled-report` verifies the required cases before stamping. [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) says what prevents a stamp. Outside a design, a direct edit of one of a script's files has its tests run before the user approves the edit, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits) has a direct edit made. A change to a script changes its tests in the same change.
+
+##### The Cases to Run
+
+The design script starts with the source [`§ Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline`](#test-selection-baseline) gives.
+- **Audit cases?** Whether the source is the audit's case inventory.
+- **Full run requested?** Whether the user chose fresh execution of the whole suite for this invocation. Set `SPEC_OF_RECORD_FULL_TESTS=1` for that invocation alone.
+- **Affected set known?** Whether the script can bound the cases the changes affect.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Audit cases?, Full run requested?, Affected set known?
+
+| Audit cases? | Full run requested? | Affected set known? | Selection |
+|---|---|---|---|
+| true | - | - | the cases in the inventory |
+| false | true | - | every current case for fresh execution |
+| false | false | false | every current case |
+| false | false | true | the affected cases |
+
+For a design the script compares each case with its last verified inputs. It also checks paths against the design baseline to catch new dependencies. Additions, deletions, renames, changes to shared inputs and indirect readers all count. The script keeps each obligation an earlier attempt left unresolved. A removed case supplies no evidence for another case.
 
 ##### A Path Given to the Tests
 
@@ -325,7 +372,7 @@ A path given to `--check-tests` is taken or refused by its answers to the questi
 
 The source says which cases or changed files the design script starts from:
 - `paths` is the files whose paths it is given.
-- `assignment` is the cases the audit's assignment holds.
+- `assignment` is the case inventory for the audit identified by `SPEC_OF_RECORD_AUDIT_REPORT`.
 - `commit` is the files changed since the last commit, working files aside.
 - `copy` is the files changed since the apply copy was saved.
 - `all` is every file of the project.
@@ -478,7 +525,7 @@ Each scoped check lists its associated case identities, including an empty list 
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`, `--stamp-settled-report`
 
   - **Name:** each-script-check-and-action-held-by-a-test \
-    **Tests:** each check a unit of a script carries out is held by tests where it passes and where it reports. The check is read from the unit's canon-spec annotation, which names the check's record, or the section its table entry enforces where the check has no record. The tests cite the same place, and stand in the sets [`§ Authoring a Skill § Script Tests`](#script-tests) has a check's tests stand in. Where a script holds tests, each action it states is held the same two ways, by tests marked with the action. The script states its actions in the form that section gives. No test names a check, a section or an action its script does not hold. No test's citation counts as a unit's, as that section has it \
+    **Tests:** each check a unit of a script carries out is held by tests where it passes and where it reports. The check is read from the unit's canon-spec annotation, which names the check's record, or the section its table entry enforces where the check has no record. The tests cite the same place, and stand in the sets [`§ Authoring a Skill § Script Tests`](#script-tests) has a check's tests stand in. Each action the script states is held the same two ways by tests marked with the action. The script states its actions in the form that section gives. No test names a check, a section or an action its script does not hold. No test's citation counts as a unit's, as that section has it \
     **Reads:**
       - `canon-specs`
 
@@ -519,16 +566,6 @@ Each scoped check lists its associated case identities, including an empty list 
     **Reads:**
       - `canon-specs`
       - `fixture-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
-
-  - **Name:** test-results-read-from-the-report \
-    **Tests:** each result is traceable to the original complete JUnit evidence for that case under [`§ Authoring a Skill § Script Tests § A Run`](#a-run). A missing, inconsistent or malformed report cannot establish a pass. The design script reports any required execution that could not produce a valid report \
-    **Reads:**
-      - `canon-specs`
-      - `working-files`
 
     **Carried Out By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`

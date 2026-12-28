@@ -1,11 +1,17 @@
 ## Parts of a Check's Report
 
-A check's report records what a check of a design found, and how its findings were settled. It records too what the builder read, searched, traced and asked in the check. A report of research records how each area the cold agent read bears on the design. So one agent's context never holds alone what a later step, a later round, a review or a new session needs. The design script checks each record against what it works out from the files.
+A check's report records what a check of a design found, and how its findings were settled. It records too what the builder read, searched, traced and asked in the check. A report of research distinguishes the comparison of a change from a full assessment. So one agent's context never holds alone what a later step, a later round, a review or a new session needs. The design script checks each record against what it works out from the files.
 
-**The reports the form reaches.** The form reaches every report a design's log entry names, and no other file. Each such report takes its parts from this section's table and its records from the same record types. The kinds table of [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) gives each entry's Report, which is one of these:
-- a review's report, recording a cold reviewer's check of the design;
-- the builder's own report, recording its Design, Refactor, Refine pass, its self-review, or a judgment it handed off to a cold agent;
-- the builder's triage of an audit, holding each audit finding it settles.
+**The reports the form reaches.** The form reaches every report a design's log entry names, and no other file. Each such report takes its parts from the table keyed by Part and its records from the same record types. The kinds table of [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) gives each entry's Report.
+
+**Reference Key:** Report \
+**Required:** Check
+
+| Report | Check |
+|---|---|
+| review | the cold reviewer's examination of the design |
+| builder | a Design, Refactor, Refine pass, a self-review or a judgment handed to a cold agent |
+| audit triage | the builder's settlement of the audit findings |
 
 Each kind says whose check a report records and which checks read it. [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) says who writes each part.
 
@@ -28,6 +34,7 @@ A report's parts, in their order, each part's Holds citing the rule whose result
 | Frame Judgments | `## Frame Judgments`, a record section of Frame Judgments | where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires frame judgments | the wording, answer and reason for every case, principle and Frame Outcome, as [`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment) has a judgment made |
 | Findings | `## Findings`, a record section of Findings ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)) | where the check found anything | each finding. A reviewer reports one as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review) has it reported. It weighs one as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) has it weighed. An audit's triage holds one as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) has it held |
 | Searches | `## Searches`, a record section of Searches ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search)) | where a search was run | each search the builder or a reviewer ran for its own check, and each a cold agent ran doing research. A search seeks a fact's home, as [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) has one sought. It finds every place a tactical fix's defect stands, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) has the fix made. A cold agent makes research's searches as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) has them made |
+| Change Comparisons | `## Change Comparisons`, a record section of Change Comparisons ([`§ Parts of a Check's Report § Change Comparison`](#change-comparison)) | where a cold agent has compared a change | each comparison of the assigned change, including the search for questions the recorded answers omit, under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research) |
 | Read Assessments | `## Read Assessments`, a record section of Read Assessments ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment)) | where research assessed at least one area | each area the cold agent doing the research assessed, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) has research assessed |
 | Traces | `## Traces`, a record section of Traces ([`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace)) | where whoever made the check traced a mechanism | each trace. A mechanism is traced as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](/specs/methodology/design-workflow/design-refactor-refine.md#tracing-a-mechanism) has it traced. Whether the design's goals and frame cover it is asked as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) has it asked |
 | Check Inventory | `## Check Inventory`, text | for an applied self-review | the revision, scope and independently identified judgments under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) |
@@ -38,6 +45,79 @@ A report's parts, in their order, each part's Holds citing the rule whose result
 | Script Output | `## Script Output`, text | where the report is a self-review's | what the design script's checks gave, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks`](/specs/methodology/design-workflow/design-refactor-refine.md#the-self-reviews-script-checks) has the part hold it. Over applied work, it holds the digest of each unit too, as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has them written |
 | Causes | `## Causes`, a record section of Causes ([`specs/methodology/working-files/checks-report/cause.md § Cause`](/specs/methodology/working-files/checks-report/cause.md#cause)) | where [`§ Parts of a Check's Report § When a Report Holds Causes`](#when-a-report-holds-causes) requires them | the round's causes, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](/specs/methodology/design-workflow/design-refactor-refine.md#propose) has them stated |
 | Settlement | `## Settlement`, with the fields [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement) gives | once the report is validated | how the check ended, where the report owes the statement. The earlier reports are read as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading the Earlier Reports`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-the-earlier-reports) has them read. The builder reads at settling as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has it read. Each finding is justified as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has it justified. Its settling is recorded as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](/specs/methodology/design-workflow/design-refactor-refine.md#propose) has it recorded. Each call is made as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides) gives it. After the plan's approval, a finding is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it settled |
+
+### Change Comparison
+
+A cold agent records a comparison in the research report's Change Comparisons. Each assignment identifies the question, its goal and the area it concerns. A comparison about discovery covers a goal in the assigned area even where the reader finds no new question. The script gives each assignment a key and binds it to the inputs under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict). A comparison that calls for a reading leaves that reading due under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Change Comparisons \
+**Reference Key:** Comparison
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Comparison | true | true | | text | the key of the assignment for this question on this change |
+| Goal | false | true | | text | the goal the question concerns |
+| Area | false | true | | text | the assigned place, as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) gives a place |
+| Source | false | true | | text | the original report, area and goal, the answer reference where one was assigned, and the last verified comparison if any, or `none` for discovery |
+| Change | false | true | | text | the identity of the verified change, including both states and the entire set of edits considered together |
+| Result | false | true | | "stands", "reread", "first reading", "no reading" | the reading due under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research) |
+| Questions | false | when the result calls for a first or fresh reading | | a list of [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#question-for-reading) | the distinct questions the reading must answer, one to a record |
+| Interrupted Questions | false | when replacing unfinished work | | a list of [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#interrupted-question) | how each earlier question is accounted for on the new inputs |
+| Reason | false | true | | text | why the change has this effect on the question or raises no question, with the grounds in the compared inputs |
+
+Discovery covers new questions in old passages as well as new places. The reader distinguishes a new question from another wording of an earlier one. Compare each earlier answer separately under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). A decision applies to the state examined. The take-up protects the comparison under [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part).
+
+#### Question for Reading
+
+A question sits in one comparison's Questions. Its key within the comparison distinguishes claims even where their goal and area coincide. A reference to one question gives the comparison report's entry, the comparison key and the question key in that order. Each current reference receives one answer. Record a retained answer under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#interrupted-question). For a new verdict cite the reference under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Questions for Reading \
+**Reference Key:** Question
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Question | true | true | | text | a distinct key within the comparison |
+| Place | false | true | | text | the place of the claim as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) names it |
+| Claim | false | true | | text | what the reader must establish about the claim for the goal |
+
+#### Interrupted Question
+
+The script keeps an unfinished assignment and its returns when inputs change. It stops accepting live returns against the earlier inputs. The reader resumes under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). Repeat a comparison that was never returned.
+
+The script supplies the interrupted questions, including returned parts of an incomplete replacement. Account for each earlier claim once. A completed first answer stands on its own. Compare it in the ordinary way.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Interrupted Questions \
+**Reference Key:** Earlier
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Earlier | true | true | | text | the full earlier question reference under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#question-for-reading) or the direct assignment key |
+| Current | false | true | | text | the corresponding question keys of this comparison, one per item, or `none` where the question falls away or the original answer stands |
+| Retained | false | true | | text | the protected return for Earlier and the one current key it answers, or `none` |
+| Reason | false | true | | text | why the current questions cover this claim or why it no longer needs reading. For a retained return, why the changes since that return leave its answer and grounds intact |
+
+##### Retaining a Partial Answer
+
+An interrupted replacement may have returned answers for only some of its assigned questions.
+
+###### Eligibility of a Partial Answer
+
+Decide retention for each return separately. Support is verified only where the return's own evidence survives every intervening change. Count any doubt about the effect as a failure to verify.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Same question?, Verified support? \
+**Default Output:** false
+
+| Same question? | Verified support? | May retain? |
+|---|---|---|
+| true | true | true |
+
+A current question without a retained answer needs a new reading. Where the original answer has lost support under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict), the script gives each remaining question a direct key for the new assignment that replaces the interrupted one. Preserve the disposition of every interrupted reference.
+
+A checked successor takes the place of the interrupted assignment for live work alone. Its protected inputs name the predecessor, its last verified basis and the complete intervening changes. The new assignment has its own identity even on a return to identical text. Its references replace the earlier demands together. Keep the chain of comparisons and the sources of retained parts. A further interruption takes the latest outstanding questions through this same rule, including any part retained from an earlier state.
 
 ### When a Report Holds Causes
 
@@ -277,8 +357,10 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** reads-assessed \
-    **Tests:** a report of research assesses each place its Reads hold. It assesses each place outside the design that its brief directly assigned and it read, for each goal assigned there. The files read beneath an assigned folder answer for the folder. Each Area it assesses holds text the take-up can keep as evidence. It assesses nothing outside the assignment, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has the places assessed \
+    **Tests:** the report fulfills its reading and comparison assignments under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) \
     **Reads:**
+      - `spec-of-record`
+      - `fixture-files`
       - `working-files`
 
     **Carried Out By:**
@@ -288,8 +370,10 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** area-reassessments-name-their-cause \
-    **Tests:** each verdict replacing an eligible earlier one for the same exact Area and goal names a cause that counts, and a verdict replacing none names no cause, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has a cause count \
+    **Tests:** each answer has the evidence and attribution its role requires under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) \
     **Reads:**
+      - `spec-of-record`
+      - `fixture-files`
       - `working-files`
 
     **Carried Out By:**
@@ -299,8 +383,10 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** research-covers-its-matches \
-    **Tests:** for each goal, the combined research supplies an effective verdict for every place that requires assessment for that goal under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#reading-a-search) \
+    **Tests:** the binding research accounts for all questions due under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § Coverage of Research's Matches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#coverage-of-researchs-matches) \
     **Reads:**
+      - `spec-of-record`
+      - `fixture-files`
       - `working-files`
 
     **Carried Out By:**
