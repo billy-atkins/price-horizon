@@ -37,7 +37,7 @@ An agreement takes up the builder's own framing. A directive originates with the
 
 A steer's type takes no call from the user. Every call [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides) gives the user stays the user's, whatever steer stands behind the part it changes.
 
-An older design's steers may hold the types `selection` and `perspective`. A `selection` is read as an agreement. A `perspective` as a directive. Those steers are brought to the current names as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has a working file brought to the form in force.
+An older design's steers may hold the types `selection` and `perspective`. A `selection` is read as an agreement. A `perspective` as a directive. Those steers are brought to the current names as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form) has a working file brought to the form in force.
 
 ### Telling a Steer Apart
 

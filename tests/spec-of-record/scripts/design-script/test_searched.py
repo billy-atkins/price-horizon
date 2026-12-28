@@ -324,14 +324,8 @@ def test_round_entry_is_appended_whatever_the_files_hold_since_the_take_up(fixtu
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 @pytest.mark.reads("design-script-searched.md", "research-handed-back-searching-both-ways")
-def test_research_searching_each_goal_both_ways_is_handed_back(fixtures, work, monkeypatch, capsys):
+def test_research_searching_each_goal_both_ways_is_handed_back(fixtures, work, monkeypatch, capsys, ferry_ranking):
     root = searched(work, fixtures, "ferry-design-drafted", notes="notes-citing-nothing", **{"research-handed-back-searching-both-ways": RESEARCH})
-    import search
-
-    def ranking(self, passage, narrowed, limit, start):
-        assert (start, limit) == (1, 20)
-        return search.Result("meaning", passage, narrowed, "", "ranked", ["`docs/guide.md § The Ferry`"])
-    monkeypatch.setattr(search.Local, "meaning", ranking)
     assert acted(monkeypatch, root, dd.check_handed_back, RESEARCH) == 0
     assert "== check-handed-back %s\n0 problems" % RESEARCH in capsys.readouterr().out
 
@@ -396,7 +390,7 @@ def researched(work, fixtures, report="research-taken-up-searching-both-ways", n
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
-def test_research_naming_each_goal_both_ways_over_every_operative_file_passes(fixtures, work, monkeypatch, capsys):
+def test_research_naming_each_goal_both_ways_over_every_operative_file_passes(fixtures, work, monkeypatch, capsys, ferry_ranking):
     # the Search by meaning shows the guide alone, the notes nowhere in its Places, and the goal still passes: a Search
     # by meaning counts as searching only the files its places show, and the goal's Search by terms searched every file
     assert acted(monkeypatch, researched(work, fixtures), dd.check_design, DESIGN) == 0
@@ -412,7 +406,7 @@ def test_research_naming_each_goal_both_ways_over_every_operative_file_passes(fi
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
-def test_first_builder_check_after_research_searching_both_ways_is_appended(fixtures, work, monkeypatch, capsys):
+def test_first_builder_check_after_research_searching_both_ways_is_appended(fixtures, work, monkeypatch, capsys, ferry_ranking):
     root = researched(work, fixtures, **{"ferry-self-review-before-approval": SELF})
     assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
     assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEWED) == 0
@@ -429,7 +423,7 @@ def test_first_builder_check_after_research_searching_both_ways_is_appended(fixt
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
-def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures, work, monkeypatch, capsys):
+def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures, work, monkeypatch, capsys, ferry_ranking):
     root = researched(work, fixtures, **{"ferry-self-review-before-approval": SELF})
     assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
     assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEWED) == 0
@@ -463,7 +457,7 @@ def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures,
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
-def test_research_leaving_a_place_or_a_file_out_is_reported(fixtures, work, monkeypatch, capsys, report, notes, said, rule):
+def test_research_leaving_a_place_or_a_file_out_is_reported(fixtures, work, monkeypatch, capsys, ferry_ranking, report, notes, said, rule):
     root = researched(work, fixtures, report, notes)
     before = kept(root)
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 1
@@ -558,7 +552,7 @@ def test_design_of_another_scope_is_held_to_every_operative_file(fixtures, work)
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "research-handed-back-searching-by-terms-for-no-word")
-def test_research_searching_by_terms_for_no_word_is_reported(fixtures, work, monkeypatch, capsys):
+def test_research_searching_by_terms_for_no_word_is_reported(fixtures, work, monkeypatch, capsys, ferry_ranking):
     root = searched(work, fixtures, "ferry-design-drafted", **{"research-handed-back-searching-by-terms-for-no-word": RESEARCH})
     assert acted(monkeypatch, root, dd.check_handed_back, RESEARCH) == 1
     assert "Search ferry-times-by-terms asks nothing: its term or passage reduces to no word" in capsys.readouterr().out
@@ -571,7 +565,7 @@ def test_research_searching_by_terms_for_no_word_is_reported(fixtures, work, mon
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-under-an-earlier-target-name")
-def test_research_logged_under_an_earlier_target_name_is_read_as_the_canon_gives_it(fixtures, work, monkeypatch, capsys):
+def test_research_logged_under_an_earlier_target_name_is_read_as_the_canon_gives_it(fixtures, work, monkeypatch, capsys, ferry_ranking):
     # each Search names the target by its earlier name, and was narrowed to two folders that between them held every
     # operative file
     root = researched(work, fixtures, "research-searching-both-ways-under-an-earlier-target-name")
@@ -586,7 +580,7 @@ def test_research_logged_under_an_earlier_target_name_is_read_as_the_canon_gives
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-under-an-earlier-target-name")
-def test_research_under_an_earlier_target_name_leaving_an_operative_file_out_is_reported(fixtures, work, monkeypatch, capsys):
+def test_research_under_an_earlier_target_name_leaving_an_operative_file_out_is_reported(fixtures, work, monkeypatch, capsys, ferry_ranking):
     root = researched(work, fixtures, "research-searching-both-ways-under-an-earlier-target-name")
     # an operative file outside the two folders the Searches were narrowed to
     project(work, fixtures, {"notes-citing-nothing": "README.md"})

@@ -428,7 +428,34 @@ def test_construct_choice_stamped_before_the_field_is_not_asked_for_it(fixtures,
     assert "holds no Construct" not in capsys.readouterr().out
 
 
+def appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output):
+    """-> (the project's root, the report's text) of an applied review stamped and logged with no commit to read its
+    change against, its run of the tests giving the output."""
+    root = reviewed(work, fixtures, "applied-ferry-review-tracing-the-season-table",
+                    design="ferry-design-applying", guide="guide-holding-the-hours-table")
+    monkeypatch.setattr(dd, "last_commit", lambda root: None)
+    applied_evidence(root, SELF, fixtures["ferry-season-assignment"])
+    # Isolate the trace and append contract from unrelated project checks.
+    monkeypatch.setattr(dd, "self_review_output", lambda *args: "exit 0\n")
+    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: (output, []))
+    appended(root, monkeypatch, capsys)
+    return root, (root / SELF).read_text(encoding="utf-8")
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
+def test_trace_selection_made_with_no_baseline_is_recorded_as_partial(fixtures, work, monkeypatch, capsys):
+    root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, "exit 0\n")
+    assert '"complete": false' in stamped
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
+
+
 @pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
@@ -436,19 +463,10 @@ def test_construct_choice_stamped_before_the_field_is_not_asked_for_it(fixtures,
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 @pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table", "historical-field-in-command-output")
 @pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
-def test_partial_selection_and_verbatim_command_output_survive_append(fixtures, work, monkeypatch, capsys):
-    root = reviewed(work, fixtures, "applied-ferry-review-tracing-the-season-table",
-                    design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(dd, "last_commit", lambda root: None)
-    report = root / SELF
-    applied_evidence(root, SELF, fixtures["ferry-season-assignment"])
+def test_command_output_holding_a_line_like_a_field_is_kept_verbatim(fixtures, work, monkeypatch, capsys):
     output = fixtures["historical-field-in-command-output"]
-    # Isolate the trace and append contract from unrelated project checks.
-    monkeypatch.setattr(dd, "self_review_output", lambda *args: "exit 0\n")
-    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: (output, []))
-    appended(root, monkeypatch, capsys)
-    stamped = (root / SELF).read_text(encoding="utf-8")
-    assert '"complete": false' in stamped and output in stamped
+    root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output)
+    assert output in stamped
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
 
 

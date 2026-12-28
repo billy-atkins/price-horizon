@@ -3306,7 +3306,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-and-the-tides \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its one step naming the guide and, as created under, the folder docs/tides/, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its one step naming the guide and, as created under, the folder docs/tides/, and a log of five entries ending in apply with no user edit outside the step \
     **Snippet:**
 
       ```markdown
@@ -4264,14 +4264,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4385,14 +4383,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4503,14 +4499,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4621,14 +4615,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4739,14 +4731,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4857,14 +4847,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.1 \
           **Name:** guide-says-when-the-ferry-runs
 
-        - **Binding:** renamed \
-          **Record:** timetable \
+        - **Record:** timetable \
           **Kind:** goal \
           **From:** 1.0.2 \
           **Name:** new-timetable
@@ -4959,14 +4947,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.0 \
           **Name:** opening-hours
 
-        - **Binding:** renamed \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.1 \
           **Name:** opening-times
@@ -5012,14 +4998,12 @@
       ## Name Bindings
 
       **Records:**
-        - **Binding:** original \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.0 \
           **Name:** opening-hours
 
-        - **Binding:** renamed \
-          **Record:** hours \
+        - **Record:** hours \
           **Kind:** objective \
           **From:** 1.0.1 \
           **Name:** opening-times
@@ -11276,6 +11260,33 @@
       See `§ Quay`.
       ```
       ````
+
+  - **Fixture:** ferry-research-after-two-applies \
+    **Holds:** a log with a research report from the first apply, a second apply and its review, and both returns to drafting \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1
+
+        - **Entry:** handed-off-judgment-1
+
+        - **Entry:** entered-1 \
+          **Reason:** sent back
+
+        - **Entry:** plan-approval-1
+
+        - **Entry:** apply-2
+
+        - **Entry:** post-apply-review-1
+
+        - **Entry:** entered-2 \
+          **Reason:** sent back
+      ```
 
   - **Fixture:** ferry-plan-before-reading \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its log holding history-started, entered, goals-agreed, frame-agreed and plan-change, and no entry of a reading \

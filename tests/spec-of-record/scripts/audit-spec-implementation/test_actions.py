@@ -51,6 +51,7 @@ def test_a_missing_annotation_target_names_the_source_and_target(application, wo
     ]
 
 
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 @pytest.mark.action("--check-annotations")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-naming-each-parts-language")
@@ -59,6 +60,7 @@ def test_a_part_naming_its_language_first_passes(application, work, fixtures):
     assert check_annotations(work) == [] and stack_languages(work) == ["csharp"]
 
 
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 @pytest.mark.action("--check-annotations")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-leaving-a-language-to-another-part")

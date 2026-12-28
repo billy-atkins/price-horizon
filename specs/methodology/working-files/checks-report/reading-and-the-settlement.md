@@ -11,11 +11,25 @@ Each field of a report's Reading:
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Design Version | true | | text | the version of the design the check read, as the design's header gave it when the check began. Where the header leaves the version out, the field holds `0.1.0` |
+| Design Version | true | | text | the version of the design the check read, as the design's header gave it when the check began. Where the header leaves the version out, the field holds `0.1.0`, the version [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version) has such a header mean |
 | Reviewer Readings | where the report is a review's | | a list of [`specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading`](/specs/methodology/working-files/checks-report/reviewer-reading.md#reviewer-reading) | what each reviewer read, one record to a reviewer |
 | Reads | where the report is no review's | | text | the places the check read, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written, or `none` where it read nothing |
 | Research Scope | where the report is one of research | | "initial sweep", "focused research" | the scope the brief gives, written without quotes or backticks. Every share of the first sweep holds `initial sweep` |
-| Assignments | where the report is one of research | | text | each directly assigned Place with its Goals, as the brief gives them, or `none` where the brief assigns a search alone |
+| Assignments | where the report is one of research | | a list of [`§ The Reading and the Settlement § Research Assignment`](#research-assignment) | one record per directly assigned place, or `none` for searches alone |
+
+### Research Assignment
+
+A research assignment identifies the reading due at one place. The script checks the return under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Assignments \
+**Reference Key:** Place
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Place | true | true | | text | the assigned place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) gives it |
+| Goals | false | true | | text | the distinct goal names for this place, one per item |
+| Comparison Only | false | where focused research assigns a comparison alone to any goal | | text | the names of those goals from Goals, one per item |
 
 ### The Settlement's Fields
 

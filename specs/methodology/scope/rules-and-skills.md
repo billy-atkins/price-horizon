@@ -27,7 +27,7 @@ A rule without a check is a suggestion, so every rule of Spec of Record is enfor
 
 **A rule standing without a check.** Some rules stand without a check over working files. An audit of files that never last would cost more than it finds. The rules are:
 - [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) has none over any working file. No audit reads a working file. The user holds the working files to it in reading them.
-- The layout of a file's lines has none over a file no check validates. [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines) states part of it, and [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) gives a block of fields the rest. The files are a skill's own output that no design's log entry names, a design once it is complete or abandoned, and any plan other than a design document. Each is read only by the work it was written for.
+- The layout of a file's lines has none over a file no check validates. [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines) states part of the layout. [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) states the rest, for a block of fields. The files are a skill's own output that no design's log entry names, a design once it is complete or abandoned, and any plan other than a design document. Each is read only by the work it was written for.
 
 A check's report that a design's log entry names is held to the layout, by [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks). The skill writing the design reads the report's records by it.
 
@@ -963,9 +963,9 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
 
   - **Failure:** a design's own working files left out of the form its apply lands \
     **Sections:**
-      - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)
+      - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form)
 
-    **Rule:** [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) \
+    **Rule:** [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form) \
     **Leaves:** the design's working files in a form no longer in force, which its later checks refuse \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)

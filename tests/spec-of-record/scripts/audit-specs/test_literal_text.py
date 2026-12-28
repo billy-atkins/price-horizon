@@ -1,10 +1,8 @@
 """The audit's check of literal text: a code span opens and closes with one backtick, but a keyed citation with backticks in its values,
 which takes one more than the longest run in those values, and a fenced or indented code block is left aside."""
-import re
-
 import pytest
 
-from audit_set import entry_script, project, spec_checks
+from audit_set import spec_checks
 
 
 # @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
@@ -31,7 +29,6 @@ def test_a_run_of_backticks_is_reported(fixtures, key):
 
 # @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
 @pytest.mark.action("--check-scope")
-@pytest.mark.reads("audit-whole-project.md", "project-specs-index")
 @pytest.mark.parametrize("key, lines", [
     pytest.param(key, lines, marks=[way, pytest.mark.reads("audit-literal-text.md", key)])
     for key, lines, way in [
@@ -41,9 +38,6 @@ def test_a_run_of_backticks_is_reported(fixtures, key):
         ("literal-citation-narrow-heading", [3], pytest.mark.reports),
     ]
 ])
-def test_citation_delimiters_through_scope(fixtures, work, key, lines, capsys):
-    root = project(work, fixtures, {"project-specs-index": "specs/index.md", key: "specs/moorings.md"})
-    entry_script().main(["audit-specs", "--check-scope", "--root", str(root)])
-    output = capsys.readouterr().out
-    found = re.findall(r"  specs/moorings.md:(\d+)\n    a run of backticks", output)
-    assert list(map(int, found)) == lines
+def test_a_citation_takes_one_backtick_more_than_the_longest_run_in_its_key_values(fixtures, key, lines):
+    assert [(line, message) for _, line, message in spec_checks.literal_text_findings("specs/moorings.md", fixtures[key])] == [
+        (line, "a run of backticks, where literal text opens and closes with one") for line in lines]

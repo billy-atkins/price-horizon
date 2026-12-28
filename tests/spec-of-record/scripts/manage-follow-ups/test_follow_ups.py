@@ -183,18 +183,24 @@ def test_a_check_reports_every_fault_of_the_list_together(fixtures, capsys):
 
 
 # @canon-spec specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
-# @canon-spec specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+@pytest.mark.action("--delete-follow-up")
+@pytest.mark.reports("--delete-follow-up", CHANGE_VALID)
 @pytest.mark.reads("follow-ups.md", "duplicate-tides")
-@pytest.mark.parametrize("args, reason", [
-    pytest.param(["--delete-follow-up", "tides"], "expected one item named 'tides', found 2", id="a-name-two-items-hold",
-                 marks=[pytest.mark.action("--delete-follow-up"), pytest.mark.reports("--delete-follow-up", CHANGE_VALID)]),
-    pytest.param(["--update-follow-up", "--fix-header"], "supply a nonempty Location", id="a-fault-left-standing",
-                 marks=[pytest.mark.action("--update-follow-up"), pytest.mark.reports("--update-follow-up", FILE_VALID)]),
-])
-def test_a_repair_leaving_the_list_at_fault_is_refused(fixtures, capsys, args, reason):
+def test_a_deletion_by_a_name_two_items_hold_is_refused(fixtures, capsys):
     before = placed(fixtures["duplicate-tides"])
-    assert write(*args) == 1
-    assert reason in capsys.readouterr().out
+    assert write("--delete-follow-up", "tides") == 1
+    assert "expected one item named 'tides', found 2" in capsys.readouterr().out
+    assert todos.load() == before
+
+
+# @canon-spec specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+@pytest.mark.action("--update-follow-up")
+@pytest.mark.reports("--update-follow-up", FILE_VALID)
+@pytest.mark.reads("follow-ups.md", "duplicate-tides")
+def test_a_repair_leaving_the_list_at_fault_is_refused(fixtures, capsys):
+    before = placed(fixtures["duplicate-tides"])
+    assert write("--update-follow-up", "--fix-header") == 1
+    assert "supply a nonempty Location" in capsys.readouterr().out
     assert todos.load() == before
 
 

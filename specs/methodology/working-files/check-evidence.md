@@ -435,6 +435,8 @@ The script fingerprints the check and the judgment's role, the locations, the un
 
 The script normalizes line endings to LF and encodes text in UTF-8. It prefixes each value with its byte length and each list with its item count. Both prefixes use eight bytes in big-endian order. This keeps distinct items distinguishable even when their text contains line breaks. The fingerprint is the SHA-256 digest of that sequence.
 
+The text a fingerprint takes in beside the unit's is decided by the kind of judgment. Where that is a unit's text as a revision held it, and the unit's file held no unit of that name then, the text is the whole file's as the revision held it. Where the revision held no such file, the text is empty. A file's text outside its sections is read as the revision held that text, whatever lines it stood on.
+
 The judgment determines the companion evidence:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \

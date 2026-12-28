@@ -535,11 +535,11 @@ def test_the_entry_script_reports_a_run_ended_with_judgments_unanswered(work, fi
 def test_an_ended_run_joined_again_after_its_files_changed_is_refused_and_packs_nothing(work, fixtures):
     root = tides(work, fixtures)
     run = ended(root, fixtures)
-    assert ran(root, "--join-answers", REPORT).returncode == 0  # its files as they were, it is as it ended
+    assert audit_run.Run(root, root / REPORT).join() == []  # its files as they were, it is as it ended
     held = (run.file.read_bytes(), run.report.read_bytes())
     (root / GUIDE).write_text(fixtures["tide-guide-neaps-changed"], encoding="utf-8", newline="\n")
-    refused = ran(root, "--join-answers", REPORT)
-    assert refused.returncode != 0 and "the run has ended, and the files it read have changed since" in refused.stderr
+    with pytest.raises(ValueError, match="the run has ended, and the files it read have changed since"):
+        audit_run.Run(root, root / REPORT).join()
     assert (run.file.read_bytes(), run.report.read_bytes()) == held
 
 
@@ -722,8 +722,8 @@ def test_a_run_packed_in_another_form_is_refused_and_left_as_it_was(work, fixtur
     del run.data["form"]
     audit_run.save(run.file, run.data)
     held = (run.file.read_bytes(), run.report.read_bytes(), run.store_file.read_bytes())
-    refused = ran(root, "--join-answers", REPORT)
-    assert refused.returncode != 0 and "another version of this script packed the run" in refused.stderr
+    with pytest.raises(ValueError, match="another version of this script packed the run"):
+        audit_run.Run(root, root / REPORT).join()
     assert (run.file.read_bytes(), run.report.read_bytes(), run.store_file.read_bytes()) == held
 
 

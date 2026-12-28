@@ -89,8 +89,11 @@ def test_fixture_file_no_set_reads_lies_in_no_sub_scope(fixtures, work):
 
 
 def test_fixture_file_is_named_by_the_canon_s_specs(fixtures, work):
-    tree = spec_text.scope_tree(holding_a_fixture_file(work, fixtures))
-    assert tree.scope_naming(FIXTURE_FILE) == "canon-specs" and tree.read_by(FIXTURE_FILE) == {"fixture-files"}
+    assert spec_text.scope_tree(holding_a_fixture_file(work, fixtures)).scope_naming(FIXTURE_FILE) == "canon-specs"
+
+
+def test_fixture_file_is_read_by_the_checks_reading_fixture_files(fixtures, work):
+    assert spec_text.scope_tree(holding_a_fixture_file(work, fixtures)).read_by(FIXTURE_FILE) == {"fixture-files"}
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]

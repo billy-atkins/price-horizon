@@ -148,7 +148,7 @@ The standard statement:
 
 ## The Survey's Brief
 
-The brief is titled `Survey for Application Specs`. Its introduction, a paragraph, gives the project's name, whether it is one project or a monorepo, the run's number and date, and the folders the maps excluded. Each fact gives its source paths. Each section this section's table names has a `##` heading, in the table's order:
+The brief is titled `Survey for Application Specs`. Its introduction, a paragraph, gives the project's name, whether it is one project or a monorepo, the run's number and date, and the folders the maps excluded. Each fact gives its source paths. The reading that closes `§ Workflow § Write the brief` checks the introduction and the source paths. Each section this section's table names has a `##` heading, in the table's order, which `--check-brief` checks:
 
 **Reference Key:** Section \
 **Required:** Holds

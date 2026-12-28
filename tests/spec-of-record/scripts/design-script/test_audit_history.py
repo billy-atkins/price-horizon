@@ -176,6 +176,12 @@ REPLACED = [("apply", 2, {}), ("post-apply-review", 1, {})]
 def test_research_over_an_apply_binds_until_a_later_apply_replaces_it(later, binds):
     log = RESEARCHED_OVER_AN_APPLY + later
     assert (1 in dd.binding(log)) is binds
+
+
+@pytest.mark.parametrize("later, binds", [([], True), (REPLACED[:1], True), (REPLACED, False)],
+                         ids=["sent-back", "applied-again", "reviewed-after-the-later-apply"])
+def test_research_is_carried_until_the_next_review(later, binds):
+    log = RESEARCHED_OVER_AN_APPLY + later
     assert dd.carried_reports(log) == [("handed-off-judgment", 1)] * binds
 
 
@@ -185,18 +191,21 @@ def test_validation_reads_the_research_the_approval_froze_until_the_design_is_se
     assert dd.read_entries(RESEARCHED_OVER_AN_APPLY + later, {}) == read
 
 
+LATER_REVIEW = [APPLY, ("post-apply-review", 1, {}), ("entered", 1, {"Reason": "sent back"}), ("apply", 2, {}), ("post-apply-review", 2, {})]
+
+
+def test_a_replaced_review_no_longer_binds():
+    assert 1 not in dd.binding(LATER_REVIEW)
+
+
 def test_a_line_of_fixes_is_read_through_a_report_that_no_longer_binds(work):
-    log = [APPLY, ("post-apply-review", 1, {}), ("entered", 1, {"Reason": "sent back"}), ("apply", 2, {}), ("post-apply-review", 2, {})]
     design = work / ".ai/plans/design-specs/ferry.md"
-    assert 1 not in dd.binding(log)
-    assert dd.rel_to(dd.report_file(design, "post-apply-review", 1), work) in dd.counted_reports(work, design, log)
+    assert dd.rel_to(dd.report_file(design, "post-apply-review", 1), work) in dd.counted_reports(work, design, LATER_REVIEW)
 
 
-def test_a_stamp_takes_in_research_a_later_apply_replaced():
-    log = RESEARCHED_OVER_AN_APPLY + REPLACED + [("entered", 2, {"Reason": "sent back"})]
-    records = "".join("  - **Entry:** %s-%d%s\n\n" % (kind, n, "".join(" \\\n    **%s:** %s" % f for f in fields.items()))
-                      for kind, n, fields in log)
-    lines = ("# Design Document\n\n## Design Log Entries\n\n**Records:**\n" + records).split("\n")
+@pytest.mark.reads("design-script-designs.md", "ferry-research-after-two-applies")
+def test_a_stamp_takes_in_research_a_later_apply_replaced(fixtures):
+    lines = fixtures["ferry-research-after-two-applies"].splitlines()
     assert ["handed-off-judgment-1" in lines[n] for n in sorted(dd.stamped_entry_lines(lines)) if lines[n].strip()] == [True]
 
 

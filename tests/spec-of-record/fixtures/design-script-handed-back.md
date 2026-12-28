@@ -3838,3 +3838,685 @@
             - **Kind:** step fix \
               **Delivers:** An outcome that admits either presentation.
       ```
+
+  - **Fixture:** ferry-comparison-after-bench \
+    **Holds:** a comparison of the timetable question after a bench appears, retaining the earlier answer \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-bench \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** bench-at-north-quay \
+          **Result:** stands \
+          **Reason:** The added bench says nothing about crossing times. The guide still lacks a timetable in the ferry section.
+      ```
+
+  - **Fixture:** ferry-comparison-after-noon \
+    **Holds:** a comparison of the timetable question after a time appears, calling for a reading of the hour and the days \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-noon \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** noon-at-north-quay \
+          **Result:** reread \
+          **Questions:**
+            - **Question:** departure-hour \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the hour of departure?
+
+            - **Question:** sailing-days \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the days of service?
+
+          **Reason:** The earlier judgment relied on the absence of a time. The added words give a daily departure.
+      ```
+
+  - **Fixture:** ferry-comparison-after-interruption \
+    **Holds:** the interrupted timetable reading after service changes to weekdays with the prior hour answer retained and the days of service still unanswered \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** weekday-times \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** weekday-noon-at-north-quay \
+          **Result:** reread \
+          **Questions:**
+            - **Question:** departure-hour \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the hour of departure?
+
+            - **Question:** sailing-days \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the days of service?
+
+          **Interrupted Questions:**
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, departure-hour \
+              **Current:**
+                - departure-hour
+
+              **Retained:** handed-off-judgment-3, departure-hour \
+              **Reason:** The change from every day to weekdays leaves the hour at noon. The earlier answer relies only on the stated hour.
+
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, sailing-days \
+              **Current:**
+                - sailing-days
+
+              **Retained:** none \
+              **Reason:** The days were unanswered. The current claim concerns weekdays.
+
+          **Reason:** The last complete answer found no timetable. The guide now gives a weekday departure at noon.
+      ```
+
+  - **Fixture:** ferry-comparison-after-removal \
+    **Holds:** a comparison retiring the question about a section that was removed \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-removed \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** ferry-section-removed \
+          **Result:** no reading \
+          **Reason:** The section and its claims were removed. No question about its timetable remains.
+      ```
+
+  - **Fixture:** ferry-interruption-after-loss \
+    **Holds:** a missing earlier source, a retired timetable question and an hour needing a fresh answer \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** weekday-times \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** weekday-noon-at-north-quay \
+          **Result:** reread \
+          **Questions:**
+            - **Question:** departure-hour \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the hour of departure?
+
+          **Interrupted Questions:**
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, departure-hour \
+              **Current:**
+                - departure-hour
+
+              **Retained:** none \
+              **Reason:** The earlier grounds are unavailable. Verify the hour from the current timetable.
+
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, sailing-days \
+              **Current:**
+                - none
+
+              **Retained:** none \
+              **Reason:** The new question asks solely about departure time. The earlier question about days falls away.
+
+          **Reason:** Only the current departure hour still calls for an answer.
+      ```
+
+  - **Fixture:** ferry-comparison-wrong-goal \
+    **Holds:** the bench comparison with a foreign Goal and the other assignment fields intact \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-bench \
+          **Goal:** wrong-guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** bench-at-north-quay \
+          **Result:** stands \
+          **Reason:** The added bench says nothing about crossing times. The guide still lacks a timetable in the ferry section.
+      ```
+
+  - **Fixture:** ferry-comparison-wrong-source \
+    **Holds:** the bench comparison with a foreign Source and the other assignment fields intact \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-bench \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** wrong-handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** bench-at-north-quay \
+          **Result:** stands \
+          **Reason:** The added bench says nothing about crossing times. The guide still lacks a timetable in the ferry section.
+      ```
+
+  - **Fixture:** ferry-comparison-wrong-change \
+    **Holds:** the bench comparison with a foreign Change and the other assignment fields intact \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-bench \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** wrong-bench-at-north-quay \
+          **Result:** stands \
+          **Reason:** The added bench says nothing about crossing times. The guide still lacks a timetable in the ferry section.
+      ```
+
+  - **Fixture:** ferry-comparison-wrong-comparison \
+    **Holds:** the bench comparison with a foreign Comparison and the other assignment fields intact \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** wrong-ferry-times-after-bench \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** bench-at-north-quay \
+          **Result:** stands \
+          **Reason:** The added bench says nothing about crossing times. The guide still lacks a timetable in the ferry section.
+      ```
+
+  - **Fixture:** ferry-interruption-wrong-current \
+    **Holds:** the weekday comparison with a foreign Current reference on the interrupted return \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** weekday-times \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** weekday-noon-at-north-quay \
+          **Result:** reread \
+          **Questions:**
+            - **Question:** departure-hour \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the hour of departure?
+
+            - **Question:** sailing-days \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the days of service?
+
+          **Interrupted Questions:**
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, departure-hour \
+              **Current:**
+                - yesterday
+
+              **Retained:** handed-off-judgment-3, departure-hour \
+              **Reason:** The change from every day to weekdays leaves the hour at noon. The earlier answer relies only on the stated hour.
+
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, sailing-days \
+              **Current:**
+                - sailing-days
+
+              **Retained:** none \
+              **Reason:** The days were unanswered. The current claim concerns weekdays.
+
+          **Reason:** The last complete answer found no timetable. The guide now gives a weekday departure at noon.
+      ```
+
+  - **Fixture:** ferry-interruption-wrong-earlier \
+    **Holds:** a weekday comparison with a foreign Earlier entry for the returned departure hour and the original Earlier entry for the unanswered sailing days \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** weekday-times \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** weekday-noon-at-north-quay \
+          **Result:** reread \
+          **Questions:**
+            - **Question:** departure-hour \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the hour of departure?
+
+            - **Question:** sailing-days \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the days of service?
+
+          **Interrupted Questions:**
+            - **Earlier:** wrong-off-judgment-2, ferry-times-after-noon, departure-hour \
+              **Current:**
+                - departure-hour
+
+              **Retained:** handed-off-judgment-3, departure-hour \
+              **Reason:** The change from every day to weekdays leaves the hour at noon. The earlier answer relies only on the stated hour.
+
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, sailing-days \
+              **Current:**
+                - sailing-days
+
+              **Retained:** none \
+              **Reason:** The days were unanswered. The current claim concerns weekdays.
+
+          **Reason:** The last complete answer found no timetable. The guide now gives a weekday departure at noon.
+      ```
+
+  - **Fixture:** ferry-interruption-wrong-retained \
+    **Holds:** the weekday comparison with a foreign Retained reference on the interrupted return \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** weekday-times \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** weekday-noon-at-north-quay \
+          **Result:** reread \
+          **Questions:**
+            - **Question:** departure-hour \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the hour of departure?
+
+            - **Question:** sailing-days \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the days of service?
+
+          **Interrupted Questions:**
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, departure-hour \
+              **Current:**
+                - departure-hour
+
+              **Retained:** wrong-off-judgment-3, departure-hour \
+              **Reason:** The change from every day to weekdays leaves the hour at noon. The earlier answer relies only on the stated hour.
+
+            - **Earlier:** handed-off-judgment-2, ferry-times-after-noon, sailing-days \
+              **Current:**
+                - sailing-days
+
+              **Retained:** none \
+              **Reason:** The days were unanswered. The current claim concerns weekdays.
+
+          **Reason:** The last complete answer found no timetable. The guide now gives a weekday departure at noon.
+      ```
+
+  - **Fixture:** ferry-discovery-no-reading \
+    **Holds:** a discovery at the covered ferry section with no new claim after adding a bench \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-3
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-bench \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** bench-at-north-quay \
+          **Result:** no reading \
+          **Reason:** The earlier reading already covers the timetable. No additional question arises.
+      ```
+
+  - **Fixture:** ferry-discovery-first-hour \
+    **Holds:** a discovery at the covered ferry section calling for its first reading of the hour alone \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-3
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Comparison Only:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-noon \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** noon-at-north-quay \
+          **Result:** first reading \
+          **Questions:**
+            - **Question:** departure-hour \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Claim:** Does the guide give the hour of departure?
+
+          **Reason:** The departure hour is a new claim.
+      ```
+
+  - **Fixture:** ferry-comparison-full-assignment \
+    **Holds:** a comparison returning stands for a goal assigned a full reading \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Change Comparisons
+
+      **Records:**
+        - **Comparison:** ferry-times-after-bench \
+          **Goal:** guide-says-when-the-ferry-runs \
+          **Area:** `docs/guide.md § The Ferry` \
+          **Source:** handed-off-judgment-1, The Ferry, guide-says-when-the-ferry-runs \
+          **Change:** bench-at-north-quay \
+          **Result:** stands \
+          **Reason:** The added bench says nothing about crossing times. The guide still lacks a timetable in the ferry section.
+      ```

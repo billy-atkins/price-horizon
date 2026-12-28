@@ -274,7 +274,7 @@ def researched(work, fixtures, report):
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
-def test_design_flaw_settled_as_the_research_confirmed_passes(fixtures, work, monkeypatch, capsys):
+def test_design_flaw_settled_as_the_research_confirmed_passes(fixtures, work, monkeypatch, capsys, ferry_ranking):
     root = researched(work, fixtures, "review-taken-up-settling-a-design-flaw-as-the-research-confirmed")
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out
@@ -289,7 +289,7 @@ def test_design_flaw_settled_as_the_research_confirmed_passes(fixtures, work, mo
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
-def test_design_flaw_settled_otherwise_with_no_research_confirming_it_is_reported(fixtures, work, monkeypatch, capsys):
+def test_design_flaw_settled_otherwise_with_no_research_confirming_it_is_reported(fixtures, work, monkeypatch, capsys, ferry_ranking):
     root = researched(work, fixtures, "review-taken-up-settling-a-design-flaw-unconfirmed")
     before = held(root, "docs")
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1

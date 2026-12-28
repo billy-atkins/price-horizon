@@ -45,6 +45,6 @@ The capability copies the shared guarantee and supplies no local scenario.
 
 ## Hand product decisions back
 
-Some forks are craft and yours to settle: where content goes and how a rule is worded.
+Where content goes and how a rule is worded is yours to settle, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides § The Builder's Calls [Call: where a passage sits and how it reads]` has it.
 
-Some are not. The decisions about the thing being specified are the user's, as `specs/methodology/spec-placement/personas.md § Personas` has it. Bring each as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call brought. Settling these quietly inside a proposal is how a specification acquires facts nobody chose.
+What the content states is not. The decisions about the thing being specified are the user's, as `specs/methodology/spec-placement/personas.md § Personas` has it. Bring each as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call brought. Settling these quietly inside a proposal is how a specification acquires facts nobody chose.
