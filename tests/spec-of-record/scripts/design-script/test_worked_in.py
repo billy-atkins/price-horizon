@@ -5,10 +5,91 @@ from pathlib import Path
 
 import pytest
 
-from design_script_set import (DESIGN, NAME, TRIAGE, acted, audit_response, committed, design_documents as dd, git, held, project,
+from design_script_set import (DESIGN, NAME, REPORTS, TRIAGE, acted, audit_response, committed, design_documents as dd, git, held, project,
                                reader_run)
 
 GUIDE = {"island-guide": "docs/guide.md"}
+
+
+STACK = "specs/application/technical/stack"
+STATION = ".ai/skills/station-readings/SKILL.md"
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+@pytest.mark.action("--show-authoring-skills")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-station-stack")
+def test_authoring_skills_are_optional(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"tide-station-stack": STACK + ".md"})
+    assert acted(monkeypatch, root, dd.show_authoring_skills, ".") == 0
+    assert "No project authoring skills" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+@pytest.mark.action("--show-authoring-skills")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-station-registry", "tide-station-instructions")
+@pytest.mark.parametrize("stack, path, count", [
+    pytest.param("tide-station-complete", ".md", 2, marks=pytest.mark.reads("audit-run.md", "tide-station-complete")),
+    pytest.param("tide-station-authoring-skills", "/write.md", 1,
+                 marks=pytest.mark.reads("audit-run.md", "tide-station-authoring-skills")),
+])
+def test_authoring_skills_list_each_matching_source_without_running_it(work, fixtures, monkeypatch, capsys, stack, path, count):
+    root = project(work, fixtures, {stack: STACK + path, "tide-station-registry": dd.REGISTRY,
+                                   "tide-station-instructions": STATION})
+    settings = ".ai/skills/station-settings/SKILL.md"
+    if count == 2:
+        project(work, fixtures, {"tide-station-instructions": settings})
+    before = held(root)
+    assert acted(monkeypatch, root, dd.show_authoring_skills, ".", ".ai/plans/implement-specs") == 0
+    shown = capsys.readouterr().out
+    assert STATION in shown and "Read the gauge" not in shown
+    assert (settings in shown) == (count == 2)
+    assert shown.count("Configuring Stations in Atmos" if count == 2 else "Writing a gauge reading") == count
+    assert held(root) == before
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+@pytest.mark.action("--show-authoring-skills")
+@pytest.mark.reports
+@pytest.mark.reads("audit-run.md", "tide-station-bad-choices", "tide-station-registry", "tide-station-instructions")
+def test_authoring_skills_report_each_unusable_choice(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"tide-station-bad-choices": STACK + ".md", "tide-station-registry": dd.REGISTRY,
+                                   "tide-station-instructions": ".ai/skills/implement-specs/SKILL.md"})
+    project(work, fixtures, {"tide-station-instructions": STATION})
+    assert acted(monkeypatch, root, dd.show_authoring_skills, ".") == 1
+    shown = capsys.readouterr().out
+    assert "4 problems" in shown and "registered skill" in shown and "../other" in shown
+    assert "Testing Stations" in shown and "invalid Skill or Use When: | `station-readings` | |" in shown
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+@pytest.mark.action("--show-authoring-skills")
+@pytest.mark.reports
+@pytest.mark.reads("audit-run.md", "tide-station-authoring-skills")
+@pytest.mark.parametrize("case, message, count", [
+    pytest.param("registry", "cannot verify skill registry", 1),
+    *[pytest.param(case, message, count, marks=pytest.mark.reads("audit-run.md", "tide-station-registry"))
+      for case, message, count in [
+          ("absent", "missing or ambiguous local skill", 1),
+          ("empty", "empty local SKILL.md", 1),
+          ("duplicate", "duplicate skill", 2),
+      ]],
+])
+def test_authoring_skills_report_unresolved_identities(work, fixtures, monkeypatch, capsys, case, message, count):
+    root = project(work, fixtures, {"tide-station-authoring-skills": STACK + "/write.md"})
+    if case != "registry":
+        project(work, fixtures, {"tide-station-registry": dd.REGISTRY})
+    if case == "absent":
+        (root / STATION).parent.parent.mkdir(parents=True, exist_ok=True)
+    if case == "empty":
+        (root / STATION).parent.mkdir(parents=True, exist_ok=True)
+        (root / STATION).touch()
+    if case == "duplicate":
+        project(work, fixtures, {"tide-station-authoring-skills": STACK + "/test.md"})
+    assert acted(monkeypatch, root, dd.show_authoring_skills, ".") == 1
+    shown = capsys.readouterr().out
+    assert shown.count(message) == count and "Writing a gauge reading" in shown
 
 
 @pytest.mark.action("--check-cited-headings")
@@ -593,6 +674,35 @@ def test_placement_reads_the_index_beside_the_affected_file(work, fixtures):
                                     "harbor-nightly-fees": "specs/fees/nightly.md"})
     assert search.placement_reading_units(root, {"specs/fees/nightly.md"}) == {
         "specs/fees/ -> specs/fees/index.md", "specs/fees/ -> specs/fees/nightly.md"}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes("--prepare-assignment", "applied-assignment-owes-its-units")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("audit-run.md", "tide-placement-check", "tide-station-stack")
+@pytest.mark.parametrize("restore", [False, True], ids=["removed", "restored"])
+def test_placement_follows_file_presence_since_the_last_review(work, fixtures, monkeypatch, restore):
+    import json
+    path = STACK + ".md"
+    root = committed(project(work, fixtures, {"ferry-design-applying": DESIGN, "tide-station-stack": path,
+                                            "tide-placement-check": dd.spec_text.READING_CHECKS}))
+    report = root / REPORTS / "self-review/1.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    (root / path).unlink()
+    assert acted(monkeypatch, root, dd.prepare_assignment, [report]) == 0
+    if restore:
+        design = root / DESIGN
+        text = design.read_text(encoding="utf-8")
+        prior = dd.stamped_digests(root, design, text, dd.log_entries(text), report)
+        monkeypatch.setattr(dd, "stamped_units_of", lambda _: prior)
+        monkeypatch.setattr(dd, "applied_self_reviews", lambda *_: [(0, report)])
+        project(work, fixtures, {"tide-station-stack": path})
+        second = report.with_name("2.md")
+        assert acted(monkeypatch, root, dd.prepare_assignment, [second]) == 0
+        report = second
+    inventory = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert inventory["judgments"]["Placement"] == ["specs/application/technical/ -> " + path]
 
 
 @pytest.mark.reads("search-corpus-code.md", "ledger-python")

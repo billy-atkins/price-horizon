@@ -1494,6 +1494,26 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
     **Caught By:**
       - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
 
+  - **Failure:** an implementation review misses applicable project guidance \
+    **Sections:**
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-review-reads)
+
+    **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-review-reads) \
+    **Leaves:** no trace of what the reviewer read. A plan or its implementation can omit a practice the project chose for the task \
+    **Caught By:**
+      - the user
+
+  - **Failure:** a planner or writer overlooks applicable project guidance \
+    **Sections:**
+      - [`specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills`](/specs/methodology/spec-placement/technical-stack.md#project-authoring-skills)
+
+    **Rule:** [`specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills`](/specs/methodology/spec-placement/technical-stack.md#project-authoring-skills) \
+    **Leaves:** the plan or resulting work can miss a practice that the project chose. Skipping the reading itself can leave no trace \
+    **Caught By:**
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
+      - the user
+
   - **Failure:** a follow-up written out of its form \
     **Sections:**
       - [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up)

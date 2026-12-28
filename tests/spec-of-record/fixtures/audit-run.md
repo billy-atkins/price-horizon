@@ -801,7 +801,7 @@
       ```
 
   - **Fixture:** tide-station-stack \
-    **Holds:** a code root with a linked literal exclusion, patterns for repeated output and a reference to an included source \
+    **Holds:** the Python code root for Stations with a linked literal exclusion, patterns for repeated output and a reference to an included source \
     **Snippet:**
 
       ```markdown
@@ -812,6 +812,193 @@
       | Stations | Python | `stations/` | [`stations/quay/receipt.data`](/stations/quay/receipt.data), `stations/**/.meter.lock`, `stations/**/generated/`, `stations/*/sample-*.data` |
 
       The shore gauge reads [`stations/quay/gauge.py`](/stations/quay/gauge.py).
+      ```
+
+  - **Fixture:** tide-station-dependencies \
+    **Holds:** a surviving dependency in a station stack \
+    **Snippet:**
+
+      ```markdown
+      ## What the parts rely on
+
+      | Technology | Kind | Purpose |
+      |---|---|---|
+      | SQLite | Database | Store gauge readings |
+      ```
+
+  - **Fixture:** tide-placement-check \
+    **Holds:** the reading check for application stack placement \
+    **Snippet:**
+
+      ```markdown
+      ## Specification Reading Checks
+
+      | Audit | Reads | Enforces |
+      |---|---|---|
+      | Placement | `application-specs` | `docs/style.md § Tide Style` |
+      ```
+
+  - **Fixture:** tide-station-authoring-skills \
+    **Holds:** the `station-readings` skill for writing a gauge reading for Stations in Python \
+    **Snippet:**
+
+      ```markdown
+      ## Authoring Skills
+
+      **Reference Key:** Skill \
+      **Required:** Use When
+
+      | Skill | Use When |
+      |---|---|
+      | `station-readings` | Writing a gauge reading for Stations in Python |
+      ```
+
+  - **Fixture:** tide-placement-method \
+    **Holds:** a comparison of a station task with the stack's terms \
+    **Snippet:**
+
+      ```markdown
+      ## Placement
+
+      Read a station task against the stack's terms.
+      ```
+
+  - **Fixture:** tide-station-registry \
+    **Holds:** a registry naming the implementation skill \
+    **Snippet:**
+
+      ```markdown
+      ## Registered Skills
+
+      ### Skill Registrations
+
+      **Records:**
+        - **Skill:** implement-specs \
+          **The Rules It Serves:**
+            - `specs/methodology/`
+      ```
+
+  - **Fixture:** tide-station-instructions \
+    **Holds:** instructions for the station operator \
+    **Snippet:**
+
+      ```markdown
+      # Station readings
+
+      Read the gauge at high tide.
+      ```
+
+  - **Fixture:** tide-station-complete \
+    **Holds:** the YAML stack for Stations with two skills for the same Atmos configuration task \
+    **Snippet:**
+
+      ```markdown
+      ## The Parts
+
+      | Part | Language | Code Roots | Excluded |
+      |---|---|---|---|
+      | Stations | YAML | `stations/` | none |
+
+      ## What the parts rely on
+
+      | Technology | Kind | Purpose |
+      |---|---|---|
+      | Atmos | Configuration | Configure stations |
+
+      ## Authoring Skills
+
+      **Reference Key:** Skill \
+      **Required:** Use When
+
+      | Skill | Use When |
+      |---|---|
+      | `station-readings` | Configuring Stations in Atmos |
+      | `station-settings` | Configuring Stations in Atmos |
+      ```
+
+  - **Fixture:** tide-station-bad-choices \
+    **Holds:** a registered skill, a path, a missing skill and a row without a task \
+    **Snippet:**
+
+      ```markdown
+      ## Authoring Skills
+
+      **Reference Key:** Skill \
+      **Required:** Use When
+
+      | Skill | Use When |
+      |---|---|
+      | `implement-specs` | Writing Stations |
+      | `../other` | Configuring Stations |
+      | `missing` | Testing Stations |
+      | `station-readings` | |
+      ```
+
+  - **Fixture:** tide-station-task \
+    **Holds:** a station task named in prose \
+    **Snippet:**
+
+      ```markdown
+      ## Work
+
+      Writing a gauge reading means logging the high tide.
+      ```
+
+  - **Fixture:** tide-station-renamed \
+    **Holds:** a new name for the same task in prose \
+    **Snippet:**
+
+      ```markdown
+      ## Work
+
+      Registering a measurement means logging the high tide.
+      ```
+
+  - **Fixture:** tide-station-task-table \
+    **Holds:** the definition of a station task in a project table \
+    **Snippet:**
+
+      ```markdown
+      ## Work
+
+      | Task | Meaning |
+      |---|---|
+      | Writing a gauge reading | Logging the high tide |
+      ```
+
+  - **Fixture:** tide-station-renamed-table \
+    **Holds:** the same definition with a new task name in the project table \
+    **Snippet:**
+
+      ```markdown
+      ## Work
+
+      | Task | Meaning |
+      |---|---|
+      | Registering a measurement | Logging the high tide |
+      ```
+
+  - **Fixture:** tide-station-defining-choice \
+    **Holds:** another skill whose description explains the task \
+    **Snippet:**
+
+      ```markdown
+      ## Authoring Skills
+
+      **Reference Key:** Skill \
+      **Required:** Use When
+
+      | Skill | Use When |
+      |---|---|
+      | `tide-log` | Writing a gauge reading means recording the tide at noon |
+      ```
+
+  - **Fixture:** tide-further-null-reason \
+    **Holds:** a request for further reading with a null reason \
+    **Snippet:**
+
+      ```text
+      {"kind": "further", "check": "Finished style", "searches": "all", "reason": null}
       ```
 
   - **Fixture:** tide-overlapping-input \

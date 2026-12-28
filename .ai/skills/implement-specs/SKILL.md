@@ -54,7 +54,23 @@ Write the design as the persona `specs/methodology/spec-placement/personas.md §
 - Hold it to one product module, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § One Product Module` has it.
 - Read fresh what `specs/methodology/spec-placement/product-module.md § A Product Module` has a change to that module's code read. Read it in the order `specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure` sets. Follow a section's citations rather than loading whole files beyond the module.
 - Locate the work, and assess any missing decision, as `specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure` directs.
-- Stop at a gap in the module's specs, a spec the code needs that no file states among them. Stop too where the specs give no local environment, or one lacking a build, lint or test task, as `specs/methodology/spec-placement/environments.md § Environments` has it. Bring the gap to the user by `§ Workflow § Sort each steer, and each gap you find`.
+- Before planning the work, run `--show-authoring-skills`. Take in the report under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Follow `specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills` for the tasks in the specs.
+- Check readiness to plan against the module and `specs/methodology/spec-placement/environments.md § Environments`. Bring each gap to the user under `§ Workflow § Sort each steer, and each gap you find`.
+
+The planning decision uses these facts.
+- **Module gap?** Is there a gap in the module's specs, including any specification the code needs that no file states?
+- **Local environment?** Do the specs give a local environment?
+- **Tasks complete?** Does the local environment provide build, lint and test tasks?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Module gap?, Local environment?, Tasks complete?
+
+| Module gap? | Local environment? | Tasks complete? | Action |
+|---|---|---|---|
+| true | - | - | Stop for the gap in the module's specs |
+| false | false | - | Stop for the missing local environment |
+| false | true | false | Stop for the missing tasks |
+| false | true | true | Continue planning |
 
 Agree on the goals by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing on the Goals`.
 
@@ -115,9 +131,22 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 ### Write the code
 
+At the start of each writing session on a task, including a resumed session, run `--show-authoring-skills`. Take in the report under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Follow `specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills` for the work at hand.
+
 Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Writing What the Steps Call For`, writing each step's code.
 
-Of a change the steps do not hold, ask first whether it would have governed code do what no spec states. Where it would, bring it to the user as a gap in the specs, by `§ Workflow § Sort each steer, and each gap you find`, even where the shared step would have it made in place.
+Use these questions to decide whether a change needs a gap decision before the shared writing step applies.
+- **Within the steps?** Do the approved steps hold the change?
+- **Unspecified behavior?** Would the change have governed code do something no spec states?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Within the steps?, Unspecified behavior?
+
+| Within the steps? | Unspecified behavior? | Action |
+|---|---|---|
+| true | - | Apply the shared writing step |
+| false | true | Bring the gap to the user under `§ Workflow § Sort each steer, and each gap you find` before making the change |
+| false | false | Follow the shared writing step for a change outside the steps |
 
 The rules give each part of the code its form:
 - `specs/methodology/code.md § Citing the Specs From Code` gives each unit of governed code its app-spec annotations, how narrow they are and where they sit.

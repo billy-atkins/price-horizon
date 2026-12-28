@@ -43,3 +43,47 @@ A technology only some environments use is stated in those environments instead 
 #### Specimen
 
 `services/**/output/` covers both `services/output/` and `services/east/payments/output/`. The entry `services/*/build-*.json` covers `services/east/build-index.json` and leaves `services/east/payments/build-index.json` in scope.
+
+### Project authoring skills
+
+A project that chooses independent skills for writing code or configuration lists them in the stack under `Authoring Skills`. A project that chooses none leaves the section out. The project owns the skills and their instructions. Skills registered under [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) do not belong in this list.
+
+Give each skill one row in the whole stack. Declare `Skill` as the table's Reference Key. Declare `Use When` as Required. Use these columns in order.
+
+**Reference Key:** Column \
+**Required:** Holds
+
+| Column | Holds |
+|---|---|
+| Skill | the name of the skill's folder under [`.ai/skills/`](/.ai/skills), in backticks. The name identifies the skill without a link to its instructions |
+| Use When | the tasks the skill guides, including the parts or technologies that distinguish the tasks. Describe the work in terms a reader can recognize from the specs before any file exists |
+
+Use the same terms for the same parts, technologies and tasks throughout the stack. When two tasks use the same technology, say what distinguishes the work. Give all the uses of one skill together. Several skills can apply to the same task. Describe which testing tasks each skill covers. A skill may guide both implementation and tests. Keep the procedure in the skill.
+
+When writing or revising the stack and before relying on its choices, run `--show-authoring-skills` through the design skill in use. It reports the source and intended work of each choice and checks its identity under [`§ The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]`](#script-checks). Take in the report under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Correct errors in recording the project's choice. The action neither selects tasks nor runs skills.
+
+The specs govern the work. A skill cannot extend the approved plan. For each task, including tests in a separate part, decide how to proceed from these questions.
+- **Unresolved choice?** Is a choice affecting the task unclear, unavailable or in conflict with another instruction?
+- **Matching skill?** Does any skill's stated use cover the task?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Unresolved choice?, Matching skill?
+
+| Unresolved choice? | Matching skill? | Action |
+|---|---|---|
+| true | - | Identify the task and the issue. Leave the affected decision to the user |
+| false | true | The planner and writer read and follow every matching skill |
+| false | false | Proceed as usual |
+
+#### Script Checks
+
+**Records:**
+  - **Name:** independent-authoring-skill \
+    **Tests:** Each entry under [`§ The Technical Stack § Project authoring skills`](#project-authoring-skills) has a nonempty `Use When` value. Its `Skill` is unique across the stack and identifies one direct child of [`.ai/skills/`](/.ai/skills) with readable instructions and no registration in the current registry. \
+    **Reads:**
+      - `application-specs`
+      - `core-canon`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--show-authoring-skills`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--show-authoring-skills`

@@ -9851,7 +9851,7 @@ def instructions_reached(root, items):
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def independent_readings(root, scope, owed=None, *, selection=None):
+def independent_readings(root, scope, owed=None, *, selection=None, previous=None):
     """Scope membership and citation comparisons never come from a submitted report. With `owed` given, for an
     applied self-review or a pass, every reading owes of its audit's obligations those owed_obligations keeps for
     those units, whatever unit its audit takes; without it, for an audit, each reading owes its audit's
@@ -9911,7 +9911,9 @@ def independent_readings(root, scope, owed=None, *, selection=None):
         elif method == "Diagram currency":
             obligations[method] = search.diagram_reading_units(root, sources)
         elif method == "Placement":
-            obligations[method] = search.placement_reading_units(root, sources)
+            obligations[method] = search.placement_reading_units(
+                root, sources, application_audit=owed is None and APPLICATION_SPECS in scope,
+                applied_review=owed is not None)
         elif method == "Directory summary currency":
             obligations[method] = search.summary_reading_units(root, sources)
         elif method == "Counterpart currency":
@@ -9928,15 +9930,18 @@ def independent_readings(root, scope, owed=None, *, selection=None):
                    for method, items in obligations.items()}
     if owed is None:
         return obligations
-    commit = last_commit(root)
+    # A reviewed file's presence at the last reading supersedes the commit, even after a full restore.
+    prior = {unit_file(unit): digest is not None for unit, digest in (previous or {}).items()}
+    placed = {p for p in scope if p in prior and prior[p] != (root / p).is_file()}
+    unseen = set(scope) - prior.keys()
+    commit = last_commit(root) if unseen else None
     if commit:
-        placed = set(subprocess.run(["git", "diff", "--name-only", "--diff-filter=ADR", commit], capture_output=True,
-                                    text=True, cwd=root, **NO_WINDOW).stdout.split())
-        placed |= set(subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], capture_output=True,
-                                     text=True, cwd=root, **NO_WINDOW).stdout.split())
+        for args in (["diff", "--no-renames", "--name-only", "--diff-filter=AD", "-z", commit],
+                     ["ls-files", "--others", "--exclude-standard", "-z"]):
+            paths = subprocess.run(["git", *args], capture_output=True, cwd=root, check=True, **NO_WINDOW).stdout
+            placed.update(unseen.intersection(paths.decode("utf-8", "surrogateescape").split("\0")))
     else:
-        # with no last commit, what the work added, moved or removed cannot be told from what it changed
-        placed = set(scope)
+        placed.update(unseen)
     # a section owed whole is one whose parts text_units gives no unit of their own, a logic construct
     wholes, spans = set(), {}
     for path in {unit_file(u) for u in owed}:
@@ -11394,7 +11399,8 @@ def changed_since_stamp(root, design, design_text, entries):
     current = {}
     for file in files:
         current.update({u: d for u, (d, _) in units_of(root, file).items()})
-    return {u for u, d in current.items() if stamped.get(u) != d} | (stamped.keys() - current.keys())
+    changed = {u for u, d in current.items() if stamped.get(u) != d}
+    return changed | {u for u in stamped.keys() - current.keys() if stamped[u] is not None}
 
 
 # @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
@@ -11438,8 +11444,15 @@ def stamped_digests(root, design, design_text, entries, report_path):
                 out[unit] = revision[unit]
         elif base is None or base.get(unit) == current[unit]:
             out[unit] = current[unit]
-        elif unit in base:
+        elif unit in base and base[unit] is not None:
             out[unit] = base[unit]
+    # Keep a reviewed deletion identifiable when the next edit restores the exact committed file.
+    # A removed section in a surviving file never marks the file absent.
+    present = {unit_file(u) for u in out}
+    absent = {path for path, digest in (prior or {}).items() if digest is None}
+    absent.update(unit_file(u) for u, digest in revision.items() if digest is None)
+    for path in absent - present:
+        out[path] = None
     return out
 
 
@@ -11477,14 +11490,16 @@ def prepare_assignment(value):
     if assignment.is_file():
         print("== prepare-assignment %s\nkept as written: %s" % (rel_to(report_path, root), rel_to(assignment, root)))
         return 0
-    changed = changed_since_stamp(root, design, text, entries) if applied_self_reviews(design, entries) else None
+    reviews = applied_self_reviews(design, entries)
+    changed = changed_since_stamp(root, design, text, entries) if reviews else None
+    previous = stamped_units_of(reviews[-1][1].read_text(encoding="utf-8")) if changed is not None else None
     owed = changed if changed is not None else {u for units in touched_units(root, text).values() for u in units}
     revision = {}
     for path in sorted({unit_file(u) for u in owed}):
         here = {u: d for u, (d, _) in units_of(root, path).items()}
         revision.update({u: here.get(u) for u in owed if unit_file(u) == path})
     scope = sorted({unit_file(u) for u in owed})
-    judgments = independent_readings(root, scope, set(owed))
+    judgments = independent_readings(root, scope, set(owed), previous=previous)
     if "Skill form" in judgments:
         _, comparisons, issue = scoped_script_cases(root, report_path.resolve(), scope)
         if issue:
@@ -15699,8 +15714,82 @@ def check_work(value):
     return 1 if reported else 0
 
 
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+def local_skill(root, name):
+    """Return the exact local instructions or an explanation, without executing or displaying them."""
+    folder = root / ".ai" / "skills"
+    try:
+        matches = [p for p in folder.iterdir() if p.name.casefold() == name.casefold()]
+        if len(matches) != 1 or matches[0].name != name:
+            return None, "missing or ambiguous local skill"
+        directory = matches[0]
+        instructions = directory / "SKILL.md"
+        if not directory.is_dir() or directory.resolve() != directory:
+            return None, "not a direct local skill directory"
+        if (not instructions.is_file() or instructions.resolve() != instructions
+                or not any(p.name == "SKILL.md" for p in directory.iterdir())):
+            return None, "missing local SKILL.md"
+        if not instructions.read_text(encoding="utf-8-sig").strip():
+            return None, "empty local SKILL.md"
+    except UnicodeError:
+        return None, "cannot decode local skill instructions"
+    except (OSError, RuntimeError):
+        return None, "cannot read local skill instructions"
+    return instructions.relative_to(root).as_posix(), None
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+def show_authoring_skills(value):
+    """--show-authoring-skills: report the checked project choices without choosing the work or running a skill."""
+    import search
+    root = Path(value).resolve()
+    try:
+        sources = search.stack_sources(root)
+        if not sources:
+            return report("show-authoring-skills", [("technical stack", "cannot read the technical stack")])
+        rows, problems = [], []
+        for role, path, table in search.stack_tables(sources):
+            if role != "choices":
+                continue
+            if (len(table) < 2 or constructs._cells(table[0].text) != ["Skill", "Use When"]
+                    or not re.fullmatch(r"\|\s*:?-+:?\s*\|\s*:?-+:?\s*\|", table[1].text.strip())):
+                problems.append((path, "expected an Authoring Skills table headed Skill and Use When"))
+                continue
+            for row in table[2:]:
+                fields = constructs._cells(row.text)
+                source = f"{path}:{row.number}"
+                match = re.fullmatch(r"`([^`/\\:]+)`", fields[0]) if fields else None
+                if not match or match[1] in (".", "..") or len(fields) != 2 or not fields[1]:
+                    problems.append((source, "invalid Skill or Use When: " + row.text))
+                else:
+                    rows.append((source, match[1], fields[1]))
+        if rows:
+            registered, errors = registry(root)
+            counts = collections.Counter(name.casefold() for _, name, _ in rows)
+            for source, name, use in rows:
+                if counts[name.casefold()] != 1:
+                    reason = "duplicate skill"
+                elif errors:
+                    reason = "cannot verify skill registry"
+                elif name.casefold() in registered:
+                    reason = "registered skill"
+                else:
+                    file, reason = local_skill(root, name)
+                if reason:
+                    problems.append((source, f"{name} | {use} | {reason}"))
+                else:
+                    print(f"{source} | {name} | {use} | {file}")
+        elif not problems:
+            print("No project authoring skills listed.")
+    except (OSError, UnicodeError) as error:
+        return report("show-authoring-skills", [("unreadable stack or registry", str(error))])
+    return report("show-authoring-skills", problems)
+
+
 # Actions are flags, as a skill's script takes them.
 FLAGS = (
+    ("--show-authoring-skills", "ROOT", show_authoring_skills,
+     "list the work each independent project skill covers and check its identity, from the current root by default"),
     ("--check-cited-headings", "PROPOSAL", check_cited_headings,
      "confirm every cross-file citation in the proposal points to a heading that exists"),
     ("--check-design-form", "DESIGN", check_design_form,
@@ -15797,7 +15886,7 @@ def main(argv, plans=PLANS):
         # a flag given more than once runs once for each value it is given
         if flag in ("--check-workstack", "--show-workstack"):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=PLANS, action="append", help=help_text)
-        elif flag == "--refresh-links":
+        elif flag in ("--refresh-links", "--show-authoring-skills"):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
         elif flag == "--archive-brief":
             parser.add_argument(flag, metavar=("NAME", "SELECTION"), nargs=2, action="append")
