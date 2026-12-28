@@ -5003,7 +5003,7 @@ def research_brief(design, text, plan, entries, root, selection):
     among = binding(entries, design)
     if scope == "focused research" and not research_indexes(design, entries, among) and not major_starts(entries):
         raise ValueError("the first sweep must be initial")
-    views, assignments, comparisons, readings = [], {}, {}, {}
+    views, assignments, comparisons, readings, state = [], {}, {}, {}, None
     for pair in pairs:
         if not isinstance(pair, dict) or set(pair) != {"Place", "Goals"}:
             raise ValueError("each assignment takes Place and Goals")
@@ -5017,7 +5017,8 @@ def research_brief(design, text, plan, entries, root, selection):
             raise ValueError("an initial sweep must assign every goal at each place")
         row = assignments[area] = {"Place": cite(area), "Goals": goals}
         for goal in goals:
-            view = research_view(design, text, plan, entries, among, goal, area, root, False)
+            state = state or research_state(design, text, plan, entries, among, root, False)
+            view = research_view(plan, state, goal, area)
             packet = view["handoff"]
             if goal in packet["Assignments"][0].get("Comparison Only", []):
                 if scope == "initial sweep":
@@ -5079,9 +5080,10 @@ def show_research(value):
         print("Missing or changed approval evidence")
         return 1
     saved = read_entries(entries, steer_changes(text), design)
-    result = research_view(design, text, plan, entries, saved, goal, area, root, frozen)
+    result = research_view(plan, research_state(design, text, plan, entries, saved, root, frozen), goal, area)
     if dict(fields).get("Status") == "applying":
-        result["live"] = research_view(design, text, plan, entries, binding(entries, design), goal, area, root, False)
+        live = research_state(design, text, plan, entries, binding(entries, design), root, False)
+        result["live"] = research_view(plan, live, goal, area)
     filename = fingerprint([goal, cite(area)]) + ".json"
     save_attempt(design_folder(design) / "scratch" / "research" / filename, result)
     print(json.dumps(result, indent=2, ensure_ascii=False))
@@ -5089,8 +5091,10 @@ def show_research(value):
     return int(bool(result["gaps"]) or not selected or any(row["decision"] != "verified" for row in selected))
 
 
-def research_view(design, text, plan, entries, among, goal, area, root, frozen):
-    """Keep the approved answer independent of work still to do in the applying design."""
+def research_state(design, text, plan, entries, among, root, frozen):
+    """Read the reports and run their searches once, for every question asked of the same design and files.
+
+    Keep the approved answer independent of work still to do in the applying design."""
     ctx = research_context(design, text, root) if not frozen else {
         "root": root, "kept": False, "kept_paths": (), "approved": approval_routes(design, text)}
     body = carried_forward(frame_parts(text))
@@ -5120,15 +5124,22 @@ def research_view(design, text, plan, entries, among, goal, area, root, frozen):
             issues.append(str(exc))
     else:
         issues += current_support(plan, reports, ctx, frozen=frozen, details=details)
+    first = not reports and not major_starts(entries)
+    return {"answers": details, "gaps": issues, "frozen": frozen, "work": work, "first": first}
+
+
+def research_view(plan, state, goal, area):
+    """Select one question's answers and assignment from the research already read."""
+    details, work = state["answers"], state["work"]
     selected = [row for row in details if row["goal"] == goal and covers(place_of(row["area"]), area)]
     selected = [row for row in selected if not any(row["area"] != other["area"] and
                 covers(place_of(row["area"]), place_of(other["area"])) for other in selected)]
-    result = {"answers": selected, "gaps": issues, "frozen": frozen}
+    result = {"answers": selected, "gaps": state["gaps"], "frozen": state["frozen"]}
     if work:
         result.update(work.view())
         result["handoff"] = work.handoff(goal, area)
     else:
-        goals = plan["goals"] if not reports and not major_starts(entries) else [goal]
+        goals = plan["goals"] if state["first"] else [goal]
         result["handoff"] = {"Assignments": [{"Place": cite(area), "Goals": goals}]}
     return result
 
