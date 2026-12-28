@@ -1,5 +1,5 @@
-"""The construct checks of a Constraint: each rule is a FEEL yes or no, holds always or after or before a cited
-operation, and is enforced by citations."""
+"""The construct checks of a Constraint: each rule is a FEEL yes or no, holds always or after or before an
+operation referred to, and is enforced by references."""
 import pytest
 
 from audit_set import constructs
@@ -27,8 +27,8 @@ def test_rules_holding_always_and_after_an_algorithm_each_enforced_pass(fixtures
 @pytest.mark.parametrize("key, found", [
     pytest.param(key, found, marks=pytest.mark.reads("audit-constructs-constraints.md", key))
     for key, found in [
-        ("allotment-rules-held-sometimes", [(RULE, 9, "an Applies To that is neither `always` nor `after` or `before` a citation: sometimes")]),
-        ("allotment-rules-kept-by-the-committee", [(RULE, 9, "a rule stated but enforced nowhere: its Enforced By cites nothing")]),
+        ("allotment-rules-held-sometimes", [(RULE, 9, "an Applies To that is neither `always` nor `after` or `before` a reference: sometimes")]),
+        ("allotment-rules-kept-by-the-committee", [(RULE, 9, "a rule stated but enforced nowhere: its Enforced By refers to nothing")]),
         ("allotment-rules-counting-plots", [(RULE, 9, "a rule giving no yes or no, a number: count(plots)")]),
     ]
 ])

@@ -44,7 +44,7 @@
       ```
 
   - **Fixture:** cited-sections-listing \
-    **Holds:** a listing of cited sections over the operative files as they stand, one place saying what it cites, its key ending with the hash of its content \
+    **Holds:** a listing of cited sections over the operative files as they stand, one place saying what it refers to, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -65,7 +65,7 @@
       ```
 
   - **Fixture:** cited-sections-listing-of-the-kind-citers \
-    **Holds:** a listing of cited sections over the operative files as they stand, its Kind written citers and its one place saying what it cites, its key ending with the hash of its content \
+    **Holds:** a listing of cited sections over the operative files as they stand, its Kind written citers and its one place saying what it refers to, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -511,7 +511,7 @@
       ```
 
   - **Fixture:** missing-source-line \
-    **Holds:** a saved result with a correct content hash and a source citation missing its line reference \
+    **Holds:** a saved result with a correct content hash and a source's Spec of Record address missing its line number \
     **Snippet:**
 
       ```markdown
@@ -561,7 +561,7 @@
       ```
 
   - **Fixture:** blank-source-citation \
-    **Holds:** a saved result whose line reference follows a source span holding a space \
+    **Holds:** a saved result whose line number follows a source span holding a space \
     **Snippet:**
 
       ```markdown

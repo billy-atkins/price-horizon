@@ -1,6 +1,6 @@
 """A ranking by meaning: a sentence restated in a longer passage, and a ranking read in parts. The file's tests of parts
 share one index of the invented library, built once in the file's folder: its files hold well over a hundred
-passages, and its section on renewals is cited from three other sections, of the files on overdue items, on holds and
+passages, and its section on renewals is referred to from three other sections, of the files on overdue items, on holds and
 on rooms."""
 import pytest
 

@@ -64,7 +64,7 @@ A lead-in introducing the block beneath it (a list, a table or paragraphs) stand
 
 A lead-in at a rule's home names what it labels. It states no rule.
 
-Nothing looks a lead-in up by name. Nothing cites one ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation)). Its words are the author's own, defined by no form.
+Nothing looks a lead-in up by name. Nothing refers to one ([`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference)). Its words are the author's own, defined by no form.
 
 ### Example of punctuating a bold lead-in
 
@@ -85,7 +85,7 @@ Emphasis is italic, `*word*`, on a word or a short phrase inside a sentence, whe
 
 ## Literal Text
 
-Backticks mark literal text: something written exactly so elsewhere, such as a path, a citation, an identifier, a field's key, a heading's title, a value or a command. A reader can then copy it, and a script can match it. A span opens and closes with one backtick. Literal text then holds no backtick. The exception is a citation carrying a key value that holds one, whose span [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) widens. A name is not literal text: a product, a method, a company, or a role is written plain, capitalized as a proper noun. A record type's Plural Name is literal where it stands for a section's title. Write the concept in plain prose. See example [`§ Literal Text § Example of distinguishing a title from its concept`](#example-of-distinguishing-a-title-from-its-concept).
+Backticks mark literal text: something written exactly so elsewhere, such as a path, a Spec of Record address, an identifier, a field's key, a heading's title, a value or a command. A reader can then copy it, and a script can match it. A span opens and closes with one backtick. Literal text then holds no backtick. The exception is a Spec of Record address carrying a key value that holds one, whose span [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) widens. A name is not literal text: a product, a method, a company, or a role is written plain, capitalized as a proper noun. A record type's Plural Name is literal where it stands for a section's title. Write the concept in plain prose. See example [`§ Literal Text § Example of distinguishing a title from its concept`](#example-of-distinguishing-a-title-from-its-concept).
 
 ### Example of distinguishing a title from its concept
 

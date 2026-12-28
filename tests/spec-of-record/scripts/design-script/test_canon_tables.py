@@ -1,6 +1,6 @@
 """The design script's readings of a table of the canon: a table found by the Reference Key it declares, wherever its
 columns and its section's other tables stand, a table its section does not hold stopping the script, and the values a
-table writes in backticks read bare; and a citation whose key holds a backtick read and written as the canon has it."""
+table writes in backticks read bare; and a Spec of Record address whose key holds a backtick read and written as the canon has it."""
 import pytest
 
 from design_script_set import design_documents as dd, project

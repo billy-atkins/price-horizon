@@ -1,5 +1,6 @@
 """Exercise the survey against small, isolated projects."""
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -310,3 +311,46 @@ def test_a_variant_the_summary_leaves_out_keeps_its_evidence(survey, fixtures, w
 def test_a_map_of_one_folder_gives_evidence_from_that_folder_alone(survey, fixtures, work):
     evidence = mapped(survey, laid_out(work, fixtures["mixed-map"]), "--folder", "src").split("## Language evidence")[1]
     assert "`tsx` from `src/a.tsx`" in evidence and "services/main.go" not in evidence
+
+
+@pytest.mark.action("--check-brief")
+@reads("brief")
+@reads("folders")
+@pytest.mark.parametrize("key, expected", [
+    pytest.param("lead-valid", "", marks=[pytest.mark.passes, reads("lead-valid")]),
+    pytest.param("lead-missing-path", "Missing supporting path", marks=reported("lead-missing-path")),
+    pytest.param("lead-unknown-slice", "unknown responsible slice", marks=reported("lead-unknown-slice")),
+    pytest.param("lead-missing-slice", "unknown responsible slice", marks=reported("lead-missing-slice")),
+])
+def test_each_lead_has_evidence_and_a_listed_owner(survey, work, fixtures, monkeypatch, capsys, key, expected):
+    brief = fixtures["brief"].replace("Shared, then store.", fixtures[key])
+    assert checked(survey, work, monkeypatch, brief, [fixtures["folders"]]) == int(bool(expected))
+    assert expected in capsys.readouterr().err
+
+
+@pytest.mark.action("--show-handoff")
+@pytest.mark.passes
+@reads("brief")
+@reads("folders")
+def test_question_and_handoff_share_the_brief_path_and_run(survey, work, fixtures, monkeypatch, capsys):
+    path = "survey-store-run-1.md"
+    assert checked(survey, work, monkeypatch, fixtures["brief"], [fixtures["folders"]], path) == 0
+    assert survey.main(["--show-handoff", path]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["question"] == (f"The survey brief is available at `{path}`. Would you like me to create a design "
+                                  "to bootstrap the application specs?\n\nA: Yes \\\nB: No")
+    assert result["name"] == "bootstrap-application-specs-run-1"
+    assert result["brief"] == path
+    assert f"`{path}`" in result["problem"] and "preserving any existing coverage" in result["problem"]
+
+
+@pytest.mark.action("--show-handoff")
+@pytest.mark.reports
+@reads("brief")
+def test_no_handoff_without_a_map(survey, work, fixtures, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    path = work / "survey-store-run-2.md"
+    path.write_text(fixtures["brief"], encoding="utf-8")
+    assert survey.main(["--show-handoff", str(path)]) == 1
+    captured = capsys.readouterr()
+    assert not captured.out and "no map" in captured.err

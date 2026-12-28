@@ -9,11 +9,11 @@
 
 **Design Version:** {the version of the design the check read, as the design's header gave it when the check began, or `0.1.0` where the header leaves it out ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Reads:**
-  - {a place the check read, one to an item, or `none` alone where it read nothing ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
+  - {the Spec of Record address of a place the check read, one to an item, or `none` alone where it read nothing ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
 
 **Research Scope:** {the scope the brief gives, `initial sweep` or `focused research`, written without the backticks ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Assignments:**
-  - **Place:** {a place the brief assigns directly. Where the brief assigns a search alone, the Assignments field holds `none` in place of this list ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
+  - **Place:** {the Spec of Record address of a place the brief assigns directly. Where the brief assigns a search alone, the Assignments field holds `none` in place of this list ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
     **Goals:**
       - {the Name of a goal the brief assigns that place, one to an item ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
 
@@ -70,7 +70,7 @@
       - {the Name of a design goal the search serves, one to an item, or `none` alone where [`specs/methodology/working-files/checks-report/search.md § Search § When Goals Holds None`](/specs/methodology/working-files/checks-report/search.md#when-goals-holds-none) gives it}
 
     **Kind:** {the kind of search made ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
-    **Query:** {what was asked, as it was given to the search: a citation, a term, a structure with its name, a passage or, for a search by pattern, a regular expression ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Query:** {what was asked, as it was given to the search: a Spec of Record address, a term, a structure with its name, a passage or, for a search by pattern, a regular expression ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Exact:** {left out where it is `false`: whether a search by terms was asked for exact, as [`specs/methodology/working-files/checks-report/search.md § Search § Who Asks for Exact`](/specs/methodology/working-files/checks-report/search.md#who-asks-for-exact) decides} \
     **Target:** {left out where it is `current-operative-files`: the target the search was run with, as [`specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`](/specs/methodology/working-files/checks-report/search.md#which-target-a-search-asks) decides} \
     **Commit:** {left out where it is none: the full name of the commit the search was asked to read, as its result holds it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
@@ -81,7 +81,7 @@
     **Ranking Part:** {kept where the Kind is `meaning`: the part of the ranking read, as the search's result states it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Snapshot:** {the snapshot code the search's result carried ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Places:**
-      - {a place the search gave, one to an item, or `none` alone where it gave none ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
+      - {the Spec of Record address of a place the search gave, one to an item, or `none` alone where it gave none ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
 
 ## Change Comparisons
 
@@ -114,7 +114,7 @@
 {the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where research assessed at least one area ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. This note is removed with its braces once the part is written}
 
 **Records:**
-  - **Area:** {the area it judges, a file or a section, one place ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment))} \
+  - **Area:** {the Spec of Record address of the area it judges, a file or a section, one place ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment))} \
     **Verdicts:**
       - **Goal:** {an assigned goal, under its name at the report's Design Version ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict))} \
         **Impact:**
@@ -122,7 +122,7 @@
 
         **Reason:** {how the evidence, quoted, supports this Impact for this goal ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict))} \
         **Context:**
-          - {another passage this answer relies on, one place to an item, or `none` alone ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict))}
+          - {the Spec of Record address of another passage this answer relies on, one to an item, or `none` alone ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict))}
 
         **Search Evidence:**
           - {a Search's key and a fact of [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts`](/specs/methodology/working-files/checks-report/read-assessment.md#search-facts), as `callers empty` or `reach rank 7`, one to an item. An item is `unverified` where the answer rests on a fact that cannot be verified. The list is `none` alone where the answer rests on no search ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict))}

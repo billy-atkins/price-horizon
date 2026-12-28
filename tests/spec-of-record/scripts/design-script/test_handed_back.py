@@ -180,7 +180,7 @@ def test_finding_anchored_in_nothing_the_design_holds_is_reported(fixtures, work
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back-its-reads-holding-no-citation")
 def test_read_that_is_no_citation_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
     out = refused(work, fixtures, monkeypatch, capsys, action, heading, "review-handed-back-its-reads-holding-no-citation")
-    assert "Collecting Reads holds an item that is no citation of a place with its path: the guide" in out
+    assert "Collecting Reads holds an item that is no Spec of Record address of a place with its path: the guide" in out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
@@ -200,7 +200,7 @@ def test_place_naming_a_section_no_version_holds_is_reported(fixtures, work, mon
 @pytest.mark.parametrize("report, said", [
     pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
     for report, said in [
-        ("review-handed-back-landing-on-a-change-not-cited", "Finding %s lands on an earlier change not cited with its report: times-by-season" % FINDING),
+        ("review-handed-back-landing-on-a-change-not-cited", "Finding %s lands on an earlier change not named with its report: times-by-season" % FINDING),
         ("review-handed-back-citing-a-report-no-entry-names", "in a report no entry of the design's current major version names"),
     ]
 ])
@@ -325,8 +325,8 @@ def test_accounts_for_the_goals_read(fixtures, work, monkeypatch, capsys, report
         ("frame-part-missing", "missing frame judgment"),
         ("frame-part-repeated", "repeated frame judgment"),
         ("frame-part-stale", "unrecognized frame part or wording"),
-        ("frame-part-unsubstantiated", "needs an upheld design flaw citing this frame part"),
-        ("frame-wrong-finding", "needs an upheld design flaw citing this frame part"),
+        ("frame-part-unsubstantiated", "needs an upheld design flaw naming this frame part"),
+        ("frame-wrong-finding", "needs an upheld design flaw naming this frame part"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")

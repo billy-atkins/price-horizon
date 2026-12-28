@@ -5,12 +5,14 @@
 
 | Spec | Covers |
 |---|---|
-| Product | What a user or an integrating caller can experience, rely on, or build against: what a user sees and does, the guarantees the system makes, the roles and access model a buyer would evaluate, the shape of any contract an integrating caller depends on. It is stated as a capability or a guarantee, never as an implementation choice. |
-| Technical | How each of those facts is made true: the algorithms, schemas, service boundaries, models, and infrastructure. |
+| Product | The capabilities and guarantees people and external systems can rely on, including what operators can do, what a buyer can expect of roles and access, and the contracts callers and other recipients can depend on. |
+| Technical | How those results are achieved, including algorithms, schemas, service boundaries, models and infrastructure. |
 
-**The test.** Could an end user or an integrating caller observe this as something they can rely on, rather than as a byte in a response payload or a line in a schema?
+**The test.** Who can rely on this result, under what conditions, and what would have to stay true for them if the mechanism changed? Ask separately for each person and external system. A system that receives an event can rely on a result even if it never calls the application.
 
-What passes belongs in the product spec, even when its mechanism is technical-only. A term passes where a user needs it defined to trust what the product shows. What does not pass on its own belongs in the technical spec. A choice of API convention does not pass.
+Account for each distinct result. Include failures, limits, partial effects and the absence of an expected effect. An operator deciding whether to retry may need to know which changes survived a failure. A product section describing only how to start the operation leaves that result uncovered.
+
+State the result as a product capability or guarantee, however familiar. Include a term where a user needs its meaning to trust what the product shows. A field an API consumer needs to interpret a result can belong to the contract. An incidental detail of its encoding stays technical. Visibility alone establishes no guarantee.
 
 **Two drawings of one building.** A product spec is the architect's drawing and a technical spec is the structural engineer's. The architect draws what the building is and everything the people in it will experience. The engineer draws how it can be built and keep working for them. Both drawings are of the same building, drawn twice for two purposes. Neither summarizes the other.
 
@@ -18,7 +20,9 @@ This is why a product spec states facts that sound like infrastructure. The arch
 
 The two drawings also divide the building differently. An architect organizes by room and an engineer by structural system. The sheets do not correspond one to one. Finding which beam carries which room takes a drawing made for that purpose. The specs are the same. Product and technical specs do not decompose alike. The usual way to keep them in view at once is a traceability table tying each product-facing capability to the mechanism producing it.
 
-**When a fact needs both.** State the plain form in the product spec. State the exact mechanism in the technical spec. Have each name the other, the product file by its `technical-specs` list and the technical prose by a citation, as [`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability) has it. The two then cannot drift apart silently.
+**When a fact needs both.** State the plain form in the product spec. Explain the mechanism in the technical spec to the extent it is known. Connect the two under [`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability).
+
+**Existing behavior.** State what the application actually does under the conditions described. Assess each claim under [`§ Product or Technical § Evidence for Existing Behavior`](#evidence-for-existing-behavior).
 
 **A construct's rendering on each side.** A construct modeling one fact may render differently on each side. Neither rendering is the other at a finer level of detail. How each construct renders:
 
@@ -34,9 +38,27 @@ The two drawings also divide the building differently. An architect organizes by
 | Record Form of entries written repeatedly | the construct itself | the same construct | |
 | "Record Form of a closed set", "Basic Table of a closed set" | the closed set: its type and its records, or its Basic Table | the data storing it, its database design and any enum naming its members, citing the set | |
 | Basic Table sampling an open set | the sample, said to be one | the data holding the open set and how it grows, citing the sample | a reader then takes its rows as instances and never as the whole set |
+| Basic Table holding a standalone script input | any result of the input that passes the reliance test | the input as the script reads it | |
 | Algorithm | no rendering | the Algorithm | a business reader has no use for step-by-step computation |
 
 **A promise that cannot be built.** Writing the technical spec tests a product promise against what is possible. A promise no mechanism can make true is amended in the product spec, as the user decides ([`specs/methodology/spec-placement/personas.md § Personas`](/specs/methodology/spec-placement/personas.md#personas)), rather than left standing.
+
+### Evidence for Existing Behavior
+
+A claim can describe how the application works, state an agreed requirement or express an intention for future work. Establish the claim's authority before changing it. Compare each claim with the evidence for the conditions it describes.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Authority of the claim, Evidence of delivery
+
+| Authority of the claim | Evidence of delivery | Treatment |
+|---|---|---|
+| unclear | - | Establish what the text was meant to settle before replacing it. Keep the observed facts separate. |
+| description | confirms | Retain the supported description. |
+| description | contradicts | Correct the account to match the observed result. |
+| agreed requirement | confirms | Preserve the requirement. The evidence also supports a claim of delivery under those conditions. |
+| agreed requirement | contradicts | Preserve the requirement and identify the shortfall. |
+| "description", "agreed requirement" | insufficient | Leave delivery unverified. An agreed requirement still stands. |
+| future intention | - | Keep the intention with the planned work. Only independent evidence can establish current behavior. |
 
 ### Example of placing an encryption commitment
 

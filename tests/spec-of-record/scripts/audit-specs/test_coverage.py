@@ -27,7 +27,7 @@ def test_sections_each_named_and_operating_rules_each_cited_pass(fixtures):
 
 
 def with_shared_steps(fixtures, skill):
-    """-> what the coverage check reports of a harbor whose skill, the one given, cites its shared steps."""
+    """-> what the coverage check reports of a harbor whose skill, the one given, refers to its shared steps."""
     placed = {k: p for k, p in HARBOUR.items() if k != "mooring-skill"}
     return messages(spec_checks.coverage_findings(scope(fixtures, {
         **placed, skill: HARBOUR["mooring-skill"], "harbor-shared-steps": spec_checks.SHARED_STEPS})))

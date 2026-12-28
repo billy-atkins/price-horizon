@@ -1,6 +1,6 @@
 ---
 name: design-specs
-description: Propose or revise a specification, the canon or the application specs, as a design document under .ai/plans/design-specs/, a plan whose steps state outcomes, and write its text at the apply. Use when adding or changing a capability, a guarantee, a mechanism, a rule, a term or a skill, when reconciling two documents that disagree, when closing a gap an audit or review found, or when taking a change through Design, Refactor, Refine. Use it too for a Refactor and Refine cycle over specs that have landed, the canon's or the application's, the whole or a part. Its Workflow cites each rule at the step applying it and forks into a reference for the kind of specification changed. It also covers the failures that recur in the work, duplicating a rule that already has a home, distorting a fact while compressing it, and citing a heading that does not exist.
+description: Propose or revise a specification, the canon or the application specs, as a design document under .ai/plans/design-specs/, a plan whose steps state outcomes, and write its text at the apply. Use when adding or changing a capability, a guarantee, a mechanism, a rule, a term or a skill, when reconciling two documents that disagree, when closing a gap an audit or review found, or when taking a change through Design, Refactor, Refine. Use it too for a Refactor and Refine cycle over specs that have landed, the canon's or the application's, the whole or a part. Its Workflow cites each rule at the step applying it and forks into an instruction file for the kind of specification changed. It also covers the failures that recur in the work, duplicating a rule that already has a home, distorting a fact while compressing it, and referring to a heading that does not exist.
 ---
 
 # Designing specifications
@@ -38,7 +38,7 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 ### Frame the change
 
-Declare the design's Scope before any file is edited, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has the Scope declared. The Scope settles which reference you read, by `§ Workflow § Fork on the kind of specification`. Read that reference here, since its steps join this Workflow's from this step on.
+Declare the design's Scope before any file is edited, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has the Scope declared. The Scope settles which instruction file you read, by `§ Workflow § Fork on the kind of specification`. Read that instruction file here, since its steps join this Workflow's from this step on.
 
 Agree on the goals by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing on the Goals`.
 
@@ -63,11 +63,11 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 ### Fork on the kind of specification
 
-Every design declares a Scope, and this skill forks on it, as `specs/AGENTS.md § Writing specs` has it. A reference holds the steps only its kind of change owes. Its steps stand in the order the Workflow reaches the last step each joins. Each names the step it joins or, where it decides and writes, the deciding step and the writing step. A Refactor and Refine cycle (`specs/methodology/glossary/glossary.md`) also reads `.ai/skills/design-specs/references/refactor-and-refine-existing-specs.md`.
+Every design declares a Scope, and this skill forks on it, as `specs/AGENTS.md § Writing specs` has it. An instruction file holds the steps only its kind of change owes. Its steps stand in the order the Workflow reaches the last step each joins. Each names the step it joins or, where it decides and writes, the deciding step and the writing step. A Refactor and Refine cycle (`specs/methodology/glossary/glossary.md`) also reads `.ai/skills/design-specs/references/refactor-and-refine-existing-specs.md`.
 
-#### Which Reference a Design Reads
+#### Which Instruction File a Design Reads
 
-Which reference a design's builder reads is decided by the design's Scope and by whether the design edits the project's root `AGENTS.md`. `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` gives the Scope its values.
+Which instruction file a design's builder reads is decided by the design's Scope and by whether the design edits the project's root `AGENTS.md`. `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` gives the Scope its values.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Scope, Edits the project's root `AGENTS.md`? \
@@ -80,9 +80,9 @@ Which reference a design's builder reads is decided by the design's Scope and by
 | "application-specs" | - | `.ai/skills/design-specs/references/app-specs.md` | |
 | "canon-specs" | - | `.ai/skills/design-specs/references/canon-specs.md` | |
 | "code" | - | `.ai/skills/implement-specs/`, in place of this skill | |
-| "documentation" | - | neither reference | |
+| "documentation" | - | neither instruction file | |
 | "other" | true | `.ai/skills/design-specs/references/canon-specs.md` | its step on adding or changing a skill holds what Spec of Record adds to that file to agent-agnostic instructions |
-| "other" | false | neither reference | |
+| "other" | false | neither instruction file | |
 
 A change needing both kinds is split, as `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` has it. A canon change finds what it leaves in the application specs by `.ai/skills/design-specs/references/canon-specs.md § Workflow`. An application change needing the canon hands that need on by `.ai/skills/design-specs/references/app-specs.md § Workflow`.
 
@@ -96,7 +96,7 @@ Search before drafting, as `specs/methodology/sourcing-and-citation/one-home-per
 
 A search for what a change reaches or what the design must follow is research, handed off as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep` has research handed off. Its Searches are recorded in that judgment's report. Record a search you run for your own check by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording a Search`.
 
-If the fact has a home, the work is a citation, plus what `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` asks of a citing place. In that case `§ Workflow § Decide its altitude, and its file` and `§ Workflow § Record what the specs rely on but have not decided` do not apply. `§ Workflow § Check whether a construct applies before writing prose` still applies to each passage the work adds or changes that states part of a rule (`specs/methodology/glossary/glossary.md`).
+If a fact has a home, cite it as `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` directs. Skip `§ Workflow § Decide its altitude, and its file` for that fact. For application behavior, assess discrepancies under `specs/methodology/spec-placement/product-or-technical.md § Product or Technical`. Only an unsettled decision, including a doubt about intent, calls for `§ Workflow § Record what the specs rely on but have not decided`. `§ Workflow § Check whether a construct applies before writing prose` still applies to each passage the work adds or changes that states part of a rule (`specs/methodology/glossary/glossary.md`).
 
 ### Decide its altitude, and its file
 
@@ -106,7 +106,9 @@ Before the design plans a new section, file, domain or notation, hold it to `§ 
 
 ### Record what the specs rely on but have not decided
 
-Record it as an open question, as `specs/methodology/spec-placement/open-question.md § Open Question` has one, in the Objectives of the step whose text relies on it.
+Where the specs rely on an unsettled decision, include the open question in the outcome of the affected step. At the apply, record it in the affected spec under `specs/methodology/spec-placement/open-question.md § Open Question`.
+
+For a suspected defect encountered while deriving specs from code, apply `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame` even where the result already has a home. Follow `.ai/skills/design-specs/references/app-specs.md § Workflow` for the existing record and later review.
 
 ### Draft with the source file open
 
@@ -163,13 +165,13 @@ Other sections decide what is left:
 - `specs/methodology/modeling-constructs.md § When to Use Which § A Configured Instance` decides the same where a construct's rows, states or steps are the system's data.
 - `specs/methodology/modeling-constructs.md § When to Use Which § Combining Constructs` decides how one construct hands its work to another.
 - `specs/methodology/modeling-constructs.md § Constructs` gives the form each construct is written in.
-- `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` gives the form of each citation the design and its Drafts hold.
+- `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference` gives the form of each Spec of Record address the design and its Drafts hold.
 
 A close call, where either answer is arguable, is the user's. Bring it as a choice with your recommendation, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked.
 
 ### Write the references
 
-Cite a section as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` has it. Refer to any other text as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Referring to Other Text` has it. `specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed` decides whether a citation may point where it does. `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` governs any heading added or retitled.
+Refer to a section as `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference` has it. Refer to any other text as `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Referring to Other Text` has it. `specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed` decides whether a reference may point where it does. `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` governs any heading added or retitled.
 
 ### Synchronize whatever restates what you changed
 
@@ -177,7 +179,7 @@ Cite a section as `specs/methodology/sourcing-and-citation/writing-a-citation.md
 
 As you state a step, research each passage and diagram restating what it changes, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep` has research handed off. Take in what the research reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Name each such place in the step's What, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On` has an area named.
 
-At the apply, bring each such place in sync with the text you wrote. The citations back in the sections you changed name the diagrams to check again (`specs/methodology/diagrams.md § Diagrams`). Draw or render a diagram through `.ai/skills/author-mermaid-diagram/`, as `specs/methodology/diagrams.md § Diagrams` has it. Check it again as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has it checked, from its source and from its render.
+At the apply, bring each such place in sync with the text you wrote. The references back in the sections you changed name the diagrams to check again (`specs/methodology/diagrams.md § Diagrams`). Draw or render a diagram through `.ai/skills/author-mermaid-diagram/`, as `specs/methodology/diagrams.md § Diagrams` has it. Check it again as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has it checked, from its source and from its render.
 
 Once the steps are written, settle the `index.md` rows as `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles` has them settled. For each cold agent that section calls for:
 - Give it the brief `specs/methodology/design-workflow/cold-agent-briefs.md § A Summary Brief` holds, its blanks filled. The output of `--show-index-rows <design-document>` gives its Entries.
@@ -221,13 +223,17 @@ New sections, new files, new domains, new notation. Each is expensive, hard to r
 
 Before proposing any, name the existing home that would have to receive the content, and say why it cannot. If you cannot name one, you have not looked hard enough. A proposal that starts from new structure and reasons toward it will always find the reasoning. The self-review of `§ Workflow § Refactor and refine, then the reviews and the approval` checks that the design says so of each new structure it plans.
 
-The tests are already written:
-- `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` tests whether a subject area earns a subfolder, and whether content standing alone takes a file of its own.
-- `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` tests whether a domain exists at all.
-- `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` tests whether a bold lead-in should become a heading.
-- `specs/methodology/modeling-constructs.md § Defining Constructs § Form or Prose` tests whether a construct's own tables take a new column, field or form. The construct's section is the existing structure, and its prose fails only where that test says it does.
+**Reference Key:** Source \
+**Required:** Test
 
-The strongest disconfirming question is whether the thing is ordinary. A capability every comparable system has, one a reader assumes without being told, rarely deserves its own home. What deserves stating is the part that is *not* ordinary. A generic affordance plus one unusual property is usually one sentence about the unusual property, not a file about the affordance.
+| Source | Test |
+|---|---|
+| `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` | Whether a subject area earns a subfolder, and whether content standing alone takes a file of its own. |
+| `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` | Whether a domain exists at all. |
+| `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` | Whether a bold lead-in should become a heading. |
+| `specs/methodology/modeling-constructs.md § Defining Constructs § Form or Prose` | Whether a construct's own tables take a new column, field or form. The construct's section is the existing structure, and its prose fails only where that test says it does. |
+
+Use the capability’s existing home when it fits. Apply `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` there.
 
 ## Recall picks the direction; the file supplies the words
 
@@ -237,11 +243,11 @@ Recall is never the source for anything written down. A quotation, a heading pat
 
 The reason is the one `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh` gives for reading fresh before any work.
 
-When this has gone wrong, the tell is that the *direction* was right and the *text* was not: the correct file, named with a heading it does not have. That pattern is the signature. It means a design can be wholly sound in substance and cite what is not there.
+When this has gone wrong, the tell is that the *direction* was right and the *text* was not: the correct file, named with a heading it does not have. That pattern is the signature. It means a design can be wholly sound in substance and refer to what is not there.
 
 Each half has an instrument of its own.
 
-**The script's claims.** A claim that is mechanically decidable goes to the script. `.ai/skills/design-specs/scripts/design-specs.py` verifies cited heading paths with `--check-cited-headings`, a design document's structure with `--check-design`, and the constructs a file holds with `--check-constructs`. They are separate checks because each kind of claim is made apart. A design can hold its form while every heading it cites is wrong, and applied text can cite rightly while its constructs leave a case unmatched. See example `§ Recall picks the direction; the file supplies the words § Example of checking the form while missing incorrect headings`. A count goes to a script too, or to a search whose result gives it.
+**The script's claims.** A claim that is mechanically decidable goes to the script. `.ai/skills/design-specs/scripts/design-specs.py` verifies the heading path of each Spec of Record address with `--check-cited-headings`, a design document's structure with `--check-design`, and the constructs a file holds with `--check-constructs`. They are separate checks because each kind of claim is made apart. A design can hold its form while every heading it refers to is wrong, and applied text can refer rightly while its constructs leave a case unmatched. See example `§ Recall picks the direction; the file supplies the words § Example of checking the form while missing incorrect headings`. A count goes to a script too, or to a search whose result gives it.
 
 **The cold agent's claims.** A claim that needs judgment goes to a cold agent. Whether a section states the rule attributed to it, and whether "nothing in the project says X" is true: no script decides these. Re-reading your own work does not decide them either, for the reason `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review` gives. While drafting, that cold agent's check is a judgment the builder hands off. Over the whole design, the check is the adversarial review, then the post-apply review and an audit, each as its record in `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles` has it.
 
@@ -252,8 +258,8 @@ Each half has an instrument of its own.
 **Records:**
   - **Name:** checking-the-form-while-missing-incorrect-headings \
     **Purpose:** Issue to recognize \
-    **Expected Behavior:** Verify every cited heading independently of document form. \
-    **Warning Sign:** The form passed without resolving the citations. \
+    **Expected Behavior:** Verify each heading a reference names independently of document form. \
+    **Warning Sign:** The form passed without resolving the Spec of Record addresses. \
     **Consequence:** The proposal addresses the wrong sections.
 
 #### Specimen
@@ -264,7 +270,7 @@ Several incorrect headings reached a reviewer in a single revision. The proposal
 
 A term smuggles in whatever its ordinary meaning implies. A word suggesting rhythm implies recurrence. A word suggesting configuration implies something holds a setting. A word suggesting choice implies an actor who chooses.
 
-When naming anything, state the claims the word makes beyond your definition and confirm each is true. `§ Workflow § Strip drafting residue, and write clearly` checks each name the design coins this way. When reviewing an existing name, ask what a reader would assume from the word alone, then check whether the document supports it. Renaming is cheap before citations exist and expensive after, since `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` has every citation move with the heading.
+When naming anything, state the claims the word makes beyond your definition and confirm each is true. `§ Workflow § Strip drafting residue, and write clearly` checks each name the design coins this way. When reviewing an existing name, ask what a reader would assume from the word alone, then check whether the document supports it. Renaming is cheap before references exist and expensive after, since `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` has every reference move with the heading.
 
 Sometimes the answer is no name at all. If a distinction has two values that work as adjectives on something already named, the axis may not need a noun. Inventing one creates a thing readers expect to be able to set.
 
@@ -296,6 +302,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --rename-part <design-document> <old-name> <new-name>
     python .ai/skills/design-specs/scripts/design-specs.py --check-workstack [plans-dir]
     python .ai/skills/design-specs/scripts/design-specs.py --show-workstack [plans-dir]
+    python .ai/skills/design-specs/scripts/design-specs.py --show-open-questions [baseline.json]
     python .ai/skills/design-specs/scripts/design-specs.py --show-design <design-document-or-name>
     python .ai/skills/design-specs/scripts/design-specs.py --check-design-names <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --free-design <design-document>
@@ -330,7 +337,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --refresh-links [root]
     python .ai/skills/design-specs/scripts/design-specs.py --show-refactor-and-refine-of-existing-specs <baseline-commit>
 
-The script's actions are the code the skills share in `.ai/skills/lib/design_documents.py`, and its `--help` gives them. `.ai/skills/implement-specs/` runs that code through its own entry script too. The script cannot tell you a design is right. It tells you the design holds together and cites what is there, which is a cheaper thing to be wrong about.
+The script's actions are the code the skills share in `.ai/skills/lib/design_documents.py`, and its `--help` gives them. `.ai/skills/implement-specs/` runs that code through its own entry script too. The script cannot tell you a design is right. It tells you the design holds together and refers to what is there, which is a cheaper thing to be wrong about.
 
 **Design documents.**
 
@@ -351,10 +358,11 @@ The script's actions are the code the skills share in `.ai/skills/lib/design_doc
 | `--free-design` | Writes what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` gives, and refuses a design whose Status is no state. | |
 | `--show-design` | Shows the header and goals for a design named by file or dependency name. It reports each invalid or missing field. It excludes designs outside a plans folder. | |
 | `--show-workstack` | Draws the tree of the designs standing in the plans folders. It marks each as blocked, waiting to be freed, validated or stale, and counts the kept observations whose Triage is open. It lists the designs ready to work, the one the most designs wait on first. It lists apart the blocked ones, those whose Status is no state, and each finished design not yet archived. It prints a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named. The action refuses a directory that is no plans folder. | |
+| `--show-open-questions` | Prints a JSON inventory of indexed application Open Questions grouped by owning file, with the total. Given an earlier inventory, it also lists additions by file and record name. It reports unreadable inventories or incomplete records. | |
 | `--check-workstack` | Reads the same designs. It reports a header field out of its form, an approved or applying design naming an unfinished one, and a loop in Depends On Designs or Spawned By. A finished or gone name is `--check-design-names`'s to report. | |
 | `--archive-design` | Archives one finished design, or refuses it, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived` decides. | |
 | `--find-brief` | Finds the brief a reference names, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` has it. | |
-| `--archive-brief` | Archives a brief the user chose to archive, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs` has it. | |
+| `--archive-brief` | Archives a brief the user chose to archive, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Briefs a Design Refers To` has it. | |
 
 A design written under the earlier dependency rules is read and brought to the form in force as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules` has it. Once you have brought a Reliance's names into a design's Depends On Designs, run `--check-design-names`, since that field then decides what blocks the design.
 
@@ -373,7 +381,7 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--stamp-settled-report` | Validates and stamps a settled report under `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`. For a self-review see `§ Verifying a proposal § Checks Run When Stamping a Self-Review`. | |
 | `--check-activities` | Reads the design's log and writes no file, as `§ Workflow § Record the work as it happens` has it run. | |
 | `--show-phase` | Lists the reports of the current phase's record, with the number of Misses each holds and of all. Over applied work it also gives how many passes in a row over the current fixes each found a flaw. It writes no file. | |
-| `--show-flaw-set` | Lists the design's flaw set, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment` has a diagnosis read one. Each flaw is the citation a diagnosis's Flaw is keyed by, with the verdict it was settled at. It writes no file. | |
+| `--show-flaw-set` | Lists the design's flaw set, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment` has a diagnosis read one. Each flaw is the Spec of Record address a diagnosis's Flaw is keyed by, with the verdict it was settled at. It writes no file. | |
 | `--draft-admissions` | Drafts a rebuilt frame's question links, and lists what still wants research. | |
 | `--write-assessed-areas` | Derives the frame’s areas and reports outstanding questions. A completed retirement can clear the final area. | |
 | `--show-research` | For `DESIGN GOAL PLACE` inspect the sources, changes, assignments, handoff data and gaps reconstructed under `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`, including the views available during application. For `DESIGN @brief SELECTION` print the brief under `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep § Research Brief Inputs`. | |
@@ -401,8 +409,8 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--check-self-review` | Tells whether the last self-review still stands for the applied work. | |
 | `--show-audit-choice` | Shows the change base, the specifications readings and sub-scopes, and the earlier code report where available. Follow `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits` to settle and record the choice. | |
 | `--check-audits` | Reports outstanding requests, returns and obligations under `specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit`. | |
-| `--refresh-links` | Writes the link each citation carries in every file a person reads on GitHub, under the repository's root unless given another, as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link` has it. | |
-| `--show-refactor-and-refine-of-existing-specs` | Shows what a Refactor and Refine cycle changed since its baseline commit. Run it from the repository's root, with the cycle's changes applied. It lists each line of six words or more now repeated more often, each line held fewer times and each held more times, with the files holding it. It sets aside each citation's link, a heading's level and bare markup. | Shorter lines often repeat because they label the same fields. A reader judges what each loss or gain traces to. |
+| `--refresh-links` | Writes the link each reference carries in every file a person reads on GitHub, under the repository's root unless given another, as `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link` has it. | |
+| `--show-refactor-and-refine-of-existing-specs` | Shows what a Refactor and Refine cycle changed since its baseline commit. Run it from the repository's root, with the cycle's changes applied. It lists each line of six words or more now repeated more often, each line held fewer times and each held more times, with the files holding it. It sets aside each reference's link, a heading's level and bare markup. | Shorter lines often repeat because they label the same fields. A reader judges what each loss or gain traces to. |
 
 **The checks `--check-design` makes.** The Decided By column says what the action reads for each check:
 
@@ -450,7 +458,7 @@ The builder runs `--check-design-form` and `--check-design` separately under `sp
 
 ### Citation Resolution
 
-`--check-cited-headings` checks the citations of a design and its Drafts, each written as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form` has one. It reads them in the files `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read` gives. It reads a Draft's fixtures as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft` has it. It reports a missing file, a heading that does not exist, and a lineage that is wrong while the title is right. For a wrong lineage it prints the real one beside it.
+`--check-cited-headings` checks the citations of a design and its Drafts, each written as `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form` has one. It reads them in the files `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's References Read` gives. It reads a Draft's fixtures as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture References in a Draft` has it. It reports a missing file, a heading that does not exist, and a lineage that is wrong while the title is right. For a wrong lineage it prints the real one beside it.
 
 For shorthand, count the operative files (`specs/methodology/glossary/glossary.md`) whose paths end in the given suffix. A proposal may refer back to a file whose full path it gave earlier. See example `§ Verifying a proposal § Example of resolving a bare architecture filename`.
 
@@ -478,4 +486,4 @@ For shorthand, count the operative files (`specs/methodology/glossary/glossary.m
 
 #### Specimen
 
-The proposal cites `architecture.md` in a project with multiple files of that name.
+The proposal names `architecture.md` in a project with multiple files of that name.

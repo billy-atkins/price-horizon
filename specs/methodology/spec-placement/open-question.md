@@ -1,6 +1,10 @@
 ## Open Question
 
-An open question is recorded in the specs whose area it applies to: methodology, product or technical. Within those specs, it is recorded at the lowest altitude covering everything the question impacts, where [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) places a rule several places use. Where it is recorded gives its scope, as that section has a rule's place give it. The file recording it must be able to cite every section the question's Impacts names ([`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed)). Open Question is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)). A file's open questions sit in its record section of this type. That record section is the file's last top-level section. A reader then finds them all in one place, after the settled content they qualify. The fields an open question's record gives:
+Identify the owning area under [`§ Open Question § Where a Question Belongs`](#where-a-question-belongs).
+
+Within the owning area, use the lowest altitude covering the question's impacts under [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact). The owning file must be able to refer to every section its Impacts names under [`specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed`](/specs/methodology/sourcing-and-citation/which-references-are-allowed.md#which-references-are-allowed).
+
+Open Question is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)). Its records stand in the file's last top-level section, after the settled content they qualify.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Open Questions \
@@ -11,8 +15,25 @@ An open question is recorded in the specs whose area it applies to: methodology,
 | Name | true | true | | text | a short name for what is undecided |
 | Open Question | true | true | | text | what is undecided, asked as a question |
 | Provisional Answer | false | true | | text | what the specs rely on until it is settled, stated as settled prose would state it |
-| Impacts | false | true | | text | prose naming each thing that relies on the provisional answer, with a citation of the section holding it. Where that section holds more, the citation is of the part of a construct that relies on it ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). A data field that relies on it is named by what it says beside its section's citation |
+| Impacts | false | true | | text | each dependency the owning file can refer to, with a reference to its section. Dependencies the file cannot refer to are traced by incoming citations. Where that section holds more, the reference is to the part of a construct that relies on it ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). A data field that relies on it is named by what it says beside the reference to its section |
 
-A sentence that relies on the provisional answer, and would otherwise read as settled, cites the record wherever [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed) allows that citation. A reader then meets the question from the text that depends on it. A spec of a system that exists states the system as it is built. Where its author suspects a defect, what the system should do is an open question. Its Provisional Answer is then the behavior as built.
+Establish what the application does under [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical) before deciding what remains open.
 
-The provisional answer is stated in the record alone. The text relying on it states only what does not depend on it. Settling an open question is a change like any other. The settled answer is written, wherever it is needed, into each section the record's Impacts names and each section citing the record. There it replaces any citation of the record. Then the record is removed. Its record section is removed too, once that section holds no record.
+**Suspected defects.** When the result is known but appears wrong, the open question is what should happen. This applies whether the code conflicts with itself or with what the author expected. Identify the decision or guarantee at risk. The Provisional Answer is the behavior as built. The answer may refer to the observed fact in its own section. Extend an existing question when the same doubt affects another claim. A surprising result alone establishes no deliberate choice or rationale under [`specs/methodology/spec-placement/design-decision.md § Design Decision`](/specs/methodology/spec-placement/design-decision.md#design-decision).
+
+**Dependencies.** State the provisional answer only in the record. A dependent passage states what holds independently, including the observed facts. Wherever reliance on the answer would imply agreement, cite the record where the citation is allowed. For a question affecting both sides, the product record names the affected product claims. Technical passages that rely on the answer cite the relevant product section and the question. The product record needs no reference to technical content.
+
+**Settlement.** A review may leave the question open. When the user decides, follow both Impacts and incoming citations, including those from the technical side. Write the decision where needed, replacing references to the record. Remove the record and any record section it leaves empty. A decision to change the behavior creates no evidence that the change has shipped.
+
+### Where a Question Belongs
+
+Choose the area by what the answer would settle, including any product promise that a technical choice depends on.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Subject of the question
+
+| Subject of the question | Owning area |
+|---|---|
+| "Product promise alone", "Product promise with technical dependencies" | product specs |
+| Internal mechanism alone | technical specs |
+| Methodology | methodology |

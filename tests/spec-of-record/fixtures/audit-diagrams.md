@@ -17,7 +17,7 @@
       ```
 
   - **Fixture:** crossing-drawn-from-its-sections \
-    **Holds:** a Markdown file on a ferry's crossing of three sections: Loading and Sailing, each a sentence citing the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a mermaid flowchart, its Caption, and its Sources listing those two sections in plain character order \
+    **Holds:** a Markdown file on a ferry's crossing of three sections: Loading and Sailing, each a sentence referring to the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a mermaid flowchart, its Caption, and its Sources listing those two sections in plain character order \
     **Snippet:**
 
       ````markdown
@@ -45,7 +45,7 @@
       ````
 
   - **Fixture:** crossing-drawn-without-a-caption \
-    **Holds:** a Markdown file on a ferry's crossing of two sections: Sailing, a sentence citing the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a mermaid flowchart followed by a Sources field and no Caption \
+    **Holds:** a Markdown file on a ferry's crossing of two sections: Sailing, a sentence referring to the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a mermaid flowchart followed by a Sources field and no Caption \
     **Snippet:**
 
       ````markdown
@@ -67,7 +67,7 @@
       ````
 
   - **Fixture:** crossing-drawn-from-a-silent-section \
-    **Holds:** a Markdown file on a ferry's crossing of two sections: Sailing, a sentence citing nothing, and Crossing Diagram, holding a mermaid flowchart, its Caption, and its Sources listing the section Sailing \
+    **Holds:** a Markdown file on a ferry's crossing of two sections: Sailing, a sentence referring to nothing, and Crossing Diagram, holding a mermaid flowchart, its Caption, and its Sources listing the section Sailing \
     **Snippet:**
 
       ````markdown
@@ -90,7 +90,7 @@
       ````
 
   - **Fixture:** crossing-drawn-from-sections-out-of-order \
-    **Holds:** a Markdown file on a ferry's crossing of three sections: Loading and Sailing, each a sentence citing the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a mermaid flowchart, its Caption, and its Sources listing Sailing before Loading \
+    **Holds:** a Markdown file on a ferry's crossing of three sections: Loading and Sailing, each a sentence referring to the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a mermaid flowchart, its Caption, and its Sources listing Sailing before Loading \
     **Snippet:**
 
       ````markdown
@@ -118,7 +118,7 @@
       ````
 
   - **Fixture:** crossing-drawn-after-a-sentence \
-    **Holds:** a Markdown file on a ferry's crossing of two sections: Sailing, a sentence citing the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a sentence, then a mermaid flowchart, its Caption, and its Sources listing the section Sailing \
+    **Holds:** a Markdown file on a ferry's crossing of two sections: Sailing, a sentence referring to the section Crossing Diagram of `specs/crossing.md`, and Crossing Diagram, holding a sentence, then a mermaid flowchart, its Caption, and its Sources listing the section Sailing \
     **Snippet:**
 
       ````markdown
@@ -166,7 +166,7 @@
       ````
 
   - **Fixture:** crossing-captioned-with-a-citation \
-    **Holds:** a Markdown file on a ferry's crossing of two sections, Sailing and Crossing Diagram, the last holding a mermaid flowchart with its Caption and its Sources, the Caption citing `specs/crossing.md § Sailing` \
+    **Holds:** a Markdown file on a ferry's crossing of two sections, Sailing and Crossing Diagram, the last holding a mermaid flowchart with its Caption and its Sources, the Caption referring to the section Sailing of `specs/crossing.md` \
     **Snippet:**
 
       ````markdown

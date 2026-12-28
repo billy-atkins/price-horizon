@@ -1,4 +1,4 @@
-"""The audit's check of the direction a citation points: a product spec citing a product spec, and never the
+"""The audit's check of the direction a reference points: a product spec referring to a product spec, and never the
 methodology, by a section or by the whole file, nor the methodology a product spec."""
 import pytest
 
@@ -22,7 +22,7 @@ def harbor(fixtures, path=None, key=None):
     return scope(fixtures, {k: p for p, k in files.items()})
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-directions.md", "method-tides", "moorings-citing-berths")
@@ -31,7 +31,7 @@ def test_a_product_spec_citing_a_product_spec_passes(fixtures):
     assert spec_checks.direction_findings(MOORINGS, held.text_of[MOORINGS], held) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-directions.md", "method-tides", "moorings-holding-a-nested-table")
@@ -41,15 +41,15 @@ def test_a_nested_constructs_field_citing_its_definition_passes(fixtures):
     assert spec_checks.direction_findings(MOORINGS, held.text_of[MOORINGS], held) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("path, key, message", [
-    pytest.param(MOORINGS, "moorings-citing-tides", "product cites methodology: specs/methodology/tides.md",
+    pytest.param(MOORINGS, "moorings-citing-tides", "product refers to methodology: specs/methodology/tides.md",
         marks=pytest.mark.reads("audit-directions.md", "method-tides", "moorings-citing-tides")),
-    pytest.param(MOORINGS, "moorings-naming-the-tides-file", "product cites methodology: specs/methodology/tides.md",
+    pytest.param(MOORINGS, "moorings-naming-the-tides-file", "product refers to methodology: specs/methodology/tides.md",
         marks=pytest.mark.reads("audit-directions.md", "method-tides", "moorings-naming-the-tides-file")),
-    pytest.param(TIDES, "method-tides-citing-berths", "methodology cites product: specs/application/product/berths.md",
+    pytest.param(TIDES, "method-tides-citing-berths", "methodology refers to product: specs/application/product/berths.md",
         marks=pytest.mark.reads("audit-directions.md", "method-tides-citing-berths", "moorings-citing-berths")),
 ])
 def test_a_citation_crossing_between_the_methodology_and_the_application_is_reported(fixtures, path, key, message):

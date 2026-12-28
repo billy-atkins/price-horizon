@@ -670,7 +670,7 @@
       ```
 
   - **Fixture:** old-guide-review-tracing-both-tables \
-    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice naming a Decision Table at both of two cited sections, and its two Traces of those sections \
+    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice naming a Decision Table at both of two sections it refers to, and its two Traces of those sections \
     **Snippet:**
 
       ```markdown
@@ -709,7 +709,7 @@
       ```
 
   - **Fixture:** old-guide-review-missing-one-table \
-    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice naming a Decision Table at both of two cited sections, and its one Trace the ferry's \
+    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice naming a Decision Table at both of two sections it refers to, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -742,7 +742,7 @@
       ```
 
   - **Fixture:** old-guide-review-reading-the-ferry-alone \
-    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads and its one Trace the ferry's alone, its construct choice naming a Decision Table at both of two cited sections \
+    **Holds:** the Reading, Traces and Builder Checks of a self-review, its Reads and its one Trace the ferry's alone, its construct choice naming a Decision Table at both of two sections it refers to \
     **Snippet:**
 
       ```markdown
@@ -774,7 +774,7 @@
       ```
 
   - **Fixture:** old-guide-review-naming-no-construct \
-    **Holds:** the Reading and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice citing two sections, holding no Construct and saying both sections hold a decision table, and no Trace \
+    **Holds:** the Reading and Builder Checks of a self-review, its Reads the guide's sections The Ferry and The Lighthouse, its construct choice referring to two sections, holding no Construct and saying both sections hold a decision table, and no Trace \
     **Snippet:**
 
       ```markdown
@@ -1070,7 +1070,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-its-problem-citing-the-lighthouse \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Problem citing the guide's section The Lighthouse beside The Ferry \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Problem referring to the guide's section The Lighthouse beside The Ferry \
     **Snippet:**
 
       ```markdown

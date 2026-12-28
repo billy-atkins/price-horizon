@@ -1787,6 +1787,202 @@
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
+  - **Fixture:** review-taken-up-naming-a-folder-its-file-unjudged \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Finding's Evidence names the folder holding the guide, and its Settling Reads name that folder alone \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: da462594922dbe696b167ea179df1a418b7af528fbfd1c5979b859fa9a197eb8
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+      ```
+
+  - **Fixture:** review-taken-up-naming-a-folder-its-file-read \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Finding's Evidence names the folder holding the guide, and its Settling Reads name the guide, a file beneath that folder \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: da462594922dbe696b167ea179df1a418b7af528fbfd1c5979b859fa9a197eb8
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+      ```
+
   - **Fixture:** review-taken-up-holding-no-causes \
     **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Causes part, and a Settlement naming no Cause keeping the finding on the builder's authority \
     **Snippet:**
@@ -3047,7 +3243,7 @@
       ```
 
   - **Fixture:** winter-judgment-adversarial-cause \
-    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause cited in the first adversarial review's report \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause referred to in the first adversarial review's report \
     **Snippet:**
 
       ```markdown
@@ -3068,7 +3264,7 @@
       ```
 
   - **Fixture:** winter-judgment-post-apply-cause \
-    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause cited in the first post-apply review's report \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause referred to in the first post-apply review's report \
     **Snippet:**
 
       ```markdown
@@ -3089,7 +3285,7 @@
       ```
 
   - **Fixture:** winter-judgment-another-rounds-cause \
-    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause cited in the second adversarial review's report \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause referred to in the second adversarial review's report \
     **Snippet:**
 
       ```markdown

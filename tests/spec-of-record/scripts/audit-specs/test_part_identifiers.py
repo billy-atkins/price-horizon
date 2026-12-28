@@ -1,4 +1,4 @@
-"""The construct checks of a Name column: a table opens with one exactly where a part of it is cited from outside its
+"""The construct checks of a Name column: a table opens with one exactly where a part of it is referred to from outside its
 construct's section, only a table that may open one does, and every row gives a Name of its own."""
 import pytest
 
@@ -27,7 +27,7 @@ def test_a_name_column_a_citation_names_a_row_by_passes(fixtures):
 @pytest.mark.parametrize("key, line, message", [
     pytest.param(key, line, message, marks=pytest.mark.reads("audit-constructs-part-identifiers.md", key))
     for key, line, message in [
-        ("watering-need-named-uncited", 7, "a Name column no citation from outside its section names a part by: § Watering Need"),
+        ("watering-need-named-uncited", 7, "a Name column no reference from outside its section names a part by: § Watering Need"),
         ("watering-need-name-second", 13, "a column headed Name that does not open a table it may open"),
         ("watering-need-two-rows-named-cold", 13, "a Name column with a row unnamed, or two rows sharing a Name"),
     ]

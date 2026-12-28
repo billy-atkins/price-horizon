@@ -4,8 +4,8 @@ and the working files a search is given the paths of.
 Two small projects under git are written once in the file's folder, and no test changes a file of either. In the one
 about herons, the spec gains the ibis with the second commit and the egret since then, and the stack has come to name
 `src` as its code root in place of `code`. In the one of durable files, a commit holding no fixture file, whose
-operative files hold a spec citing a section and a test's code, is followed by one holding two fixture files: a
-text that shares a sentence with an operative spec and cites the same section, and code defining the name the
+operative files hold a spec referring to a section and a test's code, is followed by one holding two fixture files: a
+text that shares a sentence with an operative spec and refers to the same section, and code defining the name the
 test's code defines. The fixture text has since gained the avocet.
 """
 import pytest
@@ -74,7 +74,7 @@ def searched(shared, durable, target):
 
 def files_of(result):
     """-> the files a result's places stand in, in the order its places first name them: a listing of cited sections
-    by its citing places."""
+    by its referring places."""
     found = [str(p).split("`")[1].split(" § ")[0] for p in result.places]
     return list(dict.fromkeys(found))
 
@@ -266,7 +266,7 @@ def test_the_listing_of_the_operative_files_reads_the_project_s_own_registry_of_
 @pytest.mark.parametrize("target", [search.CURRENT_OPERATIVE, COMMITTED])
 @pytest.mark.parametrize("kind", [pytest.param(kind, marks=pytest.mark.action(LISTING_ACTIONS[kind])) for kind in OPERATIVE_FINDS])
 def test_a_search_of_the_operative_files_finds_its_places_in_the_operative_files_alone_whatever_its_kind(shared, durable, target, kind):
-    # a fixture file holds a place each of these searches would find: the word, the citation and the name defined
+    # a fixture file holds a place each of these searches would find: the word, the reference and the name defined
     assert files_of(KINDS[kind](searched(shared, durable, target))) == OPERATIVE_FINDS[kind]
 
 
@@ -366,7 +366,7 @@ def test_a_ranking_by_meaning_of_the_operative_files_is_unchanged_by_a_fixture_f
 @pytest.mark.parametrize("target", [search.CURRENT_FIXTURE, search.COMMITTED_FIXTURE])
 @pytest.mark.parametrize("kind", [pytest.param(kind, marks=pytest.mark.action(LISTING_ACTIONS[kind])) for kind in FIXTURE_FINDS])
 def test_a_search_of_the_fixture_files_finds_its_places_in_the_fixture_files_alone_whatever_its_kind(shared, durable, target, kind):
-    # an operative file holds a place each of these searches would find: the word, the citation and the name defined
+    # an operative file holds a place each of these searches would find: the word, the reference and the name defined
     assert files_of(KINDS[kind](searched(shared, durable, target))) == FIXTURE_FINDS[kind]
 
 

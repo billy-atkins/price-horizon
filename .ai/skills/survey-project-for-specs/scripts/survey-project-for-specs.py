@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -13,13 +14,15 @@ from pathlib import Path, PurePosixPath
 
 SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL.parent / "lib"))
+import constructs
 import reading
 from design_documents import kebab
 
 FLAGS = (
     ("--write-map", "Write the project's map to FILE, which must not stand yet"),
     ("--show-next-run", "Show the next run number for PROJECT"),
-    ("--check-brief", "Check FILE against the template and the maps of its run"),
+    ("--check-brief", "Check FILE against its template, maps and declared slices"),
+    ("--show-handoff", "Check the survey brief FILE and print its question and design inputs as JSON"),
 )
 # @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
 BRIEFS = Path(".ai/plans/briefs")
@@ -390,6 +393,67 @@ def maps_of(brief: Path) -> list[Path]:
     return maps
 
 
+LEAD_COLUMNS = ["Result or action", "Observer", "Supporting paths", "Responsible slice",
+                "Apparent product coverage", "Uncertainties"]
+
+
+def lead_errors(lines):
+    """Check references in the optional leads table against the preceding slice list."""
+    names = set()
+    header = separator = False
+    for line in lines:
+        if line.fenced:
+            continue
+        text = line.text.strip()
+        if not text:
+            continue
+        if not header and not text.startswith("|"):
+            match = re.match(r"^- \*\*([^*]+)\*\*", text)
+            if match:
+                name = match[1].strip()
+                if name in names:
+                    yield f"Duplicate slice: {name}"
+                names.add(name)
+            continue
+        cells = constructs._cells(text)
+        if not header:
+            if cells != LEAD_COLUMNS:
+                yield "Expected lead columns: " + ", ".join(LEAD_COLUMNS)
+                return
+            header = True
+        elif not separator:
+            if len(cells) != len(LEAD_COLUMNS) or not all(re.fullmatch(r":?-+:?", cell) for cell in cells):
+                yield "Expected a separator under the lead columns"
+                return
+            separator = True
+        elif len(cells) != len(LEAD_COLUMNS):
+            yield f"Invalid lead row: {text}"
+        else:
+            result, _, sources, owner, _, _ = cells
+            if not any(path.strip() for path in re.findall(r"`([^`]+)`", sources)):
+                yield f"Missing supporting path for lead: {result}"
+            if not owner or owner not in names:
+                yield f"Missing or unknown responsible slice for lead: {result} ({owner})"
+    if header and not separator:
+        yield "Expected a separator under the lead columns"
+
+
+def handoff(brief):
+    """Render the fixed message and design inputs from the same run and path."""
+    path = brief.as_posix()
+    run = brief.stem.rsplit("-run-", 1)[1]
+    return {
+        "question": (f"The survey brief is available at `{path}`. Would you like me to create a design "
+                     "to bootstrap the application specs?\n\nA: Yes \\\nB: No"),
+        "name": f"bootstrap-application-specs-run-{run}",
+        "brief": path,
+        "problem": ("The project has code that application specs do not yet cover. Establish the missing shared "
+                    "specifications while preserving any existing coverage. The survey's brief, "
+                    f"`{path}`, records what the code holds, the slices the specs are to be written in, "
+                    "and what it leaves open."),
+    }
+
+
 # @canon-spec specs/methodology/scope/form-templates.md § Form Templates
 def brief_errors(text: str, maps: list[Path]):
     template = (SKILL / "references/survey-brief-form-template.md").read_text(encoding="utf-8")
@@ -402,6 +466,8 @@ def brief_errors(text: str, maps: list[Path]):
     for h in headings:
         if h.level == 2 and not any(line.text.strip() for line in lines[h.line:h.subtree_ends - 1]):
             yield f"Empty section: {h.title}"
+        if h.level == 2 and h.title == "Slices":
+            yield from lead_errors(lines[h.line:h.subtree_ends - 1])
     for token in re.findall(r"\{[^{}]+\}", template):
         if token in text:
             yield f"Unfilled placeholder: {token}"
@@ -432,12 +498,14 @@ def main(argv: list[str]) -> int:
             if not args.show_next_run or kebab(args.show_next_run) != args.show_next_run:
                 parser.error("give the project name in kebab-case")
             print(next_run(args.show_next_run, BRIEFS))
-        elif args.check_brief:
-            brief = Path(args.check_brief)
+        elif args.check_brief is not None or args.show_handoff is not None:
+            brief = Path(args.show_handoff if args.show_handoff is not None else args.check_brief)
             problems = list(brief_errors(brief.read_text(encoding="utf-8"), maps_of(brief)))
             if problems:
                 print("\n".join(problems), file=sys.stderr)
                 return 1
+            if args.show_handoff is not None:
+                print(json.dumps(handoff(brief), indent=2))
         else:
             languages.require("Git", "tree-sitter-language-pack")
             root = (args.root or Path.cwd()).resolve(strict=True)

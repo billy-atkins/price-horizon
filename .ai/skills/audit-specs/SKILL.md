@@ -7,7 +7,7 @@ description: Audit the project against the rules that govern it by reading it. U
 
 The methodology and `specs/AGENTS.md` govern the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. This skill checks that those rules held, and leaves the application's code to `.ai/skills/audit-spec-implementation/`. The checking splits into separate jobs.
 
-A script decides whether a citation resolves, whether a front matter list is sorted and whether a fenced block is well-formed. Everything that has gone wrong here was a statement that resolved perfectly and was wrong anyway. A blueprint omitting the security control its own directory calls primary passes every mechanical check ever written.
+A script decides whether a reference resolves, whether a front matter list is sorted and whether a fenced block is well-formed. Everything that has gone wrong here was a statement that resolved perfectly and was wrong anyway. A blueprint omitting the security control its own directory calls primary passes every mechanical check ever written.
 
 The audits are the substance. The script is a pre-pass.
 
@@ -117,8 +117,8 @@ Every reading check an audit of the specs makes, with what it reads, what one ju
 | Check | Reads | Unit | Read With | Found By | Method |
 |---|---|---|---|---|---|
 | Directory summary currency | `canon-specs`, `application-specs` | each file a directory's `index.md` summarizes or its `architecture.md` describes, code aside. In a targeted audit, each section of an `architecture.md` the change touched is a unit too | For a file, its row of its directory's `index.md` and the `architecture.md` describing it. For a section, each place saying the same as a passage the change touched in the section | For a file, its directory. For a section, the search by meaning, asked by each such passage in its own words, taking the first five places it finds outside the section | `specs/methodology/semantic-check-methods/directory-summary-currency.md` |
-| Counterpart currency | `application-specs` | each product file, and each technical file no product file's `technical-specs` names | each technical file its `technical-specs` names | the product file's `technical-specs` list | `specs/methodology/semantic-check-methods/counterpart-currency.md` |
-| Scenario coverage | `application-specs` | each product file |  |  | `specs/methodology/semantic-check-methods/scenario-coverage.md` |
+| Counterpart currency | `application-specs` | each product file and each technical file absent from all product lists | each technical file its `technical-specs` names | the product file's `technical-specs` list | `specs/methodology/semantic-check-methods/counterpart-currency.md` |
+| Scenario coverage | `application-specs` | each product file, including whether its examples of current behavior can occur |  |  | `specs/methodology/semantic-check-methods/scenario-coverage.md` |
 | Where a rule lives | `canon-specs`, `application-specs`, `other` | each unit of `AGENTS.md`, of `specs/AGENTS.md`, of each spec and of each skill's files | each place saying the same as a passage of the unit, a place citing the unit among them | the search by meaning of `.ai/skills/search-spec-of-record-scope/`, asked by each passage of the unit in its own words, its first five places outside the unit. Further reading that reaches either side includes the pair, even when only the other side led to its discovery | `specs/methodology/semantic-check-methods/where-a-rule-lives.md` |
 | Whether the home holds the fact | `canon-specs`, `application-specs` | each cited section of a file in Spec of Record's scope. A path named to exclude it supplies no text for comparison. Of a file in scope cited whole, the parts saying what the passage citing it says | each passage citing it, a check's Enforces cell aside. In code, the passage is the unit of code the spec annotation covers | the search for citers. For a file cited whole, the search by meaning, asked by the citing passage in its own words and narrowed to the file. The units holding the first three places it finds make the cited side. Where it finds none, the whole file does | `specs/methodology/semantic-check-methods/whether-the-home-holds-the-fact.md` |
 | Ordinals and counts | `canon-specs`, `application-specs`, `documentation` | each unit of each Markdown file among the operative files (`specs/methodology/glossary/glossary.md`) of the scopes the audit's Reads name |  |  | `specs/methodology/semantic-check-methods/ordinals-and-counts.md` |
@@ -126,7 +126,7 @@ Every reading check an audit of the specs makes, with what it reads, what one ju
 | Glossary terms | `canon-specs`, `application-specs`, `documentation` | each unit of each Markdown file among the operative files (`specs/methodology/glossary/glossary.md`) of the scopes the audit's Reads name, each entry of the glossary among them |  |  | `specs/methodology/semantic-check-methods/glossary-terms.md` |
 | Construct choice and form | `canon-specs`, `application-specs` | each unit of every spec, of `specs/AGENTS.md` and of each skill's files, every form template aside, a skill's or the core canon's |  |  | `specs/methodology/semantic-check-methods/construct-choice-and-form.md` |
 | Placement | `canon-specs`, `application-specs` | each file of the specs and each optional authoring skill description in the application stack | for a file, its directory's `index.md` and, on the product side, the product `architecture.md`. For a description, the passages defining its terms across the stack, including earlier context for moved or removed definitions | files by directory and descriptions by the application stack document. Include surviving descriptions affected by a change on either side | `specs/methodology/semantic-check-methods/placement.md` |
-| Finished style | `canon-specs`, `application-specs`, `documentation`, `other` | each unit of the specs and the documentation. For `specs/methodology/spec-style/clear-prose.md § Clear Prose`, each unit of both `AGENTS.md` files too. For `specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`, each unit of both `AGENTS.md` files and of every skill too. For `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Where a Citation Sits`, each unit of every skill too |  |  | `specs/methodology/semantic-check-methods/finished-style.md` |
+| Finished style | `canon-specs`, `application-specs`, `documentation`, `other` | each unit of the specs and the documentation. For `specs/methodology/spec-style/clear-prose.md § Clear Prose`, each unit of both `AGENTS.md` files too. For `specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`, each unit of both `AGENTS.md` files and of every skill too. For `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Where a Reference Sits`, each unit of every skill too |  |  | `specs/methodology/semantic-check-methods/finished-style.md` |
 | Agent agnostic | `canon-specs`, `other` | each unit of both `AGENTS.md` files, of each registered skill, of the project's `.gitignore` and of each helper named in what Spec of Record adds to the root `AGENTS.md` |  |  | `specs/methodology/semantic-check-methods/agent-agnostic.md` |
 | Skill form | `canon-specs`, `fixture-files` | each unit of `specs/methodology/skills/registered-skills.md`, of `specs/methodology/skills/authoring-a-skill.md`, of each registered skill, of the code the skills share and of each file of the tests that is no fixture file. Each fixture of the fixture files, and the index of the fixture files. The states of `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`. The steps of `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps`. The Check Role records of `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles`. Each section a record section of `Script Checks` or `Semantic Checks` stands under | for a fixture, every test reading it, all together in one judgment and each test once whatever its cases | the tests reading a fixture, found as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` has them found | `specs/methodology/semantic-check-methods/skill-form.md` |
 | Diagram currency | `canon-specs`, `application-specs` | each diagram | each section its Sources list names, and its host | the diagram's Sources list | `specs/methodology/semantic-check-methods/diagram-currency.md` |
@@ -185,7 +185,7 @@ The script checks the conditions in `specs/methodology/audit-script-checks.md §
 
 The candidates print apart from the findings. A candidate list decides nothing (`specs/methodology/glossary/glossary.md`).
 
-**A run's sub-scopes.** Given `--sub-scope` with one or more of the sub-scopes `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews` has an audit given, `--check-scope` reports only the findings and warnings lying in those sub-scopes' files. `--list-candidates` then lists only the candidates lying in them. Which sub-scope a file lies in is as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § A File Serving Several Sub-scopes` places it for a run. The script's checks still run over the whole of the script's scope, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read` has a script check read. A file inside the selected sub-scopes can contain a broken citation to a file outside them. Given no sub-scope, it reports every finding, warning and candidate.
+**A run's sub-scopes.** Given `--sub-scope` with one or more of the sub-scopes `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews` has an audit given, `--check-scope` reports only the findings and warnings lying in those sub-scopes' files. `--list-candidates` then lists only the candidates lying in them. Which sub-scope a file lies in is as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § A File Serving Several Sub-scopes` places it for a run. The script's checks still run over the whole of the script's scope, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read` has a script check read. A file inside the selected sub-scopes can contain a broken reference to a file outside them. Given no sub-scope, it reports every finding, warning and candidate.
 
 **Files outside the script's scope.** The pre-pass reads no working file, as `specs/methodology/scope/rules-and-skills.md § Rules and Skills` has no audit read one. `--join-answers` checks the working files of a specs audit itself: its shares, its answers files, the kept answers and its report. What checks every other file is as `specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Checks a Rule` has it. For the tests' folder, its fixture files among them, it is as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` has it.
 
@@ -227,43 +227,43 @@ A check requires the Given to name a defined role.
 
 ## Traps worth knowing
 
-**Lineages start below the file's title.** `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` states this. See example `§ Traps worth knowing § Example of including the file title in a section address`.
+**Lineages start below the file's title.** `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference` states this. See example `§ Traps worth knowing § Example of including the file title in a section's Spec of Record address`.
 
-**Not every backtick span containing a section token is a citation.** A rule that discusses the token, or shows a forbidden heading form as an example, mentions the token rather than using it. The script treats a span as a citation only where it takes a form `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form` gives. See example `§ Traps worth knowing § Example of recognizing a citation span`.
+**Not every backtick span containing a section token is a Spec of Record address.** A rule that discusses the token, or shows a forbidden heading form as an example, mentions the token rather than using it. The script treats a span as a Spec of Record address only where it takes a form `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form` gives. See example `§ Traps worth knowing § Example of recognizing a Spec of Record address span`.
 
 The script leaves every other span alone. Before it looks for a token outside a span, it strips every inline span. This skill's own documentation tripped that check on its first run. That is the most direct evidence available that the distinction is needed.
 
-**A fenced block's content.** The script sets it aside unless a check's row in `specs/methodology/audit-script-checks.md § Audit Script Checks` says the check reads the block. A citation shown inside a fenced block is an illustration, and the citation checks do not read it. A `markdown` block is read as `specs/methodology/spec-style/markdown.md § Markdown` has it read.
+**A fenced block's content.** The script sets it aside unless a check's row in `specs/methodology/audit-script-checks.md § Audit Script Checks` says the check reads the block. A Spec of Record address shown inside a fenced block is an illustration, and the checks of references do not read it. A `markdown` block is read as `specs/methodology/spec-style/markdown.md § Markdown` has it read.
 
 **A `mermaid` block's opening.** The block does not begin with `flowchart`. Front matter opens it, as `specs/methodology/diagrams.md § Diagrams` has a diagram's source name its layout engine. Look for the declaration before the first node. See example `§ Traps worth knowing § Example of checking just the first line of a diagram`.
 
-### Example of including the file title in a section address
+### Example of including the file title in a section's Spec of Record address
 
 #### Example Introductions
 
 **Records:**
-  - **Name:** including-the-file-title-in-a-section-address \
+  - **Name:** including-the-file-title-in-a-sections-spec-of-record-address \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Start the section lineage below the file title. \
-    **Warning Sign:** Every same-file citation failed together. \
+    **Warning Sign:** Every same-file reference failed together. \
     **Consequence:** Reviewers saw many broken links where one parser assumption was wrong.
 
 #### Specimen
 
 The original parser built every lineage from the level-one title.
 
-### Example of recognizing a citation span
+### Example of recognizing a Spec of Record address span
 
 #### Example Introductions
 
 **Records:**
-  - **Name:** recognizing-a-citation-span \
+  - **Name:** recognizing-a-spec-of-record-address-span \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Read a span as a citation only where it takes a citation's form.
+    **Expected Behavior:** Read a span as a Spec of Record address only where it takes the form of one.
 
 #### Specimen
 
-The span naming a file and a section is a citation. The span holding the token alone mentions it:
+The span naming a file and a section is a Spec of Record address. The span holding the token alone mentions it:
 
 ```text
 A parcel is priced as `path/to/file.md § Parcel Rate` has it.

@@ -1,5 +1,5 @@
 """The project a design is worked in: its last commit, the files it holds changed, the audits its design owes, what
-a Refactor and Refine cycle changed in it, its citations' links and its constructs, each action called in a project
+a Refactor and Refine cycle changed in it, its references' links and its constructs, each action called in a project
 of fixtures, under version control where the action reads its last commit."""
 from pathlib import Path
 
@@ -105,7 +105,7 @@ def test_applying_designs_citations_are_read_at_the_last_commit(fixtures, work, 
     else:
         (root / "docs/guide.md").unlink()
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
-    assert "1 citation, 0 broken" in capsys.readouterr().out
+    assert "1 reference, 0 broken" in capsys.readouterr().out
 
 
 @pytest.mark.action("--check-cited-headings")
@@ -530,7 +530,7 @@ def test_link_a_citation_lacks_is_written(fixtures, work, monkeypatch, capsys):
 
 
 def linking_under_version_control(work, fixtures, *tracked):
-    """-> the root of a project under version control whose notes cite the ferry with no link, the files given
+    """-> the root of a project under version control whose notes refer to the ferry with no link, the files given
     tracked."""
     root = project(work, fixtures, {**GUIDE, "notes-citing-the-ferry": "docs/notes.md"})
     git(root, "init", "-q")
@@ -566,7 +566,7 @@ PILOT, SIGNALS = ".ai/skills/pilot/references/guide.md", "specs/methodology/pilo
 
 
 def citing_two_directories(work, fixtures):
-    """-> the root of a project whose committed notes cite two directories, the file each holds untracked."""
+    """-> the root of a project whose committed notes refer to two directories, the file each holds untracked."""
     root = committed(project(work, fixtures, {"notes-citing-the-pilot-skill": "docs/notes.md"}))
     project(work, fixtures, {"island-guide": PILOT})
     project(work, fixtures, {"island-guide": SIGNALS})

@@ -13,7 +13,7 @@ BAKERY = {"registry-of-one-skill": "specs/methodology/skills/registered-skills.m
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-canon-spec-annotations.md", "bread-script-annotated-in-form")
@@ -23,7 +23,7 @@ def test_annotations_in_form_citing_what_stands_pass(fixtures):
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
@@ -36,7 +36,7 @@ def test_annotations_in_form_citing_what_stands_pass(fixtures):
         ("bread-script-citing-baking", "a canon-spec annotation naming no heading: specs/methodology/loaves.md § Baking"),
         ("bread-script-citing-a-part-of-shaping", "a canon-spec annotation citing a part of a section that is no check's record: "
      "specs/methodology/loaves.md § Shaping [Name: by-hand]"),
-        ("bread-script-citing-a-loaf-shaped-check", "a record citation matches 0 records: § Proving § Script Checks [Name: loaf-shaped]"),
+        ("bread-script-citing-a-loaf-shaped-check", "a record reference matches 0 records: § Proving § Script Checks [Name: loaf-shaped]"),
         ("bread-script-annotations-shaping-first", "canon-spec annotations not sorted in plain character order"),
     ]
 ])

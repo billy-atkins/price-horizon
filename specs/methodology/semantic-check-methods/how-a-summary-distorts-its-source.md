@@ -4,7 +4,7 @@ A summary shortens its source. Each clause that turns a paragraph into a phrase 
 - **A dropped condition that mattered.** See example [`§ How a Summary Distorts Its Source § Example of a summary that drops a condition`](#example-of-a-summary-that-drops-a-condition).
 - **A default turned into the only way.** See example [`§ How a Summary Distorts Its Source § Example of a summary that erases an alternative`](#example-of-a-summary-that-erases-an-alternative).
 - **A count given where the source lists.** See example [`§ How a Summary Distorts Its Source § Example of a summary that closes an open list`](#example-of-a-summary-that-closes-an-open-list).
-- **A reference left pointing at nothing.** See example [`§ How a Summary Distorts Its Source § Example of a comparison with a missing reference`](#example-of-a-comparison-with-a-missing-reference).
+- **A phrase left pointing at nothing.** See example [`§ How a Summary Distorts Its Source § Example of a comparison missing what it compares against`](#example-of-a-comparison-missing-what-it-compares-against).
 
 The reader takes each clause of the summary with its source open, as [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check) has a passage read beside its source. What did the source say that the clause does not? Does the difference change what a reader concludes?
 
@@ -55,14 +55,14 @@ The source calls one path the default. The summary says it is how the thing work
 
 The source names two behaviors and points to a third elsewhere. The summary calls them "two ways".
 
-### Example of a comparison with a missing reference
+### Example of a comparison missing what it compares against
 
 #### Example Introductions
 
 **Records:**
-  - **Name:** summary-orphaned-reference \
+  - **Name:** summary-orphaned-comparison \
     **Purpose:** Issue to recognize \
-    **Expected Behavior:** A comparison identifies the reference quantity. \
+    **Expected Behavior:** A comparison identifies the quantity it compares against. \
     **Warning Sign:** The comparison refers to an unidentified window. \
     **Consequence:** The reader cannot determine the interval being compared.
 

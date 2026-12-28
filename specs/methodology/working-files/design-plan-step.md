@@ -10,7 +10,7 @@ A design plan step is a record type ([`specs/methodology/modeling-constructs.md 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | true | true | | text | the step's slug, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), by which a field names it and the record cites it |
+| Name | true | true | | text | the step's slug, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), by which a field names it and a reference to the record names it |
 | What | false | true | | text | where the step changes and creates: each area it changes, and each directory it creates a file or folder under, named as [`§ Design Plan Step § What a Step Rests On`](#what-a-step-rests-on) has a What name them |
 | Why | false | true | | text | why the step is needed, as [`§ Design Plan Step § What a Step Rests On`](#what-a-step-rests-on) has a Why written |
 | Depends On Steps | false | true | | text | the steps it builds on, a list, one step's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name a step, or `none` |
@@ -81,9 +81,9 @@ A Draft shows one way to meet a step's Objectives, for the design's reviewers to
 
 During design, the builder and the adversarial reviewer read the proposed means verbatim ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review)). Each Draft shows one place. A step owes Drafts in a design changing the specs and in one changing code alike, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has it. A Draft cites the canon's home for each rule it relies on and leaves as it is, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has the design cite it, the place it stands for aside.
 
-A Draft's Place cites the files as the Drafts of the steps before it leave them, before any Draft of its own step stands. A section its step retitles is cited by the title those files hold. A place its step creates is cited by the path it will stand at. The files the first step's Drafts start from are those [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#what-a-designs-citations-read) has any other part of the design read. No order among a step's Drafts changes where one stands.
+A Draft's Place is a Spec of Record address in the files as the Drafts of the steps before it leave them, before any Draft of its own step stands. A section its step retitles is named by the title those files hold. A place its step creates is named by the path it will stand at. The files the first step's Drafts start from are those [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's References Read`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#what-a-designs-references-read) has any other part of the design read. No order among a step's Drafts changes where one stands.
 
-A Draft's Snippet cites the files as its own step's Drafts and those of the steps before it leave them. A heading its own step's Drafts create resolves. So one step may draft a new section, the check standing under it and the records citing that check. A heading only a later step's Drafts create resolves nowhere. The design script's `--check-cited-headings` and `--check-design` read each Draft's citations in those files, which [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands`](#where-a-draft-stands) has the script build.
+A Draft's Snippet refers to the files as its own step's Drafts and those of the steps before it leave them. A heading its own step's Drafts create resolves. So one step may draft a new section, the check standing under it and the records referring to that check. A heading only a later step's Drafts create resolves nowhere. The design script's `--check-cited-headings` and `--check-design` read each Draft's references in those files, which [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands`](#where-a-draft-stands) has the script build.
 
 A Draft is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)). A step's Drafts sit in its Drafts field:
 
@@ -93,11 +93,11 @@ A Draft is a record type ([`specs/methodology/modeling-constructs.md § Construc
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Place | true | true | | text | the full citation of the place the Draft changes within its step's What: a file, section or independently cited item of a keyed non-logic construct, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) identifies it |
-| Operation | false | where Place cites a keyed item | | "add", "replace", "remove" | the change the reviewer will see for this key. The operation and Snippet follow [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). |
-| Snippet | false | unless Operation is "remove" | | text | one fenced block naming its language. Markdown holds the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) assigns. Code holds the contract or the algorithm the step would write in the cited file. |
+| Place | true | true | | text | the full Spec of Record address of the place the Draft changes within its step's What: a file, section or independently keyed item of a keyed non-logic construct, as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) identifies it |
+| Operation | false | where Place is the Spec of Record address of a keyed item | | "add", "replace", "remove" | the change the reviewer will see for this key. The operation and Snippet follow [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). |
+| Snippet | false | unless Operation is "remove" | | text | one fenced block naming its language. Markdown holds the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) assigns. Code holds the contract or the algorithm the step would write in the file its Place names. |
 
-The builder reads the cited place fresh and drafts its resulting text at the same unit. A Draft proposing a change of identity shows the old key removed and the proposed key added. A whole-file Draft includes its sections. A section Draft includes its heading and own text up to the next heading. A step creating a section drafts any missing parent too.
+The builder reads the place the Draft stands for fresh and drafts its resulting text at the same unit. A Draft proposing a change of identity shows the old key removed and the proposed key added. A whole-file Draft includes its sections. A section Draft includes its heading and own text up to the next heading. A step creating a section drafts any missing parent too.
 
 Before review, the builder checks the Drafts against the Objectives. The design script reports the problems [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Drafts]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it find. The builder takes each in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in, and settles it before review.
 
@@ -130,7 +130,7 @@ The unit is what the Draft shows whole. Where a complete file or section is alre
 
 | Kind of place | Whole text file owed? | Confined to independently keyed non-logic items? | Owes |
 |---|---|---|---|
-| "code" | - | - | a Draft of the means in the cited file |
+| "code" | - | - | a Draft of the means in the file its Place names |
 | "text" | true | - | the complete new or wholly rewritten file |
 | "text" | false | true | one Draft per addition, changed item or removal, named by its complete declared key |
 | "text" | false | false | the holding section's own text, including unkeyed collections, section structure and logic constructs |
@@ -141,13 +141,13 @@ Take a failed operation in under [`specs/methodology/design-workflow/design-refa
 
 #### Where a Draft Stands
 
-The design script places a step's Drafts together in the files the earlier steps' Drafts leave. The files so made are the step's resulting files, and the script checks them before it reads the next step. A keyed Place follows the decision in [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). For a file or section Draft, placement starts from the files its Place cites under [`§ Design Plan Step § Design Plan Step Draft`](#design-plan-step-draft). Drafts of places those files hold are placed first. Drafts of new places follow. A new parent is placed before the sections beneath it. Where each Draft stands is decided by its answers to the questions:
+The design script places a step's Drafts together in the files the earlier steps' Drafts leave. The files so made are the step's resulting files, and the script checks them before it reads the next step. A keyed Place follows the decision in [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). For a file or section Draft, placement starts from the files its Place is an address in, as set under [`§ Design Plan Step § Design Plan Step Draft`](#design-plan-step-draft). Drafts of places those files hold are placed first. Drafts of new places follow. A new parent is placed before the sections beneath it. Where each Draft stands is decided by its answers to the questions:
 - **Within its What?** The Place lies within its step's What, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has a Place checked.
 - **Text?** The Snippet's fenced block names `markdown`.
-- **A section?** The Place cites a section, a heading after its file.
+- **A section?** The Place is the Spec of Record address of a section, a heading after its file.
 - **Its own text alone?** The Snippet holds one heading, its first line, and no other.
-- **Held by the files?** The place the Place cites stands in the files, as they are or as the Drafts of the steps before it leave them.
-- **Its parent stands?** The parent of a section is the section or file its citation names once its last title is dropped. The parent stands where the files hold it as the Drafts of the steps before it leave them, or where another Draft of its step stands for it.
+- **Held by the files?** The Place's Spec of Record address names a place standing in the files, as they are or as the Drafts of the steps before it leave them.
+- **Its parent stands?** The parent of a section is the section or file its Spec of Record address names once its last title is dropped. The parent stands where the files hold it as the Drafts of the steps before it leave them, or where another Draft of its step stands for it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Within its What?, Text?, A section?, Its own text alone?, Held by the files?, Its parent stands?
@@ -163,9 +163,9 @@ The design script places a step's Drafts together in the files the earlier steps
 | true | true | false | - | true | - | in place of that file, whole |
 | true | true | false | - | false | - | as a new file at that path |
 
-**What is checked.** Where the step changes a keyed collection, each check reads the complete collection the resulting files hold. An item, section or file Draft may change the targets citations can name. The script then compares the citations of those targets before and after the step. A citation repaired in the same step is read in the resulting files. A whole-file Draft drops each section it leaves out. No other Draft drops one. So a section the apply will remove still stands in the resulting files, unless a whole-file Draft leaves it out. Each worked example is read with the declarations its own block holds in the resulting files. No form template is read for a construct, a record or a field, as [`specs/methodology/modeling-constructs.md § Purpose`](/specs/methodology/modeling-constructs.md#purpose) has it.
+**What is checked.** Where the step changes a keyed collection, each check reads the complete collection the resulting files hold. An item, section or file Draft may change the targets references can name. The script then compares the references to those targets before and after the step. A reference repaired in the same step is read in the resulting files. A whole-file Draft drops each section it leaves out. No other Draft drops one. So a section the apply will remove still stands in the resulting files, unless a whole-file Draft leaves it out. Each worked example is read with the declarations its own block holds in the resulting files. No form template is read for a construct, a record or a field, as [`specs/methodology/modeling-constructs.md § Purpose`](/specs/methodology/modeling-constructs.md#purpose) has it.
 
-**Whose a finding is.** A finding the step's change newly causes belongs to the step, wherever its evidence stands. A surviving citation in another file, whose target the step removes, is such evidence. The script tells an earlier problem from a new one by the cause and identity each has before and after the step. Within a Draft of any kind, the step answers for each finding on a line of the Snippet, an earlier problem among them. An earlier problem anywhere else is not the step's.
+**Whose a finding is.** A finding the step's change newly causes belongs to the step, wherever its evidence stands. A surviving reference in another file, whose target the step removes, is such evidence. The script tells an earlier problem from a new one by the cause and identity each has before and after the step. Within a Draft of any kind, the step answers for each finding on a line of the Snippet, an earlier problem among them. An earlier problem anywhere else is not the step's.
 
 **A replacement that changes nothing.** The script checks for one apart from placing the Draft. It compares each keyed replacement with the complete item before the step, ignoring only surrounding blank lines and line-ending convention. It reports an identical replacement at its Place. It places that replacement all the same, so the resulting files are checked whole.
 
@@ -239,18 +239,18 @@ A replacement can be complete and still change nothing. [`§ Design Plan Step §
 
 The design script resolves annotations from untouched code and from code Snippets against the resulting files. A partial code Snippet leaves the rest of its file unspecified.
 
-##### Fixture Citations in a Draft
+##### Fixture References in a Draft
 
-The design script classifies each citation of a step's resulting files before resolving it. Whether it resolves a citation against the project is decided by the citation's answers to the questions:
-- **Citation location.** Whether the citation stands in a fixture Snippet, in a description of the fixtures' index, or elsewhere. A fixture Snippet is the input of a well-formed record as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture`](/specs/methodology/skills/authoring-a-skill.md#test-fixture) defines it. The index lists each fixture file with a description, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture`](/specs/methodology/skills/authoring-a-skill.md#fixture) has it.
-- **Matches the listed fixture?** Whether the fixture file listed beside the description, as the step leaves it, holds the same citation in a fixture Snippet.
+The design script classifies each reference of a step's resulting files before resolving it. Whether it resolves a reference against the project is decided by the reference's answers to the questions:
+- **Reference location.** Whether the reference stands in a fixture Snippet, in a description of the fixtures' index, or elsewhere. A fixture Snippet is the input of a well-formed record as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture`](/specs/methodology/skills/authoring-a-skill.md#test-fixture) defines it. The index lists each fixture file with a description, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture`](/specs/methodology/skills/authoring-a-skill.md#fixture) has it.
+- **Matches the listed fixture?** Whether the fixture file listed beside the description, as the step leaves it, holds the same reference in a fixture Snippet.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Citation location, Matches the listed fixture? \
+**Conditions:** Reference location, Matches the listed fixture? \
 **Input Values:**
-  - Citation location: "fixture Snippet", "fixture index description", "elsewhere"
+  - Reference location: "fixture Snippet", "fixture index description", "elsewhere"
 
-| Citation location | Matches the listed fixture? | Resolve against the project? |
+| Reference location | Matches the listed fixture? | Resolve against the project? |
 |---|---|---|
 | "fixture Snippet" | - | false |
 | "fixture index description" | true | false |
