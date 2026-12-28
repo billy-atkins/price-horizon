@@ -203,7 +203,7 @@ specs/
 │   └── working-files/
 └── application/               the product being specified
     ├── index.md
-    ├── product/               what a user can rely on
+    ├── product/               what people and external systems can rely on
     └── technical/             how it is made true
 .ai/
 └── skills/

@@ -49,7 +49,12 @@ The scenarios a capability's own section owes, one for each claim the section st
 | true | that the guardrail triggers in place of the promise |
 
 A guardrail is a stated boundary, exception or fallback, or a stated "instead of" clause. A promise is any other claim the section states, such as "the output includes X" or "the system does Y."
-If a scenario would need a case that the section's prose does not already assert, the prose is what is incomplete. Fix the prose first, in whichever section governs the behavior, then write the scenario against the corrected prose.
+
+When a scenario goes beyond its source under [`§ Deciding What to Write`](#deciding-what-to-write), check the case before expanding the prose. Correct or remove a mistaken example. If a supported claim is missing, correct the governing prose first and bring the scenario into line.
+
+For current behavior, the starting conditions and concrete values must be attainable in the stated environment. Verify that the action can be attempted and the effective settings and reachable path produce the stated result, including a failure or partial effect. For an unmet requirement, apply [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical). A scenario for it cannot establish current delivery.
+
+A scenario can illustrate an observed fact without deciding whether the result is right. Show any reliance on a provisional answer in the governing claim under [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). Cover each claim that holds independently.
 
 A guarantee stated only in a cross-cutting file, rather than in one capability's own section, gets no scenario under that capability. It gets one only where the section stating it is a capability of its own, and then in that section's `Test Scenarios`.
 

@@ -184,9 +184,11 @@ Follow the local setup instructions to prepare the service images and start the 
 
 Spec of Record now governs the code built from its specifications. Its first tools for code are available now: `@app-spec`, an annotation through which code names the sections of the specifications it carries out or checks, and the skills `implement-specs` and `audit-spec-implementation`. The annotation is the link between specifications and code that most spec-driven methodologies lack.
 
-PriceHorizon's Playwright tests will be generated from its Gherkin scenarios. The methodology will also gain a way to draft an open question's provisional answer and bring it to the engineer.
+PriceHorizon's Playwright tests will be generated from its Gherkin scenarios.
 
-After that comes reverse engineering specifications from existing code, so a team can bring a codebase it already has under the methodology. `survey-specs` will map an existing codebase into the areas that need specifications and plan how each is inferred. `infer-specs` will read one area's code and reverse engineer its specifications. The thesis is that specifications can be the record a codebase is built from and checked against. It will be tested on [Apache Fineract](https://github.com/apache/fineract/), an open-source core banking platform, starting by reverse engineering its modules into specifications.
+Teams with existing code can start with `survey-project-for-specs`. The survey maps the shared technical context and identifies results to investigate. `design-specs` establishes the stack, environments and project structure first. It then follows each capability across projects, checking what users and external systems can rely on against the code and effective configuration. When the result looks wrong, work continues with an open question about intent. The engineer can review outstanding questions together later.
+
+The planned trial on [Apache Fineract](https://github.com/apache/fineract/), an open-source core banking platform, will test whether a team can use specifications derived from Fineract’s existing code to guide and check subsequent work.
 
 ## License
 

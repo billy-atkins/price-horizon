@@ -1,5 +1,7 @@
 """What the actions showing a design give: the header and the goals of one standing in a plans folder and nothing else
 of it, the index rows its changes reach, and the Misses its current phase's record holds."""
+import json
+
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
@@ -133,3 +135,39 @@ def test_misses_of_the_phases_record_are_counted(fixtures, work, monkeypatch, ca
     assert acted(monkeypatch, root, dd.show_phase, DESIGN) == 0
     out = capsys.readouterr().out
     assert "the adversarial-review's phase" in out and all(line in out for line in said) and "passes in a row" not in out
+
+
+@pytest.mark.action("--show-open-questions")
+@pytest.mark.passes
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide", "dues-with-open-questions-last")
+def test_question_inventory_tracks_owner_and_name(work, fixtures, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    app = work / "specs/application"
+    app.mkdir(parents=True)
+    assert dd.show_open_questions("") == 0
+    baseline = work / "before.json"
+    baseline.write_text(capsys.readouterr().out, encoding="utf-8")
+    (app / "index.md").write_text(fixtures["index-of-a-harbor-dues-guide"], encoding="utf-8")
+    (app / "dues.md").write_text(fixtures["dues-with-open-questions-last"], encoding="utf-8")
+    assert dd.show_open_questions(baseline) == 0
+    first = json.loads(capsys.readouterr().out)
+    owner = "specs/application/dues.md"
+    assert first == {"total": 1, "questions": {owner: ["Winter Rate"]}, "added": [[owner, "Winter Rate"]]}
+    baseline.write_text(json.dumps(first), encoding="utf-8")
+    assert dd.show_open_questions(baseline) == 0
+    assert json.loads(capsys.readouterr().out) == dict(first, added=[])
+
+
+@pytest.mark.action("--show-open-questions")
+@pytest.mark.reports
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide", "dues-with-an-open-question-of-no-impacts")
+def test_question_inventory_does_not_hide_a_missing_baseline_or_incomplete_question(work, fixtures, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    assert dd.show_open_questions(work / "unknown.json") == 1
+    assert "unknown.json" in capsys.readouterr().err
+    app = work / "specs/application"
+    app.mkdir(parents=True)
+    (app / "index.md").write_text(fixtures["index-of-a-harbor-dues-guide"], encoding="utf-8")
+    (app / "dues.md").write_text(fixtures["dues-with-an-open-question-of-no-impacts"], encoding="utf-8")
+    assert dd.show_open_questions("") == 1
+    assert "incomplete Open Question" in capsys.readouterr().err

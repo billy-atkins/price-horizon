@@ -96,7 +96,7 @@ Search before drafting, as `specs/methodology/sourcing-and-citation/one-home-per
 
 A search for what a change reaches or what the design must follow is research, handed off as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep` has research handed off. Its Searches are recorded in that judgment's report. Record a search you run for your own check by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording a Search`.
 
-If the fact has a home, the work is a citation, plus what `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` asks of a citing place. In that case `§ Workflow § Decide its altitude, and its file` and `§ Workflow § Record what the specs rely on but have not decided` do not apply. `§ Workflow § Check whether a construct applies before writing prose` still applies to each passage the work adds or changes that states part of a rule (`specs/methodology/glossary/glossary.md`).
+If a fact has a home, cite it as `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` directs. Skip `§ Workflow § Decide its altitude, and its file` for that fact. For application behavior, assess discrepancies under `specs/methodology/spec-placement/product-or-technical.md § Product or Technical`. Only an unsettled decision, including a doubt about intent, calls for `§ Workflow § Record what the specs rely on but have not decided`. `§ Workflow § Check whether a construct applies before writing prose` still applies to each passage the work adds or changes that states part of a rule (`specs/methodology/glossary/glossary.md`).
 
 ### Decide its altitude, and its file
 
@@ -106,7 +106,9 @@ Before the design plans a new section, file, domain or notation, hold it to `§ 
 
 ### Record what the specs rely on but have not decided
 
-Record it as an open question, as `specs/methodology/spec-placement/open-question.md § Open Question` has one, in the Objectives of the step whose text relies on it.
+Where the specs rely on an unsettled decision, include the open question in the outcome of the affected step. At the apply, record it in the affected spec under `specs/methodology/spec-placement/open-question.md § Open Question`.
+
+For a suspected defect encountered while deriving specs from code, apply `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame` even where the result already has a home. Follow `.ai/skills/design-specs/references/app-specs.md § Workflow` for the existing record and later review.
 
 ### Draft with the source file open
 
@@ -221,13 +223,17 @@ New sections, new files, new domains, new notation. Each is expensive, hard to r
 
 Before proposing any, name the existing home that would have to receive the content, and say why it cannot. If you cannot name one, you have not looked hard enough. A proposal that starts from new structure and reasons toward it will always find the reasoning. The self-review of `§ Workflow § Refactor and refine, then the reviews and the approval` checks that the design says so of each new structure it plans.
 
-The tests are already written:
-- `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` tests whether a subject area earns a subfolder, and whether content standing alone takes a file of its own.
-- `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` tests whether a domain exists at all.
-- `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` tests whether a bold lead-in should become a heading.
-- `specs/methodology/modeling-constructs.md § Defining Constructs § Form or Prose` tests whether a construct's own tables take a new column, field or form. The construct's section is the existing structure, and its prose fails only where that test says it does.
+**Reference Key:** Source \
+**Required:** Test
 
-The strongest disconfirming question is whether the thing is ordinary. A capability every comparable system has, one a reader assumes without being told, rarely deserves its own home. What deserves stating is the part that is *not* ordinary. A generic affordance plus one unusual property is usually one sentence about the unusual property, not a file about the affordance.
+| Source | Test |
+|---|---|
+| `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` | Whether a subject area earns a subfolder, and whether content standing alone takes a file of its own. |
+| `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` | Whether a domain exists at all. |
+| `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` | Whether a bold lead-in should become a heading. |
+| `specs/methodology/modeling-constructs.md § Defining Constructs § Form or Prose` | Whether a construct's own tables take a new column, field or form. The construct's section is the existing structure, and its prose fails only where that test says it does. |
+
+Use the capability’s existing home when it fits. Apply `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` there.
 
 ## Recall picks the direction; the file supplies the words
 
@@ -296,6 +302,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --rename-part <design-document> <old-name> <new-name>
     python .ai/skills/design-specs/scripts/design-specs.py --check-workstack [plans-dir]
     python .ai/skills/design-specs/scripts/design-specs.py --show-workstack [plans-dir]
+    python .ai/skills/design-specs/scripts/design-specs.py --show-open-questions [baseline.json]
     python .ai/skills/design-specs/scripts/design-specs.py --show-design <design-document-or-name>
     python .ai/skills/design-specs/scripts/design-specs.py --check-design-names <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --free-design <design-document>
@@ -351,6 +358,7 @@ The script's actions are the code the skills share in `.ai/skills/lib/design_doc
 | `--free-design` | Writes what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` gives, and refuses a design whose Status is no state. | |
 | `--show-design` | Shows the header and goals for a design named by file or dependency name. It reports each invalid or missing field. It excludes designs outside a plans folder. | |
 | `--show-workstack` | Draws the tree of the designs standing in the plans folders. It marks each as blocked, waiting to be freed, validated or stale, and counts the kept observations whose Triage is open. It lists the designs ready to work, the one the most designs wait on first. It lists apart the blocked ones, those whose Status is no state, and each finished design not yet archived. It prints a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named. The action refuses a directory that is no plans folder. | |
+| `--show-open-questions` | Prints a JSON inventory of indexed application Open Questions grouped by owning file, with the total. Given an earlier inventory, it also lists additions by file and record name. It reports unreadable inventories or incomplete records. | |
 | `--check-workstack` | Reads the same designs. It reports a header field out of its form, an approved or applying design naming an unfinished one, and a loop in Depends On Designs or Spawned By. A finished or gone name is `--check-design-names`'s to report. | |
 | `--archive-design` | Archives one finished design, or refuses it, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived` decides. | |
 | `--find-brief` | Finds the brief a reference names, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` has it. | |

@@ -5,7 +5,7 @@
 
 | File | Description |
 |---|---|
-| `product-or-technical.md` | Which spec a fact belongs in, product or technical, the test deciding it, how a fact needing both is stated on each side, how a construct renders on each, and what becomes of a promise no mechanism can make true |
+| `product-or-technical.md` | Which observable results people and external systems can rely on, how to recognize a missing promise, how evidence of current behavior differs from a requirement or an unbuilt intention, where a fact needing both accounts belongs, how constructs render on each side and who decides an impossible promise |
 | `personas.md` | Which persona each kind of writing takes, if any. A description of the methodology owner, the product owner and the software engineer. How a design's adversarial and post-apply reviews take the persona of what the design changes, and which decisions a persona leaves to the user |
 | `index-architecture-detail.md` | Which altitude content belongs at, a directory's index, its overview held only where its shape is worth describing as a whole, or its detail, how an overview stands on its own and holds no detail of its own, and which overviews describe something beyond their directory |
 | `where-a-file-goes.md` | Which file content goes in: each directory's `index.md` and the order it lists in, when a subject area earns a subfolder, a file of its own for each file unit, when content takes a file of its own, what a file unit cites and where it is cited, a document of several file units laid out as a folder, and how a file or folder is named |
@@ -16,4 +16,4 @@
 | `technical-stack.md` | What the technical stack holds: the one stack document, its table of the system's parts with their code roots, and its table of the technologies the parts rely on in every environment, each with its version |
 | `environments.md` | What the environments document holds: a section for each environment stating only what differs from the stack, what each environment owes by its kind, its tools and its tasks, the tasks the agent writing code runs, and the gap in the specs where a local environment lacks one of them |
 | `design-decision.md` | Which standing choices earn a Design Decision, what the spec explains on its own, where the decision is recorded and cited, what its name and rationale hold, and when to update or remove it |
-| `open-question.md` | Where and in what form an open question is recorded, the text relying on its provisional answer citing it, a spec of a system that exists stating the system as built, and how an open question is settled |
+| `open-question.md` | Where an open question belongs, how dependent claims remain visible, and how the question is settled |
