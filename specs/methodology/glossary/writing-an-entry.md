@@ -10,7 +10,7 @@
 
 **Other names.** A term's one abbreviation goes in its Abbreviation column. It stands there bare, in letters and digits alone, with no markup. A term with no abbreviation leaves the column empty. A definition ends with the term's other full names, written `Also called X.` Several are separated by commas. Each name belongs to that term alone.
 
-**Nothing cited.** The glossary's terms cite nothing. They then read as a dictionary: a definition stands on its own and on the terms beside it.
+**No references.** The glossary's entries hold no reference. They then read as a dictionary: a definition stands on its own and on the terms beside it.
 
 ### What Earns an Entry
 

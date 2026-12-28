@@ -4,6 +4,8 @@ An Assessed Area holds the verdicts the design's research gave of one area. The 
 
 **Combined effects.** Follow an area with both `applies` and `changes` as a change.
 
+**A verdict whose evidence was not kept.** A report's take-up keeps evidence of each place the report judged. It writes that evidence in the report's Hand-back, as [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) has the Hand-back written. A verdict takes no effect where its report was taken up and the Hand-back holds no evidence of the verdict's Area. No text was held to tell whether what it judged still stands. Such a verdict is passed over wherever the design's research is read. Its report stands as it was logged. The place it judged still needs a verdict for each goal the research is asked about, and a verdict then given there replaces none. A verdict of a report not yet taken up is read as it stands. So is an older verdict lacking both its Context and its Search Evidence, as [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment) has an older report lack them, since no take-up kept evidence for it.
+
 **A verdict a place inherits.** A place may hold a verdict only by inheriting it from an area covering the place. The covering area's entry, and a step naming that area, answer such a verdict. The place needs no entry of its own.
 
 **What a step needs.** Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. Bring proposed omissions to the user under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame).
@@ -50,7 +52,7 @@ Keep every source in contributions even when the resulting impact is empty.
 
 ### Assessment Source
 
-An Assessment Source holds the original evidence for one contributing goal at an area. A contributing goal is a current goal for which the area holds an effective verdict other than `none`. The records sit in an Assessed Area's Assessments field, one for each contributing goal. The Reports list holds once each original report that gave a verdict still in effect for the goal. Two earlier questions may come from one report. They then share its citation, and each question's link keeps its own attribution ([`§ Assessed Area § Research Carried Forward`](#research-carried-forward)). An older record holding a single Report is read as holding a list of one.
+An Assessment Source holds the original evidence for one contributing goal at an area. A contributing goal is a current goal for which the area holds an effective verdict other than `none`. The records sit in an Assessed Area's Assessments field, one for each contributing goal. The Reports list holds once each original report that gave a verdict still in effect for the goal. Two earlier questions may come from one report. They then share one reference to it, and each question's link keeps its own attribution ([`§ Assessed Area § Research Carried Forward`](#research-carried-forward)). An older record holding a single Report is read as holding a list of one.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Assessment Sources \
@@ -59,7 +61,7 @@ An Assessment Source holds the original evidence for one contributing goal at an
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Goal | true | true | | text | the current name of the contributing goal |
-| Reports | false | true | | text | a nonempty list of original report citations, one per source, as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) gives a list |
+| Reports | false | true | | text | a nonempty list of the original reports, one per source, as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) gives a list |
 
 ### Research Carried Forward
 
@@ -115,7 +117,7 @@ The builder's admission of one earlier verdict into a rebuilt frame. Its records
 | For Major | false | true | | text | the major version admitting the evidence |
 | Original Goal | false | true | | text | the spelling the source judged |
 | Goal | false | true | | text | the rebuilt goal |
-| Report | false | true | | text | the original logged report cited as a place |
+| Report | false | true | | text | the original logged report, written as a place |
 | Fingerprint | false | true | | text | the SHA-256 fingerprint of the report's lines |
 | Area | false | true | | text | the exact area the source judged |
 | Evidence Fingerprint | false | true | | text | the source area's SHA-256 fingerprint when research was taken up |
@@ -138,7 +140,7 @@ The builder's admission of one earlier search into a rebuilt frame. Its records 
 | For Major | false | true | | text | the major version admitting the evidence |
 | Original Goal | false | true | | text | the spelling the source judged |
 | Goal | false | true | | text | the rebuilt goal |
-| Report | false | true | | text | the original logged report cited as a place |
+| Report | false | true | | text | the original logged report, written as a place |
 | Fingerprint | false | true | | text | the SHA-256 fingerprint of the report's lines |
 | Search | false | true | | text | the original Search key, including a Search that returned no matches |
 | Rerun Report | false | for a rerun | | text | the current report recording the search on changed ground |

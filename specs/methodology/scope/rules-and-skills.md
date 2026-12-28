@@ -112,7 +112,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
 | Sections | false | true | | text | the sections stating the operating rules the failure skips, as a list, an item to each citation |
 | Rule | false | true | | text | a citation of the place stating the rule the failure breaks |
 | Leaves | false | true | | text | what the failure leaves in the files |
-| Caught By | false | true | | text | the checks catching the failure, as a list. A check a skill makes is named as Carried Out By names one ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)). A check with a record is named by a citation of it, and one a place describes by a citation of the place. The user is named where the user is its check |
+| Caught By | false | true | | text | the checks catching the failure, as a list. A check a skill makes is named as Carried Out By names one ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)). A check with a record is named by a reference to it, and one a place describes by a reference to the place. The user is named where the user is its check |
 
 ### Skipped Steps
 
@@ -611,7 +611,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-review-reads) \
-    **Leaves:** nothing in the files, but where the read surfaces in a finding or a citation in the review's report \
+    **Leaves:** nothing in the files, but where the read surfaces in a finding or a reference in the review's report \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round`](/specs/methodology/design-workflow/design-refactor-refine.md#settling-a-round)
 
@@ -904,7 +904,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) \
-    **Leaves:** a named or matched place outside the design with an assigned goal for which research provides no verdict \
+    **Leaves:** a place outside the design that the research read or a Search matched, with an assigned goal for which research provides no verdict \
     **Caught By:**
       - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
       - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
@@ -1055,12 +1055,12 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
-  - **Failure:** a design's citation of another file unresolved \
+  - **Failure:** a design's reference to another file unresolved \
     **Sections:**
       - [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)
 
-    **Rule:** [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) \
-    **Leaves:** a citation of another file that does not resolve \
+    **Rule:** [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) \
+    **Leaves:** a reference to another file that does not resolve \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-cited-headings`
@@ -1539,12 +1539,12 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
     **Caught By:**
       - [`specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]`](/specs/methodology/working-files/follow-up.md#script-checks)
 
-  - **Failure:** a citation naming a heading that does not exist \
+  - **Failure:** a reference naming a heading that does not exist \
     **Sections:**
       - [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure)
 
-    **Rule:** [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) \
-    **Leaves:** the citation \
+    **Rule:** [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) \
+    **Leaves:** the reference \
     **Caught By:**
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 

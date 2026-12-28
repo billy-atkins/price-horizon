@@ -2,7 +2,7 @@
 area and asks no entry of the place, whose frame entry holds the verdicts it holds of its own; a place changed by a
 verdict of its own still needs its entry and a step. Each design's section is changed for the ferry's times, and its
 winter subsection holds a verdict of its own for the fares, the research handed to the check as its evidence. And the
-reports an area's answer rests on, each cited in its Assessment, in the form the frame gives them."""
+reports an area's answer rests on, each named in its Assessment, in the form the frame gives them."""
 import pytest
 
 from design_script_set import design_documents as dd

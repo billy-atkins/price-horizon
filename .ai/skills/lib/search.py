@@ -1,5 +1,5 @@
-"""The search of Spec of Record's scope and the code, one copy the skills' scripts share: who cites a place, which sections are cited and
-from where, which lines a citation names, where a term is used, which units of code hold a structure, which places say
+"""The search of Spec of Record's scope and the code, one copy the skills' scripts share: who refers to a place, which sections are referred to and
+from where, which lines a Spec of Record address names, where a term is used, which units of code hold a structure, which places say
 the same as a passage, and which places match a pattern. .ai/skills/search-spec-of-record-scope/ runs it for an agent,
 and another skill's script calls it through `search_of`, the one way in for every caller.
 
@@ -14,11 +14,11 @@ answers from an index kept in its skill's scratch space, built whole on first us
 only the files that changed. It gives each answer to its caller in memory, and writes one to a file, in the form its
 skill states, only where the caller names the file (`Result`).
 
-Where a line stands, under which headings and in which fenced block, and the form a citation takes are the one
-reading's. Every place a search gives is a citation of the narrowest of a keyed part, a section or a file
+Where a line stands, under which headings and in which fenced block, and the form a Spec of Record address takes are the one
+reading's. Every place a search gives is a Spec of Record address of the narrowest of a keyed part, a section or a file
 holding its lines, and says what those lines stand in (`Place`). The search leaves out no place for the section or the
-table it stands in: a caller leaves out by their citations the places it does not want. A search by meaning ranks a
-section's prose alone, and sets places apart when asked by a citation (`meaning`).
+table it stands in: a caller leaves out by their Spec of Record addresses the places it does not want. A search by meaning ranks a
+section's prose alone, and sets places apart when asked by a Spec of Record address (`meaning`).
 
 A search answers over one target, the operative files as they stand unless it names another: the operative files as
 a commit held them, the fixture files as they stand or as a commit held them, or the working files it is given the
@@ -29,7 +29,7 @@ The search keeps an index to each kind of durable file, the operative files' and
 holds a file of the other kind (`listed`, INDEX). So a search of the operative files reads, counts and ranks within
 the operative files alone, whatever kind of search it is, and a search of the fixture files within the fixture files
 alone. A search of the working files reads the operative files' index, which holds the working files it was given
-beside the operative files their citations name.
+beside the operative files their references name.
 
 A search by meaning compares distinct passage and eligible sentence views, including standalone sentences,
 and gives the part of that ranking its caller asks for, the first RANKED places where it asks for none. Parts asked
@@ -124,7 +124,7 @@ STANDS = {reading.TABLE: "table", reading.HEADING: "heading", reading.FENCED: "f
 # the form a snapshot code is written in, sixteen hexadecimal digits
 SNAPSHOT = re.compile(r"[0-9a-f]{16}")
 # where a question names nothing to ask of, each told apart from the others
-NO_PLACE = "a citation naming no place among the files the search reads"
+NO_PLACE = "a Spec of Record address naming no place among the files the search reads"
 NO_WORD = "a term or a passage reducing to no word"
 NO_FILE = "a path under which no file of the target stands"
 NAMES_NOTHING = (NO_PLACE, NO_WORD, NO_FILE)
@@ -484,7 +484,7 @@ squeeze = reading.squeeze
 
 
 def strip_links(text):
-    """-> text with the link each citation carries set aside, the citation left as written."""
+    """-> text with the link each reference carries set aside, the reference left as written."""
     return LINK.sub(r"\1", text)
 
 
@@ -518,17 +518,17 @@ def markdown_headings(rows):
 
 
 def parse_citation(written):
-    """-> (path or None for the same file, lineage, key or None) of a citation as written, as the one reading reads
-    its form, or None where the text is no citation. A whole-file citation gives the lineage ''."""
+    """-> (path or None for the same file, lineage, key or None) of a Spec of Record address as written, as the one reading reads
+    its form, or None where the text is no Spec of Record address. A whole-file address gives the lineage ''."""
     c = reading.parse_citation(written)
     return None if c is None else (c.file or None, c.path, c.key)
 
 
 # @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def markdown_citations(rows, headings):
-    """-> [(line, host lineage, form, fenced, written, path, lineage, key)] for each citation a Markdown file holds: a
-    code span in a citation's form, one broken across lines among them, an annotation's line in a fenced block, and each
-    `technical-specs` entry of the front matter, a label. A same-file citation in a fenced `markdown` block names a
+    """-> [(line, host lineage, form, fenced, written, path, lineage, key)] for each reference a Markdown file holds, a
+    code span in a Spec of Record address's form, one broken across lines among them, or an annotation's line in a
+    fenced block, and for each `technical-specs` entry of the front matter, a label and no reference. A same-file reference in a fenced `markdown` block names a
     section of the file that block holds, so it is no citer of the file around it and is left out."""
     out, text = [], written(rows)
 
@@ -568,7 +568,7 @@ def markdown_citations(rows, headings):
             if parsed and parsed[0]:
                 out.append((i + 1, host(i + 1), "annotation", 1, squeeze(a.group(2)), parsed[0], parsed[1], parsed[2]))
             elif not reading.FENCE.match(line.lstrip()):
-                # a citation written bare in a fenced block, as a brief writes one: where it ends is told only by the
+                # a Spec of Record address written bare in a fenced block, as a brief writes one: where it ends is told only by the
                 # headings of the file it names, so the rest of its line is kept and read against them as it is asked for
                 found = list(BARE.finditer(line))
                 for n, b in enumerate(found):
@@ -681,7 +681,7 @@ def key_columns(value):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def find_part(rows, key, parts=None):
     """-> (first line, last line) of the keyed part a key names within a section's lines, [(line, text)]: a record, by
     its identifying fields, or a table's row, by the columns its key names, each value matched exactly as written, or
@@ -709,7 +709,7 @@ def find_part(rows, key, parts=None):
         item = "\n".join(t for nn, t in rows[i:] if nn <= end)
         if all(re.search(r"\*\*" + re.escape(k) + r":\*\* " + re.escape(v) + r"(?: \\)?\s*$", item, re.M) for k, v in pairs[1:]):
             return n, end
-    # a table whose Reference Key names the citation's columns before one only holding them
+    # a table whose Reference Key names the address's columns before one only holding them
     for n, named, header, cells, _ in sorted(tabled, key=lambda row: row[4] != [k for k, _ in pairs]):
         if table and named != table:
             continue
@@ -751,10 +751,10 @@ def construct_tables(texts, fenced):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def markdown_parts(texts, fenced, headings):
-    """-> [(lineage, key, first line, last line)] for each keyed part a file's sections hold, as a citation of the part
+    """-> [(lineage, key, first line, last line)] for each keyed part a file's sections hold, as a Spec of Record address of the part
     writes its key: a record, by the field its item opens with, a row of a Basic Table declaring a Reference Key, by
     its key's columns, and a row of a construct's table, by the key its definition declares. A value is written as its
-    cell holds it, its backticks with it, and one no citation may name is left out. A key standing more than once
+    cell holds it, its backticks with it, and one no Spec of Record address may name is left out. A key standing more than once
     under one path, whether in one section or under two headings sharing the path, names its first part alone."""
     if any(h[0] == "Test Fixtures" for h in headings):
         return [("Test Fixtures", key, first, last)
@@ -927,7 +927,7 @@ def comment_annotations(lines):
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 def unit_covered(units, comments, lines, line):
     """-> the name of the unit an annotation on `line` covers: the function, method or class starting under it, comments,
     blank lines and the unit's own decorators passed over; or else the narrowest one it stands in; or else the file's own
@@ -1444,7 +1444,7 @@ def phrase(text):
 
 def is_question(asked):
     """Whether what a search by meaning was asked is a passage closing on a question: its last character, past any
-    closing quotation mark or bracket, a question mark. A citation is never one, nor a passage holding a question
+    closing quotation mark or bracket, a question mark. A Spec of Record address is never one, nor a passage holding a question
     within it and closing on a statement."""
     parsed = parse_citation(asked)
     return not (parsed and parsed[0]) and asked.rstrip().rstrip("\"'”’)]»").endswith(("?", "？"))
@@ -1722,7 +1722,7 @@ def run_sentences(run):
 # A search's result
 
 class Place(str):
-    """A place to read, as a result writes it: a citation of the narrowest of a keyed part, a section or a file that
+    """A place to read, as a result writes it: a Spec of Record address of the narrowest of a keyed part, a section or a file that
     holds every line the place gives, with its lines and, where they all stand in one, `in a table`, `in a heading` or
     `in a fenced block`, and, where it holds a phrase's words with other words between them within one sentence,
     `words apart`. It keeps what it was written from: its file, its section's heading path, its keyed part's key, its
@@ -1955,9 +1955,9 @@ class Result:
                 problems.append(f"{path.name}: its Ranking Part is `{held['Ranking Part']}`, and it holds {count} place{'' if count == 1 else 's'}")
         for item in listed.group(1).splitlines() if listed else []:
             if not valid_place(item[8:]):
-                problems.append(f"{path.name}: a place not in its form, a citation with its lines: {item[8:]}")
+                problems.append(f"{path.name}: a place not in its form, a Spec of Record address with its lines: {item[8:]}")
             elif (" cites `" in item) != (held.get("Kind") == "cited sections"):
-                problems.append(f"{path.name}: " + ("a place of a listing of cited sections that says nothing of what it cites: " if held.get("Kind") == "cited sections" else "a place saying what it cites, in a result that is no listing of cited sections: ") + item[8:])
+                problems.append(f"{path.name}: " + ("a place of a listing of cited sections that says nothing of what it refers to: " if held.get("Kind") == "cited sections" else "a place saying what it refers to, in a result that is no listing of cited sections: ") + item[8:])
         content = hashlib.sha256(text[m.end():].encode()).hexdigest()[:8]
         if not m.group(1).endswith("-" + content):
             problems.append(f"{path.name}: its content was changed since the search gave it, since its Result's key no longer ends with the hash of its content, {content}")
@@ -2119,11 +2119,11 @@ def zoom_out_reach(root, places, code=False, replaced=()):
     In Markdown it reaches:
       around, the parent of each section, whole;
       up, each ancestor's text before its first child heading;
-      across, each place citing what it reached around, an ancestor or the file whole, and each passage still stating
+      across, each place referring to what it reached around, an ancestor or the file whole, and each passage still stating
       what the change replaced. A passage reached across in Markdown is read around and up in turn and no further, and
       one in any other file as it stands.
     `replaced` is the text each change replaced, read from the files at the run's base. Its distinctive phrases, the
-    bold terms and the code spans it holds but a citation's or a path's, are asked of the search by terms, which finds
+    bold terms and the code spans it holds but a Spec of Record address's or a path's, are asked of the search by terms, which finds
     each in whatever form it takes. The text itself is asked of the search by meaning, whose ranking's first part is
     read. A text closing on a question is asked as a statement of the rule answering it.
     In code it reaches the unit holding the change, its callees and its callers, among the code roots' files where
@@ -2176,7 +2176,7 @@ def zoom_out_reach(root, places, code=False, replaced=()):
         try:
             found = []
             for gone in asked:
-                # a citation or a path is reached by the places citing it, and asked of no search by terms
+                # a Spec of Record address or a path is reached by the places referring to it, and asked of no search by terms
                 phrases = {p for p in re.findall(r"`([^`\n]{3,})`", gone) if "/" not in p and "§" not in p}
                 phrases |= set(re.findall(r"\*\*([^*\n]{3,}?)\.?\*\*", gone))
                 for phrase in sorted(phrases):
@@ -2236,7 +2236,7 @@ def skill_form_units(root, sources, files, full_run):
 
 # @canon-spec specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency
 def counterpart_reading_units(root, sources):
-    """Follow declared product pairings and citations back from the technical side, including unpaired files."""
+    """Follow declared product pairings and references back from the technical side, including unpaired files."""
     product, technical = code_checks.SPECS
     selected = {p for p in sources if p.startswith((product, technical)) and p.endswith(".md")}
     units = set(selected)
@@ -2325,7 +2325,7 @@ def summary_reading_units(root, sources):
 # @canon-spec specs/methodology/diagrams.md § Diagrams
 # @canon-spec specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency
 def diagram_reading_units(root, sources):
-    """A real diagram with its host and each source citation, excluding fenced examples in fixtures."""
+    """A real diagram with its host and each source reference, excluding fenced examples in fixtures."""
     import record_types
     units = set()
     tree = spec_text.scope_tree(root)
@@ -2477,9 +2477,9 @@ def list_candidates(root):
 
 
 def citation_candidates(root):
-    """-> (path, line, kind, context) for each sentence carrying more than one citation, and each
-    citation inside its clause, in every Markdown file in scope, the skills among them, where
-    the rule of writing a citation reaches."""
+    """-> (path, line, kind, context) for each sentence carrying more than one Spec of Record address, and each
+    Spec of Record address inside its clause, in every Markdown file in scope, the skills among them, where
+    the rule of writing a reference reaches."""
     from spec_checks import citation_spans, inside_clause, md_files, prose_sentences, read
     out = []
     for f in md_files(root):
@@ -2487,16 +2487,16 @@ def citation_candidates(root):
         for n, s, _ in prose_sentences(read(f)):
             cited = citation_spans(s)
             if len(cited) > 1:
-                out.append((rel, n, "more than one citation in a sentence", s.strip()))
+                out.append((rel, n, "more than one Spec of Record address in a sentence", s.strip()))
             if any(inside_clause(s[:m.start()], s[m.end():]) for m in cited):
-                out.append((rel, n, "a citation inside its clause", s.strip()))
+                out.append((rel, n, "a Spec of Record address inside its clause", s.strip()))
     return out
 
 
 def voice_candidates(root):
     """-> list of (path, line, kind, context) for each word and construction Clear Prose has a
     reader test in a sentence of prose, tables and headings aside, each paragraph whose rhythm or
-    semicolons a reader tests, each sentence carrying more than one citation, and each citation inside
+    semicolons a reader tests, each sentence carrying more than one Spec of Record address, and each Spec of Record address inside
     its clause. Places to read, never findings."""
     from spec_checks import (
         CLEAR_PROSE_FILE, LONG_ONLY, LONG_SENTENCE_WORDS, RHYTHM_MEAN, RHYTHM_SENTENCES, RHYTHM_SHORT,
@@ -2705,7 +2705,7 @@ def skill_candidates(root):
 def literal_candidates(root):
     """-> list of (path, line, kind, context), for the Markup audit.
 
-    A backtick span naming no heading, field key, path, citation, identifier or markup
+    A backtick span naming no heading, field key, path, Spec of Record address, identifier or markup
     the project holds may be a name; an italic span of more than a few words may be stress
     that needs structure instead. Places to read, never findings.
     """
@@ -2763,7 +2763,7 @@ def candidate_groups(root, subjects=None):
         ("Markup audit", literal_candidates, False, False),
         ("Glossary terms audit", glossary_candidates, False, True),
         ("Finished style and Agent agnostic audits", style_and_agent_candidates, False, True),
-        ("Finished style audit's reading of Clear Prose and of where a citation sits", voice_candidates, True, True),
+        ("Finished style audit's reading of Clear Prose and of where a reference sits", voice_candidates, True, True),
         ("Skill form audit", skill_candidates, False, False),
         ("Ordinals and counts audit: text pointed at by direction", direction_candidates, False, True),
         ("Construct choice and form audit", None, False, False),
@@ -2836,7 +2836,7 @@ _KEPT_SCORES = {}
 
 class PassageScores:
     """Query evidence for distinct passage and sentence views in the permitted files, and the views standing nearest
-    a vector. What the files alone decide, the views, their vectors, the citation links and each view's background,
+    a vector. What the files alone decide, the views, their vectors, the reference links and each view's background,
     is read once and kept by the process while the files stand, since the serving process opens a search for each
     call. Only how near each view stands to what was asked is worked out at each search."""
 
@@ -2896,7 +2896,7 @@ class PassageScores:
         self.matrix = np.asarray(vectors, dtype=np.float32).reshape(-1, DIMENSIONS)
 
     def _citation_links(self):
-        """Bind explicit applications to individual provisions. Ambiguous or routing citations keep their words."""
+        """Bind explicit applications to individual provisions. Ambiguous or routing references keep their words."""
         stop = set(stems("a an as at be by for from has have in is it of on or that the their this to what which with who"))
 
         @functools.lru_cache(maxsize=4096)
@@ -3063,7 +3063,7 @@ class Search:
             raise ValueError(f"a commit is named for a search of `{COMMITTED_OPERATIVE}` or of `{COMMITTED_FIXTURE}` alone, and this one is of `{target}`")
         self.target, self.commit, self.tree, self.paths = target, None, None, self._narrow(paths)
         # the kind of durable file whose index the search reads: its target's, and the operative files' for a search
-        # of the working files, which reads what its places cite against them
+        # of the working files, which reads what its places name against them
         self.kind = DURABLE_KIND.get(target, spec_text.OPERATIVE)
         # whether its asker named the commit: a search naming none reads the last commit, and its result says so
         self.named = bool(commit)
@@ -3194,7 +3194,7 @@ class Search:
         db.execute("create table if not exists answers(asked text primary key, snapshot text, reading text, operative text, held text)")
         # the index holds each target's files apart, which content stands at which path in each, and a search reads
         # its own target's alone: `files` is those, and `known` adds the operative files as they stand for a search of
-        # the working files, which reads a place a working file cites against them and gives no place among them
+        # the working files, which reads a place a working file names against them and gives no place among them
         known = (self.target, CURRENT_OPERATIVE) if self.target == WORKING else (self.target,)
         db.execute(f"create temp view files as select path, sha, size, mtime_ns from placed where target = '{self.target}'")
         db.execute("create temp view known as select path, sha from placed where target in (" + ", ".join(f"'{t}'" for t in known) + ")")
@@ -3202,7 +3202,7 @@ class Search:
 
     def update(self):
         """Bring the index up to date for the search's target, and for the operative files as they stand where a search
-        of the working files reads what its places cite against them."""
+        of the working files reads what its places name against them."""
         started = time.perf_counter()
         # the results an earlier version of the search wrote here, which nothing reads now, cleared as stale output
         shutil.rmtree(self.scratch / OLD_RESULTS, ignore_errors=True)
@@ -3485,9 +3485,9 @@ class Search:
         return not narrowed or any(path == n or path.startswith(n + "/") for n in narrowed)
 
     def _place(self, path, line, end=None):
-        """-> a place to read: a citation of the narrowest of a keyed part, a section or a file that holds every line
+        """-> a place to read: a Spec of Record address of the narrowest of a keyed part, a section or a file that holds every line
         from `line` to `end`, with those lines and what they all stand in. Where two headings of a file share a path,
-        the path names what both hold, read together: a place under either is cited by the path with its own lines, and
+        the path names what both hold, read together: a place under either is named by the path with its own lines, and
         the result notes that the path stands more than once and where, so its reader reads each."""
         end = line if end is None else end
         row = self.db.execute(
@@ -3574,7 +3574,7 @@ class Search:
 
     def _operative(self):
         """-> the snapshot code of the operative files as they stand, which a search of the working files reads what its
-        places cite against and so keeps its answer under too, or '' for a search of another target."""
+        places name against and so keeps its answer under too, or '' for a search of another target."""
         return self.snapshot_code(CURRENT_OPERATIVE) if self.target == WORKING else ""
 
     def _keep(self, result, query, narrowed):
@@ -3615,41 +3615,41 @@ class Search:
         so a reader of a place under one of them reads each."""
         at = [r[0] for r in self.db.execute(f"select h.line from {among} f join headings h on h.sha=f.sha where f.path=? and h.lineage=? order by h.line", (path, lineage))]
         return (f"`{path}`: the path `{lineage}` stands more than once in the file, {len(at)} times, at lines {', '.join(str(n) for n in at)}. "
-                f"A citation of it names what they hold together, so read each")
+                f"A Spec of Record address of it names what they hold together, so read each")
 
     def _rows(self, path, first, last, among="files"):
-        """-> [(line, text, a citation's link set aside)] of a file's lines from `first` up to `last`."""
+        """-> [(line, text, a reference's link set aside)] of a file's lines from `first` up to `last`."""
         return [(n, strip_links(text)) for n, text in self.db.execute(
             f"select l.n, l.text from {among} f join lines l on l.sha=f.sha where f.path=? and l.n>=? and l.n<? order by l.n", (path, first, last))]
 
     def _resolve(self, citation, among="files"):
-        """-> (path, lineage, key, why): the place a citation names among the target's files, or why it names none.
+        """-> (path, lineage, key, why): the place a Spec of Record address names among the target's files, or why it names none.
         With `among` "known", a search of the working files reads it against the operative files as they stand too,
-        for the place a working file cites."""
+        for the place a working file names."""
         parsed = parse_citation(citation.strip().strip("`"))
         if not parsed:
-            return None, None, None, "it is not in a citation's form"
+            return None, None, None, "it is not in a Spec of Record address's form"
         path, lineage, key = parsed
         if path is None:
-            return None, None, None, "it names no file, and a search has no file of its own to read a same-file citation against"
+            return None, None, None, "it names no file, and a search has no file of its own to read a same-file Spec of Record address against"
         if not self.db.execute(f"select 1 from {among} where path=? or path like ?", (path, path + "/%")).fetchone():
             return path, lineage, key, f"`{path}` is not among the files the search covers"
         if lineage and not self.db.execute(f"select 1 from {among} f join headings h on h.sha=f.sha where f.path=? and h.lineage=?", (path, lineage)).fetchone():
             return path, lineage, key, f"`{path}` holds no section `{lineage}`"
         return path, lineage, key, None
 
-    # -- who cites a place
+    # -- who refers to a place
 
     def citers(self, citation, narrowed=None):
         narrowed = self._narrow(narrowed)
         return self._answer("citers", citation, narrowed, lambda: self._citing(citation, narrowed))
 
     def _citing(self, citation, narrowed=None):
-        """-> the result of a search for the places citing a place, not yet written as a file."""
+        """-> the result of a search for the places referring to a place, not yet written as a file."""
         narrowed = self._narrow(narrowed)
         path, lineage, key, why = self._resolve(citation, "known")
         if why and path is None:
-            return Result("citers", citation, narrowed, "as asked", "complete", [], [f"the citation does not resolve: {why}"], names_nothing=[NO_PLACE])
+            return Result("citers", citation, narrowed, "as asked", "complete", [], [f"the Spec of Record address does not resolve: {why}"], names_nothing=[NO_PLACE])
         columns = "select f.path, c.line, c.form, c.fenced, c.written, coalesce(c.path, f.path), c.lineage, c.key, c.unit from citations c join files f on f.sha = c.sha "
         rows = sorted(set(
             self.db.execute(columns + "where c.path = ?", (path,)).fetchall()
@@ -3667,46 +3667,46 @@ class Search:
                     continue
                 written = target + " § " + tl + (f" [{tk}]" if tk else "")
             if target == path and tl == lineage and (tk or None) == key:
-                how = "cites it"
+                how = "refers to it"
             elif target == path and tl == lineage and key and not tk:
-                how = "cites the section holding it"
+                how = "refers to the section holding it"
             elif form == "label" and target == path and not lineage:
-                how = "cites it"
+                how = "refers to it"
             elif target == path and tl == lineage and key is None and tk:
-                how = f"cites a part of it, `[{tk}]`"
+                how = f"refers to a part of it, `[{tk}]`"
             elif target == path and lineage and tl.startswith(lineage + " § "):
-                how = "cites a section within it"
+                how = "refers to a section within it"
             elif target == path and lineage and tl and lineage.startswith(tl + " § "):
-                how = "cites a section above it"
+                how = "refers to a section above it"
             elif target == path and lineage and not tl:
-                how = "cites its file"
+                how = "refers to its file"
             elif target == path and not lineage and tl:
-                how = "cites a section within it"
+                how = "refers to a section within it"
             elif target != path and target.startswith(path + "/"):
-                how = "cites a file within it"
+                how = "refers to a file within it"
             if how is None:
                 continue
             place = self._place(host, line)
-            marks = [m for m in ("a `technical-specs` label, not a citation" if form == "label" else "",
+            marks = [m for m in ("a `technical-specs` label, not a reference" if form == "label" else "",
                                  f"an annotation over the unit `{unit}`" if form == "annotation" and unit else ("an annotation" if form == "annotation" else "")) if m]
-            if how == "cites it":
+            if how == "refers to it":
                 places.append(place)
                 if marks:
                     notes.append(f"{place}: {', '.join(marks)}")
             else:
                 related.append(f"{place}: {how}{', ' + ', '.join(marks) if marks else ''}, as `{written}`")
         if why:
-            notes.insert(0, f"the citation does not resolve: {why}")
+            notes.insert(0, f"the Spec of Record address does not resolve: {why}")
         if related:
-            notes.append("Related places, each told apart from the places citing it:")
+            notes.append("Related places, each told apart from the places referring to it:")
             notes += related
         return Result("citers", citation, narrowed, "as asked", "complete", places, notes, names_nothing=[NO_PLACE] if why else [])
 
-    # -- which sections are cited, and from where
+    # -- which sections are referred to, and from where
 
     def cited_sections(self, narrowed=None):
-        """-> every section, keyed part and file a place of the target cites, each with every place citing it: a place
-        is a citing place of the target and says what it cites, the list ordered by what is cited, so what is cited is
+        """-> every section, keyed part and file a place of the target refers to, each with every place referring to it: a place
+        is a referring place of the target and says what it refers to, the list ordered by what is referred to, so what is referred to is
         no place of the result. What it gives for one agrees with the places `citers` gives asked of that one alone."""
         narrowed = self._narrow(narrowed)
         return self._answer("cited sections", "every place cited", narrowed, lambda: self._cited_sections(narrowed))
@@ -3724,12 +3724,12 @@ class Search:
             cited = target + (" § " + lineage if lineage else "") + (f" [{key}]" if key else "")
             found.add((cited, host, line))
         places = [f"{self._place(host, line)} cites {reading.code_span(cited)}" for cited, host, line in sorted(found)]
-        run = ("every citation the target's files hold, each read to the section, the keyed part or the file it names, as written: a citation of a place that does not stand is listed as written, "
-               "and a citation of a section within a section is listed under its own and not under the one above it")
+        run = ("every reference the target's files hold, each read to the section, the keyed part or the file it names, as written: a reference to a place that does not stand is listed as written, "
+               "and a reference to a section within a section is listed under its own and not under the one above it")
         return Result("cited sections", "every place cited", narrowed, run, "complete", places)
 
     def _bare(self, path, rest):
-        """-> (lineage, key) a citation written bare names: the longest heading path of the file it names that the rest
+        """-> (lineage, key) a Spec of Record address written bare names: the longest heading path of the file it names that the rest
         of its line opens with, and the key standing in brackets right after it, or (None, None) where it opens with
         none."""
         if path not in self._lineages:
@@ -3741,19 +3741,19 @@ class Search:
                 return lineage, ("; ".join(squeeze(p) for p in key.group(1).split(";")) if key else None)
         return None, None
 
-    # -- which lines a citation names
+    # -- which lines a Spec of Record address names
 
     def lines(self, citation, narrowed=None):
-        """-> the lines a citation names, where they stand within the paths the search is narrowed to."""
+        """-> the lines a Spec of Record address names, where they stand within the paths the search is narrowed to."""
         narrowed = self._narrow(narrowed)
         return self._answer("lines", citation, narrowed, lambda: self._lines(citation, narrowed))
 
     def _lines(self, citation, narrowed):
         path, lineage, key, why = self._resolve(citation)
         if why:
-            return Result("lines", citation, narrowed, "as asked", "complete", [], [f"the citation does not resolve: {why}"], names_nothing=[NO_PLACE])
+            return Result("lines", citation, narrowed, "as asked", "complete", [], [f"the Spec of Record address does not resolve: {why}"], names_nothing=[NO_PLACE])
         if not self._within(path, narrowed):
-            return Result("lines", citation, narrowed, "as asked", "complete", [], ["the citation names a place outside the paths the search was narrowed to"])
+            return Result("lines", citation, narrowed, "as asked", "complete", [], ["the Spec of Record address names a place outside the paths the search was narrowed to"])
         if not self.db.execute("select 1 from files where path=?", (path,)).fetchone():
             return Result("lines", citation, narrowed, "as asked", "complete", [f"`{path}/`"], ["it names a folder, which holds no lines of its own"])
         heads = self.db.execute("select h.lineage, h.occurrence, h.level, h.line, h.own_end, h.subtree_end from files f join headings h on h.sha=f.sha "
@@ -3761,7 +3761,7 @@ class Search:
         total = self.db.execute("select count(*) from files f join lines l on l.sha=f.sha where f.path=?", (path,)).fetchone()[0]
         if not heads:
             return Result("lines", citation, narrowed, "as asked", "complete", [Place(path, "", None, 1, total, self._stands(path, 1, total))])
-        # where two headings share the path, a citation of it names what both hold together: each one's lines are
+        # where two headings share the path, a Spec of Record address of it names what both hold together: each one's lines are
         # given, a keyed part being the first of them to hold its key
         mine = [h for h in heads if h[0] == lineage]
         head, notes = mine[0], []
@@ -3772,7 +3772,7 @@ class Search:
         if key:
             head, span = next(((h, found) for h in mine for found in [self._part(path, h, key)] if found), (head, None))
             if not span:
-                return Result("lines", citation, narrowed, "as asked", "complete", [], [f"the citation does not resolve: {cite} holds no part `[{key}]`"], names_nothing=[NO_PLACE])
+                return Result("lines", citation, narrowed, "as asked", "complete", [], [f"the Spec of Record address does not resolve: {cite} holds no part `[{key}]`"], names_nothing=[NO_PLACE])
             places.append(Place(path, lineage, key, span[0], span[1], self._stands(path, span[0], span[1])))
             notes.append(f"{cite} lines {head[3]}-{head[5] - 1}: the section holding the part")
         else:
@@ -3794,7 +3794,7 @@ class Search:
         return Result("lines", citation, narrowed, "as asked", "complete", places, notes)
 
     def _part(self, path, head, key):
-        """-> (first line, last line) of the keyed part a citation names within a section: a record, by its
+        """-> (first line, last line) of the keyed part a Spec of Record address names within a section: a record, by its
         identifying fields, or a table's row, by the columns its key names."""
         if head[0] == "Test Fixtures":
             # Consult the complete file's index. A section slice would hide a second heading.
@@ -4002,15 +4002,15 @@ class Search:
     # -- which places say the same as a passage
 
     def meaning(self, passage, narrowed=None, limit=None, start=None):
-        """-> a part of the ranking of the places saying the same as a passage, or as the section a citation names:
+        """-> a part of the ranking of the places saying the same as a passage, or as the section a Spec of Record address names:
         `limit` places from the place `start`, the first RANKED where neither is given. What was asked is ranked
         against distinct whole-passage and eligible sentence views. Lexical and vector retrieval propose parents.
         A rare close match carries more weight than a view similar to many other parents. A resolved application
         can receive one hop of evidence from its identifiable provision. The result gives the containing passage.
 
-        Asked by a citation, the search gives others and not the one it was given: the ranking holds neither that
-        section nor a place whose section cites it, and those places are listed apart, whole, with every part. Asked
-        by a passage, it sets no place apart, and its caller leaves out by their citations the places it does not want.
+        Asked by a Spec of Record address, the search gives others and not the one it was given: the ranking holds neither that
+        section nor a place whose section refers to it, and those places are listed apart, whole, with every part. Asked
+        by a passage, it sets no place apart, and its caller leaves out by their Spec of Record addresses the places it does not want.
         What it ranks is a section's prose: no line of a fenced block, no heading, no front matter, and no passage or
         sentence shorter than SENTENCE.
 
@@ -4033,7 +4033,7 @@ class Search:
         if parse_citation(asked) and parse_citation(asked)[0]:
             path, lineage, key, why = self._resolve(asked, "known")
             if why:
-                return nothing(f"the citation does not resolve: {why}", [NO_PLACE])
+                return nothing(f"the Spec of Record address does not resolve: {why}", [NO_PLACE])
             own = (path, lineage)
             texts = [r[0] for r in self.db.execute("select p.text from passages p join known f on f.sha=p.sha where f.path=? and p.lineage=? order by p.line_start", (path, lineage))]
             if not texts:
@@ -4129,7 +4129,7 @@ class Search:
                 break
         places, notes = ranking[start - 1:start - 1 + limit], []
         if citing:
-            # the places listed apart are every passage of a section citing the one asked with, the same whatever part
+            # the places listed apart are every passage of a section referring to the one asked with, the same whatever part
             # is asked for: those most alike first, in the order the first reading ranks them, then the rest
             apart = [p for p in alike if (p.path, p.lineage) in citing]
             held = set(apart)
@@ -4140,7 +4140,7 @@ class Search:
                         held.add(place)
                         apart.append(place)
             if apart:
-                notes.append("Places whose section cites the passage's own, listed apart, since each may rely on it and not restate it:")
+                notes.append("Places whose section refers to the passage's own, listed apart, since each may rely on it and not restate it:")
                 notes += apart
         run = (f"passages retrieved by words and by the vectors of the local model `{MODEL}`, ranked by their distinct passage "
                f"and sentence matches, comparable conditions and resolved applications, and {limit} place{'' if limit == 1 else 's'} "
@@ -5535,12 +5535,12 @@ def run_dispose(asked):
 # The script's actions, stated once: each action's flag, the values it takes, the unit that runs it and what it gives.
 # `main` runs an action from this tuple and the usage is written from it, so the actions are read from here alone.
 FLAGS = (
-    ("--show-citers", "CITATION", run_show_citers, "every place citing a section, a keyed part or a file"),
-    ("--show-cited-sections", "", run_show_cited_sections, "each section, keyed part and file cited, with every place citing it"),
-    ("--show-lines", "CITATION", run_show_lines, "the lines a citation names"),
+    ("--show-citers", "CITATION", run_show_citers, "every place referring to a section, a keyed part or a file"),
+    ("--show-cited-sections", "", run_show_cited_sections, "each section, keyed part and file referred to, with every place referring to it"),
+    ("--show-lines", "CITATION", run_show_lines, "the lines a Spec of Record address names"),
     ("--show-term-uses", "TERM", run_show_term_uses, "every place using a word, a phrase or an identifier, in every form it takes"),
     ("--show-code-structure", "STRUCTURE NAME", run_show_code_structure, "every unit of code holding a structure: " + ", ".join(STRUCTURES)),
-    ("--show-similar-passages", "PASSAGE", run_show_similar_passages, "the places stating the same as a passage, or as a cited section, in other words"),
+    ("--show-similar-passages", "PASSAGE", run_show_similar_passages, "the places stating the same as a passage, or as a section a Spec of Record address names, in other words"),
     ("--show-pattern-matches", "EXPRESSION", run_show_pattern_matches, "every place a regular expression matches, for a flaw in formatting or structure"),
     ("--show-snapshot-code", "", run_show_snapshot_code, "the present snapshot code of a target's files, read fresh"),
     ("--check-requirements", "", run_check_requirements, "what the search requires, and whether each is present"),

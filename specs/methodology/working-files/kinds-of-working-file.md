@@ -1,6 +1,6 @@
 ## Kinds of Working File
 
-A working file is never committed. No reader of the specs needs one. The project's `.gitignore` ignores each, by a line naming it or a directory holding it, and no line un-ignores one. Which specs may name one is set in [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed). What a working file settles reaches a reader only through the spec it changes. In construction's terms, a design document is a change order, and the specs are the as-built drawings: the plans kept true to what stands, so the next change starts from the building as it is.
+A working file is never committed. No reader of the specs needs one. The project's `.gitignore` ignores each, by a line naming it or a directory holding it, and no line un-ignores one. Which specs may name one is set in [`specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed`](/specs/methodology/sourcing-and-citation/which-references-are-allowed.md#which-references-are-allowed). What a working file settles reaches a reader only through the spec it changes. In construction's terms, a design document is a change order, and the specs are the as-built drawings: the plans kept true to what stands, so the next change starts from the building as it is.
 
 **Reference Key:** File \
 **Required:** Holds
@@ -34,16 +34,16 @@ While a design changing a form is designed and reviewed, its own working files a
 
 No design's work reads another design's working files to bring them to its form. Reading them would fill the builder's context with work that is not its own. Until a working file is brought to the form, it stands as it was written. A check asked of it reports what the form in force does not take. A record it holds from before that form is read under the form the record was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading.
 
-### A Stale Citation
+### A Stale Reference
 
-A design's change can leave a citation in a working file stale. The changing design's own document is set aside here, since [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#what-a-designs-citations-read) says what becomes of its citations. What becomes of any other citation is decided by the questions:
-- **Kept as history?** Whether the citation stands in a record kept as it was written, such as a log entry, a steer's record or a report whose entry is appended.
+A design's change can leave a reference in a working file stale. The changing design's own document is set aside here, since [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's References Read`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#what-a-designs-references-read) says what becomes of its references. What becomes of any other reference is decided by the questions:
+- **Kept as history?** Whether the reference stands in a record kept as it was written, such as a log entry, a steer's record or a report whose entry is appended.
 - **The changing design's own file?** Whether the file is one of the changing design's own.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Kept as history?, The changing design's own file?
 
-| Kept as history? | The changing design's own file? | The Citation |
+| Kept as history? | The changing design's own file? | The Reference |
 |---|---|---|
 | true | - | left as it was written |
 | false | true | rewritten by the design's builder as the change is made |
@@ -101,7 +101,7 @@ No test output goes in the design document. The project's turn file sits in `.ai
 
 A brief here is an independent brief: a free-form collection of thoughts saved under `.ai/plans/briefs/`. It is not the brief a cold agent is started with. Anyone may write one at any time. It can hold a discovery, a question to explore, research, a rough approach or anything else worth remembering. It needs no design, template, required fields, validation or approval. Its contents bind no one. The briefs folder is never a skill's plans folder. A brief stays outside the workstack whatever text it contains.
 
-To follow a brief reference, run the shared design script's `--find-brief ./NAME` with the filename from the cited path. The `./` prefix keeps a leading hyphen part of the name. The script checks `.ai/plans/briefs/` and `.ai/plans/briefs/archive/` together. It returns the sole match. For an active brief it also gives a `Selection`, the value that identifies the file as the lookup read it and that archiving the brief asks for. Take in the result as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) directs. Report a missing or ambiguous reference without choosing a file. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs`](/specs/methodology/working-files/design-document/what-blocks-what.md#cited-briefs) covers the user's archive choice at completion.
+To follow a reference to a brief, run the shared design script's `--find-brief ./NAME` with the filename from its Spec of Record address. The `./` prefix keeps a leading hyphen part of the name. The script checks `.ai/plans/briefs/` and `.ai/plans/briefs/archive/` together. It returns the sole match. For an active brief it also gives a `Selection`, the value that identifies the file as the lookup read it and that archiving the brief asks for. Take in the result as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) directs. Report a missing or ambiguous reference without choosing a file. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Briefs a Design Refers To`](/specs/methodology/working-files/design-document/what-blocks-what.md#briefs-a-design-refers-to) covers the user's archive choice at completion.
 
 ### A Skill's Plans
 

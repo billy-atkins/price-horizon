@@ -34,14 +34,14 @@ A Drafting Residue Pattern is one way a draft or its discussion shows in a finis
   - **Pattern:** Arguing against an alternative the document never proposed \
     **Instead:** state what was chosen and why it is right, on its own terms. See example [`§ Trade-offs Are Not Journey Language § Example of rejecting an unmentioned technology`](#example-of-rejecting-an-unmentioned-technology).
 
-  - **Pattern:** Referencing the document's own revision history \
+  - **Pattern:** Mentioning the document's own revision history \
     **Phrases:**
       - "as discussed,"
       - "this corrects an earlier version,"
       - "now formalized,"
       - "the same way the current one did"
 
-    **Instead:** state the spec's current state alone. See example [`§ What a Finished Spec Reads Like § Example of referring to a drafting discussion`](#example-of-referring-to-a-drafting-discussion).
+    **Instead:** state the spec's current state alone. See example [`§ What a Finished Spec Reads Like § Example of mentioning a drafting discussion`](#example-of-mentioning-a-drafting-discussion).
 
   - **Pattern:** Hedged framing left over from drafting \
     **Phrases:**
@@ -65,7 +65,7 @@ A Drafting Residue Pattern is one way a draft or its discussion shows in a finis
 
 A sentence starts with "worth stating plainly" before stating the principle.
 
-### Example of referring to a drafting discussion
+### Example of mentioning a drafting discussion
 
 #### Example Introductions
 

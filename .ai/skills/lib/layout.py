@@ -96,7 +96,7 @@ def rules(text=None):
     """-> (the rows of the canon's Decision Table of blank lines, each {column: cell}, its conditions, its outcome
     column and its fields' values, or None, and the problems with reading it), read from the canon beside the script's
     own code once, whatever root a check is given; or, given the text of the table's file as a scope holds it, read
-    from that text, citations' links stripped, so the module's copy of the table's names is held against the file a
+    from that text, references' links stripped, so the module's copy of the table's names is held against the file a
     check is handed."""
     root = own_files()
     if text is None and root in _RULES:

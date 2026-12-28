@@ -1,5 +1,5 @@
 """The one reading the search reads a file by: where a line stands, a fenced block as a unit, a heading's path and a
-citation's form. The tests call the reading's units with a fixture's text."""
+Spec of Record address's form. The tests call the reading's units with a fixture's text."""
 import json
 import subprocess
 import sys
@@ -12,7 +12,7 @@ TICK = "`" * 3
 # the text holds, by its lines: a tilde fence at 5-9 with a heading and a backtick fence line inside it, a fence
 # indented in a list item at 13-15, a three-backtick fence nested in a six-backtick one at 17-21, a block quoted in a
 # note at 23-26, an indented code line at 28, a table at 30-31, the headings Twice at 33 and 37, and lines 39 and 40
-# each holding a citation, line 40 a code span of three backticks too
+# each holding a Spec of Record address, line 40 a code span of three backticks too
 
 
 @pytest.mark.parametrize("lines, stands", [

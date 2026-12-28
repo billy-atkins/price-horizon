@@ -42,13 +42,13 @@ Whether a Cause holds a Proposed Change is decided by its answers to the questio
 ### When a Cause Holds Misses
 
 Whether a Cause holds Misses is decided by its answers to the questions:
-- **A flaw cites this Cause?** Whether a Settlement of a design flaw or an implementation flaw names this Cause. The Settlements read are the round's own and those of the judgments settled with the round ([`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round)).
+- **A flaw names this Cause?** Whether a Settlement of a design flaw or an implementation flaw names this Cause. The Settlements read are the round's own and those of the judgments settled with the round ([`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round)).
 - **Settled judgments known?** Whether it is known which judgments were settled with the round. It is known as the round is first settled, and on a recheck of an entry that holds Settled Judgments.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** A flaw cites this Cause?, Settled judgments known?
+**Conditions:** A flaw names this Cause?, Settled judgments known?
 
-| A flaw cites this Cause? | Settled judgments known? | Misses on this Cause |
+| A flaw names this Cause? | Settled judgments known? | Misses on this Cause |
 |---|---|---|
 | true | - | required |
 | false | true | absent |

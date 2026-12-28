@@ -25,7 +25,7 @@ def harbor(fixtures, path=None, key=None):
 
 
 def surveyed(fixtures, moorings):
-    """-> the scope of the harbor's project, its chain survey citing the moorings, the fixture given standing as them."""
+    """-> the scope of the harbor's project, its chain survey referring to the moorings, the fixture given standing as them."""
     files = {**HARBOUR, MOORINGS: moorings, SURVEY: "chain-survey-citing-the-moorings"}
     return scope(fixtures, {k: p for p, k in files.items()})
 

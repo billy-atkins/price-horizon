@@ -1,5 +1,5 @@
-"""A citation's link: the anchor GitHub gives the heading a citation names, the link a citation in a file a person reads
-carries, and the link stripped again for a script reading the citation. Run by no agent directly: the design-specs
+"""A reference's link: the anchor GitHub gives the heading a reference names, the link a reference in a file a person reads
+carries, and the link stripped again for a script reading the reference. Run by no agent directly: the design-specs
 skill's entry script writes the links, and the audit-specs skill's checks them.
 """
 import re
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import reading
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 # the files a person reads on GitHub, the only ones carrying links: the files of the scopes of the specifications and
 # of the documentation, as the tree of scopes names them, the specifications' as the index walk finds them, but the
 # specs' instructions to agents
@@ -19,7 +19,7 @@ UNLINKED_NAMES = ("AGENTS.md",)
 # These containers hold documents. Below them a spec may itself be laid out as a folder.
 SPEC_COLLECTIONS = {"specs", "specs/methodology", "specs/application",
                     "specs/application/product", "specs/application/technical"}
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 # a field whose value declares what a definition or an instance is, rather than sending a reader to text: its key's
 # line, its value ending at the space and the backslash that end a field's line; the list beneath its key is read
 # through the one reader of a block of fields
@@ -73,9 +73,9 @@ def anchors(text):
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 class Resolver:
-    """Resolves a citation's span, in the file holding it, to the link it carries, reading each file once."""
+    """Resolves a reference's span, in the file holding it, to the link it carries, reading each file once."""
 
     def __init__(self, root):
         from spec_text import tracked  # the one reader of a tree, the working tree's or a commit's
@@ -85,7 +85,7 @@ class Resolver:
         self.tracked = tracked(root)
 
     def served(self, rel):
-        """-> whether GitHub serves the file: one version control tracks, never a folder's index, which nothing cites."""
+        """-> whether GitHub serves the file: one version control tracks, never a folder's index, which nothing refers to."""
         if Path(rel).name == "index.md" or not (self.root / rel).is_file():
             return False
         return self.tracked is None or rel in self.tracked
@@ -110,8 +110,8 @@ class Resolver:
         return f"/{rel}"
 
     def target(self, span, host):
-        """-> the link's target for a citation's span, or None where it is no citation or resolves to nothing."""
-        c = reading.parse_citation(span)  # the one reading of a citation's form
+        """-> the link's target for a reference's span, or None where it is no reference or resolves to nothing."""
+        c = reading.parse_citation(span)  # the one reading of a Spec of Record address's form
         if c is None:
             return None
         if c.lineage:
@@ -125,13 +125,13 @@ class Resolver:
             if anchor is None:
                 return None
             return f"#{anchor}" if not c.file else f"/{rel}#{anchor}"
-        # a whole file is cited by its path from the repository's root; a bare file name, as a row of a folder's index
-        # naming a file beside it or words naming a kind of file, is no citation
+        # a whole file is named by its path from the repository's root; a bare file name, as a row of a folder's index
+        # naming a file beside it or words naming a kind of file, is no reference
         return f"/{c.file}" if self.served(c.file) else self.directory_target(c.file)
 
 
 def strip(text):
-    """-> the text with each link a citation carries removed, the citation's span left as written, a fenced block's
+    """-> the text with each link a reference carries removed, the reference's span left as written, a fenced block's
     example of a link left as it stands."""
     lines = text.split("\n")
     live = live_lines(text)
@@ -152,7 +152,7 @@ def refresh_tree(root):
     return changed
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def problems(scope):
     """-> (path, line, problem) for each line of a file a person reads whose links refresh would change, and each link in
     a file no person reads on GitHub, a skill or a file of instructions to agents: read from the scope's tree, the
@@ -165,19 +165,19 @@ def problems(scope):
         rel = f.relative_to(root).as_posix()
         for n, (old, new) in enumerate(zip(text.split("\n"), refresh(text, rel, resolver).split("\n")), 1):
             if old != new:
-                out.append((rel, n, "a citation's link missing, not reaching what the citation resolves to, or standing where none belongs"))
+                out.append((rel, n, "a reference's link missing, not reaching what the reference resolves to, or standing where none belongs"))
     others = [f for f in (root / ".ai/skills").rglob("*.md")] if (root / ".ai/skills").is_dir() else []
     others += [f for f in root.rglob("AGENTS.md") if ".ai" not in f.relative_to(root).parts]
     for f in sorted(set(others) - linked):
         for n, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
             if LINKED.search(line):
-                out.append((f.relative_to(root).as_posix(), n, "a citation's link in a file agents read, which carries none"))
+                out.append((f.relative_to(root).as_posix(), n, "a reference's link in a file agents read, which carries none"))
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def refresh(text, host, resolver):
-    """-> the text with each citation a reader sees carrying the link its citation resolves to, a link that no longer
+    """-> the text with each reference a reader sees carrying the link it resolves to, a link that no longer
     resolves removed, a fenced block, the front matter, a heading and a Construct, an Extends or an Implements
     field's value left alone."""
     from record_types import _indent, read_block  # the one reader of a block of fields

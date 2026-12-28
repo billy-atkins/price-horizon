@@ -14,7 +14,7 @@ def corpus(work, fixtures):
 
 
 def changed(root, fixtures):
-    """The corpus's target spec changed: it gains a line citing its own section."""
+    """The corpus's target spec changed: it gains a line referring to its own section."""
     project(root, fixtures, {"target-spec-citing-its-own-section": CORPUS["target-spec"]})
 
 

@@ -17,9 +17,9 @@ Every directory under [`specs/`](/specs) organizes its files by altitude. New co
 
 **An overview and its detail.** An overview holds no detail of its own. It is the view of the whole, as a map is of a country. Zooming in reaches the detail files. By this section's test for new content, a detail has its home in one of those files, and an overview stating the detail restates it from there. What the overview states as its own is what only the whole view shows: how the pieces connect. A reader of any one file sees the trees and misses the forest.
 
-An overview fails in opposite ways. One that accumulates full detail has stopped being an overview. Move its step-by-step or field-level detail into a file of its own, and its citations with it, as [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes) has a file unit moved. One that thins into a table of citations cannot be understood without opening the files it points at. Write back into it what each piece is and how the pieces relate.
+An overview fails in opposite ways. One that accumulates full detail has stopped being an overview. Move its step-by-step or field-level detail into a file of its own, and its references with it, as [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes) has a file unit moved. One that thins into a table of references cannot be understood without opening the files it points at. Write back into it what each piece is and how the pieces relate.
 
-A directory's own mapping table, where it has one, is the one exception. Such a traceability table may be heavy with citations. It stands beside an overview and never replaces one.
+A directory's own mapping table, where it has one, is the one exception. Such a traceability table may be heavy with references. It stands beside an overview and never replaces one.
 
 **Where a diagram goes.** At every altitude, [`specs/methodology/diagrams.md § Diagrams`](/specs/methodology/diagrams.md#diagrams) decides where a diagram goes.
 

@@ -1,4 +1,4 @@
-"""The audit's check of literal text: a code span opens and closes with one backtick, but a keyed citation with backticks in its values,
+"""The audit's check of literal text: a code span opens and closes with one backtick, but a keyed Spec of Record address with backticks in its values,
 which takes one more than the longest run in those values, and a fenced or indented code block is left aside."""
 import pytest
 

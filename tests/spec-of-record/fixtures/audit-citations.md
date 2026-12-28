@@ -22,7 +22,7 @@
       ```
 
   - **Fixture:** bakery-citing-its-ovens \
-    **Holds:** a Markdown file on a bakery of a title and one sentence citing the section Proving of `docs/ovens.md` by its path from the root, and the record of that file's Open Questions named Oven Count \
+    **Holds:** a Markdown file on a bakery of a title and one sentence referring to the section Proving of `docs/ovens.md` by its path from the root, and the record of that file's Open Questions named Oven Count \
     **Snippet:**
 
       ```markdown
@@ -32,7 +32,7 @@
       ```
 
   - **Fixture:** bakery-citing-a-flour-file \
-    **Holds:** a Markdown file on a bakery whose one sentence cites a section of `docs/flour.md` \
+    **Holds:** a Markdown file on a bakery whose one sentence refers to a section of `docs/flour.md` \
     **Snippet:**
 
       ```markdown
@@ -42,7 +42,7 @@
       ```
 
   - **Fixture:** bakery-citing-ovens-from-its-folder \
-    **Holds:** a Markdown file on a bakery whose one sentence cites the section Proving of `ovens.md`, a path from the file's own folder \
+    **Holds:** a Markdown file on a bakery whose one sentence refers to the section Proving of `ovens.md`, a path from the file's own folder \
     **Snippet:**
 
       ```markdown
@@ -52,7 +52,7 @@
       ```
 
   - **Fixture:** bakery-citing-a-baking-section \
-    **Holds:** a Markdown file on a bakery whose one sentence cites the section Baking of `docs/ovens.md` \
+    **Holds:** a Markdown file on a bakery whose one sentence refers to the section Baking of `docs/ovens.md` \
     **Snippet:**
 
       ```markdown
@@ -62,7 +62,7 @@
       ```
 
   - **Fixture:** bakery-citing-a-flour-stock-record \
-    **Holds:** a Markdown file on a bakery whose one sentence cites the record named Flour Stock of the Open Questions of `docs/ovens.md` \
+    **Holds:** a Markdown file on a bakery whose one sentence refers to the record named Flour Stock of the Open Questions of `docs/ovens.md` \
     **Snippet:**
 
       ```markdown
@@ -89,7 +89,7 @@
       ```
 
   - **Fixture:** bakery-citing-its-guide \
-    **Holds:** a Markdown file on a bakery whose one sentence cites the section Rooms of `specs/index.md` \
+    **Holds:** a Markdown file on a bakery whose one sentence refers to the section Rooms of `specs/index.md` \
     **Snippet:**
 
       ```markdown
@@ -118,7 +118,7 @@
       ```
 
   - **Fixture:** bake-bread-citing-its-reference \
-    **Holds:** a skill's file titled Bake Bread whose one sentence cites the section Shaping of `.ai/skills/bake-bread/references/proving.md` \
+    **Holds:** a skill's file titled Bake Bread whose one sentence refers to the section Shaping of `.ai/skills/bake-bread/references/proving.md` \
     **Snippet:**
 
       ```markdown
@@ -128,7 +128,7 @@
       ```
 
   - **Fixture:** bake-bread-citing-read-tides \
-    **Holds:** a skill's file titled Bake Bread whose one sentence cites the section Low Water of `.ai/skills/read-tides/SKILL.md` \
+    **Holds:** a skill's file titled Bake Bread whose one sentence refers to the section Low Water of `.ai/skills/read-tides/SKILL.md` \
     **Snippet:**
 
       ```markdown
@@ -138,7 +138,7 @@
       ```
 
   - **Fixture:** bake-bread-proving-reference \
-    **Holds:** a reference file on proving dough of a title and one section, Shaping, of one sentence \
+    **Holds:** a skill's instruction file on proving dough of a title and one section, Shaping, of one sentence \
     **Snippet:**
 
       ```markdown
@@ -162,7 +162,7 @@
       ```
 
   - **Fixture:** bakery-citing-a-column-headed-in-backticks \
-    **Holds:** a Markdown file titled Bakery whose section Doughs holds a table whose Reference Key is `rise`, headed in backticks, of one row, `slow`, and whose section Baking cites the row `slow` and a row `never` the table does not hold \
+    **Holds:** a Markdown file titled Bakery whose section Doughs holds a table whose Reference Key is `rise`, headed in backticks, of one row, `slow`, and whose section Baking refers to the row `slow` and a row `never` the table does not hold \
     **Snippet:**
 
       ```markdown
@@ -182,7 +182,7 @@
       ```
 
   - **Fixture:** bakery-citing-inside-its-clauses \
-    **Holds:** a Markdown file on a bakery of three sentences, each a paragraph holding one citation of `docs/ovens.md § Proving` before its clause ends: after "per" on line 3, within a quotation on line 5 and in the possessive on line 7 \
+    **Holds:** a Markdown file on a bakery of three sentences, each a paragraph holding one reference to the section Proving of `docs/ovens.md` before its clause ends: after "per" on line 3, within a quotation on line 5 and in the possessive on line 7 \
     **Snippet:**
 
       ```markdown
@@ -196,7 +196,7 @@
       ```
 
   - **Fixture:** bakery-citing-outside-its-clauses \
-    **Holds:** a Markdown file on a bakery of four sentences, each a paragraph holding one citation of `docs/ovens.md § Proving`: closing its clause, in parentheses, opening its sentence and after "as" \
+    **Holds:** a Markdown file on a bakery of four sentences, each a paragraph holding one reference to the section Proving of `docs/ovens.md`: closing its clause, in parentheses, opening its sentence and after "as" \
     **Snippet:**
 
       ```markdown

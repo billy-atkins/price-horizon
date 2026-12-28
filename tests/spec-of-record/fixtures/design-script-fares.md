@@ -43,7 +43,7 @@
       ````
 
   - **Fixture:** fares-fares \
-    **Holds:** a file titled Fares of three sections: Fare Stamp, declaring an Algorithm setting sold at, whose Runs When cites `docs/crossing.md § Ferry Crossing`; Fares, declaring a Decision Table on age band computing fare, of two rows named Adult Fare and Child Fare; and a Facts section declaring sold at, age band and fare \
+    **Holds:** a file titled Fares of three sections: Fare Stamp, declaring an Algorithm setting sold at, whose Runs When refers to the section Ferry Crossing of `docs/crossing.md`; Fares, declaring a Decision Table on age band computing fare, of two rows named Adult Fare and Child Fare; and a Facts section declaring sold at, age band and fare \
     **Snippet:**
 
       ````markdown

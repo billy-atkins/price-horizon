@@ -102,11 +102,11 @@ Check the completed brief with `--check-brief <file>`. It reads every map in the
 
 | Subject | Review |
 |---|---|
-| Claims, including versions and tasks | Check each against its cited file. Supply a missing path or move an unsupported claim to `Left Open`. |
+| Claims, including versions and tasks | Check each against the file it refers to. Supply a missing path or move an unsupported claim to `Left Open`. |
 | Inclusions and exclusions | Compare each with the project evidence and the reason for each omission. |
 | Unresolved calls | Look for each under `Left Open`. |
 | Projects and order | Check each assignment under `§ Workflow § Write the brief § A Project's Slice`. Check the order against dependencies. |
-| Candidate results | Decide whether the cited paths support the lead and the assigned slice covers the whole result, including other projects and passive recipients. |
+| Candidate results | Decide whether the listed paths support the lead and the assigned slice covers the whole result, including other projects and passive recipients. |
 | Whole brief | Look for unsupported claims about purpose or behavior. |
 
 #### A Project's Slice
@@ -137,7 +137,7 @@ Confirm that the run's maps and its brief are the only files the survey wrote. R
 
 Take in the answer under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. A no ends the survey and leaves the brief available for a later design.
 
-On yes, give `design-specs` the generated `name`, `brief` and `problem` as the design name, cited brief and text of `## The Problem`. Use the application specifications' scope. Quote the user's answer as Source. In this step, verify that the scope and Source reflect that agreement and the design addresses the uncovered shared work under `§ Workflow § Write the brief`.
+On yes, give `design-specs` the generated `name`, `brief` and `problem` as the design name, brief the design refers to and text of `## The Problem`. Follow `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` for that reference. Use the application specifications' scope. Quote the user's answer as Source. In this step, verify that the scope and Source reflect that agreement and the design addresses the uncovered shared work under `§ Workflow § Write the brief`.
 
 Research `Left Open` as the relevant slices come up. A survey lead alone decides neither a capability nor the need for an engineer's decision.
 

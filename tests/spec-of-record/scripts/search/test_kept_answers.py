@@ -1,8 +1,8 @@
 """The answers the search keeps: given again while nothing changed, computed anew once anything did.
 
-Each test writes its own small project: a spec whose section Target holds a sentence about a heron and is cited from
+Each test writes its own small project: a spec whose section Target holds a sentence about a heron and is referred to from
 the spec's own file, code under the stack's one code root defining a class Heron and a function constructing it, code
-beside that root, and two plans citing the section. A test committing it commits the specs and the code alone."""
+beside that root, and two plans referring to the section. A test committing it commits the specs and the code alone."""
 import os
 
 import pytest

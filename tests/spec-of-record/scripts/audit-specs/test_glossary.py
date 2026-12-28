@@ -1,4 +1,4 @@
-"""The audit's check of the glossary's form: it cites nothing and holds one table of bare terms under its one header,
+"""The audit's check of the glossary's form: it holds no reference and holds one table of bare terms under its one header,
 in sorted order, each abbreviation in its own column and each definition ending with its other full names, none of
 them a term or another term's."""
 import pytest
@@ -23,9 +23,9 @@ def test_a_glossary_in_its_form_passes(fixtures):
     (None, [(0, "the glossary is missing")]),
     pytest.param("bakery-glossary-unsorted", [(0, "the terms are not in sorted order")], marks=pytest.mark.reads("audit-glossary.md",
         "bakery-glossary-unsorted")),
-    pytest.param("bakery-glossary-citing", [(5, "the glossary cites nothing")], marks=pytest.mark.reads("audit-glossary.md",
+    pytest.param("bakery-glossary-citing", [(5, "the glossary holds no reference")], marks=pytest.mark.reads("audit-glossary.md",
         "bakery-glossary-citing")),
-    pytest.param("bakery-glossary-citing-a-folder", [(5, "the glossary cites nothing")], marks=pytest.mark.reads("audit-glossary.md",
+    pytest.param("bakery-glossary-citing-a-folder", [(5, "the glossary holds no reference")], marks=pytest.mark.reads("audit-glossary.md",
         "bakery-glossary-citing-a-folder")),
     pytest.param("bakery-glossary-under-another-header", [(0, "the table's header is not | Term | Abbreviation | Definition |")],
         marks=pytest.mark.reads("audit-glossary.md", "bakery-glossary-under-another-header")),

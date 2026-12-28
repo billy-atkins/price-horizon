@@ -9,8 +9,8 @@ A change needing both kinds of specs is split. The change's canon design, the de
 
 | Research of the application chosen? | An item stands? | The Impact also holds |
 |---|---|---|
-| true | true | a citation of the steer recording the choice |
-| true | false | a citation of the steer recording the choice, and how that research covered the application specs, finding nothing |
+| true | true | a reference to the steer recording the choice |
+| true | false | a reference to the steer recording the choice, and how that research covered the application specs, finding nothing |
 | false | - | that the audit assesses the change's impact on the application specs, in a run of its own given `application-specs` |
 
 The application work the Impact holds goes to the application design the canon design was spawned from, where there is one. Otherwise it is spawned or logged as [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) has it. An application design naming the canon design in its Depends On Designs waits at its frame until the canon design finishes, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a blocked design wait.

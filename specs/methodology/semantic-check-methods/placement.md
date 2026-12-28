@@ -13,9 +13,9 @@ Examples of placement errors follow.
 
 | Error | Rule |
 |---|---|
-| A bare filename used for one file when another directory uses the same name | [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) |
-| A path used for a kind of file | [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) |
-| An open question in the wrong area or at a level that cannot cover its impacts | [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question) determines which dependencies the owner can cite and which must cite it. |
+| A bare filename used for one file when another directory uses the same name | [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) |
+| A path used for a kind of file | [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) |
+| An open question in the wrong area or at a level that cannot cover its impacts | [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question) determines which dependencies the owner can refer to and which must cite the question. |
 
 A file can be in the right place while its account of current behavior is wrong. The checks of the claims, examples and unresolved intent belong to [`specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency`](/specs/methodology/semantic-check-methods/counterpart-currency.md#counterpart-currency) and [`specs/methodology/semantic-check-methods/scenario-coverage.md § Scenario Coverage`](/specs/methodology/semantic-check-methods/scenario-coverage.md#scenario-coverage).
 

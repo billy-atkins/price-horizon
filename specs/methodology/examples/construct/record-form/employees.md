@@ -55,4 +55,4 @@ An employee of the depot and, where they manage others, the employees reporting 
 
 The Direct Reports field cites the Employee type's own definition after `a list of`. The type therefore holds itself, as [`specs/methodology/modeling-constructs.md § Constructs § Record Form § Held by Value`](/specs/methodology/modeling-constructs.md#held-by-value) has it. The field is not required, so a record may leave it absent. The records of the forklift operator, the loader and the dispatcher do, and the tree ends there.
 
-The Employees section's Records holds one item, the depot manager's record. A citation names that record by its Employee Number. It reaches every other employee's record through that one.
+The Employees section's Records holds one item, the depot manager's record. A Spec of Record address names that record by its Employee Number. It reaches every other employee's record through that one.

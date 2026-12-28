@@ -53,7 +53,7 @@
       ```
 
   - **Fixture:** allotment-rules-held-sometimes \
-    **Holds:** a file on a garden's allotments: a Constraint of one rule on the plots' sizes whose Applies To is sometimes and whose Enforced By cites the file's Facts section, and a Facts section declaring the plots \
+    **Holds:** a file on a garden's allotments: a Constraint of one rule on the plots' sizes whose Applies To is sometimes and whose Enforced By refers to the file's Facts section, and a Facts section declaring the plots \
     **Snippet:**
 
       ```markdown
@@ -99,7 +99,7 @@
       ```
 
   - **Fixture:** allotment-rules-counting-plots \
-    **Holds:** a file on a garden's allotments: a Constraint of one rule, holding always, written as the count of the plots, enforced by the citation of the file's Facts section, and a Facts section declaring the plots \
+    **Holds:** a file on a garden's allotments: a Constraint of one rule, holding always, written as the count of the plots, enforced by the reference to the file's Facts section, and a Facts section declaring the plots \
     **Snippet:**
 
       ```markdown

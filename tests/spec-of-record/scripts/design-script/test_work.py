@@ -35,7 +35,7 @@ def test_finding_the_work_added_is_reported(fixtures, work, monkeypatch, capsys,
     root, design = worked(work, fixtures, skill, {"notes-citing-the-ferry": "docs/notes.md"})
     assert acted(monkeypatch, root, dd.check_work, design, plans=".ai/plans/" + skill) == 1
     out = capsys.readouterr().out
-    assert "  docs/notes.md:3\n    a citation's link missing" in out and "1 finding new against the last commit, over 1 changed file" in out
+    assert "  docs/notes.md:3\n    a reference's link missing" in out and "1 finding new against the last commit, over 1 changed file" in out
 
 
 @pytest.mark.action("--check-work")

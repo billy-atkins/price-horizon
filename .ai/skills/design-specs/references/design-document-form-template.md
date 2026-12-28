@@ -47,14 +47,14 @@
 ### Assessed Areas
 
 **Records:**
-  - **Area:** {a place (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`)} \
+  - **Area:** {the Spec of Record address of a place (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`)} \
     **Impact:**
       - {an impact, one to an item (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`)}
 
     **Assessments:**
       - **Goal:** {current contributing goal (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Assessment Source`)} \
         **Reports:**
-          - {original report cited as a place (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Assessment Source`)}
+          - {the Spec of Record address of an original report (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Assessment Source`)}
 
 ### Question Links
 
@@ -108,7 +108,7 @@
     **Why:** {why the step is needed (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Depends On Steps:** {none, or a list of steps' Names, one to an item (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed. It holds a Draft for each place the step drafts (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`).}
-      - **Place:** {the one place the Draft stands for, by its full path, within its step's What, citing the files as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft` has a Place cite them} \
+      - **Place:** {the full Spec of Record address of the one place the Draft stands for, within its step's What, in the files `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft` gives} \
         **Operation:** {the keyed change, where required by `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`} \
         **Snippet:**
 

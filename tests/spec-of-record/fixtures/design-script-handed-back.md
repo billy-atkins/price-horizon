@@ -2248,7 +2248,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-reads-holding-no-citation \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's Collecting Reads holding the words the guide in place of a citation of the guide \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's Collecting Reads holding the words the guide in place of the guide's Spec of Record address \
     **Snippet:**
 
       ```markdown
@@ -2303,7 +2303,7 @@
       ```
 
   - **Fixture:** review-handed-back-landing-on-a-change-not-cited \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Finding's Lands On naming a change times-by-season, no report cited in the Finding \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Finding's Lands On naming a change times-by-season, no report referred to in the Finding \
     **Snippet:**
 
       ```markdown
@@ -2380,7 +2380,7 @@
       ```
 
   - **Fixture:** review-handed-back-citing-a-report-no-entry-names \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Evidence citing a Finding of the design's ninth adversarial review's report \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Evidence referring to a Finding of the design's ninth adversarial review's report \
     **Snippet:**
 
       ```markdown
@@ -3084,6 +3084,309 @@
               **Search Evidence:** none
       ```
 
+  - **Fixture:** folder-as-verdict-area \
+    **Holds:** a report of an initial sweep assigned the folder `docs/`, its Reads the guide, a Read Assessment of the guide and one whose Area is the folder itself \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The guide names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+
+        - **Area:** `docs/` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The folder holds the guide. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** page-not-there-as-verdict-area \
+    **Holds:** a report of an initial sweep assigned the page `docs/tides.md`, its Reads and its one Read Assessment's Area that page \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/tides.md`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/tides.md` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/tides.md` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The page says nothing of the ferry. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** folder-assigned-its-guide-judged \
+    **Holds:** a report of an initial sweep assigned the folder `docs/`, its Reads the guide and its one Read Assessment's Area the guide, the folder in neither \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The guide names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** folder-assigned-and-read-as-a-place \
+    **Holds:** a report of an initial sweep assigned the folder `docs/`, its Reads the folder and the guide, and its one Read Assessment's Area the guide \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/`
+        - `docs/guide.md`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The guide names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** index-assigned-and-judged \
+    **Holds:** a report of an initial sweep assigned the folder's `docs/index.md`, its Reads and its one Read Assessment's Area that file \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/index.md`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/index.md` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/index.md` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The row names the tides page and says nothing of the ferry. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** keyed-part-assigned-its-section-judged \
+    **Holds:** a report of an initial sweep assigned the winter crossing, a keyed part of the guide's section The Ferry, its Reads that part and its one Read Assessment's Area the section \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry [Name: winter]`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry [Name: winter]` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** keyed-part-assigned-its-section-read \
+    **Holds:** a report of an initial sweep assigned the winter crossing, a keyed part of the guide's section The Ferry, its Reads and its one Read Assessment's Area both the section holding that part \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry [Name: winter]` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** page-not-there-assigned-and-left-unread \
+    **Holds:** a report of an initial sweep assigned the section The Ferry and the page `docs/harbor.md`, its Reads and its one Read Assessment's Area the section alone \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+        - **Place:** `docs/harbor.md` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
   - **Fixture:** frame-part-missing \
     **Holds:** an adversarial review of the ferry design with its one goal met, its Frame Judgments naming the Approach principle and the Frame Outcome and not the Scope case \
     **Snippet:**
@@ -3360,7 +3663,7 @@
       ```
 
   - **Fixture:** frame-upheld-failure \
-    **Holds:** an adversarial review of the ferry design whose Frame Judgment of the Approach principle, worded as the times standing in one section and nowhere else, names under Direction its Finding, a design flaw whose Evidence cites that principle \
+    **Holds:** an adversarial review of the ferry design whose Frame Judgment of the Approach principle, worded as the times standing in one section and nowhere else, names under Direction its Finding, a design flaw whose Evidence refers to that principle \
     **Snippet:**
 
       ```markdown
@@ -3435,7 +3738,7 @@
       ```
 
   - **Fixture:** frame-wrong-finding \
-    **Holds:** an adversarial review of the ferry design whose Frame Judgment of the Approach principle names under Direction its Finding, whose Evidence cites a Scope case another-case \
+    **Holds:** an adversarial review of the ferry design whose Frame Judgment of the Approach principle names under Direction its Finding, whose Evidence refers to a Scope case another-case \
     **Snippet:**
 
       ```markdown

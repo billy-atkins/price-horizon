@@ -23,7 +23,7 @@ SPECS = ("specs/application/product/", "specs/application/technical/")
 RULE = "code.md § Citing the Specs From Code"
 STACK_RULE = "spec-placement/technical-stack.md § The Technical Stack"
 # a line naming the tag at all; then the form the canon sets for it
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 TAG = re.compile(r"@app-spec\b")
 # a plain comment line only: a documentation comment, /// or //! or /** or /*!, is never one
 FORM = re.compile(reading.COMMENT + r"@app-spec (\S.*?)" + reading.COMMENT_END)  # the comment an annotation is, the one reading's form
@@ -223,7 +223,7 @@ def comment_lines(text):
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def canon_named_outside_an_annotation(path, text, canon):
     """Each line of a Python file naming a section of the canon by a section sign, or a file of the canon by its path
     or its file name, in a comment or a docstring that is no spec annotation -> [(line number, the line)]. A comment

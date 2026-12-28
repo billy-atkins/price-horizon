@@ -60,7 +60,7 @@ An annotation that stops the work is one [`specs/methodology/code.md § Changing
 **Conditions:** The call, A goal requires its fix?, A rule requires its fix?, After the apply?, Its fix changes the design plan?, Tertiary?, Every goal delivered without it? \
 **Annotations:** Why \
 **Input Values:**
-  - The call: "a design flaw", "a kept observation's triage", "a fix the user decides", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "an annotation that stops the work", "a canon change an application design needs", "where a decision about other work goes", "a change the builder did not write and no entry logs", "the migration of a standing table", "abandoning a design", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "acknowledging a review lapse or deciding its outcome", "the step back", "the close of a set of steers", "the audit to run", "a canon design's research of the application", "another audit or the commit", "an audit's bypass", "an unfinished audit", "whether to archive a cited brief"
+  - The call: "a design flaw", "a kept observation's triage", "a fix the user decides", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "an annotation that stops the work", "a canon change an application design needs", "where a decision about other work goes", "a change the builder did not write and no entry logs", "the migration of a standing table", "abandoning a design", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "acknowledging a review lapse or deciding its outcome", "the step back", "the close of a set of steers", "the audit to run", "a canon design's research of the application", "another audit or the commit", "an audit's bypass", "an unfinished audit", "whether to archive a brief a design refers to"
 
 | The call | A goal requires its fix? | A rule requires its fix? | After the apply? | Its fix changes the design plan? | Tertiary? | Every goal delivered without it? | The Autopilot's Action | Why |
 |---|---|---|---|---|---|---|---|---|
@@ -107,7 +107,7 @@ An annotation that stops the work is one [`specs/methodology/code.md § Changing
 | "another audit or the commit" | - | - | - | - | - | - | none | |
 | "an audit's bypass" | - | - | - | - | - | - | none | |
 | "an unfinished audit" | - | - | - | - | - | - | none | |
-| "whether to archive a cited brief" | - | - | - | - | - | - | none | |
+| "whether to archive a brief a design refers to" | - | - | - | - | - | - | none | |
 
 #### The Call a Finding Is Read As
 
