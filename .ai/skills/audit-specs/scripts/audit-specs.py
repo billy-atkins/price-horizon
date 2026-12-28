@@ -38,7 +38,7 @@ def in_sub_scopes(root, given):
 def check_scope(args, root, keep, _):
     """Every check of the scope, each finding under its rule, then the warnings apart -> the exit status."""
     warned = []
-    every = spec_checks.check(root, warned) + audit_run.view_findings(root)
+    every = audit_run.prepass(root, warned) + audit_run.view_findings(root)
     found = [f for f in every if keep(f[1])]
     warned = [w for w in warned if keep(w[1])]
     files = [f for f in md_files(root) if keep(f.relative_to(root).as_posix())]
@@ -85,25 +85,30 @@ def list_candidates(args, root, keep, _):
 
 def pack_shares(args, root, keep, report):
     """List the run's judgments over the selected sub-scopes and pack those owed an answer into the first pass's
-    shares: a targeted run's, reading the change since the revision --base gives, or a full audit's."""
-    run, shares = audit_run.start(root, report, args.sub_scope or run_sub_scopes(), args.base, args.afresh)
+    shares for the selected readings or for the change since the requested base."""
+    try:
+        run, shares = audit_run.start(root, report, args.sub_scope, args.base, args.afresh,
+                                     depth=args.depth, include=args.include, all_options=args.all, verify=args.verify)
+    except (ValueError, OSError) as error:
+        raise SystemExit("audit-specs.py: error: %s" % error)
     return told(run, shares)
 
 
 def join_answers(args, root, keep, report):
     """Take in the answers of the pass's shares, then pack the next pass's shares or write the report."""
-    run = audit_run.Run(root, root / report)
-    if "judgments" not in run.data:
-        raise SystemExit("audit-specs.py: error: --join-answers names no run --pack-shares started: " + report)
     try:
+        run = audit_run.Run(root, root / report)
+        if run.data.get("incomplete"):
+            raise ValueError("preparation incomplete: " + run.data["incomplete"])
+        if "judgments" not in run.data:
+            raise ValueError("--join-answers names no run --pack-shares started: " + report)
         return told(run, run.join())
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         raise SystemExit("audit-specs.py: error: %s" % error)
 
 
 def told(run, shares):
-    """Print the shares to read, or, the run ended, the report, what it leaves unanswered, each check with no test case
-    and each invalid declaration of an offline eval case -> the exit status."""
+    """Print assignments or the final report path, missing answers and checks without script cases."""
     total, left = len(run.data["judgments"]), len(run.owed())
     for share in shares:
         print("%s -> %s  (%d judgments)" % (
@@ -114,26 +119,21 @@ def told(run, shares):
     if not run.data.get("ended"):
         run.join()
     print("%s: %d judgments unanswered of %d" % (run.report.as_posix(), len(run.data["unanswered"]), total))
-    without, invalid = run.without_cases()
-    for line in without + invalid:
+    for line in run.without_cases():
         print(line)
-    return int(bool(run.data["unanswered"] or invalid))
+    return int(bool(run.data["unanswered"]))
 
 
 # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Reader's Brief
 def show_share(args, root, keep, share):
-    """Print one piece of what a share gives its reader to read, each unit and place whole over the pieces, the first
-    line naming the piece and how many there are -> the exit status, 1 where no run packed the share or it holds no
-    such piece. It reads the run's own file and the project's, and never the kept answers."""
+    """Print the requested piece and its position after verifying the saved delivery.
+    Return 1 if the piece cannot be read or verified."""
     try:
-        pieces = audit_run.share_pieces(root, share)
-    except ValueError as error:
+        count, text = audit_run.read_piece(root, share, args.piece)
+    except (ValueError, OSError) as error:
         print(error)
         return 1
-    if not 1 <= args.piece <= len(pieces):
-        print("%s has %d pieces, and no piece %d" % (share, len(pieces), args.piece))
-        return 1
-    print("Piece %d of %d of %s\n%s" % (args.piece, len(pieces), share, pieces[args.piece - 1]))
+    print("Piece %d of %d of %s\n%s" % (args.piece, count, share, text))
     return 0
 
 
@@ -147,11 +147,11 @@ def write_view(args, root, keep, _):
 FLAGS = (
     ("--pack-shares", "REPORT", pack_shares,
      "list the run's judgments over the selected sub-scopes beside REPORT and pack those owed an answer into shares: "
-     "given --base, a targeted run's, reading the change since it; otherwise a full audit's"),
+     "given --base, a targeted run's, reading the change since it; otherwise the current readings"),
     ("--join-answers", "REPORT", join_answers,
      "take in the answers the readers of REPORT's shares wrote, then pack the next pass's shares, or write REPORT once "
      "no judgment is owed an answer or a pass adds none, printing each check with no test case; exits 1 where the report "
-     "leaves a judgment unanswered or an offline eval case's declaration is invalid"),
+     "leaves a judgment unanswered"),
     ("--show-share", "SHARE", show_share,
      "print what the share gives its reader to read, the piece --piece names of it: each method and rule, and each "
      "unit and place whole, over all the pieces; exits 1 where no run packed SHARE or it holds no such piece"),
@@ -181,13 +181,19 @@ def main(argv):
                         help="with --list-candidates, list every word and construction Clear Prose has a reader test, "
                              "rather than their count for each file")
     parser.add_argument("--sub-scope", nargs="+", choices=run_sub_scopes(),
-                        help="select the sub-scopes an audit, targeted or full, reads, or whose findings, warnings or "
+                        help="select the sub-scopes the audit reads, or whose findings, warnings or "
                              "candidates are reported; default: every sub-scope. The mechanical checks examine the full scope.")
     parser.add_argument("--afresh", action="store_true",
                         help="with --pack-shares, a run started again: it takes no kept answer as good")
     parser.add_argument("--base", metavar="REVISION",
                         help="with --pack-shares, a targeted run, reading the change since REVISION, the revision the "
                              "design's change runs from")
+    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What an Audit Is Given
+    parser.add_argument("--depth", choices=("standard", "deep"), help="current readings, standard by default")
+    parser.add_argument("--include", nargs="+", action="extend", default=[],
+                        help="Deep additions: repeated-rules, citation-support, skill-scripts, tests-and-fixtures")
+    parser.add_argument("--all", action="store_true", help="all Deep additions")
+    parser.add_argument("--verify", metavar="EARLIER_REPORT", help="compare repairs with a preserved audit")
     parser.add_argument("--piece", metavar="N", type=int, default=1,
                         help="with --show-share, the piece to print, the first unless given")
     parser.add_argument("--root", metavar="DIR", default=".",
@@ -195,6 +201,9 @@ def main(argv):
     args = parser.parse_args(argv[1:])
     chosen = [(run, getattr(args, flag[2:].replace("-", "_"))) for flag, _, run, _ in FLAGS]
     chosen = [(run, value) for run, value in chosen if value]
+    if not args.pack_shares and any((args.base is not None, args.afresh, args.verify is not None,
+                                    args.depth, args.include, args.all)):
+        parser.error("audit selection requires --pack-shares")
     if not chosen:
         parser.print_usage(sys.stderr)
         return 2

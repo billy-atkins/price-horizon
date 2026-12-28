@@ -682,110 +682,159 @@ def test_empty_apply_is_a_scalar():
 from .test_suite_review import unsuccessful, with_runner
 
 
-@pytest.mark.reads("design-script-log.md", "ferry-before-return", "ferry-source-post-apply-review", "ferry-completed-pass-2")
-@pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-log.md", "ferry-completed-pass-1")
+def restart_inputs(test):
+    return with_runner(pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")(
+        pytest.mark.reads("design-script-log.md", "ferry-before-return", "ferry-source-post-apply-review",
+                          "ferry-completed-pass-1")(test)))
+
+
+def completed(fixtures, root, text, number):
+    key = "self-review-" + str(number)
+    body = fixtures["ferry-completed-pass-" + str(number)].replace("<answers>", "")
+    stamp = dd.report_stamp(body)
+    path = dd.report_file(root / DESIGN, "self-review", number)
+    path.write_text(body, encoding="utf8")
+    fields = [("Model", "a model"), ("Effort", "medium"), ("Design Flaws", "0"),
+              ("Implementation Flaws", "0"), ("Nits", "0"), ("Dropped", "0"),
+              *dd.activity_fields(key, stamp), ("Report Digests", dd.report_digests([body]))]
+    return dd.with_entry(text, "self-review", fields)[0]
+
+
+def before_return(fixtures, work, failed):
+    from .test_suite_review import applied
+    root = applied(work, fixtures, design="ferry-before-return", report=failed)
+    text = dd.read(root / DESIGN)
+    first = fixtures["ferry-completed-pass-1"]
+    first_path = dd.report_file(root / DESIGN, "self-review", 1)
+    first_path.parent.mkdir(exist_ok=True, parents=True)
+    first_path.write_text(first, encoding="utf8")
+    text = text.replace("<first>", dd.report_digests([first]))
+    prior = REPORTS + "/post-apply-review/1.md"
+    old = fixtures["ferry-source-post-apply-review"]
+    old = dd.with_report_stamp(old, "2026-01-01T00:00:06Z sha256:0011223344556677")
+    (root / prior).parent.mkdir(exist_ok=True, parents=True)
+    (root / prior).write_text(old, encoding="utf8")
+    text = text.replace("<digest>", dd.report_digests([old]))
+    issue, = dd.last_words(dd.read_report(old))
+    choice = ["apply", prior, issue, "verified", "the corrected guide records the sailing"]
+    for kind, data in [("frame-agreed", []), ("drafting-finished", []),
+                       ("entered", [("Reason", "sent back to the step back")]),
+                       ("step-back", []),
+                       ("step-back-choice", dd.activity_fields("step-back-1", choice)),
+                       ("plan-approval", [("Approval", "approved and apply")]),
+                       ("apply-authorized", []), ("apply", []),
+                       ("applied-reading", dd.activity_fields("self-review-2", "step-back-choice-1"))]:
+        text, _ = dd.with_entry(text, kind, data)
+    return root, text
+
+
+@restart_inputs
+@pytest.mark.reads("design-script-log.md", "ferry-failed-at-reading-2")
+@pytest.mark.parametrize("finished", [False, pytest.param(True, marks=pytest.mark.reads("design-script-log.md", "ferry-completed-pass-2"))])
+def test_fixes_are_proved_only_after_the_return_pass_finishes(fixtures, work, finished):
+    root, text = before_return(fixtures, work, "ferry-failed-at-reading-2")
+    if finished:
+        text = completed(fixtures, root, text, 2)
+    assert bool(dd.proving_fixes(dd.log_entries(text))) == finished
+
+
+def failed_pass(fixtures, work, monkeypatch, capsys, failed):
+    root, text = before_return(fixtures, work, failed)
+    text = completed(fixtures, root, text, 2)
+    (root / DESIGN).write_text(text, encoding="utf8")
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "history-started"]) == 0
+    text, _ = dd.with_entry(dd.read(root / DESIGN), "applied-reading",
+                            dd.activity_fields("self-review-3", "step-back-choice-1"))
+    (root / DESIGN).write_text(text, encoding="utf8")
+    return unsuccessful(fixtures, work, monkeypatch, capsys, root, failed)
+
+
+@restart_inputs
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
-@with_runner
-@pytest.mark.parametrize("case", [
-    pytest.param("mismatch", marks=[pytest.mark.reports, pytest.mark.reads("design-script-log.md", "ferry-failed-at-reading-1")]),
-    *[pytest.param(name, marks=[pytest.mark.passes("--log-entry"), pytest.mark.reports("--stamp-settled-report"),
-                                pytest.mark.reads("design-script-log.md", "ferry-failed-at-reading-2", *extra)])
-      for name, extra in [("absent", []), ("changed", []), ("issue", []), ("receipt", []), ("tampered", []),
-                          ("recover", ["ferry-completed-pass-4"])]],
-])
-def test_failed_pass_retains_issue_on_restart(fixtures, work, monkeypatch, capsys, case):
-    mismatch = case == "mismatch"
-    from . import test_suite_review as suite
-    applied = suite.applied
-
-    def with_history(*args, **kwargs):
-        kwargs.update(design="ferry-before-return", report=failed)
-        root = applied(*args, **kwargs)
-        text = dd.read(root / DESIGN)
-        first = fixtures["ferry-completed-pass-1"]
-        first_path = dd.report_file(root / DESIGN, "self-review", 1)
-        first_path.parent.mkdir(exist_ok=True, parents=True)
-        first_path.write_text(first, encoding="utf8")
-        text = text.replace("<first>", dd.report_digests([first]))
-        prior = REPORTS + "/post-apply-review/1.md"
-        old = fixtures["ferry-source-post-apply-review"]
-        old = dd.with_report_stamp(old, "2026-01-01T00:00:06Z sha256:0011223344556677")
-        (root / prior).parent.mkdir(exist_ok=True, parents=True)
-        (root / prior).write_text(old, encoding="utf8")
-        text = text.replace("<digest>", dd.report_digests([old]))
-        issue, = dd.last_words(dd.read_report(old))
-        choice = ["apply", prior, issue, "verified", "the corrected guide records the sailing"]
-        for kind, data in [("frame-agreed", []), ("drafting-finished", []),
-                           ("entered", [("Reason", "sent back to the step back")]),
-                           ("step-back", []),
-                           ("step-back-choice", dd.activity_fields("step-back-1", choice)),
-                           ("plan-approval", [("Approval", "approved and apply")]),
-                           ("apply-authorized", []), ("apply", []),
-                           ("applied-reading", dd.activity_fields("self-review-2", "step-back-choice-1"))]:
-            text, _ = dd.with_entry(text, kind, data)
-        assert not dd.proving_fixes(dd.log_entries(text))
-        text = completed(root, text, 2, 1)
-        assert dd.proving_fixes(dd.log_entries(text))
-        (root / DESIGN).write_text(text, encoding="utf8")
-        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "history-started"]) == 0
-        text, _ = dd.with_entry(dd.read(root / DESIGN), "applied-reading",
-                                dd.activity_fields("self-review-3", "step-back-choice-1"))
-        (root / DESIGN).write_text(text, encoding="utf8")
-        return root
-
-    def completed(root, text, number, start_number):
-        key = "self-review-" + str(number)
-        body = fixtures["ferry-completed-pass-" + str(number)].replace("<answers>", "")
-        stamp = dd.report_stamp(body)
-        path = dd.report_file(root / DESIGN, "self-review", number)
-        path.write_text(body, encoding="utf8")
-        fields = [("Model", "a model"), ("Effort", "medium"), ("Design Flaws", "0"),
-                  ("Implementation Flaws", "0"), ("Nits", "0"), ("Dropped", "0"),
-                  *dd.activity_fields(key, stamp), ("Report Digests", dd.report_digests([body]))]
-        return dd.with_entry(text, "self-review", fields)[0]
-
-    monkeypatch.setattr(suite, "applied", with_history)
-    project_files = suite.project
-    failed = "ferry-failed-at-reading-" + ("1" if mismatch else "2")
-    def with_reading(work, fixtures, files):
-        return project_files(work, fixtures, {failed if key == "review-taken-up-and-settled" else key: path
-                                             for key, path in files.items()})
-
-    monkeypatch.setattr(suite, "project", with_reading)
-    root, path, receipt = unsuccessful(fixtures, work, monkeypatch, capsys)
+@pytest.mark.reports
+@pytest.mark.reads("design-script-log.md", "ferry-completed-pass-2", "ferry-failed-at-reading-1")
+def test_a_failed_pass_cannot_answer_an_unmatched_reading(fixtures, work, monkeypatch, capsys):
+    root, _, _ = failed_pass(fixtures, work, monkeypatch, capsys, "ferry-failed-at-reading-1")
     before = (root / DESIGN).read_bytes()
     status = acted(monkeypatch, root, dd.log_entry, [DESIGN, "self-review", "Model=a model", "Effort=medium"])
-    if mismatch:
-        assert status == 1 and "unmatched reading" in capsys.readouterr().out
-        assert (root / DESIGN).read_bytes() == before
-        return
-    assert status == 0
-    def recover():
-        return dd.applied_history(root, DESIGN, "step-back-choice-1", dd.read(root / DESIGN))
+    assert status == 1 and "unmatched reading" in capsys.readouterr().out
+    assert (root / DESIGN).read_bytes() == before
 
+
+def logged_failure(test):
+    test = pytest.mark.reads("design-script-log.md", "ferry-completed-pass-2", "ferry-failed-at-reading-2")(test)
+    test = pytest.mark.action("--log-entry", "--stamp-settled-report")(test)
+    return restart_inputs(test)
+
+
+def restarted(fixtures, work, monkeypatch, capsys):
+    root, path, receipt = failed_pass(fixtures, work, monkeypatch, capsys, "ferry-failed-at-reading-2")
+    status = acted(monkeypatch, root, dd.log_entry, [DESIGN, "self-review", "Model=a model", "Effort=medium"])
+    if status:
+        pytest.fail("could not record the completed unsuccessful pass")
+    return root, path, receipt
+
+
+def recover(root):
+    return dd.applied_history(root, DESIGN, "step-back-choice-1", dd.read(root / DESIGN))
+
+
+@logged_failure
+@pytest.mark.parametrize("case, error", [
+    ("absent", "missing settlement evidence"),
+    pytest.param("changed", "changed settlement evidence",
+                 marks=pytest.mark.reads("design-script-searched.md", "post-apply-review-taken-up-searching-the-operative-files-alone")),
+    pytest.param("issue", "changed issue evidence", marks=pytest.mark.reads("design-script-log.md", "ferry-failed-at-reading-1")),
+    ("receipt", "missing failure receipt"),
+    ("tampered", "failure receipt mismatch"),
+])
+def test_restarted_history_requires_the_original_evidence(fixtures, work, monkeypatch, capsys, case, error):
+    root, path, receipt = restarted(fixtures, work, monkeypatch, capsys)
     prior = root / REPORTS / "post-apply-review/1.md"
-    if case != "recover":
-        target, error = {
-            "absent": (prior, "missing settlement evidence"), "changed": (prior, "changed settlement evidence"),
-            "issue": (root / path, "changed issue evidence"), "receipt": (receipt, "missing failure receipt"),
-            "tampered": (receipt, "failure receipt mismatch"),
-        }[case]
-        if case in ("absent", "receipt"):
-            target.unlink()
-        else:
-            target.write_bytes(target.read_bytes() + b"changed")
-        with pytest.raises(ValueError, match=error):
-            recover()
-        return
-    due, passed, history = recover()
+    if case == "absent":
+        prior.unlink()
+    elif case == "changed":
+        other = fixtures["post-apply-review-taken-up-searching-the-operative-files-alone"]
+        prior.write_text(dd.with_report_stamp(other, dd.report_stamp(dd.read(prior))), encoding="utf8")
+    elif case == "issue":
+        project(work, fixtures, {"ferry-failed-at-reading-1": path})
+    elif case == "receipt":
+        receipt.unlink()
+    else:
+        receipt.write_bytes(receipt.read_bytes()[1:])
+    with pytest.raises(ValueError, match=error):
+        recover(root)
+
+
+@logged_failure
+@pytest.mark.passes("--log-entry")
+@pytest.mark.reports("--stamp-settled-report")
+def test_a_failed_pass_records_its_issue(fixtures, work, monkeypatch, capsys):
+    root, path, receipt = restarted(fixtures, work, monkeypatch, capsys)
+    kind, number, fields = dd.log_entries(dd.read(root / DESIGN))[-1]
+    assert (kind, number) == ("self-review", 3)
+    assert fields["Implementation Flaws"] == "1"
+    assert fields["Report Digests"] == dd.report_digests([dd.read(root / path)])
+    assert dd.activity_data(fields) == {"subject": "self-review-3", "value": "failed:" + dd.read(receipt)}
+
+
+@logged_failure
+def test_a_restart_retains_the_failed_pass_issue(fixtures, work, monkeypatch, capsys):
+    root, _, _ = restarted(fixtures, work, monkeypatch, capsys)
+    due, passed, history = recover(root)
     source = history[-1][1]
     assert source[1] and not passed and due == set(source[1])
+
+
+@logged_failure
+@pytest.mark.reads("design-script-log.md", "ferry-completed-pass-4")
+def test_a_later_completed_pass_clears_the_issue(fixtures, work, monkeypatch, capsys):
+    root, _, _ = restarted(fixtures, work, monkeypatch, capsys)
     text, _ = dd.with_entry(dd.read(root / DESIGN), "applied-reading",
                             dd.activity_fields("self-review-4", "step-back-choice-1"))
-    text = completed(root, text, 4, 3)
+    text = completed(fixtures, root, text, 4)
     (root / DESIGN).write_text(text, encoding="utf8")
-    due, passed, _ = recover()
+    due, passed, _ = recover(root)
     assert not due and passed
 
 

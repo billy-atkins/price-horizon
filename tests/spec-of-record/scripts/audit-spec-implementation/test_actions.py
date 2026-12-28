@@ -51,7 +51,6 @@ def test_a_missing_annotation_target_names_the_source_and_target(application, wo
     ]
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 @pytest.mark.action("--check-annotations")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-naming-each-parts-language")
@@ -60,7 +59,6 @@ def test_a_part_naming_its_language_first_passes(application, work, fixtures):
     assert check_annotations(work) == [] and stack_languages(work) == ["csharp"]
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 @pytest.mark.action("--check-annotations")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-leaving-a-language-to-another-part")
@@ -106,7 +104,7 @@ def test_a_section_whose_child_alone_is_cited_is_a_reading_candidate(auditor, ap
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
 def test_empty_code_root_has_no_candidate(auditor, application, capsys):
     assert auditor.main(["audit-spec-implementation.py", "--list-candidates"]) == 0
-    assert "0 found" in capsys.readouterr().out
+    assert "0 found" in capsys.readouterr().out.splitlines()
 
 
 @pytest.mark.action("--prepare-assignment")
@@ -137,13 +135,14 @@ def test_missing_code_reading_catalog_refuses_an_assignment(auditor, work, capsy
 
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
-def test_existing_code_assignment_survives_a_second_request(auditor, work, capsys):
+@pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest")
+def test_existing_code_assignment_survives_a_second_request(auditor, work, capsys, fixtures):
     path = work / ".ai/tmp/audit-spec-implementation/audit.assignment.json"
     path.parent.mkdir(parents=True)
-    path.write_text("original assignment", encoding="utf-8")
+    path.write_text(fixtures["quay-assignment-pytest"], encoding="utf-8")
     assert auditor.main(["audit-spec-implementation.py", "--prepare-assignment", ".ai/tmp/audit-spec-implementation/audit.md"]) == 1
     assert "assignment already exists" in capsys.readouterr().out
-    assert path.read_text(encoding="utf-8") == "original assignment"
+    assert path.read_text(encoding="utf-8") == fixtures["quay-assignment-pytest"]
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]

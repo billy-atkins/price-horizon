@@ -4,6 +4,7 @@ import pytest
 from design_script_set import CODE_RUN, SPECS_RUN, design_documents as dd
 
 APPLY = ("apply", 1, {})
+LEGACY = [APPLY, ("audit-specs", 1, {"Settled Sub-scopes": "documentation; other"}), ("verify-spec-implementation", 1, {})]
 SPECS = {"Audit": "specs", "Audit Report": SPECS_RUN}
 CODE = {"Audit": "code", "Audit Report": CODE_RUN}
 FIRST = ("audit-requested", 1, {**SPECS, "Settled Sub-scopes": "documentation; other"})
@@ -57,11 +58,10 @@ SPECS_BYPASS = ("audit-bypass", 1, {"Audit": "specs"})
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-def test_audit_returned_unfinished_may_be_bypassed():
-    _, latest = dd.audit_history([APPLY, FIRST, UNFINISHED, SPECS_BYPASS], finished=True)
-    assert not latest
-    _, latest = dd.audit_history([APPLY, FIRST, UNFINISHED, SPECS_BYPASS])
-    assert latest == {"specs": dd.Bypass("audit-bypass-1", "specs")}
+@pytest.mark.parametrize("finished, expected", [(True, {}), (False, {"specs": dd.Bypass("audit-bypass-1", "specs")})])
+def test_audit_returned_unfinished_may_be_bypassed(finished, expected):
+    _, latest = dd.audit_history([APPLY, FIRST, UNFINISHED, SPECS_BYPASS], finished=finished)
+    assert latest == expected
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
@@ -128,15 +128,20 @@ def test_bypassing_and_retrying_does_not_replace_the_peer_settlement():
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 def test_legacy_settlements_keep_their_kinds_numbers_and_scopes_without_inventing_requests():
-    code_kind, = (kind for kind, audit in dd.HISTORICAL_TRIAGES.items() if audit == "code")
-    log = [APPLY, ("audit-specs", 1, {"Settled Sub-scopes": "documentation; other"}), (code_kind, 1, {})]
-    attempts, latest = dd.audit_history(log)
-    assert list(attempts) == ["audit-specs-1", code_kind + "-1"]
+    attempts, latest = dd.audit_history(LEGACY)
+    assert list(attempts) == ["audit-specs-1", "verify-spec-implementation-1"]
     assert latest["specs"] == dd.Attempt("audit-specs-1", "specs", None, ("documentation", "other"), triage=1)
-    assert latest["code"] == dd.Attempt(code_kind + "-1", "code", None, ("code",), triage=1)
-    history, current = dd.audit_history([*log, FIRST, RETURNED, SETTLED])
-    assert list(history) == [*attempts, FIRST_KEY]
-    assert current["code"] == latest["code"] and current["specs"].entry == FIRST_KEY
+    assert latest["code"] == dd.Attempt("verify-spec-implementation-1", "code", None, ("code",), triage=1)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+def test_a_new_request_supersedes_only_the_corresponding_legacy_settlement():
+    history, current = dd.audit_history([*LEGACY, FIRST, RETURNED, SETTLED])
+    assert list(history) == ["audit-specs-1", "verify-spec-implementation-1", FIRST_KEY]
+    assert current["code"] == dd.Attempt("verify-spec-implementation-1", "code", None, ("code",), triage=1)
+    assert current["specs"].entry == FIRST_KEY
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
@@ -166,7 +171,6 @@ RESEARCHED_OVER_AN_APPLY = [APPLY, ("handed-off-judgment", 1, {}), ("entered", 1
 REPLACED = [("apply", 2, {}), ("post-apply-review", 1, {})]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
 @pytest.mark.parametrize("later, binds", [([], True), (REPLACED[:1], True), (REPLACED, False)],
                          ids=["sent-back", "applied-again", "reviewed-after-the-later-apply"])
 def test_research_over_an_apply_binds_until_a_later_apply_replaces_it(later, binds):
@@ -175,14 +179,12 @@ def test_research_over_an_apply_binds_until_a_later_apply_replaces_it(later, bin
     assert dd.carried_reports(log) == [("handed-off-judgment", 1)] * binds
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § The Research the Validation Reads
 @pytest.mark.parametrize("later, read", [(REPLACED, [1]), (REPLACED + [("entered", 2, {"Reason": "sent back"})], [])],
                          ids=["frozen-by-the-approval", "sent-back-since"])
 def test_validation_reads_the_research_the_approval_froze_until_the_design_is_sent_back(later, read):
     assert dd.read_entries(RESEARCHED_OVER_AN_APPLY + later, {}) == read
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def test_a_line_of_fixes_is_read_through_a_report_that_no_longer_binds(work):
     log = [APPLY, ("post-apply-review", 1, {}), ("entered", 1, {"Reason": "sent back"}), ("apply", 2, {}), ("post-apply-review", 2, {})]
     design = work / ".ai/plans/design-specs/ferry.md"
@@ -190,7 +192,6 @@ def test_a_line_of_fixes_is_read_through_a_report_that_no_longer_binds(work):
     assert dd.rel_to(dd.report_file(design, "post-apply-review", 1), work) in dd.counted_reports(work, design, log)
 
 
-# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 def test_a_stamp_takes_in_research_a_later_apply_replaced():
     log = RESEARCHED_OVER_AN_APPLY + REPLACED + [("entered", 2, {"Reason": "sent back"})]
     records = "".join("  - **Entry:** %s-%d%s\n\n" % (kind, n, "".join(" \\\n    **%s:** %s" % f for f in fields.items()))
@@ -221,8 +222,16 @@ def test_forced_reassessment_preserves_unanswered_and_returned_attempts_without_
     assert not latest and list(attempts) == [FIRST_KEY, SECOND_KEY]
     assert attempts[SECOND_KEY].outcome is None
     assert attempts[FIRST_KEY].outcome == "audit-completed" and attempts[FIRST_KEY].triage is None
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+def test_a_retry_after_reassessment_belongs_to_the_new_apply():
+    log = [APPLY, FIRST, SECOND, RETURNED, ("design-reassessment", 1, {"Cause": "changed foundation: quay-rebuilt gone"}),
+           ("entered", 1, {"Reason": "freed"})]
     history, current = dd.audit_history([*log, ("apply", 2, {}), RETRY])
-    assert list(history) == [*attempts, "audit-requested-3"]
+    assert list(history) == [FIRST_KEY, SECOND_KEY, "audit-requested-3"]
     assert current == {"code": history["audit-requested-3"]}
 
 

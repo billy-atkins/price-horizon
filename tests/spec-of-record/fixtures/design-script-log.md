@@ -2320,7 +2320,7 @@
       ```
 
   - **Fixture:** ferry-before-return \
-    **Holds:** the ferry design after its first post-apply review with the digests of its first self-review and that report to fill and no following self-review \
+    **Holds:** the ferry design after post-apply-review-1 records one implementation flaw and calls for proving the fixes. The first self-review and post-apply review have placeholders for their report digests. No later self-review stands in the log. \
     **Snippet:**
 
       ```markdown

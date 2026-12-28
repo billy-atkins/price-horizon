@@ -102,3 +102,13 @@
       **Reads:**
         - `.ai/tmp/audit-specs/run-N.md`
       ```
+
+  - **Fixture:** ferry-time-repaired \
+    **Holds:** the new departure rule after correction of its time zone, under the Morning heading \
+    **Snippet:**
+
+      ```markdown
+      ## Morning
+
+      The first crossing leaves at eight in the morning, harbour time.
+      ```

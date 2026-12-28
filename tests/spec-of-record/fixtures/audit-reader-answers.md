@@ -169,3 +169,164 @@
       ```text
       {"kind": "satisfied", "check": "Tide tables", "file": "docs/tides.md", "except": []}
       ```
+
+  - **Fixture:** tide-citation-support \
+    **Holds:** the tide reader relied on the section giving the time zone as well as the assigned rule \
+    **Snippet:**
+
+      ```text
+      {"kind":"support","judgment":"J1","places":["docs/tides.md § Morning"]}
+      ```
+
+  - **Fixture:** spring-support \
+    **Holds:** a support record for the named judgment, citing Spring Tides \
+    **Snippet:**
+
+      ```json
+      {"kind": "support", "judgment": "LEFT", "places": ["docs/tides.md § Spring Tides"]}
+      ```
+
+  - **Fixture:** split-support \
+    **Holds:** Finished style satisfied over the guide and both style files, the original judgment citing Spring Tides and the copy citing Neap Tides \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "answer", "judgment": "LEFT", "result": "satisfied"}
+      {"kind": "support", "judgment": "LEFT", "places": ["docs/tides.md § Spring Tides"]}
+      {"kind": "answer", "judgment": "RIGHT", "result": "satisfied"}
+      {"kind": "support", "judgment": "RIGHT", "places": ["docs/tides.md § Neap Tides"]}
+      ```
+
+  - **Fixture:** location-finding \
+    **Holds:** a pass on the guide and the original style rule with support at Spring Tides and a finding on its copy with support at Neap Tides \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "answer", "judgment": "LEFT", "result": "satisfied"}
+      {"kind": "support", "judgment": "LEFT", "places": ["docs/tides.md § Spring Tides"]}
+      {"kind": "answer", "judgment": "RIGHT", "result": "finding", "basis": "This copy omits the local time zone."}
+      {"kind": "support", "judgment": "RIGHT", "places": ["docs/tides.md § Neap Tides"]}
+      ```
+
+  - **Fixture:** except-object \
+    **Holds:** a satisfaction answer for Finished style over the guide with {} as its exception value \
+    **Snippet:**
+
+      ```json
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": {}}
+      ```
+
+  - **Fixture:** except-string \
+    **Holds:** a satisfaction answer for Finished style over the guide with "" as its exception value \
+    **Snippet:**
+
+      ```json
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": ""}
+      ```
+
+  - **Fixture:** except-boolean \
+    **Holds:** a satisfaction answer for Finished style over the guide with false as its exception value \
+    **Snippet:**
+
+      ```json
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": false}
+      ```
+
+  - **Fixture:** except-number \
+    **Holds:** a satisfaction answer for Finished style over the guide with 0 as its exception value \
+    **Snippet:**
+
+      ```json
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": 0}
+      ```
+
+  - **Fixture:** except-null \
+    **Holds:** a satisfaction answer for Finished style over the guide with null as its exception value \
+    **Snippet:**
+
+      ```json
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": null}
+      ```
+
+  - **Fixture:** tide-answers-candidate-satisfied \
+    **Holds:** a candidate naming a satisfied judgment instead of a finding followed by satisfaction over the tide guide \
+    **Snippet:**
+
+      ```text
+      {"kind": "candidate", "candidate": "C1", "judgment": "J2"}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-candidate-null \
+    **Holds:** a candidate declined with a null reason followed by satisfaction over the tide guide \
+    **Snippet:**
+
+      ```text
+      {"kind": "candidate", "candidate": "C1", "judgment": null, "reason": null}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-finding-null \
+    **Holds:** a finding with a null basis followed by satisfaction over the tide guide \
+    **Snippet:**
+
+      ```text
+      {"kind": "answer", "judgment": "J2", "result": "finding", "basis": null}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-numeric-query \
+    **Holds:** a code structure search with an integer query followed by satisfaction over the tide guide \
+    **Snippet:**
+
+      ```text
+      {"kind": "further", "check": "Finished style", "judgment": "J2", "reason": "look for uses", "searches": [{"kind": "code structure", "query": 1}]}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** split-missing \
+    **Holds:** a pass over the file and its original style rule, supported by Spring Tides, with no answer for the copy \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "answer", "judgment": "LEFT", "result": "satisfied"}
+      {"kind": "support", "judgment": "LEFT", "places": ["docs/tides.md § Spring Tides"]}
+      ```
+
+  - **Fixture:** split-open \
+    **Holds:** a pass over the file and its original style rule, supported by Spring Tides, with an open answer for the copy \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "answer", "judgment": "LEFT", "result": "satisfied"}
+      {"kind": "support", "judgment": "LEFT", "places": ["docs/tides.md § Spring Tides"]}
+      {"kind": "answer", "judgment": "RIGHT", "result": "open", "basis": "Evidence missing"}
+      {"kind": "support", "judgment": "RIGHT", "places": ["docs/tides.md § Neap Tides"]}
+      ```
+
+  - **Fixture:** split-unresolved \
+    **Holds:** a pass over the file and its original style rule, supported by Spring Tides, with a missing support location for the copy \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "answer", "judgment": "LEFT", "result": "satisfied"}
+      {"kind": "support", "judgment": "LEFT", "places": ["docs/tides.md § Spring Tides"]}
+      {"kind": "answer", "judgment": "RIGHT", "result": "satisfied"}
+      {"kind": "support", "judgment": "RIGHT", "places": ["docs/tides.md § Missing"]}
+      ```
+
+  - **Fixture:** split-retry \
+    **Holds:** a retry satisfying Finished style for the copied style file \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/styles.md", "except": []}
+      ```

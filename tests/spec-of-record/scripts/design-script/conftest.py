@@ -81,7 +81,8 @@ SPECS_RUN = ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
 CODE_RUN = ".ai/tmp/audit-spec-implementation/run.md"
 
 
-def request_audit(audit="specs", path=SPECS_RUN, scope="documentation", kind="full"):
+def request_audit(audit="specs", path=SPECS_RUN, scope="documentation", kind=None):
+    kind = kind or ("standard" if audit == "specs" else "full")
     fields = [DESIGN, "audit-requested", "Audit=" + audit, "Audit Report=" + path, "Audit Kind=" + kind]
     if audit == "specs":
         fields.append("Settled Sub-scopes=" + scope)
@@ -100,7 +101,23 @@ def ended_run(root, fixtures, path=SPECS_RUN, record="ferry-run-ended-over-docum
     with no judgment listed and none left unanswered, for a test of what follows a run and not of the run."""
     place = (root / path).with_suffix(".assignment.json")
     place.parent.mkdir(parents=True, exist_ok=True)
-    place.write_text(fixtures[record], encoding="utf-8", newline="\n")
+    import json
+    body = json.loads(fixtures[record])
+    design = root / DESIGN
+    if design.is_file():
+        entries = design_documents.log_entries(design.read_text(encoding="utf-8"))
+        item = next((f for k, _, f in reversed(entries)
+                     if k == "audit-requested" and f.get("Audit Report") == path), {})
+        if "Selected Runs" in item:
+            inputs = json.loads(item["Audit Inputs"])
+            selection = (design_documents.kept_answers().Selection(root, **body["selection"]).record()
+                         if "selection" in body else json.loads(item["Requested Readings"]))
+            body.update(selection=selection, revision=inputs["revision"], destination=path)
+            if inputs["base"]:
+                body["base revision"] = inputs["base"]
+            body["discovery"] = design_documents.kept_answers().discovery_proof(body)
+            design_documents.kept_answers().seal_report(root / path, body)
+    place.write_text(json.dumps(body), encoding="utf-8", newline="\n")
 
 
 def returned_audit(work, fixtures, monkeypatch, triage, run="audit-run-noticing-nothing"):

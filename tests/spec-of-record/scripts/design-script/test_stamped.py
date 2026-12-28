@@ -52,14 +52,15 @@ def test_file_that_is_no_report_in_a_designs_folder_is_refused(fixtures, work, m
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
-@pytest.mark.passes
+@pytest.mark.passes("--log-entry", "entry-names-a-stamped-report")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 @pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work, monkeypatch, capsys):
     root = returned_audit(work, fixtures, monkeypatch, "audit-report-finding-nothing")
-    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    if acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE):
+        pytest.fail("could not prepare the stamped triage")
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
     assert "**Entry:** audit-triaged-1" in (root / DESIGN).read_text(encoding="utf-8")
 

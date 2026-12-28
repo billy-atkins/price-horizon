@@ -21,6 +21,12 @@ TIDES = {"tides-script": "tools/tides.py", "tides-set-conftest": TEST_FOLDER + "
 FAILED = "scripts.guide.test_guide::test_no_pier_is_named"
 
 
+def executed_cases(run):
+    """Read the cases pytest actually executed from the latest run's report."""
+    report = ET.parse(run / "report.xml")
+    return [case.attrib["classname"] + "::" + case.attrib["name"] for case in report.iter("testcase")]
+
+
 def ran_for(output):
     """-> {a script: the changed files its tests were run for} of what a run gave."""
     return dict(line[len("the tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the tests of "))
@@ -88,6 +94,7 @@ def test_failing_test_is_run_again_beside_a_pass_reused(fixtures, work):
     _, problems = dd.tests_run(root, ["docs/guide.md"])
     retry, failures = dd.tests_run(root, ["docs/guide.md"])
     assert "1 executed, 1 reused" in retry and problems and failures == problems
+    assert executed_cases(root / TEST_RUN) == [FAILED]
 
 
 @pytest.mark.action("--check-tests")
@@ -110,7 +117,7 @@ def test_given_no_file_the_files_changed_against_the_last_commit_are_read_the_wo
     assert said in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("more, said", [
@@ -130,14 +137,16 @@ def test_file_whose_run_leaves_no_report_in_the_schema_could_not_be_run(fixtures
     assert "  2 tests, 0 failed\n" in output
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
-@pytest.mark.passes
+@pytest.mark.passes("test-results-read-from-the-report")
+@pytest.mark.reports("--check-tests")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_run_leaves_one_report_in_the_registered_schema_holding_each_test_with_its_time(fixtures, work):
     root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
-    dd.tests_run(root, ["docs/guide.md"])
+    output, problems = dd.tests_run(root, ["docs/guide.md"])
+    assert problems == [(dd.TESTS_RULE, "%s holds a test that fails: %s" % (GUIDE_TESTS, FAILED))]
     report = ET.parse(root / TEST_RUN / "report.xml").getroot()
     assert dd.junit_problems(report) == []
     assert [case.attrib["name"] for case in report.iter("testcase")] == ["test_the_quay_is_named", "test_no_pier_is_named"]
@@ -145,17 +154,20 @@ def test_run_leaves_one_report_in_the_registered_schema_holding_each_test_with_i
 
 
 @pytest.mark.action("--check-tests")
-@pytest.mark.passes
-@pytest.mark.parametrize("tests", [pytest.param("guide-set-tests", marks=pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")),
-    pytest.param("guide-set-tests-one-failing", marks=pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing"))])
+@pytest.mark.parametrize("tests, failures", [
+    pytest.param("guide-set-tests", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")]),
+    pytest.param("guide-set-tests-one-failing", [(dd.TESTS_RULE, "%s holds a test that fails: %s" % (GUIDE_TESTS, FAILED))],
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")]),
+])
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-def test_run_keeps_evidence_report_and_turn_in_its_own_folder(fixtures, work, tests):
+def test_run_keeps_evidence_report_and_turn_in_its_own_folder(fixtures, work, tests, failures):
     # what a run cut off left in the run's folder, which the next run clears as it starts
     root = make_test_set(work, fixtures, {"walkers-notes": TEST_RUN + "/work/cut-off/notes.md"}, tests=tests)
     before = {path: text for path, text in held(root).items() if not path.startswith(TEST_RUN + "/")}
-    dd.tests_run(root, ["docs/guide.md"])
+    _, problems = dd.tests_run(root, ["docs/guide.md"])
+    assert problems == failures
     assert {path: text for path, text in held(root).items() if not path.startswith(TEST_RUN + "/")} == before
     assert sorted(p.name for p in (root / TEST_RUN).iterdir()) == ["evidence", "report.xml", spec_text.TEST_RUN_TURN]
 
@@ -202,13 +214,14 @@ def test_manual_attempt_invalidates_only_its_case_across_design_folders(fixtures
     designs = [root / ".ai/plans/design-specs" / name for name in ("guide.md", "return.md")]
     for design in designs:
         assert not dd.tests_run(root, [GUIDE_TESTS], design=design)[1]
-    node = next(iter(dd.read_results(dd.design_folder(designs[0]) / "tests")))
+    node = "scripts/guide/test_guide.py::test_no_pier_is_named"
     marker = spec_text.manual_attempt(root, GUIDE_TESTS, node)
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_bytes(b"interrupted")
     for design in designs:
         output, errors = dd.tests_run(root, [GUIDE_TESTS], design=design)
         assert not errors and "1 executed, 1 reused" in output
+        assert executed_cases(dd.design_folder(design) / "tests") == ["scripts.guide.test_guide::test_no_pier_is_named"]
 
 
 @turns
@@ -217,11 +230,12 @@ def test_pending_case_alone_runs_again(fixtures, work):
     run = root / TEST_RUN
     assert not dd.tests_run(root, ["docs/guide.md"])[1]
     state = dd.read_results(run)
-    node = next(iter(state))
+    node = "scripts/guide/test_guide.py::test_the_quay_is_named"
     state[node]["status"] = "pending"
     dd.write_results(run, state)
     retry, errors = dd.tests_run(root, ["docs/guide.md"])
     assert not errors and "1 executed, 1 reused" in retry
+    assert executed_cases(run) == ["scripts.guide.test_guide::test_the_quay_is_named"]
 
 
 @turns
@@ -352,9 +366,10 @@ def test_changed_fixture_runs_its_reader_again(fixtures, work):
     project(work, fixtures, {"fixture-file-of-one-line-naming-the-south-quay": TEST_FIXTURES + "/guide.md"})
     output, errors = dd.tests_run(root, [TEST_FIXTURES + "/guide.md"])
     assert not errors and "1 executed, 0 reused" in output
+    assert executed_cases(root / TEST_RUN) == ["scripts.guide.test_guide::test_the_quay_is_named"]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @turns
 def test_pass_whose_evidence_is_corrupt_is_run_again(fixtures, work):
     root = make_test_set(work, fixtures)
@@ -392,10 +407,12 @@ def test_fix_to_a_file_of_tests_runs_that_files_cases_alone(work, fixtures, brok
 def test_teardown_error_cannot_establish_pass(work, fixtures):
     root = make_test_set(work, fixtures, {"ferry-teardown": GUIDE_SET + "/test_return.py"})
     run = root / TEST_RUN
-    _, problems = dd.tests_run(root, ["docs/guide.md"])
-    assert problems
+    output, problems = dd.tests_run(root, ["docs/guide.md"])
+    failed = "scripts.guide.test_return::test_return"
+    assert (dd.TESTS_RULE, "%s/test_return.py holds a test that fails: %s" % (GUIDE_SET, failed)) in problems
+    assert "late arrival" in output
     state = dd.read_results(run)
-    assert all(r["status"] != "passed" for node, r in state.items() if "test_return.py" in node)
+    assert state["scripts/guide/test_return.py::test_return"]["status"] != "passed"
 
 
 @turns
@@ -409,8 +426,8 @@ def test_edited_lookup_cannot_establish_pass(work, fixtures):
     assert not dd.read_results(run)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
@@ -503,8 +520,7 @@ def test_no_commit_uses_the_changed_child_in_the_apply_copy(work, fixtures, monk
     root = make_test_set(work, fixtures)
     design = root / ".ai/plans/design-specs/guide.md"
     monkeypatch.setattr(dd, "last_commit", lambda root: None)
-    monkeypatch.setattr(dd, "revision_paths", lambda root: [GUIDE_TESTS, "tools/guide.py"])
-    dd.keep_files(root, dd.design_folder(design) / dd.APPLYING_COPY, "initial")
+    dd.keep_files(root, dd.design_folder(design) / dd.APPLYING_COPY, dd.evidence_revision(root))
     project(work, fixtures, {"guide-set-tests-one-failing": GUIDE_TESTS})
     files = dd.report_stamp_files(root, "", "self-review", [("apply", 1, {})], design)
     assert files == [GUIDE_TESTS]
@@ -761,7 +777,7 @@ def test_runner_that_cannot_find_the_tests_says_why(fixtures, work):
     assert rows is None and why.startswith("the runner could not find the tests, exit 2: ")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
@@ -772,7 +788,7 @@ def test_report_is_read_test_by_test(fixtures, work):
         {"test": FAILED, "said": "AssertionError: two and two make four", "time": "0.030", "outcome": "failed"}]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, why", [
@@ -789,7 +805,7 @@ def test_report_not_standing_no_xml_or_out_of_the_schema_is_not_read(fixtures, w
     assert cases is None and said.startswith(why)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("report, problems", [
     pytest.param(report, problems, marks=[pytest.mark.passes if not problems else pytest.mark.reports, pytest.mark.reads("design-script-test-runs.md", report)])
@@ -804,7 +820,7 @@ def test_junit_testcase_requires_its_name_and_accepts_only_declared_attributes_a
     assert dd.junit_problems(ET.fromstring(fixtures[report].split("?>", 1)[1])) == problems
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--show-test-times")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
@@ -815,7 +831,7 @@ def test_times_of_the_last_run_are_shown_the_slowest_first(fixtures, work, monke
                                        "    0.01 s  passed  scripts.guide.test_guide::test_the_quay_is_named\n\n" % FAILED)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--show-test-times")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said", [

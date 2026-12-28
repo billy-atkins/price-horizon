@@ -1,5 +1,7 @@
 """What the design script reads of a design's header and of a diagnosis's fields, and what it says of a validation with
 no entry of its outcome: the action that started it, or that it is running still."""
+import json
+
 import pytest
 
 from design_script_set import DESIGN, acted, design_documents as dd, held, project
@@ -13,12 +15,15 @@ DRAFTED = pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-und
     pytest.param(dd.check_activities, DESIGN, marks=pytest.mark.action("--check-activities"), id="check-activities"),
     pytest.param(dd.log_entry, [DESIGN, "drafting-finished"], marks=pytest.mark.action("--log-entry"), id="log-entry"),
 ])
-@pytest.mark.parametrize("purpose, action", [("review", "--check-design"), ("approval", "--stamp-validation")])
+@pytest.mark.parametrize("pending, action", [
+    pytest.param("pending-review", "--check-design", marks=pytest.mark.reads("design-script-fields.md", "pending-review")),
+    pytest.param("pending-approval", "--stamp-validation", marks=pytest.mark.reads("design-script-fields.md", "pending-approval")),
+])
 @DRAFTED
-def test_an_abandoned_validation_names_the_action_that_started_it(fixtures, work, monkeypatch, capsys, asked, given, purpose, action):
+def test_an_abandoned_validation_names_the_action_that_started_it(fixtures, work, monkeypatch, capsys, asked, given, pending, action):
     root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
     folder = dd.validation_folder(root / DESIGN)
-    dd.save_attempt(folder / "trial.pending", {"purpose": purpose})
+    dd.save_attempt(folder / "trial.pending", json.loads(fixtures[pending]))
     dd.validation_turn(root / DESIGN).free()  # the turn's file stays when its writer has gone
     before = held(root)
     assert acted(monkeypatch, root, asked, given) == 1
@@ -29,7 +34,7 @@ def test_an_abandoned_validation_names_the_action_that_started_it(fixtures, work
 def while_validating(work, fixtures, monkeypatch, asked, given):
     """-> the exit status of an action asked while a validation of the design runs."""
     root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
-    dd.save_attempt(dd.validation_folder(root / DESIGN) / "trial.pending", {"purpose": "review"})
+    dd.save_attempt(dd.validation_folder(root / DESIGN) / "trial.pending", json.loads(fixtures["pending-review"]))
     turn = dd.validation_turn(root / DESIGN)
     try:
         return acted(monkeypatch, root, asked, given)
@@ -41,18 +46,20 @@ def while_validating(work, fixtures, monkeypatch, asked, given):
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 @DRAFTED
+@pytest.mark.reads("design-script-fields.md", "pending-review")
 def test_a_validation_running_still_is_no_problem(fixtures, work, monkeypatch, capsys):
     assert while_validating(work, fixtures, monkeypatch, dd.check_activities, DESIGN) == 0
     assert "a validation of this design is running" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @DRAFTED
+@pytest.mark.reads("design-script-fields.md", "pending-review")
 def test_no_entry_is_logged_while_a_validation_runs(fixtures, work, monkeypatch, capsys):
     assert while_validating(work, fixtures, monkeypatch, dd.log_entry, [DESIGN, "drafting-finished"]) == 1
     assert "log the entry once it ends" in capsys.readouterr().out
+    assert (work / "project" / DESIGN).read_bytes() == fixtures["ferry-design-agreed-undrafted"].encode("utf8")
 
 
 @pytest.mark.parametrize("key, declared", [

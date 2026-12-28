@@ -5,7 +5,7 @@ fixtures."""
 import pytest
 
 from design_script_set import (CODE_RUN, DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, audit_response, design_documents as dd,
-                               held, kept, project, request_audit)
+                               ended_run, held, kept, project, request_audit)
 
 RESEARCH, SECOND = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/handed-off-judgment/2.md"
 SELF = REPORTS + "/self-review/1.md"
@@ -155,7 +155,7 @@ def test_area_assessed_again_for_its_cause_or_first_assessed_passes(fixtures, wo
     assert heading + SECOND + "\n0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--log-entry", "goals-agreed-before-checks")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -169,7 +169,7 @@ def test_checks_entry_before_the_goals_agreement_is_refused(fixtures, work, monk
     assert "a check's entry with no goals-agreed entry before it in its major version" in out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--log-entry", "goals-agreed-before-checks")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -180,10 +180,11 @@ def test_checks_entry_once_the_goals_are_agreed_is_appended(fixtures, work, monk
     assert acted(monkeypatch, root, dd.stamp_settled_report, RESEARCH) == 0
     assert acted(monkeypatch, root, dd.log_entry, JUDGMENT) == 0
     assert "- **Entry:** handed-off-judgment-1" in capsys.readouterr().out
+    assert "- **Entry:** handed-off-judgment-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=[pytest.mark.action("--check-design-form"), pytest.mark.reports("--check-design-form")]),
     pytest.param(dd.check_design, "== check-design " + NAME, marks=[pytest.mark.action("--check-design"), pytest.mark.reports("--check-design")]),
@@ -203,7 +204,7 @@ def test_log_holding_a_checks_entry_out_of_its_gates_is_reported(fixtures, work,
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-@pytest.mark.action("--log-entry", "--check-design-form", "--stamp-settled-report")
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--log-entry", "entry-at-the-version-read")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -215,6 +216,20 @@ def test_checks_entry_stands_at_the_version_its_report_read(fixtures, work, monk
     # an earlier version the log held, the header left at the log's
     assert "**Design Version:** 1.0.0 \\\n    **Model:**" in capsys.readouterr().out
     assert "**Version:** 1.0.1 \\" in (root / DESIGN).read_text(encoding="utf-8")
+    assert dd.log_entries(dd.read(root / DESIGN))[-1][2]["Design Version"] == "1.0.0"
+    assert "- **Entry:** handed-off-judgment-1" in (root / DESIGN).read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+@pytest.mark.action("--log-entry", "--check-design-form", "--stamp-settled-report")
+@pytest.mark.passes("--check-design-form", "entry-at-the-version-read")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "research-taken-up")
+def test_design_form_accepts_a_check_at_its_earlier_version(fixtures, work, monkeypatch):
+    root = researched(work, fixtures, "ferry-design-drafted", **{"research-taken-up": RESEARCH})
+    assert acted(monkeypatch, root, dd.stamp_settled_report, RESEARCH) == 0
+    assert acted(monkeypatch, root, dd.log_entry, JUDGMENT) == 0
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
 
 
@@ -290,9 +305,11 @@ def test_audit_request_keeping_each_changed_sub_scope_is_appended(fixtures, work
     root = researched(work, fixtures, "ferry-design-applying")
     assert acted(monkeypatch, root, dd.log_entry, request_audit(scope="core-canon; documentation")) == 0
     assert "**Settled Sub-scopes:** core-canon; documentation" in capsys.readouterr().out
+    assert "**Settled Sub-scopes:** core-canon; documentation" in (root / DESIGN).read_text(encoding="utf-8")
+    assert "- **Entry:** audit-requested-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# an audit entry names its kind, and an audit of the specs names the sub-scopes settled for it, targeted or full
+# an audit entry names its kind, and an audit of the specs names the sub-scopes settled for it at every depth
 AUDITED = request_audit()[:-1]
 TARGETED_ENTRY = request_audit(kind="targeted")[:-1]
 
@@ -303,16 +320,21 @@ TARGETED_ENTRY = request_audit(kind="targeted")[:-1]
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_targeted_audit_entry_names_its_kind_and_its_settled_sub_scopes(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-applying")
+    dd.keep_files(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY, dd.evidence_revision(root))
     assert acted(monkeypatch, root, dd.log_entry, TARGETED_ENTRY + ["Settled Sub-scopes=documentation"]) == 0
     out = capsys.readouterr().out
     assert "**Audit Kind:** targeted" in out and "**Settled Sub-scopes:** documentation" in out
+    kind, number, fields = dd.log_entries(dd.read(root / DESIGN))[-1]
+    assert (kind, number) == ("audit-requested", 1)
+    assert fields["Audit Kind"] == "targeted" and fields["Settled Sub-scopes"] == "documentation"
 
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("entry", [
     pytest.param(TARGETED_ENTRY, id="targeted-naming-none"),
-    pytest.param(AUDITED, id="full-naming-none"),
+    pytest.param(AUDITED, id="standard-naming-none"),
+    pytest.param(request_audit(kind="deep")[:-1] + ["Requested Readings=citation-support"], id="deep-naming-none"),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -325,7 +347,7 @@ def test_an_audit_of_the_specs_requested_with_no_settled_sub_scopes_is_refused_w
 
 def recorded_run(root, fixtures, path, recorded):
     """Place beside the report at `path` the record of a run a fixture holds."""
-    (root / path).with_suffix(".assignment.json").write_text(fixtures[recorded], encoding="utf-8", newline="\n")
+    ended_run(root, fixtures, path, recorded)
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]

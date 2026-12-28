@@ -486,6 +486,7 @@ def test_repeated_edit_with_an_authorization_of_its_own_is_appended(work, fixtur
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.log_entry, EDIT + ["Subject=change-authorized-1"]) == 0
     assert "- **Entry:** direct-edit-2" in capsys.readouterr().out
+    assert "- **Entry:** direct-edit-2" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 LAUNCH = [DESIGN, "review-started", "Model=agent managed", "Effort=medium", "Subject=adversarial-review-1"]
@@ -565,7 +566,7 @@ def test_launch_records_settings_before_a_report_exists(work, fixtures, monkeypa
     fields = dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][2]
     assert dd.activity_data(fields) == {"subject": "adversarial-review-1",
                                         "value": ["self-review-1", dd.plan_digest(dd.read(root / DESIGN))]}
-    assert fields["Effort"] == "medium" and fields[dd.BASIS].startswith("steps:")
+    assert fields["Model"] == "agent managed" and fields["Effort"] == "medium" and fields[dd.BASIS].startswith("steps:")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -580,14 +581,7 @@ def test_launch_stands_through_a_later_edit_of_the_design(work, fixtures, monkey
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--log-entry", "--stamp-validation", "--take-up-report", "--stamp-settled-report", "--check-design")
-@pytest.mark.passes("--log-entry", "--stamp-validation", "activity-evidence-complete")
-@reading_steps
-@pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
-@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing-after-a-plan-pass")
-@pytest.mark.reads("design-script-self-reviewed.md", "second-self-review-holding-no-re-evaluation")
-def test_steps_read_in_full_support_approval(work, fixtures, monkeypatch):
+def steps_read_in_full(work, fixtures, monkeypatch):
     root = before_launch(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
     finish_round(work, fixtures, monkeypatch, root, "goals-all-met", "settlement-of-a-round-finding-nothing-after-a-plan-pass")
@@ -595,8 +589,34 @@ def test_steps_read_in_full_support_approval(work, fixtures, monkeypatch):
     assert acted(monkeypatch, root, dd.stamp_settled_report, PASS) == 0
     assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEW) == 0
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 0
+    return root
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--stamp-validation", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.passes("--stamp-validation", "activity-evidence-complete")
+@reading_steps
+@pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing-after-a-plan-pass")
+@pytest.mark.reads("design-script-self-reviewed.md", "second-self-review-holding-no-re-evaluation")
+def test_steps_read_in_full_support_validation(work, fixtures, monkeypatch):
+    root = steps_read_in_full(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    assert "**Validated:** " in dd.read(root / DESIGN)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--stamp-validation", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.passes("--log-entry", "activity-evidence-complete")
+@reading_steps
+@pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing-after-a-plan-pass")
+@pytest.mark.reads("design-script-self-reviewed.md", "second-self-review-holding-no-re-evaluation")
+def test_steps_read_in_full_support_approval(work, fixtures, monkeypatch):
+    root = steps_read_in_full(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
+    assert "- **Entry:** plan-approval-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 def withdrawn_under_review(work, fixtures, monkeypatch):
@@ -654,6 +674,7 @@ def test_launch_after_a_stopped_one_is_appended(work, fixtures, monkeypatch, cap
     root = launch_stopped(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
     assert "- **Entry:** review-started-2" in capsys.readouterr().out
+    assert "- **Entry:** review-started-2" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -725,8 +746,8 @@ def proposal_read_in_full(work, fixtures, monkeypatch):
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--log-entry", "--check-activities", "--take-up-report", "--stamp-settled-report", "--check-design")
-@pytest.mark.passes("--log-entry", "--check-activities", "activity-evidence-complete")
+@pytest.mark.action("--log-entry", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.passes("--log-entry", "activity-evidence-complete")
 @reading_a_proposal
 @pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
 @pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
@@ -738,6 +759,19 @@ def test_joint_agreement_uses_the_completed_proposal_once(work, fixtures, monkey
     first, second = [fields for kind, _, fields in dd.log_entries(dd.read(root / DESIGN)) if kind == "frame-agreed"]
     # the first agreement takes the proposal its review read as its basis, and the second takes none again
     assert first[dd.BASIS].startswith("proposal:") and dd.BASIS not in second
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--check-activities", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.passes("--check-activities", "activity-evidence-complete")
+@reading_a_proposal
+@pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
+@pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
+def test_history_accepts_consecutive_frame_agreements(work, fixtures, monkeypatch):
+    root = proposal_read_in_full(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
@@ -895,6 +929,7 @@ def test_post_apply_launch_after_the_applied_self_review_is_appended(work, fixtu
     root = recorded_and_self_reviewed(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, POST_APPLY_LAUNCH) == 0
     assert "- **Entry:** review-started-1" in capsys.readouterr().out
+    assert "- **Entry:** review-started-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]

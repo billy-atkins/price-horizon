@@ -15,7 +15,7 @@
       ```
 
   - **Fixture:** tide-reading-checks-style-alone \
-    **Holds:** a Specification Reading Checks table of one check, Finished style, reading `documentation` \
+    **Holds:** a Specification Reading Checks table of one check, Finished style, reading `documentation`, enforcing `docs/style.md § Tide Style` \
     **Snippet:**
 
       ```markdown
@@ -63,7 +63,7 @@
       ```
 
   - **Fixture:** tide-limits-of-a-small-share \
-    **Holds:** a table of the limits of a share, with a working limit of 1,200 tokens \
+    **Holds:** a table of the limits of a share, with a working limit of 1,205 tokens and k of 0.1 \
     **Snippet:**
 
       ```markdown
@@ -73,13 +73,13 @@
 
       | Name | Figure | Value | Basis | Why |
       |---|---|---|---|---|
-      | `W` | Working limit | 1,200 tokens | set for the test | the most one reader uses |
-      | `k` | Work per token read | 1.5 | set for the test | the work each token read costs |
+      | `W` | Working limit | 1,205 tokens | set for the test | the most one reader uses |
+      | `k` | Work per token read | 0.1 | set for the test | the work each token read costs |
       | `N` | Readers at once | 4 | set for the test | the readers started together |
       ```
 
   - **Fixture:** tide-limits-of-a-share-holding-the-guide \
-    **Holds:** a table of the limits of a share, with a working limit of 1,320 tokens, a share the tide guide's two sections fit together and the rule of style does not fit with them \
+    **Holds:** a table of the limits of a share, with a working limit of 1,558 tokens and k of 1.5, a share the tide guide's two sections fit together and the rule of style does not fit with them \
     **Snippet:**
 
       ```markdown
@@ -89,7 +89,7 @@
 
       | Name | Figure | Value | Basis | Why |
       |---|---|---|---|---|
-      | `W` | Working limit | 1,320 tokens | set for the test | the most one reader uses |
+      | `W` | Working limit | 1,558 tokens | set for the test | the most one reader uses |
       | `k` | Work per token read | 1.5 | set for the test | the work each token read costs |
       | `N` | Readers at once | 4 | set for the test | the readers started together |
       ```
@@ -115,7 +115,7 @@
       ```
 
   - **Fixture:** tide-guide \
-    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats and saying nothing of the ferry \
+    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, the first describing how the slipway floods and the second counting three boats and saying nothing of the ferry \
     **Snippet:**
 
       ```markdown
@@ -129,7 +129,7 @@
       ```
 
   - **Fixture:** tide-guide-neaps-changed \
-    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats and closing with a sentence on the ferry \
+    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, the first describing how the slipway floods and the second counting three boats and closing with a sentence on the ferry \
     **Snippet:**
 
       ```markdown
@@ -388,7 +388,7 @@
       ```
 
   - **Fixture:** tide-fixture-file \
-    **Holds:** a file of two fixtures of a harbor's tests, a high tide and a low tide at 12:25 \
+    **Holds:** a file of two fixtures of a harbor's tests, a high tide at 06:10 and a low tide at 12:25 \
     **Snippet:**
 
       ````markdown
@@ -643,6 +643,113 @@
       A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
       ```
 
+  - **Fixture:** tide-clock-before \
+    **Holds:** a clock with dock(time), the hour before its reading is extracted, the bell before renaming and a lamp, with an unchanged sunrise definition \
+    **Snippet:**
+
+      ```python
+      def hour(time):
+          value = time.hour
+          return value % 24
+
+
+      def bell(time):
+          return time.minute
+
+
+      def lamp(time):
+          return time.second
+
+
+      def sunrise(time):
+          return time.sunrise
+
+
+      def dock(time):
+          return time.dock
+      ```
+
+  - **Fixture:** tide-clock-after \
+    **Holds:** the reading extracted from the hour, a renamed bell, the surviving sunrise, an entirely new tide and dock(time, zone=None) \
+    **Snippet:**
+
+      ```python
+      def hour(time):
+          return reading(time)
+
+
+      def reading(time):
+          value = time.hour
+          return value % 24
+
+
+      def chime(time):
+          return time.minute
+
+
+      def sunrise(time):
+          return time.sunrise
+
+
+      def tide(time):
+          return time.tide
+
+
+      def dock(time, zone=None):
+          return time.dock
+      ```
+
+  - **Fixture:** tide-clock-change-rule \
+    **Holds:** the clock project's Reading Units table asking for the change to each definition \
+    **Snippet:**
+
+      ```markdown
+      ## Reading Units
+
+      | Audit | Unit | Reads Changes |
+      |---|---|---|
+      | Skill form | each definition | true |
+      ```
+
+  - **Fixture:** tide-clock-callers \
+    **Holds:** the harbor reading its clock by import, alias and attribute, with an independent service using a tide of its own \
+    **Snippet:**
+
+      ```python
+      import clock
+      import weather
+      from clock import tide as forecast
+
+
+      def read_tide(time):
+          return forecast(time)
+
+
+      def light(time):
+          return clock.lamp(time)
+
+
+      def ring(time):
+          return clock.bell(time)
+
+
+      def wind(time):
+          return weather.tide(time)
+      ```
+
+  - **Fixture:** tide-clock-shared-reads \
+    **Holds:** a test taking only the high tide from a shared declaration \
+    **Snippet:**
+
+      ```python
+      READS = ("harbor.md", "high-tide", "low-tide")
+
+
+      @pytest.mark.reads(*READS[:2])
+      def test_a_high_tide_is_read(fixtures):
+          assert hour(fixtures["high-tide"]) == 6
+      ```
+
   - **Fixture:** tide-clock-citing-the-style \
     **Holds:** a harbor clock's code citing the rule of style four times by a spec annotation: at its head, over a constant with a second constant on the line right after it, over a function and over a method with a decorator \
     **Snippet:**
@@ -691,4 +798,249 @@
 
       ```text
       read AGENTS.md
+      ```
+
+  - **Fixture:** tide-station-stack \
+    **Holds:** a code root with a linked literal exclusion, patterns for repeated output and a reference to an included source \
+    **Snippet:**
+
+      ```markdown
+      ## The Parts
+
+      | Part | Language | Code Roots | Excluded |
+      |---|---|---|---|
+      | Stations | Python | `stations/` | [`stations/quay/receipt.data`](/stations/quay/receipt.data), `stations/**/.meter.lock`, `stations/**/generated/`, `stations/*/sample-*.data` |
+
+      The shore gauge reads [`stations/quay/gauge.py`](/stations/quay/gauge.py).
+      ```
+
+  - **Fixture:** tide-overlapping-input \
+    **Holds:** a shared source at two overlapping ranges and a separate earlier version for checking delivery cost and ownership \
+    **Snippet:**
+
+      ```json
+      {"source":"docs/tides.md","current":[[1,4],[3,6]],"earlier":[[3,4]],"earlier_text":["Tide times were approximate.","Each crossing depended on daylight."],"distinct_current_lines":6,"distinct_earlier_lines":2}
+      ```
+
+  - **Fixture:** harbor-clock-instruction \
+    **Holds:** the root instructions citing the style rule in both sections and adding a clock instruction to the harbour section \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      ## The Harbor's Own
+
+      Wind the clock.
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+
+      ## Spec of Record
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+      ```
+
+  - **Fixture:** harbor-flood-instruction \
+    **Holds:** the root instructions citing the style rule and naming the flooded slipway in both sections \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      ## The Harbor's Own
+
+      A tide table gives each time in the harbor's own time, and the slipway floods, as `docs/style.md § Tide Style` has it.
+
+      ## Spec of Record
+
+      A tide table gives each time in the harbor's own time, and the slipway floods, as `docs/style.md § Tide Style` has it.
+      ```
+
+  - **Fixture:** harbor-clock-next-hour \
+    **Holds:** the clock with four style annotations, its hour function returning the following hour \
+    **Snippet:**
+
+      ```python
+      # @canon-spec docs/style.md § Tide Style
+      """The harbor's clock."""
+
+      HOURS = 24
+
+      # @canon-spec docs/style.md § Tide Style
+      OFFSETS = {
+          "spring": 1}
+      UNSET = None
+
+
+      # @canon-spec docs/style.md § Tide Style
+      def hour(time):
+          return time.hour + 1
+
+
+      class Clock:
+          # @canon-spec docs/style.md § Tide Style
+          @property
+          def now(self):
+              return hour(self.time)
+      ```
+
+  - **Fixture:** harbor-high-reader \
+    **Holds:** the high tide test on its own, reading high-tide at six \
+    **Snippet:**
+
+      ```python
+      def test_a_high_tide_is_read(fixtures):
+          assert hour(fixtures["high-tide"]) == 6
+      ```
+
+  - **Fixture:** harbor-lost-import \
+    **Holds:** the harbour with the import of forecast removed, read_tide still calling forecast, light and ring using clock and wind using weather \
+    **Snippet:**
+
+      ```python
+      import clock
+      import weather
+
+
+      def read_tide(time):
+          return forecast(time)
+
+
+      def light(time):
+          return clock.lamp(time)
+
+
+      def ring(time):
+          return clock.bell(time)
+
+
+      def wind(time):
+          return weather.tide(time)
+      ```
+
+  - **Fixture:** harbor-clock-alias \
+    **Holds:** the harbour reading tide through a module re-exported by the station as gauge and imported as board \
+    **Snippet:**
+
+      ```python
+      from station import gauge as board
+
+
+      def read_tide(time):
+          return board.tide(time)
+      ```
+
+  - **Fixture:** station-clock-export \
+    **Holds:** a station exporting the clock as gauge \
+    **Snippet:**
+
+      ```python
+      import clock as gauge
+      ```
+
+  - **Fixture:** tide-clock-delegates \
+    **Holds:** the clock after handing the hour calculation to another module \
+    **Snippet:**
+
+      ```python
+      from station import reading
+
+
+      def hour(time):
+          return reading(time)
+      ```
+
+  - **Fixture:** tide-station-reading \
+    **Holds:** the hour calculation taken from the clock and an unrelated addition \
+    **Snippet:**
+
+      ```python
+      def reading(time):
+          value = time.hour
+          return value % 24
+
+
+      def noon(time):
+          return time.hour == 12
+      ```
+
+  - **Fixture:** tide-keys-before \
+    **Holds:** shared fixture keys for high and low tides \
+    **Snippet:**
+
+      ```python
+      TIDES = ("high-tide", "low-tide")
+      ```
+
+  - **Fixture:** tide-keys-after \
+    **Holds:** shared fixture keys with the low tide removed \
+    **Snippet:**
+
+      ```python
+      TIDES = ("high-tide",)
+      ```
+
+  - **Fixture:** tide-keys-imported \
+    **Holds:** the harbor tests reading the tides through a shared list of keys \
+    **Snippet:**
+
+      ```python
+      from tides import TIDES as keys
+
+
+      @pytest.mark.reads("harbor.md", *keys)
+      def test_the_tides(fixtures):
+          assert all(fixtures[key] for key in keys)
+      ```
+
+  - **Fixture:** tide-station-forecast \
+    **Holds:** the station exporting the clock's tide as forecast \
+    **Snippet:**
+
+      ```python
+      from clock import tide as forecast
+      ```
+
+  - **Fixture:** tide-forecast-caller \
+    **Holds:** the harbor calling the name exported by the station \
+    **Snippet:**
+
+      ```python
+      from station import forecast
+
+
+      def read_tide(time):
+          return forecast(time)
+      ```
+
+  - **Fixture:** tide-guide-with-notes \
+    **Holds:** the Spring Tides and Neap Tides guide with Notes and Checks as two further sections, for a shared reading of each section \
+    **Snippet:**
+
+      ```text
+      ## Spring Tides
+
+      A spring tide follows the new moon and the full moon. The water rises higher and falls lower than on any other day of the month, so the slipway floods at high water and the outer bank dries at low water. A boat leaving the inner harbor waits for the flood, and a boat on the outer moorings checks its chain before the ebb. The harbor office posts the times of high water and low water each morning on the board beside the slipway.
+
+      ## Neap Tides
+
+      A neap tide follows each quarter moon, and the harbor keeps three boats afloat through it. It is a quiet tide. The water rises less and falls less than on any other day of the month, so the slipway stays dry at high water and the outer bank stays covered at low water. A boat on the inner moorings can leave at any state of the tide, and a deep keel still clears the bar. The harbor office posts the times of high water and low water each morning on the board beside the slipway.
+
+      ## Notes
+
+      Each time is the harbor's own, as `docs/style.md § Tide Style` has it. A neap tide follows each quarter moon, as `docs/tides.md` has it, and the work left stands in `.ai/follow-ups.md`.
+
+      ## Checks
+
+      | Check | Enforces |
+      |---|---|
+      | Times | `docs/style.md § Tide Style` |
+      ```
+
+  - **Fixture:** damaged-receipt \
+    **Holds:** an opening brace without a closing one, a truncated pre-pass receipt \
+    **Snippet:**
+
+      ```text
+      {
       ```

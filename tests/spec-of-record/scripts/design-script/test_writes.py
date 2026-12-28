@@ -114,16 +114,20 @@ def test_action_that_checks_or_shows_writes_no_file(fixtures, work, monkeypatch,
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.parametrize("action, value", [
+    pytest.param(dd.check_activities, DESIGN, marks=pytest.mark.action("--check-activities")),
+    pytest.param(dd.log_entry, [DESIGN, "drafting-finished"], marks=pytest.mark.action("--log-entry")),
+])
+@pytest.mark.reads("design-script-fields.md", "pending-passed-review")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-def test_a_validation_without_its_entry_is_reported_and_left_to_the_next_validation(fixtures, work, monkeypatch, capsys):
+def test_a_validation_without_its_entry_is_reported_and_left_to_the_next_validation(fixtures, work, monkeypatch, capsys, action, value):
+    import json
     root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
-    dd.save_attempt(dd.validation_folder(root / DESIGN) / "trial.pending", {"purpose": "review", "outcome": "passed"})
+    dd.save_attempt(dd.validation_folder(root / DESIGN) / "trial.pending", json.loads(fixtures["pending-passed-review"]))
     before = held(root)
-    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
-    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 1
-    assert capsys.readouterr().out.count("an earlier validation has no entry of its outcome") == 2
+    assert acted(monkeypatch, root, action, value) == 1
+    assert capsys.readouterr().out.count("an earlier validation has no entry of its outcome") == 1
     assert held(root) == before
 
 

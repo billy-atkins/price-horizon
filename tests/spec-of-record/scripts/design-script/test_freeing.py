@@ -100,17 +100,37 @@ def test_design_freed_holds_its_form(fixtures, work, monkeypatch, capsys, key):
     assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-@pytest.mark.action("--free-design", "--check-design-names", "--log-entry")
-@pytest.mark.passes
-@pytest.mark.parametrize("key", [pytest.param("ferry-design-drafted-naming-a-complete-design",
+FREED_DESIGNS = pytest.mark.parametrize("key", [pytest.param("ferry-design-drafted-naming-a-complete-design",
     marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
     pytest.param("ferry-design-applying-naming-a-gone-design", marks=pytest.mark.reads("design-script-workstack.md",
     "ferry-design-applying-naming-a-gone-design"))])
-def test_design_freed_takes_the_entry_of_its_framing(fixtures, work, monkeypatch, capsys, key):
+
+
+@pytest.mark.action("--free-design")
+@pytest.mark.passes
+@FREED_DESIGNS
+def test_freeing_opens_the_next_major(fixtures, work, monkeypatch, key):
+    root, _, status = freed(work, fixtures, monkeypatch, key)
+    assert status == 0 and "**Version:** 2.0.0 " in dd.read(root / DESIGN)
+
+
+@pytest.mark.action("--free-design", "--check-design-names")
+@pytest.mark.passes("--check-design-names")
+@FREED_DESIGNS
+def test_names_are_valid_after_freeing(fixtures, work, monkeypatch, key):
     root, _, status = freed(work, fixtures, monkeypatch, key)
     assert status == 0 and acted(monkeypatch, root, dd.check_design_names, DESIGN) == 0
+
+
+@pytest.mark.action("--free-design", "--log-entry")
+@pytest.mark.passes("--log-entry")
+@FREED_DESIGNS
+def test_design_freed_takes_the_entry_of_its_framing(fixtures, work, monkeypatch, capsys, key):
+    root, _, status = freed(work, fixtures, monkeypatch, key)
+    assert status == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "goals-agreed"]) == 0
     assert "- **Entry:** goals-agreed-2" in capsys.readouterr().out and "**Version:** 2.0.0 \\" in (root / DESIGN).read_text(encoding="utf-8")
+    assert "- **Entry:** goals-agreed-2" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 @pytest.mark.action("--free-design")
@@ -181,10 +201,10 @@ def ferry_admission(fixtures, work, monkeypatch, report_key, admission_key, rebu
     text = (root / DESIGN).read_text(encoding="utf-8")
     goal = dd.read_plan(text)["goals"][0]
     area = dd.place_of("`docs/guide.md § The Ferry`")
-    block = fixtures[admission_key].strip()
-    block = block.replace("REPORT-DIGEST", dd.fingerprint(original.splitlines()))
-    block = block.replace("AREA-DIGEST", dd.evidence_fingerprint(root, area, []))
-    text = text.replace("### Approach\n", block + "\n\n### Approach\n")
+    before, after = text.split("### Approach\n", 1)
+    text = (fixtures[admission_key].replace("REPORT-DIGEST", dd.fingerprint(original.splitlines()))
+            .replace("AREA-DIGEST", dd.evidence_fingerprint(root, area, []))
+            .replace("FRAME-OPENING", before).replace("FRAME-REMAINDER", after))
     plan = dd.read_plan(text)
     return root, text, plan, area, goal, source, original
 

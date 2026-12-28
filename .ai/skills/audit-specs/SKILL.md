@@ -16,7 +16,7 @@ The audits are the substance. The script is a pre-pass.
     python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope --sub-scope core-canon documentation  # only the findings in those sub-scopes' files
     python -B .ai/skills/audit-specs/scripts/audit-specs.py --list-candidates             # places for the reading audits that use them
     python -B .ai/skills/audit-specs/scripts/audit-specs.py --list-candidates --detail    # every Clear Prose candidate, not only their count for each file
-    python -B .ai/skills/audit-specs/scripts/audit-specs.py --pack-shares REPORT --sub-scope core-canon  # a full audit: list the judgments owed an answer and pack them into shares
+    python -B .ai/skills/audit-specs/scripts/audit-specs.py --pack-shares REPORT --sub-scope core-canon  # Standard on the core canon
     python -B .ai/skills/audit-specs/scripts/audit-specs.py --pack-shares REPORT --sub-scope core-canon --base REVISION  # a targeted audit: the judgments the change since REVISION raises
     python -B .ai/skills/audit-specs/scripts/audit-specs.py --join-answers REPORT       # take in the readers' answers, keep the good ones, write the report
     python -B .ai/skills/audit-specs/scripts/audit-specs.py --show-share SHARE --piece 2  # for a share's reader: one piece of what it reads, the first unless named
@@ -31,15 +31,53 @@ Whoever runs the audit follows this Workflow's steps. A reader follows its brief
 
 **Start from the entry point.** Read `specs/AGENTS.md`, then `specs/methodology/glossary/glossary.md`, as `specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure` has an agent load them. From here to the run's end, leave unread what `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run` has whoever runs an audit leave unread. The script finds the audited files, as `§ What the script checks` has them found.
 
-**Fork on the kind of specification.** The Reads column of `specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks` names the scopes each audit reads. `specs/methodology/checks.md § Check` gives the values a check's Reads takes. `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets what each value takes in, and has an audit read a fixture file only where its Reads name `fixture-files`. A run is a targeted audit or a full audit, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has the two kinds. `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews` says what each kind covers and which audits a run makes. What a run reads for each check is as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read` has it read. A run names no design, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has it.
+**Settle the request.** Use `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` to choose the default for the caller. Show the file boundary under `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`. Present the readings separately under `specs/methodology/semantic-check-methods/reading-units.md § Reading Units`. Offer each applicable addition and Select all. Explain any requested addition that has no work. For a baseline assembled in batches, recommend repeated rules because different batches can assign the same decision to different places.
 
-**Run the pre-pass.** Run the skill's script with `--check-scope`. It reports what the files alone decide, as `§ What the script checks` has it, so the reading goes to what needs judgment. Add `--sub-scope` to have it report on those sub-scopes' files alone.
+**Choose additional readings.** Explain the coverage of the selected run under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`.
 
-**Choose the report destination.** Use the caller's exact `REPORT` path. For a standalone run without one, choose a fresh Markdown file in this skill's scratch space, as `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back` directs. For a design's audit, `REPORT` stands under `.ai/tmp/audit-specs/`, as `specs/methodology/working-files/design-log-entry.md § Design Log Entry` has it. The script keeps the run's files beside `REPORT`, so the report's place is the run's.
+**Reference Key:** Addition \
+**Required:** Risk
 
-**Pack the reading.** Run the skill's script with `--pack-shares REPORT --sub-scope SCOPE ...`, naming each sub-scope the run is given. For a targeted audit, add `--base REVISION`, the revision its change runs from. In a design's apply, the builder has that revision, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits` has it printed. The script packs the judgments owed into shares beside the report, as `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run` has a pass packed. It owes a reader each judgment `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read` has owed an answer. It tells a good kept answer by `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]`. A targeted run's script reads its change as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against` has a run's change read.
+| Addition | Risk |
+|---|---|
+| `repeated-rules` | Different places give the same rule conflicting answers |
+| `citation-support` | A cited section omits the fact attributed to it |
+| `skill-scripts` | A script diverges from the rule it implements |
+| `tests-and-fixtures` | Tests or their fixtures give misleading evidence |
 
-**Establish the script cases.** The packing lists the script cases the run owes, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage` has them owed. Set `SPEC_OF_RECORD_AUDIT_REPORT` to the report path for one invocation of the design script's `--check-tests` with no file arguments. It takes the cases from that list, verifies existing script results independently for the audited revision, executes cases still due and writes Case Results beside the report as `.cases.json`. Preserve those filenames and verification records, as `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Case Result` has a case's result kept. Take in a failing case as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
+**Run the pre-pass.** Run `--check-scope` with the `--sub-scope` options for this run under `§ What the script checks`. This leaves the readers free to judge what the files alone cannot decide.
+
+**Choose the report destination.** Choose `REPORT` under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. For a design, use the path recorded under `specs/methodology/working-files/design-log-entry.md § Design Log Entry`.
+
+**Pack the reading.** For a design, use the dispatch arguments in `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits`. For repair verification, keep earlier findings with the caller under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What an Audit Is Given`.
+
+For a standalone run, use `--pack-shares REPORT --sub-scope SCOPE ...`. Get any comparison base under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against`. Choose the additional arguments by these questions.
+- **Run.** The reading the caller chose.
+- **All additions?** Whether the caller selected all additions together.
+- **Verifies repairs?** Whether the caller requested a comparison with an earlier report.
+- **Earlier revision available?** Whether the script can recover the earlier report's revision.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Run, All additions?, Verifies repairs?, Earlier revision available? \
+**Input Values:**
+  - Run: "Standard", "Deep", "Targeted"
+
+| Run | All additions? | Verifies repairs? | Earlier revision available? | Additional arguments |
+|---|---|---|---|---|
+| "Standard" | - | - | - | `--depth standard` |
+| "Deep" | true | - | - | `--depth deep --all` |
+| "Deep" | false | - | - | `--depth deep` with `--include KEY` for each chosen addition |
+| "Targeted" | - | false | - | `--base REVISION` |
+| "Targeted" | - | true | true | `--verify EARLIER_REPORT` |
+| "Targeted" | - | true | false | `--base REVISION --verify EARLIER_REPORT` with the user's chosen known base |
+
+On recovery, retain the original report reference, its evidence identity and the resolved base. For a current reading chosen in place of an unavailable comparison, identify the gap. Run the passes under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run`. The script checks each delivery and return under `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks`.
+
+**Measure preparation and delivery.** While preparation or joining runs, the script reports the active phase, elapsed seconds and work counts on standard error every 15 seconds. For timing diagnostics, set `SPEC_OF_RECORD_AUDIT_TIMINGS` to a dedicated JSON Lines file in the audit scratch directory. The script appends one record per operation with counts, elapsed time and process CPU time in nanoseconds. Phases include nested work. Process time excludes search workers. It also appends the periodic observations to the same path with `.progress.jsonl` added, so an interruption leaves the last observed phase available. Leave the variable unset for progress on standard error alone.
+
+**If preparation cannot read a file.** Take in the refusal under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Follow `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report` for the incomplete attempt. In a design, return the interruption to the caller for the retry decision. Use a fresh report path for a retry.
+
+**Establish the script cases.** The packing lists the script cases the run owes, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage` has them owed. Set `SPEC_OF_RECORD_AUDIT_REPORT` to the report path for one invocation of the design script's `--check-tests` with no file arguments. The design script reads the case list from that run's packing. It verifies earlier results for this revision and runs the outstanding cases. It writes Case Results beside the report as `.cases.json`. Preserve those filenames and verification records, as `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Case Result` has a case's result kept. Take in a failing case as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
 **Start a reader for each share.** Start a fresh cold agent for each share with the brief `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Reader's Brief` holds, as that section has a reader started. Start no more readers at once than `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § The Limits of a Share` allows.
 
@@ -63,9 +101,11 @@ The methods a share names:
 - `specs/methodology/semantic-check-methods/principles-held.md § Principles Held`
 - `specs/methodology/semantic-check-methods/feedback-received.md § Feedback Received`
 
-**Join the answers.** Once every reader of the pass has ended, run `--join-answers REPORT`, which keeps the answers that pass `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]`. Where it packs shares again, start a reader for each and join again, until the passes end as `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run` has them end. Each join takes in what the readers wrote since the last one. So run it once more where a reader wrote after the run ended. Once a file the run read has changed, the script refuses to join the ended run, and a run of its own is packed over the files as they stand. It refuses a run another version of the script packed the same way.
+**Join the answers.** Once every reader of the pass has ended, run `--join-answers REPORT`, which keeps the answers that pass `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]`. Where it packs shares again, start a reader for each and join again, until the passes end as `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run` has them end. Each join takes in what the readers wrote since the last one. So run it once more where a reader wrote after the run ended. Take in any refusal under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. If a changed input or script version prevents the join, pack a new run on the current files.
 
-**Hand the report on.** The script writes `REPORT` as the run ends, in the parts `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report` gives it. It checks the report by `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]`. Write no part of it yourself. In a design's apply, the builder takes the report in as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Where the report names judgments unanswered, the audit is unfinished, and the builder brings it to the user as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § An Unfinished Audit` has it brought. Where the user has the audit start again, add `--afresh` to `--pack-shares`, so no kept answer is taken as good.
+**Hand the report on.** The script writes `REPORT` as the run ends, in the parts `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report` gives it. It checks the report by `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]`. Write no part of it yourself. In a design's apply, the builder takes the report in as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Where the report names judgments unanswered, the audit is unfinished, and the builder brings it to the user as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § An Unfinished Audit` has it brought. For a standalone run the user chooses to start again, add `--afresh` to `--pack-shares`, so no kept answer is taken as good.
+
+**After repairs.** Offer verification of the changed work against the preserved state. Follow `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report` for what it establishes. After the independent reading, give the caller the comparison. A builder receives it under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. A finding never authorizes an edit by itself. Keep the earlier evidence for as long as a comparison or decision needs it.
 
 ## The audits
 
@@ -79,8 +119,8 @@ Every reading check an audit of the specs makes, with what it reads, what one ju
 | Directory summary currency | `canon-specs`, `application-specs` | each file a directory's `index.md` summarizes or its `architecture.md` describes, code aside. In a targeted audit, each section of an `architecture.md` the change touched is a unit too | For a file, its row of its directory's `index.md` and the `architecture.md` describing it. For a section, each place saying the same as a passage the change touched in the section | For a file, its directory. For a section, the search by meaning, asked by each such passage in its own words, taking the first five places it finds outside the section | `specs/methodology/semantic-check-methods/directory-summary-currency.md` |
 | Counterpart currency | `application-specs` | each product file, and each technical file no product file's `technical-specs` names | each technical file its `technical-specs` names | the product file's `technical-specs` list | `specs/methodology/semantic-check-methods/counterpart-currency.md` |
 | Scenario coverage | `application-specs` | each product file |  |  | `specs/methodology/semantic-check-methods/scenario-coverage.md` |
-| Where a rule lives | `canon-specs`, `application-specs`, `other` | each unit of `AGENTS.md`, of `specs/AGENTS.md`, of each spec and of each skill's files | each place saying the same as a passage of the unit, a place citing the unit among them | the search by meaning of `.ai/skills/search-spec-of-record-scope/`, asked by each passage of the unit in its own words, its first five places outside the unit. A pair is one judgment, whichever of its sides the search was asked by | `specs/methodology/semantic-check-methods/where-a-rule-lives.md` |
-| Whether the home holds the fact | `canon-specs`, `application-specs` | each cited section. Of a file cited whole, the parts saying what the passage citing it says | each passage citing it, a check's Enforces cell aside. In code, the passage is the unit of code the spec annotation covers | the search for citers. For a file cited whole, the search by meaning, asked by the citing passage in its own words and narrowed to the file. The units holding the first three places it finds make the cited side. Where it finds none, the whole file does | `specs/methodology/semantic-check-methods/whether-the-home-holds-the-fact.md` |
+| Where a rule lives | `canon-specs`, `application-specs`, `other` | each unit of `AGENTS.md`, of `specs/AGENTS.md`, of each spec and of each skill's files | each place saying the same as a passage of the unit, a place citing the unit among them | the search by meaning of `.ai/skills/search-spec-of-record-scope/`, asked by each passage of the unit in its own words, its first five places outside the unit. Further reading that reaches either side includes the pair, even when only the other side led to its discovery | `specs/methodology/semantic-check-methods/where-a-rule-lives.md` |
+| Whether the home holds the fact | `canon-specs`, `application-specs` | each cited section of a file in Spec of Record's scope. A path named to exclude it supplies no text for comparison. Of a file in scope cited whole, the parts saying what the passage citing it says | each passage citing it, a check's Enforces cell aside. In code, the passage is the unit of code the spec annotation covers | the search for citers. For a file cited whole, the search by meaning, asked by the citing passage in its own words and narrowed to the file. The units holding the first three places it finds make the cited side. Where it finds none, the whole file does | `specs/methodology/semantic-check-methods/whether-the-home-holds-the-fact.md` |
 | Ordinals and counts | `canon-specs`, `application-specs`, `documentation` | each unit of each Markdown file among the operative files (`specs/methodology/glossary/glossary.md`) of the scopes the audit's Reads name |  |  | `specs/methodology/semantic-check-methods/ordinals-and-counts.md` |
 | Markup | `canon-specs`, `application-specs`, `documentation`, `other` | each unit of each Markdown file among the operative files (`specs/methodology/glossary/glossary.md`) of the scopes the audit's Reads name |  |  | `specs/methodology/semantic-check-methods/markup.md` |
 | Glossary terms | `canon-specs`, `application-specs`, `documentation` | each unit of each Markdown file among the operative files (`specs/methodology/glossary/glossary.md`) of the scopes the audit's Reads name, each entry of the glossary among them |  |  | `specs/methodology/semantic-check-methods/glossary-terms.md` |
@@ -107,7 +147,7 @@ In a design's apply, its builder settles each finding as `specs/methodology/desi
 
 ## Running one
 
-`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` covers who reads an audit's findings, how their evidence is judged and how they are triaged. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]` says who makes an audit and what each reader is given. `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run` says who runs one. The user settles the sub-scopes of a design's audit, targeted or full, as `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles` has them settled.
+`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` covers who reads an audit's findings, how their evidence is judged and how they are triaged. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]` says who makes an audit and what each reader is given. `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run` says who runs one.
 
 ## Scoping a run
 
@@ -118,6 +158,20 @@ A run chooses no unit. The script lists the run's judgments, as `specs/methodolo
 The script checks the conditions in `specs/methodology/audit-script-checks.md § Audit Script Checks`.
 
 **The script's scope.** The pre-pass, `--check-scope`, reads the operative files (`specs/methodology/glossary/glossary.md`) that `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` names, the application's code and the tests' folder aside. These files are the script's scope. The shared listing of operative files finds the Markdown among them. It takes each spec that the index tables name, from `specs/index.md` down, and each Markdown file of the other places the scope names. The pre-pass also reads the code of each registered skill and the code the skills share. One check reads the project's `.gitignore`: the check that keeps the working files out of version control.
+
+**Reusing the file checks.** The pre-pass runs the checks afresh and saves the findings and warnings before filtering the display. When joining answers, `--join-answers` always checks the Git ignore rules. It decides whether to use the saved file checks by these questions.
+- **Record intact?** Whether the saved record has the expected form and its contents match its receipt.
+- **Files match?** Whether the paths and contents of all files the checks can read match the saved inputs.
+- **Tracked paths match?** Whether version control tracks the same paths.
+- **Checker matches?** Whether the checker is unchanged.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Record intact?, Files match?, Tracked paths match?, Checker matches? \
+**Default Output:** rerun the file checks
+
+| Record intact? | Files match? | Tracked paths match? | Checker matches? | File checks |
+|---|---|---|---|---|
+| true | true | true | true | use the saved findings and warnings |
 
 **Candidates.** `--list-candidates` lists places to read for these audits:
 - Ordinals and counts

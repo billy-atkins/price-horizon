@@ -225,12 +225,12 @@ def negative_review(test):
     return pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled")(test)
 
 
-def unsuccessful(fixtures, work, monkeypatch, capsys):
+def unsuccessful(fixtures, work, monkeypatch, capsys, root=None, review="review-taken-up-and-settled"):
     # Isolate the stamp and log protocol from review layout. Use the settled
     # fixture's implementation flaw, parsed again from the file at append.
-    review = "review-taken-up-and-settled"
     path = REPORTS + "/self-review/3.md"
-    root = applied(work, fixtures, design="ferry-design-applying-after-a-post-apply-round-and-a-pass", report=review)
+    if root is None:
+        root = applied(work, fixtures, design="ferry-design-applying-after-a-post-apply-round-and-a-pass", report=review)
     project(work, fixtures, {review: path})
 
     def settled(root, design, text, kind, n, **kwargs):
@@ -263,10 +263,13 @@ def test_unsuccessful_pass_cannot_be_replaced_before_append(fixtures, work, monk
 @pytest.mark.reports
 @with_runner
 def test_log_refuses_a_pass_with_changed_inputs(fixtures, work, monkeypatch, capsys):
-    root, _, _ = unsuccessful(fixtures, work, monkeypatch, capsys)
+    root, path, _ = unsuccessful(fixtures, work, monkeypatch, capsys)
     project(work, fixtures, {"island-guide": "docs/guide.md"})
     entry = [DESIGN, "self-review", "Model=a model", "Effort=medium"]
+    before = (root / DESIGN).read_bytes()
     assert acted(monkeypatch, root, dd.log_entry, entry) == 1
+    assert path + " holds no stamp" in capsys.readouterr().out
+    assert (root / DESIGN).read_bytes() == before
 
 
 @negative_review

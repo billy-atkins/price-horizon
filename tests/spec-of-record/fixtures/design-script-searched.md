@@ -2002,7 +2002,7 @@
       ```
 
   - **Fixture:** post-apply-review-taken-up-searching-the-operative-files-alone \
-    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the applied work, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, no Search of the fixture files beside it, the fix changing those two places \
+    **Holds:** post-apply-review-1 of ferry-times-in-the-guide, taken up with one settled implementation flaw in the applied work and the Cause times-by-season. The tactical fix changes both places the Search by terms ferry-times-by-terms found for north quay in the operative files, The Ferry in the guide and docs/notes.md. No Search covers the fixture files. \
     **Snippet:**
 
       ```markdown

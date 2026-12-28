@@ -1080,8 +1080,10 @@ def library_table_findings(text):
         out += [(ln, f"{p}: {cells[0]}") for p in problems]
         if kind is not None and kind != cells[2]:
             out.append((ln, f"a body giving {kind}, where its row gives {cells[2]}: {cells[0]}"))
-        # the functions a body calls: each name before a parenthesis, a name within a longer one's call not counted
-        spans = [(m.start(), m.end(), n) for n in names for m in re.finditer(r"(?<![\w?])" + re.escape(n) + r"\s*\(", body)]
+        # Match calls in executable tokens, including calls to names the parser cannot yet resolve.
+        code = TOKEN.sub(lambda m: " " if m.lastgroup in ("comment", "at") else
+                         " 0 " if m.lastgroup == "str" else m.group(), body)
+        spans = [(m.start(), m.end(), n) for n in names for m in re.finditer(r"(?<![\w?])" + r"\s+".join(map(re.escape, n.split())) + r"\s*\(", code)]
         called = {n for s, e, n in spans if not any(s2 <= s and e <= e2 and (s2, e2) != (s, e) for s2, e2, _ in spans)}
         for later in names[at:]:
             if later in called:
