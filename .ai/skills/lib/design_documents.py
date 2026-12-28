@@ -14483,7 +14483,7 @@ def report_of(value):
 def check_handed_back(value):
     """Check the cold part of a review or research report before settlement. Replay searches,
     validate findings and assignment coverage, and display changes to earlier contributions.
-    Write no file. Return 0 on success, 1 for problems or 2 for an invalid invocation."""
+    Tell a research report what it was pointed at and did not read. Write no file. Return 0 on success, 1 for problems or 2 for an invalid invocation."""
     root = repo_root()
     found = report_of(value) if Path(value).is_file() else None
     if found is None or found[1] not in REVIEWS + (JUDGMENT,):
@@ -15865,7 +15865,7 @@ FLAGS = (
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
      "append a design log entry with its sequence number, UTC time and version. Checks take counts and version from their stamped reports at reports/<kind>/{n}.md. For audit-requested supply Audit, Audit Kind and an unused Audit Report. Every specs run (targeted, standard or deep) requires Settled Sub-scopes. For deep also supply Requested Readings. For code the choices are full and targeted. For audit-completed, audit-failed, audit-interrupted and audit-triaged supply Request=audit-requested-N. The script takes Audit and Audit Report from that request. A triage also takes Model, Effort and Led To. For audit-bypass supply Audit. Refuses invalid fields, out-of-order audit events, stale report stamps, malformed observations and work blocked by the design's state or dependencies. Runs no tests"),
     ("--check-handed-back", "REPORT", check_handed_back,
-     "check a returned review or research report without writing it. Check the cold agent's parts, searches, findings and references. Check full readings and comparison-only assignments separately and show changed contributions before take-up"),
+     "check a returned review or research report without writing it. Check the cold agent's parts, searches, findings and references. Check full readings and comparison-only assignments separately and show changed contributions before take-up. Tell a research report what it was pointed at and did not read"),
     ("--take-up-report", "REPORT", take_up_report,
      "take up a review's or a handed-off judgment's report its cold agent handed back, as working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow has it: the hand-back check run again, a report of research told what it was pointed at and did not read and, where the check passes, the report's Hand-back part written, a fingerprint of each part the cold agent wrote; where it reports, nothing is written and the report goes back to its cold agent"),
     ("--check-settled-report", "REPORT", check_settled_report,

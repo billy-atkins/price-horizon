@@ -5,7 +5,7 @@ description: Search the files of Spec of Record's scope and the code for where s
 
 # Searching Spec of Record's scope
 
-A change to a fact reaches every place citing it, and `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` has a fact live in one home with every other place citing that home. So most of what a change reaches is found by asking who cites a place. This skill answers that question, and the others its kinds of search give, from an index of the files, by its script.
+A change to a fact reaches every place citing it, and `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` has a fact live in one home with every other place citing that home. So most of what a change reaches is found by asking which places refer to a place. This skill answers that question, and the others its kinds of search give, from an index of the files, by its script.
 
 Rules of the methodology send an agent here:
 - **A heading retitled.** Its title and every reference naming it change in the same edit (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`). The search lists the places referring to it.

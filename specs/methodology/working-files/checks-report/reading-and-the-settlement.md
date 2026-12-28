@@ -27,9 +27,9 @@ A research assignment identifies the reading due at one place. The script checks
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Place | true | true | | text | the assigned place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) gives it |
+| Place | true | true | | text | the assigned place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) gives it. It may be a folder, or a place holding no text to read |
 | Goals | false | true | | text | the distinct goal names for this place, one per item |
-| Comparison Only | false | where focused research assigns a comparison alone. A Place is whatever the brief pointed at, a folder among it, whether or not the check read it to any goal | | text | the names of those goals from Goals, one per item |
+| Comparison Only | false | where focused research assigns a comparison alone to any goal | | text | the names of those goals from Goals, one per item |
 
 ### The Settlement's Fields
 
