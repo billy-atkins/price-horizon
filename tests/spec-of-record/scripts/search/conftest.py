@@ -46,7 +46,7 @@ ENTRY = PROJECT_FILES / ".ai" / "skills" / search.SKILL / "scripts" / (search.SK
 SKILL_FOLDER = ".ai/skills/" + search.SKILL
 
 # where each fixture of a project stands in it: the corpus of forms, the small project about a heron, and the
-# invented library, whose files cite each other by these paths
+# invented library, whose files refer to each other by these paths
 CORPUS = {"forms-spec": "specs/forms.md", "target-spec": "specs/target.md", "promise-product-file": "product/promise.md",
           "ledger-glossary": "specs/methodology/glossary/glossary.md", "ledger-python": "code/sample.py", "ledger-typescript": "code/sample.ts",
           "ledger-csharp": "code/sample.cs", "ledger-table-sql": "code/schema.sql", "ledger-settings-yaml": "code/settings.yaml"}

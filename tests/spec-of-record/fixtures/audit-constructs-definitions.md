@@ -719,7 +719,7 @@
       ```
 
   - **Fixture:** allotment-rules-with-a-why-column-and-an-unfinished-rule \
-    **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint whose table closes with a Why column, of three rules: one on line 28 with nothing after its `<=`, one on line 29 naming rainfall, a fact it does not read, and one on line 30 applying weekly, neither `always` nor `after` or `before` a citation; and a Facts section declaring the plots, the plot let and its tenant \
+    **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint whose table closes with a Why column, of three rules: one on line 28 with nothing after its `<=`, one on line 29 naming rainfall, a fact it does not read, and one on line 30 applying weekly, neither `always` nor `after` or `before` a reference; and a Facts section declaring the plots, the plot let and its tenant \
     **Snippet:**
 
       ```markdown

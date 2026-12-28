@@ -7,9 +7,9 @@ For the application's project structure, trace each capability to its responsibl
 [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives an audit's reader what it is handed for this check. In a targeted audit, a part of a file the change wrote may stand in the whole file's place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has it. What each reader reads and judges is as [`§ Placement § What the Reader Judges`](#what-the-reader-judges) decides.
 
 What is easy to miss:
-- one particular file named by a bare filename that another directory also uses, against [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation);
-- a kind of file named by a path, against [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation);
-- an open question recorded in a file that cannot cite everything it affects, against [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question);
+- one particular file named by a bare filename that another directory also uses, against [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference);
+- a kind of file named by a path, against [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference);
+- an open question recorded in a file that cannot refer to everything it affects, against [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question);
 - a spec of a system that already exists saying what its author intended. [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question) has such a spec say what is built, and record a suspected defect as an open question.
 
 ### What the Reader Judges

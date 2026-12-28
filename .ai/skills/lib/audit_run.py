@@ -35,7 +35,7 @@ BRIEF_TOKENS = 600
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 RECORDS_LABEL = "**Records:**"  # the line a section's records stand under
 PIECE = 24000  # the characters of a printed piece, fewer than an agent's tool was seen to cut a command's output at
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 ANNOTATION = re.compile(r"^\W*@(?:app|canon)-spec ")  # a spec annotation's line, a comment in any language
 ROW = re.compile(r"^(.+/index\.md) row `([^`]+)`$")  # a directory's index and the row it gives one name
 LINES = re.compile(r"^`?(.+?)`?(?::| lines? )(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)$")  # a file's lines, one run or several
@@ -245,8 +245,8 @@ def fingerprint(texts, held, check, unit, place):
     check's method's and each section its row cites in Enforces, each preceded by its eight-byte big-endian length.
     A unit read with its earlier text, or with what its change replaced, takes that text as the revision held it and
     never the revision's name, so the answer stands while both texts do, whichever revision the change runs from. A
-    cited section compared for the passages depending on it takes those words before its earlier text. The same section
-    can be a rule the check enforces, compared by the same texts, and an answer to the one is none to the other."""
+    cited section compared for the passages depending on it takes those words before its earlier text. The same
+    section can be a rule the check enforces, compared by the same texts, and an answer to the one is none to the other."""
     _, method, enforced = held[check]
     digest = hashlib.sha256()
     with_ = texts.text(place) if place else ""
@@ -269,7 +269,7 @@ def key_of(check, unit, place):
 
 
 def asked_of(texts, passage):
-    """-> what the search by meaning is asked for a passage, `path:first-last`: the passage in its own words, a citation's
+    """-> what the search by meaning is asked for a passage, `path:first-last`: the passage in its own words, a reference's
     link and a comment's marks left out. The search takes no question, so a passage closing on one is put as a
     statement of the rule answering it."""
     import search
@@ -286,7 +286,7 @@ def asked_of(texts, passage):
 def same_saying(root, texts, passages):
     """-> {(unit, place)} for Where a rule lives: each passage, `path:first-last`, asked of the search by meaning by
     its own text, which finds a rule restated where a section asked whole does not, and the first five places the
-    search gives outside the unit the passage stands in, a place citing the unit among them. Each is named by its
+    search gives outside the unit the passage stands in, a place referring to the unit among them. Each is named by its
     section, or by the record the match lies in where the section's own text is only the label its records stand
     under. A passage opening on that label is the first record's. The pair is the unit's, held once whichever side was
     asked."""
@@ -328,7 +328,7 @@ def same_saying(root, texts, passages):
 
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def cited_parts(root, texts, pairs):
-    """-> [(unit, passage)] for each file cited whole and passage citing it: the unit is the lines of the units of
+    """-> [(unit, passage)] for each file referred to whole and passage referring to it: the unit is the lines of the units of
     the file holding the first three places the search by meaning, asked by the passage in its own words and narrowed
     to the file, finds there; the file whole where the search finds none, as it does in a file it does not read."""
     import search
@@ -382,7 +382,7 @@ def holds_fixtures(path):
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 # what a comparison's unit is read with: a changed source's earlier text, and the text a unit's own change replaced
 EARLIER, REPLACED = "its text at the revision ", "the text its change replaced, at the revision "
-DEPENDING = ", for the passages depending on it"  # closes the place of a cited section's comparison, apart from a rule's
+DEPENDING = ", for the passages depending on it"  # closes the place of the comparison of a section referred to, apart from a rule's
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 READERS = "the tests reading it"  # what a fixture is read with: every test reading it, in the one judgment
 
@@ -390,7 +390,7 @@ READERS = "the tests reading it"  # what a fixture is read with: every test read
 def role_of(place):
     """-> how a judgment's unit is read: alone where nothing is read with it, or only what its own change replaced or
     the tests reading a fixture are; as the rule a check enforces, with the sections beneath it, where that rule is
-    read with its earlier text; and as a pair's side otherwise, a cited section read with its earlier text for the
+    read with its earlier text; and as a pair's side otherwise, a section referred to, read with its earlier text for the
     passages depending on it among them."""
     if not place or place == READERS or place.startswith(REPLACED):
         return "alone"
@@ -519,10 +519,10 @@ def judgments(root, texts, scope, base=None, comparisons=()):
             elif check == HOME_HOLDS:
                 if designs.is_working_file(place.split(" § ")[0]):
                     continue  # no audit reads a working file
-                unit, place = place, texts.annotated(unit)  # the cited section is the unit, read once with each passage citing it
-                if unit == spec_text.ROOT_INSTRUCTIONS:  # cited whole, the file is the part an audit reads
+                unit, place = place, texts.annotated(unit)  # the section referred to is the unit, read once with each passage referring to it
+                if unit == spec_text.ROOT_INSTRUCTIONS:  # referred to whole, the file is the part an audit reads
                     unit = "%s:%s" % (unit, ",".join("%d-%d" % run for run in designs.ranges(set(texts.reached(unit)))))
-                parts = texts.place(unit)[0] == unit and len(texts.units_of(unit)) > 1  # a file cited whole
+                parts = texts.place(unit)[0] == unit and len(texts.units_of(unit)) > 1  # a file referred to whole
                 if not full and hit(unit) and not hit(place):
                     # the passage depends on text it did not see change, so the section's comparison decides it
                     for section in (stands(unit, place) if parts else [unit]):

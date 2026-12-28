@@ -145,7 +145,7 @@
       ```
 
   - **Fixture:** mooring-skill-citing-a-shared-step \
-    **Holds:** a skill file opening with front matter naming `moor-a-boat`, then a title and a Workflow section of one step citing the section Coming In of the harbor's shared steps \
+    **Holds:** a skill file opening with front matter naming `moor-a-boat`, then a title and a Workflow section of one step referring to the section Coming In of the harbor's shared steps \
     **Snippet:**
 
       ```markdown
@@ -162,7 +162,7 @@
       ```
 
   - **Fixture:** mooring-skill-citing-the-shared-steps-whole \
-    **Holds:** a skill file opening with front matter naming `moor-a-boat`, then a title and a Workflow section of one step citing the top section of the harbor's shared steps \
+    **Holds:** a skill file opening with front matter naming `moor-a-boat`, then a title and a Workflow section of one step referring to the top section of the harbor's shared steps \
     **Snippet:**
 
       ```markdown
@@ -179,7 +179,7 @@
       ```
 
   - **Fixture:** harbor-shared-steps \
-    **Holds:** a section The Harbor's Steps holding two steps, Coming In citing the step Tying Up, and Tying Up citing Coming In and `specs/methodology/moorings.md § Moorings` \
+    **Holds:** a section The Harbor's Steps holding two steps, Coming In referring to the step Tying Up, and Tying Up referring to Coming In and citing `specs/methodology/moorings.md § Moorings` \
     **Snippet:**
 
       ```markdown

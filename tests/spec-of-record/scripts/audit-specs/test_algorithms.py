@@ -125,7 +125,7 @@ def test_a_runs_when_leaving_out_the_record_nesting_what_runs_it_is_reported(fix
 @pytest.mark.reads("audit-constructs-algorithms.md", "ration-naming-a-bed-that-runs-nothing")
 def test_a_runs_when_citing_a_record_whose_construct_does_not_run_it_is_reported(fixtures):
     assert findings(fixtures, "ration-naming-a-bed-that-runs-nothing") == [
-        (RULE, 51, "a Runs When citing a construct that does not run it: § Beds, line 35")]
+        (RULE, 51, "a Runs When referring to a construct that does not run it: § Beds, line 35")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
@@ -149,7 +149,7 @@ def test_an_algorithm_nested_beneath_a_record_is_run_by_what_cites_the_record(fi
         ("morning-watering-running-a-step", [
             (RULE, 14, "a run citing no Algorithm or Decision Table: `§ Watering Ration [Step: 1]`")]),
         ("ration-run-when-a-step-comes", [
-            (RULE, 21, "a Runs When citing a part of a construct, which does not run it: § Morning Watering [Step: 1]")]),
+            (RULE, 21, "a Runs When referring to a part of a construct, which does not run it: § Morning Watering [Step: 1]")]),
     ]
 ])
 def test_a_step_cited_as_what_is_run_or_what_runs_is_reported(fixtures, key, found):

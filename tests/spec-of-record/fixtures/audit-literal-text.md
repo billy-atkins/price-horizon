@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** literal-text-in-single-backticks \
-    **Holds:** a Markdown file on a bakery with one-backtick literal text and a section citation, two keyed citations whose values contain runs of one or two backticks, and fenced and indented code containing double backticks \
+    **Holds:** a Markdown file on a bakery with one-backtick literal text and a section's Spec of Record address, two keyed Spec of Record addresses whose values contain runs of one or two backticks, and fenced and indented code containing double backticks \
     **Snippet:**
 
       ````markdown
@@ -36,7 +36,7 @@
       ```
 
   - **Fixture:** literal-text-citation-in-double-backticks \
-    **Holds:** a Markdown file on a bakery whose second paragraph holds a citation of a section in two backticks, its text holding no backtick \
+    **Holds:** a Markdown file on a bakery whose second paragraph holds a section's Spec of Record address in two backticks, its text holding no backtick \
     **Snippet:**
 
       ```markdown
@@ -48,7 +48,7 @@
       ```
 
   - **Fixture:** literal-citation-heading \
-    **Holds:** a Markdown file on a bakery with the citation holding a backtick in its heading title \
+    **Holds:** a Markdown file on a bakery with the Spec of Record address holding a backtick in its heading title \
     **Snippet:**
 
       ```markdown
@@ -60,7 +60,7 @@
       ```
 
   - **Fixture:** literal-citation-key-name \
-    **Holds:** a Markdown file on a bakery with the citation holding a backtick in a key name \
+    **Holds:** a Markdown file on a bakery with the Spec of Record address holding a backtick in a key name \
     **Snippet:**
 
       ```markdown
@@ -72,7 +72,7 @@
       ```
 
   - **Fixture:** literal-citation-heading-and-value \
-    **Holds:** a Markdown file on a bakery with the citation holding backticks in its heading title and in a key value \
+    **Holds:** a Markdown file on a bakery with the Spec of Record address holding backticks in its heading title and in a key value \
     **Snippet:**
 
       ```markdown
@@ -84,7 +84,7 @@
       ```
 
   - **Fixture:** literal-citation-wrapped-key-value \
-    **Holds:** a bakery citation split before its selector, with two backticks around a span whose key value contains a single backtick run \
+    **Holds:** a bakery Spec of Record address split before its selector, with two backticks around a span whose key value contains a single backtick run \
     **Snippet:**
 
       ````markdown
@@ -95,7 +95,7 @@
       ````
 
   - **Fixture:** literal-citation-wrapped-excess-width \
-    **Holds:** a bakery citation split before its selector, with three backticks around a span whose key value contains a single backtick run \
+    **Holds:** a bakery Spec of Record address split before its selector, with three backticks around a span whose key value contains a single backtick run \
     **Snippet:**
 
       ````markdown
@@ -106,7 +106,7 @@
       ````
 
   - **Fixture:** literal-citation-excess-width \
-    **Holds:** a Markdown file on a bakery with the citation in three backticks around a key value whose longest run has one backtick \
+    **Holds:** a Markdown file on a bakery with the Spec of Record address in three backticks around a key value whose longest run has one backtick \
     **Snippet:**
 
       ````markdown
@@ -118,7 +118,7 @@
       ````
 
   - **Fixture:** literal-citation-narrow-key-value \
-    **Holds:** a bakery citation with two consecutive backticks in its selected Name and one backtick at each end \
+    **Holds:** a bakery Spec of Record address with two consecutive backticks in its selected Name and one backtick at each end \
     **Snippet:**
 
       ```markdown
@@ -128,7 +128,7 @@
       ```
 
   - **Fixture:** literal-citation-narrow-heading \
-    **Holds:** a bakery citation with two consecutive backticks in its heading and one backtick at each end \
+    **Holds:** a bakery Spec of Record address with two consecutive backticks in its heading and one backtick at each end \
     **Snippet:**
 
       ```markdown
@@ -138,7 +138,7 @@
       ```
 
   - **Fixture:** literal-citation-wrapped-target \
-    **Holds:** a harbor file citing its Berths table across two lines, selecting the East row and then an absent West row \
+    **Holds:** a harbor file referring to its Berths table across two lines, selecting the East row and then an absent West row \
     **Snippet:**
 
       ```markdown

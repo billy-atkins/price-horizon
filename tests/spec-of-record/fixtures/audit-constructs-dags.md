@@ -207,7 +207,7 @@
       ```
 
   - **Fixture:** bed-care-run-by-a-beds-machine \
-    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting a State Machine whose state open is worked by the Bed Care; and Bed Care, a DAG of one task whose Runs When cites that record \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting a State Machine whose state open is worked by the Bed Care; and Bed Care, a DAG of one task whose Runs When refers to that record \
     **Snippet:**
 
       ```markdown

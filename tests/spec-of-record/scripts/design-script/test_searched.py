@@ -470,9 +470,9 @@ def test_research_leaving_a_place_or_a_file_out_is_reported(fixtures, work, monk
 
 
 APPLICATION_FILE = "specs/application/ferry.md"
-MAINLAND = "its Impact on the Application Specs cites the steer research-the-mainland, which its Steering Decisions do not hold"
+MAINLAND = "its Impact on the Application Specs names the steer research-the-mainland, which its Steering Decisions do not hold"
 UNCITED = ("its Steering Decisions hold the steer research-the-island, whose Changes holds `application research`, which its "
-           "Impact on the Application Specs does not cite")
+           "Impact on the Application Specs does not name")
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
@@ -480,11 +480,11 @@ UNCITED = ("its Steering Decisions hold the steer research-the-island, whose Cha
 @pytest.mark.parametrize("design, said", [
     # a canon design whose user chose no research of the application: its bound leaves the application's file out
     pytest.param("ferry-canon-design-choosing-no-research", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-choosing-no-research")]),
-    # the user's choice, cited from the Impact: the bound takes the application's file in, which the research left out
+    # the user's choice, named from the Impact: the bound takes the application's file in, which the research left out
     pytest.param("ferry-canon-design-researching-the-application",
                  ["the Searches by terms naming the goal %s were narrowed to paths that together leave out `%s`" % (GOAL, APPLICATION_FILE)],
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-researching-the-application")]),
-    # a steer cited that the design does not hold chooses nothing, so the bound leaves the application's file out
+    # a steer named that the design does not hold chooses nothing, so the bound leaves the application's file out
     pytest.param("ferry-canon-design-citing-a-steer-not-held", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-citing-a-steer-not-held")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -500,15 +500,15 @@ def test_canon_design_sweep_is_bounded_by_the_users_choice_to_research_the_appli
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("design, said", [
-    # the choice cited from the Impact, held beside the part its research changes
+    # the choice named from the Impact, held beside the part its research changes
     pytest.param("ferry-canon-design-researching-the-application", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-researching-the-application")]),
-    # a steer cited that the design does not hold is refused, as is the held steer it leaves uncited
+    # a steer named that the design does not hold is refused, as is the held steer it leaves unnamed
     pytest.param("ferry-canon-design-citing-a-steer-not-held", [UNCITED, MAINLAND], marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-citing-a-steer-not-held")]),
-    # a steer recording another call cited as the choice is refused
+    # a steer recording another call named as the choice is refused
     pytest.param("ferry-canon-design-citing-a-steer-of-the-steps",
-                 ["its Impact on the Application Specs cites the steer research-the-island, whose Changes holds no `application research`"],
+                 ["its Impact on the Application Specs names the steer research-the-island, whose Changes holds no `application research`"],
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-citing-a-steer-of-the-steps")]),
-    # a steer recording the choice that the Impact does not cite is refused
+    # a steer recording the choice that the Impact does not name is refused
     pytest.param("ferry-canon-design-holding-research-uncited", [UNCITED], marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-holding-research-uncited")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")

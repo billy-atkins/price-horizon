@@ -273,7 +273,7 @@ Before examining additional places, record in Impacts the reading [`specs/method
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Revision | false | true | | text | For an audit, it is the hexadecimal SHA-256 digest of the operative and fixture files in path order. Each file gives its UTF-8 path, then its content. Each of the two is preceded by its length, eight bytes, big-endian. UTF-8 text without a null byte is read with LF endings. For an applied self-review and each of its passes, it is a JSON object keyed by each of its units' citations. Each unit's value is its digest as its assignment was prepared, made as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp § The Digest a Unit Takes`](/specs/methodology/working-files/checks-report/reports-stamp.md#the-digest-a-unit-takes) has one made. A unit no longer standing has null |
+| Revision | false | true | | text | For an audit, it is the hexadecimal SHA-256 digest of the operative and fixture files in path order. Each file gives its UTF-8 path, then its content. Each of the two is preceded by its length, eight bytes, big-endian. UTF-8 text without a null byte is read with LF endings. For an applied self-review and each of its passes, it is a JSON object keyed by the Spec of Record address of each of its units. Each unit's value is its digest as its assignment was prepared, made as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp § The Digest a Unit Takes`](/specs/methodology/working-files/checks-report/reports-stamp.md#the-digest-a-unit-takes) has one made. A unit no longer standing has null |
 | Scope | false | true | | text | JSON array, sorted by name, of what this section's table gives the check |
 | Base Revision | false | in a targeted run's assignment only | | text | the revision the run's change is read from, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-runs-change-is-read-against) has the change read |
 | Accounted By | false | in a targeted code run's assignment where a full code audit of the same apply stands settled only | | text | the report of that full code audit, which accounts for the units the assignment leaves it |
@@ -304,7 +304,7 @@ An Affected Requirement is one requirement a changed rule affects, with the read
 |---|---|---|---|---|---|
 | Requirement | true | true | | text | the requirement the changed rule affects |
 | Searches | false | true | | text | the population to read. The full population is `"all"`. A bounded one, even with zero matches, is an array of one or more complete searches. Each search is an object whose lowercase keys give the Kind, Query and Target of [`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search). Its Target is the current operative files or, where applicable, the current fixtures. A term uses the default matching. The searches cover the relevant targets in full, which no ranked search does, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#reading-a-search) has it |
-| Examined | false | true | | text | an array of the distinct places read for the requirement. For searches, each is named by the search's place citation. For `"all"`, each is named by the check's ordinary unit identifier |
+| Examined | false | true | | text | an array of the distinct places read for the requirement. For searches, each is named by the Spec of Record address the search gives the place. For `"all"`, each is named by the check's ordinary unit identifier |
 
 ### Audit Case Result
 
@@ -369,7 +369,7 @@ A cited section read as one side of a pair is read as [`specs/methodology/semant
 |---|---|---|---|---|---|
 | Fingerprint | false | true | | text | the fingerprint of the text the answer was given on |
 | Share | false | true | | text | the share whose reader gave the answer, by its file's path |
-| Judgment | false | true | | text | the check, the unit and, for a pair, the place read with it, each place by its citation |
+| Judgment | false | true | | text | the check, the unit and, for a pair, the place read with it, each place by its Spec of Record address |
 | Result | false | true | | "satisfied", "finding" | the reader's answer: the unit meets the check or breaches it |
 | Basis | false | unless Result is "satisfied" | | text | for a finding, the rule broken, the place breaking it and the evidence |
 | Further | false | false | none | text | each `further` line its reader wrote following from the judgment, a list, one line's check and searches to an item, as [`§ Check Evidence § Audit Hand-Back § A Reader's Answers`](#a-readers-answers) gives the line |
@@ -403,5 +403,5 @@ The text a fingerprint takes in beside the unit's is decided by the kind of judg
 | "a pair" | the text of the place read with the unit |
 | "a unit read with its earlier text", "a unit read with what its change replaced" | that text as the revision held it |
 | "a cited section compared for the passages depending on it" | the words `, for the passages depending on it`, a line feed, then the section's earlier text as the revision held it. So this comparison and one of the same section as a check's rule never share a fingerprint |
-| "a fixture read with its tests" | the text of every test reading the fixture, in the order of the tests' citations, joined by line feeds |
+| "a fixture read with its tests" | the text of every test reading the fixture, in the order of the tests' Spec of Record addresses, joined by line feeds |
 | "any other" | empty |

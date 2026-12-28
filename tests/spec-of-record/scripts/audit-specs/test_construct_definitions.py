@@ -259,7 +259,7 @@ def test_a_constraint_closing_with_a_why_column_has_its_rules_read(fixtures):
     assert instance_findings(fixtures, "allotment-rules-with-a-why-column-and-an-unfinished-rule", ALLOTMENTS) == [
         (CONSTRAINT, 28, "a rule: an expression in no form FEEL has: no FEEL expression at: the end"),
         (CONSTRAINT, 29, "a rule: a name no fact declares: rainfall"),
-        (CONSTRAINT, 30, "an Applies To that is neither `always` nor `after` or `before` a citation: weekly")]
+        (CONSTRAINT, 30, "an Applies To that is neither `always` nor `after` or `before` a reference: weekly")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct

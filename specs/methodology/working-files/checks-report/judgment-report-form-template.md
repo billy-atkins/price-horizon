@@ -9,7 +9,7 @@
 
 **Design Version:** {the version of the design the check read, as the design's header gave it when the check began, or `0.1.0` where the header leaves it out ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Reads:**
-  - {a place the check read, one to an item, or `none` alone where it read nothing ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
+  - {the Spec of Record address of a place the check read, one to an item, or `none` alone where it read nothing ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
 
 ## Findings
 
@@ -60,7 +60,7 @@
       - {the Name of a design goal the search serves, one to an item, or `none` alone where [`specs/methodology/working-files/checks-report/search.md § Search § When Goals Holds None`](/specs/methodology/working-files/checks-report/search.md#when-goals-holds-none) gives it}
 
     **Kind:** {the kind of search made ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
-    **Query:** {what was asked, as it was given to the search: a citation, a term, a structure with its name, a passage or, for a search by pattern, a regular expression ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
+    **Query:** {what was asked, as it was given to the search: a Spec of Record address, a term, a structure with its name, a passage or, for a search by pattern, a regular expression ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Exact:** {left out where it is `false`: whether a search by terms was asked for exact, as [`specs/methodology/working-files/checks-report/search.md § Search § Who Asks for Exact`](/specs/methodology/working-files/checks-report/search.md#who-asks-for-exact) decides} \
     **Target:** {left out where it is `current-operative-files`: the target the search was run with, as [`specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`](/specs/methodology/working-files/checks-report/search.md#which-target-a-search-asks) decides} \
     **Commit:** {left out where it is none: the full name of the commit the search was asked to read, as its result holds it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
@@ -70,7 +70,7 @@
     **Ranking Part:** {kept where the Kind is `meaning`: the part of the ranking read, as the search's result states it ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Snapshot:** {the snapshot code the search's result carried ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))} \
     **Places:**
-      - {a place the search gave, one to an item, or `none` alone where it gave none ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
+      - {the Spec of Record address of a place the search gave, one to an item, or `none` alone where it gave none ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search))}
 
 ## Traces
 
@@ -78,7 +78,7 @@
 
 **Records:**
   - **Trace:** {its key ([`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace))} \
-    **Mechanism:** {the mechanism traced or asked of, cited by the section holding it ([`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace))} \
+    **Mechanism:** {the mechanism traced or asked of, referred to by the Spec of Record address of the section holding it ([`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace))} \
     **Paths:**
       - **Path:** {kept where the report lies over applied work: the path's name ([`specs/methodology/working-files/checks-report/trace.md § Trace Path § How a Path Is Named`](/specs/methodology/working-files/checks-report/trace.md#how-a-path-is-named))} \
         **Result:** {what the path does, and whether it upholds what its check judges the mechanism against ([`specs/methodology/working-files/checks-report/trace.md § Trace Path`](/specs/methodology/working-files/checks-report/trace.md#trace-path))}

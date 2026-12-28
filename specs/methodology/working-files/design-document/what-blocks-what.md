@@ -34,7 +34,7 @@ A design past its framing may come to name an unfinished design. [`§ What Block
 
 **A finished design.** A design finishes as its Status enters complete or abandoned ([`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through)). As it finishes, its builder archives it by the design script's `--archive-design`, a complete design once its changes are committed. The action deletes the design's folder under `.ai/tmp/` whole, none of it archived. Then it moves the design document to the `archive/` beneath its plans folder, which keeps its record of what was decided and why. What it refuses is as [`§ What Blocks What § Whether a Design Is Archived`](#whether-a-design-is-archived) has it. The action does all of this, so no agent deletes a design's files by hand. No design reads a finished design for anything but its Status. An archived design stands in no plans folder, so every design naming it reads it as gone. `--show-workstack` lists each finished design not yet archived, to be archived. When a design is abandoned, each open design it spawned goes on as a design of its own, or is abandoned with it, as the user decides. A Spawned By naming a design since archived or deleted stays, as the spawned design's history.
 
-The user chooses whether to archive each brief the design cites, as [`§ What Blocks What § Cited Briefs`](#cited-briefs) has the choice asked. The design's own archiving waits on no such choice.
+The user chooses whether to archive each brief the design refers to, as [`§ What Blocks What § Briefs a Design Refers To`](#briefs-a-design-refers-to) has the choice asked. The design's own archiving waits on no such choice.
 
 ### Coming to Name an Unfinished Design
 
@@ -75,9 +75,9 @@ A design whose frame is agreed may come to name an unfinished design in its Depe
 
 Where it refuses, it moves and deletes nothing.
 
-### Cited Briefs
+### Briefs a Design Refers To
 
-The builder decides what to do about each distinct brief the design cites. It takes in each script result and the user's answer as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. What is due next is decided by its answers to the questions:
+The builder decides what to do about each distinct brief the design refers to. It takes in each script result and the user's answer as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. What is due next is decided by its answers to the questions:
 - **Complete?** Whether the design finished as complete.
 - **Active match?** Whether the lookup in [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs`](/specs/methodology/working-files/kinds-of-working-file.md#briefs) returned a `Selection`.
 - **Choice.** Whether the user has yet to be asked, chose to archive this brief or gave no such approval, an ask left unanswered among them. The builder may ask about several briefs together.

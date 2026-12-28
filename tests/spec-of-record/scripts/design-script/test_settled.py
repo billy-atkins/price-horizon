@@ -325,6 +325,30 @@ def test_settling_reads_leaving_out_the_evidence_are_reported(fixtures, work, mo
     assert "its Settling Reads leave out %s, a place the Evidence of a marked Finding names" % FERRY in out
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-naming-a-folder-its-file-unjudged")
+def test_file_beneath_a_named_folder_that_nobody_judged_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
+    out = refused(work, fixtures, monkeypatch, capsys, action, heading, "review-taken-up-naming-a-folder-its-file-unjudged")
+    assert "its Settling Reads leave out `docs/guide.md`, a file beneath `docs`, a folder the Evidence of a marked Finding names" in out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-naming-a-folder-its-file-read")
+def test_named_folder_is_covered_by_its_readable_files(fixtures, work, monkeypatch, capsys):
+    root = settled(work, fixtures, "review-taken-up-naming-a-folder-its-file-read")
+    (root / "docs/chart.bin").write_bytes(b"\xff\xfe\x00\x81\x8d")
+    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
+    assert "0 problems" in capsys.readouterr().out
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
@@ -352,7 +376,7 @@ def test_builders_part_out_of_its_form_is_reported(fixtures, work, monkeypatch, 
     for report, said, rule in [
         ("review-taken-up-its-tactical-fix-naming-a-search-by-meaning", ["Cause times-by-season's tactical fix names Search each-season-named, a search by meaning, which gives a part of a ranking and never every place its defect stands in",
       "Cause times-by-season's tactical fix leaves out %s, a place its Search found" % FERRY], "tactical-fixes-cover-their-searches"),
-        ("review-taken-up-its-tactical-fix-citing-a-search-not-held", ["Cause times-by-season's Proposed Change cites a Search the report does not hold: no-such-search"], "report-keys-name-records"),
+        ("review-taken-up-its-tactical-fix-citing-a-search-not-held", ["Cause times-by-season's Proposed Change names a Search the report does not hold: no-such-search"], "report-keys-name-records"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -422,7 +446,7 @@ def test_second_round_leaving_the_first_out_or_stating_its_order_is_reported(fix
 @pytest.mark.parametrize("report, said", [
     pytest.param("second-review-taken-up-landing-on-the-first", None, marks=[pytest.mark.passes, pytest.mark.reads(
         "design-script-settled.md", "second-review-taken-up-landing-on-the-first")]),
-    pytest.param("second-review-taken-up-listing-no-earlier-report", "it cites `%s § Causes [Cause: times-by-season]`, in a report no entry" % REVIEW,
+    pytest.param("second-review-taken-up-listing-no-earlier-report", "it names `%s § Causes [Cause: times-by-season]`, in a report no entry" % REVIEW,
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-settled.md", "second-review-taken-up-listing-no-earlier-report")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -496,7 +520,7 @@ def test_recheck_uses_only_the_judgments_recorded_by_its_round(fixtures, work, m
 @pytest.mark.parametrize("said", [
     pytest.param(said, id=rule, marks=pytest.mark.reports("--check-settled-report", rule))
     for said, rule in [
-        ("Settlement winter-hours, settled with the round, cites no Cause", "report-in-its-form"),
+        ("Settlement winter-hours, settled with the round, names no Cause", "report-in-its-form"),
         ("names winter-crossing in its Settles, a finding its change does not settle", "orders-follow-their-lineage"),
     ]
 ])
@@ -522,7 +546,7 @@ def test_judgment_citing_no_cause_of_its_round_is_reported(fixtures, work, monke
 @pytest.mark.parametrize("said", [
     pytest.param(said, id=rule, marks=pytest.mark.reports("--check-settled-report", rule))
     for said, rule in [
-        ("Settlement winter-hours, settled with the round, cites no Cause", "report-in-its-form"),
+        ("Settlement winter-hours, settled with the round, names no Cause", "report-in-its-form"),
         ("names winter-crossing in its Settles, a finding its change does not settle", "orders-follow-their-lineage"),
     ]
 ])
@@ -729,7 +753,7 @@ def test_round_with_no_causes_refuses_a_judgments_citation(fixtures, work, monke
         assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
     project(work, fixtures, {"winter-judgment-adversarial-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
-    assert "Settlement winter-hours, settled with the round, cites a Cause although the round holds no Causes" in capsys.readouterr().out
+    assert "Settlement winter-hours, settled with the round, names a Cause although the round holds no Causes" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]

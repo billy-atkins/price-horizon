@@ -1,11 +1,11 @@
-"""The audit's check of the section sign: each stands inside a backtick span, a citation's or any other, and one
+"""The audit's check of the section sign: each stands inside a backtick span, a Spec of Record address's or any other, and one
 outside every span, in prose or in a table, is reported, while a fenced block is left aside."""
 import pytest
 
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -16,7 +16,7 @@ def test_section_signs_in_backticks_pass(fixtures, key):
     assert spec_checks.loose_section_findings("specs/harbor.md", fixtures[key]) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [

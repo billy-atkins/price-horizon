@@ -49,7 +49,7 @@ def test_shorthand_names_the_one_operative_file_of_its_name(fixtures, work, monk
     root = holding_a_fixture_file(work, fixtures, **{"ferry-design-citing-the-guide-in-shorthand": DESIGN})
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "2 citations, 0 broken" in out and "ok        guide.md" in out and "ambiguous" not in out
+    assert "2 references, 0 broken" in out and "ok        guide.md" in out and "ambiguous" not in out
 
 
 @pytest.mark.action("--check-scope")

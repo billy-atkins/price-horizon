@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** ferry-diagnosis-holding-no-scope \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, and no Scope part \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, and no Scope part \
     **Snippet:**
 
       ```markdown
@@ -30,7 +30,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-scope-holding-no-answer \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, and a Scope holding its Question alone \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, and a Scope holding its Question alone \
     **Snippet:**
 
       ```markdown
@@ -62,7 +62,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-naming-the-fourth-reassessment \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide whose Design Reassessment is design-reassessment-4, one Flaw citing a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide whose Design Reassessment is design-reassessment-4, one Flaw referring to a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -95,7 +95,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-naming-another-root-cause \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, one-season-assumed, the Flaw naming the Root Cause another-cause, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, one-season-assumed, the Flaw naming the Root Cause another-cause, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -128,7 +128,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-perhaps-still-applying \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies perhaps, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies perhaps, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -161,7 +161,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-resolved \
-    **Holds:** the first diagnosis citing the logged adversarial review, the winter finding resolved with a reason \
+    **Holds:** the first diagnosis referring to the logged adversarial review, the winter finding resolved with a reason \
     **Snippet:**
 
       ```markdown
@@ -195,7 +195,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-contradictory-reason \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies true and a Why Not, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies true and a Why Not, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -229,7 +229,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-no-longer-applying \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies false and no Why Not, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies false and no Why Not, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -262,7 +262,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-root-cause-holding-no-account \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Root Cause holding its Question and Description and no Account, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Root Cause holding its Question and Description and no Account, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -320,7 +320,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-citing-another-finding \
-    **Holds:** the first diagnosis citing the logged adversarial review, another finding substituted for the retained winter finding \
+    **Holds:** the first diagnosis referring to the logged adversarial review, another finding substituted for the retained winter finding \
     **Snippet:**
 
       ```markdown
@@ -2546,7 +2546,7 @@
       ```
 
   - **Fixture:** ferry-failed-at-reading-1 \
-    **Holds:** the third self-review of the ferry design with one retained implementation flaw about winter hours citing applied-reading-1 \
+    **Holds:** the third self-review of the ferry design with one retained implementation flaw about winter hours referring to applied-reading-1 \
     **Snippet:**
 
       ```markdown
@@ -2578,7 +2578,7 @@
       ```
 
   - **Fixture:** ferry-failed-at-reading-2 \
-    **Holds:** the third self-review of the ferry design with one retained implementation flaw about winter hours citing applied-reading-2 \
+    **Holds:** the third self-review of the ferry design with one retained implementation flaw about winter hours referring to applied-reading-2 \
     **Snippet:**
 
       ```markdown
@@ -2631,7 +2631,7 @@
       ```
 
   - **Fixture:** ferry-completed-pass-2 \
-    **Holds:** the validated self-review 2 of the ferry design citing applied-reading-1 before any failed pass \
+    **Holds:** the validated self-review 2 of the ferry design referring to applied-reading-1 before any failed pass \
     **Snippet:**
 
       ```markdown
@@ -2652,7 +2652,7 @@
       ```
 
   - **Fixture:** ferry-completed-pass-4 \
-    **Holds:** the validated self-review 4 of the ferry design citing applied-reading-3 with verification of the winter crossing finding recovered after restart \
+    **Holds:** the validated self-review 4 of the ferry design referring to applied-reading-3 with verification of the winter crossing finding recovered after restart \
     **Snippet:**
 
       ```markdown

@@ -67,7 +67,7 @@ Each row names one of the design's sub-scopes and the sub-scopes downstream of i
 | Core canon changed? | Skills changed? | Application specs changed? | Documentation changed? | Other files changed? | Sub-scopes | Why |
 |---|---|---|---|---|---|---|
 | true | - | - | - | - | `core-canon`, `skills`, `documentation`, `other` | The core canon's rules govern every file of every other sub-scope. The application specs are left out, since a canon change edits none of them, as [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it |
-| - | true | - | - | - | `skills`, `core-canon` | The core canon cites the skills' steps |
+| - | true | - | - | - | `skills`, `core-canon` | The core canon refers to the skills' steps |
 | - | - | true | - | - | `application-specs` | |
 | - | - | - | true | - | `documentation` | |
 | - | - | - | - | true | `other` | |

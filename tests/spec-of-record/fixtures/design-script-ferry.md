@@ -31,7 +31,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment: one Flaw citing a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment: one Flaw referring to a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown

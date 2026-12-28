@@ -1,6 +1,6 @@
 ---
 name: search-spec-of-record-scope
-description: Search the files of Spec of Record's scope and the code for where something is. Use to find every place citing a section, a keyed part or a file, before retitling or moving it. Use it for every cited section with the places citing it, or for the lines a citation names. Use it for every use of a term, a phrase or an identifier in any form. Use it for the units of code that define, call, construct, extend or implement a name, or carry an annotation. Use it to check whether a fact already has a home or a rule is stated twice, by finding the places that say the same thing in other words. Use it to find every place a flaw in formatting or structure stands. It answers over the operative files as they stand unless you name another target, such as a commit's files, the tests' fixture files or working files you name. Use it before writing a regular expression of your own, which matches a mention as readily as a citation and finds no passage worded differently.
+description: Search the files of Spec of Record's scope and the code for where something is. Use to find every place referring to a section, a keyed part or a file, before retitling or moving it. Use it for every section referred to with the places referring to it, or for the lines a Spec of Record address names. Use it for every use of a term, a phrase or an identifier in any form. Use it for the units of code that define, call, construct, extend or implement a name, or carry an annotation. Use it to check whether a fact already has a home or a rule is stated twice, by finding the places that say the same thing in other words. Use it to find every place a flaw in formatting or structure stands. It answers over the operative files as they stand unless you name another target, such as a commit's files, the tests' fixture files or working files you name. Use it before writing a regular expression of your own, which matches a mention as readily as a reference and finds no passage worded differently.
 ---
 
 # Searching Spec of Record's scope
@@ -8,8 +8,8 @@ description: Search the files of Spec of Record's scope and the code for where s
 A change to a fact reaches every place citing it, and `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` has a fact live in one home with every other place citing that home. So most of what a change reaches is found by asking who cites a place. This skill answers that question, and the others its kinds of search give, from an index of the files, by its script.
 
 Rules of the methodology send an agent here:
-- **A heading retitled.** Its title and every citation naming it change in the same edit (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`). The search lists the places citing it.
-- **A change's zoom-out.** It reaches every passage citing what the change touches, and every passage still stating what the change replaced (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`). The search lists the citing passages, and ranks candidates for the passages still stating what was replaced.
+- **A heading retitled.** Its title and every reference naming it change in the same edit (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`). The search lists the places referring to it.
+- **A change's zoom-out.** It reaches every passage referring to what the change touches, and every passage still stating what the change replaced (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`). The search lists the referring passages, and ranks candidates for the passages still stating what was replaced.
 
 The search's code is `.ai/skills/lib/search.py`, shared code. Another skill's script asks through it, and this skill's script runs it for an agent. `§ Where its output goes § The serving process` says what answers a search. The search knows nothing of who asked. `§ Workflow` says what a search by meaning sets apart. `§ What a search by meaning does not find` says what it leaves unranked.
 
@@ -26,15 +26,15 @@ Launch the script as `specs/methodology/skills/registered-skills.md § Registere
 
 | Kind | Action | Finds |
 |---|---|---|
-| citers | `--show-citers` | the places citing a section, a keyed part or a file |
-| cited sections | `--show-cited-sections` | the sections, keyed parts and files cited, with the places citing each |
-| lines | `--show-lines` | the lines a citation names |
+| citers | `--show-citers` | the places referring to a section, a keyed part or a file |
+| cited sections | `--show-cited-sections` | the sections, keyed parts and files referred to, with the places referring to each |
+| lines | `--show-lines` | the lines a Spec of Record address names |
 | terms | `--show-term-uses` | the uses of a word, a phrase or an identifier |
 | code structure | `--show-code-structure` | the units of code whose syntax shows a structure, for a name |
-| meaning | `--show-similar-passages` | the places saying the same as a passage, or as a cited section, in other words |
+| meaning | `--show-similar-passages` | the places saying the same as a passage, or as a section named by its Spec of Record address, in other words |
 | pattern | `--show-pattern-matches` | the places a regular expression matches |
 
-Use `--show-pattern-matches` only as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked` allows a regular expression, for a flaw such as a doubled space or a citation broken across lines. A term, a citer and a structure each have a search of their own.
+Use `--show-pattern-matches` only as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked` allows a regular expression, for a flaw such as a doubled space or a Spec of Record address broken across lines. A term, a citer and a structure each have a search of their own.
 
 A search by terms finds a phrase's words in whatever form each takes, in their order. How it finds them:
 - **Together.** The words stand one after another.
@@ -68,7 +68,7 @@ A search of the working files is refused where it is given no path. It takes a p
 
 **Choose the target a design's work asks of.** Take it from `specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`. Where that section has the search name a commit, name it with `--commit`.
 
-**Run the script from the project root, or from a copy of the project's files to search the copy.** Give the citation, the term, the passage or the expression in quotes. See example `§ Workflow § Example of selecting a search operation`. Name with `--output` the file the search writes its answer to, which every search of places requires. Its places then never enter your context until you read them. `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder` says where to put that file. `§ Where its output goes` says what the search does with it.
+**Run the script from the project root, or from a copy of the project's files to search the copy.** Give the Spec of Record address, the term, the passage or the expression in quotes. See example `§ Workflow § Example of selecting a search operation`. Name with `--output` the file the search writes its answer to, which every search of places requires. Its places then never enter your context until you read them. `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder` says where to put that file. `§ Where its output goes` says what the search does with it.
 
 To stop the project's serving process, run the script with `--dispose-serving-process`, from the project root:
 
@@ -78,7 +78,7 @@ python <skill-dir>/scripts/search-spec-of-record-scope.py --dispose-serving-proc
 
 What a dispose does is as `§ Where its output goes § The serving process` has it. Once the command returns, no process the search started stands in the project's serving folder, so the folder can be removed at once.
 
-`--paths` takes files and folders, and the search then answers over those alone. `--exact` asks a search by terms for exact, and no other kind of search takes it. A citation is given as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form` writes one for a place in another file, without its backticks, and loose white space in it is squeezed. A structure is one of `defines`, `calls`, `constructs`, `extends`, `implements`, `references` and `annotated-with`.
+`--paths` takes files and folders, and the search then answers over those alone. `--exact` asks a search by terms for exact, and no other kind of search takes it. A Spec of Record address is given as `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form` writes one for a place in another file, without its backticks, and loose white space in it is squeezed. A structure is one of `defines`, `calls`, `constructs`, `extends`, `implements`, `references` and `annotated-with`.
 
 **Read the result's file when you choose, and as much of it as you need.** The script prints where it wrote the file and the count of its places. It then prints whether they are every place or a part of a ranking. For a search by code structure it prints instead whether the Coverage is verified, unverified or incomplete, and a line for each gap. It never prints the places themselves. Where it found no place, it prints the notes saying why. Take in what the result says as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The file holds every place, in the form `§ Search Result` states. A place is a place to read and never a finding. If the result file is missing, ask the same search again. The search gives the answer it kept where `§ Where its output goes` has it still stand, and computes a fresh one otherwise.
 
@@ -91,30 +91,30 @@ What the code does not show:
 - **The operative files behind a search of the working files.** The code of such a search never stands for the operative files the search reads its places against.
 
 **Read where a question named nothing.** The search tells its caller where a question names nothing to ask of. What names nothing:
-- a citation that names no place among the files the search reads;
+- a Spec of Record address that names no place among the files the search reads;
 - a term or a passage that reduces to no word;
 - a path the search is narrowed to under which no file of its target stands.
 
 The rest of the answer stands, and no place is given for what names nothing. The result's Notes say which case it is and of what. The script prints a line for each. A script calling the search reads them from the result it is given. Take in what they say as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
-**Read where each place stands.** Each place is written in the form `§ A Place` states: a citation with its lines, and what its lines stand in. A caller that wants no place of a given section, none beneath it, or none in a table tells them by this and leaves them out itself.
+**Read where each place stands.** Each place is written in the form `§ A Place` states: a Spec of Record address with its lines, and what its lines stand in. A caller that wants no place of a given section, none beneath it, or none in a table tells them by this and leaves them out itself.
 
 **Read a citation with the rule that uses it.** A local rule can leave its general obligation at the single home that states it (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). At the point of use, that obligation contributes to what the local statement means (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`). `§ Workflow § A Citation's Search Evidence` says what a citation adds to a search by meaning.
 
 **Read more of a ranking where you need it.** A search by meaning ranks each sentence as well as each passage, and gives the passage a sentence stands in. A place it leaves out may still say the same thing. `--limit` says how many places it gives. Without it, the search gives twenty. `--start` says the place of the ranking it gives them from. Without it, that is the start of the ranking. Parts asked one after another make up the one ranking, no place twice and none missed, while the files stand as they do. A caller that will leave places out asks for more. A caller that has read a part asks for the part after it.
 
-**Ask a search by meaning with a statement.** `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked` has it asked so. See example `§ Workflow § Example of finding the lending rule for unpaid charges`. Asked a passage closing on a question, the search ranks nothing and writes no result. It stops as a usage error, telling you that it ranks by wording and to ask again in the words a rule answering the question would use. Take in that refusal as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in, then ask again as it says. See example `§ Workflow § Example of asking a ranked search a question`. A passage holding a question within it and closing on a statement is ranked as any other, and so is a section's citation.
+**Ask a search by meaning with a statement.** `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked` has it asked so. See example `§ Workflow § Example of finding the lending rule for unpaid charges`. Asked a passage closing on a question, the search ranks nothing and writes no result. It stops as a usage error, telling you that it ranks by wording and to ask again in the words a rule answering the question would use. Take in that refusal as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in, then ask again as it says. See example `§ Workflow § Example of asking a ranked search a question`. A passage holding a question within it and closing on a statement is ranked as any other, and so is a section's Spec of Record address.
 
-**Know what a search by meaning does when asked by a citation.** Given a section's citation in place of a passage, it gives others and not the one it was given. The ranking holds neither that section nor a place whose section cites it. The places citing it are listed apart in the Notes, whole and the same with every part, since each may rely on the section and not restate it. Given a passage, the search sets no place apart.
+**Know what a search by meaning does when asked by a Spec of Record address.** Given a section's Spec of Record address in place of a passage, it gives others and not the one it was given. The ranking holds neither that section nor a place whose section refers to it. The places referring to it are listed apart in the Notes, whole and the same with every part, since each may rely on the section and not restate it. Given a passage, the search sets no place apart.
 
-**Read what the result says of its places.** Its Notes say more of a place than its citation does:
-- a place that only relates to what was asked: a place citing a section within it, a section above it, a part of it or its file;
-- a `technical-specs` entry, which is a label and no citation (`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`);
+**Read what the result says of its places.** Its Notes say more of a place than its Spec of Record address does:
+- a place that only relates to what was asked: a place referring to a section within it, a section above it, a part of it or its file;
+- a `technical-specs` entry, which is a label and no reference (`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`);
 - an annotation, with the unit of code it stands over;
 - a heading path that stands more than once in its file, with how many times and at which lines;
 - each file of code no structure was searched in.
 
-Headings sharing a parent may not share a title (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`). Where a file breaks that rule, the search still reads what each heading of the shared path holds. A citation of the path names what those headings hold together, and a place under any of them is cited by the path with its own lines. Read each section the note names.
+Headings sharing a parent may not share a title (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`). Where a file breaks that rule, the search still reads what each heading of the shared path holds. A Spec of Record address holding the path names what those headings hold together, and a place under any of them is written as the path with its own lines. Read each section the note names.
 
 **Record a search where another rule sets its form.** A search made for a design's check or its research is recorded as `specs/methodology/working-files/checks-report/search.md § Search` has it. That rule governs the record, and this skill's result is no part of a report.
 
@@ -251,12 +251,12 @@ The search keeps an index of the operative files and an index of the fixture fil
 
 | Index | Holds | Read By | Why |
 |---|---|---|---|
-| `index.sqlite` | the operative files, and each working file a search was given | a search of the operative files, as they stand or as a commit held them, and a search of the working files | Working-file searches resolve citations against the operative files. |
+| `index.sqlite` | the operative files, and each working file a search was given | a search of the operative files, as they stand or as a commit held them, and a search of the working files | Working-file searches resolve Spec of Record addresses against the operative files. |
 | `fixture-files-index.sqlite` | the fixture files | a search of the fixture files, as they stand or as a commit held them | |
 
 Neither index holds a file of the other's kind. So a search ranks within its target as `§ Workflow` has it. An index keeps each target's files apart. It holds one commit's files at a time.
 
-The first use of an index, over a project's files or a copy of them, builds it whole and says how long it took. Each later run reads only the files that changed. Bringing an index up to date reads each changed file's text and computes no vector. So a search by terms, by a heading, by a citation or by a structure computes none. A search by meaning computes the vectors its ranking lacks before it ranks. The first time, that takes minutes for the operative files. The index keeps the vectors for every later search. When a vector was computed never changes a ranking.
+The first use of an index, over a project's files or a copy of them, builds it whole and says how long it took. Each later run reads only the files that changed. Bringing an index up to date reads each changed file's text and computes no vector. So a search by terms, by a heading, by a Spec of Record address or by a structure computes none. A search by meaning computes the vectors its ranking lacks before it ranks. The first time, that takes minutes for the operative files. The index keeps the vectors for every later search. When a vector was computed never changes a ranking.
 
 The model's files sit in this skill's scratch space at the project root, and every worktree of the project uses them there. Any other copy of the project's files holds its own. The file `active-model` in that scratch space names the folder holding them. Where no such file stands, the folder is `model/`. `--install-model` keeps the files standing there where they can embed a passage offline. Otherwise it downloads them afresh to a folder of its own, checks that they work offline, and only then names that folder in `active-model`. It then removes each older folder of them. One a process still holds open is left for a later run to remove.
 
@@ -282,7 +282,7 @@ What it keeps the answer under:
 - the selection of code languages the index holds for the Target;
 - the snapshot code of the files it answered over;
 - a code of its own reading, built from what the search's own script, each module of the shared code it imports and `specs/methodology/modeling-constructs.md` hold, with the Python running it, the form of its index and the name of its model;
-- for a search of the working files, the snapshot code of the operative files as they stand, which it reads what its places cite against.
+- for a search of the working files, the snapshot code of the operative files as they stand, which it reads what its places refer to against.
 
 Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. Nothing reads the kept answers but the search.
 
@@ -410,16 +410,16 @@ What becomes of the process's address, decided by what ended the process:
 
 ## A Place
 
-Every place starts with a source citation in the form of `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form`. Its locator names one positive line as `line 12`, or a strictly increasing range of positive lines as `lines 12-14`. What its lines stand in follows the locator, as `§ A Place § What a place says its lines stand in` gives it. A place a search by terms finds with its words apart ends with `words apart`. A place in a result of the Kind "cited sections" then names what it cites. The script's `--check-result` reports each place whose locator is missing or not valid.
+Every place starts with its Spec of Record address, in the form of `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form`. Its locator names one positive line as `line 12`, or a strictly increasing range of positive lines as `lines 12-14`. What its lines stand in follows the locator, as `§ A Place § What a place says its lines stand in` gives it. A place a search by terms finds with its words apart ends with `words apart`. A place in a result of the Kind "cited sections" then names what it refers to. The script's `--check-result` reports each place whose locator is missing or not valid.
 
-### What a place cites
+### What a place names
 
-A place cites the narrowest thing that holds every line it gives:
+A place names the narrowest thing that holds every line it gives:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Every line in one keyed part?, Every line in one section?
 
-| Every line in one keyed part? | Every line in one section? | The place cites |
+| Every line in one keyed part? | Every line in one section? | The place names |
 |---|---|---|
 | true | - | that keyed part |
 | false | true | the deepest section holding its lines |
@@ -463,7 +463,7 @@ A Search Result records what a search gave, in one form whoever asked for it. `�
 | Run As | false | true | | text | what the script ran for the Query, `as asked` where it added nothing |
 | Completeness | false | true | | "complete", "ranked" | within the examined coverage, whether the Places are every place of the Kind or a part of a ranking |
 | Ranking Part | false | where the Completeness is "ranked" | | text | the part of the ranking the Places are, by the numbers its places hold in the ranking, as `1 to 20`; `none` where the ranking holds no place there |
-| Places | false | true | | text | a list, the places to read, each in the form `§ A Place` states, or `none` where it found nothing. In a result of the Kind "cited sections", each item is a citing place followed by `cites` and the citation it cites, and the list is ordered by what is cited |
+| Places | false | true | | text | a list, the places to read, each given by its Spec of Record address in the form `§ A Place` states, or `none` where it found nothing. In a result of the Kind "cited sections", each item is a referring place followed by `cites` and the Spec of Record address it refers to, and the list is ordered by what is referred to |
 | Coverage | false | false | unverified | text | a JSON array of gaps, or the JSON string "verified" when every requested operation was checked throughout the target. Each gap is an array of strings giving, in this order, path, variant, operation, reason and recovery action |
 | Notes | false | false | none | text | a list, an item to each place the script says more of |
 | Operative Snapshot | false | where the Target is "working-files" | | text | the snapshot code of the current operative files as the search of the working files read against them, written as sixteen hexadecimal digits |
@@ -593,7 +593,7 @@ Asked with the library's sentence "A loan may be renewed twice, unless another m
 
 ## What went wrong before this skill
 
-**A regular expression found mentions, not citers.** See example `§ What went wrong before this skill § Example of searching for citations by title words`.
+**A regular expression found mentions, not references.** See example `§ What went wrong before this skill § Example of searching for references by title words`.
 
 **A pattern's syntax changed its meaning.** See example `§ What went wrong before this skill § Example of interpreting a literal question mark as a pattern`.
 
@@ -605,20 +605,20 @@ Asked with the library's sentence "A loan may be renewed twice, unless another m
 
 **A search that carried on without what it needed looked whole.** Its answer came from a lesser method, held fewer places, and said nothing of it. A search now stops, as `§ What the search requires` has it.
 
-### Example of searching for citations by title words
+### Example of searching for references by title words
 
 #### Example Introductions
 
 **Records:**
-  - **Name:** searching-for-citations-by-title-words \
+  - **Name:** searching-for-references-by-title-words \
     **Purpose:** Issue to recognize \
-    **Expected Behavior:** Resolve the citation rather than matching words alone. \
+    **Expected Behavior:** Resolve the Spec of Record address rather than matching words alone. \
     **Warning Sign:** Ordinary sentences share the title words. \
-    **Consequence:** Mentions are counted as citations.
+    **Consequence:** Mentions are counted as references.
 
 #### Specimen
 
-A pattern built from a section's title matched every sentence using those words. Telling the citations apart meant reading each match.
+A pattern built from a section's title matched every sentence using those words. Telling the references apart meant reading each match.
 
 ### Example of interpreting a literal question mark as a pattern
 

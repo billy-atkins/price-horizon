@@ -1,4 +1,4 @@
-"""A place a search gives: a citation of the narrowest thing holding its lines, saying what they stand in. The file's
+"""A place a search gives: a Spec of Record address of the narrowest thing holding its lines, saying what they stand in. The file's
 tests share one index of the corpus of forms, built once in the file's folder: the forms spec's section Where A Place
 Stands holds the word quillwort ten times, in running text, in a row of a keyed table, in a row of a table declaring
 no key, in a record, in a record sharing the first one's key, in a record keyed by a code span, in a fenced block, in

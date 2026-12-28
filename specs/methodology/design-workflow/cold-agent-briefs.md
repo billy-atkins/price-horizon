@@ -1,6 +1,6 @@
 ## Filling a Brief
 
-The builder fills a brief's blanks and adds nothing else. The brief sits in a fenced block, which takes no link, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#a-citations-link) has it.
+The builder fills a brief's blanks and adds nothing else. The brief sits in a fenced block, which takes no link, as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#a-references-link) has it.
 
 ## A Review's Brief
 
@@ -32,8 +32,8 @@ Report: {report file}
 Entry: {the entry the research's check is logged as}
 Research Scope: {initial sweep or focused research, as the builder assigned it}
 Cause: {the research's cause, as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research and specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out name it, by the entry, report or key recording it}
-Places to read: {each directly assigned place and the goals to judge there, one place to a line. The goals are those specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands has this research judge.}
-Share: {each place of your share, one to a line; or none, where the research is not shared}
+Places to read: {the Spec of Record address of each directly assigned place and the goals to judge there, one place to a line. The goals are those specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands has this research judge.}
+Share: {the Spec of Record address of each place of your share, one to a line; or none, where the research is not shared}
 Searches: {each Search, its key, what it is for, the goals it serves, its kind, requested start and count for meaning, already covered questions by place or none, its target, what it asks and, where the research is shared, the paths of your share it is narrowed to, one to a line}
 
 Work in the order of the list:

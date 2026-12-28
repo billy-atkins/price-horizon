@@ -3482,6 +3482,65 @@
         - none
       ```
 
+  - **Fixture:** ferry-and-folder-verdicts-settled \
+    **Holds:** a report of an initial sweep assigned the section The Ferry and the folder `docs/` for the times, a Read Assessment whose Area is the section and one whose Area is the folder, an empty Hand-back part and a Settlement \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+        - `docs/`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+        - **Place:** `docs/` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+
+        - **Area:** `docs/` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The folder holds the guide. \
+              **Context:** none \
+              **Search Evidence:** none
+
+      ## Hand-back
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+      ```
+
   - **Fixture:** guide-verdicts-on-times-and-fares \
     **Holds:** a report of research assessing the whole guide, its verdict on the ferry's times being changes and the one on its fares applies \
     **Snippet:**
@@ -3609,7 +3668,7 @@
       ```
 
   - **Fixture:** ferry-answer-resting-on-its-text \
-    **Holds:** a report of research whose Search for the citers of the section The Ferry gave none, its verdict on the section resting on the section's text alone \
+    **Holds:** a report of research whose Search for the places referring to the section The Ferry gave none, its verdict on the section resting on the section's text alone \
     **Snippet:**
 
       ```markdown
@@ -3659,7 +3718,7 @@
       ```
 
   - **Fixture:** ferry-answer-resting-on-no-citer \
-    **Holds:** a report of research whose Search for the citers of the section The Ferry gave none, its verdict on the section resting on that absence \
+    **Holds:** a report of research whose Search for the places referring to the section The Ferry gave none, its verdict on the section resting on that absence \
     **Snippet:**
 
       ```markdown

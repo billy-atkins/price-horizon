@@ -1,7 +1,7 @@
 """The snapshot code: the state of a target's files, on every result and on request.
 
 Each test writes its own small project: a spec naming a heron, code under the stack's one code root and code beside
-it, and two plans citing the spec's section. A test committing it commits the specs and the code alone, so the files
+it, and two plans referring to the spec's section. A test committing it commits the specs and the code alone, so the files
 as they stand and the files the last commit held hold the same until the test writes a file over."""
 import os
 

@@ -1,6 +1,6 @@
 ## Whether the Home Holds the Fact
 
-This check reads whether a cited section still states what each passage citing it says it states, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) requires. See example [`§ Whether the Home Holds the Fact § Example of testing an attribution against its source`](#example-of-testing-an-attribution-against-its-source). The check also looks for a bare citation that needed more.
+This check reads whether a cited section still states what each passage citing it says it states, as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) requires. See example [`§ Whether the Home Holds the Fact § Example of testing an attribution against its source`](#example-of-testing-an-attribution-against-its-source). The check also looks for a bare citation that needed more.
 
 **Why it gets left out.** This check finds the most and is the easiest to skip, because every sign of the defect looks fine. The heading exists. The citing passage reads as correct, because it says what it means. The cited section reads as correct, because a missing sentence does not show. The defect shows only when the two files are read together, since each is clean by itself.
 

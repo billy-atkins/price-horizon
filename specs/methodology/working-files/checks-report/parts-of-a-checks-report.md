@@ -236,7 +236,7 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** report-keys-name-records \
-    **Tests:** each key a report cites, a Lands On and a Carried By among them, names a record [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Every Report`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-every-report) lets such a key name \
+    **Tests:** each key a report refers to, a Lands On and a Carried By among them, names a record [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Every Report`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-every-report) lets such a key name \
     **Reads:**
       - `working-files`
 
@@ -277,7 +277,7 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** reads-assessed \
-    **Tests:** a report of research assesses each place its Reads hold. It assesses each place outside the design that its brief directly assigned, for each goal assigned there. It assesses nothing outside the assignment, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has the places assessed \
+    **Tests:** a report of research assesses each place its Reads hold. It assesses each place outside the design that its brief directly assigned and it read, for each goal assigned there. The files read beneath an assigned folder answer for the folder. Each Area it assesses holds text the take-up can keep as evidence. It assesses nothing outside the assignment, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has the places assessed \
     **Reads:**
       - `working-files`
 
@@ -288,7 +288,7 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** area-reassessments-name-their-cause \
-    **Tests:** each verdict replacing an earlier one for the same exact Area and goal names a cause that counts, and a verdict replacing none names no cause, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has a cause count \
+    **Tests:** each verdict replacing an eligible earlier one for the same exact Area and goal names a cause that counts, and a verdict replacing none names no cause, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has a cause count \
     **Reads:**
       - `working-files`
 

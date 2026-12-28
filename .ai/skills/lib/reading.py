@@ -1,15 +1,15 @@
 """The one reading of where a line of a text stands: under which headings, and in running text, a heading, a table, a
-fenced block, an indented code block or the front matter; each fenced block as a unit; and the form a citation takes.
-The scripts the skills share take a file's headings, its fenced blocks and a citation's form from here, the search
+fenced block, an indented code block or the front matter; each fenced block as a unit; and the form a Spec of Record address takes.
+The scripts the skills share take a file's headings, its fenced blocks and a Spec of Record address's form from here, the search
 among them, one copy, and it imports none of them.
 A check that reads the rows of a table still finds those rows for itself.
 
 Standard library only, so any script imports it without what a search requires. It reads any text given it: a file a
 target holds, a diagram quoted in a note, standard input. It reads a text as the canon has a Markdown
-file read, GFM's blocks as GFM reads them, and a citation as the canon writes one. Of two headings sharing
+file read, GFM's blocks as GFM reads them, and a Spec of Record address as the canon writes one. Of two headings sharing
 a path, which the canon forbids and gives no reading of, a path names the first, and the second is marked.
 
-Reading a file to judge it stays each check's own. What stands here is only where a line stands and what a citation
+Reading a file to judge it stays each check's own. What stands here is only where a line stands and what a Spec of Record address
 is."""
 import functools
 import re
@@ -38,15 +38,15 @@ UNDERLINE = re.compile(r"^(?:=+|-+)$")  # the line making the paragraph above it
 SECTION_HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 QUOTE = re.compile(r"^(?: {0,3}>[ ]?)+")
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 PATH = r"[\w.][\w./-]*"
 CITED = re.compile(r"^(?:(" + PATH + r") )?§ (.+)$")
 WHOLE = re.compile(r"^" + PATH + r"$")
 BARE = re.compile(r"(?<![\w./-])(" + PATH + r"\.[A-Za-z]+) § ")
 KEYED = re.compile(r"^(.*?)\s+\[(.*)\]$", re.S)
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 COMMENT = r"^\s*(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))\s*"
 COMMENT_END = r"\s*(?:-->|\*/)?\s*$"
 ANNOTATION = re.compile(COMMENT + r"@(app|canon)-spec (\S.*?)" + COMMENT_END)
@@ -331,7 +331,7 @@ def live(text, front_matter=False, blank=None):
 
 
 class Citation:
-    """The one form of a citation, a spec annotation's among them: the file it names, '' for a place in the same file;
+    """The one form of a Spec of Record address, a spec annotation's among them: the file it names, '' for a place in the same file;
     the heading path, () for a whole file; the keyed part, () or a pair to each key it gives, (the key's path, as
     ('States', 'State'), its value); the text of its keyed part as written, or None; its line, 0 for one written alone;
     and where that line stands."""
@@ -343,12 +343,12 @@ class Citation:
 
     @property
     def path(self):
-        """The heading path as a citation writes it, its headings joined by the section mark."""
+        """The heading path as a Spec of Record address writes it, its headings joined by the section mark."""
         return " § ".join(self.lineage)
 
     @property
     def key(self):
-        """The keyed part as a citation writes it, each key's item squeezed, or None."""
+        """The keyed part as a Spec of Record address writes it, each key's item squeezed, or None."""
         return None if self.selector is None else "; ".join(squeeze(p) for p in self.selector.split(";"))
 
 
@@ -366,8 +366,8 @@ def keyed_part(selector):
 
 
 def parse_citation(written):
-    """-> the Citation of one citation written alone, its heading whitespace squeezed and its selector preserved, or None.
-    A whole-file citation names a path holding a folder and gives no heading path."""
+    """-> the Citation of one Spec of Record address written alone, its heading whitespace squeezed and its selector preserved, or None.
+    A whole-file address names a path holding a folder and gives no heading path."""
     raw = written.strip()
     keyed = KEYED.fullmatch(raw)
     text = squeeze(keyed[1] if keyed else raw)
@@ -381,7 +381,7 @@ def parse_citation(written):
     return None
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def code_span(text):
     """-> a text in a code span, opened and closed with one more backtick than its longest run."""
     ticks = "`" * (max(map(len, re.findall("`+", text)), default=0) + 1)
@@ -424,8 +424,8 @@ def line_at(text, offset):
 
 
 def citations(text):
-    """-> [Citation], every citation the text holds in a code span, one broken across lines among them, each with its
-    line and where that line stands, a citation in a fenced block marked by it."""
+    """-> [Citation], every Spec of Record address the text holds in a code span, one broken across lines among them, each with its
+    line and where that line stands, an address in a fenced block marked by it."""
     out = []
     for offset, held in spans(text):
         c = parse_citation(held)

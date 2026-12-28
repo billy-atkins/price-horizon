@@ -29,7 +29,7 @@ Run `--prepare-assignment REPORT` to prepare the inventory under `specs/methodol
 
 In a targeted run, assess each assigned rule comparison before extending the reading. Compare both versions independently under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`. Record the decision and its basis under `specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`. Keep each judgment the assignment holds due.
 
-`--check-annotations` holds each annotation in the code roots to `specs/methodology/code.md § Citing the Specs From Code`. It holds the annotation's form to `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`. What it reports of an annotation:
+`--check-annotations` holds each annotation in the code roots to `specs/methodology/code.md § Citing the Specs From Code`. It holds the annotation's form to `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code`. What it reports of an annotation:
 - a malformed line;
 - a citation naming no section or file that exists;
 - a citation of anything but a product or technical spec;

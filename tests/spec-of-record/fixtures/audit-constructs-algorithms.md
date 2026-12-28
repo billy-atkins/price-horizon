@@ -355,7 +355,7 @@
       ```
 
   - **Fixture:** ration-run-by-a-beds-algorithm \
-    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting an Algorithm that runs the Watering Ration; and the Watering Ration, an Algorithm whose Runs When cites that record \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting an Algorithm that runs the Watering Ration; and the Watering Ration, an Algorithm whose Runs When refers to that record \
     **Snippet:**
 
       ```markdown
@@ -415,7 +415,7 @@
       ```
 
   - **Fixture:** ration-run-by-an-uncited-beds-algorithm \
-    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting an Algorithm that runs the Watering Ration; and the Watering Ration, an Algorithm whose Runs When cites the Beds section and no record of it \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting an Algorithm that runs the Watering Ration; and the Watering Ration, an Algorithm whose Runs When refers to the Beds section and no record of it \
     **Snippet:**
 
       ```markdown
@@ -475,7 +475,7 @@
       ```
 
   - **Fixture:** ration-naming-a-bed-that-runs-nothing \
-    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, two records, the north bed's Algorithm running the Watering Ration and the south bed's setting the water itself; and the Watering Ration, an Algorithm whose Runs When cites both \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, two records, the north bed's Algorithm running the Watering Ration and the south bed's setting the water itself; and the Watering Ration, an Algorithm whose Runs When refers to both \
     **Snippet:**
 
       ```markdown
@@ -702,7 +702,7 @@
       ```
 
   - **Fixture:** ration-run-when-a-step-comes \
-    **Holds:** a file on a garden's watering: an Algorithm running the Watering Ration, and the Watering Ration, an Algorithm whose Runs When cites the step running it and not the Algorithm holding the step \
+    **Holds:** a file on a garden's watering: an Algorithm running the Watering Ration, and the Watering Ration, an Algorithm whose Runs When refers to the step running it and not the Algorithm holding the step \
     **Snippet:**
 
       ```markdown

@@ -94,7 +94,7 @@ Name every path in backticks from the project root, and the root as `./`. Expand
 Cut the slices by `§ Workflow § Write the brief § A Project's Slice`. A slice is the part of the project one `design-specs` run takes. The shared slice comes before every other. It takes the stack, the environments and the project structure, drafted in the brief's `Parts`, `What the parts rely on`, `Environments` and `Project structure`, with whatever builds or runs the parts together.
 
 Check the completed brief with `--check-brief <file>`. It reads every map in the run's folder that `§ Workflow § Number the run` names, the folder found from the brief's name. Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Resolve each reported error. Then check by reading what the script does not:
-- each claim, including each version and task, against the file it cites, supplying a missing path and moving a claim no file supports to `Left Open`;
+- each claim, including each version and task, against the file it refers to, supplying a missing path and moving a claim no file supports to `Left Open`;
 - each inclusion and exclusion against the project's evidence, and the reason for each omission;
 - each unresolved call against `Left Open`;
 - each project's slice against `§ Workflow § Write the brief § A Project's Slice`, and the slice order against dependencies;
@@ -135,7 +135,7 @@ Take in the answer as `specs/methodology/design-workflow/design-refactor-refine.
 
 Where the user answers yes, run `design-specs` for a new design of the application specifications' scope. What the design is given:
 - its name, `bootstrap-application-specs-run-<n>` with the brief's own run number, so each run's design stands apart from any earlier run's;
-- the brief, as the design's cited brief (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs`);
+- the brief, as the brief the design refers to (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs`);
 - the uncovered work in the shared slice, as the change it designs;
 - its Source, quoting the user's yes;
 - its `## The Problem`, the standard statement with the brief's path filled in.

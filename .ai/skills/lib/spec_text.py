@@ -1,7 +1,7 @@
-"""A spec's text as the skills' scripts share it: its sections and their lineages, where a citation resolves, the
+"""A spec's text as the skills' scripts share it: its sections and their lineages, where a Spec of Record address resolves, the
 tree of scopes placing each file, the files in scope with their texts, and the tests' fixture files. It also holds
 what a run of the tests and the scripts starting one share: the run's folder, its turn and its environment. Where a
-line stands, in a fenced block or under a heading, and the form a citation takes are the one reading's, which each
+line stands, in a fenced block or under a heading, and the form a Spec of Record address takes are the one reading's, which each
 function here gives in the shape its callers read. Every skill's script reads the project through it."""
 import fnmatch
 import os
@@ -294,9 +294,9 @@ def as_root(root):
     return root if isinstance(root, CommitTree) else Path(root).resolve()
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def read(path):
-    """-> a file's text with each citation's link stripped, so every check reads the citation as written."""
+    """-> a file's text with each reference's link stripped, so every check reads the reference as written."""
     path = path if isinstance(path, CommitTree) else Path(path)
     return citation_links.strip(path.read_text(encoding="utf-8"))
 
@@ -304,7 +304,7 @@ def read(path):
 HEADING = reading.SECTION_HEADING  # a heading naming a section, the one reading's
 
 
-RECORD_SELECTOR = reading.KEYED  # a citation's keyed part, the one reading's
+RECORD_SELECTOR = reading.KEYED  # a Spec of Record address's keyed part, the one reading's
 
 
 def strip_fences(text):
@@ -341,8 +341,8 @@ def sections(text):
 
 
 def parse_citation(cite, host):
-    """A citation's (file, lineage, selector), as the one reading reads its form; a same-file form resolves to its
-    host, and the selector is the text of a record or part citation's `[...]`, or None. Text that is no citation
+    """A Spec of Record address's (file, lineage, selector), as the one reading reads its form; a same-file form resolves to its
+    host, and the selector is the text of a record or part address's `[...]`, or None. Text that is no Spec of Record address
     names itself as a file."""
     c = reading.parse_citation(cite)
     if c is None:
@@ -351,13 +351,13 @@ def parse_citation(cite, host):
 
 
 def resolve(cite, host):
-    """A citation's (file, lineage); a same-file form resolves to its host. A record
-    citation's `[...]` selector is dropped: this names the record section holding it."""
+    """A Spec of Record address's (file, lineage); a same-file form resolves to its host. A record
+    address's `[...]` selector is dropped: this names the record section holding it."""
     path, target, _ = parse_citation(cite, host)
     return path, target
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def lineages(text):
     """-> {the path of a section below the file's title, its headings joined by the section sign}, one to each
     section."""
@@ -474,7 +474,7 @@ own_files.trees = {}
 
 
 def canon_texts():
-    """-> {path: text, citations' links stripped} of each Markdown file of the canon beside the script's own code, the tests'
+    """-> {path: text, references' links stripped} of each Markdown file of the canon beside the script's own code, the tests'
     files aside, read once, for a check taking its setup from the canon apart from the texts it checks."""
     if not canon_texts.held:
         base = own_files()
@@ -555,7 +555,7 @@ def scope_records(text):
 
 def named_by(items):
     """-> ([path], [home]) a scope's Named By items name: each path they write in backticks, a directory's ending in a
-    slash, and each citation of a section, the home naming the paths it stands for."""
+    slash, and each reference to a section, the home naming the paths it stands for."""
     paths, homes = [], []
     for m in re.finditer(r"`([^`]+)`", items):
         span = m.group(1).strip()
@@ -692,7 +692,7 @@ class ScopeTree:
         self._sets = None
 
     def _home_paths(self, home):
-        """-> ([path], [excluded path]) a home a Named By item cites stands for, or None for a home not read here."""
+        """-> ([path], [excluded path]) a home a Named By item names stands for, or None for a home not read here."""
         path = home.split(" § ")[0].strip()
         if path == REGISTRY:
             return [".ai/skills/%s/" % n for n in registry(self.root)[0]], []
@@ -948,7 +948,7 @@ def md_files(root, kind=OPERATIVE):
 
 
 def spec_texts(root):
-    """-> {path from the root: text, citations' links stripped} for every Markdown file in scope."""
+    """-> {path from the root: text, references' links stripped} for every Markdown file in scope."""
     root = root if isinstance(root, CommitTree) else Path(root)
     return {f.relative_to(root).as_posix(): read(f) for f in md_files(root)}
 
@@ -1210,7 +1210,7 @@ def take_run_turn(folder, named=False, say=print, starter=None, keep=(), project
     return turn
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 # the comment sign is written by its code, so the line reads as no annotation itself
 ANNOTATION = re.compile(r"\s*\x23\s*@canon-spec\s+(.+?)\s*$")
 CHECK_NAMED = re.compile(r"\[Name: ([^\]]+)\]\s*$")

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """The design document tooling the skills writing design documents share: the validation review, which holds a design
 document to its form, its references within, the lineage from research to its steps and each step's Drafts, each Place
-against its step's What, each Draft of text by the construct checks of the constructs module and the citations it makes,
+against its step's What, each Draft of text by the construct checks of the constructs module and the references it makes,
 and each Draft of code by its spec annotations, before the apply, drawing only on the document, the reports of the
 handed-off judgments its log names that read_entries gives, the canon's declarations of its form and, for a Draft, the
 specs as they stand, and stamps a design that passes; and the builder's tools, which append a design's log entries,
-check a design's own names and free it of each finished or gone design it names, check the headings a proposal cites,
+check a design's own names and free it of each finished or gone design it names, check the headings a proposal refers to,
 the places its steps' What names against its Scope and the constructs a file in scope states, through the same checks,
 for its self-review at the apply, show and check the wording a design retires, list the files changed outside the steps'
 bound, check the work against the specs' and the code's script checks in spec_checks and code_checks, check the
 workstack, show a design's header and goals, show a design's audit choice and refuse a settled one leaving out a
-required sub-scope, show a validation, list the parts of a design naming one of its parts, write citations' links, run
+required sub-scope, show a validation, list the parts of a design naming one of its parts, write references' links, run
 the tests of each script a set of changed files holds a file of, and show what a Refactor and Refine cycle changed. A
 check's entry is appended only once its report, in the design's folder, holds the form the canon gives a check's report
 and its records cover what the canon has the design script check of them, its counts taken from it; a reviewer's part of
@@ -750,7 +750,7 @@ def find_brief(name):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Briefs a Design Refers To
 def archive_brief(value):
     """Move only the active file selected at lookup, without replacing an existing destination."""
     name, selection = value
@@ -1315,7 +1315,7 @@ def read_steps(text):
 # @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def step_drafts(values, at):
     """-> each record a step's Drafts field holds, read through the one reader, {"place", "path", "lineage", "selector",
-    "operation", "info", "text", "line", "lines", "place_line"}: its Place's one citation, the file it names, the
+    "operation", "info", "text", "line", "lines", "place_line"}: its Place's one Spec of Record address, the file it names, the
     section's lineage, or None where it names a file, and the keyed item's selector, or None where it names none; its
     Operation, or None; its Snippet's fenced block as record_types._read_fenced gives it, "info" and "text" None
     where it holds none; its lines, the Snippet's fence line "line" among them, and its Place's, 0-based in the
@@ -1353,10 +1353,10 @@ def objective_constructs(objective, text):
 def check_steps(body, text=None):
     """-> problems with a Design Plan Steps section: `Not yet drafted.`, or a Records field and each record its type's
     fields in order, each it requires among them, Objectives a list of Step Objective records and the last field, its
-    Drafts, where they stand, a list of Design Plan Step Draft records, each Place one citation used once among its
+    Drafts, where they stand, a list of Design Plan Step Draft records, each Place one Spec of Record address used once among its
     step's and each Snippet one fenced block beneath its key, Depends On Steps `none` or a list of Names, its Name a slug, no two
     sharing a Name, each Objective its type's fields in order, its Goals and its Upholds Frame Outcomes each a list of
-    Names, its Name a slug, and no construct and no table in it; and each step a step cites one the section holds.
+    Names, its Name a slug, and no construct and no table in it; and each step a step refers to one the section holds.
     check_form holds the Names to the parts the design holds, and a Draft's constructs to their forms."""
     if body.strip() == NOT_YET_DRAFTED:
         return []
@@ -1419,14 +1419,14 @@ def check_steps(body, text=None):
                 if not names_of(ob["fields"][key]):
                     problems.append("%s's %s is not a list of Names, one to an item" % (label, key))
     for step in sorted({c.strip() for c in re.findall(r"`§ Design Plan Steps \[Name: ([^\]]+)\]`", body)} - seen - {"…"}):
-        problems.append("a citation of a step the design does not hold: " + step)
+        problems.append("a reference to a step the design does not hold: " + step)
     return problems
 
 
 # @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def draft_record_problems(name, field):
     """-> problems with a step's Drafts field: a list of Design Plan Step Draft records, each its type's fields in
-    order, each it requires among them, its Place one citation used once among its step's Drafts, and its Snippet one
+    order, each it requires among them, its Place one Spec of Record address used once among its step's Drafts, and its Snippet one
     fenced block beneath its key, as a field holds fenced blocks."""
     if field["inline"] or field["value"] or not field["items"]:
         return ["design plan step %s's Drafts is not a list of Design Plan Step Draft records" % name]
@@ -1444,7 +1444,7 @@ def draft_record_problems(name, field):
         span = reading.SPAN.match(place)
         if not span or span.end() != len(place) or len(span[1]) != 1 + max(
                 (len(run) for run in re.findall(r"`+", span[2])), default=0):
-            out.append("design plan step %s's Draft's Place is not one citation: %s" % (name, place))
+            out.append("design plan step %s's Draft's Place is not one Spec of Record address: %s" % (name, place))
         if place in seen:
             out.append("two Drafts of design plan step %s share the Place %s" % (name, place))
         seen.add(place)
@@ -1520,7 +1520,7 @@ def check_frame_records(plural, body, field="Records", label=None):
                 problems.append("assessed area %s needs a goal and its original reports in each Assessment" % key)
         for k in (("Area", "Assessment") if legacy_area else ("Area",)):
             if not place_of(str(record_types.value_of(values[k]))):
-                problems.append("assessed area %s's %s is no one place cited with its path" % (key, k))
+                problems.append("assessed area %s's %s is no one place named with its path" % (key, k))
         impact = names_of(values["Impact"])
         if not impact or any(i not in members for i in impact) or len(set(impact)) != len(impact):
             problems.append("assessed area %s's Impact is not a list of %s, one to an item" % (key, " or ".join(members)))
@@ -2187,19 +2187,19 @@ def check_form(design):
     body = section(text, "Steering Decisions")
     logged = [n for e in entries if e[0] == "steer" for n in set_names(e)]
     problems += check_steers(body, logged) if body is not None else []
-    # a canon design's choice to research the application cited by its Impact, and no other steer cited there
+    # a canon design's choice to research the application named by its Impact, and no other steer named there
     problems += application_research_chosen(text)[1]
     problems += ["a steer entry names a Steering Decision the design does not hold: " + s
                  for s in sorted(set(logged) - set(steer_changes(text)))]
     problems += observation_problems(design, text)
     goals = section(text, "Design Goals")
     problems += goals_problems(goals, values)
-    # a goal cited in the frame's or the steps' prose is one the design holds
+    # a goal named in the frame's or the steps' prose is one the design holds
     held = {dict(rec).get("Name", "").strip() for rec in records(goals) or []}
     text = review_text(text)
     steps = section(text, "Design Plan Steps")
     cites = re.findall(r"`§ Design Goals \[Name: ([^\]]+)\]`", (section(text, "The Design Frame") or "") + (steps or ""))
-    problems += ["a citation of a goal the design does not hold: " + cited for cited in sorted({c.strip() for c in cites} - held - {"…"})]
+    problems += ["a reference to a goal the design does not hold: " + cited for cited in sorted({c.strip() for c in cites} - held - {"…"})]
     problems += check_steps(steps, text) if steps is not None else []
     if steps is not None and steps.strip() == NOT_YET_DRAFTED and values.get("Status") in ("approved", "applying", "complete"):
         problems.append(values["Status"] + ", but its steps are not yet drafted")
@@ -2475,7 +2475,7 @@ def stand_whole_places(files, drafts):
         else:
             lines, lead = snippet_lines(d["text"])
         if not own_text_alone(lines):
-            where[id(d)] = "its Snippet holds more than the own text of the section its Place cites"
+            where[id(d)] = "its Snippet holds more than the own text of the section its Place names"
             continue
         held = secs.get(d["path"], {})
         if d["lineage"] in held:
@@ -2529,7 +2529,7 @@ def stood_steps(text, root, source=None):
     where it stands as stand_step gives it, {id(draft): problem} of its Drafts outside its bound as
     draft_place_problems gives it)] in the steps' order: the files as the specs
     stand, read from `source` where given, each step's Drafts of text standing in them as the earlier steps' leave
-    them, a citation's link set aside in each Snippet as spec_texts sets it aside; a file a Draft stands for that the
+    them, a reference's link set aside in each Snippet as spec_texts sets it aside; a file a Draft stands for that the
     specs' texts hold none of read from the project where it stands there, else from the canon beside the script, as
     held_text reads it."""
     from spec_text import spec_texts
@@ -2582,12 +2582,12 @@ def draft_decision_table(title, home="specs/methodology/working-files/design-pla
     raise ValueError(f"{home} § {title}: missing Decision Table")
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture References in a Draft
 @functools.lru_cache(maxsize=1)
 def fixture_citation_policy():
-    """Read the citation classification once from the canon that ships with the checker."""
+    """Read the reference classification once from the canon that ships with the checker."""
     home = "specs/methodology/working-files/design-plan-step.md"
-    title = "Fixture Citations in a Draft"
+    title = "Fixture References in a Draft"
     try:
         values, rows, conditions = draft_decision_table(title)
     except ValueError as error:
@@ -2595,7 +2595,7 @@ def fixture_citation_policy():
     decisions = {}
     for location in ("fixture Snippet", "fixture index description", "elsewhere"):
         for matched in (False, True):
-            facts = {"Citation location": location, "Matches the listed fixture?": matched}
+            facts = {"Reference location": location, "Matches the listed fixture?": matched}
             try:
                 result = constructs.evaluate(values, rows, conditions, ["Resolve against the project?"], facts)
                 answer = result["Resolve against the project?"]
@@ -2612,7 +2612,7 @@ class CanonTableError(ValueError):
 
 
 class FixtureCitationTableError(CanonTableError):
-    """The canon supplies no usable decision for a draft citation."""
+    """The canon supplies no usable decision for a draft reference."""
 
 
 def valid_fixture_records(text):
@@ -2687,10 +2687,10 @@ def specimen_blocks(body):
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def heading_findings(files, root):
-    """-> a finding (rule, path, 1-based line, message) for each citation in the Markdown files given that names a file or
-    a heading they do not hold, and for each keyed citation of a fixture file, or in one or in a worked example, that
-    selects no part. A citation naming no file is read in the file it stands in, one in a worked example in the file the
-    example depicts. A citation a fixture holds as test input is passed over."""
+    """-> a finding (rule, path, 1-based line, message) for each reference in the Markdown files given that names a file or
+    a heading they do not hold, and for each keyed reference to a fixture file, or in one or in a worked example, that
+    selects no part. A reference naming no file is read in the file it stands in, one in a worked example in the file the
+    example depicts. A reference a fixture holds as test input is passed over."""
     out, headings = [], {}
     for path, text in files.items():
         if not path.endswith(".md"):
@@ -2712,13 +2712,13 @@ def heading_findings(files, root):
                     cited = (c.file or path).lstrip("/")
                     body = held_text(cited, files)
                 if body is None:
-                    out.append((DRAFT_RULE, path, n + 1, "a citation naming a file no file holds as its step leaves "
+                    out.append((DRAFT_RULE, path, n + 1, "a reference naming a file no file holds as its step leaves "
                                 "them: " + held))
                     continue
                 if body not in headings:
                     headings[body] = lineages(body)
                 if c.path not in headings[body]:
-                    out.append((DRAFT_RULE, path, n + 1, "a citation naming a heading %s does not hold as its step "
+                    out.append((DRAFT_RULE, path, n + 1, "a reference naming a heading %s does not hold as its step "
                                 "leaves it: %s" % (cited, held)))
                 elif c.selector and (specimen or durable_kind(path) == FIXTURE or durable_kind(cited) == FIXTURE):
                     record_types.record_citation(c.selector, cited, c.path, {**files, cited: body}, path, n + 1, out)
@@ -2802,7 +2802,7 @@ def review_collections(path, body, section):
 
 
 def draft_targets(path, body, section):
-    """Enumerate citation identities even when a structural Draft has no item selector."""
+    """Enumerate reference identities even when a structural Draft has no item selector."""
     return {(path, owner, tuple((tuple(column.split(".")), value) for column, value in key))
             for owner, (_, items) in review_collections(path, body, section).items()
             for key in items}
@@ -2888,11 +2888,11 @@ def decision_migration(before, files, checked):
 def draft_problems(design, text, root):
     """-> the problems of each step, read in the files its Drafts would leave. A step answers for each finding on a line
     of a Draft's Snippet, a file's, a section's or a keyed item's, and for each finding its change newly causes anywhere in those files, a
-    surviving citation or annotation of a part or heading it removes among them. Of a code Draft, its annotations are
+    surviving reference or annotation of a part or heading it removes among them. Of a code Draft, its annotations are
     read."""
     from spec_text import FIXTURES_INDEX, spec_texts
     # the files at the last commit while the design is applying, its writing among the files, and while a send-back's
-    # or a design reassessment's changes are kept, as check_cited_headings reads a Draft's citations then
+    # or a design reassessment's changes are kept, as check_cited_headings reads a Draft's references then
     source = CommitTree(root) if (is_applying(text) or kept_changes(root, text)) and last_commit(root) else Path(root)
     stood = stood_steps(text, root, source)
     if not stood:
@@ -3234,13 +3234,13 @@ def check_stack(folder):
     lines += ["  " + n for n in sorted(designs) if status(n) in FINISHED] or ["  none"]
     return lines, problems
 
-# a cross-file citation is a span holding a Markdown file's path, then the headings of a section in it, each after a
-# section sign. A span carrying no path is a same-file citation and is not checked here; the design skill's own file
+# a cross-file reference is a span holding a Markdown file's path, then the headings of a section in it, each after a
+# section sign. A span carrying no path is a same-file reference and is not checked here; the design skill's own file
 # says how a proposal is verified. Its span opens with one backtick or more and closes on a run of as many, a run of
 # another length inside it literal, as GitHub Flavored Markdown has a code span.
 def cross_file_citations(text):
-    """-> [(the offset of its span, the path it names, its heading path)] for each citation of a section of another
-    Markdown file, the span and the citation's form each as the one reading reads them, a keyed part
+    """-> [(the offset of its span, the path it names, its heading path)] for each reference to a section of another
+    Markdown file, the span and the reference's form each as the one reading reads them, a keyed part
     left off."""
     out = []
     for at, held in reading.spans(text):
@@ -3292,8 +3292,8 @@ def resolve(path, root, target=""):
 
 # @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
 def check_citations(proposal, root, kept=(), extra=""):
-    """-> [(ok, path, target, note)] for each cross-file citation, in order, of the proposal and of extra, the file it
-    names found and read by citation_file, or, for a citation a step's Draft makes, as draft_readings reads it."""
+    """-> [(ok, path, target, note)] for each cross-file reference, in order, of the proposal and of extra, the file it
+    names found and read by citation_file, or, for a reference a step's Draft makes, as draft_readings reads it."""
     text = read(Path(proposal)).replace("\r\n", "\n")
     if is_design(Path(proposal)):
         text = review_text(text)
@@ -3301,7 +3301,7 @@ def check_citations(proposal, root, kept=(), extra=""):
     head = CommitTree(root) if kept else None
     seen, results = set(), []
     readings = draft_readings(text, root, head) if is_design(Path(proposal)) else []
-    # a record citation's [...] selector names a record; only its section resolves here. A citation is read once for
+    # a record reference's [...] selector names a record; only its section resolves here. A reference is read once for
     # each place it stands in, a Draft's Place or its Snippet, or another part of the design
     for at, path, target in cross_file_citations(text):
         within = next((rd for rd in readings if rd["start"] <= at < rd["end"]), None)
@@ -3339,12 +3339,12 @@ def check_citations(proposal, root, kept=(), extra=""):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
 # @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def draft_readings(text, root, head=None):
-    """-> a reading for each place a step's Draft cites from, {"start", "end", "files", "own", "skip"}, its offsets in
+    """-> a reading for each place a step's Draft refers from, {"start", "end", "files", "own", "skip"}, its offsets in
     the design's text: its Place, read in the files as the steps before it leave them, "own" the place its Draft
     creates where it stands and those files hold none, so the Place of a place the step creates resolves; and its
     Snippet, read in the
     files as its own step and the steps before it leave them, a fixture's Snippet a Draft of the fixture files holds
-    skipped, its contents no citations to resolve; the files those stood_steps gives."""
+    skipped, its contents no references to resolve; the files those stood_steps gives."""
     starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"] + [len(text) + 1]
     out = []
     for s, before, after, drafts, outside in stood_steps(text, root, head):
@@ -3376,7 +3376,7 @@ def draft_readings(text, root, head=None):
 
 
 def citation_file(path, root, target, head, kept):
-    """-> (file, note): the file a citation names, found in the files as they stand; while a send-back's or a
+    """-> (file, note): the file a reference names, found in the files as they stand; while a send-back's or a
     design reassessment's kept changes stand, head the last commit's tree and kept the paths they change, found in the files
     at the last commit, a file they moved or removed among them, and a working file, which no commit holds, alone found
     as it stands."""
@@ -3416,8 +3416,8 @@ def design_file(value):
 
 
 def named_places(text):
-    """-> each place a step's What names, a citation with a path to a file or a directory, written as the canon
-    writes a citation."""
+    """-> each place a step's What names, a Spec of Record address with a path to a file or a directory, written as the canon
+    writes a reference."""
     return [p for p in cited_places(text) if "/" in p[0] or re.search(r"\.\w+$", p[0])]
 
 
@@ -3673,8 +3673,7 @@ def linked_research(design, text, plan, links, *, details=None, ctx=None):
                 continue
             original = rep["records"]
             assigned = [s for s in original["Searches"] if old in names_of_text(s.get("Goals")) and not navigation(s)]
-            answers = [(place_of(a.get("Area", "")), v) for a in original["Read Assessments"]
-                       for v in assessment_verdicts(a) if v.get("Goal") == old]
+            answers = [(area, v) for area, v in kept_verdicts(rep) if v.get("Goal") == old]
             if not assigned and not answers:
                 continue
             found = True
@@ -3755,15 +3754,14 @@ def discovery_routes(reports, area, question, ctx, frozen):
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def current_support(plan, reports, ctx, *, frozen=False, details=None):
-    """Check only the effective answer for each place and question. Keep stale exceptions visible."""
+    """Check only the effective answer for each place and question. Keep stale exceptions visible. A verdict
+    kept_verdicts passes over is no answer and is not checked."""
     latest, issues = {}, []
     for path, rep in reports:
-        for assessment in rep["records"]["Read Assessments"]:
-            area = place_of(assessment.get("Area", ""))
-            for verdict in assessment_verdicts(assessment):
-                goal = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
-                if goal and goal[1] and area:
-                    latest[area, goal[1]] = path, rep, verdict
+        for area, verdict in kept_verdicts(rep):
+            goal = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
+            if goal and goal[1] and area:
+                latest[area, goal[1]] = path, rep, verdict
     for (area, goal), (path, rep, verdict) in latest.items():
         if "Context" not in verdict and "Search Evidence" not in verdict:
             # Earlier reports retain their original reading within the plan that took them up.
@@ -3777,7 +3775,6 @@ def current_support(plan, reports, ctx, *, frozen=False, details=None):
         if why:
             issues.append("%s for %s in %s: %s" % (cite(area), goal, path, why))
         if details is not None:
-
             details.append(answer_detail(path, area, goal, verdict, routes, why, "current judgment"))
     return issues
 
@@ -4040,14 +4037,12 @@ def draft_admissions(value):
 
 def fold_verdicts(plan, reports, evidence):
     for path, rep in reports:
-        for assessment in rep["records"]["Read Assessments"]:
-            area = place_of(assessment.get("Area", ""))
+        for area, verdict in kept_verdicts(rep):
             if not area:
                 continue
-            for verdict in assessment_verdicts(assessment):
-                goal = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
-                if goal and goal[1]:
-                    evidence[area, goal[1]] = (set(names_of_text(verdict.get("Impact"))), path)
+            goal = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
+            if goal and goal[1]:
+                evidence[area, goal[1]] = (set(names_of_text(verdict.get("Impact"))), path)
 
 
 def at_place(evidence, place):
@@ -4252,15 +4247,15 @@ def standing_sent_back(text):
             and dict(opening_fields(header_text(text))).get("Status") != "abandoned")
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's References Read
 # @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
 # @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def check_cited_headings(proposal):
-    """--check-cited-headings: each heading a proposal cites resolved against the files as they stood before its
+    """--check-cited-headings: each heading a proposal refers to resolved against the files as they stood before its
     apply. Those are the files as they stand, or, while the design is applying or a send-back's changes stand kept in
     the project, its own or another design's, the files at the last commit. A design sent back has each Area its
-    current major version's research assessed read among its citations; -> 1 where one is broken, 2 where none is
-    cited."""
+    current major version's research assessed read among its references; -> 1 where one is broken, 2 where none is
+    referred to."""
     root, kept, extra = Path.cwd(), (), ""
     if Path(proposal).is_file() and is_design(Path(proposal)):
         root = repo_root()
@@ -4282,7 +4277,7 @@ def check_cited_headings(proposal):
         sys.stderr.write("cannot read proposal: %s\n" % exc)
         return 2
     if not results:
-        sys.stderr.write("no cross-file citations found\n")
+        sys.stderr.write("no cross-file references found\n")
         return 2
     print("== check-cited-headings")
     width, failed = max(len(p) for _, p, _, _ in results), 0
@@ -4292,7 +4287,7 @@ def check_cited_headings(proposal):
         print("%-9s %-*s  § %s" % ("ok" if ok else "BROKEN", width, path, target))
         if note:
             print("%s\\- %s" % (" " * 10, note))
-    print("%d citation%s, %d broken\n" % (len(results), "" if len(results) == 1 else "s", failed))
+    print("%d reference%s, %d broken\n" % (len(results), "" if len(results) == 1 else "s", failed))
     return 1 if failed else 0
 
 
@@ -4315,7 +4310,7 @@ STEER_CITED = re.compile(r"§ Steering Decisions \[Name: ([^\]]+)\]")
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def item_citation_problems(text):
     """The Out of Scope check a design's record is held to: each item of the design's Out of Scope, a list item opening
-    at the line's start, cites a steer of its Steering Decisions whose Changes holds `Out of Scope item`, read of this
+    at the line's start, names a steer of its Steering Decisions whose Changes holds `Out of Scope item`, read of this
     design alone. Of the working files, it names by path the one its work goes to and no other: another design in a
     plans folder, or the list of follow-ups."""
     changes, own = steer_changes(text), dict(opening_fields(header_text(text))).get("Name", "")
@@ -4323,8 +4318,8 @@ def item_citation_problems(text):
     for item in re.split(r"(?m)^- ", section(text, "Out of Scope") or "")[1:]:
         lead = item.split("\n")[0].strip()[:80]
         if not any(OUT_OF_SCOPE_ITEM in changes_parts(changes.get(n.strip())) for n in STEER_CITED.findall(item)):
-            out.append("its Out of Scope item %s cites no steer whose Changes holds `%s`" % (lead, OUT_OF_SCOPE_ITEM))
-        # the design's own path, as an item may cite its steer by it, names no other file
+            out.append("its Out of Scope item %s names no steer whose Changes holds `%s`" % (lead, OUT_OF_SCOPE_ITEM))
+        # the design's own path, as an item may name its steer by it, names no other file
         named_files = list(dict.fromkeys(p for p in what_paths(item) if is_working_file(p)
                                          and not (a_design(p) and PurePosixPath(p).stem == own)))
         taking = [p for p in named_files if p == follow_ups.PATH.as_posix() or a_design(p)]
@@ -5415,8 +5410,8 @@ def plan_parts(text):
 
 def rename_reference(line, field, kind, own, old, new, design):
     """-> a line of the plan with OLD written as NEW where it names the goal or the step Objective: an item or the value
-    of the field naming goals it stands under, the record's own Name where `own`, or a citation of the record. A
-    citation giving a path is of this record only where the path is that of the design itself."""
+    of the field naming goals it stands under, the record's own Name where `own`, or a reference to the record. A
+    reference giving a path is of this record only where the path is that of the design itself."""
     home = {"goal": "Design Goals", "objective": "Design Plan Steps"}[kind]
 
     def cited(m):
@@ -5495,7 +5490,7 @@ def rename_part(value):
 
 
 def show_dependents(value):
-    """--show-dependents DESIGN NAME: each part of the design naming or citing the goal, case, principle, Frame
+    """--show-dependents DESIGN NAME: each part of the design naming or referring to the goal, case, principle, Frame
     Outcome, step or step Objective NAME names, in the order a change runs down; writes no file and decides nothing;
     -> 0, or 2 where the design or NAME is not found."""
     path, name = value
@@ -5520,7 +5515,7 @@ def show_dependents(value):
         if at:
             count += 1
             print("%s: line%s %s" % (label, "" if len(at) == 1 else "s", ", ".join(map(str, at))))
-    print("%d part%s name%s or cite%s %s\n" % (count, "" if count == 1 else "s", "s" if count == 1 else "",
+    print("%d part%s name%s or refer%s to %s\n" % (count, "" if count == 1 else "s", "s" if count == 1 else "",
                                                "s" if count == 1 else "", name))
     return 0
 
@@ -5932,7 +5927,7 @@ def flaw_set(design, entries):
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment
 def show_flaw_set(value):
-    """--show-flaw-set DESIGN: the design's flaw set, each finding as the citation a diagnosis's Flaw is keyed by, with
+    """--show-flaw-set DESIGN: the design's flaw set, each finding as the reference a diagnosis's Flaw is keyed by, with
     the verdict it was settled at, in the order the log holds the reports; writes no file; -> 0, and 2 where the design
     is not found."""
     design = design_file(value)
@@ -6014,7 +6009,7 @@ def diagnosis_problems(root, design, text, count, entry_fields):
             place = place_of(key)
             source = rel_to(report_file(design, identity[0], identity[1]), root)
             if not place or place != (source, "Findings", "Finding: " + identity[2]):
-                out.append("Flaw cites a different report: " + key)
+                out.append("Flaw refers to a different report: " + key)
             elif identity in held:
                 out.append("duplicate Flaw key: " + key)
             else:
@@ -6605,11 +6600,11 @@ EVERY_SELF_REVIEW = ("steers against the user's messages", "linked work")
 USER_EDIT, WORKED_CASE, MISS_QUESTION, DIFFERENTIAL = "user edit", "worked case", "miss's question", "differential test"
 CARRIED = "carried finding"
 DIAGNOSIS_ANSWERED = "diagnosis answered"
-# the check the first self-review of a major version requires, for each place the design's Problem cites
+# the check the first self-review of a major version requires, for each place the design's Problem names
 PROBLEM_RE_EVALUATION = "problem re-evaluation"
 # the check no self-review now requires, read for the mechanisms it identifies in a report that holds one
 CONSTRUCT_CHOICE = "construct choice"
-# the field naming the construct such a check gives the sections it cites
+# the field naming the construct such a check gives the sections it names
 CONSTRUCT = "Construct"
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 # the constructs a self-review traces by their paths, the ones a construct's own block decides
@@ -6748,14 +6743,14 @@ def report_version(rep):
     return parse_version(value.strip().strip("`"))
 
 
-# a citation right after the bold lead-in of a list item, in its code span
+# a Spec of Record address right after the bold lead-in of a list item, in its code span
 LEAD_IN_PLACE = re.compile(r"^\s*- \*\*[^\n]+?\*\*\s*((?P<ticks>`+)(?!`)[^\n]+?(?<!`)(?P=ticks)(?!`))", re.M)
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 def place_of(text):
-    """-> (path, lineage or None, selector or None) for one citation with its path, written as the canon writes a
-    citation, alone in its text; else None."""
+    """-> (path, lineage or None, selector or None) for one Spec of Record address with its path, written as the canon writes a
+    reference, alone in its text; else None."""
     text = (text or "").strip()
     m = reading.SPAN.match(text)
     if not m or m.end() != len(text) or m.group(2).strip().startswith("§"):
@@ -6773,7 +6768,7 @@ def place_list(value):
 
 
 def cited_places(text):
-    """-> each place a text cites with its path, wherever in the text it stands."""
+    """-> each place a text names with its path, wherever in the text it stands."""
     return [p for p in (place_of(m.group(0)) for m in reading.SPAN.finditer(text or "")) if p]
 
 
@@ -6803,10 +6798,16 @@ def covered(listed, place):
     return any(covers(a, place) for a in listed)
 
 
+def beneath(folder, place):
+    """Whether a place lies in a file beneath a folder. A place is read with its closing slash dropped, so the folder is
+    told by the path alone: only a file beneath it has a path opening with the folder's and a slash."""
+    return folder[1] is None and folder[2] is None and place[0].startswith(folder[0].rstrip("/") + "/")
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 def places_problems(rep, types, taken_up=frozenset()):
     """-> [(rule, message)]: each value holding places in a report out of the form the canon gives a report, a list
-    of citations with their paths, one to an item, or one such citation alone; `none` where its field holds it; a
+    of Spec of Record addresses with their paths, one to an item, or one such address alone; `none` where its field holds it; a
     value standing at a line taken_up gives passed over."""
     out = []
 
@@ -6816,8 +6817,8 @@ def places_problems(rep, types, taken_up=frozenset()):
             return
         where = "line %d, %s" % (line + 1, where)
         if (owner, key) in ONE_PLACE and len(items) != 1:
-            out.append("%s's %s holds %d places, where it holds one citation" % (where, key, len(items)))
-        out.extend("%s's %s holds an item that is no citation of a place with its path: %s" % (where, key, i)
+            out.append("%s's %s holds %d places, where it holds one Spec of Record address" % (where, key, len(items)))
+        out.extend("%s's %s holds an item that is no Spec of Record address of a place with its path: %s" % (where, key, i)
                    for i in items if not place_of(i))
 
     def walk(plural, recs):
@@ -6842,7 +6843,7 @@ def places_problems(rep, types, taken_up=frozenset()):
 
 # @canon-spec specs/methodology/working-files/value-holding-places.md § A Value Holding Places
 def report_places(rep, taken_up=frozenset()):
-    """-> [(place, the key of the Search holding it or None)]: each place a report's values holding places cite, in
+    """-> [(place, the key of the Search holding it or None)]: each place a report's values holding places name, in
     every part, a value standing at a line taken_up gives passed over."""
     out = []
 
@@ -6881,7 +6882,7 @@ def a_design(path):
 
 # @canon-spec specs/methodology/working-files/value-holding-places.md § A Value Holding Places
 def versions_read(root, design_text, search_commits=()):
-    """-> a reading, given a path and the key of the Search citing it or None, of the file's text in each version its
+    """-> a reading, given a path and the key of the Search naming it or None, of the file's text in each version its
     check could read: as it stands at root, as the last commit held it and as the commit search_commits gives that
     Search held it, None standing for a directory, and design_text first for a design document."""
     root, trees = Path(root), {}
@@ -6913,15 +6914,10 @@ def versions_read(root, design_text, search_commits=()):
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 # @canon-spec specs/methodology/working-files/value-holding-places.md § A Value Holding Places
 def unresolved_places(root, design_text, places, search_commits):
-    """Each place of a report's values holding places that resolves in no version its check could read: its
-    file, then the section its lineage names, then the part its key names within that section, looked up in the files as they
-    stand at root, as the last commit held them and, for a Search's places, as the commit search_commits
-    gives that Search; a place citing a step's Draft is looked up in design_text. A part of a design document is
-    not looked up, since no version a check read of a design, a working file, is kept for a script to read once a
-    steer has changed it. Returns a problem line for each such place, naming the first of its file, section or part
-    that is missing. The actions handing
-    back, taking up, checking and stamping a report call it for the parts they read, and none calls it for
-    a report cut short."""
+    """-> a problem line for each of places, each a (place, Search), that resolves in no version its check could
+    read, naming the first of its file, section or part that is missing. A place is looked up in the files as they
+    stand at root, as the last commit held them and, for a Search's places, as the commit search_commits gives
+    that Search; a place naming a step's Draft is looked up in design_text."""
     texts, out, seen = versions_read(root, design_text, search_commits), [], set()
     for place, search in places:
         if (place, search) in seen:
@@ -6942,7 +6938,7 @@ def unresolved_places(root, design_text, places, search_commits):
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def holds_part(text, lineage, key):
     """-> whether a file's text holds the keyed part a key names within the section a lineage names, or within any
     section where the lineage is empty: a record or a table's row whose key equals the key, read as the search
@@ -6953,7 +6949,7 @@ def holds_part(text, lineage, key):
                for title, k, _, _ in search.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search.markdown_headings(rows)))
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def words_at(text, lineage, key):
     """-> what a file's text holds at a place, each run of its white space one space: the whole of it, the section a
     lineage names with every section within it, or the keyed part a key names, the section where it holds no such
@@ -6975,7 +6971,7 @@ def words_at(text, lineage, key):
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Finding's Quoted Words
 def quoted_problems(root, design_text, rep):
     """-> [(rule, message)]: each item of a Finding's Quoted Words out of its double quotation marks, or standing at
-    none of the Places beside it in any version its check could read. Evidence citing a design whose Version, 0.1.0
+    none of the Places beside it in any version its check could read. Evidence naming a design whose Version, 0.1.0
     where its header leaves it out, is no longer the one the report read is passed over."""
     texts, out = versions_read(root, design_text), []
     version = dict(opening_fields(header_text(design_text))).get("Version")
@@ -7044,7 +7040,7 @@ def require(out, where, rec, key, required, condition):
 
 
 def cause_key(value, report_rel):
-    """-> the key of the Cause of the report at report_rel a value names, by its key alone or by a citation; else None."""
+    """-> the key of the Cause of the report at report_rel a value names, by its key alone or by a reference; else None."""
     place = place_of(value)
     if place is None:
         return value.strip() or None
@@ -7146,14 +7142,14 @@ def goal_judgment_problems(rep, ctx):
 
 
 def frame_finding_places(finding):
-    """The places cited by the evidence for a failed frame judgment."""
+    """The places named by the evidence for a failed frame judgment."""
     return {place for evidence in finding.get("Evidence", []) if isinstance(evidence, dict)
             for place in place_list(evidence.get("Places", ""))}
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def frame_judgment_problems(rep, ctx, findings, frame_known):
-    """Compare the frame of the version read when available. Failures cite the exact part judged."""
+    """Compare the frame of the version read when available. Failures name the exact part judged."""
     out = []
     basis = rep["title"].get(FRAME_COMPARISON, ("",))[0]
     if basis not in (COMPARED_FRAME, REVIEWER_ACCOUNT):
@@ -7190,7 +7186,7 @@ def frame_judgment_problems(rep, ctx, findings, frame_known):
         possible = {"The Design Frame § " + item[0]} if item else headings
         if finding.get("Verdict") != "design flaw" or not any(
                 (ctx["design_rel"], heading, "Name: " + part) in places for heading in possible):
-            out.append((FORM_RULE, "Direction for " + part + " needs an upheld design flaw citing this frame part"))
+            out.append((FORM_RULE, "Direction for " + part + " needs an upheld design flaw naming this frame part"))
     if frame_known:
         out.extend((FORM_RULE, "missing frame judgment for " + part) for part in sorted(expected.keys() - seen))
     return out
@@ -7200,7 +7196,7 @@ def frame_judgment_problems(rep, ctx, findings, frame_known):
 def form_problems(rep, ctx, types, parts):
     """-> [(rule, message)]: a report out of the form the canon gives a report: its title, its parts in their order
     and those its kind and its settling require, its Reading's and its Settlement's fields, and each record of the type
-    its part or field cites, with each field its conditions require and no other. Which hand's parts it holds turns on
+    its part or field names, with each field its conditions require and no other. Which hand's parts it holds turns on
     when it reads the report: ctx["reviewer"], as a cold agent's report is handed back or taken up, holds the parts
     that agent wrote, and no check after the take-up holds them again, each line ctx["taken_up"] gives being passed
     over, so such a report is then held in the builder's parts and in the order of its parts alone. A report the
@@ -7399,7 +7395,7 @@ def form_problems(rep, ctx, types, parts):
         # a Settlement answers each earlier change a finding it settles names, a change or none
         if any(f.get(LANDS_ON, "").strip("` ") not in ("", "none") for f in findings_of(rep, s)):
             require(cond, where, s, LANDS_ON, True, "where a finding it settles names an earlier change it lands on")
-        # a judgment's Settlement cites the round's Cause where it is settled with a round, checked at the round's entry
+        # a judgment's Settlement names the round's Cause where it is settled with a round, checked at the round's entry
         if kind != JUDGMENT or "Cause" not in s:
             require(cond, where, s, "Cause", mark and "Causes" in held, "where the report holds Causes and its Verdict is a mark")
         # a fix made with no Cause carrying it, as an audit's triage, a self-review and a pass make one, records its places;
@@ -7416,9 +7412,9 @@ def form_problems(rep, ctx, types, parts):
         citation = settlement.get("Cause", "")
         if "Causes" not in held:
             if "Cause" in settlement:
-                cond.append(subject + ", cites a Cause although the round holds no Causes")
+                cond.append(subject + ", names a Cause although the round holds no Causes")
         elif settlement.get("Verdict") in MARKS and not (place_of(citation) and cause_key(citation, ctx["report_rel"]) in causes):
-            cond.append(subject + ", cites no Cause of its report by the report and the Cause's key")
+            cond.append(subject + ", names no Cause of its report by the report and the Cause's key")
     out += [(rule("Settlement"), c) for c in cond]
     return out
 
@@ -7726,7 +7722,7 @@ def departure_problems(rep, ctx):
     research confirmed aside; one settling a finding its writer marked a design flaw as a verdict other than a design
     flaw or set aside, whoever has the call on it, naming in no Confirmed By the research report confirming that verdict; and one holding a Confirmed By where it settles no such finding so, or
     naming in it no report a `handed-off-judgment` entry of the design's log names. A Lands On is compared by the
-    place it cites, `none` or no Lands On naming none, and a Lies In only where the finding holds one. A report the log
+    place it names, `none` or no Lands On naming none, and a Lies In only where the finding holds one. A report the log
     holds already, settled before a field none of its Settlements holds, is refused for nothing that field is checked
     for: for no departure where none holds a Departure Reason, and for no confirmation where none holds a Confirmed By."""
     out, rule = [], ctx["rule"]("Settlement")
@@ -7778,7 +7774,7 @@ def deeper(order):
 
 
 def earlier_order(place, reports):
-    """-> the order of the earlier change a Lands On cites, as the canon has the design script work it out: the
+    """-> the order of the earlier change a Lands On names, as the canon has the design script work it out: the
     shallowest Order among the Settlements naming the Cause whose Proposed Change made it, or the Order of the
     Settlement whose Places record it, primary where a report settled before Orders holds none, whatever User Decision
     those Settlements hold, so no decision starts a line again; None where no report of the design's current major
@@ -7841,7 +7837,7 @@ def place_order_problems(value, settles, where, rule, known_findings=None):
 def order_problems(rep, ctx, named):
     """-> [(rule, message)]: a Settlement or a Changed Place stating an order other than its lineage gives, as the
     canon has the design script work it out: a Settlement's from its own Lands On and from the Lands On of each finding
-    it settles, taking the deeper. A Lands On counts only where the report it cites is of the design's current major
+    it settles, taking the deeper. A Lands On counts only where the report it names is of the design's current major
     version, and the change it names counts for its line whatever decision settled it, so a finding
     landing on a secondary finding's fix is tertiary whatever was approved up its line."""
     out, settling, causing = [], ctx["rule"]("Settlement"), ctx["rule"]("Causes")
@@ -7886,17 +7882,17 @@ def order_problems(rep, ctx, named):
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 def key_problems(rep, ctx, named, handed_back=False):
-    """-> [(rule, message)]: each key the report cites that names no record.
+    """-> [(rule, message)]: each key the report refers to that names no record.
 
     Read in this report by its key alone: a Finding a Settlement settles, the Cause it lies in and the Search a Proposed
-    Change cites. Read in the design: the step a Settlement's Carried By names. Cited with its report: each Lands On
+    Change names. Read in the design: the step a Settlement's Carried By names. Named with its report: each Lands On
     other than `none`, a Finding's or a Settlement's, naming a Cause or a Settlement; the Cause a Cause continues; and
-    each record any other citation of a report in the design's folder names. The report so cited is this one, one an
+    each record any other reference to a report in the design's folder names. The report so named is this one, one an
     entry of the design's current major version names, or one this report's Earlier Reports names.
 
-    As the report is handed back, before the builder's Settlement names its Earlier Reports, a citation of a report
+    As the report is handed back, before the builder's Settlement names its Earlier Reports, a reference to a report
     standing in the design's folder that no entry names yet, the round being settled, is read from that report;
-    settling holds it to the Earlier Reports. A key a cold agent cited is held as its report is handed back and as it
+    settling holds it to the Earlier Reports. A key a cold agent named is held as its report is handed back and as it
     is taken up, and by no check after: each line ctx["taken_up"] gives is passed over."""
     recs, out, taken_up = rep["records"], [], ctx["taken_up"]
     keys = lambda part, field: {r.get(field) for r in recs[part]}
@@ -7919,15 +7915,15 @@ def key_problems(rep, ctx, named, handed_back=False):
         if not value or value.strip("`") == "none":
             continue
         if place_of(value) is None:
-            out.append((rule, "%s lands on an earlier change not cited with its report: %s" % (one, value)))
+            out.append((rule, "%s lands on an earlier change not named with its report: %s" % (one, value)))
         elif not is_change(place_of(value)):
             out.append((rule, "%s lands on %s, which is neither a Cause nor a Settlement" % (one, value)))
     for c in recs["Causes"]:
         if "Continues" in c and place_of(c["Continues"]) is None:
-            out.append((causing, "Cause %s continues a Cause not cited with its report: %s" % (c.get("Cause", ""), c["Continues"])))
+            out.append((causing, "Cause %s continues a Cause not named with its report: %s" % (c.get("Cause", ""), c["Continues"])))
         for change in c.get("Proposed Change") or []:
             if isinstance(change, dict) and "Search" in change and change["Search"] not in keys("Searches", "Search"):
-                out.append((causing, "Cause %s's Proposed Change cites a Search the report does not hold: %s" % (c.get("Cause", ""), change["Search"])))
+                out.append((causing, "Cause %s's Proposed Change names a Search the report does not hold: %s" % (c.get("Cause", ""), change["Search"])))
     reports = dict(named, **{ctx["report_rel"]: rep})
     # a report its Earlier Reports names stands in the design's folder, its entry of an earlier major version or, for the
     # round a report of research waits on, not yet made
@@ -7946,9 +7942,9 @@ def key_problems(rep, ctx, named, handed_back=False):
             # report's Earlier Reports, the builder's part, does not exist yet to name it
             held = reports[path] = read_report(read(Path(ctx["root"]) / path))
         if held is None:
-            out.append((FORM_RULE, "it cites %s, in a report no entry of the design's current major version names, nor its Earlier Reports" % cite(place)))
+            out.append((FORM_RULE, "it names %s, in a report no entry of the design's current major version names, nor its Earlier Reports" % cite(place)))
         elif not any(r.get(key) == value for r in (held["settlements"] if part == "Settlement" else held["records"].get(part, []))):
-            out.append((FORM_RULE, "it cites %s, a record that report does not hold" % cite(place)))
+            out.append((FORM_RULE, "it names %s, a record that report does not hold" % cite(place)))
     return out
 
 
@@ -8307,7 +8303,7 @@ def prescribed_readings(root, scope, require_catalog=False):
 
 
 def resting_on_nothing(text):
-    """-> the lines of a Markdown text whose citations rest no passage on the section cited: those an example only
+    """-> the lines of a Markdown text whose references rest no passage on the section referred to: those an example only
     shows, in a section titled `Specimen` or in a fenced block of an example, a section with its Example
     Introductions beneath it; and the rows of a table holding an Enforces column, whose cell says where a check runs
     from."""
@@ -8368,12 +8364,12 @@ def scoped_evidence_sources(root, scope):
     added = spec_text.lines_reached(instructions, read(root / instructions)) if (root / instructions).is_file() else ()
     answer = search.search_of(root).cited_sections()
     if answer.completeness != "complete":
-        raise ValueError("the project search did not complete the citation inventory")
+        raise ValueError("the project search did not complete the reference inventory")
     for place in answer.places:
         match = search.PLACE.fullmatch(str(place))
         target = reading.code_span(match["target"]) if match and match["target"] else None
         if not target:
-            raise ValueError("unreadable citation search result: " + str(place))
+            raise ValueError("unreadable reference search result: " + str(place))
         host = match["cited"].split(" § ")[0].split(" [")[0]
         line = int(match["line"] or match["first"])
         destination, title, key = place_of(target)
@@ -8511,7 +8507,7 @@ def instructions_reached(root, items):
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 # each check is told by a copy of its name in that table's Audit column, and takes the unit its row gives
 def independent_readings(root, scope, owed=None):
-    """Scope membership and citation comparisons never come from a submitted report. With `owed` given, for an
+    """Scope membership and reference comparisons never come from a submitted report. With `owed` given, for an
     applied self-review or a pass, every reading owes of its audit's obligations those owed_obligations keeps for
     those units, whatever unit its audit takes; without it, for an audit, each reading owes its audit's
     unit."""
@@ -8608,7 +8604,7 @@ def owed_obligations(obligations, owed, placed=frozenset(), wholes=frozenset(), 
     owed units its file holds; a section, a keyed part or a state kept where it is an owed unit or holds one, or is a
     part of a section owed whole, a logic construct, those `wholes` holds; a comparison or a pair kept where either side
     does, a side naming a line related where an owed unit holds that line; a pair of a summary with a file it covers
-    kept where that file is related or an owed unit of the summary names it, by a row naming it or a citation of
+    kept where that file is related or an owed unit of the summary names it, by a row naming it or a reference to
     it; Placement kept only for a file the work added, moved or removed, those `placed` holds; and
     Scope membership as it is. `spans` gives each owed unit's lines and text; without it a line or a summary is related
     wherever its file holds an owed unit."""
@@ -8831,7 +8827,7 @@ def impact_gaps(root, inventory, comparisons, scope):
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 def impact_matches(queries, files, ctx):
-    """Replay unrestricted searches once per run. Match identifiers use the search's place citations."""
+    """Replay unrestricted searches once per run. Match identifiers use the search's place addresses."""
     targets, due = set(), set()
     for request in queries:
         if (not isinstance(request, dict) or set(request) != {"kind", "query", "target"}
@@ -10202,7 +10198,7 @@ earlier_targets.held = {}
 # where a question names nothing to ask of, as the search tells its caller, by what each refusal of a research's report
 # turns on: the Query alone, or what the files worked over hold
 NAMES_NO_WORD = "a term or a passage reducing to no word"
-NAMES_NO_PLACE = "a citation naming no place among the files the search reads"
+NAMES_NO_PLACE = "a Spec of Record address naming no place among the files the search reads"
 NAMES_NO_FILE = "a path under which no file of the target stands"
 SNAPSHOT_CODE = re.compile(r"[0-9a-f]{16}")
 
@@ -10290,7 +10286,7 @@ def answer_inputs(verdict, searches):
         if key == "Context":
             context = place_list(raw)
             if len(context) != len(items):
-                raise ValueError("invalid Context citation")
+                raise ValueError("invalid Context address")
             continue
         for line in items:
             if line == "unverified":
@@ -10379,7 +10375,7 @@ def search_form_problems(s, where):
 
 
 def search_place(place):
-    """-> a place the search gave as a place a report cites, (path, lineage or None, selector or None), or None."""
+    """-> a place the search gave as a place a report names, (path, lineage or None, selector or None), or None."""
     m = reading.SPAN.match(str(place))
     return place_of(m.group(0)) if m else None
 
@@ -10489,11 +10485,11 @@ def exact_owed(s, rep):
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def search_problems(rep, ctx):
     """-> [(rule, message)]: each Search of a report, held to what the search gives. A Search is run as it was asked. Where
-    its Kind gives every place, each place it gives must stand among its Places, each place counting as its citation
+    its Kind gives every place, each place it gives must stand among its Places, each place counting as its reference
     alone. A research's ranking needs its Requested Window, and its Places and its Ranking Part must be what the run
     gives over that window. One the search refuses refuses the report, and so does a Search by terms asked other than
     the canon's table has its kind of search ask, by its Exact or its default. A Search in a report of research refuses
-    its report too where its term or passage reduces to no word, its citation names no place, a path it is narrowed to
+    its report too where its term or passage reduces to no word, its Spec of Record address names no place, a path it is narrowed to
     holds no file, or its Places hold one its run does not give. A Search a cold agent recorded is run as its report is
     handed back and as it is taken up, and by no check after: it stands at a line ctx["taken_up"] gives, and
     cold_parts_problems holds the part to its fingerprint. The builder's own is run as the settled report is checked. A
@@ -10534,7 +10530,7 @@ def search_problems(rep, ctx):
             if research and NAMES_NO_WORD in nothing:
                 out.append("Search %s asks nothing: its term or passage reduces to no word" % key)
             if research and NAMES_NO_PLACE in nothing:
-                out.append("Search %s asks nothing: its citation names no place among the files its Target asks of" % key)
+                out.append("Search %s asks nothing: its Spec of Record address names no place among the files its Target asks of" % key)
             if research and NAMES_NO_FILE in nothing:
                 out.append("Search %s asks nothing under a path it is narrowed to, where no file of its Target stands" % key)
             listed = place_list(s.get("Places", ""))
@@ -10581,24 +10577,32 @@ def search_matches(s, ctx):
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 def reads_assessed_problems(rep, ctx):
-    """-> [(rule, message)] of a report whose Reading holds Assignments or that holds Read Assessments. Its assignments
-    are each a place with its goals, given once, a place its Reads hold and, in the initial sweep, every goal's; and
-    its Research Scope names the sweep it is. Each Read Assessment's Area is a file or a section, given once, its
-    verdicts one for each goal the assignments or the Searches' matches give the place, each Context verified. Each
-    place its Reads hold, the design document aside, lies in an Area and has goals assigned, and each assigned goal
-    has its verdict. The matches themselves are held over the union of the binding research, by
-    research-covers-its-matches. These parts are a cold agent's, held as its report is handed back and as it is taken
-    up, and by no check after, where ctx["taken_up"] gives their lines."""
+    """-> [(rule, message)] of a report whose Reading holds Assignments or that holds Read Assessments, as its cold
+    agent hands it back and as it is taken up; ctx["taken_up"] gives the lines of the parts already taken up, which
+    no check after holds to this. Its assignments are each a place with its goals, given once and, in the initial
+    sweep, every goal's, and its Research Scope names the sweep it is. An assigned place may be a folder or a place
+    not read, and left_unread tells of it. A place's goals are those of each assigned place giving to it and of each
+    Search match its section or file holds. Each Read Assessment's Area is a file or a section whose text the
+    take-up can keep as evidence, given once, with one verdict for each of its goals and none for another, each
+    Context verified. Each place the Reads hold, the design document aside, lies in an Area and has goals. Each
+    assigned place read or assessed has a verdict for each of its goals. The matches themselves are held over the
+    union of the binding research, by research-covers-its-matches."""
     assessed = [a for a in rep["records"]["Read Assessments"] if a["_line"] not in ctx["taken_up"]]
     fields = {f["key"]: record_types.value_of(f) for f in rep["blocks"].get("Reading", [])}
     if ctx["taken_up"] or not assessed and "Assignments" not in fields:
         return []
     reads = place_list(fields.get(OWN_READING, ""))
     assignments = {}
+
+    def gives(where, p):
+        """-> whether an assigned place gives its goals to a place: one its section or its file covers, a keyed part
+        giving by the section or the file holding it as a Search's hit does, or one in a file beneath it, a folder."""
+        return covers((where[0], where[1], None), p) or beneath(where, p)
+
     out = []
     rule = ctx["rule"]("Read Assessments")
     direct = fields.get("Assignments", "")
-    if not isinstance(direct, list) and str(direct).strip("\x60") != "none":
+    if not isinstance(direct, list) and str(direct).strip("`") != "none":
         out.append((rule, "research Reading must give the assigned places and goals"))
     for item in direct if isinstance(direct, list) else []:
         rec = as_record(item)
@@ -10619,8 +10623,6 @@ def reads_assessed_problems(rep, ctx):
         out.append((rule, "Research Scope must identify the first sweep as initial sweep"))
     initial = first_sweep or scope == "initial sweep"
     for p, goals in assignments.items():
-        if p not in reads:
-            out.append((rule, "the assigned place %s is missing from Reads" % cite(p)))
         if initial and goals != named_goals:
             out.append((rule, "the initial assignment for %s must cover every agreed goal" % cite(p)))
     matches = {}
@@ -10632,6 +10634,8 @@ def reads_assessed_problems(rep, ctx):
             matches.setdefault(p, set()).update(goals)
     areas = {}
     searches = {s.get("Search"): s for s in rep["records"]["Searches"]}
+    # the reading the take-up keeps its evidence from, so an Area passing here is one the take-up writes a fingerprint of
+    kept = kept_changes(ctx["root"], ctx["design_text"])
     for a in assessed:
         p = place_of(a.get("Area", ""))
         for verdict in assessment_verdicts(a):
@@ -10645,11 +10649,15 @@ def reads_assessed_problems(rep, ctx):
         if p:
             if p[2]:
                 out.append((rule, "a Read Assessment Area must be a file or section: " + cite(p)))
+            elif not evidence_fingerprint(ctx["root"], p, kept):
+                out.append((rule, "a Read Assessment Area must hold text the take-up can keep as evidence, and this one "
+                                  "holds none: it is a folder, or no file or section of that name can be read as text "
+                                  "in the files the take-up reads: " + cite(p)))
             goals = [v.get("Goal", "") for v in assessment_verdicts(a)]
             if p in areas or len(set(goals)) != len(goals):
                 out.append((rule, "duplicate verdict for %s" % cite(p)))
             areas[p] = set(goals)
-            assigned = set().union(*(gs for where, gs in assignments.items() if covers(where, p)))
+            assigned = set().union(*(gs for where, gs in assignments.items() if gives(where, p)))
             for hit, search_goals in matches.items():
                 if covers((hit[0], hit[1], None), p):
                     assigned.update(search_goals)
@@ -10660,7 +10668,8 @@ def reads_assessed_problems(rep, ctx):
             continue
         if not any(covers(area, p) for area in areas):
             out.append((rule, "%s, a place its Reads hold, lies within no Read Assessment's Area" % cite(p)))
-        if p not in assignments and p not in matches and not any(covers(p, hit) for hit in matches):
+        if (p not in assignments and p not in matches and not any(covers(p, hit) for hit in matches)
+                and not any(gives(where, p) for where in assignments)):
             out.append((rule, "%s has no assigned goals" % cite(p)))
     # Search matches can be shared between reports. Direct reads must be answered in this hand-back.
     for p, assigned in assignments.items():
@@ -10784,7 +10793,7 @@ def load_report(design, kind, n):
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def named_reports(design, entries, root):
     """-> {path: report} for each report a check's entry of the design's current major version names, the reports whose
-    records a key a report cites must name."""
+    records a key a report refers to must name."""
     kinds = log_type()[2]
     return {rel_to(report_file(design, k, n), root): load_report(design, k, n)
             for k, n, _ in (entries[i] for i in of_current_major(entries)) if report_fields(kinds.get(k, ()))}
@@ -10892,7 +10901,7 @@ def constructs_in(path, text, lines1=None):
 
 
 def traced_constructs(ctx, reads=None):
-    """-> [(the places citing it, construct, its paths)] for each Decision Table and State Machine a self-review's phase
+    """-> [(the places naming it, construct, its paths)] for each Decision Table and State Machine a self-review's phase
     records a Trace of, as the canon has the design script check them: before the apply, each
     standing in a section a step's What names, in the files as they stand, its Trace holding the mechanism test's
     Outcome and no paths; over applied work, each a section the diff changed holds, its paths traced; for a self-review
@@ -10925,9 +10934,9 @@ def path_name(text):
 def required_checks(ctx, reads=None):
     """-> [(Builder Check kind, the places its Places Checked must cover)] for each Builder Check required of a
     self-review. Each step requires its own check keyed by the capture and step name, so a repeated entry
-    citation alone cannot establish coverage. A report holding the construct choice, which none
+    reference alone cannot establish coverage. A report holding the construct choice, which none
     requires, is read for the mechanisms it identifies. Beside those every self-review owes, the list holds:
-    - a problem re-evaluation, for each place the design's Problem cites, in the first self-review of a major version;
+    - a problem re-evaluation, for each place the design's Problem names, in the first self-review of a major version;
     - a carried finding, after a send-back and before the plan's next approval, for each Finding a binding report over
       the apply gives Lies In the design plan or a Carried By;
     - a user edit, for the places of each `user-edit` entry since the last self-review;
@@ -10951,7 +10960,7 @@ def required_checks(ctx, reads=None):
                    and s.get("Verdict") in MARKS for f in settled_findings(s)]
         out += [(CARRIED, carried)] if carried else []
     last = max((i for i, e in enumerate(entries) if e[0] == "self-review"), default=-1)
-    # an edit's place read as a citation, a part a keyed instance holds among them
+    # an edit's place read as a Spec of Record address, a part a keyed instance holds among them
     out += [(USER_EDIT, [p for p in (place_of(reading.code_span(" § ".join(x for x in ps if x))) for ps in places(f.get("Places", ""))) if p])
             for k, _, f in entries[last + 1:] if k == "user-edit"]
     # one item for each question a Miss of the phase names, in every self-review
@@ -11009,7 +11018,7 @@ def trace_output(ctx, selected):
 
 def earlier_trace_requirements(rep, ctx):
     """-> [([place], construct, [])]: each mechanism a construct-choice Builder Check over applied work establishes, by the
-    Construct it names at each section it cites. One naming none, or logged before the field, establishes nothing."""
+    Construct it names at each section it names. One naming none, or logged before the field, establishes nothing."""
     if not ctx["applied"]:
         return []
     selected = {}
@@ -11152,7 +11161,7 @@ def builder_check_problems(rep, ctx):
             if not n:
                 out.append((rule("Builder Checks"), "its Builder Checks of %s leave out %s" % (check, cite(p))))
             elif n < items.count(p):
-                out.append((rule("Builder Checks"), "%s names %d questions, and only %d of its Builder Checks of %s cite it"
+                out.append((rule("Builder Checks"), "%s names %d questions, and only %d of its Builder Checks of %s name it"
                             % (cite(p), items.count(p), n, check)))
     return out
 
@@ -11205,13 +11214,27 @@ def earlier_report_problems(rep, ctx):
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 def settling_read_problems(rep, ctx):
     """-> [(rule, message)]: a place the Evidence of a marked Finding names that a round's Settling Reads leave out and
-    no Read Assessment's Area covers, of the reports of the handed-off judgments the design's log names."""
+    no Area covers of a Read Assessment taking effect in a handed-off judgment's report the design's log names. A folder the
+    Evidence names is covered by its files alone: each file beneath it that no Settling Read and no such Area lies in
+    is reported, whether or not the folder's own name is listed. A file there that cannot be read as text is owed
+    nothing: no Area may judge it and no Settling Read may name it."""
     reads = place_list(settlement_block(rep).get("Settling Reads", "")) + ctx["assessed"]()
     evidence = {p for f in rep["records"]["Findings"] if f.get("Verdict") in MARKS for ev in f.get("Evidence") or []
                 if isinstance(ev, dict) for p in place_list(ev.get("Places", ""))}
-    return [(ctx["rule"]("Settlement"), "its Settling Reads leave out %s, a place the Evidence of a marked Finding names, "
-                                        "and no Read Assessment of a logged handed-off judgment's report covers it" % cite(p))
-            for p in sorted(evidence, key=place_key) if not covered(reads, p)]
+    out = []
+    kept = None
+    for p in sorted(evidence, key=place_key):
+        if p[1] is None and p[2] is None and (Path(ctx["root"]) / p[0]).is_dir():
+            # the reading the hand-back tells a folder's unreadable files by, read once
+            kept = kept_changes(ctx["root"], ctx["design_text"]) if kept is None else kept
+            out += [(ctx["rule"]("Settlement"), "its Settling Reads leave out `%s`, a file beneath %s, a folder the Evidence of a marked "
+                                                "Finding names, and no Read Assessment taking effect in a logged handed-off judgment's report covers it" % (f, cite(p)))
+                    for f in folder_files(ctx["root"], p[0])
+                    if not any(a[0] == f for a in reads) and text_at(ctx["root"], f, kept) is not None]
+        elif not covered(reads, p):
+            out.append((ctx["rule"]("Settlement"), "its Settling Reads leave out %s, a place the Evidence of a marked Finding names, "
+                                                   "and no Read Assessment taking effect in a logged handed-off judgment's report covers it" % cite(p)))
+    return out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
@@ -11340,13 +11363,11 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
 
     def assessed():
         """-> each area assessed in the research that stands for the design, read once: the areas of the verdicts carried
-        forward from an earlier major version, then the Area of each Read Assessment in a handed-off judgment's report
-        that binds the design."""
+        forward from an earlier major version, then the Area of each verdict the binding research is read with, as
+        researched_areas gives them."""
         if not held:
             admitted, _, _ = admitted_research(design, design_text, read_plan(design_text))
-            held.append([p for p, _ in admitted] + [p for k, m, _ in (entries[i] for i in binding(entries, design)) if k == JUDGMENT
-                         for a in load_report(design, k, m)["records"]["Read Assessments"]
-                         for p in [place_of(a.get("Area", ""))] if p])
+            held.append([p for p, _ in admitted] + researched_areas(design, entries, binding(entries, design)))
         return held[0]
 
     return {"assessed": assessed, "design_path": design, "stage": stage,
@@ -11529,6 +11550,34 @@ def assessment_verdicts(assessment):
     return [dict(assessment, Goal=goals[0])] if len(goals) == 1 else []
 
 
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+def kept_verdicts(rep):
+    """-> [(area, verdict)] of a report's Read Assessments, in its order, each verdict the research is read with. A
+    verdict of a report taken up, its Hand-back holding the fingerprints of its parts, that holds a Context or a Search
+    Evidence and whose Area the Hand-back holds no evidence of is passed over: no text was kept to tell whether what it
+    judged still stands, so it is no effective verdict and its place is still owed one. A report not yet taken up, and
+    a verdict written before the take-up kept evidence, are read as they stand."""
+    marks = evidence_marks(rep) if fingerprinted(part_texts(rep["text"])) else None
+    out = []
+    for assessment in rep["records"]["Read Assessments"]:
+        area = place_of(assessment.get("Area", ""))
+        for verdict in assessment_verdicts(assessment):
+            if (marks is not None and area and not marks.get(area)
+                    and ("Context" in verdict or "Search Evidence" in verdict)):
+                continue
+            out.append((area, verdict))
+    return out
+
+
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+def researched_areas(design, entries, among):
+    """-> the Area of each verdict the research is read with, of the handed-off judgments' reports among the entries
+    given by their indexes, in their order. A verdict kept_verdicts passes over gives no Area, so a place only such a
+    verdict judged is not counted as assessed where a round is settled."""
+    return [area for k, m, _ in (entries[i] for i in among) if k == JUDGMENT
+            for area, _ in kept_verdicts(load_report(design, k, m)) if area]
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def cause_problems(rep, ctx, design, entries, named):
     """-> [(rule, message)]: in a research report as its cold agent hands it back and as the builder takes it up, each
@@ -11554,13 +11603,11 @@ def cause_problems(rep, ctx, design, entries, named):
     for i in research_indexes(design, entries, binding(entries, design)):
         k, n, _ = entries[i]
         erep = load_report(design, k, n)
-        for a in erep["records"]["Read Assessments"]:
-            p = place_of(a.get("Area", ""))
+        for p, verdict in kept_verdicts(erep):
             if p:
-                for verdict in assessment_verdicts(a):
-                    identity = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(erep))
-                    if identity:
-                        by_area[place_key(p), identity[0]] = [(i, rel_to(report_file(design, k, n), root), erep)]
+                identity = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(erep))
+                if identity:
+                    by_area[place_key(p), identity[0]] = [(i, rel_to(report_file(design, k, n), root), erep)]
     out = []
 
     def why_not(cause, i, epath, erep):
@@ -11576,7 +11623,7 @@ def cause_problems(rep, ctx, design, entries, named):
                     "past the version that report read" % (cause, epath))
         place = place_of(reading.code_span(cause.strip("`")))
         if not place or place[1] != "Findings" or not (place[2] or "").startswith("Finding: "):
-            return "names %s, neither a set's steer entry nor a finding cited as a place" % cause
+            return "names %s, neither a set's steer entry nor a finding named as a place" % cause
         fpath, key = place[0], place[2][len("Finding: "):]
         source = named.get(fpath)
         if source is None and fpath.startswith(ctx["folder"]) and (Path(root) / fpath).is_file():
@@ -11729,22 +11776,22 @@ APPLICATION_SCOPES = (APPLICATION_SPECS, CODE)
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def application_research_chosen(design_text):
     """-> (chosen, [message]): whether the user chose to research the application, a canon design's Impact on the
-    Application Specs citing a steer it holds whose Changes holds `application research`, and each steer the record's
-    checks refuse: one the Impact cites that the Steering Decisions do not hold, or whose Changes holds no `application
-    research`, and one whose Changes holds that value that the Impact does not cite. A design of any Scope but
+    Application Specs naming a steer it holds whose Changes holds `application research`, and each steer the record's
+    checks refuse: one the Impact names that the Steering Decisions do not hold, or whose Changes holds no `application
+    research`, and one whose Changes holds that value that the Impact does not name. A design of any Scope but
     canon-specs is read as choosing, its bound the table's for its Scope whatever it chose."""
     if design_scope_of(design_text) != CANON_SPECS:
         return True, []
     changes, chosen, refused = steer_changes(design_text), False, []
     cited = [n.strip() for n in STEER_CITED.findall(section(design_text, IMPACT) or "")]
     for name in sorted(set(n for n, c in changes.items() if APPLICATION_RESEARCH in changes_parts(c)) - set(cited)):
-        refused.append("its Steering Decisions hold the steer %s, whose Changes holds `%s`, which its %s does not cite"
+        refused.append("its Steering Decisions hold the steer %s, whose Changes holds `%s`, which its %s does not name"
                        % (name, APPLICATION_RESEARCH, IMPACT))
     for name in cited:
         if name not in changes:
-            refused.append("its %s cites the steer %s, which its Steering Decisions do not hold" % (IMPACT, name))
+            refused.append("its %s names the steer %s, which its Steering Decisions do not hold" % (IMPACT, name))
         elif APPLICATION_RESEARCH not in changes_parts(changes[name]):
-            refused.append("its %s cites the steer %s, whose Changes holds no `%s`" % (IMPACT, name, APPLICATION_RESEARCH))
+            refused.append("its %s names the steer %s, whose Changes holds no `%s`" % (IMPACT, name, APPLICATION_RESEARCH))
         else:
             chosen = True
     return chosen, refused
@@ -11777,7 +11824,7 @@ def sweep_bound(design_text):
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def sweep_includes(root, design_text):
-    """Return the same file predicate for goal searches and incoming citation coverage."""
+    """Return the same file predicate for goal searches and incoming reference coverage."""
     if sweep_bound(design_text) != BOUND_LEAVING_THE_APPLICATION:
         return lambda path: True
     tree = scope_tree(root)
@@ -11872,7 +11919,7 @@ TEST_INDEX_RULE = TEST_CHECKS % "fixtures-index-lists-its-folder"
 TEST_FIXTURE_FORM_RULE = TEST_CHECKS % "fixture-file-holds-fixtures-in-their-form"
 TEST_FIXTURE_READ_RULE = TEST_CHECKS % "each-fixture-read-by-a-test"
 TEST_REPORT_RULE = TEST_CHECKS % "test-results-read-from-the-report"
-TEST_CANON_NAMED_RULE = ("specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code"
+TEST_CANON_NAMED_RULE = ("specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code"
                          " § Script Checks [Name: canon-named-only-in-an-annotation]")
 # @canon-spec specs/methodology/external-references.md § External References
 INSTRUCTIONS_NAME = "AGENTS.md"
@@ -12080,7 +12127,7 @@ def coverage_problems(root, one, rows, records):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def tests_folder_problems(root, rows):
     """-> [(rule, message)] of the tests' folder as a whole, read from the files alone: a file kept there under
     the name of an agent instructions file; a line of the tests' code naming the canon in a comment or a docstring
@@ -12452,7 +12499,7 @@ def case_inputs(root, sets, rows):
         return found
 
     def closure(paths):
-        # Follow transitive form dependencies separately from logical citations. Missing
+        # Follow transitive form dependencies separately from logical references. Missing
         # declared targets stay in the digest, so deletion and restoration both invalidate it.
         pending = list(paths)
         reached = set(paths)
@@ -12971,8 +13018,9 @@ def report_of(value):
 def check_handed_back(value):
     """--check-handed-back REPORT: a review's report, before its settlement, or a handed-off judgment's, before the builder
     takes it in, the cold agent's part held to its form, its Searches run again, each place it read assessed where it
-    holds Read Assessments, each marked Finding anchored in the design, each key it cites, a Finding's Lands On among
-    them, naming a record a report of the design's current major version holds; writes no file; -> 1 where it reports, 0 where
+    holds Read Assessments, each marked Finding anchored in the design, each key it refers to, a Finding's Lands On among
+    them, naming a record a report of the design's current major version holds; a report of research is told what it
+    was pointed at and did not read, which is no problem; writes no file; -> 1 where it reports, 0 where
     it reports nothing, 2 for a usage error."""
     root = repo_root()
     found = report_of(value) if Path(value).is_file() else None
@@ -12986,6 +13034,9 @@ def check_handed_back(value):
     issues = handed_back_problems(root, design, kind, n, value)
     if not issues and rep["records"]["Read Assessments"]:
         show_replacements(design, design_text, rep, rel_to(value, root))
+    if kind == JUDGMENT:
+        for line in left_unread(root, rep, rel_to(design, root), kept_changes(root, design_text)):
+            print(line)
     return report("check-handed-back " + rel_to(value, root), issues)
 
 
@@ -13008,6 +13059,58 @@ def show_replacements(design, text, candidate, path):
         new = set().union(*(v[0] for v in at_place(evidence, area).values())) - {"none"}
         if old - new:
             print("%s loses %s" % (cite(area), ", ".join(sorted(old - new))))
+
+
+def folder_files(root, folder):
+    """-> the files beneath a folder, each by its path from root: those version control tracks or does not ignore or,
+    where root is under no version control, each file standing there."""
+    listed = tracked(root, others=True)
+    if listed is None:
+        base = Path(root) / folder
+        listed = {p.relative_to(root).as_posix() for p in base.rglob("*") if p.is_file()} if base.is_dir() else set()
+    return sorted(p for p in listed if p.startswith(folder.rstrip("/") + "/"))
+
+
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
+def left_unread(root, rep, design_rel, kept=()):
+    """-> [line]: what a report of research was pointed at and did not read, told as it is handed back and as it is
+    taken up, and no problem of the report. Each file beneath a folder its Assignments hold that has no verdict for a
+    goal the folder was assigned, a verdict on any Area in the file counting; such a file whose text cannot be read,
+    which is owed none; and each other assigned place that neither stands in its Reads nor lies in an Area. The folder
+    itself is never read and takes no line."""
+    fields = {f["key"]: record_types.value_of(f) for f in rep["blocks"].get("Reading", [])}
+    direct = fields.get("Assignments", "")
+    reads = place_list(fields.get(OWN_READING, ""))
+    areas, judged = [], {}
+    for a in rep["records"]["Read Assessments"]:
+        p = place_of(a.get("Area", ""))
+        if p:
+            areas.append(p)
+            judged.setdefault(p[0], set()).update(v.get("Goal", "") for v in assessment_verdicts(a))
+    out = []
+    for item in direct if isinstance(direct, list) else []:
+        rec = as_record(item)
+        place, goals = place_of(rec.get("Place", "")), names_of_text(rec.get("Goals", ""))
+        if not place or place[0] == design_rel:
+            continue
+        if place[1] is not None or place[2] is not None or not (Path(root) / place[0]).is_dir():
+            if place not in reads and not covered(areas, place):
+                held = evidence_fingerprint(root, (place[0], place[1], None), kept)
+                out.append("%s, a place its Assignments hold, was not read%s"
+                           % (cite(place), "" if held else ": no text can be read there"))
+            continue
+        for path in folder_files(root, place[0]):
+            missing = [g for g in goals if g not in judged.get(path, ())]
+            if not missing or path == design_rel:
+                continue
+            file = cite((path, None, None))
+            if text_at(root, path, kept) is None:
+                out.append("%s, a file of the folder %s its Assignments hold, cannot be read as text, and is owed no verdict"
+                           % (file, cite(place)))
+            else:
+                out.append("%s, a file of the folder %s its Assignments hold, has no verdict for %s"
+                           % (file, cite(place), ", ".join(missing)))
+    return out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
@@ -13202,10 +13305,10 @@ REPORT_WORKFLOW = "specs/methodology/working-files/checks-report/who-writes-each
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def take_up_report(value):
     """--take-up-report REPORT: the builder takes up a review's or a handed-off judgment's report its cold agent handed
-    back: the hand-back check run again and, where it passes, the report's Hand-back part written, a fingerprint of each
-    part the cold agent wrote. A research report already taken up and not yet settled is held to those fingerprints
-    instead, its replacements shown and nothing written; -> 0 where the report is taken up, now or before, 1 where it
-    reports, writing nothing, 2 for a usage error."""
+    back. The hand-back check is run again and a report of research is told what it was pointed at and did not read.
+    Where the check passes, the report's Hand-back part is written, a fingerprint of each part the cold agent wrote.
+    A research report already taken up and not yet settled is held to those fingerprints instead, its replacements shown and nothing
+    written; -> 0 where the report is taken up, now or before, 1 where it reports, writing nothing, 2 for a usage error."""
     root = repo_root()
     found = report_of(value) if Path(value).is_file() else None
     if found is None or found[1] not in REVIEWS + (JUDGMENT,):
@@ -13227,6 +13330,9 @@ def take_up_report(value):
     if candidate["records"]["Read Assessments"]:
         show_replacements(design, read(design), candidate, rel_to(value, root))
     kept = kept_changes(root, read(design)) if kind == JUDGMENT else []
+    if kind == JUDGMENT:
+        for line in left_unread(root, candidate, rel_to(design, root), kept):
+            print(line)
     Path(value).write_text(text + "\n\n" + "\n".join(hand_back_part(text, kind, root, kept)) + "\n", encoding="utf-8")
     return report("take-up-report " + rel_to(value, root), [])
 
@@ -13522,7 +13628,7 @@ def retired_phrases(text):
 # @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def places(value):
     """-> [(path, section or None)] for a Places or a Stays Right value: places separated by semicolons, each a path,
-    its section after it, written as the path in backticks then a section sign and the section, as a citation of the
+    its section after it, written as the path in backticks then a section sign and the section, as a reference to the
     section, or bare."""
     out = []
     for p in value.split(";"):
@@ -13756,7 +13862,7 @@ def refactor_and_refine_lines(text):
             if ln.text.strip() and ln.number not in fences and not re.fullmatch(r"[|:\- ]+", ln.text.strip())]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def show_refactor_and_refine_of_existing_specs(baseline):
     """What a Refactor and Refine cycle changed since its baseline commit, for a reader to trace:
     every line of six words or more now repeated more often than at the baseline, every line now
@@ -13787,7 +13893,7 @@ def show_refactor_and_refine_of_existing_specs(baseline):
     then_files = git("ls-tree", "-r", "--name-only", baseline, "--", *REFACTOR_AND_REFINE_PATHS).stdout.split()
     now_files = sorted(set(git("ls-files", "--", *REFACTOR_AND_REFINE_PATHS).stdout.split())
                        | set(git("ls-files", "--others", "--exclude-standard", "--", *REFACTOR_AND_REFINE_PATHS).stdout.split()))
-    # both sides are read the same way, each citation's link set aside, so a line differs only where its text does
+    # both sides are read the same way, each reference's link set aside, so a line differs only where its text does
     then, then_where = count((f, citation_links.strip(git("show", "%s:%s" % (baseline, f)).stdout)) for f in then_files)
     now, where = count((f, citation_links.strip(Path(f).read_text(encoding="utf-8"))) for f in now_files if Path(f).is_file())
     # a line of six words or more repeats only by being copied or by design; a shorter line,
@@ -13803,9 +13909,9 @@ def show_refactor_and_refine_of_existing_specs(baseline):
     return 0
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def refresh_links(value):
-    """--refresh-links: writes and refreshes each citation's link in the files a person reads; -> 0."""
+    """--refresh-links: writes and refreshes each reference's link in the files a person reads; -> 0."""
     root = Path(value).resolve()
     if value == ".":
         # run from anywhere in the repository, the links are written over the whole of it
@@ -13854,7 +13960,7 @@ def kept_changes(root, design_text):
     """-> the paths the project holds changed against the last commit, where the design is not applying, so its
     reading is the last commit's, as the canon has a send-back's reading made while kept changes stand; else none.
     While a design is applying, the changes are its apply's own writing: a reading of the files takes them as they
-    stand, and a reading of the plan's citations alone takes the last commit, which check_cited_headings asks for
+    stand, and a reading of the plan's references alone takes the last commit, which check_cited_headings asks for
     itself."""
     return [] if is_applying(design_text) else uncommitted_changes(root)
 
@@ -14025,8 +14131,8 @@ def around_and_up(text, line):
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 def citing_places(root):
-    """-> [(the file a citation stands in, its 1-based line, the file it cites, the heading path it cites or "")] for
-    each citation the operative files as they stand hold, found by the search the skills share, its search for every
+    """-> [(the file a reference stands in, its 1-based line, the file it names, the heading path it names or "")] for
+    each reference the operative files as they stand hold, found by the search the skills share, its search for every
     cited section, and by no pattern of the design script's own."""
     import search as searching
     engine = searching.search_of(root)
@@ -14038,7 +14144,7 @@ def citing_places(root):
     for place in given:
         at = searching.PLACE.fullmatch(str(place))
         if not at or not at["target"]:
-            raise ValueError("unreadable citation search result: " + str(place))
+            raise ValueError("unreadable reference search result: " + str(place))
         cited, _, lineage = re.sub(r" \[[^\]]*\]$", "", at["target"]).partition(" § ")
         out.append((at["cited"].split(" § ")[0], int(at["line"] or at["first"]), cited, lineage))
     return out
@@ -14046,8 +14152,8 @@ def citing_places(root):
 
 def markdown_reach(text_of, changes, citing):
     """-> {path: 0-based lines} the builder zooms out to from each line a change wrote in a Markdown file in scope:
-    around, up, and across, each passage citing what it read around, an ancestor or the file whole, read around and
-    up in turn. citing gives each citation the operative files hold, as citing_places finds them by the search."""
+    around, up, and across, each passage referring to what it read around, an ancestor or the file whole, read around and
+    up in turn. citing gives each reference the operative files hold, as citing_places finds them by the search."""
     reach, read_names = {}, {}
     for path, lines in changes.items():
         if path not in text_of:
@@ -14168,7 +14274,7 @@ def check_work(value):
         try:
             citing = citing_places(root)
         except Exception as exc:  # the search's own account of what it requires and lacks
-            sys.stderr.write("--check-work finds the places citing what the work changed by the search the skills share, which "
+            sys.stderr.write("--check-work finds the places referring to what the work changed by the search the skills share, which "
                              "cannot be run: %s\n" % exc)
             return 2
         reach = {p: {n + 1 for n in lines} for p, lines in markdown_reach(text_of, changes, citing).items()}
@@ -14207,7 +14313,7 @@ def check_work(value):
 # Actions are flags, as a skill's script takes them.
 FLAGS = (
     ("--check-cited-headings", "PROPOSAL", check_cited_headings,
-     "confirm every cross-file citation in the proposal points to a heading that exists"),
+     "confirm every cross-file reference in the proposal points to a heading that exists"),
     ("--check-design-form", "DESIGN", check_design_form,
      "confirm a design document holds the form working-files/design-document/parts-of-a-design-document.md sets"),
     ("--check-scope", "DESIGN", check_scope_of_steps,
@@ -14215,7 +14321,7 @@ FLAGS = (
     ("--check-activities", "DESIGN", check_activities,
      "show frame agreement and drafting, and report missing activity evidence and an earlier validation with no entry of its outcome, which --check-design or --stamp-validation records before it validates; writes no file"),
     ("--check-design", "DESIGN", check_design,
-     "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the citations it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/design-document/design-documents-checks.md § A Design Document's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
+     "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the references it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/design-document/design-documents-checks.md § A Design Document's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-workstack", "PLANS_DIR", show_workstack,
@@ -14233,9 +14339,9 @@ FLAGS = (
     ("--rename-part", "DESIGN OLD NEW", rename_part,
      "once a design's Name Bindings hold the rename of a goal or a step Objective from OLD to NEW, write NEW in the record's Name and in each of the plan's references to it, and list the lines of the plan still naming OLD; refuses a rename the bindings do not hold; leaves the Problem, the steers, the bindings, the log and the Drafts as they stand"),
     ("--show-flaw-set", "DESIGN", show_flaw_set,
-     "list the design's flaw set, each finding a Settlement of its checks keeps as a design flaw or an implementation flaw, across every kind of check and every major version, as the citation a diagnosis's Flaw is keyed by, with its verdict; writes no file; the builder runs it as it diagnoses the design at the step back"),
+     "list the design's flaw set, each finding a Settlement of its checks keeps as a design flaw or an implementation flaw, across every kind of check and every major version, as the reference a diagnosis's Flaw is keyed by, with its verdict; writes no file; the builder runs it as it diagnoses the design at the step back"),
     ("--show-dependents", "DESIGN NAME", show_dependents,
-     "list each part of a design naming or citing one of its goals, cases, principles, Frame Outcomes, steps or step Objectives by its Name, in the order specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts gives a change; writes no file and decides nothing; the builder runs it as a steer, a settlement or a pass changes a part"),
+     "list each part of a design naming or referring to one of its goals, cases, principles, Frame Outcomes, steps or step Objectives by its Name, in the order specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts gives a change; writes no file and decides nothing; the builder runs it as a steer, a settlement or a pass changes a part"),
     ("--show-validation", "DESIGN", show_validation,
      "print a design document's stamped hash, its hash now, and whether it is validated, stale or never stamped"),
     ("--show-index-rows", "DESIGN", show_index_rows,
@@ -14249,9 +14355,9 @@ FLAGS = (
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
      "append a design log entry with its sequence number, UTC time and version. Checks take counts and version from their stamped reports at reports/<kind>/{n}.md. For audit-requested supply Audit, an unused Audit Report and, for a specs run of either kind, Settled Sub-scopes. Supply Audit Kind=targeted or full. For audit-completed, audit-failed, audit-interrupted and audit-triaged supply Request=audit-requested-N. The script takes Audit and Audit Report from that request. A triage also takes Model, Effort and Led To. For audit-bypass supply Audit. Refuses invalid fields, out-of-order audit events, stale report stamps, malformed observations and work blocked by the design's state or dependencies. Runs no tests"),
     ("--check-handed-back", "REPORT", check_handed_back,
-     "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
+     "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; tells a report of research what it was pointed at and did not read, which is no problem of the report; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
     ("--take-up-report", "REPORT", take_up_report,
-     "take up a review's or a handed-off judgment's report its cold agent handed back, as working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow has it: the hand-back check run again and, where it passes, the report's Hand-back part written, a fingerprint of each part the cold agent wrote; where it reports, nothing is written and the report goes back to its cold agent"),
+     "take up a review's or a handed-off judgment's report its cold agent handed back, as working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow has it: the hand-back check run again, a report of research told what it was pointed at and did not read and, where the check passes, the report's Hand-back part written, a fingerprint of each part the cold agent wrote; where it reports, nothing is written and the report goes back to its cold agent"),
     ("--check-settled-report", "REPORT", check_settled_report,
      "check a check's report at its path in a design's folder once it is settled, by every check --stamp-settled-report makes of it as it validates the report: its form, its layout, its values holding places in their form, each finding settled once, each key naming a record, each Search's matches covered, each marked Finding anchored in the design, and its records covering what working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks has the script check of them; of a report a cold agent wrote it reads the builder's parts alone, holding each part that agent wrote to the fingerprint the take-up wrote of it and to nothing the design or the files have come to hold since; writes no file and runs no test, a self-review's report read with the Script Output --stamp-settled-report would write into it but for the tests' run; the builder runs it as often as it likes while settling, before it validates the report"),
     ("--stamp-settled-report", "REPORT", stamp_settled_report,
@@ -14277,7 +14383,7 @@ FLAGS = (
     ("--check-self-review", "DESIGN", check_self_review,
      "refuse to let a post-apply review start, or the commit be offered or made, where the design's log, after its last apply entry, holds no self-review entry, or where the applied work holds a unit no reading has read as it stands, naming each, as working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] and [Name: commit-offered-after-the-last-reading] have it; writes no file; the builder runs it before each post-apply review starts, as awaiting the commit is entered and as it acts on the user's approval of the commit"),
     ("--check-work", "DESIGN", check_work,
-     "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
+     "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places referring to it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-tests", "[FILE ...]", check_tests,
      "decide the tests the given files reach, run only the cases still due, and check the tests' placement and their coverage of actions and Script Checks; a case that passed on inputs that still match is verified against its original JUnit report and not run again; each fresh result is read from its test file's JUnit output, and the combined report.xml is written in the assigned output folder; given no file, use the audit assignment if SPEC_OF_RECORD_AUDIT_REPORT is set, otherwise the changes against the last commit, the working files aside; a file the change deleted counts as changed; refuse, before any test runs, a working file and a path naming neither a regular file of the project nor such a change; name each script whose tests it ran and the changed files it ran them for; fails where a test fails, a set cannot be run or a check reports; --stamp-settled-report runs it over the design's changes as it validates an applied self-review"),
     ("--show-test-coverage", "", show_test_coverage,
@@ -14285,7 +14391,7 @@ FLAGS = (
     ("--show-test-times", "", show_test_times,
      "show each test of the last run of the tests with its result and its time, the slowest first, read from the run's report; refuses where no report in the registered schema stands"),
     ("--refresh-links", "ROOT", refresh_links,
-     "write and refresh the link every citation in a file a person reads on GitHub carries, README.md, the files under docs/ and every spec but specs/AGENTS.md; the apply runs it once the text its steps call for is written; reads the repository holding the current directory unless given a root"),
+     "write and refresh the link every reference in a file a person reads on GitHub carries, README.md, the files under docs/ and every spec but specs/AGENTS.md; the apply runs it once the text its steps call for is written; reads the repository holding the current directory unless given a root"),
     ("--check-constructs", "FILE", check_constructs,
      "run the construct checks on a file in scope, the file's constructs as the audit checks them, the specs alone, since a design's Drafts are checked by --check-design; candidates are listed apart; the builder runs it on the applied files at its self-review at the apply"),
     ("--show-refactor-and-refine-of-existing-specs", "BASELINE", show_refactor_and_refine_of_existing_specs,

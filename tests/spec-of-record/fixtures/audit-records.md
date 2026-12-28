@@ -17,7 +17,7 @@
       ```
 
   - **Fixture:** dues-with-open-questions-last \
-    **Holds:** a Markdown file on harbor dues of two top-level sections, Nightly Dues, of one sentence, and last Open Questions, holding one record named Winter Rate with a Name, an Open Question, a Provisional Answer and an Impacts citing the section Nightly Dues \
+    **Holds:** a Markdown file on harbor dues of two top-level sections, Nightly Dues, of one sentence, and last Open Questions, holding one record named Winter Rate with a Name, an Open Question, a Provisional Answer and an Impacts referring to the section Nightly Dues \
     **Snippet:**
 
       ```markdown
@@ -37,7 +37,7 @@
       ```
 
   - **Fixture:** dues-with-open-questions-first \
-    **Holds:** a Markdown file on harbor dues of two top-level sections, Open Questions, holding one record named Winter Rate with a Name, an Open Question, a Provisional Answer and an Impacts citing the section Nightly Dues, and after it Nightly Dues, of one sentence \
+    **Holds:** a Markdown file on harbor dues of two top-level sections, Open Questions, holding one record named Winter Rate with a Name, an Open Question, a Provisional Answer and an Impacts referring to the section Nightly Dues, and after it Nightly Dues, of one sentence \
     **Snippet:**
 
       ```markdown
@@ -142,7 +142,7 @@
       ```
 
   - **Fixture:** harbor-chart-standard \
-    **Holds:** a reference giving its Title, Harbor Chart Format, for publishing quay heights under version 1.0 of HarborChart \
+    **Holds:** an External Reference giving its Title, Harbor Chart Format, for publishing quay heights under version 1.0 of HarborChart \
     **Snippet:**
 
       ```markdown
@@ -182,7 +182,7 @@
       ```
 
   - **Fixture:** harbor-chart-standard-without-title \
-    **Holds:** a reference for publishing quay heights under version 1.0 of HarborChart, with the Title field omitted \
+    **Holds:** an External Reference for publishing quay heights under version 1.0 of HarborChart, with the Title field omitted \
     **Snippet:**
 
       ```markdown

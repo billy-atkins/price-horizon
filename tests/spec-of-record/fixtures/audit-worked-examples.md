@@ -77,7 +77,7 @@
       ```
 
   - **Fixture:** starter-fed \
-    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of that example \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a reference to that example \
     **Snippet:**
 
       ```markdown
@@ -102,7 +102,7 @@
       ```
 
   - **Fixture:** starter-two-feedings \
-    **Holds:** a file on bread whose section Starter holds two examples, of feeding a starter and of forgetting the flour, each introduced and holding a Specimen, and a citation of the first \
+    **Holds:** a file on bread whose section Starter holds two examples, of feeding a starter and of forgetting the flour, each introduced and holding a Specimen, and a reference to the first \
     **Snippet:**
 
       ```markdown
@@ -328,7 +328,7 @@
       ```
 
   - **Fixture:** starter-citing-topic \
-    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of the section Starter \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a reference to the section Starter \
     **Snippet:**
 
       ```markdown
@@ -353,7 +353,7 @@
       ```
 
   - **Fixture:** starter-citing-file \
-    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of the file `specs/methodology/loaves.md` \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a reference to the file `specs/methodology/loaves.md` \
     **Snippet:**
 
       ```markdown
@@ -378,7 +378,7 @@
       ```
 
   - **Fixture:** starter-citing-specimen \
-    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of that example's Specimen \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a reference to that example's Specimen \
     **Snippet:**
 
       ```markdown

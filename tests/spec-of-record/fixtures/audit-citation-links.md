@@ -14,7 +14,7 @@
       ```
 
   - **Fixture:** harbor-readme-citing-by-link \
-    **Holds:** a Markdown file titled The Harbor whose third line cites `docs/tides.md § Springs` in a code span carrying the link `/docs/tides.md#springs` \
+    **Holds:** a Markdown file titled The Harbor whose third line refers to the section Springs of `docs/tides.md` in a code span carrying the link `/docs/tides.md#springs` \
     **Snippet:**
 
       ```markdown
@@ -24,7 +24,7 @@
       ```
 
   - **Fixture:** harbor-readme-citing-bare \
-    **Holds:** a Markdown file titled The Harbor whose third line cites `docs/tides.md § Springs` in a code span carrying no link \
+    **Holds:** a Markdown file titled The Harbor whose third line refers to the section Springs of `docs/tides.md` in a code span carrying no link \
     **Snippet:**
 
       ```markdown
@@ -34,7 +34,7 @@
       ```
 
   - **Fixture:** harbor-readme-citing-by-a-stale-link \
-    **Holds:** a Markdown file titled The Harbor whose third line cites `docs/tides.md § Springs` in a code span carrying the link `/docs/tides.md#neaps` \
+    **Holds:** a Markdown file titled The Harbor whose third line refers to the section Springs of `docs/tides.md` in a code span carrying the link `/docs/tides.md#neaps` \
     **Snippet:**
 
       ```markdown
@@ -44,7 +44,7 @@
       ```
 
   - **Fixture:** harbor-readme-citing-a-script-bare \
-    **Holds:** a Markdown file titled The Harbor whose third line cites `tools/tide.py`, a file of Python, in a code span carrying no link \
+    **Holds:** a Markdown file titled The Harbor whose third line refers to `tools/tide.py`, a file of Python, in a code span carrying no link \
     **Snippet:**
 
       ```markdown
