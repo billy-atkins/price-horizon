@@ -9,7 +9,7 @@ A Trace records what a check judged of one mechanism the design changes. It can 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Trace | true | true | | text | its key |
-| Mechanism | false | true | | text | the mechanism traced or asked of, cited by the section holding it, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Mechanism | false | true | | text | the mechanism traced or asked of, referred to by the Spec of Record address of the section holding it, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Outcome | false | where [`§ Trace § When a Trace Holds an Outcome`](#when-a-trace-holds-an-outcome) requires it | | [`§ Mechanism Outcomes`](#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives the mechanism |
 | Paths | false | where the report lies over applied work | | a list of [`§ Trace Path`](#trace-path) | each path traced through the text the apply wrote |
 

@@ -16,4 +16,4 @@ A design's retired wording sits in its record section of this type, a record typ
 |---|---|---|---|---|---|
 | Phrase | true | true | | text | a word or phrase the design stops using in one sense |
 | Replacement | false | true | | text | what the design uses instead |
-| Stays Right | false | false | none | text | the places the phrase stays right, each a path, its section after it where the place is one, separated by semicolons |
+| Stays Right | false | false | none | text | the Spec of Record address of each file or section the phrase stays right in, separated by semicolons |

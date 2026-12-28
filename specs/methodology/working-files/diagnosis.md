@@ -22,7 +22,7 @@ A flaw is one finding of a diagnosis's flaw set. [`specs/methodology/design-work
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Flaw | true | true | | text | its key, the citation of a finding of the flaw set |
+| Flaw | true | true | | text | its key, the Spec of Record address of a finding of the flaw set |
 | Still Applies | false | true | | "true", "false" | whether the flaw still applies to the design as the step back left it. The builder uses this answer to distinguish corrections still needed from earlier fixes whose causes deserve investigation |
 | Why Not | false | where its Still Applies is `false` | | text | why the flaw no longer applies, the change that fixed it |
 | Root Cause | false | true | | text | the distinct Root Cause keys it falls under, one or more separated by semicolons, whether or not the flaw still applies |

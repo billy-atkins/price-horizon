@@ -7,8 +7,8 @@ The design script checks only what the files decide. What a record must cover be
 Of every report, the design script checks that:
 - it holds the form [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives;
 - it holds the layout [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks) tests;
-- each key it cites names a record of a report of the design's current major version, or of a report its own Earlier Reports names;
-- each Lands On cites a change as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has one cited. The script asks this of a Finding's Lands On as the report is handed back. It asks it of a Settlement's Lands On as the report is settled;
+- each key it refers to names a record of a report of the design's current major version, or of a report its own Earlier Reports names;
+- each Lands On refers to a change as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has one referred to. The script asks this of a Finding's Lands On as the report is handed back. It asks it of a Settlement's Lands On as the report is settled;
 - each Finding is settled by one Settlement alone;
 - each Settlement's Carried By, but `none`, names a step the design holds;
 - each Finding whose Verdict is a mark names what it bears on, as [`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding) requires;
@@ -76,6 +76,8 @@ Of a report holding Read Assessments, the design script checks that:
 - every verdict answers an assigned question or a question discovered by a search.
 - each comparison names the assigned key, source, goal, area and verified change. The questions due and the references on returns agree under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison).
 - a first answer adds a distinct question and names no replacement cause. A replacement names a later qualifying cause for its own question. A project change needs a verified decision to reread. A loss requires the script's checked record under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
+- each Area holds text the take-up can keep as evidence, a file or a section that can be read as text in the files the take-up reads. A folder holds none. Neither does a file or a section that is not there, or a file that cannot be read as text. A report judging such a place is refused as it is handed back, and is not taken up.
+- an assigned folder gives its goals to each file beneath it. An assigned part a keyed instance holds gives its goals to the section holding it, or to the file where no section does. An assigned place holding no text to read, a folder or a file that is not there, owes no verdict of its own.
 
 Test each proposed steer or finding under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) against the earlier report. A later steer follows the report in the log or has a version later than the one the report read. A qualifying finding belongs to a logged check of this major version or the protected return of the round being settled. A finding already available appears in the earlier report itself or a report its Earlier Reports name.
 
@@ -89,6 +91,8 @@ Test each proposed steer or finding under [`specs/methodology/design-workflow/de
 | false | - | false | - | false |
 | false | - | true | true | false |
 | false | - | true | false | true |
+
+Of a report of research, the script also tells what the report was pointed at and did not read, as the report is handed back and as it is taken up. It names each assigned place that neither stands in the Reads nor lies within an Area, and says where no text can be read there. Of an assigned folder it names each file beneath it with no verdict for a goal the folder was assigned, and each file there that cannot be read as text, which is owed none. The files of a folder are those version control tracks or does not ignore. Where the project is under no version control, they are the files standing there. What the script tells here is no problem of the report, as [`§ What the Design Script Checks § What a Run Exits With`](#what-a-run-exits-with) has what an action only shows.
 
 ### The Research Read Together
 
@@ -114,7 +118,7 @@ No other Search counts toward a goal, a Search logged before a Search held a Kin
 
 Where the project is under version control, the files the Searches owe are the ones the last commit holds. So no Search owes a file an apply has written and not committed. Where the project is under no version control, the files owed are the ones standing. The check runs no Search.
 
-**The user's choice of the application.** The script takes the user to have chosen research of the application where a canon design's Impact on the Application Specs cites a steer whose Changes holds `application research`. [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision) has the choice recorded so. [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it cited so.
+**The user's choice of the application.** The script takes the user to have chosen research of the application where a canon design's Impact on the Application Specs refers to a steer whose Changes holds `application research`. [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision) has the choice recorded so. [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it referred to so.
 
 ### Of a Self-Review
 
@@ -137,7 +141,7 @@ Of a round's settlement, the design script checks that:
 - its Earlier Reports list each report of the phase's record before the round;
 - each place the evidence of a marked Finding names is covered, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has one covered;
 - each Cause holds its Misses, its Proposed Change and its Outcome where [`specs/methodology/working-files/checks-report/cause.md § Cause`](/specs/methodology/working-files/checks-report/cause.md#cause) requires them;
-- each Proposed Change that is a tactical fix cites a Search;
+- each Proposed Change that is a tactical fix refers to a Search;
 - the Places of each such Proposed Change cover each place found by the Searches [`§ What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](#a-tactical-fixs-searches) requires.
 
 ### Of Each Settlement
@@ -182,7 +186,7 @@ A Settlement holding a Fix Authority holds the user's where the report or its en
 ### The Order a Lineage Gives
 
 The design script works out the order each Settlement and each Changed Place should state:
-- **A Settlement's Order.** It is the one [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage § A Finding's Order`](/specs/methodology/design-workflow/design-refactor-refine.md#a-findings-order) gives. The script reads the lineage from the Settlement's own Lands On and from the Lands On of each finding it settles, and takes the deeper. The order of the earlier change a Lands On cites is read from the Settlements naming the Cause it cites, or from the Settlement it cites ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)).
+- **A Settlement's Order.** It is the one [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage § A Finding's Order`](/specs/methodology/design-workflow/design-refactor-refine.md#a-findings-order) gives. The script reads the lineage from the Settlement's own Lands On and from the Lands On of each finding it settles, and takes the deeper. The order of the earlier change a Lands On refers to is read from the Settlements naming the Cause it refers to, or from the Settlement it refers to ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)).
 - **A Changed Place's Order.** It is the one [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage § A Changed Place's Order`](/specs/methodology/design-workflow/design-refactor-refine.md#a-changed-places-order) gives. The script reads it from the place's Settles and Follows, as [`specs/methodology/working-files/checks-report/cause.md § Proposed Change § Changed Place`](/specs/methodology/working-files/checks-report/cause.md#changed-place) has them held. Each finding Settles names is one its change settles. Each place Follows names is one of its own change.
 
 ### A Logged Report
@@ -217,7 +221,7 @@ The ground holds no fixture file, since a fixture file is read only where a read
 
 ### What No Check Decides
 
-The design script checks that a judgment is present, and what the keys it cites name. Whether the judgment is right is for the next review and the user to read. The judgments no check decides:
+The design script checks that a judgment is present, and what the keys it refers to name. Whether the judgment is right is for the next review and the user to read. The judgments no check decides:
 - when a place was read;
 - which facts' homes a pass or a self-review sought, and whether a search was the one a fact needed;
 - whether a finding bears on the parts it names, and lands on the change its lineage names;
@@ -273,7 +277,7 @@ Validation records, at the start of the report's own Script Output, the selectio
 
 On a recheck, the selection supplies the expected mechanisms and paths, whatever the builder's Traces hold. A malformed selection is reported.
 
-A report written before the selection was kept may hold construct-choice Builder Checks over applied work. Each establishes the mechanism its Construct names at each section it cites, within the review's scope. It establishes no path of any mechanism. A check whose Construct is `none`, and one written before the field, establishes nothing.
+A report written before the selection was kept may hold construct-choice Builder Checks over applied work. Each establishes the mechanism its Construct names at each section it refers to, within the review's scope. It establishes no path of any mechanism. A check whose Construct is `none`, and one written before the field, establishes nothing.
 
 ### Reading a Search
 
@@ -310,7 +314,7 @@ Whether the script runs a Search, and what it holds the Search to, is decided by
 
 Once a report's entry is appended, no check runs a Search of the report again, unless the report is one of research. A search narrowed to some paths cannot show that it found every place outside them.
 
-**The question a Search asks.** Where the search refuses what a Search asked, the report is refused. A Search of research must also ask something. Its term or passage yields a word, its citation resolves, and each path it is narrowed to holds a file of its Target. Outside research, a Search that asks nothing gives no place.
+**The question a Search asks.** Where the search refuses what a Search asked, the report is refused. A Search of research must also ask something. Its term or passage yields a word, its Spec of Record address resolves, and each path it is narrowed to holds a file of its Target. Outside research, a Search that asks nothing gives no place.
 
 #### Whose a Search by Terms Is
 
@@ -381,7 +385,7 @@ A tactical fix naming a Search of any other Target is refused. The fix's Places 
 
 #### Coverage of Research's Matches
 
-For each goal compare the recorded and current results of each evidence search outside the design. Select new citers under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](/specs/methodology/design-workflow/design-refactor-refine.md#the-sweeps-bound). The cold reader judges each citing claim under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). The script checks that the reader recorded a decision for that claim. A navigation lookup supplies no evidence or coverage and requires no verdict. Check that its request can be repeated at hand-back and take-up under [`§ What the Design Script Checks § Reading a Search § Whether a Search Is Run`](#whether-a-search-is-run).
+For each goal compare the recorded and current results of each evidence search outside the design. Select the places newly referring to a changing area under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](/specs/methodology/design-workflow/design-refactor-refine.md#the-sweeps-bound). The cold reader judges each claim referring to one under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). The script checks that the reader recorded a decision for that claim. A navigation lookup supplies no evidence or coverage and requires no verdict. Check that its request can be repeated at hand-back and take-up under [`§ What the Design Script Checks § Reading a Search § Whether a Search Is Run`](#whether-a-search-is-run).
 
 Check every assigned comparison and discovery against its inputs across all shares. Check references under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#question-for-reading). Derive the current obligations under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#interrupted-question). Report each missing, repeated or misattributed return. After a verified loss of prior evidence, rely on the fresh reading and its protected cause. Keep unrelated verified answers available.
 

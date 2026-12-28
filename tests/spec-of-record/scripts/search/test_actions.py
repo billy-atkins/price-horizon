@@ -15,7 +15,7 @@ WORKING = ("--target", search.WORKING, "--paths", ".ai/plans")
 @pytest.fixture
 def heron(shared, fixtures):
     """-> the root of the small project: a spec naming a heron, code under the stack's one code root and code beside
-    it, and two plans citing the spec's section."""
+    it, and two plans referring to the spec's section."""
     return shared.once("heron", lambda: project(shared.folder / "heron", fixtures, HERON))
 
 

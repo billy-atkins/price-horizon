@@ -4,7 +4,7 @@ A product spec file may open with a YAML front matter block ([`specs/methodology
 
 The key holds a list of file paths from the project root, written exactly as they appear anywhere else. The list is sorted in plain character order. So the order is never a judgment call and never signals importance. `technical-specs` is kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)), as every front matter key here is.
 
-An entry of the list is a label. It is no citation. It names a file, never a heading. It is never wrapped in the backtick-and-`§` form a citation uses.
+An entry of the list is a label. It is no reference. It names a file, never a heading. It is never wrapped in the backtick-and-`§` form of a Spec of Record address.
 
 **Reference Key:** State \
 **Required:** Meaning

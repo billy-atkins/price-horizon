@@ -12,7 +12,7 @@
       ```
 
   - **Fixture:** notes-citing-nothing \
-    **Holds:** a page of notes holding one sentence, no citation and no word of a quay \
+    **Holds:** a page of notes holding one sentence, no reference and no word of a quay \
     **Snippet:**
 
       ```markdown
@@ -22,7 +22,7 @@
       ```
 
   - **Fixture:** notes-citing-the-ferry \
-    **Holds:** a page of notes whose one sentence cites the section The Ferry of docs/guide.md, the citation carrying no link \
+    **Holds:** a page of notes whose one sentence refers to the section The Ferry of docs/guide.md, the reference carrying no link \
     **Snippet:**
 
       ```markdown
@@ -66,7 +66,7 @@
       ```
 
   - **Fixture:** birds-spec \
-    **Holds:** a spec titled Birds in two sections, The Heron and The Egret, each one sentence of nine words or more, with no citation \
+    **Holds:** a spec titled Birds in two sections, The Heron and The Egret, each one sentence of nine words or more, with no reference \
     **Snippet:**
 
       ```markdown
@@ -82,7 +82,7 @@
       ```
 
   - **Fixture:** birds-spec-carrying-links \
-    **Holds:** a spec titled Birds in two sections, The Heron and The Egret, each one sentence citing the other section of specs/birds.md, each citation carrying its link \
+    **Holds:** a spec titled Birds in two sections, The Heron and The Egret, each one sentence referring to the other section of specs/birds.md, each reference carrying its link \
     **Snippet:**
 
       ```markdown
@@ -106,7 +106,7 @@
       ```
 
   - **Fixture:** sentence-citing-the-ferry \
-    **Holds:** one sentence citing the guide's section The Ferry \
+    **Holds:** one sentence referring to the guide's section The Ferry \
     **Snippet:**
 
       ```markdown

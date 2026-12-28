@@ -1,5 +1,5 @@
 """The record types, facts, closed sets, Basic Tables and construct keys the specs declare, and the parts a
-citation names: what the construct checks read before they run, read here once for every skill's script that runs them.
+reference names: what the construct checks read before they run, read here once for every skill's script that runs them.
 declared_types fills TYPES; the checks then read it.
 
 The one reader of a block of fields is here too: every script reads where a block of fields, a field's value, a field's
@@ -398,7 +398,7 @@ FORM_FIELD_KEYS = dict(FIELD_KEYS)
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# a citation's `Key: value`, its key a field label, the construct module's one copy of the form, or a column headed in
+# a Spec of Record address's `Key: value`, its key a field label, the construct module's one copy of the form, or a column headed in
 # backticks, or a table's name and its key's, joined by a dot, where its construct has more than one keyed table
 _LEVEL = rf'(?:{constructs.LABEL}(?: {constructs.LABEL})*|`[^`.]+`)'
 KEY_VALUE = re.compile(rf'^({_LEVEL}(?:\.{_LEVEL})*): (.+)$')
@@ -709,7 +709,7 @@ def parse_records(body, lineage, section_keys=()):
             if mm:
                 cites.append(mm.group(1))
             else:
-                problems.append((RECORD_FORM, it["line"], "a Diagrams bullet is not one citation"))
+                problems.append((RECORD_FORM, it["line"], "a Diagrams bullet is not one reference"))
         if not cites:
             problems.append((RECORD_FORM, h, "a record section's Diagrams field lists no diagram"))
         elif cites != sorted(cites):
@@ -737,12 +737,12 @@ def parse_records(body, lineage, section_keys=()):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # a part of a construct is named by its construct's section and its key, the column its construct's definition
-# declares in a Reference Key field, read from the canon before any citation: {construct: {key, ...}}
+# declares in a Reference Key field, read from the canon before any reference: {construct: {key, ...}}
 CONSTRUCT_KEYS = {}
 CONSTRUCTS_HOME = "specs/methodology/modeling-constructs.md"
 
 
-# the (path, lineage) of each construct a part's citation by Name names, from outside its section
+# the (path, lineage) of each construct a part's reference by Name names, from outside its section
 NAME_CITED = set()
 
 
@@ -788,22 +788,22 @@ def construct_keys(text_of):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def part_citation(sel, path, target, text_of, r, line, found):
-    """A part's citation names one identifier
+    """A part's reference names one identifier
     of the construct its section declares, and a part of that construct holds it."""
-    rule = "sourcing-and-citation/writing-a-citation.md § Writing a Citation"
+    rule = "sourcing-and-citation/writing-a-reference.md § Writing a Reference"
     body = text_of[path]
     declared = [d for d in constructs.declarations(strip_fences(body), sections(body)) if d[4] == target]
     keyed = [t for t in basic_tables(body).get(target, []) if t["key"]]
     cols = [(KEY_VALUE.match(p.strip()) or re.match(r'()', '')).group(1) for p in sel.split("; ")]
     named = cols[0].split(".")[0] if "." in cols[0] else None
-    # the Basic Table the citation's path or its key's columns name, where it names no construct's key
+    # the Basic Table the reference's path or its key's columns name, where it names no construct's key
     own = {k.split(".")[-1] for k in CONSTRUCT_KEYS.get(declared[0][1], {})} if declared else set()
     picked = [t for t in keyed if (t["name"] == named if named else t["key"] == cols and not t["name"])]
     if keyed and (not declared or picked or cols[0].split(".")[-1] not in own):
         if len(picked) != 1:
-            found.append((rule, r, line, f"a row citation naming no one table its section holds by its path or its key's columns: § {target} [{sel}]"))
+            found.append((rule, r, line, f"a row reference naming no one table its section holds by its path or its key's columns: § {target} [{sel}]"))
         else:
             row_citation(sel, target, picked[0], r, line, found)
         return
@@ -820,7 +820,7 @@ def part_citation(sel, path, target, text_of, r, line, found):
     if m and key not in keys and constructs.in_application_specs(r):
         key = next((k for k in keys if k.endswith("." + key)), key)
     if not m or key not in keys or ";" in sel:
-        found.append((rule, r, line, f"a part citation not written as one key a {construct} has: [{sel}]"))
+        found.append((rule, r, line, f"a part reference not written as one key a {construct} has: [{sel}]"))
         return
     column, value = key.split(".")[-1], m.group(2).strip()
     k = keys[key]
@@ -828,7 +828,7 @@ def part_citation(sel, path, target, text_of, r, line, found):
               if column in t["header"]
               for _, row in t["rows"] if len(row) == len(t["header"])]
     if not [v for v in values if v == value]:
-        found.append((rule, r, line, f"a part citation matches no part: § {target} [{sel}]"))
+        found.append((rule, r, line, f"a part reference matches no part: § {target} [{sel}]"))
     elif column == "Name" and (path != r or not sections(body)[target][0] < line - 1 < sections(body)[target][1]):
         NAME_CITED.add((path, target))
 
@@ -914,47 +914,47 @@ def table_holding(body, column=None):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def cited_value_findings(sel, r, line, found):
-    """A key value a citation names holds no section sign, semicolon or
+    """A key value a Spec of Record address names holds no section sign, semicolon or
     bracket, whatever it names, a row, a record or a construct's part."""
     for p in sel.split("; "):
         m = KEY_VALUE.match(p.strip())
         if m and re.search(r'[§;\]]', m.group(2)):
             found.append(("modeling-constructs.md § Constructs § Keyed Construct", r, line,
-                          f"a cited key value holding a section sign, a semicolon or a bracket: [{sel}]"))
+                          f"a key value a Spec of Record address names holding a section sign, a semicolon or a bracket: [{sel}]"))
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def row_citation(sel, target, table, r, line, found):
     """A Basic Table's row is named by the columns its Reference Key
     names, in their order, and matches exactly one row."""
-    rule = "sourcing-and-citation/writing-a-citation.md § Writing a Citation"
+    rule = "sourcing-and-citation/writing-a-reference.md § Writing a Reference"
     pairs = [KEY_VALUE.match(p.strip()) for p in sel.split("; ")]
     # a named table's key written as the path its name and its column make
     prefix = f"{table['name']}." if table.get("name") else ""
     if not all(pairs) or [p.group(1) for p in pairs] != [prefix + k for k in table["key"]]:
-        found.append((rule, r, line, f"a row citation naming {[p.group(1) for p in pairs if p] or sel}, not its table's Reference Key {[prefix + k for k in table['key']]}: § {target}"))
+        found.append((rule, r, line, f"a row reference naming {[p.group(1) for p in pairs if p] or sel}, not its table's Reference Key {[prefix + k for k in table['key']]}: § {target}"))
         return
     idx = [table["header"].index(k) for k in table["key"] if k in table["header"]]
     wanted = [p.group(2).strip() for p in pairs]
     cited_value_findings(sel, r, line, found)
     hits = [row for _, row in table["rows"] if len(idx) == len(wanted) and [row[i].strip() if i < len(row) else "" for i in idx] == wanted]
     if len(hits) != 1:
-        found.append((rule, r, line, f"a row citation matches {len(hits)} rows: § {target} [{sel}]"))
+        found.append((rule, r, line, f"a row reference matches {len(hits)} rows: § {target} [{sel}]"))
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def record_citation(sel, path, target, text_of, r, line, found):
-    """A citation of a keyed part matches exactly one part. In a record section it names every identifying field of
+    """A reference to a keyed part matches exactly one part. In a record section it names every identifying field of
     the section's type, in order, and matches one of the section's own items. In a file of the tests' fixtures it names
     a fixture by its key, read through the fixtures' own reader, since a fixture's snippet may hold records of its own.
-    In any other section it is a part's citation, which part_citation reads."""
-    rule = "sourcing-and-citation/writing-a-citation.md § Writing a Citation"
+    In any other section it is a part's reference, which part_citation reads."""
+    rule = "sourcing-and-citation/writing-a-reference.md § Writing a Reference"
     cited_value_findings(sel, r, line, found)
     if target == FIXTURES_SECTION:
         if sel not in fixture_spans(text_of[path]):
-            found.append((rule, r, line, f"a record citation matches 0 records: § {target} [{sel}]"))
+            found.append((rule, r, line, f"a record reference matches 0 records: § {target} [{sel}]"))
         return
     spec = type_of(target.split(" § ")[-1], path)
     if not spec:
@@ -962,15 +962,15 @@ def record_citation(sel, path, target, text_of, r, line, found):
         return
     pairs = [KEY_VALUE.match(p.strip()) for p in sel.split("; ")]
     if not all(pairs):
-        found.append((rule, r, line, f"a record citation not written as Key: value pairs: [{sel}]"))
+        found.append((rule, r, line, f"a record reference not written as Key: value pairs: [{sel}]"))
         return
     keys = [p.group(1) for p in pairs]
     if keys != spec["identifying"]:
-        found.append((rule, r, line, f"a record citation names {keys}, not {spec['identifying']}"))
+        found.append((rule, r, line, f"a record reference names {keys}, not {spec['identifying']}"))
         return
     wanted = [p.group(2).strip() for p in pairs]
     records, _ = parse_records(text_of[path], target, spec["section_fields"])
     hits = [rec for rec in records
             if [str(dict((k, v) for k, v, _ in rec).get(key, "")).strip() for key in keys] == wanted]
     if len(hits) != 1:
-        found.append((rule, r, line, f"a record citation matches {len(hits)} records: § {target} [{sel}]"))
+        found.append((rule, r, line, f"a record reference matches {len(hits)} records: § {target} [{sel}]"))

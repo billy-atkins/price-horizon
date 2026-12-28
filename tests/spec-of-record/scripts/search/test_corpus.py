@@ -1,5 +1,5 @@
 """Each kind of search over the corpus of forms: two specs, a product file, a glossary and code in five languages,
-which hold faults on purpose, a doubled space in a citation, a heading path standing twice and headings inside fenced
+which hold faults on purpose, a doubled space in a Spec of Record address, a heading path standing twice and headings inside fenced
 blocks among them. The file's tests share one index of the corpus, built once in the file's folder."""
 import pytest
 
@@ -38,7 +38,7 @@ def test_a_heading_inside_a_fenced_block_is_no_heading_of_its_file(corpus):
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
 def test_citers_lists_every_place_citing_a_section_in_whatever_form(corpus, at):
-    # the forms spec cites the section plainly, with a doubled space, across two lines, with a link, inside a tilde
+    # the forms spec refers to the section plainly, with a doubled space, across two lines, with a link, inside a tilde
     # fence, inside a backtick fence and as a fenced annotation; the code annotates it in Python, TypeScript and YAML
     want = {(FORMS, at(w)) for w in ("A plain citation", "a doubled space", "broken across lines", "carrying its link", "The span: `specs/target.md § Target`", ANNOTATED)}
     want |= {(FORMS, at("## Not A Heading In Tildes") + 1), ("code/sample.py", 9), ("code/sample.ts", 7), ("code/settings.yaml", 1)}
@@ -63,7 +63,7 @@ def test_a_citing_place_in_a_fenced_block_says_so_and_no_other_does(corpus, at):
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
 def test_a_citation_written_bare_in_a_fenced_block_is_read_to_the_heading_it_names(corpus, at):
-    said = f"`specs/forms.md § Fences` line {at('Do the work as specs/target.md')}, in a fenced block: cites a section within it, as `specs/target.md § Target § Child`"
+    said = f"`specs/forms.md § Fences` line {at('Do the work as specs/target.md')}, in a fenced block: refers to a section within it, as `specs/target.md § Target § Child`"
     assert any(n.startswith(said) for n in corpus.citers(TARGET).notes)
 
 
@@ -71,12 +71,12 @@ def test_a_citation_written_bare_in_a_fenced_block_is_read_to_the_heading_it_nam
 @pytest.mark.passes
 def test_a_keyed_part_s_citers_are_listed_with_the_places_citing_the_section_holding_it_told_apart(corpus, at):
     part = corpus.citers(TARGET + " [Name: first-record]")
-    assert lines_of(part.places) == {(FORMS, at("A citation of a part of it"))} and sum(": cites the section holding it" in n for n in part.notes) >= 5
+    assert lines_of(part.places) == {(FORMS, at("A citation of a part of it"))} and sum(": refers to the section holding it" in n for n in part.notes) >= 5
 
 
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
-@pytest.mark.parametrize("said", ["an annotation over the unit `Ledger`", "cites a section within it", "cites a part of it, `[Name: first-record]`", "cites its file"])
+@pytest.mark.parametrize("said", ["an annotation over the unit `Ledger`", "refers to a section within it", "refers to a part of it, `[Name: first-record]`", "refers to its file"])
 def test_a_place_citing_a_section_within_it_a_part_of_it_or_its_file_is_told_apart_and_an_annotation_with_its_unit(corpus, said):
     assert said in "\n".join(corpus.citers(TARGET).notes)
 
@@ -97,7 +97,7 @@ def test_a_citation_asked_for_with_loose_white_space_is_the_same_citation(corpus
 @pytest.mark.passes
 def test_a_technical_specs_entry_is_listed_with_its_file_s_citers_marked_as_a_label(corpus):
     r = corpus.citers("specs/target.md")
-    assert ("product/promise.md", 3) in lines_of(r.places) and "a `technical-specs` label, not a citation" in "\n".join(r.notes)
+    assert ("product/promise.md", 3) in lines_of(r.places) and "a `technical-specs` label, not a reference" in "\n".join(r.notes)
 
 
 @pytest.mark.action("--show-citers")
@@ -151,7 +151,7 @@ def test_lines_notes_what_holds_the_lines_named(corpus, cited, notes):
 ])
 def test_lines_narrowed_to_paths_gives_no_place_outside_them_and_says_so(corpus, narrowed, places, noted):
     r = corpus.lines(TARGET, narrowed)
-    assert r.places == places and ("the citation names a place outside the paths the search was narrowed to" in r.notes) == noted
+    assert r.places == places and ("the Spec of Record address names a place outside the paths the search was narrowed to" in r.notes) == noted
 
 
 @pytest.mark.action("--show-lines")

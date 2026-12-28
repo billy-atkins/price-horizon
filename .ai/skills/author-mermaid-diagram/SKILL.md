@@ -1,11 +1,11 @@
 ---
 name: author-mermaid-diagram
-description: Author or edit a Mermaid diagram. Use when adding a diagram to a document, changing an existing one, or when a content change may have left a diagram stale. Covers where a diagram goes and the form it takes, its sources and the citations back to it, how it is rendered before it ships, the layout traps that only appear on render, and where the checks of a diagram against its host file and its sources are found.
+description: Author or edit a Mermaid diagram. Use when adding a diagram to a document, changing an existing one, or when a content change may have left a diagram stale. Covers where a diagram goes and the form it takes, its sources and the references back to it, how it is rendered before it ships, the layout traps that only appear on render, and where the checks of a diagram against its host file and its sources are found.
 ---
 
 # Authoring a Mermaid diagram
 
-`specs/methodology/diagrams.md § Diagrams` sets what a diagram is, where it goes, its form, what it may show, and how a diagram and its sources cite each other. This skill is how a diagram gets drawn and rendered within those rules: the steps, and the layout failures that recur along the way. How a diagram is checked against its sources and its host file stands in `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`, which the steps cite.
+`specs/methodology/diagrams.md § Diagrams` sets what a diagram is, where it goes, its form, what it may show, and how a diagram and its sources refer to each other. This skill is how a diagram gets drawn and rendered within those rules: the steps, and the layout failures that recur along the way. How a diagram is checked against its sources and its host file stands in `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`, which the steps cite.
 
 ## Workflow
 
@@ -13,7 +13,7 @@ description: Author or edit a Mermaid diagram. Use when adding a diagram to a do
 
 **Check every label against the host file before drawing.** A diagram shows only what its host file names, as `specs/methodology/diagrams.md § Diagrams` has it. Write its source as the same section has it written, its notation, its layout engine and its styles among it. Before you draw, judge each label, the drawing against the host file's prose, and anything you collapsed, as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has each judged.
 
-**Give it its caption and its sources, and cite it from each source.** Write the fields and the citations back as `specs/methodology/diagrams.md § Diagrams` has them. Add the citation back in the same change. Once the diagram and the citations back stand in their files, check their form with `python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope`. Take in what it reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
+**Give it its caption and its sources, and refer to it from each source.** Write the fields and the references back as `specs/methodology/diagrams.md § Diagrams` has them. Add the reference back in the same change. Once the diagram and the references back stand in their files, check their form with `python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope`. Take in what it reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
 **Render it and look at it.** Rendering is required, as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has a reader render a diagram. Run this skill's `scripts/author-mermaid-diagram.py` from the project root, then open each exact PNG path it reports. For design work, pass the active design's scratch directory, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder` places script output there.
 
@@ -38,7 +38,7 @@ Then take in each defect the render shows as `specs/methodology/design-workflow/
 
 #### Specimen
 
-Two renders of the same Request Flow block in an empty directory have the same citation-derived stem. Their names end in `-1.png` and `-2.png`. Both remain available for comparison.
+Two renders of the same Request Flow block in an empty directory have the same stem, derived from the block's Spec of Record address. Their names end in `-1.png` and `-2.png`. Both remain available for comparison.
 
 ### Example of colliding diagram render names
 

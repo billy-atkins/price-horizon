@@ -5,7 +5,7 @@
 
 | File | Description |
 |---|---|
-| `kinds-of-working-file.md` | The working files, where each sits, who writes it and when it takes a changed form. What becomes of a stale citation in one. A design's folder, what survives its deletion and where skills and test runs keep their work. Independent briefs and how the script finds one. |
+| `kinds-of-working-file.md` | The working files, where each sits, who writes it and when it takes a changed form. What becomes of a stale reference in one. A design's folder, what survives its deletion and where skills and test runs keep their work. Independent briefs and how the script finds one. |
 | `design-document/` | A design document's parts, version, validation and states, the Scope it declares, and the parts of its frame. How research verdicts determine the frame's Assessed Areas, what evidence a step needs and which searches and answers carry across major versions. How a design spawns and hands on work, what blocks it, how it is applied and committed, and how changes after approval are settled. See `design-document/index.md`. |
 | `design-goal.md` | A design's goals, what a goal states and the checks on it. |
 | `design-plan-step.md` | What each step changes, the research and earlier steps it rests on, and its Objectives. When a step owes a Draft, which file, section, keyed item or code it presents and how the design script checks the combined result. |

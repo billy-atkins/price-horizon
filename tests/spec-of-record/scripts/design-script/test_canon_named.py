@@ -8,7 +8,7 @@ from design_script_set import design_documents
 
 import code_checks
 
-RULE = ("specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code"
+RULE = ("specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code"
         " § Script Checks [Name: canon-named-only-in-an-annotation]")
 
 
@@ -16,7 +16,7 @@ def named(fixtures, key):
     return code_checks.canon_named_outside_an_annotation("tides.py", fixtures[key], fixtures["canon-of-the-tide-tables"].split())
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-sets.md", "canon-of-the-tide-tables", "code-naming-the-canon-in-annotations-alone")
@@ -24,7 +24,7 @@ def test_code_naming_the_canon_in_annotations_alone_passes(fixtures):
     assert named(fixtures, "code-naming-the-canon-in-annotations-alone") == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line", [
@@ -40,7 +40,7 @@ def test_canon_named_outside_an_annotation_is_reported_on_its_line(fixtures, key
     assert [n for n, _ in named(fixtures, key)] == [line]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-sets.md", "code-naming-a-section-after-code")

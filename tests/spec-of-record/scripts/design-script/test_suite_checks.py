@@ -225,7 +225,7 @@ QUAY_READ = [row("test_the_quay_is_named", reads=(("guide.md", "quay-line"),), f
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
@@ -350,7 +350,7 @@ def test_a_citation_requires_a_sound_collection_even_for_a_well_formed_record(fi
     dd.record_types.record_citation("Fixture: " + selector, "quay.md", "Test Fixtures",
                                     {"quay.md": fixtures[key]}, "guide.md", 1, found)
     assert [message for _, _, _, message in found] == (
-        [] if resolves else [f"a record citation matches 0 records: § Test Fixtures [Fixture: {selector}]"])
+        [] if resolves else [f"a record reference matches 0 records: § Test Fixtures [Fixture: {selector}]"])
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]

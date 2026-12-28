@@ -1,5 +1,5 @@
 """The audit's check of a diagram's form: a section of its own opening with the diagram, then its Caption and its
-Sources, the sources sorted, and each source citing the diagram back."""
+Sources, the sources sorted, and each source referring to the diagram back."""
 import pytest
 
 from audit_set import messages, scope, spec_checks
@@ -29,7 +29,7 @@ def test_a_diagram_in_its_form_cited_back_by_its_sources_passes(fixtures):
     pytest.param(key, message, marks=pytest.mark.reads("audit-diagrams.md", key))
     for key, message in [
         ("crossing-drawn-without-a-caption", "a diagram not followed by its **Caption:**"),
-        ("crossing-drawn-from-a-silent-section", "source does not cite the diagram back: specs/crossing.md § Sailing"),
+        ("crossing-drawn-from-a-silent-section", "source does not refer to the diagram back: specs/crossing.md § Sailing"),
         ("crossing-drawn-from-sections-out-of-order", "a diagram's Sources list is not sorted"),
         ("crossing-drawn-after-a-sentence", "a diagram's section holds something before the diagram"),
     ]

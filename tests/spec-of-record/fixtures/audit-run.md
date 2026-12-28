@@ -156,7 +156,7 @@
       ```
 
   - **Fixture:** tide-notes-citing \
-    **Holds:** harbor notes whose one paragraph, on line 3, cites the rule of style by its section, the tide guide as a whole file and the follow-ups file, and whose table of checks cites the rule of style in its Enforces column \
+    **Holds:** harbor notes whose one paragraph, on line 3, cites the rule of style by its section and refers to the tide guide as a whole file and to the follow-ups file, and whose table of checks cites the rule of style in its Enforces column \
     **Snippet:**
 
       ```markdown
@@ -172,7 +172,7 @@
       ```
 
   - **Fixture:** tide-notes-citing-lower \
-    **Holds:** harbor notes opening with a comment line, whose one paragraph, on line 5, cites the rule of style by its section, the tide guide as a whole file and the follow-ups file, and whose table of checks cites the rule of style in its Enforces column \
+    **Holds:** harbor notes opening with a comment line, whose one paragraph, on line 5, cites the rule of style by its section and refers to the tide guide as a whole file and to the follow-ups file, and whose table of checks cites the rule of style in its Enforces column \
     **Snippet:**
 
       ```markdown
@@ -260,7 +260,7 @@
       ```
 
   - **Fixture:** tide-notes-citing-the-almanac \
-    **Holds:** harbor notes whose one paragraph, on the horn sounding in fog, cites the almanac as a whole file \
+    **Holds:** harbor notes whose one paragraph, on the horn sounding in fog, refers to the almanac as a whole file \
     **Snippet:**
 
       ```markdown
@@ -512,7 +512,7 @@
       ```
 
   - **Fixture:** tide-notes-citing-the-boats \
-    **Holds:** harbor notes whose one paragraph says where the ferry lies and cites the guide's section Harbor Boats for it \
+    **Holds:** harbor notes whose one paragraph says where the ferry lies and refers to the guide's section Harbor Boats for it \
     **Snippet:**
 
       ```markdown
@@ -558,7 +558,7 @@
       ```
 
   - **Fixture:** tide-notes-showing-a-citation \
-    **Holds:** harbor notes citing the rule of style only in an example, once in a fenced block and once in its Specimen section, and citing `docs/fog.md`, a file the project does not hold, in a section of its own \
+    **Holds:** harbor notes citing the rule of style only in an example, once in a fenced block and once in its Specimen section, and referring to `docs/fog.md`, a file the project does not hold, in a section of its own \
     **Snippet:**
 
       ````markdown

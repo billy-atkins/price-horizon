@@ -13,7 +13,7 @@ A Search records one search made through [`.ai/skills/search-spec-of-record-scop
 | Navigation | false | false | false | "true", "false" | true only for a lookup used solely to locate text during research |
 | Goals | false | true | | text | a list, each item the Name of a design goal ([`specs/methodology/working-files/design-goal.md § Design Goal`](/specs/methodology/working-files/design-goal.md#design-goal)) the search serves, or `none` alone, as [`§ Search § When Goals Holds None`](#when-goals-holds-none) decides |
 | Kind | false | true | | [`§ Search § Kinds of Search`](#kinds-of-search) | the kind of search made |
-| Query | false | true | | text | what was asked, as it was given to the search: a citation, a term, a structure with its name, a passage, or, for a search by pattern, a regular expression |
+| Query | false | true | | text | what was asked, as it was given to the search: a Spec of Record address, a term, a structure with its name, a passage, or, for a search by pattern, a regular expression |
 | Exact | false | false | false | "true", "false" | of a search by terms, whether it was asked for exact, as its result states it. [`§ Search § Who Asks for Exact`](#who-asks-for-exact) decides what each search asks |
 | Target | false | false | "current-operative-files" | [`§ Search § Search Targets`](#search-targets) | the target the search was run with, one target to a Search. A Search logged under an earlier name of a target holds that name, and [`§ Search § Earlier Names of a Target`](#earlier-names-of-a-target) says which target it is read as |
 | Commit | false | false | none | text | the commit its asker named to the search, by its full name, as the search's result holds it |

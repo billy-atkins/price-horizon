@@ -1,4 +1,4 @@
-"""Checks of worked-example directories, independent case openings and point-of-use citations."""
+"""Checks of worked-example directories, independent case openings and point-of-use references."""
 import pytest
 
 from audit_set import scope, spec_checks
@@ -46,7 +46,7 @@ def test_an_example_named_and_not_standing_or_standing_and_not_named_is_reported
     assert [(path, line, message) for _, path, line, message in found] == reported
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example § Script Checks [Name: example-citation-reaches-case]
+# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
 # @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
@@ -85,7 +85,7 @@ def test_faulty_case_opening_is_reported(fixtures, key, reported):
     assert openings(fixtures, key, "specs/AGENTS.md") == reported
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example § Script Checks [Name: example-citation-reaches-case]
+# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, cited", [
@@ -99,7 +99,7 @@ def test_faulty_case_opening_is_reported(fixtures, key, reported):
 def test_a_citation_reaching_no_dedicated_case_section_is_reported(fixtures, key, cited):
     found = spec_checks.example_citation_findings(scope(fixtures, {key: "specs/AGENTS.md"}))
     assert [finding[1:] for finding in found] == [
-        ("specs/AGENTS.md", 5, "example citation does not reach a dedicated case section: " + cited)]
+        ("specs/AGENTS.md", 5, "example reference does not reach a dedicated case section: " + cited)]
 
 
 # @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]

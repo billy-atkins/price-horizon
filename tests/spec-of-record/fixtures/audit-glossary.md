@@ -131,7 +131,7 @@
       ```
 
   - **Fixture:** bakery-glossary-citing-a-folder \
-    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and one row, Crust, its definition on the fifth line citing the folder `docs/loaves/` \
+    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and one row, Crust, its definition on the fifth line referring to the folder `docs/loaves/` \
     **Snippet:**
 
       ```markdown

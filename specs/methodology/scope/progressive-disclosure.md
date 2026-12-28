@@ -2,7 +2,7 @@
 
 An agent loads what its current step needs, when the step needs it, descending only as far as the step requires:
 - from [`specs/AGENTS.md`](/specs/AGENTS.md), which sends a change to the procedure that governs it,
-- to that procedure's step and the reference it forks to,
+- to that procedure's step and the instruction file it forks to,
 - to a directory's `index.md`,
 - to a file,
 - and to the section a citation names.
@@ -21,15 +21,15 @@ The glossary's terms, [`specs/methodology/glossary/glossary.md § Glossary`](/sp
 
 Progressive disclosure governs when to read, not how much. Whatever is loaded is read in full. It is read fresh rather than recalled ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-fresh)). A task whose unit is a whole directory, an audit reading one whole among them, loads the whole directory.
 
-### Citing a Worked Example
+### Referring to a Worked Example
 
-At the canon instruction a worked example illustrates, write `See example` followed by a citation to the full section lineage of that case. Cite each distinct case separately where the instruction offers more than one. The destination follows [`specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction`](/specs/methodology/spec-style/clear-prose.md#example-introduction). When applying an unfamiliar instruction, follow its case citation and read the introduction before using the specimen. Browse the topic directory and its index when choosing among examples. Write the citation as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) has one written.
+At the canon instruction a worked example illustrates, write `See example` followed by a reference to the full section lineage of that case. Refer to each distinct case separately where the instruction offers more than one. The destination follows [`specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction`](/specs/methodology/spec-style/clear-prose.md#example-introduction). When applying an unfamiliar instruction, follow its reference to the case and read the introduction before using the specimen. Browse the topic directory and its index when choosing among examples. Write the reference as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) has one written.
 
 #### Script Checks
 
 **Records:**
   - **Name:** example-citation-reaches-case \
-    **Tests:** each point-of-use example citation addresses one existing case section with its own introduction \
+    **Tests:** each point-of-use reference to an example names one existing case section with its own introduction \
     **Reads:**
       - `canon-specs`
 

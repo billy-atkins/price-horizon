@@ -1337,7 +1337,7 @@ def test_a_comparison_of_a_files_opening_takes_the_earlier_opening_and_no_line_b
     del placed["tide-guide"]
     root, base = changed_since_a_commit(work, fixtures, placed, "tide-guide-opening-longer", GUIDE)
     run, _ = audit_run.start(root, REPORT, ["documentation"], base)
-    # the notes cite the guide whole, so its changed opening is compared for them, named by the lines it now holds
+    # the notes refer to the guide whole, so its changed opening is compared for them, named by the lines it now holds
     (unit, place), = [(unit, place) for check, unit, place in run.data["judgments"].values() if check == HOME]
     assert unit == GUIDE + ":1-4" and place.startswith(audit_run.EARLIER)
     assert run.texts.earlier(base, unit, audit_run.role_of(place)) == "The guide gives the tides.\n"
@@ -1743,7 +1743,7 @@ def test_a_passage_citing_the_root_instructions_is_read_with_the_added_part_alon
     given = engine.cited_sections
 
     def with_the_file_whole(self, *args):
-        """The search reads the bare name on line 7 as no citation, so what it would give for one is added."""
+        """The search reads the bare name on line 7 as no reference, so what it would give for one is added."""
         answer = given(self, *args)
         answer.places.append(next(str(p) for p in answer.places if " line 5 cites" in str(p)).replace(
             " line 5 ", " line 7 ").replace(ADDED, "AGENTS.md"))
@@ -1751,7 +1751,7 @@ def test_a_passage_citing_the_root_instructions_is_read_with_the_added_part_alon
     monkeypatch.setattr(engine, "cited_sections", with_the_file_whole)
     run, _ = audit_run.start(root, REPORT, ["documentation"], depth="deep", all_options=True)
     read = {place: run.texts.text(unit) for check, unit, place in run.data["judgments"].values() if unit.startswith("AGENTS.md")}
-    # the notes cite the project's own section on line 3, the added one on line 5 and the file whole on line 7
+    # the notes refer to the project's own section on line 3, the added one on line 5 and the file whole on line 7
     assert sorted(read) == ["docs/notes.md:5", "docs/notes.md:7"]
     assert all(text.startswith("## Spec of Record") and "The Harbor's Own" not in text for text in read.values())
 
@@ -2668,7 +2668,7 @@ def test_a_required_input_must_be_read_even_with_a_saved_prepass(work, fixtures,
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reports

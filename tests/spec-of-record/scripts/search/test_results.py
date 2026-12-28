@@ -47,7 +47,7 @@ def test_a_result_is_in_its_form_whatever_its_caller_named_its_file(fixtures, wo
         ("blank-source-citation", "a place not in its form"),
         ("descending-source-lines", "lines 20-2"),
         ("result-whose-place-was-changed", "its content was changed since the search gave it"),
-        ("cited-sections-listing-of-the-kind-citers", "a place saying what it cites, in a result that is no listing of cited sections"),
+        ("cited-sections-listing-of-the-kind-citers", "a place saying what it refers to, in a result that is no listing of cited sections"),
         ("result-whose-snapshot-is-no-code", "its Snapshot is `the-files-as-i-found-them`, not a snapshot code"),
         ("result-holding-no-snapshot", "it holds no Snapshot"),
         ("committed-result-naming-no-commit", "holds neither the Commit its asker named nor the Last Commit it read"),

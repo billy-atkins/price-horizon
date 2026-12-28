@@ -1,6 +1,6 @@
 ## Filling a Brief
 
-Fill only the blanks in the assigned brief. The brief sits in a fenced block, which takes no link, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#a-citations-link) has it.
+Fill only the blanks in the assigned brief. The brief sits in a fenced block, which takes no link, as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#a-references-link) has it.
 
 ## A Review's Brief
 

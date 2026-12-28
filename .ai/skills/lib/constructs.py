@@ -918,7 +918,7 @@ def nested_places(text_of, sections, strip_fences):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def cited_records_constructs(cite, place, nested):
-    """-> the place of each construct nested beneath the record a citation names, `place` the file and the section it
+    """-> the place of each construct nested beneath the record a reference names, `place` the file and the section it
     resolves to and `nested` as nested_places gives it; none where it names no such record."""
     written = reading.parse_citation(cite.strip("`"))
     part = written.part if written else ()
@@ -937,8 +937,8 @@ WORK_KINDS = (*RUN_KINDS, "DAG")
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def named_whole(cite, r, kinds, decls, nested, resolve):
-    """-> the place a citation in the file `r` names whole: the section it cites, or the construct nested beneath the
-    record it cites, one of `kinds` before another; None where it names another part, which runs nothing."""
+    """-> the place a reference in the file `r` names whole: the section it refers to, or the construct nested beneath the
+    record it refers to, one of `kinds` before another; None where it names another part, which runs nothing."""
     place = resolve(cite.strip("`"), r)
     if "[" not in cite:
         return place
@@ -950,8 +950,8 @@ def named_whole(cite, r, kinds, decls, nested, resolve):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
 def runs_when_findings(key, line, value, runners, decls, nested, citation, resolve, unread=()):
     """A Runs When names each construct that runs its construct, `runners`, whole, and no other, one nested beneath a
-    record's field cited by its record -> [(line, message)]. A citation naming no construct is the citation check's to
-    report, and one an unread table may run is not reported, its own table's finding standing."""
+    record's field referred to by its record -> [(line, message)]. A reference naming no construct is the reference
+    check's to report, and one an unread table may run is not reported, its own table's finding standing."""
     cited, parts = set(), []
     for c in citation.findall(value):
         place = resolve(c, key[0])
@@ -963,8 +963,8 @@ def runs_when_findings(key, line, value, runners, decls, nested, citation, resol
     def shown(k):
         return f"{nested[k][0]}, line {nested[k][1]}" if k in nested else k[1]
 
-    return ([(line, f"a Runs When citing a part of a construct, which does not run it: {c}") for c in parts] +
-            [(line, f"a Runs When citing a construct that does not run it: § {shown(k)}")
+    return ([(line, f"a Runs When referring to a part of a construct, which does not run it: {c}") for c in parts] +
+            [(line, f"a Runs When referring to a construct that does not run it: § {shown(k)}")
              for k in sorted(k for k in cited - runners if k in decls and k not in unread)] +
             [(line, f"a Runs When leaving out a construct that runs it: {k[0]} § {shown(k)}")
              for k in sorted(runners - cited)])
@@ -1567,7 +1567,7 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
     its transitions with no trigger, as its machine's exits have it. A transition with a trigger is UML's group
     Transition, which the form leaves free. A machine extending another governs with its base's states and its own, read
     as one machine, and its own states are left unchecked, its tables holding a part of a machine. `citation` and
-    `resolve` are the citation check's own."""
+    `resolve` are the reference check's own."""
     machines, bases, states_of = {}, {}, {}
     for r, body in text_of.items():
         for line, name, fields, tables, lineage in placed_declarations(strip_fences(body), sections(body)):
@@ -1759,7 +1759,7 @@ def occurrence_findings(text_of, found, sections, strip_fences, citation, resolv
     """Each trigger written in FEEL in its form, judged with the facts in scope,
     its file's and those its Reads cites, each Reads item in its form; no protocol machine taken on time or a condition; and each Trigger Classes table in its form, its rows
     whole, its classes triggers, a member citing another machine's class reaching it, and no state taking a class and
-    one of its members. `citation` and `resolve` are the citation check's own."""
+    one of its members. `citation` and `resolve` are the reference check's own."""
     machine = f"{RULE} § State Machine"
     scopes = _fact_scopes(text_of, sections, strip_fences)
     machines = {}
@@ -1893,7 +1893,7 @@ def _named_otherwise(lines, i):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def effect_findings(text_of, found, sections, strip_fences, citation, resolve):
     """An Effect cell cites the Algorithm or the Decision Table its transition runs, or
-    is `none`. `citation` and `resolve` are the citation check's own."""
+    is `none`. `citation` and `resolve` are the reference check's own."""
     decls, beneath = {}, nested_places(text_of, sections, strip_fences)
     for r, body in text_of.items():
         for line, name, fields, tables, lineage in placed_declarations(strip_fences(body), sections(body)):
@@ -1984,7 +1984,7 @@ def recorded_in_findings(text_of, found, sections, strip_fences, citation, resol
     """A Recorded In field names the fact the entity records its state in, a fact's name,
     a colon and the citation of the Facts record declaring it, whose Values, a quoted list or a closed set's citation
     read as one, hold each state's name.
-    `citation` and `resolve` are the citation check's own."""
+    `citation` and `resolve` are the reference check's own."""
     rule = f"{RULE} § State Machine"
     records, cited = {}, {}
     for r, body in text_of.items():
@@ -2813,7 +2813,7 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
     tolerated only of one that can fail; no two tasks free at once giving one fact or one reading, by its work or its guard, what
     the other gives, no task reading what a task after it gives, and a fact read that no task before the reader gives
     surely declared May Be Absent; and a Runs When naming each DAG and State Machine that runs the DAG, and no other.
-    `citation` and `resolve` are the citation check's own."""
+    `citation` and `resolve` are the reference check's own."""
     rule = f"{RULE} § DAG"
     decls, facts_in, places, beneath = {}, {}, set(), nested_places(text_of, sections, strip_fences)
     for r, body in text_of.items():
@@ -3508,10 +3508,10 @@ def _action(rule, r, ln, step, body, raw, known, bind, found):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve):
     """Each Algorithm checked whole, once, across files: its own forms, by `_algorithm`; a
-    Runs When citing each construct that runs it, and no other; work running no construct; a run citing an Algorithm
+    Runs When referring to each construct that runs it, and no other; work running no construct; a run citing an Algorithm
     or a Decision Table, its arguments naming what that construct takes, each one it takes given or known, and giving
     only what it gives; and a Terminates cell where a step goes back or a run recurs, and only there, judged on one
-    graph of what runs what. `citation` and `resolve` are the citation check's own."""
+    graph of what runs what. `citation` and `resolve` are the reference check's own."""
     rule = f"{RULE} § Algorithm"
     decls, facts_in, places, beneath = {}, {}, set(), nested_places(text_of, sections, strip_fences)
     for r, body in text_of.items():
@@ -3709,10 +3709,10 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
 
 # ---------------------------------------------------------------- Constraint
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form
-# a citation of a section, for the checks to search a text by, its span and its form read by the one reading
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+# a Spec of Record address of a section, for the checks to search a text by, its span and its form read by the one reading
 class _Citations:
-    """A citation of a section in its code span, the span and the citation's form each as the one reading reads
+    """A Spec of Record address of a section in its code span, the span and the address's form each as the one reading reads
     them; read as a pattern is, its text group 1."""
 
     class _Match:
@@ -3733,8 +3733,8 @@ class _Citations:
 
     @staticmethod
     def _cites(m):
-        """Whether a code span holds a citation of a section of a Markdown file, the same file's among them: a whole
-        file's citation is no section's, and a place in a file of code is no section of a spec."""
+        """Whether a code span holds a Spec of Record address of a section of a Markdown file, the same file's among them: a whole
+        file's address is no section's, and a place in a file of code is no section of a spec."""
         c = reading.parse_citation(m.group(2)) if m else None
         return c is not None and bool(c.lineage) and (not c.file or c.file.endswith(".md"))
 
@@ -3766,7 +3766,7 @@ NOTHING_ENFORCES = re.compile(r'nothing: \S')
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
-# when a rule holds, as its Applies To writes it: `always`, or `after` or `before` the citation of an operation; the
+# when a rule holds, as its Applies To writes it: `always`, or `after` or `before` a reference to an operation; the
 # one copy of the form
 APPLIES_TO = re.compile(r'always|(?P<when>after|before) (?P<cite>`[^`]+`)')
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
@@ -3776,9 +3776,9 @@ RECORDS_FIELD = "**Records:**"
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
 def constraint_findings(text_of, found, warned, sections, strip_fences, citation, resolve):
-    """Each Constraint checked once, across files, its citations resolved: each Reads item in its form; each rule a
-    FEEL boolean judged with the facts in scope; an Applies To in one of its forms, citing an operation whole; and an
-    Enforced By that is citations joined by `and`, or `nothing:` and words, the latter appended to `warned`, never to
+    """Each Constraint checked once, across files, its references resolved: each Reads item in its form; each rule a
+    FEEL boolean judged with the facts in scope; an Applies To in one of its forms, referring to an operation whole; and an
+    Enforced By that is references joined by `and`, or `nothing:` and words, the latter appended to `warned`, never to
     `found`. The facts in scope are the file's own, those its Reads cites and those of what the rule holds after or
     before: an Algorithm, the one a transition's effect runs, or a DAG. `citation` and `resolve` are the citation
     check's own."""
@@ -3837,7 +3837,7 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
 
     def effect_of(key, cite):
         """The citation a transition's Effect cell holds, the transition named by `[Transitions.Name: …]` in `cite`, or by
-        `[Name: …]`, which the citation check reports outside the application specs, or None."""
+        `[Name: …]`, which the reference check reports outside the application specs, or None."""
         _, _, _, tables = decls[key]
         m = re.search(r'\[(?:Transitions\.)?Name: ([^\]]+)\]', cite)
         if not m or len(tables) < 2 or "Effect" not in tables[1]["header"]:
@@ -3871,27 +3871,27 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
             names = dict(scope)
             m = APPLIES_TO.fullmatch(applies.strip())
             if not m:
-                found.append((rule, r, ln, f"an Applies To that is neither `always` nor `after` or `before` a citation: {applies}"))
+                found.append((rule, r, ln, f"an Applies To that is neither `always` nor `after` or `before` a reference: {applies}"))
             elif m["cite"] and not citation.fullmatch(m["cite"]):
-                found.append((rule, r, ln, f"an Applies To citing a whole file, no operation: {m['cite']}"))
+                found.append((rule, r, ln, f"an Applies To referring to a whole file, no operation: {m['cite']}"))
             elif m["cite"]:
                 whole = named_whole(m["cite"], r, ("Algorithm", "DAG"), decls, beneath, resolve)
                 key = whole or resolve(m["cite"].strip("`"), r)
                 target = decls.get(key)
-                # a citation resolving to no section is the citation checks' to report; a section declaring no
+                # a reference resolving to no section is the reference checks' to report; a section declaring no
                 # construct is an operation its own text states, read with the file's facts alone
                 if key in record_secs:
-                    found.append((rule, r, ln, f"an Applies To citing a record section, which states no operation: {m['cite']}"))
+                    found.append((rule, r, ln, f"an Applies To referring to a record section, which states no operation: {m['cite']}"))
                 elif target and target[1] == "Algorithm" and not whole:
-                    found.append((rule, r, ln, f"an Applies To citing a step of an Algorithm, not the Algorithm: {m['cite']}"))
+                    found.append((rule, r, ln, f"an Applies To referring to a step of an Algorithm, not the Algorithm: {m['cite']}"))
                 elif target and target[1] == "DAG" and not whole:
-                    found.append((rule, r, ln, f"an Applies To citing a task of a DAG, not the DAG: {m['cite']}"))
+                    found.append((rule, r, ln, f"an Applies To referring to a task of a DAG, not the DAG: {m['cite']}"))
                 elif target and target[1] == "DAG":
                     dag_io(key, m["when"], names)
                 elif target and target[1] not in ("Algorithm", "State Machine"):
-                    found.append((rule, r, ln, f"an Applies To citing what is no operation, {_a(target[1])}: {m['cite']}"))
+                    found.append((rule, r, ln, f"an Applies To referring to what is no operation, {_a(target[1])}: {m['cite']}"))
                 elif target and target[1] == "State Machine" and not re.search(r"\[(?:Transitions\.)?Name:", m["cite"]):
-                    found.append((rule, r, ln, f"an Applies To citing a State Machine and no transition of it: {m['cite']}"))
+                    found.append((rule, r, ln, f"an Applies To referring to a State Machine and no transition of it: {m['cite']}"))
                 elif target and target[1] == "State Machine":
                     effect = effect_of(key, m["cite"])
                     if effect:
@@ -3909,12 +3909,12 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
             elif re.match(r'(?i)\s*nothing\b', form):
                 found.append((rule, r, ln, f"an Enforced By opening `nothing` in other than `nothing:` and words: {enforced}"))
             elif not citation.search(enforced):
-                found.append((rule, r, ln, "a rule stated but enforced nowhere: its Enforced By cites nothing"))
+                found.append((rule, r, ln, "a rule stated but enforced nowhere: its Enforced By refers to nothing"))
             elif citation.sub(" ", enforced).replace("`", "").split() != ["and"] * (len(citation.findall(enforced)) - 1):
-                found.append((rule, r, ln, f"an Enforced By that is neither citations joined by `and` nor `nothing:` and words: {enforced}"))
+                found.append((rule, r, ln, f"an Enforced By that is neither references joined by `and` nor `nothing:` and words: {enforced}"))
 
 
-# ---------------------------------------------------------------- a Name column, present where it is cited
+# ---------------------------------------------------------------- a Name column, present where it is referred to
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
@@ -3922,7 +3922,7 @@ def held_in_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A Held In, a list, gives an item for each table its construct's form
     gives, in that order, each a fact's name, a colon and the citation of the Facts record declaring it, whose Type
     is a list of a context whose entries are named as that table's columns; an Extends cites a construct of the
-    same kind. `citation` and `resolve` are the citation check's own."""
+    same kind. `citation` and `resolve` are the reference check's own."""
     records, kinds = {}, {}
     for r, body in text_of.items():
         live, secs = strip_fences(body), sections(body)
@@ -3991,14 +3991,14 @@ def _split_entries(text):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
 def name_column_findings(text_of, cited, found, sections, strip_fences):
     """A table opens with a Name column exactly where a part
-    of it is cited from outside its construct's section. `cited` holds the (path, lineage) pairs a
-    part's citation by Name resolved to."""
+    of it is referred to from outside its construct's section. `cited` holds the (path, lineage) pairs a
+    part's reference by Name resolved to."""
     for r, body in text_of.items():
         live = strip_fences(body)
         for line, name, fields, tables, lineage in declarations(live, sections(body)):
             named = any(t["header"][:1] == ["Name"] for t in tables)
             if named and (r, lineage) not in cited:
-                found.append((PART_IDENTIFIER, r, line, f"a Name column no citation from outside its section names a part by: § {lineage}"))
+                found.append((PART_IDENTIFIER, r, line, f"a Name column no reference from outside its section names a part by: § {lineage}"))
 
 
 # ---------------------------------------------------------------- candidates for the reading audit
@@ -4582,14 +4582,14 @@ def check_decisions(path, body, found):
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def run_checks(text_of, definitions=None, citations=False, draft=False, decisions=None):
-    """The construct checks whole, over the specs' texts by their paths, citations' links stripped ->
+    """The construct checks whole, over the specs' texts by their paths, references' links stripped ->
     (findings, warnings, candidates). The setup they read runs fresh first: the record types, facts and closed sets
-    the specs declare, each construct's Reference Key, and the parts a citation names; no state of an earlier call is
+    the specs declare, each construct's Reference Key, and the parts a reference names; no state of an earlier call is
     read. Then each declared construct's structure, file by file, and the checks that read across files. The setup
     stays in place after the call, for a caller reading the specs further by it. `definitions`, where given, takes
     the place of the script's copy of each definition's table of fields and of its tables of columns it names, for
     this call alone, as a design's Drafts leave them, and the copy stands again after it. `citations`, where true, keeps
-    the findings of the audit-specs script's check that a citation of a part matches exactly one part."""
+    the findings of the audit-specs script's check that a reference to a part matches exactly one part."""
     conventions, errors = draft_conventions(text_of.get(HOME, "")) if draft else ({}, [])
     if draft and decisions:
         conventions = decisions
@@ -4636,8 +4636,8 @@ def _run_checks(text_of, citations=False, draft=False):
     found += record_types.closed_set_findings(declared)
     found += record_types.construct_keys(declared)
     found = [f for f in found if f[1] in text_of]
-    # the parts a citation names, read for the Name column's check; the citation's own findings, the audit-specs
-    # script's check that a citation of a part matches exactly one part, kept where they are asked for
+    # the parts a reference names, read for the Name column's check; the reference's own findings, the audit-specs
+    # script's check that a reference to a part matches exactly one part, kept where they are asked for
     lineage = {path: sections(body) for path, body in setup.items()}
     for r, body in text_of.items():
         for i, line in enumerate(strip_fences(body).split("\n"), 1):
@@ -4650,7 +4650,7 @@ def _run_checks(text_of, citations=False, draft=False):
                     record_types.record_citation(sel, path, target, setup, r, i, found if citations else [])
     for r, body in text_of.items():
         construct_findings(r, strip_fences(body), found, sections(body))
-    # a Name column, present exactly where a part of its table is cited from outside its section
+    # a Name column, present exactly where a part of its table is referred to from outside its section
     name_column_findings(text_of, record_types.NAME_CITED, found, sections, strip_fences)
     # a submachine state, governed by one machine and left by its exits
     submachine_findings(text_of, found, sections, strip_fences, CITATION, resolve)

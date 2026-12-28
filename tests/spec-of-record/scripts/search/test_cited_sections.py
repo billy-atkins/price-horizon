@@ -1,6 +1,6 @@
-"""The listing of cited sections: each place cited, with every place citing it. The file's tests share one index of
-the corpus of forms, built once in the file's folder: the forms spec and the code cite the target spec's file, its
-sections Target and Table, the child of Target and one record of it, one citation of the child standing bare in a
+"""The listing of cited sections: each place referred to, with every place referring to it. The file's tests share one index of
+the corpus of forms, built once in the file's folder: the forms spec and the code refer to the target spec's file, its
+sections Target and Table, the child of Target and one record of it, one reference to the child standing bare in a
 fenced block of the forms spec."""
 import pytest
 
@@ -19,7 +19,7 @@ def corpus(shared, fixtures):
 
 
 def cited_by(result):
-    """-> {what is cited: {each place citing it}} of a listing of cited sections."""
+    """-> {what is referred to: {each place referring to it}} of a listing of cited sections."""
     groups = {}
     for place in result.places:
         citing, _, cited = place.partition(" cites ")

@@ -122,7 +122,7 @@ def test_area_assessed_again_naming_no_cause_is_reported(fixtures, work, monkeyp
     pytest.param(report, said, marks=pytest.mark.reads("design-script-researched.md", report))
     for report, said in [
         ("second-research-handed-back-assessing-the-ferry-again-for-steer-1", "names steer-1, a set's entry the design's log does not hold"),
-        ("second-research-handed-back-assessing-the-ferry-again-for-a-second-look", "names a second look, neither a set's steer entry nor a finding cited as a place"),
+        ("second-research-handed-back-assessing-the-ferry-again-for-a-second-look", "names a second look, neither a set's steer entry nor a finding named as a place"),
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -654,7 +654,7 @@ def test_replay_measures_only_the_declared_fact(operation, places, expected):
 
 def answer_problem(monkeypatch, report, frozen=False):
     """-> what checking the report's one answer gives, its area's text as the cold agent read it and the lighthouse's
-    section now citing it."""
+    section now referring to it."""
     rep = dd.read_report(report)
     assessment = rep["records"]["Read Assessments"][0]
     area = dd.place_of(assessment["Area"])
@@ -959,6 +959,186 @@ def test_prose_beside_the_areas_is_kept(work, fixtures, monkeypatch):
         assert "### Assessed Areas\n\nThe lighthouse was read too.\n\n**Records:**\n  - **Area:** " in now
         assert "`%s`\n\nThe harbor was not.\n\n### Approach\n" % RESEARCH in now
         assert dd.lineage_problems(root / DESIGN, now) == []
+
+
+def no_file_placed(root):
+    """Leave the page the report judges out of the project."""
+
+
+def file_unreadable_as_text(root):
+    (root / "docs/tides.md").write_bytes(b"\xff\xfe\x00")
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", HANDED)
+@pytest.mark.parametrize("key, place, prepare", [
+    pytest.param("folder-as-verdict-area", "`docs`", no_file_placed, id="a-folder",
+                 marks=pytest.mark.reads("design-script-handed-back.md", "folder-as-verdict-area")),
+    pytest.param("page-not-there-as-verdict-area", "`docs/tides.md`", no_file_placed, id="a-page-not-there",
+                 marks=pytest.mark.reads("design-script-handed-back.md", "page-not-there-as-verdict-area")),
+    pytest.param("page-not-there-as-verdict-area", "`docs/tides.md`", file_unreadable_as_text, id="a-file-unreadable-as-text",
+                 marks=pytest.mark.reads("design-script-handed-back.md", "page-not-there-as-verdict-area")),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_area_whose_text_cannot_be_held_is_refused(fixtures, work, monkeypatch, capsys, action, heading, key, place, prepare):
+    root = researched(work, fixtures, "ferry-design-drafted", **{key: RESEARCH})
+    prepare(root)
+    unchanged(root, monkeypatch, action, RESEARCH)
+    out = capsys.readouterr().out
+    assert heading + RESEARCH in out
+    assert "a Read Assessment Area must hold text the take-up can keep as evidence" in out and place in out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.passes
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.take_up_report, "== take-up-report ", marks=pytest.mark.action("--take-up-report")),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-handed-back.md", "folder-assigned-its-guide-judged")
+def test_folder_pointed_at_is_answered_by_its_files(fixtures, work, monkeypatch, capsys, action, heading):
+    root = researched(work, fixtures, "ferry-design-drafted", **{"folder-assigned-its-guide-judged": RESEARCH})
+    assert acted(monkeypatch, root, action, RESEARCH) == 0
+    out = capsys.readouterr().out
+    assert heading + RESEARCH + "\n0 problems" in out and "has no verdict" not in out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page")
+@pytest.mark.reads("design-script-handed-back.md", "folder-assigned-its-guide-judged")
+def test_file_of_a_folder_with_no_verdict_is_named(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "ferry-design-drafted", **{"folder-assigned-its-guide-judged": RESEARCH, "spring-tides-page": "docs/tides.md"})
+    (root / "docs/chart.bin").write_bytes(b"\xff\xfe\x00")
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
+    out = capsys.readouterr().out
+    assert "`docs/tides.md`, a file of the folder `docs` its Assignments hold, has no verdict for %s" % GOAL in out
+    assert "`docs/chart.bin`, a file of the folder `docs` its Assignments hold, cannot be read as text, and is owed no verdict" in out
+    assert "== check-handed-back %s\n0 problems" % RESEARCH in out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-handed-back.md", "folder-assigned-and-read-as-a-place")
+def test_folder_in_the_reads_is_refused(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "ferry-design-drafted", **{"folder-assigned-and-read-as-a-place": RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH)
+    assert "`docs`, a place its Reads hold, lies within no Read Assessment's Area" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "index-row-of-the-tides-page")
+@pytest.mark.reads("design-script-handed-back.md", "index-assigned-and-judged")
+def test_index_pointed_at_is_judged_as_a_file(fixtures, work, monkeypatch):
+    root = researched(work, fixtures, "ferry-design-drafted", **{"index-assigned-and-judged": RESEARCH, "index-row-of-the-tides-page": "docs/index.md"})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-winter-crossing")
+@pytest.mark.reads("design-script-handed-back.md", "keyed-part-assigned-its-section-judged")
+def test_keyed_part_pointed_at_is_judged_by_its_section(fixtures, work, monkeypatch):
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "island-guide-with-winter-crossing": "docs/guide.md",
+                                    "keyed-part-assigned-its-section-judged": RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-winter-crossing")
+@pytest.mark.reads("design-script-handed-back.md", "keyed-part-assigned-its-section-read")
+def test_keyed_part_pointed_at_is_answered_by_reading_its_section(fixtures, work, monkeypatch):
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "island-guide-with-winter-crossing": "docs/guide.md",
+                                    "keyed-part-assigned-its-section-read": RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-handed-back.md", "page-not-there-assigned-and-left-unread")
+def test_place_pointed_at_and_left_unread_is_told(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "ferry-design-drafted", **{"page-not-there-assigned-and-left-unread": RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
+    out = capsys.readouterr().out
+    assert "`docs/harbor.md`, a place its Assignments hold, was not read: no text can be read there" in out and "0 problems" in out
+
+
+def taken_up(root, text):
+    """-> a report's text as its take-up and its stamping leave it, its Hand-back holding its cold parts' fingerprints."""
+    cold, settlement = text.split("## Hand-back", 1)[0].rstrip(), text.split("## Settlement", 1)[1]
+    text = cold + "\n\n" + "\n".join(dd.hand_back_part(cold, dd.JUDGMENT, root)) + "\n\n## Settlement" + settlement
+    return dd.with_report_stamp(text, "2026-01-01T00:00:00Z " + dd.report_hash(root, text, []))
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-and-folder-verdicts-settled")
+def test_verdict_whose_area_kept_no_evidence_is_passed_over(fixtures, work, monkeypatch):
+    root = researched(work, fixtures, "ferry-design-drafted")
+    monkeypatch.chdir(root)
+    (root / RESEARCH).parent.mkdir(parents=True, exist_ok=True)
+    (root / RESEARCH).write_text(taken_up(root, fixtures["ferry-and-folder-verdicts-settled"]), encoding="utf-8")
+    kept_ = dd.kept_verdicts(dd.load_report(root / DESIGN, dd.JUDGMENT, 1))
+    assert [area for area, _ in kept_] == [dd.place_of(FERRY)]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.reports("research-covers-its-matches")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict")
+def test_place_whose_only_verdict_kept_no_evidence_still_needs_one(fixtures, work, monkeypatch):
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN})
+    monkeypatch.chdir(root)
+    (root / RESEARCH).parent.mkdir(parents=True, exist_ok=True)
+    (root / RESEARCH).write_text(taken_up(root, fixtures["direct-original-ferry-verdict"]), encoding="utf-8")
+    (root / "docs").mkdir(exist_ok=True)
+    (root / "docs/guide.md").write_text(fixtures["island-guide"], encoding="utf-8")
+    monkeypatch.setattr(dd, "run_search", lambda *_: GIVING_THE_FERRY)
+    problems = dd.union_coverage_problems(root, root / DESIGN, fixtures["ferry-design-drafted"], [(dd.JUDGMENT, 1, {})],
+                                          ctx={"design_rel": DESIGN, "root": root}, among=[0])
+    assert [message for _, message in problems] == [
+        "Search ferry-times-by-meaning of %s gives %s, which no binding research report's Read Assessment's Area covers for %s" % (RESEARCH, FERRY, GOAL)]
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-and-folder-verdicts-settled")
+def test_researched_areas_leave_out_a_verdict_passed_over(fixtures, work, monkeypatch):
+    root = researched(work, fixtures, "ferry-design-drafted")
+    monkeypatch.chdir(root)
+    (root / RESEARCH).parent.mkdir(parents=True, exist_ok=True)
+    (root / RESEARCH).write_text(taken_up(root, fixtures["ferry-and-folder-verdicts-settled"]), encoding="utf-8")
+    assert dd.researched_areas(root / DESIGN, [(dd.JUDGMENT, 1, {})], [0]) == [dd.place_of(FERRY)]
+
+
+@pytest.mark.reads("design-script-researched.md", "ferry-answer-resting-on-a-rank")
+def test_report_not_yet_taken_up_is_read_whole(fixtures):
+    kept_ = dd.kept_verdicts(dd.read_report(fixtures["ferry-answer-resting-on-a-rank"]))
+    assert [area for area, _ in kept_] == [dd.place_of(FERRY)]
 
 
 def design_input(root, target):

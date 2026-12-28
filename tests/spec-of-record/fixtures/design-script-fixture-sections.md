@@ -65,7 +65,7 @@
       ````
 
   - **Fixture:** drafting-headed-guide \
-    **Holds:** a design excerpt whose Problem cites The Ferry and whose Draft holds a fixture file, the Snippet of its one fixture holding a Test Fixtures heading, an invented heading and a citation of it \
+    **Holds:** a design excerpt whose Problem refers to The Ferry and whose Draft holds a fixture file, the Snippet of its one fixture holding a Test Fixtures heading, an invented heading and a reference to it \
     **Snippet:**
 
       `````markdown

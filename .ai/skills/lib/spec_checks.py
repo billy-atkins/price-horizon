@@ -30,9 +30,9 @@ from spec_text import (
     sections, skill_dirs, strip_fences)
 
 
-LINK_RULE = "sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link"
-WRITING_A_CITATION = "sourcing-and-citation/writing-a-citation.md § Writing a Citation"
-ALLOWED = "sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed"
+LINK_RULE = "sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link"
+WRITING_A_REFERENCE = "sourcing-and-citation/writing-a-reference.md § Writing a Reference"
+ALLOWED = "sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed"
 TITLING = "sourcing-and-citation/titling-a-heading.md § Titling a Heading"
 SCENARIOS = "acceptance-scenarios.md § Acceptance Scenarios"
 TECHNICAL_FILES = "spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability"
@@ -41,7 +41,7 @@ WHERE_A_FILE_GOES = "spec-placement/where-a-file-goes.md § Where a File Goes"
 AUTHORING = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill"
 SCOPE_TREE = spec_text.SCOPE_TREE_HOME
 SPECS_AGENTS = "specs/AGENTS.md"
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 SPECS_ARCHITECTURE = "specs/architecture.md"  # in the agents layer, with the specs' entry point
 GLOSSARY = "specs/methodology/glossary/glossary.md"
 GLOSSARY_RULE = "glossary/writing-an-entry.md § Writing an Entry"
@@ -66,7 +66,7 @@ SCRIPT_SUFFIXES = {".py", ".ps1", ".sh"}
 # the name the tests' code is listed under where code is listed by the skill holding it: it is a file of the
 # skills and belongs to none of them, so nothing it cites counts as a skill's unit carrying a check out
 TESTS_CODE = "tests"
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 LAYER = {"methodology": "specs/methodology/", "product": "specs/application/product/",
          "technical": "specs/application/technical/"}
 
@@ -83,7 +83,7 @@ WORKING_FILE = re.compile(r'\.ai/(?:plans\b|follow-ups\.md|tmp\b)')
 WORKING_FILES_HOME = "specs/methodology/working-files/"
 
 # @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
-# the types whose records' Impacts each carry a section citation
+# the types whose records' Impacts each carry a reference to a section
 IMPACTS_CITED = ("specs/methodology/spec-placement/open-question.md § Open Question",)
 
 
@@ -311,7 +311,7 @@ def _check_records(records, spec, host, r, at, found, collection):
                 found.append((RECORD_FORM, r, line, f"two records of {collection} share a value of {key}, a field unique on its own: {values[key]}"))
             given.add((key, str(values.get(key))))
         if spec["home"] in IMPACTS_CITED and "Impacts" in values and not CITATION.search(str(values["Impacts"])):
-            found.append((home, r, line, "a record's Impacts carries no section citation"))
+            found.append((home, r, line, "a record's Impacts carries no reference to a section"))
 
 
 
@@ -575,7 +575,7 @@ def basic_findings(r, body, found, standards):
 # @canon-spec specs/methodology/diagrams.md § Diagrams
 def diagram_findings(r, body, text_of, known, lineage, found):
     """Each diagram's form, its Caption and Sources a block of fields read through the
-    one reader, and its sources citing it back."""
+    one reader, and its sources referring to it back."""
     rule = "diagrams.md § Diagrams"
     lines, secs = body.split("\n"), sections(body)
     for block in reading.blocks(body):
@@ -630,7 +630,7 @@ def diagram_findings(r, body, text_of, known, lineage, found):
         for i, c in cites:
             path, target = resolve(c, r)
             if path not in known or target not in lineage[path]:
-                continue  # the citation check already reports it
+                continue  # the reference check already reports it
             if (path, target) == (r, dlin):
                 found.append((rule, r, i + 1, "a diagram lists its own section as a source"))
                 continue
@@ -639,7 +639,7 @@ def diagram_findings(r, body, text_of, known, lineage, found):
             back = False
             own = strip_fences("\n".join(src[sh + 1:se])).split("\n")
             if type_of(target.split(" § ")[-1], path):
-                # a record section, or a record, cites its diagrams in its Diagrams field only
+                # a record section, or a record, refers to its diagrams in its Diagrams field only
                 k = next((k for k, l in enumerate(own) if opens_key(l) and opens_key(l)["key"] == "Diagrams"), None)
                 field = []
                 if k is not None:
@@ -652,7 +652,7 @@ def diagram_findings(r, body, text_of, known, lineage, found):
                     if resolve(cm.group(1), path) == (r, dlin):
                         back = True
             if not back:
-                found.append((rule, r, i + 1, f"source does not cite the diagram back: {c}"))
+                found.append((rule, r, i + 1, f"source does not refer to the diagram back: {c}"))
 
 
 
@@ -665,13 +665,13 @@ def layer_of(rel):
     return "project" if rel == "AGENTS.md" else None
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 def direction(src_layer, path, rel, line, found, section=True):
-    """A citation never points down a layer except from the agents layer: the specs' entry point and
-    their architecture file; application and methodology never cite each other in either direction, but for a Construct
-    field citing its construct's definition, which the caller leaves out; an application spec never cites the agents
-    layer; and no spec cites a section of the project's root instructions, though a plain mention of them is no
-    citation of their content. Shared by both forms."""
+    """A reference never points down a layer except from the agents layer: the specs' entry point and
+    their architecture file; application and methodology never refer to each other in either direction, but for a Construct
+    field citing its construct's definition, which the caller leaves out; an application spec never refers to the agents
+    layer; and no spec refers to a section of the project's root instructions, though a plain mention of them is no
+    reference to their content. Shared by both forms."""
     dst_layer = layer_of(path)
     if not (src_layer and dst_layer and src_layer != dst_layer):
         return
@@ -683,8 +683,8 @@ def direction(src_layer, path, rel, line, found, section=True):
         or (section and src_layer in specs and dst_layer == "project")
     )
     if bad:
-        found.append(("sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed",
-                      rel, line, f"{src_layer} cites {dst_layer}: {path}"))
+        found.append(("sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed",
+                      rel, line, f"{src_layer} refers to {dst_layer}: {path}"))
 
 
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
@@ -755,7 +755,7 @@ def example_pointer_findings(scope):
 
 
 EXAMPLE_OPENING = "spec-style/clear-prose.md § Clear Prose § Example Introduction"
-EXAMPLE_REFERENCE = "scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example"
+EXAMPLE_REFERENCE = "scope/progressive-disclosure.md § Progressive Disclosure § Referring to a Worked Example"
 
 
 # @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]
@@ -817,9 +817,9 @@ def example_openings(path, body, headings):
     return cases, found
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example § Script Checks [Name: example-citation-reaches-case]
+# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
 def example_citation_findings(scope):
-    """Check case openings independently of references, then resolve each explicit example citation."""
+    """Check case openings independently of references, then resolve each explicit example reference."""
     cases, references, found = {}, [], []
     for path in spec_text.canon_files(scope.root):
         if not path.endswith(".md") or is_form_template(path) or path.startswith("tests/"):
@@ -834,13 +834,13 @@ def example_citation_findings(scope):
     for path, number, target in references:
         dest, section, part = parse_citation(target, path)
         if part or section not in cases.get(dest, ()):
-            found.append((EXAMPLE_REFERENCE, path, number, f"example citation does not reach a dedicated case section: {target}"))
+            found.append((EXAMPLE_REFERENCE, path, number, f"example reference does not reach a dedicated case section: {target}"))
     return found
 
 
 class Scope:
     """The scope a run of the audit reads once, and what a test hands a check in place of a folder of files: `root`, the
-    files as a tree held in memory; `text_of`, each Markdown file in scope by its path, its citations' links stripped;
+    files as a tree held in memory; `text_of`, each Markdown file in scope by its path, its references' links stripped;
     `known`, those paths; `lineage`, each one's headings by their lineage; `standards`, the registered standards'
     Names; and `blank_lines`, the Decision Table the blank-line check reads. Reading it runs the construct checks,
     whose setup the checks of a record, a field and a table read, the record types, facts and Reference Keys the specs
@@ -867,7 +867,7 @@ class Scope:
         return cls(root if isinstance(root, spec_text.CommitTree) else spec_text.FileTree.of_folder(root))
 
 
-# The checks of one file: each takes a file's path and its text, its citations' links stripped, and gives
+# The checks of one file: each takes a file's path and its text, its references' links stripped, and gives
 # [(rule, line, message)].
 
 def block_field_findings(path, text):
@@ -898,7 +898,7 @@ def _blank_span(match):
 
 # @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
 def literal_text_findings(path, text):
-    """Report a wide backtick run unless a correctly delimited citation owns it."""
+    """Report a wide backtick run unless a correctly delimited Spec of Record address owns it."""
     if "``" not in text:
         return []
     found = []
@@ -960,7 +960,7 @@ def numbered_findings(path, text):
     return found
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 def working_file_named_findings(path, text):
     """No file of the specifications but a file of the working files' own document, and the specifications' agent
     instructions, names a working file."""
@@ -970,12 +970,12 @@ def working_file_named_findings(path, text):
             for i, line in enumerate(strip_fences(text).split("\n"), 1) for m in WORKING_FILE.finditer(line)]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def loose_section_findings(path, text):
     """Report each physical line with a section sign outside its inline span."""
     if "§" not in text:
         return []
-    return [(WRITING_A_CITATION, number, "a § outside a backtick span")
+    return [(WRITING_A_REFERENCE, number, "a § outside a backtick span")
             for first, block in _inline_blocks(text, include_indented=True)
             for number, line in enumerate(reading.SPAN.sub(_blank_span, block).split("\n"), first)
             if "§" in line]
@@ -1067,7 +1067,7 @@ def blank_line_findings(path, text, scope):
 
 
 def _citations(text, path):
-    """Yield each section citation with its opening line, resolved file, heading and selector."""
+    """Yield each reference to a section with its opening line, resolved file, heading and selector."""
     if "§" not in text:
         return
     for first, block in _inline_blocks(text, include_indented=True):
@@ -1078,10 +1078,10 @@ def _citations(text, path):
                    block.split("\n")[offset])
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 def names_a_place(citation):
-    """-> whether a code span read as a citation is one by its own form: it names a section, a Markdown file or a
-    folder. Any other text holding a slash, as `read/write`, may be a citation of a file or none."""
+    """-> whether a code span read as a Spec of Record address is one by its own form: it names a section, a Markdown file or a
+    folder. Any other text holding a slash, as `read/write`, may be a Spec of Record address of a file or none."""
     return bool(citation.lineage) or citation.written.endswith((".md", "/"))
 
 
@@ -1090,29 +1090,29 @@ def _found(path, found):
     return [(rule, line, message) for rule, at, line, message in found if at == path]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def citation_findings(path, text, scope):
-    """Every citation of a section resolves to that heading path in a file that exists, by a path from the project's
-    root, and targets no index; and every record citation resolves to the record it names."""
+    """Every reference to a section resolves to that heading path in a file that exists, by a path from the project's
+    root, and targets no index; and every record reference resolves to the record it names."""
     found = []
     for i, cite, cited, target, sel, _ in _citations(text, path):
         if cited not in scope.known:
             relative = posixpath.normpath(posixpath.join(posixpath.dirname(path), cited))
-            found.append((WRITING_A_CITATION, path, i, f"not a project-root path: {cited}" if relative in scope.known
-                          else f"cites a file that does not exist: {cited}"))
+            found.append((WRITING_A_REFERENCE, path, i, f"not a project-root path: {cited}" if relative in scope.known
+                          else f"refers to a file that does not exist: {cited}"))
             continue
         if target not in scope.lineage[cited]:
-            found.append((WRITING_A_CITATION, path, i, f"no such heading path in {cited}: § {target}"))
+            found.append((WRITING_A_REFERENCE, path, i, f"no such heading path in {cited}: § {target}"))
         elif sel is not None:
             record_citation(sel, cited, target, scope.text_of, path, i, found)
         if cited.endswith("index.md"):
-            found.append((WRITING_A_CITATION, path, i, "cites an index.md, which is never a citation target"))
+            found.append((WRITING_A_REFERENCE, path, i, "refers to an index.md, which is never a reference's target"))
     return _found(path, found)
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 def direction_findings(path, text, scope):
-    """A citation, of a section or of a whole file, never points down a layer or crosses between the application and
+    """A reference, to a section or to a whole file, never points down a layer or crosses between the application and
     the methodology but where the layers allow it, a Construct field, a nested construct's among them, citing its
     construct's definition from any layer."""
     found, layer = [], layer_of(path)
@@ -1128,11 +1128,11 @@ def direction_findings(path, text, scope):
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
+# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 def skill_citation_findings(path, text, scope):
-    """A citation of a section of a skill's file comes only from a file of the same skill."""
+    """A reference to a section of a skill's file comes only from a file of the same skill."""
     own = path.split("/")[2] if path.startswith(".ai/skills/") else None
-    return [(AUTHORING, i, f"cites another skill's file: {cited}") for i, _, cited, _, _, _ in _citations(text, path)
+    return [(AUTHORING, i, f"refers to another skill's file: {cited}") for i, _, cited, _, _, _ in _citations(text, path)
             if cited in scope.known and cited.startswith(".ai/skills/") and cited.split("/")[2] != own]
 
 
@@ -1165,7 +1165,7 @@ def technical_specs_findings(path, text, scope):
 
 
 def diagram_form_findings(path, text, scope):
-    """Each diagram of the specifications in its form, its sources citing it back."""
+    """Each diagram of the specifications in its form, its sources referring to it back."""
     found = []
     if path.startswith("specs/"):
         diagram_findings(path, text, scope.text_of, scope.known, scope.lineage, found)
@@ -1241,7 +1241,7 @@ def index_findings(scope):
 
 
 def citation_link_findings(scope):
-    """Every citation where the canon has one written as a link is a link reaching what it resolves to, and none
+    """Every reference where the canon has one written as a link is a link reaching what it resolves to, and none
     is one where the canon has none."""
     return [(LINK_RULE, path, line, problem) for path, line, problem in citation_links.problems(scope)]
 
@@ -1291,7 +1291,7 @@ SHARED_STEPS = "specs/methodology/design-workflow/builders-steps.md"
 
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def shared_step_citations(root, due):
-    """-> {(path, section)} the shared steps due cite, and those of each shared step they cite in turn. A section's
+    """-> {(path, section)} the shared steps due cite, and those of each shared step they refer to in turn. A section's
     own text alone is its step, so citing the whole home takes none of the steps under it."""
     home = root / SHARED_STEPS
     text = strip_fences(read(home)) if home.exists() else ""
@@ -1577,13 +1577,13 @@ def voice_files(root):
 
 
 def citation_spans(sentence):
-    """-> the match of each code span of a sentence that holds a citation of a section or of a Markdown file."""
+    """-> the match of each code span of a sentence that holds a Spec of Record address of a section or of a Markdown file."""
     held = ((m, reading.parse_citation(m.group(2))) for m in reading.SPAN.finditer(sentence))
     return [m for m, cited in held if cited and (cited.lineage or cited.file.endswith(".md"))]
 
 
 def inside_clause(before, after):
-    """-> whether a citation sits inside its clause: it neither closes the clause, nor stands in parentheses, nor opens
+    """-> whether a Spec of Record address sits inside its clause: it neither closes the clause, nor stands in parentheses, nor opens
     its sentence, a lead-in or a list marker before it, nor follows "as", a few words between them at most."""
     closes = re.match(r"\s*\)?\s*(?:[.;:,!?]|$)", after)
     enclosed = before.count("(") > before.count(")")
@@ -1656,7 +1656,7 @@ def glossary_terms(root):
 
 # @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
 def glossary_findings(scope):
-    """The glossary cites nothing and holds one table of bare terms, unique and sorted, each with
+    """The glossary holds no reference and holds one table of bare terms, unique and sorted, each with
     its abbreviation in its own column and its definition ending with its other full names in the
     fixed form, none shared or equal to a term."""
     root = scope.root
@@ -1666,7 +1666,7 @@ def glossary_findings(scope):
     header, rows = got
     found, text = [], read((root / GLOSSARY))
     for n in sorted({c.line for c in reading.citations(text) if c.stands_in != reading.FENCED and names_a_place(c)}):
-        found.append((GLOSSARY_RULE, GLOSSARY, n, "the glossary cites nothing"))
+        found.append((GLOSSARY_RULE, GLOSSARY, n, "the glossary holds no reference"))
     if header != ["Term", "Abbreviation", "Definition"]:
         found.append((GLOSSARY_RULE, GLOSSARY, 0, "the table's header is not | Term | Abbreviation | Definition |"))
     if len(TABLE_RULE.findall(text)) != 1:
@@ -1759,8 +1759,8 @@ def abbreviation_findings(scope):
 
 # the rule of citing from code: a comment line naming the tag, and the form it takes in a script, a comment of its
 # own holding the tag, a space and a citation
-CITING_FROM_CODE = "sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code"
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+CITING_FROM_CODE = "sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code"
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 CANON_SPEC_TAG = "@canon-spec"
 # a comment naming the tag anywhere on a line, a line of code's trailing one among them; then its form
 CANON_SPEC = re.compile(r"#.*" + CANON_SPEC_TAG + r"\b")
@@ -1804,7 +1804,7 @@ CANON_NAMED = CITING_FROM_CODE + " § Script Checks [Name: canon-named-only-in-a
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 def canon_spec_findings(scope):
     """Each canon-spec annotation in a registered skill's scripts, the code the skills share or the tests' code: in its
     form, citing the specs' entry point or a methodology file, or a section of one, that exists, a part it cites
@@ -2143,7 +2143,7 @@ def script_lines(path):
     return [(n, line) for n, line in enumerate(text.split("\n"), 1) if n in docstrings or line.strip().startswith("#")]
 
 
-# other text pointed at by direction rather than cited. A word placing something in a hierarchy or a layout, one
+# other text pointed at by direction rather than referred to. A word placing something in a hierarchy or a layout, one
 # level below a heading, is none of this, so these are places to read, never findings.
 DIRECTION = re.compile(
     r"\b(?:the|each|every|this|these|those|its|in|as|per|by|defined|described|stated|shown|given|listed)\s+"
@@ -2162,7 +2162,7 @@ DIRECTION = re.compile(
 
 # @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
 def _span_fits(match):
-    """Only backticks in selected key values can widen a citation's delimiter."""
+    """Only backticks in selected key values can widen a Spec of Record address's delimiter."""
     held = match.group(1)
     delimiter = len(match.group(0)) - len(match.group(0).lstrip("`"))
     if "`" not in held:
