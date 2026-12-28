@@ -1493,9 +1493,26 @@ Of the working files, the adversarial review, the post-apply review and a handed
 - each report the design's log entries name ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry § The Report an Entry Names`](/specs/methodology/working-files/design-log-entry.md#the-report-an-entry-names));
 - each diagnosis a `design-reassessment` entry names ([`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)).
 
-So another design document and the file of follow-ups ([`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up)) lie outside a review's reading. Keeping a design in sync with them is the builder's, checked by its self-review as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: linked work]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it. Beside those working files, a review reads the files in Spec of Record's scope or within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)), as its task needs. What an audit reads is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has it.
+So another design document and the file of follow-ups ([`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up)) lie outside a review's reading. Keeping a design in sync with them is the builder's, checked by its self-review as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: linked work]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it.
 
-A check asks only what the Work of its record in [`§ Design, Refactor, Refine § Who Checks What and Why § Check Roles`](#check-roles) gives it. No reviewer builds a script, a harness or a copy of the files to read anything. The registered skills' scripts already give it each lookup and each script check, and nothing checks a tool built for one review. A review reports what it would want different beyond its criteria as a review observation ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), apart from its review findings. No count reads an observation.
+The Work in [`§ Design, Refactor, Refine § Who Checks What and Why § Check Roles`](#check-roles) sets the questions for each check. To answer them, a reviewer may read the working files listed in this section and the relevant files in Spec of Record's scope or within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)). What an audit reads is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has it.
+
+For the builder at self-review and the adversarial and post-apply reviewers, the following questions determine the additional reading and its purpose.
+- **Implementation design?** Does the design change code?
+- **Matching skill?** Does the project skill cover the task under [`specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills`](/specs/methodology/spec-placement/technical-stack.md#project-authoring-skills)?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Implementation design?, Matching skill?
+
+| Implementation design? | Matching skill? | Additional reading and review |
+|---|---|---|
+| false | - | None |
+| true | false | None for this skill |
+| true | true | Read only the skill's instructions. Check that the plan or the applied work follows the applicable practices |
+
+Each implementation reviewer independently identifies the tasks from the specs and the work under review, including configuration and tests. Run `--show-authoring-skills` through `implement-specs`. Take in the report under [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback). Consider every choice even if the planner omitted it. Report any unresolved choice or conflict with the affected task. The specs govern the review.
+
+No reviewer builds a script, a harness or a copy of the files to read anything. The registered skills' scripts already give it each lookup and each script check, and nothing checks a tool built for one review. A review reports what it would want different beyond its criteria as a review observation ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), apart from its review findings. No count reads an observation.
 
 #### Check Role
 

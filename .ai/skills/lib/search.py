@@ -100,11 +100,9 @@ STRUCTURES = ("defines", "calls", "constructs", "extends", "implements", "refere
 
 # @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 # the files a search answers over, one target to a search and to its result, each named for the files it reads
-CURRENT_OPERATIVE = "current-operative-files"
-COMMITTED_OPERATIVE = "committed-operative-files"
-CURRENT_FIXTURE = "current-fixture-files"
-COMMITTED_FIXTURE = "committed-fixture-files"
-WORKING = "working-files"
+CURRENT_OPERATIVE, COMMITTED_OPERATIVE, CURRENT_FIXTURE, COMMITTED_FIXTURE, WORKING = (
+    "current-operative-files", "committed-operative-files", "current-fixture-files", "committed-fixture-files",
+    "working-files")
 TARGETS = (CURRENT_OPERATIVE, COMMITTED_OPERATIVE, CURRENT_FIXTURE, COMMITTED_FIXTURE, WORKING)
 # the leaves of the tree of scopes the candidates and the reading units place a file by
 CORE_CANON, SKILLS = spec_text.CORE_CANON, spec_text.SKILLS
@@ -2277,14 +2275,98 @@ def code_reading_units(root, sources, full_run):
             "Tests": sources | marks, "The technical overview's account of the code": overview_units}
 
 
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills
+STACK_TERMS = "the stack's terms for the work"
+
+
+def stack_path(path):
+    """The sources of the one application stack, apart from directory summaries."""
+    return path == code_checks.STACK or (path.startswith(code_checks.STACK_FOLDER)
+                                         and path.endswith(".md") and not path.endswith("/index.md"))
+
+
+def stack_sources(root):
+    file, folder = root / code_checks.STACK, root / code_checks.STACK_FOLDER
+    files = [file] if file.is_file() else sorted(folder.rglob("*.md")) if folder.is_dir() else []
+    return {f.relative_to(root).as_posix(): f.read_text(encoding="utf-8")
+            for f in files if f.is_file() and f.name != "index.md"}
+
+
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills
+def stack_tables(sources):
+    """Yield (role, path, numbered table lines) from either layout. Ignore examples in fences."""
+    for path, body in sorted(sources.items()):
+        lines = reading.lines(body)
+        for heading in reading.headings(body):
+            section = lines[heading.line:heading.ends - 1]
+            choices = "Authoring Skills" in heading.lineage or heading.title == "Authoring Skills"
+            found = False
+            for line in section:
+                if line.kind != reading.TABLE or not line.opens:
+                    continue
+                table = []
+                for item in lines[line.number - 1:]:
+                    if item.kind != reading.TABLE or item.opens and table:
+                        break
+                    table.append(item)
+                names = constructs._cells(line.text)
+                if choices:
+                    found = True
+                    yield "choices", path, table
+                elif "Part" in names and "Code Roots" in names:
+                    yield "parts", path, table
+                elif {"Technology", "Kind", "Purpose"} <= set(names):
+                    yield "dependencies", path, table
+                else:
+                    yield "definitions", path, table
+            if choices and not found and any(line.text.strip() and not line.fenced for line in section):
+                yield "choices", path, []
+
+
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+def stack_readings(sources):
+    """Use descriptions, tables and live stack prose even when their terms disagree."""
+    uses, definitions = [], {}
+    for role, path, table in stack_tables(sources):
+        if len(table) < 3:
+            continue
+        address = f"{path}:{table[0].number}-{table[-1].number}"
+        definitions[address] = (role, path, [line.text for line in table])
+        if role == "choices":
+            uses.extend(f"{path}:{row.number}-{row.number}" for row in table[2:])
+    # A heading or paragraph can define the work without repeating the vocabulary of a choice.
+    for path, body in sorted(sources.items()):
+        lines = reading.lines(body)
+        start = 0
+        while start < len(lines):
+            if lines[start].stands_in not in (reading.TEXT, reading.HEADING) or not lines[start].text.strip():
+                start += 1
+                continue
+            end = start + 1
+            while end < len(lines) and lines[end].stands_in == reading.TEXT and lines[end].text.strip():
+                end += 1
+            definitions[f"{path}:{start + 1}-{end}"] = ("prose", path, [line.text for line in lines[start:end]])
+            start = end
+    return uses, definitions
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
 # @canon-spec specs/methodology/semantic-check-methods/placement.md § Placement
-def placement_reading_units(root, sources):
-    """Compare affected spec directories with their index and each governed file they contain."""
+def placement_reading_units(root, sources, *, application_audit=False, applied_review=False):
+    """Select directory comparisons and the application audit's stack comparisons."""
     paths = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)
              if p.relative_to(root).as_posix().startswith("specs/")}
+    # A removal loses its index row. A new or restored file can precede the row that lists it.
+    paths.update(p for p in sources if p.startswith("specs/") and p.endswith(".md")
+                 and (applied_review or not (root / p).is_file()))
     directories = {Path(path).parent for path in sources if path.startswith("specs/")}
-    return {f"{directory.as_posix()}/ -> {path}" for path in paths
-            if (directory := Path(path).parent) in directories}
+    units = {f"{directory.as_posix()}/ -> {path}" for path in paths
+             if (directory := Path(path).parent) in directories}
+    if application_audit and any(map(stack_path, sources)):
+        uses, _ = stack_readings(stack_sources(root))
+        units.update(f"{use} -> {STACK_TERMS}" for use in uses)
+    return units
 
 
 # @canon-spec specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency

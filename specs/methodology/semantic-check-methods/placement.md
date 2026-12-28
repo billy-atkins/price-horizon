@@ -21,15 +21,19 @@ A file can be in the right place while its account of current behavior is wrong.
 
 ### What the Reader Judges
 
-What a reader reads and judges is decided by the questions:
+In an audit of `application-specs`, compare each optional skill description with the stack's own terms for the same parts, technologies and work under [`specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills`](/specs/methodology/spec-placement/technical-stack.md#project-authoring-skills). A description may introduce a task. Compare it wherever the same task is named elsewhere, including another description. Different tasks can share a technology. Leave the project's choices and procedures to the project.
+
+The reader answers these questions.
 - **For an audit?** Whether the reader reads for an audit.
+- **Skill description handed?** Whether the assigned unit is an authoring skill description in the application stack.
 - **A changed part handed?** Whether the audit hands the reader a part of the file the change wrote, in the whole file's place.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** For an audit?, A changed part handed?
+**Conditions:** For an audit?, Skill description handed?, A changed part handed?
 
-| For an audit? | A changed part handed? | Reads | Judges |
-|---|---|---|---|
-| false | - | a directory together with its `index.md` and every file in it | where each file sits and how it is named |
-| true | false | what the reader is handed | where the file sits and how it is named |
-| true | true | what the reader is handed | only whether what the part now says leaves the file where it no longer belongs or under a name it no longer fits. The reader does not judge the rest of the file |
+| For an audit? | Skill description handed? | A changed part handed? | Reads | Judges |
+|---|---|---|---|---|
+| false | - | - | a directory together with its `index.md` and every file in it | where each file sits and how it is named |
+| true | true | - | the description with its assigned stack passages | agreement of terms under this section's comparison rule |
+| true | false | false | the file and its assigned context | where the file sits and how it is named |
+| true | false | true | the changed part and its assigned context | whether the change affects where the file belongs or how it is named |

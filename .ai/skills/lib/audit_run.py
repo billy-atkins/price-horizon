@@ -20,6 +20,7 @@ from pathlib import Path
 import constructs
 import design_documents as designs
 import reading
+import search
 import spec_checks
 import spec_text
 
@@ -138,13 +139,17 @@ def tokens(text):
 class Texts:
     """The files' texts read once, LF endings, and the lines a place names."""
 
-    def __init__(self, root):
+    def __init__(self, root, run=None):
         self.root, self.held, self.units, self.heads, self.places, self.before = Path(root), {}, {}, {}, {}, {}
         self.tables, self.said, self.code, self.snapshots = {}, {}, {}, {}
-        self.readers = {}  # each fixture's unit with the units of the tests reading it, set as a run's list is made
-        self.parsed, self.alignments, self.callers, self.dependents = {}, {}, {}, {}
-        self.predecessors = {}
-        self.speakers = {}
+        self.parsed, self.alignments, self.speakers = {}, {}, {}
+        data = run or {}
+        self.readers = data.get("fixture readers", {})
+        self.stack = data.get("stack context", {})
+        self.callers = data.get("script callers", {})
+        self.predecessors = data.get("predecessors", {})
+        self.dependents = {rows[0][1]: [row[2] for row in rows]
+                           for rows in data.get("comparisons", {}).values() if rows}
 
     def lines(self, path):
         if path not in self.held:
@@ -424,17 +429,29 @@ def fingerprint(texts, held, check, unit, place):
     """Identify a reading by its role, locations, evidence and governing rules. Frame each list separately."""
     _, method, enforced = held[check]
     digest = hashlib.sha256()
-    evidence = [texts.text(place)] if place else []
-    if place == READERS:
+    kind = companion_kind(place)
+    role = place or ""
+    if kind == search.STACK_TERMS:
+        # Read in file order, including across a shift from a one-digit to a two-digit line.
+        def position(name):
+            path, _, lines = name.rpartition(":")
+            return path, int(lines.partition("-")[0])
+
+        stack = texts.stack
+        current = [(stable_place(name), texts.text(name)) for name in sorted(stack["passages"], key=position)]
+        lost = [(stable_place(name), stack["lost"][name]) for name in sorted(stack["lost"], key=position)]
+        evidence = [json.dumps([stack["missing"], current, lost], ensure_ascii=False)]
+    elif kind == READERS:
         evidence = [texts.text(test) for test in texts.readers.get(unit, ())]
-    for opening in (EARLIER, REPLACED):
-        if place and place.startswith(opening):
-            evidence = [texts.earlier(place[len(opening):].partition(",")[0], unit, role_of(place))]
-            if place.endswith(DEPENDING):
-                evidence.insert(0, DEPENDING)
-                for passage in texts.dependents.get(unit, ()):
-                    evidence.extend((stable_place(passage), texts.text(passage)))
-    role = next((p for p in (EARLIER, REPLACED) if place and place.startswith(p)), place or "")
+    elif kind in (EARLIER, REPLACED):
+        role = kind
+        evidence = [texts.earlier(place[len(kind):].partition(",")[0], unit, role_of(place))]
+        if place.endswith(DEPENDING):
+            evidence.insert(0, DEPENDING)
+            for passage in texts.dependents.get(unit, ()):
+                evidence.extend((stable_place(passage), texts.text(passage)))
+    else:
+        evidence = [texts.text(place)] if kind == "source" else []
     location = [stable_place(unit), stable_place(role)]
     if check == "Finished style" and not place:
         path = designs.unit_file(unit)
@@ -998,6 +1015,16 @@ DEPENDING = ", for the passages depending on it"  # closes the place of the comp
 READERS = "the tests reading it"  # what a fixture is read with: every test reading it, in the one judgment
 
 
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+def companion_kind(place):
+    """Only a source companion names a current passage directly."""
+    if not place:
+        return None
+    if place in (READERS, search.STACK_TERMS):
+        return place
+    return next((prefix for prefix in (EARLIER, REPLACED) if place.startswith(prefix)), "source")
+
+
 def role_of(place):
     """-> how a judgment's unit is read: alone where nothing is read with it, or only what its own change replaced or
     the tests reading a fixture are; as the rule a check enforces, with the sections beneath it, where that rule is
@@ -1015,7 +1042,7 @@ def partable(texts, side):
 
 def part_pairs(texts, check, unit, place):
     """-> for each side of a pair that is a file whole, the pairs holding each unit of the file in its place."""
-    if role_of(place) == "alone" or place.startswith(EARLIER):
+    if companion_kind(place) != "source":
         return []
     sides = [[(check, part, place) for part in sorted(part_names(texts, unit))] if partable(texts, unit) else [],
              [(check, unit, part) for part in sorted(part_names(texts, place))] if partable(texts, place) else []]
@@ -1032,6 +1059,26 @@ def part_names(texts, path):
         if numbers and not texts.records_alone(unit):
             out["%s:%s" % (path, ",".join("%d-%d" % run for run in designs.ranges(numbers))) if unit == path else unit] = numbers
     return out
+
+
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+def stack_context(root, edits):
+    """Keep current stack passages and earlier definitions, including tasks defined by a different choice."""
+    current = search.stack_sources(root)
+    prior = current.copy()
+    for path, ((old, _), _) in edits.items():
+        if search.stack_path(path):
+            if old:
+                prior[path] = old
+            else:
+                prior.pop(path, None)
+    _, passages = search.stack_readings(current)
+    _, earlier = search.stack_readings(prior)
+    # Match by role, path and text. A new line number alone does not remove a definition.
+    lost = {name: rows for name, (kind, path, rows) in earlier.items()
+            if (kind, path, rows) not in passages.values()}
+    missing = sorted({"parts", "dependencies"} - {kind for kind, _, _ in passages.values()})
+    return {"passages": sorted(passages), "missing": missing, "lost": lost}, list(passages.values()) != list(earlier.values())
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
@@ -1218,6 +1265,9 @@ def judgments(root, texts, scope, base=None, comparisons=(), selection=None, sup
             raise ValueError("ambiguous judgment identity: " + identity)
     texts.readers = fixture_readers(texts, comparisons) if SKILL_FORM in listed else {}
     prior_fixtures = earlier_fixtures(edits, texts) if SKILL_FORM in listed else set()
+    stack_changed = False
+    if any(item.endswith(" -> " + search.STACK_TERMS) for item in listed.get("Placement", ())):
+        texts.stack, stack_changed = stack_context(root, edits)
 
     def pair(check, unit, place, overview=False):
         if full or key_of(check, unit, place) in affected:
@@ -1258,6 +1308,9 @@ def judgments(root, texts, scope, base=None, comparisons=(), selection=None, sup
                         require(check, name, with_)
                         if own and check in reads_a_change:
                             require(check, name, replaced)
+            elif place == search.STACK_TERMS:
+                if full or stack_changed or key_of(check, unit, place) in affected:
+                    require(check, unit, place)
             elif check == RULE_LIVES:
                 if full or hit(unit):
                     passages.add(unit)
@@ -1441,12 +1494,7 @@ class Run:
         self.root, self.report = Path(root).resolve(), Path(report)
         self.file = self.report.with_suffix(RUN)
         self.data = load(self.file)
-        self.texts = Texts(self.root)
-        self.texts.readers = self.data.get("fixture readers", {})
-        self.texts.callers = self.data.get("script callers", {})
-        self.texts.predecessors = self.data.get("predecessors", {})
-        self.texts.dependents = {rows[0][1]: [row[2] for row in rows]
-                                 for rows in self.data.get("comparisons", {}).values() if rows}
+        self.texts = Texts(self.root, self.data)
         self.held = methods(self.root, self.texts)
         self.store_file = store_path(self.root)
         self.store = load(self.store_file)
@@ -1620,26 +1668,38 @@ class Run:
                      " read with " + beside_it(k) if beside_it(k) else "") for n, k in enumerate(alike[key], 2)]
             return " | first location %s.1 | same reading at %s" % (jid, "; ".join(names))
 
+        def companion(key):
+            """Return the share label and the current passages that accompany this unit."""
+            _, unit, place = self.data["judgments"][key]
+            kind = companion_kind(place)
+            if kind == READERS:
+                tests = self.texts.readers.get(unit, ())
+                return "%s, %s" % (place, readers_named(tests)), tests
+            if kind == search.STACK_TERMS:
+                stack = self.texts.stack
+                missing = " (absent tables: " + ", ".join(stack["missing"]) + ")" if stack["missing"] else ""
+                return place + missing, stack["passages"]
+            if kind == "source":
+                return "`%s`" % place, [place]
+            if kind in (EARLIER, REPLACED):
+                return "`%s`" % place, depending_on(key) if key in alike else ()
+            return "", ()
+
         def reads_of(key):
             _, unit, place = self.data["judgments"][key]
             got = {}
-            for name in (unit, place):
-                path, numbers = self.texts.place(name, role_of(place)) if name else (None, None)
-                if path:
-                    got.setdefault(path, set()).update(numbers)
-            beside = self.texts.readers.get(unit, ()) if place == READERS else depending_on(key)
-            for name in beside:
+            path, numbers = self.texts.place(unit, role_of(place))
+            if path:
+                got[path] = set(numbers)
+            for name in companion(key)[1]:
                 path, numbers = self.texts.place(name)
                 if path:
                     got.setdefault(path, set()).update(numbers)
             return got
 
         def beside_it(key):
-            """-> what a judgment's line in its share names as read with its unit, a fixture's tests by their names."""
-            _, unit, place = self.data["judgments"][key]
-            if place == READERS:
-                return "%s, %s" % (place, readers_named(self.texts.readers.get(unit, ())))
-            return "`%s`" % place if place else ""
+            return companion(key)[0]
+
         # the checks whose rules are light judge a unit in one reading, file by file; a check whose rules take a
         # tenth of the reader's limit or more is packed with its own check's, so no other share loads them
         def band(key):
@@ -1647,10 +1707,8 @@ class Run:
             return check if cost.get(check, 0) >= limit / 10 else ""
 
         def beside(key):
-            """-> the larger side of a judgment, which it is packed beside, so a text many pairs share is read once."""
-            _, unit, place = self.data["judgments"][key]
-            if place and len(self.texts.place(place)[1] or ()) > len(self.texts.place(unit)[1] or ()):
-                return self.texts.place(place)[0], place
+            """Group comparisons by the file and unit being judged."""
+            unit = self.data["judgments"][key][1]
             return designs.unit_file(unit), unit
 
         def holding(share, keys):
@@ -1676,7 +1734,7 @@ class Run:
             grown, alone = holding(now, keys), holding(nothing, keys)
             if fits(grown):
                 now = grown
-            elif fits(alone) or len(keys) == 1:
+            elif len(keys) == 1 or within_limit(render(alone, len(shares) + 1)[0]):
                 if now["keys"]:
                     shares.append(now)
                 now = alone
@@ -1787,7 +1845,13 @@ class Run:
                 if len(group) == 1:
                     large.append(group[0])
                     continue
-                split = len(group) // 2
+                # Preserve each check's file group, then each unit's pairs, when delivery exceeds the estimate.
+                middle = split = len(group) // 2
+                for boundary in (lambda k: (beside(k)[0], levels[0](k)), beside):
+                    cuts = [n for n in range(1, len(group)) if boundary(group[n - 1]) != boundary(group[n])]
+                    if cuts:
+                        split = min(cuts, key=lambda n: abs(n - middle))
+                        break
                 waiting.extendleft(reversed([holding(nothing, group[:split]), holding(nothing, group[split:])]))
             if sorted([k for r, _, _ in ready for k, _ in r["judgments"].values()] + large) != sorted(alike):
                 raise ValueError("each owed question must have exactly one owner or be explicitly open")
@@ -1797,8 +1861,8 @@ class Run:
         best = prepared(partition(keys, band, levels))
         self.data.setdefault("packing costs", []).append({"by check": best[0]})
         if best[0][2] > 1 and len({self.data["judgments"][k][0] for k in keys}) > 1:
-            together = sorted(keys, key=lambda k: (beside(k)[0] or "", beside(k)[1], k))
-            combined = prepared(partition(together, lambda k: "", (beside, levels[0])))
+            together = sorted(keys, key=lambda k: (beside(k)[0] or "", levels[0](k), beside(k)[1], k))
+            combined = prepared(partition(together, lambda k: "", levels))
             self.data["packing costs"][-1]["by source"] = combined[0]
             best = min((best, combined), key=lambda choice: choice[0])
         _, deliveries, oversized = best
@@ -1915,7 +1979,9 @@ class Run:
                 elif kind == "observation":
                     line["place"], line["text"]
                 elif kind == "further":
-                    line["check"], line["searches"], line["reason"]
+                    line["check"], line["searches"]
+                    if not isinstance(line.get("reason"), str) or not line["reason"].strip():
+                        raise ValueError("a further line needs a reason")
                     if line["check"] not in {check for check, _, _ in info.values()}:
                         raise ValueError("a further line names no check of the share")
                     if line.get("judgment") is not None and info.get(line["judgment"], [None])[0] != line["check"]:
@@ -2132,6 +2198,7 @@ class Run:
         self.owe_further()  # a judgment so listed may hold a kept answer with a further line of its own
 
     # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
+    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
     @measured
     def join(self):
         """Take in what the readers wrote since the last join, in any pass, then pack the next pass or end the run -> the
@@ -2227,7 +2294,7 @@ class Run:
             label = "change" if data.get("base revision") else catalog.label(check, subject)
             by_file = gaps if key in data["unanswered"] else closed
             by_file.setdefault(path, set()).add(label)
-            if partner:
+            if companion_kind(partner) == "source":
                 companions.add(self.texts.place(partner)[0])
         if selection["excluded"]:
             lines.append("- Excluded comparisons were not counted. Their exact size is unknown.")
@@ -2251,7 +2318,7 @@ class Run:
         check, unit, place = old["subjects"]
         if not self.data["prior"]["preserved"]:
             return "undecided (original state unavailable)"
-        names = [unit] + ([place] if place and place != READERS and not place.startswith((EARLIER, REPLACED)) else [])
+        names = [unit, place] if companion_kind(place) == "source" else [unit]
         for name in names:
             if self.texts.place(name)[0] is None:
                 return "undecided (removed or moved subject)"
@@ -2402,8 +2469,7 @@ def share_pieces(root, share):
     record = next((s for s in data.get("shares", []) if s["share"] == share.as_posix()), None)
     if record is None:
         raise ValueError("no run packed the share " + share.as_posix())
-    texts = Texts(root)
-    texts.readers = data.get("fixture readers", {})
+    texts = Texts(root, data)
     pieces, references, _, _ = delivery(texts, data, record, methods(root, texts), descriptive=True)
     index = "\n".join(references)
     return [index[n:n + PIECE] for n in range(0, len(index), PIECE)] + pieces
@@ -2464,6 +2530,25 @@ def delivery(texts, data, record, held, descriptive=False):
         spans.append(runs_of(numbers))
         return "`%s` lines %s" % (path, spans[-1])
     index = ["Line ranges in the order named above. Entry files are read separately."]
+
+    def previous_lines(jid, address, old, heading, show_empty=False):
+        """Give each earlier source line to all its readers and print it only once."""
+        seen = previous.setdefault(address, {})
+        for number in old:
+            earlier.setdefault((address, number), set()).update(participants)
+        reused = sorted({seen[n] for n in old if n in seen})
+        fresh = [(n, line) for n, line in old.items() if n not in seen]
+        if fresh or not old and show_empty:
+            before.append((jid, heading))
+            for n, line in fresh:
+                seen[n] = jid
+                earlier_lines[len(before)] = (address, n)
+                before.append((jid, line))
+        if not reused:
+            return ""
+        spans.append("reuse earlier lines from " + ", ".join(reused))
+        return "; " + spans[-1]
+
     spans = []
     asked = {j: data["judgments"][key] for j, (key, _) in
              sorted(record["judgments"].items(), key=lambda one: int(one[0][1:]))}  # J2 before J10, as the share has them
@@ -2480,36 +2565,39 @@ def delivery(texts, data, record, held, descriptive=False):
         citing = dict.fromkeys(p for k in asked_as(record, j) for _, _, p in data.get("comparisons", {}).get(k, ()))
         spans.clear()
         said = "%s, %s, unit `%s`: %s" % (j, check, unit, taken(judged, unit, role_of(place)))
-        opening = next((o for o in (EARLIER, REPLACED) if place and place.startswith(o)), None)
-        if place == READERS:
+        kind = companion_kind(place)
+        if kind == READERS:
             said += "; read with " + "; ".join("`%s`: %s" % (t, taken(judged, t, "pair")) for t in texts.readers.get(unit, ()))
-        elif opening:
+        elif kind in (EARLIER, REPLACED):
             said += "; read with %s, printed last" % place
-            revision = place[len(opening):].partition(",")[0]
+            revision = place[len(kind):].partition(",")[0]
             source, old = texts.earlier_lines(revision, unit, role_of(place))
-            address = revision + ":" + source
-            seen = previous.setdefault(address, {})
-            for n in old:
-                earlier.setdefault((address, n), set()).update(participants)
-            earlier_owners = sorted({seen[n] for n in old if n in seen})
-            if earlier_owners:
-                reference = "reuse earlier lines from " + ", ".join(earlier_owners)
-                said += "; " + reference
-                spans.append(reference)
+            heading = "== %s, %s" % (j, place)
+            if source != designs.unit_file(unit):
+                spans.append("earlier file `%s`" % source)
+                said += "; " + spans[-1]
+                heading += ", " + spans[-1]
+            definition = unit.startswith(source + "::")
+            said += previous_lines(j, revision + ":" + source, old, heading, show_empty=not definition)
             if old:
                 spans.append("earlier " + runs_of(old))
-            elif unit.startswith(source + "::"):
+            elif definition:
                 spans.append("no earlier lines replaced by this definition")
-            fresh = [(n, line) for n, line in old.items() if n not in seen]
-            if fresh or not old and not unit.startswith(source + "::"):
-                before.append((j, "== %s, %s" % (j, place)))
-                for n, line in fresh:
-                    seen[n] = j
-                    earlier_lines[len(before)] = (address, n)
-                    before.append((j, line))
             if citing:
                 said += "; the passages depending on it " + "; ".join("`%s`: %s" % (p, taken(judged, p, "pair")) for p in citing)
-        elif place:
+        elif kind == search.STACK_TERMS:
+            said += "; stack context: " + "; ".join(taken(judged, name, "pair") for name in texts.stack["passages"])
+            if texts.stack["missing"]:
+                spans.append("absent tables: " + ", ".join(texts.stack["missing"]))
+                said += "; " + spans[-1]
+            for name, rows in texts.stack["lost"].items():
+                source, _, lines = name.rpartition(":")
+                first = int(lines.partition("-")[0])
+                spans.append("earlier stack definition " + name)
+                said += "; " + spans[-1]
+                said += previous_lines(j, data["base revision"] + ":" + source, dict(enumerate(rows, first)),
+                                       "== earlier stack definition removed, moved or changed: " + name)
+        elif kind == "source":
             said += "; read with `%s`: %s" % (place, taken(judged, place, "pair"))
         if descriptive:
             index.append(said)
@@ -2612,6 +2700,8 @@ def listed_run(run, scope, base, afresh=False, selection=None, since=0, repairs=
                 "script callers": run.texts.callers,
                 "predecessors": run.texts.predecessors,
                 "files": sorted(run.texts.subjects), "initial": sorted(listed)}
+    if run.texts.stack:
+        run.data["stack context"] = run.texts.stack
     if selection:
         run.data["selection"] = selection.record()
     if base is not None:
@@ -2687,6 +2777,8 @@ def discovery_proof(data):
     keys = sorted(data["initial"])
     fields = ["scope", "files", "revision", "selection", "base revision", "destination", "since",
               "afresh", "fixture readers", "comparisons", "cases"]
+    if "stack context" in data:
+        fields.append("stack context")
     if "script callers" in data:  # preserved inventories before caller tracking retain their own proof
         fields.append("script callers")
     if "predecessors" in data:
