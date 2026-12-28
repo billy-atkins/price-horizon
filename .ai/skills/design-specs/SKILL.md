@@ -399,8 +399,8 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--show-index-rows` | Lists each `index.md` with a row the design's changes reach, and under each the files and subdirectories the design added, changed or removed. It writes no file. | |
 | `--prepare-assignment` | Keeps an existing assignment for a self-review over applied work or writes a separate `.assignment.json` file. It initializes the inventory only when creating the report. An existing report stays as written. | |
 | `--check-self-review` | Tells whether the last self-review still stands for the applied work. | |
-| `--show-audit-choice` | Prints the base a targeted audit reads from, the sub-scopes a specs run may take, and the full code audit's report a targeted code run is given, where one stands. | |
-| `--check-audits` | Tells which owed audits are settled or bypassed. | |
+| `--show-audit-choice` | Shows the change base, the specifications readings and sub-scopes, and the earlier code report where available. Follow `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits` to settle and record the choice. | |
+| `--check-audits` | Reports outstanding requests, returns and obligations under `specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit`. | |
 | `--refresh-links` | Writes the link each citation carries in every file a person reads on GitHub, under the repository's root unless given another, as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link` has it. | |
 | `--show-refactor-and-refine-of-existing-specs` | Shows what a Refactor and Refine cycle changed since its baseline commit. Run it from the repository's root, with the cycle's changes applied. It lists each line of six words or more now repeated more often, each line held fewer times and each held more times, with the files holding it. It sets aside each citation's link, a heading's level and bare markup. | Shorter lines often repeat because they label the same fields. A reader judges what each loss or gain traces to. |
 

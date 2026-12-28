@@ -26,10 +26,12 @@ def logged(root, monkeypatch, *entries):
             pytest.fail(f"cannot prepare gate input {entry}")
 
 
-def both_owed(work, fixtures, monkeypatch, design=APPLYING):
-    root = project(work, fixtures, {design: DESIGN, "island-guide": "docs/guide.md",
+def both_owed(work, fixtures, monkeypatch, design=APPLYING, baseline=None):
+    root = project(work, fixtures, {design: DESIGN,
                                     "stack-naming-one-code-root": "specs/application/technical/stack.md",
-                                    "heron-function": "code/bird.py"})
+                                    "heron-function": "code/bird.py", **(baseline or {})})
+    dd.keep_files(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY, dd.evidence_revision(root))
+    project(work, fixtures, {"island-guide": "docs/guide.md"})
     logged(root, monkeypatch, [DESIGN, "user-edit", "Places=code/bird.py"])
     return root
 
@@ -62,8 +64,8 @@ def gate(root, monkeypatch, capsys, *due):
     pytest.param("returned", marks=pytest.mark.reads("design-script-reports.md", "heron-code-report-complete")),
 ])
 def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, monkeypatch, capsys, stage):
-    root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+    root = both_owed(work, fixtures, monkeypatch,
+                     baseline={READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     logged(root, monkeypatch, BYPASS_SPECS)
     if stage != "absent":
         logged(root, monkeypatch, CODE)
@@ -83,8 +85,8 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, 
 @pytest.mark.reads("audit-case-evidence.md", READINGS)
 def test_a_code_audits_assignment_starts_its_reports_inventory(fixtures, work, monkeypatch):
     import json
-    root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+    root = both_owed(work, fixtures, monkeypatch,
+                     baseline={READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     assert dd.prepare_audit_assignment(root, root / CODE_RUN) == 0
     assigned = json.loads((root / CODE_RUN).with_suffix(".assignment.json").read_text(encoding="utf-8"))
     inventory = dd.section((root / CODE_RUN).read_text(encoding="utf-8"), "Check Inventory").strip()
@@ -95,8 +97,8 @@ def test_a_code_audits_assignment_starts_its_reports_inventory(fixtures, work, m
 def specs_run_started(work, fixtures, monkeypatch):
     """-> (the project's root, the specs audit's run), its shares packed and no answer joined."""
     import audit_run
-    root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
+    root = both_owed(work, fixtures, monkeypatch,
+                     baseline={READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
     logged(root, monkeypatch, BYPASS_CODE, SPECS)
     audit_run.start(root, SPECS_RUN, ["documentation"])
     return root, audit_run.Run(root, root / SPECS_RUN)
@@ -134,8 +136,8 @@ ACCEPTED = [DESIGN, "audit-unfinished-call", "Request=audit-requested-1", "Audit
 def handed_back_unfinished(work, fixtures, monkeypatch, *entries):
     """-> the root of a project whose specs audit is handed back with one judgment unanswered, each entry given then
     logged."""
-    root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {"ferry-targeted-catalog": dd.spec_text.READING_CHECKS, **LIMITS})
+    root = both_owed(work, fixtures, monkeypatch,
+                     baseline={"ferry-targeted-catalog": dd.spec_text.READING_CHECKS, **LIMITS})
     logged(root, monkeypatch, BYPASS_CODE, SPECS)
     reader_run(root, SPECS_RUN, left=1)
     logged(root, monkeypatch, audit_response("audit-completed"), *entries)
@@ -214,7 +216,7 @@ def test_accepted_unfinished_audit_earns_its_credit_once_triaged(fixtures, work,
     root = handed_back_unfinished(work, fixtures, monkeypatch, ACCEPTED)
     triage_stamped(work, fixtures, monkeypatch, root)
     logged(root, monkeypatch, audit_response("audit-triaged"))
-    # what the user accepted accounts for the judgment left, and the full audit's answers for the rest of the change
+    # what the user accepted accounts for the judgment left, and the standard reading's answers for the rest of the change
     assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
@@ -288,9 +290,9 @@ def test_audits_never_requested_are_answered_by_their_bypass(fixtures, work, mon
 
 def code_failed_after_specs(work, fixtures, monkeypatch):
     """-> the root of a project whose specs audit is handed back and whose code audit then failed."""
-    root = both_owed(work, fixtures, monkeypatch)
+    root = both_owed(work, fixtures, monkeypatch,
+                     baseline={READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
     logged(root, monkeypatch, CODE, SPECS)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
     reader_run(root, SPECS_RUN)
     logged(root, monkeypatch, audit_response("audit-completed", 2), audit_response("audit-failed"))
     return root
@@ -318,14 +320,15 @@ def test_triage_of_one_audit_leaves_its_peers_failure_alone_due(fixtures, work, 
     root = code_failed_after_specs(work, fixtures, monkeypatch)
     triage_stamped(work, fixtures, monkeypatch, root)
     logged(root, monkeypatch, audit_response("audit-triaged", 2))
-    # the specs audit's answers account for the change, whichever kind of audit gave them, so the code audit alone is due
-    assert "awaiting triage" not in gate(root, monkeypatch, capsys, "code")
+    pending = gate(root, monkeypatch, capsys, "code")
+    assert f"audit-requested-1 {CODE_RUN}: audit-failed, awaiting a retry decision" in pending
+    assert "awaiting triage" not in pending
 
 
 def full_code_audit_triaged(work, fixtures, monkeypatch):
     """-> the root of a project whose full code audit is triaged and whose specs audit is bypassed."""
-    root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+    root = both_owed(work, fixtures, monkeypatch,
+                     baseline={READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     logged(root, monkeypatch, CODE)
     run = root / CODE_RUN
     if dd.prepare_audit_assignment(root, run):
@@ -376,8 +379,8 @@ def test_triaged_code_audit_no_longer_current_is_reported(fixtures, work, monkey
 def code_retry_failed(work, fixtures, monkeypatch, *entries):
     """-> the root of a project whose specs audit is triaged, whose code audit failed and whose retry of it failed too,
     each entry given then logged."""
-    root = both_owed(work, fixtures, monkeypatch, SETTLED)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, **LIMITS, "ferry-coverage-triage": TRIAGE})
+    root = both_owed(work, fixtures, monkeypatch, SETTLED,
+                     baseline={READINGS: dd.spec_text.READING_CHECKS, **LIMITS, "ferry-coverage-triage": TRIAGE})
     reader_run(root, FERRY)
     logged(root, monkeypatch, CODE, audit_response("audit-failed", 2), request_audit("code", NEXT_CODE),
            audit_response("audit-failed", 3), *entries)
@@ -406,7 +409,7 @@ def test_failed_retry_stands_in_place_of_the_failure_it_answers(fixtures, work, 
 @pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")
 def test_specs_audit_keeps_its_credit_through_a_correction_of_code(fixtures, work, monkeypatch, capsys):
     root = code_retry_failed(work, fixtures, monkeypatch, BYPASS_CODE)
-    # a correction of code touches no text an answer was given on, so the full audit's answers still account for the change
+    # a correction of code touches no text an answer was given on, so the standard reading's answers still account for the change
     project(work, fixtures, {"bird-citing-product-target": "code/bird.py"})
     assert "0 problems" in gate(root, monkeypatch, capsys)
 

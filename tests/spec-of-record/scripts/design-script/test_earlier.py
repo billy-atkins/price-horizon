@@ -94,6 +94,8 @@ def test_design_moved_back_while_blocked_takes_the_entry_of_its_move(fixtures, w
     root = workstack(work, fixtures, {"ferry-design-drafted-naming-an-unfinished-design": DESIGN})
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "entered", "Reason=" + reason]) == 0
     assert "- **Entry:** entered-2" in capsys.readouterr().out
+    assert "- **Entry:** entered-2" in (root / DESIGN).read_text(encoding="utf-8")
+    assert dd.log_entries(dd.read(root / DESIGN))[-1][2]["Reason"] == reason
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks

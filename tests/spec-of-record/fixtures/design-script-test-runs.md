@@ -91,7 +91,7 @@
       ```
 
   - **Fixture:** ferry-teardown \
-    **Holds:** a file of one test written for pytest, marked reports and naming the action `--show-guide`, whose assertion holds and whose fixture raises an error in its teardown \
+    **Holds:** a file with one pytest test marked reports for `--show-guide`. Its assertion holds and its fixture raises an error with the message `late arrival` during teardown. \
     **Snippet:**
 
       ```python

@@ -3,8 +3,7 @@
 for the reading to look, writes the audit's independent assignment, and checks the audit's saved report against that
 assignment and the current revision.
 
-The application's code is the code roots, less what is excluded, that the technical specs' stack document names. The
-script holds only the command line: the check of the annotations and the candidate list are code_checks', and the
+The script holds only the command line: the check of the annotations and the candidate list are code_checks', and the
 assignment and the check of the report design_documents'. Exit 0 when nothing is found, 1 when something is, 2 for a
 usage error.
 """

@@ -1278,9 +1278,10 @@ def workflow_citations(root):
             body = section_at_level(strip_fences(read(f)), "Workflow") if f.exists() else None
             first = re.search(r'^(?:### |\*\*)', body or "", re.M)
             for m in CITATION.finditer(body[first.start():] if first else ""):
-                path, _, target = m.group(1).partition(" § ")
-                if target:
-                    cited.add((path.strip(), target.strip()))
+                citation = reading.parse_citation(m.group(1))
+                if citation and citation.lineage:
+                    target = citation.path + (f" [{citation.selector}]" if citation.selector else "")
+                    cited.add((citation.file, target))
     return cited | shared_step_citations(root, {target for path, target in cited if path == SHARED_STEPS})
 
 
@@ -1367,12 +1368,16 @@ def coverage_findings(scope):
     return found
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def ignored_findings(scope):
     """Each working file the working-files table names is ignored by a line of .gitignore
     naming it or a directory holding it, and un-ignored by none. A line ending in a slash
     names a directory only, as git reads it."""
-    root = scope.root
+    return ignore_rules(scope.root)
+
+
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+def ignore_rules(root):
+    """Run Git on the supplied ignore rules, including when the file checks can be reused."""
     wf = in_place(root, WORKING_FILES)
     table = first_table(read(wf), "Kinds of Working File", spec_text.WORKING_FILES_COLUMN) if wf.exists() else None
     if table is None:
@@ -1634,10 +1639,10 @@ def glossary_terms(root):
     if not g.exists():
         return None
     rows, header = [], None
-    for n, line in enumerate(read(g).split("\n"), 1):
-        if not line.startswith("|") or TABLE_RULE.match(line):
+    for row in reading.lines(read(g)):
+        if row.kind != reading.TABLE or TABLE_RULE.match(row.text):
             continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        n, cells = row.number, constructs._cells(row.text)
         if header is None:
             header = cells
             continue
@@ -1722,11 +1727,12 @@ def abbreviation_findings(scope):
         if base.is_dir():
             files += sorted(p for p in base.rglob("*") if p.suffix in {".md"} | SCRIPT_SUFFIXES)
     files += test_scripts(root)
+    application = {p.relative_to(root).as_posix() for p in app}
     for f in files:
         rel = f.relative_to(root).as_posix()
         if not f.is_file():
             continue
-        text = read(f)
+        text = scope.text_of[rel] if rel in scope.text_of else read(f)
         # a fenced block is a Markdown file's; a script's text holds none
         fences = reading.blocks(text) if f.suffix == ".md" else ()
         for ln in reading.lines(text) if fences else [reading.Line(n, l, reading.TEXT, True, 0, None) for n, l in enumerate(text.split("\n"), 1)]:
@@ -1743,7 +1749,7 @@ def abbreviation_findings(scope):
                 cells = line.split("|")
                 if len(cells) > 3:
                     line = "|".join(cells[:2] + [""] + cells[3:])
-            if f in app:
+            if rel in application:
                 line = RECORDED_ABBREVIATION.sub("", line)
             for m in used.finditer(line):
                 found.append((ABBREVIATION_RULE, rel, n,
@@ -1805,6 +1811,22 @@ def canon_spec_findings(scope):
     being a check's record, matching one record, and each run of them on consecutive lines sorted in plain character order."""
     root = scope.root
     out, run = [], []
+    # The index walk already read most targets. An unindexed file can still be cited.
+    targets = dict(scope.text_of)
+    headings = dict(scope.lineage)
+    checked = set()
+    canon = spec_text.scope_folder(spec_text.CORE_CANON)
+
+    def has_target(path, lineage):
+        if path not in targets:
+            target = root / path
+            if not target.is_file():
+                return False
+            if lineage:
+                targets[path] = read(target)
+                headings[path] = lineages(targets[path])
+        return True
+
     annotations = canon_spec_annotations(root)
     for k, (_, rel, i, line) in enumerate(annotations):
         m = CANON_SPEC_FORM.match(line)
@@ -1814,22 +1836,22 @@ def canon_spec_findings(scope):
             cite = m.group(1)
             run.append((i, cite))
             path, lineage, sel = parse_citation(cite, rel)
-            target = root / path
-            if not (path == SPECS_AGENTS or path.startswith(spec_text.scope_folder(spec_text.CORE_CANON))) or not path.endswith(".md"):
+            if not (path == SPECS_AGENTS or path.startswith(canon)) or not path.endswith(".md"):
                 out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation citing neither specs/AGENTS.md nor a methodology spec: " + cite))
             elif path.endswith("/index.md"):
                 out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation citing an index.md, never a citation target: " + cite))
-            elif not target.is_file():
+            elif not has_target(path, lineage):
                 out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation naming no file: " + path))
-            elif lineage and lineage not in sections(read(target)):
+            elif lineage and lineage not in headings[path]:
                 out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation naming no heading: " + cite))
-            elif sel is not None:
-                # of the records, a check's alone
+            elif sel is not None and (path, lineage, sel) not in checked:
                 if (type_of(lineage.split(" § ")[-1], path) or {}).get("home") not in CHECK_HOMES:
                     out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation citing a part of a section that is no check's record: " + cite))
                 else:
-                    # a unit carrying out a check cites the check's record
-                    record_citation(sel, path, lineage, {path: read(target)}, rel, i, out)
+                    prior = len(out)
+                    record_citation(sel, path, lineage, targets, rel, i, out)
+                    if len(out) == prior:
+                        checked.add((path, lineage, sel))
         # a run ends where the next annotation is not on the next line of the same script
         following = annotations[k + 1] if k + 1 < len(annotations) else None
         if not following or following[1] != rel or following[2] != i + 1:
@@ -2155,9 +2177,9 @@ def _span_fits(match):
     return bool(runs) and delimiter == max(runs) + 1
 
 
-def candidate_groups(root):
+def candidate_groups(root, subjects=None):
     import search
-    return search.candidate_groups(root)
+    return search.candidate_groups(root) if subjects is None else search.candidate_groups(root, subjects)
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File § Script Checks [Name: added-section-stands]
@@ -2186,10 +2208,11 @@ SCOPE_CHECKS = (blank_line_table_findings, construct_findings, index_findings, c
                 abbreviation_findings, coverage_findings, ignored_findings)
 
 
-def check(root, warned=None):
+def check(root, warned=None, *, check_ignore=True):
     """The audit's run over the scope -> [(rule, path, line, message)]: the scope read once from the root, or the
     scope given, each file handed to each check of one file and each check reading across files, and the scope
-    handed to each check of the whole scope. A warning, what the specs record as a gap of the system, is appended to
+    handed to each whole-scope check except ignore rules when the caller checks those separately.
+    A warning, what the specs record as a gap of the system, is appended to
     `warned` where a list is given, and is never a finding. Of the project's root instructions, only what stands in
     the part Spec of Record adds is reported, and the lack of that part."""
     scope = root if isinstance(root, Scope) else Scope.read_from(root)
@@ -2202,5 +2225,6 @@ def check(root, warned=None):
         for unit in ACROSS_FILES_CHECKS:
             found += [(rule, path, line, message) for rule, line, message in unit(path, text, scope)]
     for unit in SCOPE_CHECKS:
-        found += unit(scope)
+        if check_ignore or unit is not ignored_findings:
+            found += unit(scope)
     return spec_text.reached(scope.root, found, 1) + added_section_findings(scope)

@@ -314,6 +314,7 @@ def test_round_entry_is_appended_whatever_the_files_hold_since_the_take_up(fixtu
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
+    assert "- **Entry:** adversarial-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
@@ -410,6 +411,7 @@ def test_first_builder_check_after_research_searching_both_ways_is_appended(fixt
     assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
     assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEWED) == 0
     assert "- **Entry:** self-review-1" in capsys.readouterr().out
+    assert "- **Entry:** self-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
@@ -618,6 +620,7 @@ def test_round_entry_is_appended_where_its_tactical_fix_covers_its_search(fixtur
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
+    assert "- **Entry:** adversarial-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]

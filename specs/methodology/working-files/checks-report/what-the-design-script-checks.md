@@ -127,7 +127,7 @@ Of a self-review, the design script checks:
 Of a self-review over applied work, it checks too:
 - a Delivery Record naming a place for each goal, step Objective and Frame Outcome, where [`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record) has them written;
 - its inventory and evidence against the assigned units, before any test runs, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](/specs/methodology/working-files/check-evidence.md#script-checks) has it;
-- the results of each affected case, once the semantic checks pass, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks) has them established and written.
+- the results of each affected case, once the semantic checks pass, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks-1) has them established and written.
 
 For Apply at a step back, the script compares answers to the issues due under [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement). Each issue needs exactly one answer naming its source and explaining the result. The script rejects unrelated or stale answers. The reviewer judges whether the evidence establishes the correction.
 

@@ -36,7 +36,16 @@ def invoke(monkeypatch, *args):
 def test_missing_cli_stops_before_render_io(renderer, work, monkeypatch, capsys):
     monkeypatch.setattr(renderer.shutil, "which", lambda name: None)
     destination = work / "previews"
-    invoke(monkeypatch, "--render-diagrams", work / "missing.mmd", "--output-directory", destination)
+    source = work / "missing.mmd"
+    original = Path.open
+
+    def guard(path, *args, **kwargs):
+        if path == source:
+            pytest.fail("render input opened before checking the CLI")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", guard)
+    invoke(monkeypatch, "--render-diagrams", source, "--output-directory", destination)
     assert renderer.main() == 1
     assert "mmdc is missing from PATH" in capsys.readouterr().err
     assert not destination.exists()

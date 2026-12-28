@@ -30,14 +30,25 @@ def test_finding_stands_though_the_part_it_names_is_gone_from_the_design(fixture
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out and held(root) == before
 
 
-@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-taken-up.md", "ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder")
+def test_a_report_whose_goal_was_renamed_is_stamped(fixtures, work, monkeypatch):
+    root = round_settled(work, fixtures, "ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
+    assert dd.report_stamp(dd.read(root / REVIEW)) is not None
+
+
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry")
 @pytest.mark.reads("design-script-taken-up.md", "ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder")
 def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_stamped(fixtures, work, monkeypatch, capsys):
     root = round_settled(work, fixtures, "ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder")
-    assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
+    if acted(monkeypatch, root, dd.stamp_settled_report, REVIEW):
+        pytest.fail("could not stamp the report")
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
+    assert "- **Entry:** adversarial-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]

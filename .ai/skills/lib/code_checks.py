@@ -1,9 +1,8 @@
 """What the skills read and check of code, one copy of each: the app-spec annotations of the application's code, with
 the candidate list beside them; and the canon named in a Python file's comments and docstrings outside an annotation.
 
-The application's code is the code roots, less what is excluded, that the technical specs' stack document names, its
-stack.md or the files of a folder named for it. Those checks read the tree given as their root, the working tree or a
-commit read through spec_text.CommitTree. The check of a Python file reads the text it is given.
+The checks read a working tree or a commit through spec_text.CommitTree. The check of a Python file reads the
+text it is given.
 """
 import ast
 import io
@@ -13,11 +12,11 @@ import tokenize
 
 import constructs
 import reading
-from spec_text import indexed, lineages
+from spec_text import excluded_path, files_under, indexed, lineages
 
 # @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 STACK = "specs/application/technical/stack.md"
-# the stack document laid out as a folder, its code roots in whichever of its files holds them
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 STACK_FOLDER = "specs/application/technical/stack/"
 # @canon-spec specs/methodology/code.md § Citing the Specs From Code
 SPECS = ("specs/application/product/", "specs/application/technical/")
@@ -118,15 +117,15 @@ def missing_roots(root, roots, excluded):
 
 
 def stack_files(root, roots, excluded):
-    """All searchable files under declared roots, including test definitions."""
+    """All searchable inputs, including test definitions. Prune excluded trees before descending."""
     for r in roots:
+        if excluded_path(r, excluded):
+            continue
         base = root / r
-        for f in sorted(base.rglob("*")) if base.is_dir() else ([base] if base.is_file() else []):
-            rel = f.relative_to(root).as_posix()
-            if ".git" in rel.split("/"):
-                continue
-            if f.is_file() and not any(rel == e or rel.startswith(e + "/") for e in excluded):
-                yield f, rel
+        if base.is_dir():
+            yield from sorted(files_under(base, root, excluded))
+        elif base.is_file():
+            yield base, r
 
 
 def code_files(root, roots, excluded):

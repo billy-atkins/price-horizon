@@ -346,7 +346,9 @@ def test_an_update_through_the_action_publishes_a_new_generation(prepared, publi
 def test_an_update_that_fails_says_why_and_leaves_the_active_generation(prepared, published, work, capsys):
     before = published.active()
     assert prepared.main(["--update-runtime", str(work / "absent-uv")], work) == 1
-    assert "Private runtime: " in capsys.readouterr().err and published.active() == before
+    reason = capsys.readouterr().err
+    assert "Private runtime: " in reason and "absent-uv" in reason
+    assert published.active() == before
 
 
 @pytest.mark.action("--update-runtime")

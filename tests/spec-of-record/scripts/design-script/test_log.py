@@ -30,21 +30,34 @@ def test_entry_takes_its_count_and_the_version_the_log_then_gives(fixtures):
     assert "**Version:** 1.0.1 \\" in text and text.count("**Entry:**") == 5
 
 
+STEP_CHANGES = pytest.mark.parametrize("kinds, drafted, version", [
+    (["plan-change"], "no", "1.0.1"),
+    (["plan-change", "drafting-finished", "plan-change"], "yes", "1.0.2"),
+], ids=["before-drafting-finished", "after-drafting-finished"])
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@STEP_CHANGES
+def test_step_changes_advance_the_version(work, fixtures, monkeypatch, kinds, drafted, version):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    for kind in kinds:
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, kind]) == 0
+    assert "**Version:** " + version in (root / DESIGN).read_text(encoding="utf-8")
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-@pytest.mark.parametrize("kinds, drafted, version", [
-    (["plan-change"], "no", "1.0.1"),
-    (["plan-change", "drafting-finished", "plan-change"], "yes", "1.0.2"),
-], ids=["before-drafting-finished", "after-drafting-finished"])
+@STEP_CHANGES
 def test_progress_survives_a_step_only_change(work, fixtures, monkeypatch, capsys, kinds, drafted, version):
     root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
     for kind in kinds:
         assert acted(monkeypatch, root, dd.log_entry, [DESIGN, kind]) == 0
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
     assert "frame agreed: yes; drafting finished: " + drafted in capsys.readouterr().out
-    assert "**Version:** " + version in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -115,16 +128,26 @@ def test_refused_apply_leaves_the_copy_the_apply_under_way_kept(work, fixtures, 
     assert kept.read_text(encoding="utf-8") == "as the apply began"
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-@pytest.mark.action("--log-entry", "--check-design-form")
+@pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_design_an_entry_is_appended_to_holds_its_form(fixtures, work, monkeypatch, capsys):
+def test_plan_change_is_appended(fixtures, work, monkeypatch, capsys):
+    root = a_project(work, fixtures, "ferry-design-agreed-undrafted")
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-change"]) == 0
+    assert "- **Entry:** plan-change-1" in capsys.readouterr().out
+    assert "- **Entry:** plan-change-1" in (root / DESIGN).read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--log-entry", "--check-design-form")
+@pytest.mark.passes("--check-design-form", "specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_design_an_entry_is_appended_to_holds_its_form(fixtures, work, monkeypatch):
     root = a_project(work, fixtures, "ferry-design-agreed-undrafted")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-change"]) == 0
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
-    assert "- **Entry:** plan-change-1" in capsys.readouterr().out
 
 
 @pytest.mark.action("--log-entry")
@@ -298,6 +321,8 @@ def test_first_diagnosis_of_a_design_freed_before_is_appended_with_its_second_re
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     assert "- **Entry:** design-reassessment-2" in capsys.readouterr().out
     assert "**Version:** 3.0.0" in (root / DESIGN).read_text(encoding="utf-8")
+    kind, number, fields = dd.log_entries(dd.read(root / DESIGN))[-1]
+    assert (kind, number, fields["Diagnosis"].strip("`")) == ("design-reassessment", 2, DIAGNOSIS)
 
 
 # @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]

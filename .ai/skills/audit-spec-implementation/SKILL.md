@@ -17,13 +17,13 @@ Read `specs/AGENTS.md` and `specs/methodology/glossary/glossary.md` before any s
 
 ### Find the application's code
 
-Run `--check-annotations`. It reads the application's code roots from the technical specs' stack document, where `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` has them named. Those roots hold the application's code, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` has it.
+Run `--check-annotations`. It locates the stack document under `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`. It checks the files identified by `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § Scopes [Name: code]`.
 
 Where it reports no stack file naming a code root, the project has no code this skill can find. Present that to the user as a gap in the specs, and tell the caller why the audit cannot proceed. `§ Workflow § Run the script first` says what else it reports.
 
 ### Run the script first
 
-Use the caller's exact `REPORT` path or, for a standalone run without one, choose a fresh Markdown file in this skill's scratch space as `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back` directs. For a design audit, `REPORT` belongs under `.ai/tmp/audit-spec-implementation/` per `specs/methodology/working-files/design-log-entry.md § Design Log Entry`.
+Choose `REPORT` under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. For a design, use the path recorded under `specs/methodology/working-files/design-log-entry.md § Design Log Entry`.
 
 Run `--prepare-assignment REPORT` to prepare the inventory under `specs/methodology/working-files/check-evidence.md § Check Evidence`. For a targeted code audit add `--base REVISION`, and the assignment uses the change since that revision. Where you are given a full code audit's report, add `--full-run FULL_REPORT` too. The assignment then names the full audit's report as accounting for the readings `specs/methodology/working-files/check-evidence.md § Check Evidence § What a Targeted Code Audit Is Assigned` leaves to it. Handle preparation failure under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. Assign the inventory's readings under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`.
 

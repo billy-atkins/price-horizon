@@ -1984,7 +1984,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-researched \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of four entries: entered, goals-agreed, a handed-off-judgment naming its first research report, and plan-change \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of four entries: entered, goals-agreed, a handed-off-judgment naming its first research report, and plan-change, in the documentation scope with the ferry-times goal \
     **Snippet:**
 
       ```markdown
@@ -3172,11 +3172,11 @@
       ```
 
   - **Fixture:** direct-ferry-verdict-admission \
-    **Holds:** a section Research Carried Forward of one Admission, for major version 2, of the guide's section The Ferry, tokens standing for its two fingerprints, its Searches none \
+    **Holds:** a frame with placeholders for the generated text around its admission and Approach heading, holding a section Research Carried Forward of one Admission, for major version 2, of the guide's section The Ferry, tokens standing for its two fingerprints, its Searches none, recording changes from the original ferry-times goal to that same goal in the rebuilt frame \
     **Snippet:**
 
       ```markdown
-      ### Research Carried Forward
+      FRAME-OPENING### Research Carried Forward
 
       **Verdicts:**
         - **Admission:** ferry-section \
@@ -3190,6 +3190,9 @@
           **Impact:** changes \
           **Searches:** none \
           **Basis:** The agreed question and guide section still concern the ferry times.
+
+      ### Approach
+      FRAME-REMAINDER
       ```
 
   - **Fixture:** search-only-original-ferry-verdict \
@@ -3993,11 +3996,11 @@
       ```
 
   - **Fixture:** ferry-admission-quoting-a-modern-verdict \
-    **Holds:** a section Research Carried Forward of one Admission, for major version 2, of the guide's section The Ferry, tokens standing for its two fingerprints, its Attribution reading `These words were never in the research report.` \
+    **Holds:** a frame with placeholders for the generated text around its admission and Approach heading, holding a section Research Carried Forward of one Admission, for major version 2, of the guide's section The Ferry, tokens standing for its two fingerprints, its Attribution reading `These words were never in the research report.` \
     **Snippet:**
 
       ```markdown
-      ### Research Carried Forward
+      FRAME-OPENING### Research Carried Forward
 
       **Verdicts:**
         - **Admission:** ferry-section \
@@ -4012,6 +4015,9 @@
           **Searches:** none \
           **Attribution:** These words were never in the research report. \
           **Basis:** The agreed question and guide section still concern the ferry times.
+
+      ### Approach
+      FRAME-REMAINDER
       ```
 
   - **Fixture:** ferry-design-admitting-in-its-source-major \

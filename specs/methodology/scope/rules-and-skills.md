@@ -1411,7 +1411,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
     **Leaves:** a log whose entries stand out of the machines' order. Work no entry records leaves nothing \
     **Caught By:**
       - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
-      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]`](/specs/methodology/working-files/design-log-entry.md#script-checks-1)
       - the user
 
   - **Failure:** a review started with more than the standard brief, a brief of a skill's own among it \
@@ -1490,7 +1490,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
       - [`specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`](/specs/methodology/design-workflow/audit-assignment.md#an-audit-assignment)
 
     **Rule:** [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) \
-    **Leaves:** the settled sub-scopes and the audit's coverage evidence: for an audit of the specs the answers it keeps, and for the code audit its record for one revision \
+    **Leaves:** the request's sub-scopes and what the run read. The audit of the specs preserves both the requested readings and their coverage. The code audit preserves its evidence for its assigned revision \
     **Caught By:**
       - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
 
@@ -1727,3 +1727,14 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
     **Leaves:** the older breach in a unit the change rewrote, which the targeted audit then reports as the design's own \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
+
+  - **Failure:** a specifications audit returning other readings than requested \
+    **Sections:**
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § An Audit Attempt`](/specs/methodology/working-files/design-log-entry.md#an-audit-attempt)
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read)
+      - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report)
+
+    **Rule:** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § An Audit Attempt`](/specs/methodology/working-files/design-log-entry.md#an-audit-attempt) \
+    **Leaves:** a report whose recorded readings, sub-scopes or inputs differ from those saved for the request \
+    **Caught By:**
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]`](/specs/methodology/working-files/design-log-entry.md#script-checks)

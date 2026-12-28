@@ -83,7 +83,7 @@ A Scope ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/
     **Parent:** spec-of-record \
     **Holds:** the application's code, governed code and the wiring connecting it \
     **Named By:**
-      - the code roots the technical specs' stack names, less the paths it excludes ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack))
+      - the code roots the technical specs' stack names, less the files and directories its exclusions match ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack))
 
   - **Name:** documentation \
     **Parent:** spec-of-record \
@@ -116,7 +116,7 @@ A file that `specs` or `canon-specs` names lies in no sub-scope by its path. It 
 
 **Read for.** What its sub-scopes are read for, one of:
 - "a design's change", for a design changing the file;
-- "a run", for an audit's run, targeted or full, reading the files of its sub-scopes.
+- "a run", for any audit of the specs. Its choice of judgments leaves the sub-scopes of each file unchanged.
 
 **The design's Scope.** The Scope of the design changing it, `null` for a run.
 
@@ -135,7 +135,7 @@ A file that `specs` or `canon-specs` names lies in no sub-scope by its path. It 
 | "an overview" | "a design's change" | not("canon-specs", "application-specs") | `core-canon` | It is the stricter of the two sub-scopes an overview describes. |
 | "an overview" | "a run" | - | `core-canon`, `application-specs` | An overview describes both kinds of specs. |
 | "a test set's file" | - | - | each sub-scope holding a file its set's `conftest.py` names ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests)) | A change to the tests is audited with what they test. |
-| "a fixture file" | - | - | each sub-scope a set whose tests read it lies in | A fixture follows the files its set covers. |
+| "a fixture file" | - | - | the fixture file takes the union of the sub-scopes of all test sets that read it | Changing a shared input can affect tests in any of those sets. |
 | "another file of the tests" | - | - | each sub-scope any set lies in | |
 
 ### The Rules That Reach a File
