@@ -47,6 +47,7 @@ FORM_FILES = (".ai/skills/search-spec-of-record-scope/SKILL.md",
               "specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md",
               "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md",
               "specs/methodology/working-files/checks-report/read-assessment.md",
+              "specs/methodology/working-files/checks-report/reading-and-the-settlement.md",
               "specs/methodology/working-files/checks-report/reviewer-reading.md",
               "specs/methodology/working-files/checks-report/search.md",
               "specs/methodology/working-files/checks-report/settlement.md",
@@ -159,6 +160,17 @@ def project(work, fixtures, placed):
         (root / path).write_text(fixtures[key], encoding="utf-8", newline="\n")
     root.mkdir(parents=True, exist_ok=True)
     return root
+
+
+@pytest.fixture
+def ferry_ranking(monkeypatch):
+    """Answer the ferry request with the one ranked place the research reports record."""
+    import search
+
+    def ranking(self, passage, narrowed, limit, start):
+        assert (start, limit) == (1, 20)
+        return search.Result("meaning", passage, narrowed, "", "ranked", ["`docs/guide.md § The Ferry`"])
+    monkeypatch.setattr(search.Local, "meaning", ranking)
 
 
 def acted(monkeypatch, root, action, value, plans=None):

@@ -937,3 +937,669 @@ def test_prose_beside_the_areas_is_kept(work, fixtures, monkeypatch):
         assert "### Assessed Areas\n\nThe lighthouse was read too.\n\n**Records:**\n  - **Area:** " in now
         assert "`%s`\n\nThe harbor was not.\n\n### Approach\n" % RESEARCH in now
         assert dd.lineage_problems(root / DESIGN, now) == []
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+class FerryResearch:
+    """Write each cold return separately and rebuild from the protected reports between actions."""
+
+    def __init__(self, fixtures, work, monkeypatch):
+        self.fixtures = fixtures
+        self.root = researched(work, fixtures, "ferry-design-drafted")
+        self.design = self.root / DESIGN
+        self.text = fixtures["ferry-design-drafted"]
+        self.plan = dd.read_plan(self.text)
+        self.reports, self.keys = [], {}
+        self.folder = dd.input_folder(self.design)
+        self.guide = self.root / "docs/guide.md"
+        monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(FERRY)], [], None, False))
+        self.give(fixtures["ferry-original-before-take-up"])
+
+    def view(self, approval=None, frozen=None):
+        ctx = {"root": self.root, "kept": False, "approved": frozen}
+        return dd.checked_work(self.design, self.text, self.plan, self.reports, ctx,
+                               frozen=frozen is not None, approval=approval)
+
+    def edit(self, key):
+        self.guide.write_text(self.fixtures[key], encoding="utf-8")
+        return self.view()
+
+    def bind(self, key, discovery=False):
+        source = self.fixtures[key]
+        task = next(t for t in self.view().tasks.values() if (t["Source"] == "none") == discovery)
+        row = dd.read_report(source)["records"][dd.COMPARISONS][0]
+        self.keys[row["Comparison"]] = task["Comparison"]
+        return source.replace(row["Source"], task["Source"]).replace(row["Change"], task["Change"])
+
+    def give(self, source):
+        for name, key in self.keys.items():
+            source = source.replace(name, key)
+        rep = dd.read_report(source.strip() + "\n")
+        assert not rep["problems"]
+        path = REPORTS + "/handed-off-judgment/%d.md" % (len(self.reports) + 1)
+        state = self.view()
+        seal = state.assign(path, rep)
+        for body in state.blobs.values():
+            dd.keep_input(self.folder, body)
+        dd.keep_input(self.folder, state.basis)
+        mark = dd.keep_input(self.folder, seal)
+        lines = dd.hand_back_part(source, dd.JUDGMENT, self.root)
+        written = source.strip() + "\n\n" + "\n".join(lines) + "\n- Research inputs = " + mark + "\n"
+        saved = dd.read_report(written)
+        assert not dd.cold_parts_problems(saved, dd.JUDGMENT)
+        self.reports.append((path, saved))
+
+    def start_noon(self):
+        self.edit("island-guide-with-noon-crossing")
+        self.give(self.bind("ferry-comparison-after-noon"))
+
+    def partial(self):
+        self.start_noon()
+        self.give(self.fixtures["ferry-verdict-hour-alone"])
+
+
+@pytest.fixture
+def ferry_research(fixtures, work, monkeypatch):
+    return FerryResearch(fixtures, work, monkeypatch)
+
+
+FERRY_BASE = [pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
+              pytest.mark.reads("design-script-ferry.md", "island-guide"),
+              pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up")]
+NOON_INPUTS = FERRY_BASE + [pytest.mark.reads("design-script-ferry.md", "island-guide-with-noon-crossing"),
+                            pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-noon")]
+INTERRUPTED_INPUTS = NOON_INPUTS + [
+    pytest.mark.reads("design-script-ferry.md", "island-guide-with-weekday-crossing"),
+    pytest.mark.reads("design-script-researched.md", "ferry-verdict-hour-alone"),
+    pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-interruption")]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("key", [pytest.param(k, marks=FERRY_BASE + [pytest.mark.reads("design-script-ferry.md", k)])
+                                 for k in ("island-guide-with-bench", "island-guide-its-ferry-line-wrapped",
+                                           "island-guide-with-lighthouse-crossing")])
+@pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-bench")
+def test_comparison_keeps_original_source_and_advances_its_basis(ferry_research, key):
+    state = ferry_research.edit(key)
+    assert len(state.tasks) == 2 and any(x["edits"] for x in state.changes.values())
+    ferry_research.give(ferry_research.bind("ferry-comparison-after-bench"))
+    for _ in range(2):
+        state = ferry_research.view()
+        assert [a.path for a in state.history.effective()] == [RESEARCH]
+        assert not state.unavailable and [t["Source"] for t in state.tasks.values()] == ["none"]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.parametrize("key", [
+    pytest.param(k, marks=FERRY_BASE + [pytest.mark.reads("design-script-handed-back.md", k)])
+    for k in ("ferry-comparison-wrong-change", "ferry-comparison-wrong-goal",
+              "ferry-comparison-wrong-source", "ferry-comparison-wrong-comparison")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+def test_comparison_must_match_its_inputs(ferry_research, key):
+    state = ferry_research.edit("island-guide-with-bench")
+    task, = [t for t in state.tasks.values() if t["Source"] != "none"]
+    source = ferry_research.fixtures[key]
+    row = dd.read_report(source)["records"][dd.COMPARISONS][0]
+    for field in ("Comparison", "Source", "Change"):
+        if not row[field].startswith("wrong-"):
+            source = source.replace(row[field], task[field])
+    with pytest.raises(ValueError, match="comparison|change"):
+        ferry_research.give(source)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.parametrize("key, missing", [
+    pytest.param(k, n, marks=NOON_INPUTS + [pytest.mark.reads("design-script-researched.md", k),
+                                           pytest.mark.reports if n else pytest.mark.passes])
+    for k, n in [("ferry-verdict-hour-alone", ["sailing-days"]), ("ferry-verdict-after-noon", [])]])
+def test_one_replacement_requires_each_question(ferry_research, key, missing):
+    ferry_research.start_noon()
+    ferry_research.give(ferry_research.fixtures[key])
+    state = ferry_research.view()
+    assert [ref.split(", ")[-1] for ref in state.readings] == missing
+    assert len(list(state.history.effective())) == (0 if missing else 2)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+@pytest.mark.action("--take-up-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("key", [
+    pytest.param(k, marks=NOON_INPUTS + [pytest.mark.reads("design-script-researched.md", k)])
+    for k in ("ferry-verdict-hour-alone", "ferry-verdict-after-noon")])
+def test_a_question_cannot_be_answered_twice(ferry_research, key):
+    ferry_research.start_noon()
+    ferry_research.give(ferry_research.fixtures[key])
+    with pytest.raises(ValueError, match="duplicate"):
+        ferry_research.give(ferry_research.fixtures[key])
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--take-up-report")
+@pytest.mark.passes
+@pytest.mark.parametrize("slot", [pytest.param(0, marks=INTERRUPTED_INPUTS)])
+@pytest.mark.reads("design-script-researched.md", "ferry-verdict-weekdays")
+def test_interruption_requires_only_the_unanswered_current_question(ferry_research, slot):
+    ferry_research.partial()
+    state = ferry_research.edit("island-guide-with-weekday-crossing")
+    assert sorted(len(t["interrupted"]) for t in state.tasks.values()) == [0, 2]
+    ferry_research.give(ferry_research.bind("ferry-comparison-after-interruption"))
+    assert [ref.split(", ")[-1] for ref in ferry_research.view().readings] == ["sailing-days"]
+    ferry_research.give(ferry_research.fixtures["ferry-verdict-weekdays"])
+    for _ in range(2):
+        state = ferry_research.view()
+        answers = sorted(a.path for a in state.history.effective())
+        assert not state.readings and not state.history.errors
+        assert answers == [ferry_research.reports[i][slot] for i in (2, 4)]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.parametrize("key", [
+    pytest.param(k, marks=INTERRUPTED_INPUTS[:-1] + [pytest.mark.reads("design-script-handed-back.md", k)])
+    for k in ("ferry-interruption-wrong-earlier", "ferry-interruption-wrong-current", "ferry-interruption-wrong-retained")])
+def test_interrupted_reference_needs_its_own_proof(ferry_research, key):
+    ferry_research.partial()
+    ferry_research.edit("island-guide-with-weekday-crossing")
+    report = ferry_research.bind(key)
+    with pytest.raises(ValueError, match="interruption|retain|current reading"):
+        ferry_research.give(report)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.passes
+@pytest.mark.parametrize("reverse", [pytest.param(order, marks=NOON_INPUTS) for order in (True, False)])
+@pytest.mark.reads("design-script-researched.md", "ferry-verdict-hour-alone", "ferry-verdict-days-alone")
+def test_split_returns_preserve_both_sources_in_either_order(ferry_research, reverse):
+    ferry_research.start_noon()
+    hour = ferry_research.fixtures["ferry-verdict-hour-alone"]
+    days = ferry_research.fixtures["ferry-verdict-days-alone"]
+    first, last = (days, hour) if reverse else (hour, days)
+    ferry_research.give(first)
+    assert not list(ferry_research.view().history.effective())
+    ferry_research.give(last)
+    evidence = {}
+    ferry_research.view().combine(evidence)
+    assert evidence[dd.place_of(FERRY), GOAL] == ({"changes"}, frozenset(p for p, _ in ferry_research.reports[-2:]))
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+@pytest.mark.action("--take-up-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("restore", [pytest.param(flag, marks=NOON_INPUTS[:-1]) for flag in (False, True)])
+@pytest.mark.reads("design-script-researched.md", "ferry-direct-after-loss")
+def test_verified_loss_is_direct_and_rechecked(ferry_research, restore):
+    original = ferry_research.view()
+    old = dd.input_key(ferry_research.fixtures["island-guide"])
+    blob = ferry_research.folder / (old + ".json")
+    assert blob.exists() and not original.gaps
+    blob.unlink()
+    state = ferry_research.edit("island-guide-with-noon-crossing")
+    loss, = [name for name in state.tasks if name.startswith("loss-")]
+    report = ferry_research.fixtures["ferry-direct-after-loss"].replace("loss-at-noon", loss)
+    if restore:
+        dd.keep_input(ferry_research.folder, ferry_research.fixtures["island-guide"])
+    else:
+        ferry_research.give(report)
+        for _ in range(2):
+            assert not ferry_research.view().unavailable
+    with pytest.raises(ValueError, match="unverified loss"):
+        ferry_research.give(report)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("result", [
+    pytest.param("ferry-discovery-no-reading", marks=NOON_INPUTS[:-1] + [
+        pytest.mark.reads("design-script-handed-back.md", "ferry-discovery-no-reading")]),
+    pytest.param("ferry-discovery-first-hour", marks=NOON_INPUTS[:-1] + [
+        pytest.mark.reads("design-script-handed-back.md", "ferry-discovery-first-hour"),
+        pytest.mark.reads("design-script-researched.md", "ferry-first-hour")])])
+@pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-bench")
+def test_discovery_at_a_covered_place_does_not_displace_the_earlier_answer(ferry_research, result):
+    ferry_research.edit("island-guide-with-noon-crossing")
+    ferry_research.give(ferry_research.bind("ferry-comparison-after-bench"))
+    ferry_research.give(ferry_research.bind(result, discovery=True))
+    if result == "ferry-discovery-first-hour":
+        ref, = ferry_research.view().readings
+        assert ref.endswith("departure-hour")
+        ferry_research.give(ferry_research.fixtures["ferry-first-hour"])
+    state = ferry_research.view()
+    evidence = {}
+    state.combine(evidence)
+    assert not state.gaps and evidence[dd.place_of(FERRY), GOAL][0] == {"changes"}
+    assert len(list(state.history.effective())) == (2 if result == "ferry-discovery-first-hour" else 1)
+    assert any(a.path == RESEARCH and a.area == dd.place_of(FERRY) and a.goal == GOAL
+               for a in state.history.effective())
+
+
+def place_original_research(ferry_research):
+    root = ferry_research.root
+    original = ferry_research.reports[0][1]["text"]
+    original += "\n" + ferry_research.fixtures["ferry-original-settlement"]
+    (root / RESEARCH).parent.mkdir(parents=True, exist_ok=True)
+    (root / RESEARCH).write_text(dd.with_report_stamp(original, "2026-01-01T00:00:00Z " + dd.report_hash(root, original, [])), encoding="utf-8")
+    ferry_research.design.write_text(ferry_research.fixtures["ferry-design-agreed-researched"], encoding="utf-8")
+    return root
+
+
+def inspect_comparison(ferry_research, monkeypatch, capsys, comparison):
+    import json
+    root = place_original_research(ferry_research)
+    if comparison == "ferry-comparison-after-removal":
+        ferry_research.guide.unlink()
+        monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([], [], None, False))
+    else:
+        ferry_research.edit("island-guide-with-bench")
+    capsys.readouterr()
+    status = acted(monkeypatch, root, dd.show_research, [DESIGN, GOAL, FERRY])
+    view = json.loads(capsys.readouterr().out)
+    return root, status, view
+
+
+def place_comparison(ferry_research, monkeypatch, capsys, comparison):
+    root, status, view = inspect_comparison(ferry_research, monkeypatch, capsys, comparison)
+    assert status == 1
+    task, = [t for t in view["assignments"].values() if t["Source"] != "none"]
+    source = ferry_research.fixtures[comparison]
+    row = dd.read_report(source)["records"][dd.COMPARISONS][0]
+    for field in ("Comparison", "Source", "Change"):
+        source = source.replace(row[field], task[field])
+    (root / SECOND).write_text(source, encoding="utf-8")
+    return root
+
+
+@pytest.mark.action("--show-research")
+@pytest.mark.reports("--show-research")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.parametrize("comparison", [
+    pytest.param("ferry-comparison-after-bench", marks=pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")),
+    pytest.param("ferry-comparison-after-removal")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "ferry-original-settlement", "ferry-design-agreed-researched")
+def test_inspection_gives_the_comparison_only_assignment(ferry_research, monkeypatch, capsys, comparison):
+    _, status, view = inspect_comparison(ferry_research, monkeypatch, capsys, comparison)
+    assert status == 1
+    packet = view["handoff"]
+    assert packet["Assignments"] == [{"Place": FERRY, "Goals": [GOAL], "Comparison Only": [GOAL]}]
+    assert {r["Comparison"] for r in packet[dd.COMPARISONS]} == set(view["assignments"])
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--show-research", "--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.parametrize("comparison", [
+    pytest.param("ferry-comparison-after-bench", marks=[pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench"),
+                                                       pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-bench")]),
+    pytest.param("ferry-comparison-after-removal", marks=pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-removal"))])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "ferry-original-settlement", "ferry-design-agreed-researched")
+def test_comparison_only_hand_back_uses_the_inspected_change(ferry_research, monkeypatch, capsys, comparison):
+    root = place_comparison(ferry_research, monkeypatch, capsys, comparison)
+    unchanged(root, monkeypatch, dd.check_handed_back, SECOND, 0)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--show-research", "--take-up-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.parametrize("comparison", [
+    pytest.param("ferry-comparison-after-bench", marks=[pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench"),
+                                                       pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-bench")]),
+    pytest.param("ferry-comparison-after-removal", marks=pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-removal"))])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "ferry-original-settlement", "ferry-design-agreed-researched")
+def test_comparison_take_up_protects_the_inspected_inputs(ferry_research, monkeypatch, capsys, comparison):
+    root = place_comparison(ferry_research, monkeypatch, capsys, comparison)
+    assert acted(monkeypatch, root, dd.take_up_report, SECOND) == 0
+    report = dd.read_report((root / SECOND).read_text(encoding="utf-8"))
+    folder = dd.input_folder(root / DESIGN)
+    seal = dd.recovered(folder, dd.input_mark(report))
+    assert seal and seal["report"] == dd.input_key(dd.cleared_report(report["text"], dd.JUDGMENT))
+    basis = dd.recovered(folder, seal["basis"])
+    assert basis and basis["files"]
+    row, = report["records"][dd.COMPARISONS]
+    issued = seal["assignments"][row["Comparison"]]
+    assert (issued["Goal"], issued["Area"], issued["Source"], issued["Change"]) == (
+        GOAL, FERRY, row["Source"], row["Change"])
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.passes
+@pytest.mark.parametrize("new_target", [pytest.param(p, marks=FERRY_BASE) for p in (LIGHTHOUSE, FERRY)])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+def test_discovery_covers_only_the_request_and_place_read(ferry_research, new_target, monkeypatch):
+    state = ferry_research.edit("island-guide-with-bench")
+    history = state.history
+    previous = ferry_research.reports[0][1]["records"]["Searches"][0]
+    basis = dd.keep_input(ferry_research.folder, state.basis)
+    history.checked[GOAL, ""] = basis, dd.place_of(FERRY)
+    assert state.covers_match(GOAL, dd.place_of(FERRY), previous)
+    assert not state.covers_match(GOAL, dd.place_of(LIGHTHOUSE), previous)
+    later = dict(previous, Query="another route")
+    assert not state.covers_match(GOAL, dd.place_of(new_target), later)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.reports
+@pytest.mark.parametrize("new_target", [pytest.param(p, marks=FERRY_BASE) for p in (LIGHTHOUSE, FERRY)])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+def test_discovery_does_not_cover_an_unread_citer(ferry_research, new_target, monkeypatch):
+    state = ferry_research.edit("island-guide-with-bench")
+    history = state.history
+    previous = ferry_research.reports[0][1]["records"]["Searches"][0]
+    basis = dd.keep_input(ferry_research.folder, state.basis)
+    history.checked[GOAL, ""] = basis, dd.place_of(FERRY)
+    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(new_target)], [], None, False))
+    ctx = {"design_rel": DESIGN, "discovery_covers": state.covers_match}
+    evidence = {(dd.place_of(LIGHTHOUSE if new_target == FERRY else FERRY), GOAL): ({"changes"}, RESEARCH)}
+    gap, = dd.citer_gaps(evidence, ctx, lambda _: True)
+    assert new_target in gap
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("renamed", [pytest.param(v, marks=FERRY_BASE) for v in ("new-goal", None)])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-bench")
+def test_comparison_resolves_the_goal_at_its_own_version(ferry_research, renamed):
+    ferry_research.edit("island-guide-with-bench")
+    ferry_research.give(ferry_research.bind("ferry-comparison-after-bench"))
+    plan = dict(ferry_research.plan, goals=[GOAL] + ([renamed] if renamed else []), name_history={
+        (1, "goal", "earlier"): [((1, 0, 0), GOAL), ((1, 1, 0), renamed)],
+        (1, "goal", "new"): [((1, 2, 0), GOAL)]})
+    history = dd.replay_research(plan, ferry_research.reports, ferry_research.folder)
+    assert not history.errors
+    assert [a.goal for a in history.effective()] == ([renamed] if renamed else [])
+    assert all(a.comparison and a.verdict["Goal"] == GOAL for a in history.effective())
+
+
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("current", [pytest.param("combined", marks=FERRY_BASE)])
+def test_two_links_carry_both_unfinished_discoveries(ferry_research, current, monkeypatch):
+    plan = dict(ferry_research.plan, goals=[current])
+    earlier = dd.ResearchHistory(ferry_research.plan)
+    area = dd.place_of(FERRY)
+    links = []
+    for old in (GOAL, FARES):
+        links.append({"Original Goal": old, "Goal": current, "Earlier Major": "1"})
+        earlier.begin_discovery(old, old, area)
+        questions = {ref: {"Place": FERRY, "Claim": ref} for ref in ("returned-" + old, "due-" + old)}
+        answer = dd.ResearchAnswer(area, old, RESEARCH, ferry_research.reports[0][1], {"Goal": old}, old)
+        earlier.finish(dd.ReadingDue("none", old, area, old, old, questions, {"returned-" + old: answer}, (old,)))
+    monkeypatch.setattr(dd, "linked_reports", lambda d, t: (links, {"1": {}}))
+    monkeypatch.setattr(dd, "replay_research", lambda p, r, f, history=None: history or earlier)
+    linked = dd.research_history(ferry_research.design, ferry_research.text, plan, [])
+    assert len(linked.discovery) == len(linked.open) == 2
+    assert {ref for t in linked.open.values() for ref in t.interrupted()} == {"due-" + GOAL, "due-" + FARES}
+    assert {a.goal for a in linked.effective()} == {current}
+    assert {t.goal for t in linked.open.values()} == {current}
+    assert {t.goal for t in earlier.open.values()} == {GOAL, FARES}
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("other", [pytest.param("docs/another.md", marks=FERRY_BASE)])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-noon-crossing")
+def test_unrelated_lost_body_is_no_ground_for_a_direct_reread(ferry_research, other):
+    state = ferry_research.view()
+    answer, = state.history.effective()
+    guide = state.basis["files"][dd.CURRENT_FILES]["docs/guide.md"]
+    state.basis["files"][dd.CURRENT_FILES][other] = dd.input_key(ferry_research.fixtures["island-guide-with-noon-crossing"])
+    before = dd.keep_input(ferry_research.folder, state.basis)
+    answer.basis, answer.proof = before, (before,)
+    second = dd.replace(answer, area=(other, None, None))
+    state.history.answers[second.identity()] = second
+    state.history.discovery[GOAL, ""] = before, answer.area, (before,)
+    state.basis["files"][dd.CURRENT_FILES][other] = guide
+    now = dd.ResearchWork(ferry_research.design, state.history, state.basis, state.blobs, {})
+    direct, = [t for t in now.tasks.values() if "direct" in t]
+    assert direct["Source"] == second.source()
+    original, = [t for t in now.tasks.values() if t["Source"] == answer.source()]
+    assert not original["missing"] and not original.get("lost")
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+@pytest.mark.action("--take-up-report")
+@pytest.mark.passes
+@pytest.mark.parametrize("edit", [pytest.param("island-guide-with-hour-alone", marks=NOON_INPUTS)])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-hour-alone")
+@pytest.mark.reads("design-script-researched.md", "ferry-verdict-hour-alone", "ferry-verdict-after-loss")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-interruption-after-loss")
+def test_loss_retires_one_interrupted_claim_and_requires_the_other_afresh(ferry_research, edit):
+    ferry_research.partial()
+    original = dd.input_key(ferry_research.fixtures["island-guide"])
+    (ferry_research.folder / (original + ".json")).unlink()
+    state = ferry_research.edit(edit)
+    assert not any(key.startswith("loss-") for key in state.tasks)
+    ferry_research.give(ferry_research.bind("ferry-interruption-after-loss"))
+    (loss, due), = ferry_research.view().readings.items()
+    assert loss.startswith("loss-") and due["Cause"] == loss and due["Question"] == "departure-hour"
+    ferry_research.give(ferry_research.fixtures["ferry-verdict-after-loss"].replace("loss-hour-key", loss))
+    current = ferry_research.view()
+    assert not current.readings and not current.history.errors
+    assert [a.path for a in current.history.effective()] == [ferry_research.reports[-1][0]]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+@pytest.mark.action("--take-up-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("edit", [pytest.param("island-guide-with-hour-alone", marks=NOON_INPUTS)])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-hour-alone")
+@pytest.mark.reads("design-script-researched.md", "ferry-verdict-hour-alone")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-interruption")
+def test_verified_loss_forbids_retaining_an_unsupported_return(ferry_research, edit):
+    ferry_research.partial()
+    original = dd.input_key(ferry_research.fixtures["island-guide"])
+    (ferry_research.folder / (original + ".json")).unlink()
+    ferry_research.edit(edit)
+    with pytest.raises(ValueError, match="retain"):
+        ferry_research.give(ferry_research.bind("ferry-comparison-after-interruption"))
+
+
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("edit", [pytest.param("island-guide-with-bench", marks=FERRY_BASE)])
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+@pytest.mark.reads("design-script-researched.md", "ferry-original-settlement", "ferry-design-agreed-researched")
+def test_applying_inspection_keeps_approval_and_exposes_the_live_assignment(ferry_research, edit, monkeypatch, capsys):
+    import json
+    root = place_original_research(ferry_research)
+    saved = {}
+    assert not ferry_research.view(approval=saved).gaps
+    ferry_research.text = ferry_research.design.read_text(encoding="utf-8")
+    design, fields, rest, text = dd.read_design(ferry_research.design)
+    applying = list(dict(fields, Status="applying").items())
+    monkeypatch.setattr(dd, "read_design", lambda p: (design, applying, rest, text))
+    monkeypatch.setattr(dd, "validation", lambda *args: ("validated", None))
+    monkeypatch.setattr(dd, "approval_routes", lambda d, t: saved)
+    now = ferry_research.edit(edit)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.show_research, [DESIGN, GOAL, FERRY]) == 0
+    view = json.loads(capsys.readouterr().out)
+    assert view["frozen"] and not view["assignments"] and not view["gaps"]
+    assert not view["live"]["frozen"] and view["live"]["assignments"] == now.tasks
+    assert now.tasks and view["live"]["gaps"]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.parametrize("other", [pytest.param(FARES, marks=FERRY_BASE)])
+def test_a_direct_key_for_a_shared_source_cannot_replace_the_other_goal(ferry_research, other):
+    state = ferry_research.view()
+    first, = state.history.effective()
+    second = dd.replace(first, goal=other)
+    state.history.answers[second.identity()] = second
+    task = {"Source": first.source(), "Goal": first.goal, "interrupted": {},
+            "direct": {"loss-one": {"Place": FERRY}}}
+    returned = dd.replace(second, verdict=dict(second.verdict, Goal=other), path=SECOND)
+    with pytest.raises(ValueError, match="wrong goal"):
+        state.history.direct(returned, "loss-one", task)
+    assert not state.history.open and list(state.history.effective()) == [first, second]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research")
+@pytest.mark.reports
+@pytest.mark.parametrize("context", [pytest.param("docs/other.md", marks=NOON_INPUTS)])
+@pytest.mark.reads("design-script-researched.md", "ferry-verdict-hour-alone")
+def test_a_partial_answer_losing_its_own_context_cannot_complete(ferry_research, context):
+    ferry_research.partial()
+    state = ferry_research.view()
+    task, = state.history.open.values()
+    part, = task.answers.values()
+    saved = dict(state.basis, files={"support": {context: dd.input_key("missing")}})
+    part.proof = (*part.proof, dd.keep_input(ferry_research.folder, saved))
+    part.verdict = dict(part.verdict, Context=dd.cite((context, None, None)))
+    work = dd.ResearchWork(ferry_research.design, state.history, state.basis, state.blobs, {})
+    assert not work.readings
+    ref, = task.answers
+    assert any(t.get("unverified") == [ref] and not t.get("lost") and t["interrupted"] == task.interrupted()
+               for t in work.tasks.values())
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("second", [pytest.param("second-key", marks=FERRY_BASE)])
+def test_two_names_for_one_request_preserve_its_count(ferry_research, second):
+    state = ferry_research.view()
+    answer, = state.history.effective()
+    search, = answer.rep["records"]["Searches"]
+    answer.rep["records"]["Searches"].append(dict(search, Search=second))
+    answer.verdict = dict(answer.verdict, **{"Search Evidence": search["Search"] + " count"})
+    key = dd.input_key(dd.research_request(search))
+    before = {"searches": {key: {"places": [FERRY]}}}
+    after = {"searches": {key: {"places": [LIGHTHOUSE]}}}
+    assert dd.only_route_changed(answer, before, after)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--show-research", "--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.parametrize("comparison", [pytest.param("ferry-comparison-full-assignment", marks=FERRY_BASE)])
+@pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-full-assignment")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+@pytest.mark.reads("design-script-researched.md", "ferry-original-settlement", "ferry-design-agreed-researched")
+def test_a_comparison_cannot_discharge_a_full_reading(ferry_research, monkeypatch, capsys, comparison):
+    root = place_comparison(ferry_research, monkeypatch, capsys, comparison)
+    unchanged(root, monkeypatch, dd.check_handed_back, SECOND)
+    assert "lacks a verdict for " + GOAL in capsys.readouterr().out
+
+
+@pytest.mark.action("--show-research", "--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.parametrize("comparison", [pytest.param("ferry-comparison-after-removal", marks=FERRY_BASE)])
+@pytest.mark.reads("design-script-handed-back.md", "ferry-comparison-after-removal")
+@pytest.mark.reads("design-script-researched.md", "ferry-original-settlement", "ferry-design-agreed-researched")
+def test_retiring_the_last_answer_reports_its_lost_impact(ferry_research, monkeypatch, capsys, comparison):
+    root = place_comparison(ferry_research, monkeypatch, capsys, comparison)
+    unchanged(root, monkeypatch, dd.check_handed_back, SECOND, 0)
+    out = capsys.readouterr().out
+    assert RESEARCH in out and "no contribution" in out and FERRY + " loses changes" in out
+
+
+@pytest.mark.action("--write-assessed-areas")
+@pytest.mark.reports("--write-assessed-areas")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched")
+def test_retirement_without_a_gap_clears_the_last_area(work, monkeypatch, fixtures):
+    design = work / DESIGN
+    design.parent.mkdir(parents=True, exist_ok=True)
+    design.write_text(fixtures["ferry-design-agreed-researched"], encoding="utf-8")
+    monkeypatch.setattr(dd, "research_reports", lambda *args: [(RESEARCH, {})])
+    monkeypatch.setattr(dd, "admitted_research", lambda *args: ({}, [], []))
+    monkeypatch.setattr(dd, "fold_supported", lambda *args: [])
+    assert acted(monkeypatch, work, dd.write_assessed_areas, DESIGN) == 1
+    assert dd.frame_parts(design.read_text(encoding="utf-8"))[dd.AREAS].strip() == dd.NOT_YET_STATED
+
+
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.parametrize("comparison", [pytest.param("ferry-comparison-after-bench", marks=FERRY_BASE)])
+@pytest.mark.reads("design-script-researched.md", "ferry-original-settlement", "ferry-design-agreed-researched")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+def test_research_brief_binds_the_selected_report_and_comparison(ferry_research, monkeypatch, capsys, comparison):
+    import json
+    root, status, view = inspect_comparison(ferry_research, monkeypatch, capsys, comparison)
+    assert status == 1
+    selection = {"Research Scope": "focused research", "Cause": "the guide changed",
+                 "Assignments": [{"Place": FERRY, "Goals": [GOAL]}]}
+    path = root / "selection.json"
+    path.write_text(json.dumps(selection), encoding="utf-8")
+    assert acted(monkeypatch, root, dd.show_research, [DESIGN, "@brief", str(path)]) == 0
+    brief = capsys.readouterr().out
+    assert "Report: " + SECOND in brief and "Entry: handed-off-judgment-2" in brief
+    assert "Research Scope: focused research" in brief and "Cause: the guide changed" in brief
+    packet = json.loads(brief.split("Assigned places and goals: ")[1].splitlines()[0])
+    assert packet["Assignments"] == view["handoff"]["Assignments"]
+    assert packet[dd.COMPARISONS] == view["handoff"][dd.COMPARISONS]
+    saved = root / brief.split("Change evidence: ")[1].splitlines()[0]
+    item, = json.loads(saved.read_text(encoding="utf-8"))
+    assert item["evidence"]["changes"] == view["changes"] and view["changes"]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--show-research")
+@pytest.mark.reports("research-covers-its-matches")
+@pytest.mark.parametrize("fact", [pytest.param("unverified", marks=FERRY_BASE)])
+def test_saved_basis_cannot_reinstate_an_unverified_fact(ferry_research, fact):
+    state = ferry_research.view()
+    answer, = state.history.effective()
+    answer.verdict = dict(answer.verdict, **{"Search Evidence": fact})
+    replay = dd.ResearchWork(ferry_research.design, state.history, state.basis, state.blobs, {})
+    evidence = {}
+    replay.combine(evidence)
+    assert (answer.area, answer.goal) not in evidence
+    assert answer.identity() in replay.unavailable and replay.gaps
+    assert any(task.get("direct") for task in replay.tasks.values())
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "search-of-the-working-files-giving-nothing")
+@pytest.mark.parametrize("request_fields, message", [
+    pytest.param({"Pattern": "["}, "Invalid historical search", id="malformed-pattern"),
+    pytest.param({"Kind": "meaning"}, "Missing Requested Window", id="missing-window"),
+])
+def test_historical_search_without_replay_proof_leaves_a_gap(work, fixtures, monkeypatch, request_fields, message):
+    root = researched(work, fixtures, "ferry-design-drafted", **{"search-of-the-working-files-giving-nothing": RESEARCH})
+    report = dd.load_report(root / DESIGN, dd.JUDGMENT, 1)
+    search, = report["records"]["Searches"]
+    search.pop("Kind")
+    search.update(request_fields)
+    monkeypatch.setattr(dd, "load_report", lambda *_: report)
+    problems = dd.union_coverage_problems(root, root / DESIGN, fixtures["ferry-design-drafted"], [(dd.JUDGMENT, 1, {})],
+                                          ctx={"design_rel": DESIGN, "root": root}, among=[0])
+    assert any(rule == dd.RESEARCH_COVERS_RULE and message in issue and RESEARCH in issue for rule, issue in problems)
+
+
+@pytest.mark.action("--check-design")
+@pytest.mark.reports("--check-design")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+def test_declining_a_change_requires_removing_its_frame_entry(work, fixtures, monkeypatch):
+    root = framed(work, fixtures)
+    assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert dd.lineage_problems(root / DESIGN, text) == []
+    declined = text.replace("Nothing the research found is left out.", "- **Declined.** %s stays unchanged." % FERRY)
+    assert dd.lineage_problems(root / DESIGN, declined) == ["declined or handed-on change still in Assessed Areas: " + FERRY]

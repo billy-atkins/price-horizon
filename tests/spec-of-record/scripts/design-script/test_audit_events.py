@@ -216,7 +216,7 @@ def test_second_request_can_supply_the_first_stamped_triage(fixtures, work, monk
     assert latest["specs"].entry == "audit-requested-2" and latest["specs"].triage == 1
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", APPLYING)

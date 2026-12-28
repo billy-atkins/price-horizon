@@ -73,7 +73,7 @@ The design script reads a target's earlier names from the canon, so no code hold
 
 ### Which Target a Search Asks
 
-A search naming no target reads the operative files. A search reads the fixture files only by asking for them, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has a fixture file read. A search of the working files asks for the working files by name.
+A search naming no target reads the operative files. Choose the fixture target under [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs). A search of the working files asks for the working files by name.
 
 Which target a search of the operative files or the fixture files asks, made in a design's work, is decided by its answers to the questions:
 - **Kept changes in the project?** Whether kept changes stand in the project, whichever design's they are, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has them read.

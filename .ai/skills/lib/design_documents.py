@@ -41,7 +41,7 @@ import stat
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 import citation_links
@@ -274,9 +274,10 @@ def material(entry, changes):
 
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
-# a design starts in initial development, at 0.1.0, the version's default, left out in the header and on an entry; the
-# user's agreement to its goals raises it to 1.0.0
+# The header omits the initial version. Agreement to the goals ends initial development.
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 FIRST_VERSION = (0, 1, 0)
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 AGREED_VERSION = (1, 0, 0)
 # the entry the user's agreement to the goals appends
 GOALS_AGREED = "goals-agreed"
@@ -587,8 +588,14 @@ def retired_type():
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), problems
 
 
-# the record types of a design's frame, of its steps, of a step's Objectives and its Drafts, and of a report's Read Assessments, each
-# by its home, its Plural Name and its Reference Key, read from its declaration as the others are
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Approach Principle
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Outcome
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Scope Case
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
 PLAN_TYPES = {AREAS: (AREA_HOME, "Area"), OUTCOMES: (OUTCOME_HOME, "Name"), "Scope Cases": (CASE_HOME, "Name"),
               "Approach Principles": (PRINCIPLE_HOME, "Name"), "Design Plan Steps": (STEP_HOME, "Name"),
               "Step Objectives": (OBJECTIVE_HOME, "Name"), "Design Plan Step Drafts": (DRAFT_HOME, "Place"),
@@ -3577,6 +3584,912 @@ def search_reaches_area(search, area):
     return any(covers(area, hit) for hit in place_list(search.get("Places", "")))
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+COMPARISONS = "Change Comparisons"
+INPUT_MARK = re.compile(r"^- Research inputs = ([0-9a-f]{64})$")
+SAVED_RESEARCH = "research inputs"
+
+
+def input_key(value):
+    return fingerprint([json.dumps(value, sort_keys=True, ensure_ascii=False)])
+
+
+def input_mark(rep):
+    for line in part_texts(rep.get("text", "")).get(HAND_BACK, []):
+        if match := INPUT_MARK.fullmatch(line.strip()):
+            return match[1]
+
+
+def input_folder(design):
+    return design_folder(design) / "research" / "inputs"
+
+
+def recovered(folder, key):
+    """Neither the inspection cache nor an unverified blob establishes an earlier input."""
+    if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{64}", key):
+        return None
+    try:
+        value = json.loads((folder / (key + ".json")).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return value if input_key(value) == key else None
+
+
+def keep_input(folder, value):
+    key = input_key(value)
+    if recovered(folder, key) is None:
+        save_attempt(folder / (key + ".json"), value)
+    return key
+
+
+def research_entry(rep):
+    return rep["title"].get("Entry", ("",))[0].strip("`")
+
+
+def research_request(search):
+    return {k: v for k, v in search.items() if k not in ("Places", "_line", "For", "Search", "Goals")}
+
+
+def research_requests(reports):
+    requests = {}
+    for path, rep in reports:
+        for s in rep["records"]["Searches"]:
+            if navigation(s) or logged_form(s):
+                continue
+            if unquoted(s.get("Kind", "")) == MEANING and not requested_window(s):
+                continue
+            request = research_request(s)
+            requests[input_key(request)] = (request, s)
+    return requests
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+def research_findings(design, text, root, entries, named=None):
+    """Index current checks and the protected return of a review still being settled."""
+    sources = {}
+    for i in of_current_major(entries):
+        kind, n, _ = entries[i]
+        if not report_fields(log_type()[2].get(kind, ())):
+            continue
+        path = report_file(design, kind, n)
+        if path.is_file():
+            rel = rel_to(path, root)
+            sources[rel] = kind, named[rel] if named is not None and rel in named else load_report(design, kind, n)
+    kind = "post-apply-review" if over_applied(entries) else "adversarial-review"
+    number = next_count(text, kind)
+    path = report_file(design, kind, number)
+    if path.is_file():
+        report = read_report(read(path))
+        version = report_version(report)
+        if (version and version[0] == current_major(entries)
+                and research_entry(report) == "%s-%d" % (kind, number)
+                and report["title"].get("Design", ("",))[0] == design.stem
+                and HAND_BACK in part_texts(report["text"]) and not cold_parts_problems(report, kind)):
+            sources[rel_to(path, root)] = kind, report
+    return {(path, row["Finding"]): row
+            for path, (kind, report) in sources.items()
+            for row in report["records"]["Findings"] if row.get("Finding") and
+            (row.get("Verdict") == "design flaw" or kind in REVIEWS and row.get("Verdict") in MARKS)}
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+def research_inputs(design, text, reports, ctx):
+    """One inventory and set of file bodies shared by all the questions in this reading.
+
+    Identify a search by the request, independently of the share giving it a name.
+    An additional route in a later share does not alter the original request.
+    """
+    import search as searching
+    root, kept = ctx["root"], ctx.get("kept_paths", ())
+    include = sweep_includes(root, text)
+    files, blobs, searches = {}, {}, {}
+    targets = {(CURRENT_FILES, None), (CURRENT_FIXTURES, None)}
+    working = set()
+    for key, (request, s) in research_requests(reports).items():
+        target, commit, paths = search_target(s)
+        if target == WORKING_FILES_TARGET:
+            working.update(paths)
+        else:
+            targets.add((target, commit))
+        places, nothing, why, _ = run_search(s, ctx)
+        if why or nothing or places is None:
+            raise ValueError("unavailable research search " + s["Search"] + ": " + str(why or nothing))
+        searches[key] = {"request": request, "places": [cite(p) for p in places]}
+    trees = {}
+
+    def add(target, path, body):
+        if body is None:
+            raise ValueError("missing current input " + path)
+        key = input_key(body)
+        files.setdefault(target, {})[path] = key
+        blobs[key] = body
+
+    for target, commit in sorted(targets, key=str):
+        revision = commit or ("HEAD" if kept or target in (COMMITTED_FILES, COMMITTED_FIXTURES) else None)
+        tree = root
+        if revision:
+            if revision not in trees:
+                trees[revision] = CommitTree(root, revision)
+            tree = trees[revision]
+        kind = FIXTURE if target in (CURRENT_FIXTURES, COMMITTED_FIXTURES) else OPERATIVE
+        label = target + ("@" + (commit or "HEAD") if target in (COMMITTED_FILES, COMMITTED_FIXTURES) else "")
+        files[label] = {}
+        for path in searching.listed(tree, root, kind):
+            if include(path):
+                add(label, path, text_at(tree, path, ()))
+    for path in sorted(working):
+        if Path(path).is_absolute() or ".." in Path(path).parts or not path:
+            raise ValueError("invalid working input " + path)
+        if path == rel_to(design, root):
+            # Keep the independently authored content but not the log of this reading.
+            body = "\n".join(line for line in text[:part_span(text, LOG)[0]].split("\n")
+                             if not line.startswith(("**Version:**", "**Validated:**", "**Status:**")))
+        else:
+            body = text_at(root, path, ())
+        add(WORKING_FILES_TARGET, path, body)
+    # Explicit supporting passages can be outside the ordinary inventory.
+    known = {p for name in (CURRENT_FILES, CURRENT_FIXTURES, WORKING_FILES_TARGET) for p in files.get(name, {})}
+    for _, rep in reports:
+        for assessment in rep["records"]["Read Assessments"]:
+            places = place_list(assessment.get("Area"))
+            for verdict in assessment_verdicts(assessment):
+                places.extend(place_list(verdict.get("Context")))
+            for path, _, _ in places:
+                if path in known or Path(path).is_absolute() or ".." in Path(path).parts:
+                    continue
+                body = text_at(root, path, kept)
+                if body is not None:
+                    add("support", path, body)
+                    known.add(path)
+    frame = frame_parts(text)
+    perspectives = {path + ", " + key: finding for (path, key), finding in
+                    research_findings(design, text, root, log_entries(text)).items()}
+    basis = {"goals": section(text, "Design Goals"), "scope": frame.get("Scope"), "findings": perspectives,
+             "bound": sweep_bound(text), "links": carried_forward(frame),
+             "steers": section(text, "Steering Decisions"), "files": files, "searches": searches}
+    return basis, blobs
+
+
+def prior_scope(basis, other):
+    """Use exactly the earlier requests. Each new search supplies its own coverage duties."""
+    files = {name: basis["files"].get(name, {}) for name in other["files"]}
+    for name in ("support", WORKING_FILES_TARGET):
+        if name in files:
+            files[name] = {p: files[name].get(p) for p in other["files"][name]}
+    return dict(basis, files=files, searches={k: basis["searches"].get(k) for k in other["searches"]})
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
+def search_facts_hold(answer, basis):
+    """Verify the answer's own observations, even when the saved and current requests are identical."""
+    searches = {row["Search"]: row for row in answer.rep["records"]["Searches"]}
+    try:
+        _, facts = answer_inputs(answer.verdict, searches)
+    except ValueError:
+        return False
+    for name, operation, expected in facts:
+        if not name:
+            return False
+        request = research_request(searches[name])
+        observation = basis["searches"].get(input_key(request))
+        if not observation or "places" not in observation:
+            return False
+        start = (requested_window(searches[name]) or (1,))[0]
+        observed = search_fact(operation, [place_of(p) for p in observation["places"]], start)
+        if observed is None or observed != expected:
+            return False
+    return True
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
+def only_route_changed(answer, before, after):
+    """Prove independence of the changed routes from the text and the observations used."""
+    return (dict(before, searches={}) == dict(after, searches={})
+            and search_facts_hold(answer, before) and search_facts_hold(answer, after))
+
+
+def changes_in_inputs(before, after, read_blob):
+    """Collect the complete edits once per pair of states, including removals and new files."""
+    import difflib
+    changes = []
+    for target in sorted(set(before["files"]) | set(after["files"])):
+        a, b = before["files"].get(target, {}), after["files"].get(target, {})
+        for path in sorted(set(a) | set(b)):
+            if a.get(path) == b.get(path):
+                continue
+            old = read_blob(a[path]) if path in a else ""
+            new = read_blob(b[path]) if path in b else ""
+            diff = difflib.unified_diff((old or "").splitlines(), (new or "").splitlines(), path, path,
+                                        n=6, lineterm="")
+            changes.append({"target": target, "path": path, "before": a.get(path), "after": b.get(path),
+                            "edits": list(diff), "available": old is not None and new is not None})
+    for field in sorted((before.keys() | after.keys()) - {"files"}):
+        if before.get(field) != after.get(field):
+            changes.append({"field": field, "before": before.get(field), "after": after.get(field)})
+    return changes
+
+
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict
+@dataclass
+class ResearchAnswer:
+    area: tuple
+    goal: str
+    path: str
+    rep: dict
+    verdict: dict
+    basis: str
+    reference: str = ""
+    comparison: str = ""
+    proof: tuple = ()
+
+    def source(self):
+        parts = [research_entry(self.rep), cite(self.area).strip("`"), self.verdict["Goal"]]
+        return ", ".join(parts + [x for x in (self.reference, self.comparison) if x])
+
+    def identity(self):
+        return self.goal, self.source()
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@dataclass
+class ReadingDue:
+    source: str
+    goal: str
+    area: tuple
+    cause: str
+    basis: str
+    questions: dict
+    answers: dict
+    proof: tuple
+    loss: bool = False
+    origin: str = ""
+
+    def key(self):
+        return (self.goal, self.source, self.origin) if self.source == "none" else (self.goal, self.source)
+
+    def missing(self):
+        return self.questions.keys() - self.answers.keys()
+
+    def interrupted(self):
+        return {ref: {"claim": q["Claim"], "place": q["Place"],
+                      "return": research_entry(self.answers[ref].rep) if ref in self.answers else None}
+                for ref, q in self.questions.items() if self.source != "none" or ref not in self.answers}
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+class ResearchHistory:
+    """Replay the immutable reports. Pending replacements hide only their own source."""
+
+    def __init__(self, plan):
+        self.plan = plan
+        self.answers = {}
+        self.open = {}
+        self.discovery = {}
+        self.errors = []
+        self.reports = []
+        self.events = {}
+        self.checked = {}
+        self.routes = {}
+
+    def goal_at_reading(self, rep, spelling):
+        identity = resolve_report_name(self.plan, "goal", spelling, report_version(rep))
+        return identity[1] if identity else None
+
+    def begin_discovery(self, goal, basis, area):
+        if not any(g == goal for g, _ in self.discovery):
+            self.discovery[goal, ""] = basis, area, (basis,) if basis else ()
+
+    def effective(self):
+        for key, answer in self.answers.items():
+            if key not in self.open:
+                yield answer
+
+    def finish(self, task):
+        key = task.key()
+        if task.source == "none":
+            for ref, answer in task.answers.items():
+                self.answers[answer.identity()] = answer
+        if task.missing():
+            self.open[key] = task
+            return
+        self.open.pop(key, None)
+        if task.source != "none":
+            self.answers.pop(key, None)
+            for answer in task.answers.values():
+                self.answers[answer.identity()] = answer
+
+    def compare(self, rep, record, basis, assignment):
+        if not assignment or any(record[k] != assignment[k] for k in ("Comparison", "Source", "Goal", "Area", "Change")):
+            raise ValueError("unassigned or obsolete comparison, source or change")
+        # Authenticate the literal spelling before resolving it in the version the reader saw.
+        goal = self.goal_at_reading(rep, record["Goal"])
+        if not goal:
+            return
+        source, origin = record["Source"], assignment.get("origin", "")
+        discovery = source == "none"
+        key = (goal, source, origin) if discovery else (goal, source)
+        original = self.answers.get(key)
+        result, area = record["Result"], place_of(record["Area"])
+        cause = research_entry(rep) + ", " + record["Comparison"]
+        if not discovery and (not original or area != original.area):
+            raise ValueError("comparison has no active original")
+        allowed = ("first reading", "no reading") if discovery else ("stands", "reread", "no reading")
+        lost = bool(assignment.get("lost"))
+        if lost and (result == "stands" or not assignment["interrupted"] and result != "no reading"):
+            raise ValueError("lost grounds require a direct reading or a justified retirement")
+        if result not in allowed or not record.get("Reason") or record["Reason"] == "none":
+            raise ValueError("wrong comparison result or missing grounds")
+        questions = record.get("Questions", [])
+        if bool(questions) != (result in ("reread", "first reading")):
+            raise ValueError("questions required exactly for first reading or reread")
+        expected = {}
+        for q in questions:
+            name, place = q["Question"], place_of(q["Place"])
+            ref = cause + ", " + name
+            if not place or not name or "," in name or ref in expected or not q["Claim"]:
+                raise ValueError("invalid or duplicate reading " + ref)
+            if not discovery and not covers(area, place):
+                raise ValueError("replacement outside its assigned area " + ref)
+            expected[ref] = q
+        prior = self.open.get(key)
+        earlier = prior.interrupted() if prior else {}
+        if assignment.get("interrupted", {}) != earlier:
+            raise ValueError("interrupted assignment has changed")
+        proof = original.proof if original else self.discovery.get((goal, origin), (None, None, ()))[2]
+        if prior:
+            proof += prior.proof
+        if lost or discovery and assignment.get("missing"):
+            proof = ()
+        proof = tuple(dict.fromkeys((*proof, basis)))
+        task = ReadingDue(source, goal, area, cause, basis, expected, {}, proof, origin=origin)
+        seen = set()
+        for disposition in record.get("Interrupted Questions", []):
+            old = disposition["Earlier"]
+            current = names_of_text(disposition["Current"])
+            if old not in earlier or old in seen or not disposition["Reason"] or not current:
+                raise ValueError("missing, foreign or repeated interruption " + old)
+            seen.add(old)
+            if current == ["none"]:
+                current = []
+            refs = [cause + ", " + name for name in current]
+            if len(set(refs)) != len(refs) or not set(refs) <= expected.keys():
+                raise ValueError("unknown current reading for " + old)
+            retained = disposition["Retained"]
+            if retained == "none":
+                continue
+            entry, _, name = retained.rpartition(", ")
+            ref = cause + ", " + name
+            answer = prior.answers.get(old)
+            if (not answer or research_entry(answer.rep) != entry or ref not in refs or ref in task.answers
+                    or lost or prior.loss or old in assignment.get("unverified", ())
+                    or not covers(answer.area, place_of(expected[ref]["Place"]))):
+                raise ValueError("no verified return to retain for " + old)
+            task.answers[ref] = ResearchAnswer(answer.area, goal, answer.path, answer.rep, answer.verdict,
+                                               basis, ref, cause, tuple(dict.fromkeys((*answer.proof, *proof))))
+        if seen != earlier.keys():
+            raise ValueError("missing interrupted questions " + str(sorted(earlier.keys() - seen)))
+        if lost and expected:
+            # Each current question now has its own direct key. The disposition
+            # supplied the correspondence, never evidence for a verdict.
+            task.questions = {"loss-" + input_key([assignment["Comparison"], ref, basis]): q
+                              for ref, q in expected.items()}
+            task.loss = True
+        self.open.pop(key, None)
+        if discovery:
+            self.discovery[goal, origin] = basis, area, proof
+            self.checked[goal, origin] = basis, area
+        if result == "stands":
+            del self.answers[key]
+            original.comparison, original.basis, original.proof = cause, basis, proof
+            self.answers[original.identity()] = original
+        elif result == "no reading":
+            self.answers.pop(key, None)
+        else:
+            self.finish(task)
+
+    def accept(self, answer, refs, cause, checked_inputs=None):
+        if not refs or len(set(refs)) != len(refs):
+            raise ValueError("missing or duplicate answer reference")
+        tasks = [t for t in self.open.values() if t.goal == answer.goal and set(refs) <= t.questions.keys()]
+        if len(tasks) != 1:
+            raise ValueError("obsolete, repeated or unassigned answer " + ", ".join(refs))
+        task = tasks[0]
+        if task.loss and refs != [cause]:
+            raise ValueError("each lost question needs its direct reading")
+        expected = "" if task.source == "none" else task.cause
+        if (cause != expected or task.goal != answer.goal or
+                task.basis != answer.basis and (checked_inputs or {}).get(task.cause) != task.basis):
+            raise ValueError("wrong cause, goal or inputs for " + refs[0])
+        if task.source != "none" and answer.area != task.area:
+            raise ValueError("wrong replacement area for " + refs[0])
+        for ref in refs:
+            place = place_of(task.questions[ref]["Place"])
+            if ref in task.answers or not covers(answer.area, place):
+                raise ValueError("duplicate answer or wrong place for " + ref)
+            task.answers[ref] = ResearchAnswer(answer.area, answer.goal, answer.path, answer.rep, answer.verdict,
+                                               answer.basis, ref, "", tuple(dict.fromkeys((*task.proof, answer.basis))))
+        self.finish(task)
+
+    def direct(self, answer, cause, assignment):
+        if not assignment:
+            existing = [t for t in self.open.values()
+                        if t.loss and t.goal == answer.goal and cause in t.missing() and t.area == answer.area]
+            if len(existing) != 1 or existing[0].basis != answer.basis:
+                raise ValueError("unverified loss or obsolete assignment " + cause)
+            existing[0].cause = cause
+            self.accept(answer, [cause], cause)
+            return
+        if cause not in assignment.get("direct", {}):
+            raise ValueError("unverified loss or wrong direct assignment " + cause)
+        issued = assignment["Goal"]
+        if issued != answer.verdict["Goal"] or self.goal_at_reading(answer.rep, issued) != answer.goal:
+            raise ValueError("wrong goal for direct assignment " + cause)
+        key = answer.goal, assignment["Source"]
+        if key not in self.answers or self.answers[key].area != answer.area:
+            raise ValueError("no active source for " + cause)
+        prior = self.open.get(key)
+        if not prior or not prior.loss or prior.basis != answer.basis:
+            if assignment["interrupted"] != (prior.interrupted() if prior else {}):
+                raise ValueError("unverified interrupted loss")
+            self.open[key] = ReadingDue(key[1], key[0], answer.area, "", answer.basis,
+                                        assignment["direct"], {}, (answer.basis,), True)
+        task = self.open[key]
+        task.cause = cause
+        self.accept(answer, [cause], cause)
+
+    def append(self, path, rep, seal):
+        basis = seal.get("basis", "")
+        self.reports.append((path, rep))
+        assigned = seal.get("assignments", {})
+        for record in rep["records"].get(COMPARISONS, []):
+            try:
+                self.compare(rep, record, basis, assigned.get(record["Comparison"]))
+            except (KeyError, TypeError, ValueError) as exc:
+                self.errors.append("%s for %s in %s: %s" % (record.get("Area"), record.get("Goal"), path, exc))
+        for assessment in rep["records"]["Read Assessments"]:
+            area = place_of(assessment.get("Area", ""))
+            for v in assessment_verdicts(assessment):
+                resolved = resolve_report_name(self.plan, "goal", v.get("Goal"), report_version(rep))
+                if not area or not resolved or not resolved[1]:
+                    continue
+                goal = resolved[1]
+                answer = ResearchAnswer(area, goal, path, rep, v, basis, proof=(basis,) if basis else ())
+                cause = v.get(ASSESSED_AGAIN_FOR, "").strip("`")
+                try:
+                    if cause.startswith("loss-"):
+                        if "Answers" in v:
+                            raise ValueError("loss needs a direct reading")
+                        self.direct(answer, cause, assigned.get(cause))
+                    elif "Answers" in v:
+                        self.accept(answer, names_of_text(v["Answers"]), cause, seal.get("checked"))
+                    elif ", " in cause and cause.startswith(JUDGMENT):
+                        raise ValueError("a comparison requires its assigned answer references")
+                    else:
+                        previous = [k for k, a in self.answers.items() if a.area == area and a.goal == goal]
+                        if basis and (len(previous) > 1 or any(k in self.open for k in previous)):
+                            raise ValueError("identify the affected question by its comparison")
+                        for k in previous:
+                            del self.answers[k]
+                        self.answers[answer.identity()] = answer
+                    if basis:
+                        self.begin_discovery(goal, basis, area)
+                except (KeyError, TypeError, ValueError) as exc:
+                    self.errors.append("%s for %s in %s: %s" % (cite(area), goal, path, exc))
+        if basis:
+            for search in rep["records"]["Searches"]:
+                for goal in names_of_text(search.get("Goals", "")):
+                    if current := self.goal_at_reading(rep, goal):
+                        self.begin_discovery(current, basis, None)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+def replay_research(plan, reports, folder, history=None):
+    history = history or ResearchHistory(plan)
+    for path, rep in reports:
+        mark = input_mark(rep)
+        if mark and cold_parts_problems(rep, JUDGMENT):
+            history.errors.append("changed protected hand-back for " + path)
+            continue
+        seal = recovered(folder, mark) if mark else {}
+        if mark and (not seal or seal.get("report") != input_key(cleared_report(rep["text"], JUDGMENT))):
+            history.errors.append("missing or changed protected research inputs for " + path)
+            continue
+        if mark:
+            history.events[path] = mark
+        history.append(path, rep, seal)
+    return history
+
+
+def research_context(design, text, root):
+    kept = [] if over_applied(log_entries(text)) else kept_changes(root, text)
+    return {"root": root, "kept_paths": kept, "kept": bool(kept), "design_rel": rel_to(design, root)}
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § Coverage of Research's Matches
+class ResearchWork:
+    """One requested state, used for inspection, take-up, frame derivation and approval."""
+
+    def __init__(self, design, history, basis, blobs, ctx, frozen=False):
+        self.history, self.basis, self.blobs = history, basis, blobs
+        self.folder = input_folder(design)
+        self.frozen = frozen
+        self.tasks, self.changes, self.readings = {}, {}, {}
+        self.gaps = list(history.errors)
+        self.unavailable = set()
+        self.saved = {}
+        for answer in history.answers.values():
+            if not answer.basis:
+                carried = history.routes.get(answer.identity())
+                if not carried and not modern_research(answer.rep):
+                    continue
+                why = check_answer(answer.rep, answer.area, answer.verdict, ctx, frozen)
+                if not why:
+                    routes = carried or [(history.reports, answer.verdict["Goal"])]
+                    if any(discovery_routes(group, answer.area, name, ctx, frozen) for group, name in routes):
+                        continue
+                history.begin_discovery(answer.goal, "", answer.area)
+            self.consider(answer.goal, answer.area, answer.source(), answer.basis, answer.proof, answer)
+        for (goal, origin), (key, area, proof) in history.discovery.items():
+            self.consider(goal, area, "none", key, proof, None, origin)
+
+    def recover(self, key):
+        if key not in self.saved:
+            self.saved[key] = self.blobs.get(key)
+            if self.saved[key] is None:
+                self.saved[key] = recovered(self.folder, key)
+        return self.saved[key]
+
+    def missing(self, proof, answer=None):
+        # The inventory supports discovery. An individual answer rests on its own area,
+        # its stated context and the search observations protected in each state.
+        required = None
+        if answer:
+            required = {answer.area[0]} | {p[0] for p in place_list(answer.verdict.get("Context", ""))}
+
+        missing = set()
+        if answer and answer.basis:
+            original = self.recover(answer.basis)
+            if original and not search_facts_hold(answer, original):
+                missing.add("unverified search evidence")
+        for key in proof:
+            state = self.recover(key)
+            if not state:
+                missing.add(key)
+                continue
+            for files in state["files"].values():
+                for path, digest in files.items():
+                    if required is not None and path not in required:
+                        continue
+                    if self.recover(digest) is None:
+                        missing.add(digest)
+        return sorted(missing)
+
+    def covers_match(self, goal, place, search):
+        """A discovery answers only matches inside its area and the exact request it read."""
+        request = input_key(research_request(search))
+        for (g, origin), (key, area) in self.history.checked.items():
+            if g != goal or not covers(area, place) or (goal, "none", origin) in self.history.open:
+                continue
+            state = self.recover(key)
+            if not state:
+                continue
+            row = state["searches"].get(request)
+            if row and row == self.basis["searches"].get(request) and cite(place) in row["places"]:
+                return True
+        return False
+
+    def consider(self, goal, area, source, key, proof, answer, origin=""):
+        task = self.history.open.get((goal, source) if answer else (goal, source, origin))
+        before = self.recover(key)
+        changed = before is None or before != prior_scope(self.basis, before)
+        missing = self.missing(proof, answer) if key else ["legacy evidence"]
+        if (answer and before and not missing and not task and changed
+                and only_route_changed(answer, before, prior_scope(self.basis, before))):
+            return
+        unverified = []
+        if task:
+            previous = self.recover(task.basis)
+            missing = self.missing(task.proof, answer)
+            unverified = sorted(ref for ref, part in task.answers.items() if self.missing(part.proof, part))
+            if previous and not missing and not unverified and prior_scope(self.basis, previous) == previous:
+                for ref in sorted(task.missing()):
+                    self.readings[ref] = dict(task.questions[ref], Goal=goal, Source=source,
+                                              Cause=ref if task.loss else task.cause if source != "none" else None)
+                    self.gaps.append("missing answer for %s at %s: %s" % (goal, task.questions[ref]["Place"], ref))
+                return
+        elif not changed and not missing:
+            return
+        if answer:
+            self.unavailable.add(answer.identity())
+        if self.frozen:
+            self.gaps.append("missing or changed saved proof for %s, %s" % (goal, source))
+            return
+        if area is None:
+            path = next((p for files in self.basis["files"].values() for p in sorted(files)), None)
+            if not path:
+                self.gaps.append("no authorized discovery area for " + goal)
+                return
+            area = path, None, None
+        interrupted = task.interrupted() if task else {}
+        after = prior_scope(self.basis, before) if before else self.basis
+        change = input_key([key, after, task.basis if task else None, task.cause if task else None,
+                            interrupted, missing] + ([unverified] if unverified else []))
+        if change not in self.changes:
+            edits = changes_in_inputs(before, after, self.recover) if before else []
+            if task and (unfinished := self.recover(task.basis)):
+                edits += [{"since": task.cause, "changes": changes_in_inputs(
+                    unfinished, prior_scope(self.basis, unfinished), self.recover)}]
+            self.changes[change] = {"edits": edits, "unrecoverable": missing, "targets": list(after["files"])}
+        identity = [goal, cite(area), source, change]
+        if origin:
+            identity.append(origin)
+        if answer:
+            identity += [answer.path, report_version(answer.rep), answer.verdict]
+        name = "compare-" + input_key(identity)
+        record = {"Comparison": name, "Change": change, "Area": cite(area), "Goal": goal,
+                  "Source": source, "interrupted": interrupted, "prior": key, "missing": missing}
+        if unverified:
+            record["unverified"] = unverified
+        if origin:
+            record["origin"] = origin
+        if missing and answer:
+            # Loss cannot establish that a question is still needed. Require an accounting
+            # of every interrupted reference, and forbid credit for the earlier proof.
+            record["lost"] = True
+            if not interrupted:
+                loss = "loss-" + input_key([identity, source])
+                question = {"Place": cite(area), "Claim": answer.verdict["Reason"], "Earlier": source}
+                self.tasks[loss] = dict(record, direct={loss: question})
+        self.tasks[name] = record
+        self.gaps.append("%s due for %s at %s: %s" % (
+            "fresh reading after loss" if record.get("lost") else "discovery" if not answer else "comparison",
+            goal, cite(area), source))
+
+    def holds(self, place):
+        path, lineage, selector = place
+        for files in self.basis["files"].values():
+            if path not in files:
+                continue
+            text = self.recover(files[path])
+            if text is not None and (not lineage or lineage in spec_text.lineages(text)):
+                if not selector or holds_part(text, lineage, selector):
+                    return True
+        return False
+
+    def assign(self, path, rep):
+        """Check only what this share returns. Other shares remain explicitly outstanding."""
+        assignments = {}
+        for row in rep["records"][COMPARISONS]:
+            name = row.get("Comparison")
+            if name not in self.tasks or name in assignments or "direct" in self.tasks[name]:
+                raise ValueError("unassigned, stale or duplicate comparison " + str(name))
+            assignment = self.tasks[name]
+            # A historical area identifies the assigned source. Only the places of
+            # questions that still need answers must stand in the requested state.
+            for question in row.get("Questions", []):
+                place = place_of(question["Place"])
+                if not place or not self.holds(place):
+                    raise ValueError("question has no current place " + question["Place"])
+            assignments[name] = assignment
+        for a in rep["records"]["Read Assessments"]:
+            for v in assessment_verdicts(a):
+                cause = v.get(ASSESSED_AGAIN_FOR, "").strip("`")
+                if cause in self.tasks and cause.startswith("loss-"):
+                    if self.tasks[cause]["Comparison"] in assignments or not self.holds(place_of(a["Area"])):
+                        raise ValueError("conflicting or unavailable direct reading " + cause)
+                    assignments[cause] = self.tasks[cause]
+                elif cause.startswith("loss-") and cause not in self.readings:
+                    raise ValueError("unverified loss or obsolete key " + cause)
+                if "Answers" in v:
+                    for ref in names_of_text(v["Answers"]):
+                        if ref not in self.readings:
+                            raise ValueError("unassigned, duplicate or obsolete answer " + ref)
+        seal = {"basis": input_key(self.basis), "report": input_key(cleared_report(rep["text"], JUDGMENT)),
+                "checked": {t.cause: t.basis for t in self.history.open.values() if t.missing() <= self.readings.keys()},
+                "assignments": assignments}
+        self.history.append(path, rep, seal)
+        if self.history.errors:
+            raise ValueError("\n".join(self.history.errors))
+        return seal
+
+    def handoff(self, goal, area):
+        """Lay out the assignment, exact references and shared change for this place and goal."""
+        comparisons, readings = {}, {}
+        for name, row in sorted(self.tasks.items()):
+            if row["Goal"] != goal or place_of(row["Area"]) != area:
+                continue
+            if "direct" in row:
+                readings.update(row["direct"])
+                continue
+            comparison = {k: row[k] for k in ("Comparison", "Goal", "Area", "Source", "Change")}
+            comparison["Interrupted Questions"] = [{"Earlier": key, **earlier}
+                                                   for key, earlier in sorted(row["interrupted"].items())]
+            comparisons[name] = comparison
+        readings.update({ref: row for ref, row in sorted(self.readings.items())
+                         if row["Goal"] == goal and place_of(row["Place"]) == area})
+        assignment = {"Place": cite(area), "Goals": [goal]}
+        if comparisons and not readings:
+            assignment["Comparison Only"] = [goal]
+        return {"Assignments": [assignment], COMPARISONS: list(comparisons.values()), "readings": readings,
+                "changes": {row["Change"]: self.changes[row["Change"]] for row in comparisons.values()}}
+
+    def view(self):
+        return {"assignments": self.tasks, "changes": self.changes, "readings": self.readings,
+                "inventory": self.basis["files"], "searches": self.basis["searches"],
+                "questions": [{"source": a.source(), "goal": a.goal, "report": a.path,
+                               "reason": a.verdict.get("Reason"), "context": a.verdict.get("Context"),
+                               "facts": a.verdict.get("Search Evidence")} for a in self.history.answers.values()]}
+
+    def combine(self, evidence, details=None):
+        for answer in self.history.effective():
+            area, goal, path = answer.area, answer.goal, answer.path
+            why = "comparison or fresh reading due" if answer.identity() in self.unavailable else None
+            if not why:
+                combine_answer(evidence, (area, goal), names_of_text(answer.verdict["Impact"]), path)
+            if details is not None:
+                row = answer_detail(path, area, goal, answer.verdict, [answer.source()], why, answer.basis)
+                row["reference"] = answer.reference
+                details.append(row)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Results Kept at Approval
+def research_work(design, text, history, ctx, frozen=False, approval=None, candidate=None):
+    folder = input_folder(design)
+    if frozen:
+        saved = ctx.get("approved", {}).get(SAVED_RESEARCH, {})
+        basis, blobs = recovered(folder, saved.get("basis")), {}
+        if not basis or saved.get("events") != history.events:
+            raise ValueError("missing or changed saved research inputs")
+    else:
+        reports = history.reports + ([candidate] if candidate else [])
+        basis, blobs = research_inputs(design, text, reports, ctx)
+    work = ResearchWork(design, history, basis, blobs, ctx, frozen)
+    if approval is not None and not work.gaps:
+        for body in blobs.values():
+            keep_input(folder, body)
+        approval[SAVED_RESEARCH] = {"basis": keep_input(folder, basis), "events": history.events}
+    return work
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+def check_research_return(design, path, rep, publish=False):
+    text = read(design).replace("\r\n", "\n")
+    root, folder = repo_root(), input_folder(design)
+    entries, plan = log_entries(text), read_plan(text)
+    ctx = research_context(design, text, root)
+    reports = []
+    for i in research_indexes(design, entries, binding(entries, design)):
+        kind, n, _ = entries[i]
+        earlier = report_file(design, kind, n)
+        old = load_report(design, kind, n)
+        if (input_mark(old) or rep["records"][COMPARISONS] or any(
+                v.get(ASSESSED_AGAIN_FOR, "").startswith("loss-")
+                for a in rep["records"]["Read Assessments"] for v in assessment_verdicts(a))) and (
+                stamp_problems(root, text, kind, entries[:i], earlier) or cold_parts_problems(old, kind)):
+            raise ValueError("unverified original report " + str(earlier))
+        reports.append((rel_to(earlier, root), old))
+    history = research_history(design, text, plan, reports)
+    work = research_work(design, text, history, ctx, candidate=(path, rep))
+    seal = work.assign(path, rep)
+    if publish:
+        for body in work.blobs.values():
+            keep_input(folder, body)
+        keep_input(folder, work.basis)
+        again, _ = research_inputs(design, text, history.reports, research_context(design, text, root))
+        if again != work.basis or read(design).replace("\r\n", "\n") != text:
+            raise ValueError("research inputs changed during take-up")
+        return keep_input(folder, seal)
+    return None
+
+
+def linked_reports(design, text):
+    body = carried_forward(frame_parts(text)) or ""
+    if "**Links:**" not in body:
+        return [], {}
+    links = question_links(body)
+    entries = log_entries(text)
+    versions = {row["Earlier Major"] for row in links}
+    earlier = {}
+    for end in major_starts(entries):
+        for i in read_entries(entries[:end], steer_changes(text), design):
+            kind, n, _ = entries[i]
+            version = str(entry_version(entries[i])[0])
+            if version in versions:
+                rel = rel_to(report_file(design, kind, n), repo_root())
+                earlier.setdefault(version, {})[rel] = load_report(design, kind, n)
+    return links, earlier
+
+
+def legacy_support_lost(reports, ctx):
+    """An identifiable older answer can lose its last verifiable evidence without gaining a new cause."""
+    return any(check_answer(rep, place_of(a["Area"]), v, ctx)
+               for _, rep in reports if modern_research(rep)
+               for a in rep["records"]["Read Assessments"] for v in assessment_verdicts(a)
+               if "Context" in v and "Search Evidence" in v)
+
+
+def has_research_inputs(reports, design, text):
+    if any(input_mark(rep) for _, rep in reports):
+        return True
+    _, earlier = linked_reports(design, text)
+    return any(input_mark(rep) for group in earlier.values() for rep in group.values()) if earlier else False
+
+
+def research_history(design, text, plan, reports):
+    """Bring across individual effective answers, keeping their original question distinct."""
+    folder = input_folder(design)
+    history = ResearchHistory(plan)
+    links, groups = linked_reports(design, text)
+    for version, group in groups.items():
+        names = {row["Original Goal"] for row in links if row["Earlier Major"] == version}
+        earlier = replay_research(dict(plan, major=int(version), goals=sorted(names)), list(group.items()), folder)
+        history.errors.extend(earlier.errors)
+        history.events.update(earlier.events)
+        history.reports.extend(earlier.reports)
+        for link in links:
+            if link["Earlier Major"] != version:
+                continue
+            goal, old = link["Goal"], link["Original Goal"]
+            def carry(task, origin=""):
+                rebound = replace(task, goal=goal, origin=origin,
+                                  answers={ref: replace(a, goal=goal) for ref, a in task.answers.items()})
+                history.open[rebound.key()] = rebound
+
+            for a in earlier.answers.values():
+                if a.goal != old:
+                    continue
+                copied = replace(a, goal=goal)
+                history.answers[copied.identity()] = copied
+                if not copied.basis:
+                    history.routes[copied.identity()] = [(list(group.items()), old), (reports, goal)]
+                if a.identity() in earlier.open:
+                    carry(earlier.open[a.identity()])
+            for (owner, stream), state in earlier.discovery.items():
+                if owner != old:
+                    continue
+                origin = input_key([version, old, stream])
+                history.discovery[goal, origin] = state
+                if (old, stream) in earlier.checked:
+                    history.checked[goal, origin] = earlier.checked[old, stream]
+                pending = earlier.open.get((old, "none", stream))
+                if pending:
+                    carry(pending, origin)
+    return replay_research(plan, reports, folder, history)
+
+
+def checked_work(design, text, plan, reports, ctx, frozen=False, approval=None):
+    history = research_history(design, text, plan, reports)
+    return research_work(design, text, history, ctx, frozen, approval)
+
+
+def fold_supported(design, text, plan, reports, evidence):
+    if not has_research_inputs(reports, design, text):
+        fold_verdicts(plan, reports, evidence)
+        return []
+    frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    ctx = research_context(design, text, repo_root())
+    if frozen:
+        ctx["approved"] = approval_routes(design, text)
+    evidence.clear()
+    try:
+        work = checked_work(design, text, plan, reports, ctx, frozen=frozen)
+        work.combine(evidence)
+        return work.gaps
+    except (OSError, ValueError) as exc:
+        return [str(exc)]
+
+
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 def earlier_research(design, text, plan, entries, root):
     """-> (sources, eligible, judged_names) of the research each major version of a design bound: sources each report's
@@ -3633,12 +4546,32 @@ def approval_routes(design, text):
     return saved if isinstance(saved, dict) else {}
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def save_routes(design, text, results):
     if results:
+        if SAVED_RESEARCH in results:
+            root = repo_root()
+            reports = research_reports(design, text)
+            history = research_history(design, text, read_plan(text), reports)
+            current = research_work(design, text, history, research_context(design, text, root))
+            saved = results[SAVED_RESEARCH]
+            if (current.gaps or saved["basis"] != input_key(current.basis) or saved["events"] != history.events
+                    or read(design).replace("\r\n", "\n") != text):
+                raise ValueError("research changed during approval")
         path = next(p for p in receipt_paths(text) if p.parent.parent == design_folder(design).resolve())
         save_attempt(path, results)
 
 
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+def carries_search(search, original_goal):
+    """Evaluate carry eligibility in the version that owns the search."""
+    table = draft_decision_table("Research Carried Forward", AREA_HOME[0], level=3)
+    facts = {"Assigned to original goal?": original_goal in names_of_text(search.get("Goals")),
+             "Navigation?": navigation(search)}
+    return constructs.evaluate(*table, ["Carry search?"], facts)["Carry search?"] == "true"
+
+
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def linked_research(design, text, plan, links, *, details=None, ctx=None):
     """Resolve each link from original reports. A derived view is never an input."""
@@ -3654,9 +4587,13 @@ def linked_research(design, text, plan, links, *, details=None, ctx=None):
         ctx["approved"] = approval_routes(design, text)
     evidence, searches, issues = {}, [], []
     verified, seen, identifiers = {}, set(), set()
-    current = {}
-    fold_verdicts(plan, [(rel, rep) for rel, (i, _, rep) in sources.items()
-                         if entry_version(entries[i])[0] == major], current)
+    current, by_major = {}, {}
+    for rel, (index, _, report) in sources.items():
+        by_major.setdefault(entry_version(entries[index])[0], []).append((rel, report))
+    current_reports = by_major.get(major, [])
+    fold_verdicts(plan, current_reports, current)
+    protected = any(input_mark(report) for _, report in current_reports)
+    linked = set()
     for link in links:
         key, old, goal = (link.get(k, "") for k in ("Link", "Original Goal", "Goal"))
         version = link.get("Earlier Major", "")
@@ -3672,7 +4609,7 @@ def linked_research(design, text, plan, links, *, details=None, ctx=None):
             if entry_version(entries[i])[0] != int(version):
                 continue
             original = rep["records"]
-            assigned = [s for s in original["Searches"] if old in names_of_text(s.get("Goals")) and not navigation(s)]
+            assigned = [s for s in original["Searches"] if carries_search(s, old)]
             answers = [(place_of(a.get("Area", "")), v) for a in original["Read Assessments"]
                        for v in assessment_verdicts(a) if v.get("Goal") == old]
             if not assigned and not answers:
@@ -3689,6 +4626,10 @@ def linked_research(design, text, plan, links, *, details=None, ctx=None):
                     issues.append("missing original Requested Window for " + rel + " " + search["Search"])
                     continue
                 searches.append((rel, dict(search, Goals=goal)))
+            linked.add(rel)
+            if input_mark(rep):
+                protected = True
+                continue
             for area, verdict in answers:
                 record = resolve_report_name(plan, "goal", old, report_version(rep))
                 identity = (int(version), area, record[0] if record else old)
@@ -3698,11 +4639,8 @@ def linked_research(design, text, plan, links, *, details=None, ctx=None):
                 if any(int(version) < m < major and a == area and spelling in (old, goal)
                        for (m, a, _), spelling in names.items()):
                     why = "later judgment supersedes this answer"
-                same_major = [(source, report) for source, (index, _, report) in sources.items()
-                              if entry_version(entries[index])[0] == int(version)]
+                same_major = by_major[int(version)]
                 routes = discovery_routes(same_major, area, old, ctx, frozen)
-                current_reports = [(source, report) for source, (index, _, report) in sources.items()
-                                   if entry_version(entries[index])[0] == major]
                 routes += discovery_routes(current_reports, area, goal, ctx, frozen)
                 if not routes:
                     why = why or "no remaining assignment or discovery route"
@@ -3714,6 +4652,21 @@ def linked_research(design, text, plan, links, *, details=None, ctx=None):
                 combine_answer(evidence, (area, goal), names_of_text(verdict["Impact"]), rel)
         if not found:
             issues.append("missing original research for " + old + " in major " + version)
+    if protected:
+        try:
+            work = checked_work(design, text, plan, current_reports, ctx, frozen=frozen)
+            for answer in work.history.effective():
+                if answer.path in linked and not answer.basis:
+                    continue
+                if answer.identity() in work.unavailable:
+                    continue
+                combine_answer(evidence, (answer.area, answer.goal), names_of_text(answer.verdict["Impact"]), answer.path)
+                if details is not None:
+                    details.append(answer_detail(answer.path, answer.area, answer.goal, answer.verdict,
+                                                 [answer.source()], None, answer.basis))
+            issues += work.gaps
+        except (OSError, ValueError) as exc:
+            issues.append(str(exc))
     return evidence, searches, issues
 
 
@@ -3782,6 +4735,82 @@ def current_support(plan, reports, ctx, *, frozen=False, details=None):
     return issues
 
 
+# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep
+# @canon-spec specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief
+# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § Research Assignment
+def research_brief(design, text, plan, entries, root, selection):
+    """Fill the canonical brief for a selected share with the current assignments and evidence."""
+    if not isinstance(selection, dict) or set(selection) - {
+            "Number", "Research Scope", "Cause", "Assignments", "Searches", "Share"}:
+        raise ValueError("expected a research selection with known fields")
+    scope, cause = selection.get("Research Scope"), selection.get("Cause")
+    pairs = selection.get("Assignments", [])
+    searches, share = selection.get("Searches", []), selection.get("Share", [])
+    first = next_count(text, JUDGMENT)
+    number = selection.get("Number", first)
+    if type(number) is not int or number < first or report_file(design, JUDGMENT, number).exists():
+        raise ValueError("expected an unused report number")
+    if scope not in ("initial sweep", "focused research") or not isinstance(cause, str) or not cause.strip():
+        raise ValueError("expected Research Scope and Cause")
+    for rows in (share, searches):
+        if not isinstance(rows, list) or any(not isinstance(x, str) or not x.strip() for x in rows):
+            raise ValueError("expected a list of nonempty lines")
+    if not isinstance(pairs, list) or not (pairs or searches):
+        raise ValueError("expected a direct assignment or a search")
+    among = binding(entries, design)
+    if scope == "focused research" and not research_indexes(design, entries, among) and not major_starts(entries):
+        raise ValueError("the first sweep must be initial")
+    views, assignments, comparisons, readings = [], {}, {}, {}
+    for pair in pairs:
+        if not isinstance(pair, dict) or set(pair) != {"Place", "Goals"}:
+            raise ValueError("each assignment takes Place and Goals")
+        area = place_of(pair["Place"]) if isinstance(pair["Place"], str) else None
+        goals = pair["Goals"]
+        if (not area or area in assignments or not isinstance(goals, list) or not goals
+                or not all(isinstance(g, str) and g in plan["goals"] for g in goals)
+                or len(goals) != len(set(goals))):
+            raise ValueError("invalid or duplicate place or goal")
+        if scope == "initial sweep" and set(goals) != set(plan["goals"]):
+            raise ValueError("an initial sweep must assign every goal at each place")
+        row = assignments[area] = {"Place": cite(area), "Goals": goals}
+        for goal in goals:
+            view = research_view(design, text, plan, entries, among, goal, area, root, False)
+            packet = view["handoff"]
+            if goal in packet["Assignments"][0].get("Comparison Only", []):
+                if scope == "initial sweep":
+                    raise ValueError("comparison-only assignments require focused research")
+                row.setdefault("Comparison Only", []).append(goal)
+            comparisons.update((item["Comparison"], item) for item in packet.get(COMPARISONS, []))
+            readings.update(packet.get("readings", {}))
+            views.append({"Place": cite(area), "Goal": goal, "evidence": view})
+    handoff = {"Assignments": list(assignments.values()), COMPARISONS: list(comparisons.values()), "readings": readings}
+    evidence = "none"
+    if views:
+        filename = design_folder(design) / "scratch" / "research" / (input_key(views) + ".json")
+        save_attempt(filename, views)
+        evidence = rel_to(filename, root)
+    fields = {"Design": rel_to(design, root), "Report": rel_to(report_file(design, JUDGMENT, number), root),
+              "Entry": "%s-%d" % (JUDGMENT, number), "Research Scope": scope, "Cause": cause,
+              "Assigned places and goals": json.dumps(handoff, ensure_ascii=False) if pairs else "none",
+              "Change evidence": evidence, "Share": "\n".join(share) or "none",
+              "Searches": "\n".join(searches) or "none"}
+    home = "specs/methodology/design-workflow/cold-agent-briefs.md"
+    body = section(canon_texts()[home], "A Research Brief") or ""
+    template = re.search(r"^```text\n(.*?)\n```$", body, re.M | re.S)
+    if not template:
+        raise ValueError("missing research brief")
+    def fill(match):
+        name = match[1]
+        if name not in fields:
+            raise ValueError("unexpected research brief field " + name)
+        return name + ": " + fields.pop(name)
+    result = re.sub(r"^([^:\n]+): \{[^\n]*\}$", fill, template[1], flags=re.M)
+    if fields:
+        raise ValueError("missing research brief fields: " + ", ".join(fields))
+    return result
+
+
+# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep
 def show_research(value):
     """Reconstruct the selected answer without reading a previous derived file."""
     filename, goal, citation = value
@@ -3791,23 +4820,42 @@ def show_research(value):
     area = place_of(reading.code_span(citation.strip("`")))
     _, fields, _, text = read_design(design)
     entries, plan, root = log_entries(text), read_plan(text), repo_root()
+    if goal == "@brief":
+        try:
+            selection = json.loads(Path(citation).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_evidence_fields)
+            print(research_brief(design, text, plan, entries, root, selection))
+        except (OSError, ValueError) as error:
+            print("Cannot prepare research brief: " + str(error))
+            return 1
+        return 0
     if not area or goal not in plan["goals"]:
         print("Expected a current goal and one place")
         return 2
     frozen = dict(fields).get("Status") in ("approved", "applying", "complete")
-    kept = [] if frozen else kept_changes(root, text)
-    ctx = {"root": root, "kept": bool(kept), "kept_paths": kept}
-    if frozen:
-        if validation(text, fields)[0] != "validated":
-            print("Missing or changed approval evidence")
-            return 1
-        ctx["approved"] = approval_routes(design, text)
+    if frozen and validation(text, fields)[0] != "validated":
+        print("Missing or changed approval evidence")
+        return 1
+    saved = read_entries(entries, steer_changes(text), design)
+    result = research_view(design, text, plan, entries, saved, goal, area, root, frozen)
+    if dict(fields).get("Status") == "applying":
+        result["live"] = research_view(design, text, plan, entries, binding(entries, design), goal, area, root, False)
+    filename = fingerprint([goal, cite(area)]) + ".json"
+    save_attempt(design_folder(design) / "scratch" / "research" / filename, result)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    selected = result["answers"]
+    return int(bool(result["gaps"]) or not selected or any(row["decision"] != "verified" for row in selected))
+
+
+def research_view(design, text, plan, entries, among, goal, area, root, frozen):
+    """Keep the approved answer independent of work still to do in the applying design."""
+    ctx = research_context(design, text, root) if not frozen else {
+        "root": root, "kept": False, "kept_paths": (), "approved": approval_routes(design, text)}
     body = carried_forward(frame_parts(text))
     details, issues = [], []
     if body and "**Links:**" in body:
         _, _, issues = linked_research(design, text, plan, question_links(body), details=details, ctx=ctx)
     reports = []
-    for i in research_indexes(design, entries, read_entries(entries, steer_changes(text), design)):
+    for i in research_indexes(design, entries, among):
         kind, number, _ = entries[i]
         path = report_file(design, kind, number)
         if not path.is_file() or stamp_problems(root, text, kind, entries[:i], path):
@@ -3818,15 +4866,28 @@ def show_research(value):
             issues.append("unverified hand-back " + str(path))
             continue
         reports.append((rel_to(path, root), rep))
-    current_support(plan, reports, ctx, frozen=frozen, details=details)
+    work = None
+    if has_research_inputs(reports, design, text) or not frozen and legacy_support_lost(reports, ctx):
+        details.clear()
+        try:
+            work = checked_work(design, text, plan, reports, ctx, frozen=frozen)
+            work.combine({}, details)
+            issues += work.gaps
+        except (OSError, ValueError) as exc:
+            issues.append(str(exc))
+    else:
+        issues += current_support(plan, reports, ctx, frozen=frozen, details=details)
     selected = [row for row in details if row["goal"] == goal and covers(place_of(row["area"]), area)]
     selected = [row for row in selected if not any(row["area"] != other["area"] and
                 covers(place_of(row["area"]), place_of(other["area"])) for other in selected)]
     result = {"answers": selected, "gaps": issues, "frozen": frozen}
-    filename = fingerprint([goal, cite(area)]) + ".json"
-    save_attempt(design_folder(design) / "scratch" / "research" / filename, result)
-    print(json.dumps(result, indent=2, ensure_ascii=False))
-    return int(bool(issues) or not selected or any(row["decision"] != "verified" for row in selected))
+    if work:
+        result.update(work.view())
+        result["handoff"] = work.handoff(goal, area)
+    else:
+        goals = plan["goals"] if not reports and not major_starts(entries) else [goal]
+        result["handoff"] = {"Assignments": [{"Place": cite(area), "Goals": goals}]}
+    return result
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -4039,15 +5100,15 @@ def draft_admissions(value):
 
 
 def fold_verdicts(plan, reports, evidence):
-    for path, rep in reports:
-        for assessment in rep["records"]["Read Assessments"]:
-            area = place_of(assessment.get("Area", ""))
-            if not area:
-                continue
-            for verdict in assessment_verdicts(assessment):
-                goal = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
-                if goal and goal[1]:
-                    evidence[area, goal[1]] = (set(names_of_text(verdict.get("Impact"))), path)
+    """Replay replacements in report order, then fold the surviving questions at each exact pair."""
+    folder = next(((repo_root() / path).parents[2] / "research" / "inputs"
+                   for path, rep in reports if input_mark(rep)), None)
+    history = replay_research(plan, reports, folder)
+    contributions = {}
+    for answer in history.effective():
+        combine_answer(contributions, (answer.area, answer.goal), names_of_text(answer.verdict["Impact"]), answer.path)
+    evidence.update(contributions)
+
 
 
 def at_place(evidence, place):
@@ -4097,9 +5158,8 @@ def beside_records(lines):
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 def write_assessed_areas(value):
     """--write-assessed-areas DESIGN: the frame's Assessed Areas written from the design's research, the prose beside
-    them kept; `Not yet stated.` where every area is declined or no verdict contributes, and nothing written where the
-    research gives no verdict; -> 0, 1 where a question it carries forward is still open or no area is written, 2 where
-    the design takes no such writing."""
+    them kept. A completed retirement clears the last area. Without research, or with only gaps, keep the
+    frame. Return 0 for areas written without gaps, 1 for gaps or no remaining area, 2 for an invalid design."""
     design = design_file(value)
     if design is None:
         return 2
@@ -4114,7 +5174,8 @@ def write_assessed_areas(value):
         return 2
     plan = read_plan(text)
     evidence, _, gaps = admitted_research(design, text, plan)
-    fold_verdicts(plan, research_reports(design, text), evidence)
+    reports = research_reports(design, text)
+    gaps += fold_supported(design, text, plan, reports, evidence)
     declined, lines, count, left = declined_places(text), ["**Records:**"], 0, 0
     for place in sorted({area for area, _ in evidence}, key=cite):
         given = contributions(evidence, place)
@@ -4130,7 +5191,8 @@ def write_assessed_areas(value):
         for goal, (_, paths) in sorted(given.items()):
             lines += ["      - **Goal:** %s \\" % goal, "        **Reports:**"]
             lines += ["          - " + cite((path, None, None)) for path in sorted(report_set(paths))] + [""]
-    if evidence:
+    completed = bool(evidence or reports and not gaps)
+    if completed:
         whole = text.split("\n")
         before, after = beside_records(whole[held.line:held.subtree_ends - 1])
         body = lines if count else [NOT_YET_STATED, ""]
@@ -4139,17 +5201,19 @@ def write_assessed_areas(value):
     for why in sorted(gaps):
         print("  for research: " + why)
     why = ("" if count else ": each area that would change is declined" if left else
-           ": no verdict of the design's research contributes" if evidence else
+           ": no verdict of the design's research contributes" if completed else
            ": the design's research gives no verdict, and its frame stands as it was")
     print("%d assessed area%s written%s\n" % (count, "" if count == 1 else "s", why))
     return 0 if count and not gaps else 1
 
 
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def verdict_lineage(design, text, plan, reports):
     evidence, _, problems = admitted_research(design, text, plan)
-    fold_verdicts(plan, reports, evidence)
+    problems += fold_supported(design, text, plan, reports, evidence)
     locations = {area for area, _ in evidence}
+    left = declined_places(text)
     frame = {}
     for item in records_read(frame_parts(text).get(AREAS)) or []:
         fields = values_of(item)
@@ -4170,13 +5234,14 @@ def verdict_lineage(design, text, plan, reports):
                 problems.append("duplicate or invalid Assessment Source for %s in %s" % (goal, cite(place)))
             sources[goal] = {p[0] for p in paths}
         expected = contributions(evidence, place)
+        if place in left and "changes" in combined_impact(expected):
+            problems.append("declined or handed-on change still in Assessed Areas: " + cite(place))
         if place not in locations or not expected:
             problems.append("no contributing verdict for assessed area " + cite(place))
         if frame[place] != combined_impact(expected):
             problems.append("combined Impact disagrees with the effective verdicts for " + cite(place))
         if sources != {g: report_set(path) for g, (_, path) in expected.items()}:
             problems.append("Assessments must identify every contributing goal and original report for " + cite(place))
-    left = declined_places(text)
     for place in locations:
         impact = combined_impact(own_at(evidence, place))
         if impact and place not in frame and not ("changes" in impact and place in left):
@@ -4209,14 +5274,8 @@ def names_of_text(value):
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def design_problems(design, approval=None, *, for_review=False):
-    """The validation review's checks on one design: its form, its records, the references within it, the lineage from
-    research to its steps and each construct a step's Draft holds. By validating, no goal and no part of its frame may
-    stand not yet stated, nor, past the proposal, a step section.
-
-    They draw only on the document, the reports of the handed-off judgments its log names, but those read_entries
-    leaves out, each earlier report a Question Link carries research from, the canon's declarations of its form and,
-    for a Draft's constructs, the specs as they stand. Any problem a declaration reports counts, so a type that cannot
-    be read stops a stamp."""
+    """Check the document and the research supporting its current validation stage.
+    Include earlier reports reached through Question Links. Report unreadable declarations as validation problems."""
     name, fields, _, text = read_design(design)
     text = review_text(text)
     found = check_form(design) + steer_table_problems()
@@ -6519,7 +7578,7 @@ OWN_SETTLING, DECIDED, CUT_SHORT = "its own settling", "decided", "cut short"
 # @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part
 # the parts a cold agent writes in a review's or a handed-off judgment's report, its Title among them, the parts the
 # builder and the design script write in it, and the parts holding records, each by its type's Plural Name
-REVIEWER_PARTS = ("Title", "Reading", GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks",
+REVIEWER_PARTS = ("Title", "Reading", GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", COMPARISONS, "Read Assessments", "Traces", "Builder Checks",
                   "Delivery Records")
 # the one part of a review's report both hands write: its reviewer's Searches, and the builder's after them
 SEARCHES_PART = "Searches"
@@ -6527,7 +7586,7 @@ BUILDER_PARTS = ("Hand-back", "Script Output", "Causes", "Settlement")
 HAND_BACK = "Hand-back"
 # a Hand-back line: a part's name and the fingerprint of its text, and, for a review's Searches, the lines it covers
 FINGERPRINT = re.compile(r"^- (?P<part>[A-Z][A-Za-z -]*?): (?P<sha>[0-9a-f]{64})(?:, (?P<n>\d+) lines)?$")
-RECORD_PARTS = (GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks",
+RECORD_PARTS = (GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", COMPARISONS, "Read Assessments", "Traces", "Builder Checks",
                 "Delivery Records", "Causes")
 # @canon-spec specs/methodology/working-files/checks-report/finding.md § Finding
 # a Finding's fields naming the parts of the design it bears on, by their Names, and the one citing the rules it breaks
@@ -6577,6 +7636,8 @@ COUNTED = {"Design Flaws": "design flaw", "Implementation Flaws": "implementatio
 # @canon-spec specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record
 # @canon-spec specs/methodology/working-files/checks-report/finding.md § Finding
 # @canon-spec specs/methodology/working-files/checks-report/finding.md § Report Evidence
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading
 # @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
 # @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields
 # @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields
@@ -6589,11 +7650,14 @@ COUNTED = {"Design Flaws": "design flaw", "Implementation Flaws": "implementatio
 PLACE_FIELDS = {"Reading": ("Reads",), "Settlement": ("Earlier Reports", "Settling Reads"),
                 "Reviewer Readings": ("Collecting Reads", "Earlier Reports", "Weighing Reads"),
                 "Findings": (BROKEN_RULES,), "Report Evidence Items": ("Places",),
+                COMPARISONS: ("Area",), "Questions for Reading": ("Place",),
                 "Searches": ("Places",), "Read Assessments": ("Area",), "Builder Checks": ("Places Checked",),
                 "Delivery Records": ("Places",),
                 "Causes": ("Conflicting Steers",), "Misses": ("Place", "Reads"),
                 "Settlements": ("Justifying Rules", CONFIRMED_BY), "Changed Places": ("Place", "Follows")}
-ONE_PLACE = {("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows"),
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading
+ONE_PLACE = {(COMPARISONS, "Area"), ("Questions for Reading", "Place"), ("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows"),
              ("Settlements", CONFIRMED_BY)}
 NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settlement", "Settling Reads"),
              ("Reviewer Readings", "Collecting Reads"),
@@ -6842,9 +7906,16 @@ def places_problems(rep, types, taken_up=frozenset()):
 
 # @canon-spec specs/methodology/working-files/value-holding-places.md § A Value Holding Places
 def report_places(rep, taken_up=frozenset()):
-    """-> [(place, the key of the Search holding it or None)]: each place a report's values holding places cite, in
-    every part, a value standing at a line taken_up gives passed over."""
+    """Collect live citations and their search keys. An assigned historical identifier belongs to its
+    own comparison only. Exempt its Reads entry only when no current comparison needs that place."""
     out = []
+    comparisons = rep["records"].get(COMPARISONS, [])
+    def historical(row):
+        return row.get("Result") == "no reading" or row.get("Source") == "none"
+
+    retired = {place_of(row["Area"]) for row in comparisons if row.get("Area") and historical(row)}
+    live = {place_of(row["Area"]) for row in comparisons if row.get("Area") and not historical(row)}
+    historical_reads = retired - live
 
     def walk(plural, recs, search=None):
         for rec in recs:
@@ -6857,13 +7928,16 @@ def report_places(rep, taken_up=frozenset()):
                     if held:
                         walk(held[0], value, key_of)
                 elif key in PLACE_FIELDS.get(plural, ()) and line not in taken_up:
+                    if plural == COMPARISONS and key == "Area" and historical(as_record(rec)):
+                        continue
                     out.extend((p, key_of) for p in place_list(value))
     for plural, recs in rep["raw"].items():
         walk(plural, recs)
     for part, fields in rep["blocks"].items():
         for f in fields:
             if f["key"] in PLACE_FIELDS.get(part, ()) and f["line"] not in taken_up:
-                out.extend((p, None) for p in place_list(record_types.value_of(f)))
+                out.extend((p, None) for p in place_list(record_types.value_of(f))
+                           if part != "Reading" or f["key"] != OWN_READING or p not in historical_reads)
     return out
 
 
@@ -7257,7 +8331,7 @@ def form_problems(rep, ctx, types, parts):
     earlier = ctx.get("written_before", ())
     keys = [f["key"] for f in rep["blocks"].get("Reading", [])]
     want = [READ_VERSION, REVIEW_READING if review else OWN_READING]
-    if "Assignments" in keys or "Read Assessments" in held and reviewer:
+    if "Assignments" in keys or ("Read Assessments" in held or COMPARISONS in held) and reviewer:
         if reviewer or "Research Scope" in keys:
             want.append("Research Scope")
         want.append("Assignments")
@@ -10457,12 +11531,9 @@ def run_search(s, ctx):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/search.md § Search
-EXACT_DEFAULT = "false"   # the default value the canon's Search record gives its Exact, read where a Search holds none
-
-
 def asked_exact(s, historical=False):
     """Whether a Search by terms was asked for exact: its Exact "true", a Search holding none read as its default."""
-    value = s.get("Exact", EXACT_DEFAULT)
+    value = s["Exact"] if "Exact" in s else report_types()["Searches"]["defaults"]["Exact"]
     return value == "true" or (historical and value == "yes")
 
 
@@ -10580,27 +11651,26 @@ def search_matches(s, ctx):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § Research Assignment
 def reads_assessed_problems(rep, ctx):
-    """-> [(rule, message)] of a report whose Reading holds Assignments or that holds Read Assessments. Its assignments
-    are each a place with its goals, given once, a place its Reads hold and, in the initial sweep, every goal's; and
-    its Research Scope names the sweep it is. Each Read Assessment's Area is a file or a section, given once, its
-    verdicts one for each goal the assignments or the Searches' matches give the place, each Context verified. Each
-    place its Reads hold, the design document aside, lies in an Area and has goals assigned, and each assigned goal
-    has its verdict. The matches themselves are held over the union of the binding research, by
-    research-covers-its-matches. These parts are a cold agent's, held as its report is handed back and as it is taken
-    up, and by no check after, where ctx["taken_up"] gives their lines."""
+    """Check the returned assessments and comparisons against the assigned places and goals."""
     assessed = [a for a in rep["records"]["Read Assessments"] if a["_line"] not in ctx["taken_up"]]
     fields = {f["key"]: record_types.value_of(f) for f in rep["blocks"].get("Reading", [])}
     if ctx["taken_up"] or not assessed and "Assignments" not in fields:
         return []
     reads = place_list(fields.get(OWN_READING, ""))
-    assignments = {}
+    assignments, compare_only = {}, {}
     out = []
     rule = ctx["rule"]("Read Assessments")
     direct = fields.get("Assignments", "")
     if not isinstance(direct, list) and str(direct).strip("\x60") != "none":
         out.append((rule, "research Reading must give the assigned places and goals"))
+    order = [field[0] for field in report_types()["Assignments"]["table"]]
     for item in direct if isinstance(direct, list) else []:
+        keys = [key for key, _, _ in item]
+        if keys != [key for key in order if key in keys]:
+            out.append((rule, "unexpected, repeated or misplaced field in a research assignment"))
+            continue
         rec = as_record(item)
         place = place_of(rec.get("Place", ""))
         goals = names_of_text(rec.get("Goals", ""))
@@ -10608,6 +11678,10 @@ def reads_assessed_problems(rep, ctx):
             out.append((rule, "invalid or duplicate direct research assignment"))
             continue
         assignments[place] = set(goals)
+        only = names_of_text(rec.get("Comparison Only", ""))
+        if len(only) != len(set(only)) or not set(only) <= set(goals):
+            out.append((rule, "comparison goals must belong to their assignment at " + cite(place)))
+        compare_only[place] = set(only)
     plan = read_plan(ctx["design_text"])
     named_goals = set(plan["goals"])
     prior = research_indexes(ctx["design_path"], ctx["entries"], binding(ctx["entries"], ctx["design_path"]))
@@ -10655,19 +11729,28 @@ def reads_assessed_problems(rep, ctx):
                     assigned.update(search_goals)
             for g in sorted(set(goals) - assigned):
                 out.append((rule, "%s has an unassigned verdict for %s" % (cite(p), g)))
+    comparisons = set()
+    for row in rep["records"][COMPARISONS]:
+        p, goal = place_of(row.get("Area", "")), row.get("Goal")
+        if goal not in assignments.get(p, ()) or goal not in named_goals:
+            out.append((rule, "unassigned change comparison " + str(row.get("Comparison"))))
+        else:
+            comparisons.add((p, goal))
     for p in reads:
         if p[0] == ctx["design_rel"]:
             continue
-        if not any(covers(area, p) for area in areas):
-            out.append((rule, "%s, a place its Reads hold, lies within no Read Assessment's Area" % cite(p)))
+        if not covered(areas, p) and not any(area == p for area, _ in comparisons):
+            out.append((rule, "%s, a place its Reads hold, lies within no Read Assessment's Area or assigned comparison" % cite(p)))
         if p not in assignments and p not in matches and not any(covers(p, hit) for hit in matches):
             out.append((rule, "%s has no assigned goals" % cite(p)))
-    # Search matches can be shared between reports. Direct reads must be answered in this hand-back.
     for p, assigned in assignments.items():
-        if p[0] == ctx["design_rel"] or p not in reads and not covered(areas, p):
+        if p[0] == ctx["design_rel"]:
             continue
         for goal in sorted(assigned):
-            if not any(covers(area, p) and goal in goals for area, goals in areas.items()):
+            if goal in compare_only[p]:
+                if initial or (p, goal) not in comparisons:
+                    out.append((rule, "%s lacks an eligible focused comparison for %s" % (cite(p), goal)))
+            elif not any(covers(area, p) and goal in goals for area, goals in areas.items()):
                 out.append((rule, "%s lacks a verdict for %s" % (cite(p), goal)))
     return out
 
@@ -11504,7 +12587,7 @@ def earlier_paths(rep):
 
 
 def research_report(rep):
-    return bool(rep["records"].get("Read Assessments") or
+    return bool(rep["records"].get("Read Assessments") or rep["records"].get(COMPARISONS) or
                 any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", [])))
 
 
@@ -11530,15 +12613,11 @@ def assessment_verdicts(assessment):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
 def cause_problems(rep, ctx, design, entries, named):
-    """-> [(rule, message)]: in a research report as its cold agent hands it back and as the builder takes it up, each
-    Read Assessment assessing again an Area a binding research report the log holds already assesses, holding no
-    Assessed Again For, or naming a cause that earlier report could have weighed: a set counts where its steer entry
-    stands after the earlier report's entry or its version is past the version the earlier report read, and a finding
-    where it is of a report the earlier report's Earlier Reports does not name, read from the report it names, one a
-    check's entry of the current major version names or one standing in the design's folder that no entry names yet,
-    the round being settled, the report's own Earlier Reports being the builder's part and not yet written. Two reports
-    overlap on the same Area alone. The Read Assessments are a cold agent's, so no check after the take-up asks this."""
+    """Check first and repeated verdicts against eligible earlier answers. For a comparison or direct loss,
+    replay verifies each assignment against its protected source. For ordinary replacements verify the
+    timing of a steer or eligible finding against every earlier report the verdict supersedes."""
     if ctx["kind"] != JUDGMENT or not rep["records"]["Read Assessments"]:
         return []
     root, by_area = ctx["root"], {}
@@ -11562,55 +12641,60 @@ def cause_problems(rep, ctx, design, entries, named):
                     if identity:
                         by_area[place_key(p), identity[0]] = [(i, rel_to(report_file(design, k, n), root), erep)]
     out = []
+    findings = research_findings(design, ctx["design_text"], root, entries, named)
+
+    table = draft_decision_table("Of a Report Holding Read Assessments",
+                                 "specs/methodology/working-files/checks-report/what-the-design-script-checks.md", level=3)
 
     def why_not(cause, i, epath, erep):
         steer = re.fullmatch(r"steer-(\d+)", cause)
+        later = qualifies = available = False
         if steer:
             j = next((x for x, e in enumerate(entries) if e[0] == "steer" and e[1] == int(steer.group(1))), None)
             if j is None:
                 return "names %s, a set's entry the design's log does not hold" % cause
             read_at = report_version(erep) or entry_version(entries[i])
-            if j > i or entry_version(entries[j]) > read_at:
-                return None
-            return ("names %s, a set %s could have weighed: its entry stands before that report's, and its version is not "
-                    "past the version that report read" % (cause, epath))
-        place = place_of(reading.code_span(cause.strip("`")))
-        if not place or place[1] != "Findings" or not (place[2] or "").startswith("Finding: "):
-            return "names %s, neither a set's steer entry nor a finding cited as a place" % cause
-        fpath, key = place[0], place[2][len("Finding: "):]
-        source = named.get(fpath)
-        if source is None and fpath.startswith(ctx["folder"]) and (Path(root) / fpath).is_file():
-            source = read_report(read(Path(root) / fpath))
-        if source is None:
-            return ("names a finding of %s, a report no check's entry of the design's current major version names and "
-                    "none standing in the design's folder" % fpath)
-        if key not in {f.get("Finding") for f in source["records"]["Findings"]}:
-            return "names Finding %s, which %s does not hold" % (key, fpath)
-        if fpath == epath or fpath in earlier_paths(erep):
-            return "names a finding of %s, which %s could have weighed, its Earlier Reports naming it" % (fpath, epath)
-        return None
+            later = j > i or entry_version(entries[j]) > read_at
+            refusal = ("names %s, a set %s could have weighed: its entry stands before that report's, and its version "
+                       "is not past the version that report read" % (cause, epath))
+        else:
+            place = place_of(reading.code_span(cause.strip("`")))
+            if not place or place[1] != "Findings" or not (place[2] or "").startswith("Finding: "):
+                return "names %s, neither a set's steer entry nor a finding cited as a place" % cause
+            fpath, key = place[0], place[2][len("Finding: "):]
+            qualifies = (fpath, key) in findings
+            available = fpath == epath or fpath in earlier_paths(erep)
+            refusal = ("names a finding of %s, which %s could have weighed, its Earlier Reports naming it" % (fpath, epath)
+                       if qualifies else "names no qualifying finding of a current check or returned round: %s, %s" %
+                       (fpath, key))
+        facts = {"Steer?": bool(steer), "Later steer?": later,
+                 "Qualifying finding?": qualifies, "Already available?": available}
+        return None if constructs.evaluate(*table, ["Cause counts?"], facts)["Cause counts?"] == "true" else refusal
 
-    pairs = [(area, v) for area in rep["records"]["Read Assessments"] for v in assessment_verdicts(area)]
-    for a, verdict in pairs:
-        p = place_of(a.get("Area", ""))
-        identity = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
-        earlier = by_area.get((place_key(p), identity[0]), []) if p and identity else []
-        if not earlier:
-            if ASSESSED_AGAIN_FOR in verdict:
-                out.append((ctx["rule"]("Read Assessments"), "a first verdict cannot name a replacement cause"))
-            continue
-        where = "Read Assessment %s" % cite(p)
-        cause = verdict.get(ASSESSED_AGAIN_FOR, "").strip().strip("`")
-        if not cause:
-            out.append((CAUSE_RULE, "%s assesses again an Area %s already assess%s, and names no cause in its %s"
-                        % (where, ", ".join(e[1] for e in earlier), "es" if len(earlier) == 1 else "", ASSESSED_AGAIN_FOR)))
-            continue
-        out += [(CAUSE_RULE, "%s %s" % (where, why)) for why in dict.fromkeys(
-            why_not(cause, i, epath, erep) for i, epath, erep in earlier) if why]
+    for assessment in rep["records"]["Read Assessments"]:
+        area = place_of(assessment.get("Area", ""))
+        for verdict in assessment_verdicts(assessment):
+            cause = verdict.get(ASSESSED_AGAIN_FOR, "").strip().strip("`")
+            if "Answers" in verdict or cause.startswith("loss-"):
+                if not modern_research(rep):
+                    out.append((CAUSE_RULE, "an assigned answer requires a research assignment"))
+                continue
+            identity = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
+            earlier = by_area.get((place_key(area), identity[0]), []) if area and identity else []
+            if not earlier:
+                if ASSESSED_AGAIN_FOR in verdict:
+                    out.append((ctx["rule"]("Read Assessments"), "a first verdict cannot name a replacement cause"))
+            elif not cause:
+                out.append((CAUSE_RULE, "Read Assessment %s assesses again an Area %s already assess%s, and names no cause in its %s"
+                            % (cite(area), ", ".join(e[1] for e in earlier), "es" if len(earlier) == 1 else "", ASSESSED_AGAIN_FOR)))
+            else:
+                reasons = dict.fromkeys(why_not(cause, *entry) for entry in earlier)
+                out += [(CAUSE_RULE, "Read Assessment %s %s" % (cite(area), why)) for why in reasons if why]
     return out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § The Research Read Together
 def coverage_due(design, kind, entries):
     """Whether the entry of a check of this kind, appended after these, sits where the binding research is read
     together: the builder's first check after research is taken in, other than a handed-off judgment's, a round whose
@@ -11642,23 +12726,36 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
         evidence, renewed, issues = linked_research(design, design_text, plan, question_links(body), ctx=ctx)
     else:
         evidence, renewed, issues = admitted_research(design, design_text, plan)
-    if not reports and not renewed:
+    if not reports and not renewed and not has_research_inputs(reports, design, design_text):
         return [(RESEARCH_COVERS_RULE, issue) for issue in issues]
-    fold_verdicts(plan, reports, evidence)
-    out, seen = [(RESEARCH_COVERS_RULE, issue) for issue in issues], set()
-    if "kept_paths" not in ctx:  # preserve the actual paths as well as the search target switch
+    if "kept_paths" not in ctx:
         ctx["kept_paths"] = kept_changes(root, design_text) if ctx.get("kept") else ()
-    out.extend((RESEARCH_COVERS_RULE, issue) for issue in current_support(plan, reports, ctx))
+    if has_research_inputs(reports, design, design_text):
+        try:
+            work = checked_work(design, design_text, plan, reports, ctx, approval=approval)
+            evidence.clear()
+            work.combine(evidence)
+            issues += work.gaps
+            ctx["discovery_covers"] = work.covers_match
+        except (OSError, ValueError) as exc:
+            issues.append(str(exc))
+    else:
+        fold_verdicts(plan, reports, evidence)
+        issues += current_support(plan, reports, ctx)
+    out, seen = [(RESEARCH_COVERS_RULE, issue) for issue in issues], set()
     historical = [(path, rep, rep["records"]["Searches"]) for path, rep in reports]
     for path, rep, searches in historical + [(path, None, [search]) for path, search in renewed]:
         for s in searches:
-            if logged_form(s):
-                matched = search_matches(s, ctx)
-                gave, verb = [] if isinstance(matched, re.error) else matched, "matches in"
-            elif navigation(s):
+            if navigation(s):
                 continue
+            if logged_form(s):
+                gave, verb = search_matches(s, ctx), "matches in"
+                if isinstance(gave, re.error):
+                    out.append((RESEARCH_COVERS_RULE, "Invalid historical search in %s: %s" % (path, gave)))
+                    continue
             elif unquoted(s.get("Kind", "")) == MEANING and not requested_window(s):
-                # Historical rankings establish no new request bounds.
+                out.append((RESEARCH_COVERS_RULE, "Missing Requested Window for historical search %s of %s" %
+                            (s.get("Search", ""), path)))
                 gave, verb = place_list(s.get("Places", "")), "holds"
             elif search_target(s)[0] == WORKING_FILES_TARGET and rep and not modern_research(rep):
                 continue
@@ -11676,7 +12773,8 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 for name in names_of_text(s.get("Goals")):
                     resolved = resolve_report_name(plan, "goal", name, report_version(rep)) if rep else (name, name)
                     goal = resolved[1] if resolved else name
-                    if not goal or goal in at_place(evidence, p) or (place_key(p), goal) in seen:
+                    if (not goal or goal in at_place(evidence, p) or (place_key(p), goal) in seen
+                            or "discovery_covers" in ctx and ctx["discovery_covers"](goal, p, s)):
                         continue
                     seen.add((place_key(p), goal))
                     out.append((RESEARCH_COVERS_RULE, "Search %s of %s %s %s, which no binding research report's "
@@ -11711,7 +12809,8 @@ def citer_gaps(evidence, ctx, includes):
             if place[0] == ctx["design_rel"] or not includes(place[0]) or (place, goal) in seen:
                 continue
             seen.add((place, goal))
-            if goal not in at_place(evidence, place):
+            if goal not in at_place(evidence, place) and not (
+                    "discovery_covers" in ctx and ctx["discovery_covers"](goal, place, search)):
                 yield "citer %s of %s needs coverage for %s" % (cite(place), cite(area), goal)
 
 
@@ -11979,7 +13078,8 @@ def held_both_ways(names, rows):
     return out
 
 
-# the columns of a skill's table of checks naming the sections each check enforces
+# @canon-spec specs/methodology/audit-script-checks.md § Audit Script Checks
+# @canon-spec specs/methodology/code-reading-checks.md § Code Reading Checks
 ENFORCING_COLUMNS = ("Section", "Enforces")
 
 
@@ -12969,11 +14069,9 @@ def report_of(value):
 
 
 def check_handed_back(value):
-    """--check-handed-back REPORT: a review's report, before its settlement, or a handed-off judgment's, before the builder
-    takes it in, the cold agent's part held to its form, its Searches run again, each place it read assessed where it
-    holds Read Assessments, each marked Finding anchored in the design, each key it cites, a Finding's Lands On among
-    them, naming a record a report of the design's current major version holds; writes no file; -> 1 where it reports, 0 where
-    it reports nothing, 2 for a usage error."""
+    """Check the cold part of a review or research report before settlement. Replay searches,
+    validate findings and assignment coverage, and display changes to earlier contributions.
+    Write no file. Return 0 on success, 1 for problems or 2 for an invalid invocation."""
     root = repo_root()
     found = report_of(value) if Path(value).is_file() else None
     if found is None or found[1] not in REVIEWS + (JUDGMENT,):
@@ -12984,32 +14082,62 @@ def check_handed_back(value):
     design_text = read(design).replace("\r\n", "\n")
     rep = read_report(read(Path(value)))
     issues = handed_back_problems(root, design, kind, n, value)
-    if not issues and rep["records"]["Read Assessments"]:
+    if not issues and (rep["records"]["Read Assessments"] or rep["records"][COMPARISONS]):
         show_replacements(design, design_text, rep, rel_to(value, root))
     return report("check-handed-back " + rel_to(value, root), issues)
 
 
 def show_replacements(design, text, candidate, path):
+    """Describe every change to a contribution, including a retirement or a split completed later."""
     plan = read_plan(text)
     evidence, _, _ = admitted_research(design, text, plan)
     entries = log_entries(text)
     reports = [(rel_to(report_file(design, entries[i][0], entries[i][1]), repo_root()),
-                load_report(design, entries[i][0], entries[i][1])) for i in binding(entries, design) if entries[i][0] == JUDGMENT]
-    fold_verdicts(plan, reports, evidence)
-    previous = evidence.copy()
-    fold_verdicts(plan, [(path, candidate)], evidence)
-    for (area, goal), (impact, report_path) in evidence.items():
-        before = previous.get((area, goal))
-        if before and before != (impact, report_path):
-            print("%s for %s: %s in %s -> %s in %s" % (
-                cite(area), goal, ", ".join(sorted(before[0])), before[1], ", ".join(sorted(impact)), report_path))
-    for area in {a for a, _ in evidence}:
+                load_report(design, entries[i][0], entries[i][1])) for i in binding(entries, design)
+               if entries[i][0] == JUDGMENT]
+
+    def collect(answers):
+        result = {}
+        for answer in answers:
+            combine_answer(result, (answer.area, answer.goal), names_of_text(answer.verdict["Impact"]), answer.path)
+        return result
+
+    def describe(item):
+        if item is None:
+            return "no contribution"
+        impacts, sources = item
+        return ", ".join(sorted(impacts)) + " in " + ", ".join(sorted(report_set(sources)))
+
+    if has_research_inputs(reports, design, text):
+        history = research_history(design, text, plan, reports)
+        previous = collect(history.answers.values()) or evidence.copy()
+        if input_mark(candidate):
+            replay_research(plan, [(path, candidate)], input_folder(design), history)
+        else:
+            ctx = research_context(design, text, repo_root())
+            work = research_work(design, text, history, ctx, candidate=(path, candidate))
+            work.assign(path, candidate)
+        evidence = collect(history.effective())
+        for task in sorted(history.open.values(), key=lambda t: t.key()):
+            for ref in sorted(task.missing()):
+                print("still due for %s at %s: %s" % (task.goal, cite(task.area), ref))
+    else:
+        fold_verdicts(plan, reports, evidence)
+        previous = evidence.copy()
+        fold_verdicts(plan, [(path, candidate)], evidence)
+    pairs = previous.keys() | evidence.keys()
+    for area, goal in sorted(pairs, key=lambda pair: (cite(pair[0]), pair[1])):
+        before, after = previous.get((area, goal)), evidence.get((area, goal))
+        if before and before != after:
+            print("%s for %s: %s -> %s" % (cite(area), goal, describe(before), describe(after)))
+    for area in sorted({a for a, _ in pairs}, key=cite):
         old = set().union(*(v[0] for v in at_place(previous, area).values())) - {"none"}
         new = set().union(*(v[0] for v in at_place(evidence, area).values())) - {"none"}
         if old - new:
             print("%s loses %s" % (cite(area), ", ".join(sorted(old - new))))
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def handed_back_problems(root, design, kind, n, value):
     """-> [(rule, message)]: a review's or a handed-off judgment's report as its cold agent hands it back or the
@@ -13029,6 +14157,13 @@ def handed_back_problems(root, design, kind, n, value):
         problems += reads_assessed_problems(rep, ctx) + anchor_problems(rep, ctx)
         problems += key_problems(rep, ctx, named, handed_back=True)
         problems += cause_problems(rep, ctx, design, ctx["entries"], named)
+        if rep["records"][COMPARISONS] and (kind != JUDGMENT or not modern_research(rep)):
+            problems.append((CAUSE_RULE, "a comparison requires a research assignment"))
+        elif not problems and kind == JUDGMENT and modern_research(rep):
+            try:
+                check_research_return(design, rel_to(value, root), rep)
+            except (OSError, ValueError) as exc:
+                problems.append((CAUSE_RULE, str(exc)))
         problems += [(COLD_PARTS_KEPT, "a part its cold agent does not write, the builder's or the design script's: " + p)
                      for p, _ in rep["parts"] if p in BUILDER_PARTS]
     return problems
@@ -13152,7 +14287,7 @@ def cold_parts_problems(rep, kind):
     lines = [line.strip() for line in texts[HAND_BACK][1:] if line.strip()]
     held = {m["part"] for m in map(FINGERPRINT.match, lines) if m}
     out = [(COLD_PARTS_KEPT, "a Hand-back line that is no part's fingerprint: " + line) for line in lines
-           if not FINGERPRINT.match(line) and not (kind == JUDGMENT and EVIDENCE_MARK.fullmatch(line))]
+           if not FINGERPRINT.match(line) and not (kind == JUDGMENT and (EVIDENCE_MARK.fullmatch(line) or INPUT_MARK.fullmatch(line)))]
     out += unmatched_cold_parts(texts)
     for p in texts:
         if p in REVIEWER_PARTS and p not in held and not (p == SEARCHES_PART and kind in REVIEWS):
@@ -13224,10 +14359,20 @@ def take_up_report(value):
         return report("take-up-report, not taken up " + rel_to(value, root), problems)
     text = read(Path(value)).replace("\r\n", "\n").rstrip("\n")
     candidate = read_report(text)
-    if candidate["records"]["Read Assessments"]:
-        show_replacements(design, read(design), candidate, rel_to(value, root))
+    if candidate["records"]["Read Assessments"] or candidate["records"][COMPARISONS]:
+        try:
+            show_replacements(design, read(design), candidate, rel_to(value, root))
+        except (OSError, ValueError) as exc:
+            return report("take-up-report, not taken up " + rel_to(value, root), [(CAUSE_RULE, str(exc))])
     kept = kept_changes(root, read(design)) if kind == JUDGMENT else []
-    Path(value).write_text(text + "\n\n" + "\n".join(hand_back_part(text, kind, root, kept)) + "\n", encoding="utf-8")
+    hand_back = hand_back_part(text, kind, root, kept)
+    if kind == JUDGMENT and modern_research(candidate):
+        try:
+            key = check_research_return(design, rel_to(value, root), candidate, publish=True)
+        except (OSError, ValueError) as exc:
+            return report("take-up-report, not taken up " + rel_to(value, root), [(CAUSE_RULE, str(exc))])
+        hand_back.append("- Research inputs = " + key)
+    Path(value).write_text(text + "\n\n" + "\n".join(hand_back) + "\n", encoding="utf-8")
     return report("take-up-report " + rel_to(value, root), [])
 
 
@@ -14215,7 +15360,7 @@ FLAGS = (
     ("--check-activities", "DESIGN", check_activities,
      "show frame agreement and drafting, and report missing activity evidence and an earlier validation with no entry of its outcome, which --check-design or --stamp-validation records before it validates; writes no file"),
     ("--check-design", "DESIGN", check_design,
-     "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the citations it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/design-document/design-documents-checks.md § A Design Document's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
+     "validate the document against its form, records, references, research lineage and drafts without stamping it. Follow binding research and links to original reports in earlier major versions under working-files/design-document/design-documents-checks.md § A Design Document's Checks"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-workstack", "PLANS_DIR", show_workstack,
@@ -14249,7 +15394,7 @@ FLAGS = (
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
      "append a design log entry with its sequence number, UTC time and version. Checks take counts and version from their stamped reports at reports/<kind>/{n}.md. For audit-requested supply Audit, an unused Audit Report and, for a specs run of either kind, Settled Sub-scopes. Supply Audit Kind=targeted or full. For audit-completed, audit-failed, audit-interrupted and audit-triaged supply Request=audit-requested-N. The script takes Audit and Audit Report from that request. A triage also takes Model, Effort and Led To. For audit-bypass supply Audit. Refuses invalid fields, out-of-order audit events, stale report stamps, malformed observations and work blocked by the design's state or dependencies. Runs no tests"),
     ("--check-handed-back", "REPORT", check_handed_back,
-     "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
+     "check a returned review or research report without writing it. Check the cold agent's parts, searches, findings and references. Check full readings and comparison-only assignments separately and show changed contributions before take-up"),
     ("--take-up-report", "REPORT", take_up_report,
      "take up a review's or a handed-off judgment's report its cold agent handed back, as working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow has it: the hand-back check run again and, where it passes, the report's Hand-back part written, a fingerprint of each part the cold agent wrote; where it reports, nothing is written and the report goes back to its cold agent"),
     ("--check-settled-report", "REPORT", check_settled_report,
@@ -14261,7 +15406,7 @@ FLAGS = (
     ("--write-assessed-areas", "DESIGN", write_assessed_areas,
      "write the Assessed Areas of a design's frame from the reports of its research and the earlier research it carries forward, in place of those the frame holds, the prose beside them kept: each area with a contributing verdict of its own, its combined Impact, and each contributing goal with its reports; leave out an area holding changes that an item of the Out of Scope or of the Impact on the Application Specs names; write `Not yet stated.` where no area is left; list each carried question still wanting research; refuses a design that is not in-progress; the builder runs it at framing, once its research is taken up"),
     ("--show-research", "DESIGN GOAL PLACE", show_research,
-     "rebuild and display the original evidence behind one judgment"),
+     "display evidence for one judgment, or use DESIGN @brief SELECTION to print a research brief for a JSON selection"),
     ("--show-reach", "DESIGN", show_reach,
      "list each line of an operative file holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the steps' bound, found by the search the skills share, at the last commit while a design's uncommitted changes are kept; the builder runs it at drafting"),
     ("--check-retired-wording", "DESIGN", check_retired_wording,
@@ -14279,7 +15424,7 @@ FLAGS = (
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-tests", "[FILE ...]", check_tests,
-     "decide the tests the given files reach, run only the cases still due, and check the tests' placement and their coverage of actions and Script Checks; a case that passed on inputs that still match is verified against its original JUnit report and not run again; each fresh result is read from its test file's JUnit output, and the combined report.xml is written in the assigned output folder; given no file, use the audit assignment if SPEC_OF_RECORD_AUDIT_REPORT is set, otherwise the changes against the last commit, the working files aside; a file the change deleted counts as changed; refuse, before any test runs, a working file and a path naming neither a regular file of the project nor such a change; name each script whose tests it ran and the changed files it ran them for; fails where a test fails, a set cannot be run or a check reports; --stamp-settled-report runs it over the design's changes as it validates an applied self-review"),
+     "select and run script tests and check their placement and coverage. Verify eligible passes against their original JUnit output. A fresh run or a later attempt can require a rerun. Combine selected results in report.xml and list the scripts and changes they cover. With no files, use the audit assignment when SPEC_OF_RECORD_AUDIT_REPORT is set, otherwise changes since the last commit, or the saved apply copy without a commit, or all files without either. Exclude working files and include deletions. Refuse an explicit working file or unknown path. Fail on a failed case, unavailable suite or check problem. Applied self-review stamping runs this check over the design's changes"),
     ("--show-test-coverage", "", show_test_coverage,
      "show, for every script of the skills, each action it states and each Script Check it carries out that no test holds where it passes, or none where it reports, a script holding no tests among them, and say of a script stating no actions in the form the tests' rule gives that its actions cannot be read; runs no test and fails nothing for what it shows"),
     ("--show-test-times", "", show_test_times,

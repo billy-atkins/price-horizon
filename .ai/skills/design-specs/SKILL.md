@@ -313,6 +313,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --draft-admissions <design-document> <old-goal>=<new-goal> ...
     python .ai/skills/design-specs/scripts/design-specs.py --write-assessed-areas <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --show-research <design-document> <goal> "<place>"
+    python .ai/skills/design-specs/scripts/design-specs.py --show-research <design-document> "@brief" <selection-file>
     python .ai/skills/design-specs/scripts/design-specs.py --show-reach <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --check-retired-wording <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --check-changed-files <design-document>
@@ -331,56 +332,77 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
 
 The script's actions are the code the skills share in `.ai/skills/lib/design_documents.py`, and its `--help` gives them. `.ai/skills/implement-specs/` runs that code through its own entry script too. The script cannot tell you a design is right. It tells you the design holds together and cites what is there, which is a cheaper thing to be wrong about.
 
-**The design document.** These actions read one design, or the workstack the designs draw:
-- `--check-design-form` holds a design to its form alone, by the Form, Records and References checks of `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`, whatever of it is still unwritten.
-- `--check-design` is the validation review. It makes every check of `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`. It reads the reports `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § The Research the Validation Reads` names. Any problem it reports counts, whatever it is filed under.
-- `--stamp-validation` runs `--check-design` and, where that finds nothing but the stamp's own absence, writes the stamp `specs/methodology/working-files/stamp.md § A Stamp` sets. It stamps no design whose goals, frame or steps are not yet written, and none standing in no plans folder. It leaves a current stamp as it is, so the stamp's date stays that of the review that earned it. Every check it stamps on is the script's own, so a stamp vouches for nothing a reader had to judge.
-- `--show-validation` prints a design's stamped hash, its hash as it stands, and whether it is validated, stale or never stamped. The script compares the hashes, and they are never compared by hand.
-- `--check-scope` checks every place a step's What names, and every directory it names as created under, against the bound `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` gives the design's Scope. It reports a working file a What names, whatever the Scope.
-- `--show-dependents` lists every part of a design naming or citing the part named, in the order `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts` gives a change. It writes no file and decides nothing.
-- `--rename-part` writes a goal's or a step Objective's new Name wherever the design's plan names the part, once the design's Name Bindings hold the rename, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding` has it recorded. It lists each line of the plan still holding the old Name, for you to read.
-- `--check-design-names` reports what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` has it report. It lists beside that each unfinished design the design names. `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` says what each name means.
-- `--free-design` writes what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` gives, and refuses a design whose Status is no state.
-- `--show-design` shows one design's header and goals, and nothing else of it. It takes a file, or a name as a Depends On Designs gives it. It names each field missing or not valid, and shows nothing of a design standing in no plans folder.
-- `--show-workstack` draws the tree of the designs standing in the plans folders. It marks each as blocked, waiting to be freed, validated or stale, and counts the kept observations whose Triage is open. It lists the designs ready to work, the one the most designs wait on first. It lists apart the blocked ones, those whose Status is no state, and each finished design not yet archived. It prints a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named. The action refuses a directory that is no plans folder.
-- `--check-workstack` reads the same designs. It reports a header field out of its form, an approved or applying design naming an unfinished one, and a loop in Depends On Designs or Spawned By. A finished or gone name is `--check-design-names`'s to report.
-- `--archive-design` archives one finished design, or refuses it, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived` decides.
-- `--find-brief` finds the brief a reference names, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` has it.
-- `--archive-brief` archives a brief the user chose to archive, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs` has it.
+**Design documents.**
+
+**Table Name:** Design Documents \
+**Reference Key:** Action \
+**Required:** Effect
+
+| Action | Effect | Why |
+|---|---|---|
+| `--check-design-form` | Checks Form, Records and References for the current validation stage. It also checks Drafts and Draft Places under `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`. | |
+| `--check-design` | Is the validation review. It makes every check of `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`. It reads the reports `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § The Research the Validation Reads` names. Any problem it reports counts, whatever it is filed under. | |
+| `--stamp-validation` | Checks the design for approval and handles its stamp under `§ Verifying a proposal § Validation Stamp Decision`. The stamp covers the script's checks alone. | |
+| `--show-validation` | Prints a design's stamped hash, its hash as it stands, and whether it is validated, stale or never stamped. The script compares the hashes, and they are never compared by hand. | |
+| `--check-scope` | Checks every place a step's What names, and every directory it names as created under, against the bound `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` gives the design's Scope. It reports a working file a What names, whatever the Scope. | |
+| `--show-dependents` | Lists every part of a design naming or citing the part named, in the order `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts` gives a change. It writes no file and decides nothing. | |
+| `--rename-part` | Writes a goal's or a step Objective's new Name wherever the design's plan names the part, once the design's Name Bindings hold the rename, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding` has it recorded. It lists each line of the plan still holding the old Name, for you to read. | |
+| `--check-design-names` | Reports what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` has it report. It lists beside that each unfinished design the design names. `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` says what each name means. | |
+| `--free-design` | Writes what `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design` gives, and refuses a design whose Status is no state. | |
+| `--show-design` | Shows the header and goals for a design named by file or dependency name. It reports each invalid or missing field. It excludes designs outside a plans folder. | |
+| `--show-workstack` | Draws the tree of the designs standing in the plans folders. It marks each as blocked, waiting to be freed, validated or stale, and counts the kept observations whose Triage is open. It lists the designs ready to work, the one the most designs wait on first. It lists apart the blocked ones, those whose Status is no state, and each finished design not yet archived. It prints a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named. The action refuses a directory that is no plans folder. | |
+| `--check-workstack` | Reads the same designs. It reports a header field out of its form, an approved or applying design naming an unfinished one, and a loop in Depends On Designs or Spawned By. A finished or gone name is `--check-design-names`'s to report. | |
+| `--archive-design` | Archives one finished design, or refuses it, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived` decides. | |
+| `--find-brief` | Finds the brief a reference names, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` has it. | |
+| `--archive-brief` | Archives a brief the user chose to archive, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs` has it. | |
 
 A design written under the earlier dependency rules is read and brought to the form in force as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules` has it. Once you have brought a Reliance's names into a design's Depends On Designs, run `--check-design-names`, since that field then decides what blocks the design.
 
-**The log and the reports.** These actions write a design's log and check the reports it names:
-- `--log-entry` appends one entry with its count, its time and the version its work read, and writes the design's Version to its header, so no hand sets a version. It holds the entry to `specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks` as it appends it. It does so because no validation review runs in an apply. It reads only what `specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended` has the appending read, and runs no test.
-- `--check-handed-back` checks the parts a cold agent wrote, as the agent hands its report back. It writes no file.
-- `--take-up-report` makes the same checks again and takes the report up, as `specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow` has a report taken up.
-- `--check-settled-report` checks a settled report, as `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp` has it checked. It reads a self-review's report with the Script Output `--stamp-settled-report` would write into it.
-- `--stamp-settled-report` validates a settled report, as `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp` has it validated. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks` gives the checks it runs for a self-review. Over applied work it runs the selected tests too, in the order `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` gives.
-- `--check-activities` reads the design's log and writes no file, as `§ Workflow § Record the work as it happens` has it run.
-- `--show-phase` lists the reports of the current phase's record, with the number of Misses each holds and of all. Over applied work it also gives how many passes in a row over the current fixes each found a flaw. It writes no file.
-- `--show-flaw-set` lists the design's flaw set, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment` has a diagnosis read one. Each flaw is the citation a diagnosis's Flaw is keyed by, with the verdict it was settled at. It writes no file.
-- `--draft-admissions` drafts a rebuilt frame's question links, and lists what still wants research.
-- `--write-assessed-areas` writes the frame's Assessed Areas from the design's research, and lists each carried question still wanting research.
-- `--show-research` shows the evidence the original reports hold for one goal at one place, given as one quoted argument, and keeps the view in the design's temporary folder.
+**Logs and reports.**
+
+**Table Name:** Report Actions \
+**Reference Key:** Action \
+**Required:** Effect
+
+| Action | Effect | Why |
+|---|---|---|
+| `--log-entry` | Appends an entry with its count, time and the version its work read. It writes the design's Version to the header. It checks the entry under `specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks` on append. It reads only what `specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended` specifies and runs no test. | The script sets the version consistently. At the apply, no validation review will catch a faulty entry. |
+| `--check-handed-back` | Checks the parts a cold agent wrote, as the agent hands its report back. It writes no file. | |
+| `--take-up-report` | Makes the same checks again and takes the report up, as `specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow` has a report taken up. | |
+| `--check-settled-report` | Checks a settled report under `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`. For an unlogged self-review only, it previews the Script Output without tests. It writes nothing. | |
+| `--stamp-settled-report` | Validates and stamps a settled report under `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`. For a self-review see `§ Verifying a proposal § Checks Run When Stamping a Self-Review`. | |
+| `--check-activities` | Reads the design's log and writes no file, as `§ Workflow § Record the work as it happens` has it run. | |
+| `--show-phase` | Lists the reports of the current phase's record, with the number of Misses each holds and of all. Over applied work it also gives how many passes in a row over the current fixes each found a flaw. It writes no file. | |
+| `--show-flaw-set` | Lists the design's flaw set, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment` has a diagnosis read one. Each flaw is the citation a diagnosis's Flaw is keyed by, with the verdict it was settled at. It writes no file. | |
+| `--draft-admissions` | Drafts a rebuilt frame's question links, and lists what still wants research. | |
+| `--write-assessed-areas` | Derives the frame’s areas and reports outstanding questions. A completed retirement can clear the final area. | |
+| `--show-research` | For `DESIGN GOAL PLACE` inspect the sources, changes, assignments, handoff data and gaps reconstructed under `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`, including the views available during application. For `DESIGN @brief SELECTION` print the brief under `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep § Research Brief Inputs`. | |
 
 `specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § Which Action Checks a Part` says which of these actions checks which part of a report. `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks` says what each check reports.
 
-**The applied work.** These actions read what the apply wrote:
-- `--show-reach` lists each line holding a Phrase of the design's Retired Phrases, found and read as `specs/methodology/working-files/retired-phrase.md § Retired Phrase` has it, and marks each line outside the steps' bound.
-- `--check-retired-wording` lists each line within the steps' bound still holding a Phrase outside its Stays Right, with its Replacement, and fails where any stands.
-- `--check-changed-files` lists each changed file outside the steps' bound, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed` reads them. It marks one a `user-edit` entry names as the user's, and one a `direct-edit` entry names as a direct edit. Without version control it says it cannot list them.
-- `--check-constructs` runs the construct checks on one Markdown file in scope as it stands, and never on a design, whose Drafts `--check-design` checks. It lists apart, as candidates, each construct whose completeness it cannot decide.
-- `--check-work` runs the script checks over the design's work, and reports them as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews` has it. For a canon change that excludes application research, it lists apart the findings `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration` has kept apart.
-- `--check-tests` runs the tests of the files you name, or of those `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline` selects where you name none. Read `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` before you write, change or run a test. Run the flag yourself before you bring the user a direct edit changing one of a script's files, and show the user what it gave, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits` has it.
-- `--show-test-coverage` lists what the tests leave without the coverage `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` requires. It runs no test.
-- `--show-test-times` lists each test of the last run with its result and its time, so the slow tests are found without running anything.
-- `--show-index-rows` lists each `index.md` with a row the design's changes reach, and under each the files and subdirectories the design added, changed or removed. It writes no file.
-- `--prepare-assignment` writes the readings a self-review over applied work owes into its report.
-- `--check-self-review` tells whether the last self-review still stands for the applied work.
-- `--show-audit-choice` prints the base a targeted audit reads from, the sub-scopes a specs run may take, and the full code audit's report a targeted code run is given, where one stands.
-- `--check-audits` tells which owed audits are settled or bypassed.
-- `--refresh-links` writes the link each citation carries in every file a person reads on GitHub, under the repository's root unless given another, as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link` has it.
-- `--show-refactor-and-refine-of-existing-specs` shows what a Refactor and Refine cycle changed since its baseline commit. Run it from the repository's root, with the cycle's changes applied. It lists each line of six words or more now repeated more often, each line held fewer times and each held more times, with the files holding it. It sets aside each citation's link, a heading's level and bare markup. It decides nothing, because what each loss or gain traces to is a reader's to judge.
+**Applied work.**
+
+**Table Name:** Applied Work \
+**Reference Key:** Action \
+**Required:** Effect
+
+| Action | Effect | Why |
+|---|---|---|
+| `--show-reach` | Lists each line holding a Phrase of the design's Retired Phrases, found and read as `specs/methodology/working-files/retired-phrase.md § Retired Phrase` has it, and marks each line outside the steps' bound. | |
+| `--check-retired-wording` | Lists each line within the steps' bound still holding a Phrase outside its Stays Right, with its Replacement, and fails where any stands. | |
+| `--check-changed-files` | Lists each changed file outside the steps' bound, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed` reads them. A `user-edit` entry marks a file as the user's edit. A `direct-edit` entry marks a file as a direct edit. Without version control it says it cannot list them. | |
+| `--check-constructs` | Runs the construct checks on one Markdown file in scope as it stands, and never on a design, whose Drafts `--check-design` checks. It lists apart, as candidates, each construct whose completeness it cannot decide. | |
+| `--check-work` | Runs the script checks over the design's work, and reports them as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews` has it. For a canon change that excludes application research, it lists apart the findings `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration` has kept apart. | |
+| `--check-tests` | Runs tests selected by the named paths. With no paths, an audit assignment selects only its assigned cases. Otherwise `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline` selects the files. Read `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` before you write, change or run a test. For direct edits see `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`. | |
+| `--show-test-coverage` | Lists coverage gaps under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`. It runs no test. | |
+| `--show-test-times` | Lists each test of the last run with its result and time. | The builder can find slow tests without rerunning them. |
+| `--show-index-rows` | Lists each `index.md` with a row the design's changes reach, and under each the files and subdirectories the design added, changed or removed. It writes no file. | |
+| `--prepare-assignment` | Keeps an existing assignment for a self-review over applied work or writes a separate `.assignment.json` file. It initializes the inventory only when creating the report. An existing report stays as written. | |
+| `--check-self-review` | Tells whether the last self-review still stands for the applied work. | |
+| `--show-audit-choice` | Prints the base a targeted audit reads from, the sub-scopes a specs run may take, and the full code audit's report a targeted code run is given, where one stands. | |
+| `--check-audits` | Tells which owed audits are settled or bypassed. | |
+| `--refresh-links` | Writes the link each citation carries in every file a person reads on GitHub, under the repository's root unless given another, as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link` has it. | |
+| `--show-refactor-and-refine-of-existing-specs` | Shows what a Refactor and Refine cycle changed since its baseline commit. Run it from the repository's root, with the cycle's changes applied. It lists each line of six words or more now repeated more often, each line held fewer times and each held more times, with the files holding it. It sets aside each citation's link, a heading's level and bare markup. | Shorter lines often repeat because they label the same fields. A reader judges what each loss or gain traces to. |
 
 **The checks `--check-design` makes.** The Decided By column says what the action reads for each check:
 
@@ -398,11 +420,50 @@ A design written under the earlier dependency rules is read and brought to the f
 | Research | before approval, the research reports read together against the files | `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Research]`, `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward` |
 | Out of Scope | each item of the Out of Scope for the steer it cites | `specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Out of Scope]` |
 
-**The citations a design holds.** `--check-cited-headings` checks the citations of a design and its Drafts, each written as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form` has one. It reads them in the files `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read` gives. It reads a Draft's fixtures as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft` has it. It reports a missing file, a heading that does not exist, and a lineage that is wrong while the title is right. For a wrong lineage it prints the real one beside it, which names the fix.
+### Validation Stamp Decision
 
-It resolves a filename given in shorthand by path suffix over the operative files (`specs/methodology/glossary/glossary.md`), because a proposal is prose for a reviewer and refers back to a file whose full path it gave once. A suffix matching several operative files is reported rather than guessed. See example `§ Verifying a proposal § Example of resolving a bare architecture filename`.
+`--stamp-validation` decides whether to write the stamp in `specs/methodology/working-files/stamp.md § A Stamp`. A plan is complete when it holds the goals, frame and steps. A current stamp can stand without revalidation only on a design without validation history or carried-forward research. The approval checks include the design's status, any required review and the presence of the Validated field. The missing stamp itself does not count as a problem.
 
-It skips a citation with no path, since a proposal is not the file it cites into.
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** In a plans folder?, Plan complete?, Current stamp can stand?, Approval checks pass? \
+**Annotations:** Why
+
+| In a plans folder? | Plan complete? | Current stamp can stand? | Approval checks pass? | Action | Why |
+|---|---|---|---|---|---|
+| false | - | - | - | Refuse to stamp | |
+| true | false | - | - | Refuse to stamp | |
+| true | true | true | - | Keep the stamp | Its date records the review that earned it. |
+| true | true | false | false | Refuse to stamp | |
+| true | true | false | true | Write the approval stamp | |
+
+### Checks Run When Stamping a Self-Review
+
+The builder runs `--check-design-form` and `--check-design` separately under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks`. The stamping action supplies the following Script Output.
+
+**Reference Key:** Work \
+**Required:** Checks
+
+| Work | Checks |
+|---|---|
+| Proposal and steps | `--check-cited-headings` and `--check-scope`. When reviewing steps with Retired Phrases, also `--show-reach`. |
+| Applied work | `--check-constructs` for changed specs holding constructs, `--check-work` and `--check-retired-wording`. Include `--check-changed-files` where version control lists changes. Once the other checks pass, run the selected tests under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`. |
+
+### Citation Resolution
+
+`--check-cited-headings` checks the citations of a design and its Drafts, each written as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form` has one. It reads them in the files `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read` gives. It reads a Draft's fixtures as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft` has it. It reports a missing file, a heading that does not exist, and a lineage that is wrong while the title is right. For a wrong lineage it prints the real one beside it.
+
+For shorthand, count the operative files (`specs/methodology/glossary/glossary.md`) whose paths end in the given suffix. A proposal may refer back to a file whose full path it gave earlier. See example `§ Verifying a proposal § Example of resolving a bare architecture filename`.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Path given?, Any match?, Multiple matches? \
+**Annotations:** Why
+
+| Path given? | Any match? | Multiple matches? | Action | Why |
+|---|---|---|---|---|
+| false | - | - | Skip the citation | A proposal is separate from the file it cites into. |
+| true | false | - | Report the missing file | |
+| true | true | false | Check the heading in the matching file | |
+| true | true | true | Report the ambiguous path | |
 
 ### Example of resolving a bare architecture filename
 

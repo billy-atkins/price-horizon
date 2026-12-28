@@ -498,7 +498,7 @@ def reading_proposal_or_steps(test):
                       ("audit-whole-project.md", "project-registry-of-one-skill"),
                       ("design-script-searched.md", "research-taken-up-searching-both-ways")]:
         test = pytest.mark.reads(file, key)(test)
-    return test
+    return pytest.mark.usefixtures("ferry_ranking")(test)
 
 
 def reading_steps(test):

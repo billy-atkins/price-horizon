@@ -88,7 +88,6 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
     assert "docs/tides/spring.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § What a Run Exits With
 @pytest.mark.action("--check-changed-files")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
@@ -244,7 +243,6 @@ def test_a_pass_with_no_verification_counts_only_from_a_result_of_the_audited_re
     assert gaps == [reason + ": " + case for reason in expected]
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")

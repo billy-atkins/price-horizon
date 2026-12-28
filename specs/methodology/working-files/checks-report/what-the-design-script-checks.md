@@ -72,15 +72,23 @@ Whether the words support the finding takes a reader.
 ### Of a Report Holding Read Assessments
 
 Of a report holding Read Assessments, the design script checks that:
-- each place its Reads holds lies within the Area of one of its Read Assessments, as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has one place cover another, so each report is held to the places it was given to read;
-- each directly assigned place outside the design has one verdict for each goal assigned to it, as [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment) has one recorded;
-- no verdict lies outside the assignment;
-- each Goal Verdict replacing an eligible verdict for the same exact Area and goal holds its Assessed Again For, naming a cause that postdates the earlier verdict for that pair;
-- no Goal Verdict that replaces none names a cause.
+- every direct assignment in [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields) has its assigned result. The script checks a comparison against the exact assigned pair. It requires a verdict for each full reading, even when a comparison covers that pair.
+- every verdict answers an assigned question or a question discovered by a search.
+- each comparison names the assigned key, source, goal, area and verified change. The questions due and the references on returns agree under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison).
+- a first answer adds a distinct question and names no replacement cause. A replacement names a later qualifying cause for its own question. A project change needs a verified decision to reread. A loss requires the script's checked record under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
-[`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) says what may be a cause. A cause counts against an earlier report only where that report could not have weighed it:
-- **A set of steers.** It counts where its `steer` entry stands after the earlier report's entry, or where its version is past the version the earlier report read.
-- **A finding.** It counts where the earlier report's Earlier Reports do not name the report holding the finding. The Assessed Again For cites that report. The report is one a check's entry of the design's current major version names, or the report of the round being settled. The round's report stands handed back in the design's folder while its entry waits, so no entry names it yet.
+Test each proposed steer or finding under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) against the earlier report. A later steer follows the report in the log or has a version later than the one the report read. A qualifying finding belongs to a logged check of this major version or the protected return of the round being settled. A finding already available appears in the earlier report itself or a report its Earlier Reports name.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Steer?, Later steer?, Qualifying finding?, Already available?
+
+| Steer? | Later steer? | Qualifying finding? | Already available? | Cause counts? |
+|---|---|---|---|---|
+| true | true | - | - | true |
+| true | false | - | - | false |
+| false | - | false | - | false |
+| false | - | true | true | false |
+| false | - | true | false | true |
 
 ### The Research Read Together
 
@@ -91,7 +99,7 @@ The script combines the reports that bind the design, as [`specs/methodology/wor
 
 ### Which Searches Count Toward a Goal
 
-Each goal the design holds is searched over the sweep's bound by terms, and asked over it by meaning, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has each goal searched. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](/specs/methodology/design-workflow/design-refactor-refine.md#the-sweeps-bound) gives the bound.
+Count evidence toward the searches required by [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame). [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](/specs/methodology/design-workflow/design-refactor-refine.md#the-sweeps-bound) gives the bound.
 
 **A Search that counts.** A Search counts toward a goal where:
 - its Goals name the goal;
@@ -373,7 +381,9 @@ A tactical fix naming a Search of any other Target is refused. The fix's Places 
 
 #### Coverage of Research's Matches
 
-Each place outside the design that an evidence search reaches, as recorded or as run again, requires assessment for each goal the search serves. When an area changes for a goal, each newly reached citer of that area is assessed for the same goal. That holds where the citer lies outside the design and within the bound [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](/specs/methodology/design-workflow/design-refactor-refine.md#the-sweeps-bound) gives. A navigation lookup gives no evidence and no coverage, so it requires no verdict. It must still be one a run can make again.
+For each goal compare the recorded and current results of each evidence search outside the design. Select new citers under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](/specs/methodology/design-workflow/design-refactor-refine.md#the-sweeps-bound). The cold reader judges each citing claim under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). The script checks that the reader recorded a decision for that claim. A navigation lookup supplies no evidence or coverage and requires no verdict. Check that its request can be repeated at hand-back and take-up under [`§ What the Design Script Checks § Reading a Search § Whether a Search Is Run`](#whether-a-search-is-run).
+
+Check every assigned comparison and discovery against its inputs across all shares. Check references under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#question-for-reading). Derive the current obligations under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#interrupted-question). Report each missing, repeated or misattributed return. After a verified loss of prior evidence, rely on the fresh reading and its protected cause. Keep unrelated verified answers available.
 
 A share's results are read from its own report, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § Shared Research`](/specs/methodology/design-workflow/design-refactor-refine.md#shared-research) has shares report, even where another share gives the judgments. The take-up keeps of each answer what [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict) has it keep.
 
@@ -388,11 +398,21 @@ As the research is read together:
 - a report in an older form is read as [`§ What the Design Script Checks § A Logged Report`](#a-logged-report) has one read;
 - where a request in such a report lacks proof for reuse, current evidence is obtained without changing an approved record.
 
-The builder takes the gaps in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. It keeps the original report, and resolves only the gaps in current work.
+Check the availability of each search result before using it.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Request present?, Inputs certain?, Run succeeded? \
+**Default Output:** false
+
+| Request present? | Inputs certain? | Run succeeded? | Search usable? |
+|---|---|---|---|
+| true | true | true | true |
+
+An unusable search leaves a gap. The builder takes the gaps in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. It keeps the original report, and resolves only the gaps in current work.
 
 #### The Results Kept at Approval
 
-At the plan's approval, the script saves the verified results of the research's Searches in the design's temporary folder, under `research/{version}.json`. It saves each result by its original report and its Search's key. An inspection after the approval reads the results from that file. A missing or changed original report leaves a gap. A derived inspection view may be rebuilt. Neither the places the original report records nor a search of the applied files ever stands in for the saved results.
+At the plan's approval, the script saves the verified results of the research's Searches in the design's temporary folder, under `research/{version}.json`. It saves each result by its original report and its Search's key. The approval receipt also identifies the protected research basis and each report's saved inputs. Inspection of an approval reads the saved results and verifies those inputs. Corrupt or missing records cannot establish an approved answer. A missing or changed original report leaves a gap. A derived inspection view may be rebuilt. Neither the places the original report records nor a search of the applied files ever stands in for the saved results.
 
 ### What a Run Exits With
 

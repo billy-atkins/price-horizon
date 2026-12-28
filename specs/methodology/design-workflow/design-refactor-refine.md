@@ -78,20 +78,33 @@ The frame's scope is the cases the change governs among the areas the sweep's as
 
 The sweep finds that scope. It is research, done as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research`](#research) has research done. Before the user agrees to the goals and the frame, the sweep follows the incoming citations and the other dependencies of every area that changes, those the sweep itself finds included. It stops once each affected place and each goal's question there has an answer, and nothing outside the sweep would change one. The user's agreement alone calls for no more research. A design reassessed starts from the answers its earlier research gave, as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`](/specs/methodology/working-files/design-document/assessed-area.md#research-carried-forward) has them carried forward.
 
-The sweep's Searches and places are chosen from the user's own words, which the design's Source and steers quote. Where the user asked for every place of a kind, the Searches find the places, and no list of the builder's bounds them. The Searches run by meaning as well as by the draft's words, since a search built from the draft's terms finds only what the draft already knew about. The sweep reads the operative files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) within the bound [`§ Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](#the-sweeps-bound) gives. Each goal the sweep serves is searched by terms over every file of that bound, and asked by meaning over every file of it too. Which Searches count toward a goal, and which files each is held to cover, is as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) has it.
+The sweep's Searches and places are chosen from the user's own words, which the design's Source and steers quote. Use Searches to find the places in the scope defined under [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document). The sweep reads the operative files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) within the bound [`§ Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](#the-sweeps-bound) gives. For each goal, search every file in the bound both by terms and by meaning. Terms alone find only what the draft already knew to name. Which Searches count toward a goal, and which files each is held to cover, is as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) has it.
 
 The sweep finds:
 - every passage stating part of each rule the change states;
 - every use of each term the change defines or redefines;
 - within its bound, the files a review reads, as [`§ Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](#what-a-review-reads) bounds them.
 
-A fixture file is read only by a Search asking for the fixture files, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has one read. So where the change reaches a script, or a file of the canon a script reads a form from, the sweep searches the fixture files too, before the steps are drafted. It finds each fixture written in that form and the tests reading it, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests) has a script's files and its tests. The step changing those fixture files and tests names them in its What.
+Before drafting steps, decide whether the sweep needs the fixture files under [`§ Design, Refactor, Refine § The Goals and the Frame § Fixture Searches`](#fixture-searches). For a fixture search, find each fixture written in that form and the tests reading it, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests) has a script's files and its tests. The step changing those fixture files and tests names them in its What.
 
 Each area the sweep's assessments find bearing on the design goes where [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) sends it. Where an area goes is decided as [`§ Design, Refactor, Refine § Who Decides`](#who-decides) has the call made. Where the builder would leave out an area whose Impact holds `changes`, it brings the assessment and its own reading to the user, as an Out of Scope item it recommends. The item is the user's call, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has each item made. The builder takes the user's answer in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The answer is a steer ([`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision)). An area the user leaves out is taken up again only where the goals or the frame change. No such answer sets an Impact. An area is assessed again only as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research`](#research) has an assessment stand. An area research turns up outside the frame takes the route [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) gives a place outside the frame.
 
 The Frame Outcomes are settled before the draft. The draft is then judged by the Frame Outcomes, rather than the Frame Outcomes fitted to the draft. Work the builder would add as the design goes on is held to the goals, as a review's findings are. Work that no goal reaches is never folded in, however convenient folding it in would be.
 
-An older breach standing in a unit the design rewrites is the builder's to clean, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § A Rule Written Whole`](#a-rule-written-whole) has it cleaned. The Assessed Areas the design changes show the user that cleanup's reach as the frame is agreed. The work can turn up another problem, one the design did not cause. The builder brings it to the user, with the route [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) recommends for it. The user decides it. A line of fixes reaching a tertiary finding or place stops there for the user's call, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has it. So no line creeps past the goals the user chose.
+An older breach standing in a unit the design rewrites is the builder's to clean, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § A Rule Written Whole`](#a-rule-written-whole) has it cleaned. The Assessed Areas the design changes show the user that cleanup's reach as the frame is agreed. Bring each other pre-existing problem to the user. Recommend the route [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) gives for the problem. The user decides how to proceed. A line of fixes reaching a tertiary finding or place stops there for the user's call, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has it. So no line creeps past the goals the user chose.
+
+#### Fixture Searches
+
+Consider the scripts the change reaches and the canon files from which a script reads a form. Choose the search target under [`specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`](/specs/methodology/working-files/checks-report/search.md#which-target-a-search-asks).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Script affected?, Source of a form affected?
+
+| Script affected? | Source of a form affected? | Search fixtures? |
+|---|---|---|
+| true | - | true |
+| false | true | true |
+| false | false | false |
 
 #### The Sweep's Bound
 
@@ -206,19 +219,24 @@ The builder takes the steps through Design, Refactor, Refine before validation. 
 
 ##### What a Change Reaches in the Research
 
-A change to a goal, or to a case of the frame's Scope, reaches the research by its kind. Every other assessment stands. An assessment names each goal it was made for.
+Consider the whole change against each question, including the ones it raises. Include project edits, changes to goals and cases, and new grounds from steers or findings under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](#how-long-an-assessment-stands). Select places under [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame). Choose each target under [`specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks`](/specs/methodology/working-files/checks-report/search.md#which-target-a-search-asks).
+
+Include every question left by unfinished research. Compare from the answer's last verified grounds. An incomplete replacement leaves those grounds unchanged. Before using a returned part, apply [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question § Retaining a Partial Answer`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#retaining-a-partial-answer).
+
+Decide the reading for each question by the following conditions.
+- **Still needed?** Whether the question bears on a current goal, including a question about the truth of a citing claim. An unresolved doubt counts as a need.
+- **Earlier answer?** Whether the research has an answer to this question for this goal. An answer about another claim in the same passage does not answer this one.
+- **Could the answer change?** Whether the change could affect the answer or its support, including an effect of combined edits. Count an effect that cannot be ruled out. A verified loss of the grounds for an identifiable answer is itself cause to read that question afresh. A different way of finding the same evidence alone leaves the answer intact.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The Change \
-**Input Values:**
-  - The Change: "a goal changed", "a goal added", "a goal removed", "a case added", "a case changed", "a case removed"
+**Conditions:** Still needed?, Earlier answer?, Could the answer change?
 
-| The Change | A Cold Agent |
-|---|---|
-| "a goal changed" | assesses again each area with an assessment naming the changed goal |
-| "a goal added" | assesses each area the goal's Searches match |
-| "a goal removed" | assesses nothing again |
-| "a case added", "a case changed", "a case removed" | assesses again each area with an assessment naming a goal the case rests on |
+| Still needed? | Earlier answer? | Could the answer change? | Reading due |
+|---|---|---|---|
+| false | - | - | no assessment of this question, with the reason it falls away |
+| true | false | - | a first reading |
+| true | true | true | a fresh reading of the affected question |
+| true | true | false | keep the answer with the reason it stands |
 
 #### How a Search Is Asked
 
@@ -246,9 +264,9 @@ The builder chooses the places it knows to read by the reach of its zoom-out ([`
 
 The builder hands the research to a cold agent, as [`§ Design, Refactor, Refine § A Handed-off Judgment`](#a-handed-off-judgment) has a judgment handed off. It hands off only the questions the design's standing research leaves missing or uncertain. The cold agent is started with the research brief alone, as [`specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief`](/specs/methodology/design-workflow/cold-agent-briefs.md#a-research-brief) has its blanks filled.
 
-The cold agent records the directly assigned places and their goals in its Reading. It runs the Searches. It checks the assigned questions against the coverage supplied with the brief. It reads the places needing judgment and records a Read Assessment of each area within them, with evidence for every assigned goal ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment)). Each answer records its supporting passages and search facts, as [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict) has it.
+The script supplies the directly assigned places and goals in the handoff for the report's Reading. The cold agent runs the Searches. For each question, it follows [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research). It records the effect of a change in a [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison). For each first or fresh reading it gives a Read Assessment with the supporting passages and search facts under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
-The cold agent locates text by the search alone, each lookup a Search its report records. A check can then run the lookup again or read it. A lookup made outside the search is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches. A file read whole is reading, not a lookup. The cold agent reads no working file its brief does not name.
+The cold agent uses only the search to locate text. It records each lookup as a Search in the report. A check can then run the lookup again or read it. A lookup made outside the search is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches. A file read whole is reading, not a lookup. The cold agent reads no working file its brief does not name.
 
 The builder takes in a research report, and the design script's refusal of its research, as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The builder designs from the assessments, stating a step's Objectives from them. So the builder's context holds what bears on the design, and none of the text that does not.
 
@@ -280,20 +298,34 @@ Each agent runs each Search narrowed to the paths its share's areas lie in. A se
 
 The first sweep judges each area for every agreed goal. Later research judges, at each directly named place and search, the goals its question reaches, as its brief assigns them. A verdict stands until a later one replaces it, as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) has verdicts take effect. A new area or goal has its first assessment when research reaches it, including when settling a finding.
 
-When reassessment requires a rebuild, the builder and the user agree on the rebuilt goals. The builder establishes which earlier verdicts remain eligible under [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](/specs/methodology/working-files/design-document/assessed-area.md#eligibility-of-an-earlier-verdict). Which earlier searches are carried with them is as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`](/specs/methodology/working-files/design-document/assessed-area.md#research-carried-forward) has it. The builder sends uncovered questions and changed evidence to cold research.
+Rebuild under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version). The builder then establishes which earlier verdicts remain eligible under [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](/specs/methodology/working-files/design-document/assessed-area.md#eligibility-of-an-earlier-verdict). Which earlier searches are carried with them is as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`](/specs/methodology/working-files/design-document/assessed-area.md#research-carried-forward) has it. The builder sends uncovered questions and uncertain effects to cold research.
 
-A replacement requires a cause, coming through a steer or finding. The causes are:
-- a change at the goals or at a case of the frame's Scope, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research) has a change reach the research;
-- the frame's agreement, as presented or adjusted. Research made before the frame cannot judge an area by decisions the frame has yet to make;
-- a finding showing the area's assessment wants a new perspective. The finding is a review's finding, or a finding its writer marks a design flaw, whoever wrote it. A finding marked a design flaw shows it of each area the research confirming it reaches.
+A replacement needs grounds that could alter this answer or its support. The following can supply them.
+- A project edit, a changed goal or case, or verified loss of support under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research).
+- Agreement on the frame. Research before agreement could not weigh the frame's decisions.
+- A review finding showing that the area needs a new perspective. A finding marked as a design flaw by any writer establishes that need for every area its confirming research reaches.
 
-When a step revision or settlement leaves the goals and the frame's Scope unchanged, only such a finding calls for a fresh assessment.
+Give the reader the earlier answer, its reasons, the changes in context and the relevant search facts. An unchanged fingerprint alone establishes no such independence. Use [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands § Who Decides Independence`](#who-decides-independence).
 
-The frame names which areas a cold agent assesses again. The builder's brief names the cause. The cold agent records it in Assessed Again For on the replacing Goal Verdict for that exact area and goal ([`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict)).
+The reader judges effects on meaning, including whether a citing claim could become false. The reader records a replacement's cause under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
-Before it takes the report up, the builder runs the design script's `--check-handed-back` on it. It takes in what the action prints or refuses as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. From that output it confirms which verdict each replacement supersedes. A cause counts only where the earlier verdict for this area and goal could not have weighed it, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) has a cause count. The design script refuses a replacement for an area and goal without a qualifying cause. The research making the replacement is then made again before it binds. Research handed off while a round is settled names that round's report among its Earlier Reports, beside the reports binding the design. Reports of shares handed off together are no cause for replacing each other's verdicts.
+A retained judgment that a passage needs a change still leaves the writer to find all the affected wording in the current passage under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`](#the-zoom-out).
+
+Before it takes the report up, the builder runs the design script's `--check-handed-back` on it. It takes in what the action prints or refuses as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. From that output it confirms which verdict each replacement supersedes. The script checks the timing of a proposed cause under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments). The design script refuses a replacement for an area and goal without a qualifying cause. The research making the replacement is then made again before it binds. Research handed off while a round is settled names that round's report among its Earlier Reports, beside the reports binding the design. A finding from one share cannot justify reassessment in another share of the same handoff.
 
 The frame freezes at the plan's approval, as [`§ Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](#the-plans-approval) has a change to the frame undo the approval. An area assessed after that approval reaches the design through the finding the research was made for, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](#group) has the finding's places read.
+
+###### Who Decides Independence
+
+Decide who can establish that a change to the route of discovery leaves an earlier answer intact.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Same question?, Same scope?, Same premises?, Only an independent route changed? \
+**Default Output:** the reader
+
+| Same question? | Same scope? | Same premises? | Only an independent route changed? | Who decides |
+|---|---|---|---|---|
+| true | true | true | true | the script |
 
 #### The Zoom-Out
 
@@ -1497,7 +1529,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
 
     **Leaves:**
       - What [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) leaves to the adversarial review is that review's.
-      - The design's place in the workstack is `--check-workstack`'s, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it.
+      - For workstack checks see [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks).
 
   - **Check:** the post-apply review \
     **Made By:** a cold agent, started with the standard brief alone ([`specs/methodology/design-workflow/cold-agent-briefs.md § A Review's Brief`](/specs/methodology/design-workflow/cold-agent-briefs.md#a-reviews-brief)) \

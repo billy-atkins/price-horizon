@@ -174,7 +174,6 @@ def test_comments_left_unread_in_a_language_not_selected_are_said(fixtures):
                       "Run setup-spec-of-record.py --add-language typescript"]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
 @pytest.mark.reads("search-reading-forms.md", "annotations-of-each-reach")
 def test_an_annotation_names_the_unit_it_covers(fixtures):
     text = fixtures["annotations-of-each-reach"]
@@ -184,7 +183,6 @@ def test_an_annotation_names_the_unit_it_covers(fixtures):
     assert covered == {1: "tides", 5: "tide", 7: "tide", 12: "DEPTHS", 16: "WALL", 19: ""}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 @pytest.mark.reads("search-reading-forms.md", "two-classes-with-a-method-post")
 def test_the_reach_of_a_change_to_two_units_of_one_name_holds_both(fixtures):
     text = fixtures["two-classes-with-a-method-post"]

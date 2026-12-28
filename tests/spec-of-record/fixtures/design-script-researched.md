@@ -217,7 +217,7 @@
       ```
 
   - **Fixture:** ferry-design-agreed-researched \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goal, frame and one step written, and a log of three entries: entered, goals-agreed and a handed-off-judgment \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goal, frame and one step written, The Ferry assessed as changes with one Assessment pointing to the first report, and a log of three entries: entered, goals-agreed and a handed-off-judgment \
     **Snippet:**
 
       ```markdown
@@ -3293,7 +3293,7 @@
       ```
 
   - **Fixture:** direct-original-ferry-verdict \
-    **Holds:** a report of an initial sweep assigned the section The Ferry for the times, its one Search giving that section, a verdict on it for the times, an empty Hand-back part and a Settlement \
+    **Holds:** a report of an initial sweep assigned the section The Ferry for the times, its one Search giving that section, a verdict of changes for the times, an empty Hand-back part and a Settlement \
     **Snippet:**
 
       ```markdown
@@ -4138,3 +4138,347 @@
       Nothing the research found is left out.
       ```
 
+  - **Fixture:** ferry-verdict-after-noon \
+    **Holds:** a later verdict of no impact (`none`) answering the hour and the days of service in one ferry section \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-3
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The words "at noon" give the hour and "every day" gives the days of service. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Answers:**
+                - handed-off-judgment-2, ferry-times-after-noon, departure-hour
+                - handed-off-judgment-2, ferry-times-after-noon, sailing-days
+
+              **Assessed Again For:** handed-off-judgment-2, ferry-times-after-noon
+      ```
+
+  - **Fixture:** ferry-verdict-hour-alone \
+    **Holds:** a later verdict answering the hour alone from the same comparison of the hour and the days of service \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-3
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The words "at noon" give the hour. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Answers:**
+                - handed-off-judgment-2, ferry-times-after-noon, departure-hour
+
+              **Assessed Again For:** handed-off-judgment-2, ferry-times-after-noon
+      ```
+
+  - **Fixture:** ferry-verdict-weekdays \
+    **Holds:** the weekday restriction answering sailing-days for the weekday-times comparison alongside the retained hour \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-5
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The words "on weekdays" give the days of service. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Answers:**
+                - handed-off-judgment-4, weekday-times, sailing-days
+
+              **Assessed Again For:** handed-off-judgment-4, weekday-times
+      ```
+
+  - **Fixture:** ferry-verdict-after-loss \
+    **Holds:** a fresh answer for the surviving hour after loss of support, with loss-hour-key in Assessed Again For to receive the issued key \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-5
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The words "at noon" give the hour. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Assessed Again For:** loss-hour-key
+      ```
+
+  - **Fixture:** ferry-original-before-take-up \
+    **Holds:** the first timetable reading before take-up, with a search reaching the ferry and a verdict of changes \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-meaning \
+          **For:** every place saying when the ferry runs \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** meaning \
+          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** ferry-verdict-days-alone \
+    **Holds:** a separate answer of changes to the days of service after the noon comparison \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The days of service belong in the timetable. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Answers:**
+                - handed-off-judgment-2, ferry-times-after-noon, sailing-days
+
+              **Assessed Again For:** handed-off-judgment-2, ferry-times-after-noon
+      ```
+
+  - **Fixture:** ferry-direct-after-loss \
+    **Holds:** a direct answer for the noon timetable after verified loss, with a place for the loss key \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-3
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The words "at noon" give the hour and "every day" gives the days of service. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Assessed Again For:** loss-at-noon
+      ```
+
+  - **Fixture:** ferry-first-hour \
+    **Holds:** the first answer to the newly discovered hour, with an explicit none impact and no replacement cause \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The words "at noon" give the hour. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Answers:**
+                - handed-off-judgment-3, ferry-times-after-noon, departure-hour
+      ```
+
+  - **Fixture:** empty-protected-input \
+    **Holds:** an empty object in place of the saved report, basis or supporting text \
+    **Snippet:**
+
+      ```json
+      {}
+      ```
+
+  - **Fixture:** ferry-original-settlement \
+    **Holds:** the first research settlement with no earlier reports \
+    **Snippet:**
+
+      ```markdown
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+      ```

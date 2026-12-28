@@ -1215,7 +1215,7 @@ def test_form_reports_a_draft_leaving_another_files_part_citation_matching_no_pa
     assert "design plan step fares-by-age: docs/crossing.md, line " in out and "1 problem" in out
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports

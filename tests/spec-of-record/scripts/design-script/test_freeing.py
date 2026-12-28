@@ -493,3 +493,73 @@ def test_answer_whose_search_gives_its_place_no_more_is_withdrawn_alone(fixtures
     evidence, issues, decided, whole = split_and_merged(fixtures, work, monkeypatch, found=False)
     assert len(issues) == 1 and "fares" in issues[0] and evidence == whole
     assert [question for question, decision in decided if decision != "verified"] == ["fares"]
+
+
+def sealed_ferry(work, fixtures, monkeypatch):
+    """Take the answer into a protected approval and leave its recomputable view out."""
+    source = REPORTS + "/handed-off-judgment/1.md"
+    design = "ferry-design-approved-researched-naming-a-gone-design"
+    root = workstack(work, fixtures, {design: DESIGN, "ferry-original-before-take-up": source})
+    monkeypatch.chdir(root)
+    body = fixtures[design]
+    plan = dd.read_plan(body)
+    folder = dd.input_folder(root / DESIGN)
+    report = fixtures["ferry-original-before-take-up"].strip() + "\n"
+    rep = dd.read_report(report)
+    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of("`docs/guide.md § The Ferry`")], [], None, False))
+    ctx = {"root": root, "kept": False}
+    basis, blobs = dd.research_inputs(root / DESIGN, body, [(source, rep)], ctx)
+    for content in blobs.values():
+        dd.keep_input(folder, content)
+    seal = {"basis": dd.keep_input(folder, basis), "report": dd.input_key(report), "assignments": {}}
+    mark = dd.keep_input(folder, seal)
+    hand_back = dd.hand_back_part(report, dd.JUDGMENT, root) + ["- Research inputs = " + mark]
+    reports = [(source, dd.read_report(report + "\n" + "\n".join(hand_back) + "\n"))]
+    routes = {}
+    state = dd.checked_work(root / DESIGN, body, plan, reports, ctx, approval=routes)
+    assert not state.gaps and routes[dd.SAVED_RESEARCH]["events"][source] == mark
+    return root, body, plan, reports, dict(ctx, approved=routes)
+
+
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-bench")
+def test_approval_keeps_its_reading_while_live_research_compares_the_edit(fixtures, work, monkeypatch):
+    root, text, plan, reports, ctx = sealed_ferry(work, fixtures, monkeypatch)
+    (root / "docs/guide.md").write_text(fixtures["island-guide-with-bench"], encoding="utf-8")
+    for _ in range(2):
+        frozen = dd.checked_work(root / DESIGN, text, plan, reports, ctx, frozen=True)
+        assert not frozen.gaps and [a.path for a in frozen.history.effective()] == [reports[0][0]]
+        live = dd.checked_work(root / DESIGN, text, plan, reports, ctx)
+        answer, = frozen.history.effective()
+        assert live.unavailable == {answer.identity()}
+        assert sorted((t["Goal"], t["Area"], t["Source"]) for t in live.tasks.values()) == sorted(
+            (answer.goal, dd.cite(answer.area), source) for source in ("none", answer.source()))
+        assert set(live.changes) == {task["Change"] for task in live.tasks.values()}
+        for change in live.changes.values():
+            assert any(edit.get("path") == "docs/guide.md" for edit in change["edits"])
+
+
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+@pytest.mark.action("--show-research")
+@pytest.mark.reports(CARRIED)
+@pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "empty-protected-input")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+@pytest.mark.parametrize("proof", ["report", "basis", "evidence"])
+def test_approval_requires_the_protected_inputs(fixtures, work, monkeypatch, proof):
+    root, text, plan, reports, ctx = sealed_ferry(work, fixtures, monkeypatch)
+    saved = ctx["approved"][dd.SAVED_RESEARCH]
+    key = {"report": next(iter(saved["events"].values())), "basis": saved["basis"],
+           "evidence": dd.input_key(fixtures["island-guide"])}[proof]
+    path = dd.input_folder(root / DESIGN) / (key + ".json")
+    assert path.is_file()
+    path.write_text(fixtures["empty-protected-input"], encoding="utf-8")
+    if proof != "evidence":
+        with pytest.raises(ValueError, match="saved research inputs"):
+            dd.checked_work(root / DESIGN, text, plan, reports, ctx, frozen=True)
+    else:
+        state = dd.checked_work(root / DESIGN, text, plan, reports, ctx, frozen=True)
+        assert state.gaps and state.unavailable
