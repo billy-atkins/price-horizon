@@ -295,6 +295,7 @@ def test_fixes_accepted_as_good_enough_stand_until_the_work_moves_on(fixtures, w
     assert ferry in dd.changed_since_stamp(root, root / DESIGN, text, accepted)
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
 @reading_the_applied_work
@@ -308,11 +309,12 @@ def test_a_second_self_review_refused_for_its_receipt_loses_the_stamp_it_held(fi
     assert dd.report_stamp((root / PASS).read_text(encoding="utf-8")) is None
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
 @pytest.mark.reads("design-script-log.md", "ferry-steps-awaiting-completion")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
-def test_a_self_review_of_a_plan_changed_since_its_pass_loses_the_stamp_it_held(fixtures, work, monkeypatch, capsys):
+def test_a_self_review_of_a_changed_plan_no_pass_has_read_loses_the_stamp_it_held(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {"ferry-steps-awaiting-completion": DESIGN, "ferry-self-review-report": SELF})
     dd.write_report_stamp(root / SELF, "2026-01-01T00:00:00Z sha256:" + "0" * 16)
     assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
@@ -321,7 +323,7 @@ def test_a_self_review_of_a_plan_changed_since_its_pass_loses_the_stamp_it_held(
 
 
 @pytest.mark.action("--prepare-assignment", "--stamp-settled-report", "--log-entry")
-@pytest.mark.passes("--prepare-assignment", "applied-assignment-owes-its-units")
+@pytest.mark.passes("--prepare-assignment")
 @reading_the_applied_work
 @READS_SOUTH_QUAY
 def test_preparing_an_assignment_writes_the_reports_starting_inventory(fixtures, work, monkeypatch):
@@ -795,12 +797,12 @@ def reading_plan(test):
     test = pytest.mark.reads("design-script-designs.md", "ferry-plan-before-reading")(test)
     test = pytest.mark.reads("design-script-ferry.md", "island-guide")(test)
     test = pytest.mark.reads("design-script-reports.md", "ferry-plan-pass")(test)
-    return pytest.mark.reads("design-script-self-reviewed.md", "ferry-plan-reading")(test)
+    return pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")(test)
 
 
 def plan_pass(work, fixtures, monkeypatch):
     root = project(work, fixtures, {"ferry-plan-before-reading": DESIGN, "ferry-plan-pass": PLAN_PASS,
-                                    "island-guide": "docs/guide.md", "ferry-plan-reading": SELF})
+                                    "island-guide": "docs/guide.md", "ferry-self-review-before-approval": SELF})
     record_plan_pass(root, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 0
     return root

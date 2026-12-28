@@ -115,7 +115,7 @@ def test_a_runs_when_citing_the_record_nesting_what_runs_it_passes(fixtures):
 @pytest.mark.reads("audit-constructs-algorithms.md", "ration-run-by-an-uncited-beds-algorithm")
 def test_a_runs_when_leaving_out_the_record_nesting_what_runs_it_is_reported(fixtures):
     assert findings(fixtures, "ration-run-by-an-uncited-beds-algorithm") == [
-        (RULE, 38, "a Runs When leaving out a construct that runs it: specs/garden/watering.md § Beds, line 20")]
+        (RULE, 36, "a Runs When leaving out a construct that runs it: specs/garden/watering.md § Beds, line 20")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
@@ -125,7 +125,7 @@ def test_a_runs_when_leaving_out_the_record_nesting_what_runs_it_is_reported(fix
 @pytest.mark.reads("audit-constructs-algorithms.md", "ration-naming-a-bed-that-runs-nothing")
 def test_a_runs_when_citing_a_record_whose_construct_does_not_run_it_is_reported(fixtures):
     assert findings(fixtures, "ration-naming-a-bed-that-runs-nothing") == [
-        (RULE, 55, "a Runs When citing a construct that does not run it: § Beds, line 37")]
+        (RULE, 51, "a Runs When citing a construct that does not run it: § Beds, line 35")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
@@ -147,9 +147,9 @@ def test_an_algorithm_nested_beneath_a_record_is_run_by_what_cites_the_record(fi
     pytest.param(key, found, marks=pytest.mark.reads("audit-constructs-algorithms.md", key))
     for key, found in [
         ("morning-watering-running-a-step", [
-            (RULE, 16, "a run citing no Algorithm or Decision Table: `§ Watering Ration [Step: 1]`")]),
+            (RULE, 14, "a run citing no Algorithm or Decision Table: `§ Watering Ration [Step: 1]`")]),
         ("ration-run-when-a-step-comes", [
-            (RULE, 23, "a Runs When citing a part of a construct, which does not run it: § Morning Watering [Step: 1]")]),
+            (RULE, 21, "a Runs When citing a part of a construct, which does not run it: § Morning Watering [Step: 1]")]),
     ]
 ])
 def test_a_step_cited_as_what_is_run_or_what_runs_is_reported(fixtures, key, found):
@@ -166,7 +166,6 @@ def test_a_run_of_a_table_reading_a_fact_elsewhere_whose_name_holds_and_passes(f
     assert found == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-rounded-by-a-fact-elsewhere")
 @pytest.mark.parametrize("recorded, listed", [

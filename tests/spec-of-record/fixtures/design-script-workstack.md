@@ -2,14 +2,13 @@
 
 **Records:**
   - **Fixture:** quay-rebuilt-in-progress \
-    **Holds:** the design quay-rebuilt in progress at version 1.0.0, its goal and its frame on the guide saying when the ferry runs, its steps not yet drafted, naming no other design, and a log of two entries: entered and goals-agreed \
+    **Holds:** the design quay-rebuilt in progress, its goals and each part of its frame not yet stated and its steps not yet drafted, its header holding no Version, naming no other design, and a log of one entry: entered \
     **Snippet:**
 
       ```markdown
       # Design Document
 
       **Name:** quay-rebuilt \
-      **Version:** 1.0.0 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Scope:** documentation \
@@ -23,49 +22,25 @@
 
       ## Design Goals
 
-      **Records:**
-        - **Name:** guide-says-when-the-ferry-runs \
-          **Description:** The guide says when the ferry runs.
+      Not yet stated.
 
       ## The Design Frame
 
       ### Scope
 
-      **Cases:**
-        - **Name:** visitor-planning-a-crossing \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
-
-      The sweep read the guide whole.
+      Not yet stated.
 
       ### Assessed Areas
 
-      **Records:**
-        - **Area:** `docs/guide.md § The Ferry` \
-          **Impact:**
-            - changes
-
-          **Assessment:** `.ai/tmp/design-specs/quay-rebuilt/reports/handed-off-judgment/1.md`
+      Not yet stated.
 
       ### Approach
 
-      **Principles:**
-        - **Name:** times-stated-where-the-ferry-is-named \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** The times stand in the section naming the ferry, and nowhere else.
+      Not yet stated.
 
       ### Frame Outcomes
 
-      **Records:**
-        - **Name:** crossing-planned-from-the-guide \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+      Not yet stated.
 
       ## Design Plan Steps
 
@@ -78,17 +53,13 @@
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
-        - **Entry:** goals-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z \
-          **Design Version:** 1.0.0
-
       ## Out of Scope
 
       Nothing the research found is left out.
       ```
 
   - **Fixture:** quay-rebuilt-sent-back \
-    **Holds:** the design quay-rebuilt in progress at version 1.0.1, its one step on the guide's section on the ferry, naming no other design, and a log of six entries: entered, goals-agreed, plan-change, plan-approval, apply and an entered whose Reason is sent back \
+    **Holds:** the design quay-rebuilt in progress at version 1.0.1, its Scope code, its one step on the guide's section on the ferry, naming no other design, and a log of six entries: entered, goals-agreed, plan-change, plan-approval, apply and an entered whose Reason is sent back \
     **Snippet:**
 
       ```markdown
@@ -98,7 +69,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Scope:** documentation \
+      **Scope:** code \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -232,7 +203,21 @@
 
       ## The Design Frame
 
-      Not yet framed.
+      ### Scope
+
+      Not yet stated.
+
+      ### Assessed Areas
+
+      Not yet stated.
+
+      ### Approach
+
+      Not yet stated.
+
+      ### Frame Outcomes
+
+      Not yet stated.
 
       ## Design Plan Steps
 
@@ -1416,14 +1401,14 @@
       ```
 
   - **Fixture:** ferry-design-drafted-naming-three-designs \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps drafted, a log of three entries: entered, goals-agreed and plan-change, and its Depends On Designs naming quay-rebuilt, harbor-dredged and tide-tables-printed, in that order \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its steps not yet drafted, a log of two entries: entered and goals-agreed, and its Depends On Designs naming quay-rebuilt, harbor-dredged and tide-tables-printed, in that order \
     **Snippet:**
 
       ```markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
-      **Version:** 1.0.1 \
+      **Version:** 1.0.0 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Scope:** documentation \
@@ -1483,20 +1468,7 @@
 
       ## Design Plan Steps
 
-      **Records:**
-        - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
-          **Why:** The section names the ferry and gives no time. \
-          **Depends On Steps:** none \
-          **Objectives:**
-            - **Name:** section-gives-the-first-and-last-crossing \
-              **Goals:**
-                - guide-says-when-the-ferry-runs
-
-              **Upholds Frame Outcomes:**
-                - crossing-planned-from-the-guide
-
-              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+      Not yet drafted.
 
       ## Design Log Entries
 
@@ -1508,10 +1480,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
       ## Out of Scope
 
@@ -1755,6 +1723,10 @@
       **Depends On Designs:** second \
       **Validated:** none
 
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
       ## Design Goals
 
       **Records:**
@@ -1849,6 +1821,10 @@
       **Spawned By:** none \
       **Depends On Designs:** first \
       **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
       ## Design Goals
 
@@ -1945,6 +1921,10 @@
       **Depends On Designs:** none \
       **Validated:** none
 
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
       ## Design Goals
 
       **Records:**
@@ -2039,6 +2019,10 @@
       **Spawned By:** first \
       **Depends On Designs:** none \
       **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
       ## Design Goals
 
@@ -2219,14 +2203,14 @@
       ```
 
   - **Fixture:** ferry-design-relying-on-a-complete-design \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, naming no design in its Depends On Designs, a log of three entries: entered, goals-agreed and plan-change, and its Scope holding a Reliances field holding one Reliance, on the design harbor-dredged \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its steps not yet drafted, naming no design in its Depends On Designs, a log of two entries: entered and goals-agreed, and its Scope holding a Reliances field holding one Reliance, on the design harbor-dredged \
     **Snippet:**
 
       ```markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
-      **Version:** 1.0.1 \
+      **Version:** 1.0.0 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Scope:** documentation \
@@ -2291,20 +2275,7 @@
 
       ## Design Plan Steps
 
-      **Records:**
-        - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
-          **Why:** The section names the ferry and gives no time. \
-          **Depends On Steps:** none \
-          **Objectives:**
-            - **Name:** section-gives-the-first-and-last-crossing \
-              **Goals:**
-                - guide-says-when-the-ferry-runs
-
-              **Upholds Frame Outcomes:**
-                - crossing-planned-from-the-guide
-
-              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+      Not yet drafted.
 
       ## Design Log Entries
 
@@ -2316,10 +2287,6 @@
         - **Entry:** goals-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
-
-        - **Entry:** plan-change-1 \
-          **Timestamp:** 2026-01-01T00:00:02Z \
-          **Design Version:** 1.0.1
 
       ## Out of Scope
 
@@ -2764,14 +2731,13 @@
       ```
 
   - **Fixture:** quay-rebuilt-its-status-completed \
-    **Holds:** the design quay-rebuilt at version 1.0.0 with its Status written completed, which is none of a design's states, its steps not yet drafted, naming no other design, and a log of two entries: entered and goals-agreed \
+    **Holds:** the design quay-rebuilt with its Status written completed, which is none of a design's states, its goals and each part of its frame not yet stated and its steps not yet drafted, its header holding no Version, naming no other design, and a log of one entry: entered \
     **Snippet:**
 
       ```markdown
       # Design Document
 
       **Name:** quay-rebuilt \
-      **Version:** 1.0.0 \
       **Status:** completed \
       **Source:** "The guide never says when the ferry runs." \
       **Scope:** documentation \
@@ -2785,49 +2751,25 @@
 
       ## Design Goals
 
-      **Records:**
-        - **Name:** guide-says-when-the-ferry-runs \
-          **Description:** The guide says when the ferry runs.
+      Not yet stated.
 
       ## The Design Frame
 
       ### Scope
 
-      **Cases:**
-        - **Name:** visitor-planning-a-crossing \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
-
-      The sweep read the guide whole.
+      Not yet stated.
 
       ### Assessed Areas
 
-      **Records:**
-        - **Area:** `docs/guide.md § The Ferry` \
-          **Impact:**
-            - changes
-
-          **Assessment:** `.ai/tmp/design-specs/quay-rebuilt/reports/handed-off-judgment/1.md`
+      Not yet stated.
 
       ### Approach
 
-      **Principles:**
-        - **Name:** times-stated-where-the-ferry-is-named \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** The times stand in the section naming the ferry, and nowhere else.
+      Not yet stated.
 
       ### Frame Outcomes
 
-      **Records:**
-        - **Name:** crossing-planned-from-the-guide \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+      Not yet stated.
 
       ## Design Plan Steps
 
@@ -2839,10 +2781,6 @@
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
-
-        - **Entry:** goals-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z \
-          **Design Version:** 1.0.0
 
       ## Out of Scope
 

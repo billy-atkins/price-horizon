@@ -27,7 +27,7 @@ The design script alone works the version out from the log, by the entries raisi
 | "design-reassessment", "reassessment" | true | true | - | nothing | a design with no report has nothing to make afresh |
 | "design-reassessment", "reassessment" | false | - | - | nothing | the agreement and foundation still stand. A later revision of the steps counts separately |
 | "goals-agreed" | - | true | - | major | |
-| "goals-agreed" | - | false | - | nothing | the major version whose goals it agrees was already raised by the design reassessment before it |
+| "goals-agreed" | - | false | - | nothing | the design reassessment before it already raised the major version whose goals the user has now agreed to |
 | "steer" | - | - | true | minor | a set of steers raises it once, since its one `steer` entry names each of its Steering Decisions |
 | "steer" | - | - | false | nothing | a set changing the steps alone raises nothing of itself, since the `plan-change` its revision brings raises the revision counter, and a set changing nothing raises nothing |
 | "plan-change" | - | - | - | revision | |

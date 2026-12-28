@@ -42,7 +42,7 @@ The autopilot's work is shown to the user where the design's work reaches its co
 
 Each call [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides § The User's Calls`](/specs/methodology/design-workflow/design-refactor-refine.md#the-users-calls) lists stands here once, or is read as a call that does. Beside it stands the action the autopilot takes for it while the autopilot is enabled on the design. The rule holding each call settles the call as it always does. The autopilot gives the answer the action names, where the user would otherwise give it.
 
-The condition named The call holds a call that section lists. The call a finding is read as is decided by [`§ Autopilot § The Design Workflow's Calls § The Call a Finding Is Read As`](#the-call-a-finding-is-read-as).
+The condition named The call holds one of the user's calls. The call a finding is read as is decided by [`§ Autopilot § The Design Workflow's Calls § The Call a Finding Is Read As`](#the-call-a-finding-is-read-as).
 
 The table's other conditions are asked only of a fix:
 - **A goal requires its fix?** Whether its Settlement's Required By names the goals, alone or with the rules, and one of its Justifying Goals is a goal the design holds ([`specs/methodology/working-files/checks-report/settlement.md § Settlement § Requirements`](/specs/methodology/working-files/checks-report/settlement.md#requirements)).
@@ -80,7 +80,7 @@ An annotation that stops the work is one [`specs/methodology/code.md § Changing
 | "a post-apply review's finding lying in the design plan" | - | - | - | - | - | - | sends the design back, its rework revising the steps | |
 | "the route of a problem the design did not cause" | - | - | - | - | - | - | keeps it as an observation, its Recommended Triage the route the builder recommends | |
 | "a kept observation's triage" | - | - | - | - | - | - | asks none: the observation waits for the user's review at the end | |
-| "the model and effort of a review" | - | - | - | - | - | - | the builder's own model, at medium | The user chose one setting for every review run under the autopilot, in place of each Scope's default effort. |
+| "the model and effort of a review" | - | - | - | - | - | - | the builder's own model, at medium | A Scope's default effort is a recommendation the user weighs against its cost. No user is there to weigh it, so every review takes one moderate setting. |
 | "the audit to run" | - | - | - | - | - | - | the targeted audit alone, over the design's required sub-scopes | |
 | "a canon design's research of the application" | - | - | - | - | - | - | leaves the research out | |
 | "the plan's approval" | - | - | - | - | - | - | approves the plan, with the apply, at its offer after a round that judged the whole design and found no design flaw | |

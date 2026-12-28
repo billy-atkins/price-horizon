@@ -207,6 +207,7 @@ def test_a_tabular_constructs_why_column_out_of_step_with_the_copy_is_reported(f
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
@@ -329,9 +330,10 @@ def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_table_check(fix
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
 @pytest.mark.action("--check-scope")
-@pytest.mark.passes
+@pytest.mark.passes("--check-scope")
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-a-table-extending-a-form")
-@pytest.mark.parametrize("rule", [INHERITANCE, MODIFIERS])
+@pytest.mark.parametrize("rule", [
+    pytest.param(rule, marks=pytest.mark.passes("specs/methodology/" + rule)) for rule in (INHERITANCE, MODIFIERS)])
 def test_a_definition_of_a_known_modifier_extending_one_before_it_passes(fixtures, rule):
     assert held_to_home(fixtures, "garden-forms-a-table-extending-a-form", rule) == []
 

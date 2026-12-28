@@ -5,7 +5,6 @@ import pytest
 from audit_set import audit_run, code_checks, project
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 @pytest.mark.reads("audit-tables.md", "limits-with-their-values-written-last")
 def test_the_limits_of_a_share_are_read_by_their_key_and_their_value_column(fixtures, work):
     root = project(work, fixtures, {"limits-with-their-values-written-last": audit_run.LIMITS_HOME})

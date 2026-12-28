@@ -17,7 +17,7 @@ Using this skill, you are the builder (`specs/methodology/glossary/glossary.md`)
 
 Take each step where this Workflow names it. `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` holds the steps every design takes, and this Workflow cites each by its section. What a step adds to its citation is for a change to the specs.
 
-Each step runs in the phase its work belongs to, and the steps read in the order a design's work runs (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`). The steps through `§ Workflow § Refactor and refine, then the reviews and the approval` run before the plan's approval: they decide what changes, state it as each step's outcome, and check the plan. The steps from `§ Workflow § Write the text in the form the rules give it` on run at the apply: they write the text and check what was written. Where a decision has text to write, the deciding step states it in a plan step's Objectives, and a writing step writes it. A step saying when it runs, as `§ Workflow § Bring each problem the design did not cause to the user, with its route` does, runs then.
+Each step runs in the phase its work belongs to, and the steps read in the order a design's work runs (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`). The steps through `§ Workflow § Refactor and refine, then the reviews and the approval` run before the plan's approval: they decide what changes, state it as each step's outcome, and check the plan. The steps from `§ Workflow § Write the text in the form the rules give it` on run at the apply: they write the text and check what was written. Where a decision has text to write, the deciding step states it in a plan step's Objectives, and a writing step writes it. `§ Workflow § Bring each problem the design did not cause to the user, with its route` runs when it says, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` has such a step run.
 
 Where a shared step has a part taken through the skill's drafting steps again, those are `§ Workflow § Fork on the kind of specification` through `§ Workflow § Verify mechanically`.
 
@@ -100,7 +100,7 @@ If the fact has a home, the work is a citation, plus what `specs/methodology/sou
 
 ### Decide its altitude, and its file
 
-`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` decides index versus architecture versus detail. `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` decides which file and which folder, whether content standing alone takes a file of its own, and where the file's row sits in its directory's `index.md`. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain § Home of New Product Content` decides the domain new product content belongs to. `specs/methodology/spec-placement/product-module.md § A Product Module` gives the product module that follows from the domain.
+`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` decides index versus architecture versus detail. `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` decides which file and which folder, whether content standing alone takes a file of its own, and where the file's row sits in its directory's `index.md`. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` says how the domain new product content belongs to is found. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain § Home of New Product Content` decides the file the content goes in. `specs/methodology/spec-placement/product-module.md § A Product Module` gives the product module that follows from the domain.
 
 Before the design plans a new section, file, domain or notation, hold it to `§ Never propose structure before proving the existing structure fails`.
 
@@ -122,7 +122,7 @@ Write each step, its Objectives and the Drafts it owes by `specs/methodology/des
 
 Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Checking the Plan by Script`.
 
-A design changing a working file's form keeps its own working files, its log among them, in the form in force until its apply, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has it. A design adding a form works as `specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding` has it. A design changing how the work is done is reviewed and settled as `specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding § A Design Changing the Process` has it.
+A design changing a working file's form keeps its own working files, its log among them, in the form in force until its apply, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form` has it. A design adding a form works as `specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding` has it. A design changing how the work is done is reviewed and settled as `specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding § A Design Changing the Process` has it.
 
 Hand anything the script cannot decide to a cold agent, by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Cold Agent's Report`. `§ Recall picks the direction; the file supplies the words` says which claims those are.
 
@@ -209,7 +209,7 @@ The search is cheap and mechanical. Take the fact's distinctive nouns as Searche
 
 `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` says what to do when you find a home, and how to choose one for the first time.
 
-**Your own recent work is not exempt.** A document you edited earlier in the session is searched and read like any other, by `§ Recall picks the direction; the file supplies the words`.
+**Your own recent work.** A document you edited earlier in the session is searched and read like any other, by `§ Recall picks the direction; the file supplies the words`.
 
 ## Compression distortion
 
@@ -280,7 +280,7 @@ Verify a number before stating it, or state none. `§ Workflow § Strip drafting
 
 A proposal silently omitting something looks identical to one that never considered it, and the next reader raises it again.
 
-When the design's own words could be read to include a change you reject, say so and why in an item of the design's Out of Scope, as the Out of Scope row of `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item. A change nothing in the design could be read to include takes no item. When work is real but the design does not take it in, bring it to the user by `§ Workflow § Bring each problem the design did not cause to the user, with its route`. A statement that something was deliberately left alone is worth as much to the next reader as the changes.
+When the design's own words could be read to include a change you reject, say so and why in an item of the design's Out of Scope, as the Out of Scope row of `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item. When work is real but the design does not take it in, bring it to the user by `§ Workflow § Bring each problem the design did not cause to the user, with its route`. A statement that something was deliberately left alone is worth as much to the next reader as the changes.
 
 ## Verifying a proposal
 
@@ -394,7 +394,7 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--check-constructs` | Runs the construct checks on one Markdown file in scope as it stands, and never on a design, whose Drafts `--check-design` checks. It lists apart, as candidates, each construct whose completeness it cannot decide. | |
 | `--check-work` | Runs the script checks over the design's work, and reports them as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews` has it. For a canon change that excludes application research, it lists apart the findings `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration` has kept apart. | |
 | `--check-tests` | Runs tests selected by the named paths. With no paths, an audit assignment selects only its assigned cases. Otherwise `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline` selects the files. Read `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` before you write, change or run a test. For direct edits see `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`. | |
-| `--show-test-coverage` | Shows each action and each check that no test holds both where it passes and where it reports. It fails nothing for what it shows, and is no run. | |
+| `--show-test-coverage` | Lists coverage gaps under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`. It runs no test. | |
 | `--show-test-times` | Lists each test of the last run with its result and time. | The builder can find slow tests without rerunning them. |
 | `--show-index-rows` | Lists each `index.md` with a row the design's changes reach, and under each the files and subdirectories the design added, changed or removed. It writes no file. | |
 | `--prepare-assignment` | Keeps an existing assignment for a self-review over applied work or writes a separate `.assignment.json` file. It initializes the inventory only when creating the report. An existing report stays as written. | |
@@ -446,11 +446,11 @@ The builder runs `--check-design-form` and `--check-design` separately under `sp
 | Work | Checks |
 |---|---|
 | Proposal and steps | `--check-cited-headings` and `--check-scope`. When reviewing steps with Retired Phrases, also `--show-reach`. |
-| Applied work | `--check-constructs` for changed specs holding constructs, `--check-work` and `--check-retired-wording`. Include `--check-changed-files` where version control lists changes. Run the selected tests once the other checks pass. |
+| Applied work | `--check-constructs` for changed specs holding constructs, `--check-work` and `--check-retired-wording`. Include `--check-changed-files` where version control lists changes. Once the other checks pass, run the selected tests under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`. |
 
 ### Citation Resolution
 
-`--check-cited-headings` checks the citations of a design and its Drafts, each written as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` has one. It reads them in the files `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read` gives. It reads a Draft's fixtures as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft` has it. It reports a missing file, a heading that does not exist, and a lineage that is wrong while the title is right. For a wrong lineage it prints the real one beside it.
+`--check-cited-headings` checks the citations of a design and its Drafts, each written as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Form` has one. It reads them in the files `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's Citations Read` gives. It reads a Draft's fixtures as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft` has it. It reports a missing file, a heading that does not exist, and a lineage that is wrong while the title is right. For a wrong lineage it prints the real one beside it.
 
 For shorthand, count the operative files (`specs/methodology/glossary/glossary.md`) whose paths end in the given suffix. A proposal may refer back to a file whose full path it gave earlier. See example `§ Verifying a proposal § Example of resolving a bare architecture filename`.
 

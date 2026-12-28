@@ -90,6 +90,7 @@ def test_fact_record_requires_its_type(fixtures, key, expected):
     assert messages(spec_checks.record_form_findings(DUES, held.text_of[DUES], held)) == expected
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports

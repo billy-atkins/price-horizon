@@ -208,9 +208,7 @@
 
       How a load is fired.
 
-      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-      **Accepts:** the load \
-      **Returns:** the fired load
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm`
 
       | Step | Action |
       |---|---|
@@ -231,8 +229,7 @@
 
       How the kiln's door stands.
 
-      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
-      **Entity:** the door
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine`
 
       **Table Name:** States
 

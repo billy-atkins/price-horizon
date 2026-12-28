@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-A parcel's journey from draft to sent or voided, written whole as a file would hold it. A warehouse clerk packs the parcel and sends it. Sending is an exclusive choice on whether the parcel is on hold, and each move to sent runs an Algorithm as its effect. A held parcel is voided once its hold limit passes. A parcel is also voided with its purchase, which any occurrence of a class voids:
+A parcel's journey from draft to sent or voided, written whole as a file would hold it. A warehouse clerk packs the parcel and sends it. Sending is an exclusive choice on whether the parcel is on hold, and each move to sent runs an Algorithm as its effect. A held parcel is voided once its hold limit passes. A parcel is also voided when its purchase is, and more than one occurrence voids a purchase:
 
 ```markdown
 ## Parcel

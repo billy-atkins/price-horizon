@@ -115,7 +115,7 @@
       ```
 
   - **Fixture:** tide-guide \
-    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats \
+    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats and saying nothing of the ferry \
     **Snippet:**
 
       ```markdown
@@ -210,7 +210,7 @@
       ```
 
   - **Fixture:** tide-product-overview \
-    **Holds:** the overview of the specs' harbor folder, of two sections, Posting and Moorings, the first saying where the harbor posts its tides \
+    **Holds:** the overview of the specs' harbor folder, of two sections, Posting and Moorings, the first saying where the harbor posts its tides and naming no hour they are read out \
     **Snippet:**
 
       ```markdown
@@ -285,7 +285,7 @@
       ```
 
   - **Fixture:** tide-harbor-folder-index \
-    **Holds:** the index of the specs' harbor folder, its table naming the folder's overview and its file `posting.md` \
+    **Holds:** the index of the specs' harbor folder, its table naming the folder's overview and its file `posting.md`, described by the tides alone \
     **Snippet:**
 
       ```markdown
@@ -317,7 +317,7 @@
       ```
 
   - **Fixture:** tide-product-harbor-of-two-sections \
-    **Holds:** a file of the specs' harbor folder, of two sections, Harbor and Moorings \
+    **Holds:** a file of the specs' harbor folder, of two sections, Harbor and Moorings, the second naming no bar \
     **Snippet:**
 
       ```markdown
@@ -388,7 +388,7 @@
       ```
 
   - **Fixture:** tide-fixture-file \
-    **Holds:** a file of two fixtures of a harbor's tests, a high tide and a low tide \
+    **Holds:** a file of two fixtures of a harbor's tests, a high tide and a low tide at 12:25 \
     **Snippet:**
 
       ````markdown
@@ -438,7 +438,7 @@
       ````
 
   - **Fixture:** tide-fixture-tests \
-    **Holds:** the tests of a harbor's clock, one taking a high tide and one taking a high and a low tide \
+    **Holds:** the tests of a harbor's clock, one taking a high tide and one taking a high and a low tide and asserting that the low one's hour is the later \
     **Snippet:**
 
       ```python
@@ -488,7 +488,7 @@
       ```
 
   - **Fixture:** tide-guide-of-boats \
-    **Holds:** a guide of one section, Harbor Boats, whose own text is only the label of its records, of one boat named ferry \
+    **Holds:** a guide of one section, Harbor Boats, whose own text is only the label of its records, of one boat named ferry, berthed at the outer slipway \
     **Snippet:**
 
       ```markdown
@@ -643,6 +643,40 @@
       A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
       ```
 
+  - **Fixture:** tide-agents-with-a-line-added-to-the-harbors-own \
+    **Holds:** the root instructions file citing the rule of style twice, the project's own section opening with a line on winding the clock \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      ## The Harbor's Own
+
+      Wind the clock.
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+
+      ## Spec of Record
+
+      A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
+      ```
+
+  - **Fixture:** tide-agents-telling-of-the-slipway-twice \
+    **Holds:** a root instructions file of two sections, the project's own and the one titled Spec of Record, each saying in the same words that the slipway floods and citing the rule of style \
+    **Snippet:**
+
+      ```markdown
+      # Agent Instructions
+
+      ## The Harbor's Own
+
+      A tide table gives each time in the harbor's own time, and the slipway floods, as `docs/style.md § Tide Style` has it.
+
+      ## Spec of Record
+
+      A tide table gives each time in the harbor's own time, and the slipway floods, as `docs/style.md § Tide Style` has it.
+      ```
+
   - **Fixture:** tide-clock-citing-the-style \
     **Holds:** a harbor clock's code citing the rule of style four times by a spec annotation: at its head, over a constant with a second constant on the line right after it, over a function and over a method with a decorator \
     **Snippet:**
@@ -662,6 +696,34 @@
       # @canon-spec docs/style.md § Tide Style
       def hour(time):
           return time.hour
+
+
+      class Clock:
+          # @canon-spec docs/style.md § Tide Style
+          @property
+          def now(self):
+              return hour(self.time)
+      ```
+
+  - **Fixture:** tide-clock-with-its-hour-changed \
+    **Holds:** the harbor clock's code citing the rule of style four times, its function giving the hour after \
+    **Snippet:**
+
+      ```python
+      # @canon-spec docs/style.md § Tide Style
+      """The harbor's clock."""
+
+      HOURS = 24
+
+      # @canon-spec docs/style.md § Tide Style
+      OFFSETS = {
+          "spring": 1}
+      UNSET = None
+
+
+      # @canon-spec docs/style.md § Tide Style
+      def hour(time):
+          return time.hour + 1
 
 
       class Clock:

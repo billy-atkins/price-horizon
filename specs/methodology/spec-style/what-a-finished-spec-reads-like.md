@@ -143,7 +143,7 @@ The sales report groups transactions by product category. In the star schema, on
 
 #### Specimen
 
-A DAG shows the dependencies of an acyclic process. Comparing it with a State Machine explains a decision that recurs elsewhere.
+A nightly report loads its sources, joins them and publishes the result. Each task runs once, when the tasks it waits for are done, and none is returned to. A DAG states exactly that, what each task waits for. A State Machine states which status a thing may move to next, a move back among them. The report has no status to return to, so the design chooses the DAG. A process sending rejected work back to an earlier status needs the State Machine.
 
 ### Example of rejecting an unmentioned technology
 

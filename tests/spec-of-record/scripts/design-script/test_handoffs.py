@@ -204,13 +204,31 @@ def test_two_follow_up_decisions_need_distinct_writes(work, fixtures, monkeypatc
     choose_handoff(root, monkeypatch, 1)
     choose_handoff(root, monkeypatch, 2)
     args = ["--update-follow-up", "child", "--body", f"{NAME} needs work-1 and work-2."]
+    assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-1"]) == 0
+    assert place_handoff(root, monkeypatch, 1) == 0
+    assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-2"]) == 1
+    assert place_handoff(root, monkeypatch, 2) == 1
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_handoff_whose_write_failed_is_not_witnessed_by_a_later_write_of_the_same_text(work, fixtures, monkeypatch):
+    import follow_ups as todos
+
+    root = project(work, fixtures, {PARENT: DESIGN})
+    monkeypatch.chdir(root)
+    assert todos.main(["--add-follow-up", "child", "--revision", "missing", "--priority", "Low",
+                       "--category", "guide", "--location", "docs/guide.md", "--body", "Check tides."]) == 0
+    choose_handoff(root, monkeypatch, 1)
+    args = ["--update-follow-up", "child", "--body", f"{NAME} needs work-1.", "--revision", todos.revision(todos.load())]
+
     def fail_save(data, expected):
         raise PermissionError("denied")
 
     with monkeypatch.context() as failing:
         failing.setattr(todos, "save", fail_save)
-        assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-2"]) == 1
-    assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-1"]) == 0
-    assert place_handoff(root, monkeypatch, 1) == 0
-    assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-2"]) == 1
-    assert place_handoff(root, monkeypatch, 2) == 1
+        assert todos.main(args + ["--handoff", DESIGN, "handoff-chosen-1"]) == 1
+    assert todos.main(args) == 0
+    assert place_handoff(root, monkeypatch, 1) == 1

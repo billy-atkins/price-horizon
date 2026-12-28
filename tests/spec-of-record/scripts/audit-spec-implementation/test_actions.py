@@ -137,13 +137,14 @@ def test_missing_code_reading_catalog_refuses_an_assignment(auditor, work, capsy
 
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
-def test_existing_code_assignment_survives_a_second_request(auditor, work, capsys):
+@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
+def test_existing_code_assignment_survives_a_second_request(auditor, work, fixtures, capsys):
     path = work / ".ai/tmp/audit-spec-implementation/audit.assignment.json"
     path.parent.mkdir(parents=True)
-    path.write_text("original assignment", encoding="utf-8")
+    path.write_text(fixtures["ferry-season-assignment"], encoding="utf-8")
     assert auditor.main(["audit-spec-implementation.py", "--prepare-assignment", ".ai/tmp/audit-spec-implementation/audit.md"]) == 1
     assert "assignment already exists" in capsys.readouterr().out
-    assert path.read_text(encoding="utf-8") == "original assignment"
+    assert path.read_text(encoding="utf-8") == fixtures["ferry-season-assignment"]
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]

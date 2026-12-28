@@ -2,6 +2,8 @@
 
 An Assessed Area holds the verdicts the design's research gave of one area. The builder has the design script write the frame's Assessed Areas from the reports of its research. The script leaves out an area whose change is declined. It also leaves out an area whose change goes to a separate application design. Where that leaves no area, it writes `Not yet stated.` It keeps any prose the builder wrote beside the areas. At validation the script derives the areas again from the same reports, and refuses a frame that differs, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Lineage]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it checked.
 
+**Combined effects.** Follow an area with both `applies` and `changes` as a change.
+
 **A verdict a place inherits.** A place may hold a verdict only by inheriting it from an area covering the place. The covering area's entry, and a step naming that area, answer such a verdict. The place needs no entry of its own.
 
 **What a step needs.** Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. Bring proposed omissions to the user under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame).
@@ -81,11 +83,11 @@ An earlier verdict is a verdict the original report gave at one area for the ori
 
 **What is left to research.** Use the Gap condition in [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict) for each question. Apply replacements under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
-The original report keeps its historical reading. Older plans with Verdicts and Searches retain their original interpretation and validation inputs. The plan's approval freezes the verified inputs for that plan, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) has the frame freeze. A link carries no finding, miss, settlement or round count. Those stay with the major version they were made in.
+A link leaves the original report as it was written. An older design that carried research by the records of [`§ Assessed Area § Research Carried Forward § Verdict Admission`](#verdict-admission) and [`§ Assessed Area § Research Carried Forward § Search Admission`](#search-admission) is still read and validated by those records. The verified inputs a link's detail is derived from freeze with the evidence, as [`§ Assessed Area`](#assessed-area) has the evidence freeze at the plan's approval. A link carries no finding, miss, settlement or round count. Those stay with the major version they were made in.
 
 #### Question Link
 
-A question that one agreed goal carries from an earlier major version. Its records sit in the Links field of the Question Links of a design's frame. An older design titles that part Research Carried Forward, and is read under that title.
+A question that one agreed goal carries from an earlier major version. Its records sit in the Links field of the Question Links of a design's frame. An older design titles that part `Research Carried Forward`, and is read under that title.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Question Links \

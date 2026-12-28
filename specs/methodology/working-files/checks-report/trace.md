@@ -44,7 +44,7 @@ A Trace Path is one path through a traced mechanism, with what it does. The reco
 
 ### How a Path Is Named
 
-A path's name is decided by the mechanism it runs through. Where the name is made of cells, they are separated by commas:
+Where a path's name is made of cells, commas separate them. The name is decided by the mechanism the path runs through:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The mechanism \

@@ -15,7 +15,7 @@ A check's report records what a check of a design found, and how its findings we
 
 Each kind says whose check a report records and which checks read it. [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) says who writes each part.
 
-**A report written before the form.** It stands as it was written, and each record it holds is read under the form it was written with, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has a working file read. Where the script can read none of a report's records, a check of the design's earlier reports takes no record from it.
+**A report written before the form.** It stands as it was written, and each record it holds is read under the form it was written with, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form) has a working file read. Where the script can read none of a report's records, a check of the design's earlier reports takes no record from it.
 
 **The counts.** A report holds no summary of its counts, since its log entry takes them from it.
 
@@ -157,7 +157,7 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
 
 **Records:**
   - **Name:** report-stamped-only-where-its-checks-pass \
-    **Tests:** a settled report is stamped only where every check of it the design script makes passes. For a self-review over applied work, the tests' run is one of those checks. Where a check fails, a stamp the report holds is cleared, as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has it cleared \
+    **Tests:** a settled report is stamped only where it passes every check the design script makes of it. For a self-review over applied work, the tests' run is one of those checks. Where a check fails, a stamp the report holds is cleared, as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has it cleared \
     **Reads:**
       - `canon-specs`
       - `fixture-files`

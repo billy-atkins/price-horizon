@@ -22,7 +22,7 @@ A file no scope names is outside the scope. A design may still change one, as [`
 
 Where a reader names a scope, it names that scope's operative files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). It also names each operative file that [`§ What Spec of Record Governs § A File Serving Several Sub-scopes`](#a-file-serving-several-sub-scopes) places in that scope, or in a sub-scope beneath it, for a run. So a reader of either kind of specs reads the root overviews.
 
-**What reads a fixture file.** The fixture files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) are named by a value of their own, `fixture-files`. So a search asked for no target reads none, and neither does a check or an audit naming a scope and not the fixture files. What a design of a Scope may change is another question, which [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) answers: a design of `canon-specs` may change the tests' folder whole, its fixture files among it.
+**What reads a fixture file.** The fixture files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) are named by a value of their own, `fixture-files`. So a search asked for no target reads none, and neither does a check or an audit naming a scope and not the fixture files. What a design may change is another question. [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) answers it for each Scope. A design of `canon-specs`, for one, may change the fixture files.
 
 ### Scope
 
@@ -100,7 +100,7 @@ A Scope ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/
 
   - **Name:** other \
     **Parent:** spec-of-record \
-    **Holds:** a project's own instructions to an agent, its root AGENTS.md file ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)) \
+    **Holds:** a project's own instructions to an agent, its root `AGENTS.md` file ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)) \
     **Named By:**
       - `AGENTS.md` at the project's root
 
@@ -140,7 +140,7 @@ A file that `specs` or `canon-specs` names lies in no sub-scope by its path. It 
 
 ### The Rules That Reach a File
 
-The methodology's rules are the rules of the methodology's files and of [`specs/AGENTS.md`](/specs/AGENTS.md). Which of them reach a file depends on what the file is. No exemption granted elsewhere narrows a rule. [`specs/AGENTS.md § Constitutional Principles`](/specs/AGENTS.md#constitutional-principles) gives the constitutional principles.
+Which of the methodology rules ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) reach a file depends on what the file is. No exemption granted elsewhere narrows a rule. [`specs/AGENTS.md § Constitutional Principles`](/specs/AGENTS.md#constitutional-principles) gives the constitutional principles.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The file \
@@ -155,7 +155,7 @@ The methodology's rules are the rules of the methodology's files and of [`specs/
 | "the project's root AGENTS.md" | every rule that would reach any other file in scope, for what Spec of Record adds to the file. None reaches the rest of the file |
 | "any other file in scope" | every rule, but one whose own text scopes it to something the file is not |
 
-**What Spec of Record adds to the root `AGENTS.md`.** Adopting Spec of Record adds one section to the project's root `AGENTS.md`, titled "Spec of Record". The section names [`specs/AGENTS.md`](/specs/AGENTS.md) as the entry point to Spec of Record. An agent starting from the root file then finds it. Adopting only adds to the file. It never has the project reformat, reorder or reword what the file already holds. Many projects use Spec of Record, and one may come to it with a root `AGENTS.md` it has long worked by. Spec of Record is the authority for itself and for what it explicitly governs. It is not the project's root authority, and the rest of the file is the project's own. So a check or an audit reading the root `AGENTS.md` reads that section with the sections beneath it, and nothing else of the file.
+**What Spec of Record adds to the root `AGENTS.md`.** Adopting Spec of Record adds one section to the project's root `AGENTS.md`, titled `Spec of Record`. The section names [`specs/AGENTS.md`](/specs/AGENTS.md) as the entry point to Spec of Record. An agent starting from the root file then finds it. Adopting only adds to the file. It never has the project reformat, reorder or reword what the file already holds. Many projects use Spec of Record, and one may come to it with a root `AGENTS.md` it has long worked by. Spec of Record is the authority for itself and for what it explicitly governs. It is not the project's root authority, and the rest of the file is the project's own. So a check or an audit reading the root `AGENTS.md` reads that section with the sections beneath it, and nothing else of the file.
 
 #### Script Checks
 
@@ -216,7 +216,7 @@ tests/
 ```
 
 The tree:
-- names the methodology's files and folders and describes none of them. They hold the rules every task depends on.
+- names each of the methodology's files and folders, since every task depends on the rules they hold.
 - draws each folder of the methodology by its name alone, whatever laid it out. The folder's `index.md` lists its files.
 - draws a directory's overview only where one stands ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)).
 - stops at `product/` and `technical/`. Their files grow with the product.
@@ -234,4 +234,13 @@ The methodology is held to the rules it states:
 
 It is dogfooding, the way a company uses its own product as its clients would. Using it firsthand uncovers where it should improve.
 
-Some rules scope themselves to something else, so they do not reach the methodology. The rules on acceptance scenarios scope themselves to product specs ([`specs/methodology/acceptance-scenarios.md § Acceptance Scenarios`](/specs/methodology/acceptance-scenarios.md#acceptance-scenarios)). A methodology file has no product capability to prove. The rules on `technical-specs` front matter scope themselves to product specs too ([`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability)). A methodology file has no technical counterpart to name. The rules in [`specs/methodology/code.md`](/specs/methodology/code.md) reach only code.
+Some rules scope themselves to something a methodology file is not, so they do not reach the methodology:
+
+**Reference Key:** Rules \
+**Required:** Reach Only, Why
+
+| Rules | Reach Only | Why |
+|---|---|---|
+| [`specs/methodology/acceptance-scenarios.md § Acceptance Scenarios`](/specs/methodology/acceptance-scenarios.md#acceptance-scenarios) | product specs | A methodology file has no product capability to prove. |
+| [`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability) | product specs | A methodology file has no technical counterpart to name. |
+| [`specs/methodology/code.md`](/specs/methodology/code.md) | code | A methodology file holds no code. |

@@ -587,7 +587,8 @@ def saved_results(test):
 
 def with_saved_results(work, fixtures, monkeypatch, labelled, newline):
     """-> (the root of a project holding an approved design and the search results saved at its approval, their lines
-    ended as given, the results' file): the design stamped over both, by the way stamps were once made where labelled."""
+    ended as given, the results' file): the design stamped over both, the results labeled as stamps once had them where
+    `labelled` is true."""
     root = a_design(work, fixtures, "ferry-design-approved-its-stamp-to-be-filled")
     monkeypatch.chdir(root)
     monkeypatch.setattr(dd, "repo_root", lambda: root)

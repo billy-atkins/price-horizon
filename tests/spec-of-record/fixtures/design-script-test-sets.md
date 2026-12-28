@@ -6,7 +6,6 @@
     **Snippet:**
 
       ```python
-      """Shows the island's guide."""
       FLAGS = (
           ("--show-guide", "", None, "show the guide"),
       )
@@ -24,7 +23,6 @@
 
       def show():
           import tides
-          print(tides.HIGH)
       ```
 
   - **Fixture:** guide-set-conftest \
@@ -112,7 +110,6 @@
     **Snippet:**
 
       ```python
-      """Shows the island's tides."""
       FLAGS = (
           ("--show-tides", "", None, "show the tides"),
       )

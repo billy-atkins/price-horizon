@@ -343,15 +343,16 @@ def test_builders_part_out_of_its_form_is_reported(fixtures, work, monkeypatch, 
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
-@pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    pytest.param(report, said, marks=pytest.mark.reads("design-script-settled.md", report))
-    for report, said in [
+    pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", "--stamp-settled-report", rule),
+                                      pytest.mark.reads("design-script-settled.md", report)])
+    for report, said, rule in [
         ("review-taken-up-its-tactical-fix-naming-a-search-by-meaning", ["Cause times-by-season's tactical fix names Search each-season-named, a search by meaning, which gives a part of a ranking and never every place its defect stands in",
-      "Cause times-by-season's tactical fix leaves out %s, a place its Search found" % FERRY]),
-        ("review-taken-up-its-tactical-fix-citing-a-search-not-held", ["Cause times-by-season's Proposed Change cites a Search the report does not hold: no-such-search"]),
+      "Cause times-by-season's tactical fix leaves out %s, a place its Search found" % FERRY], "tactical-fixes-cover-their-searches"),
+        ("review-taken-up-its-tactical-fix-citing-a-search-not-held", ["Cause times-by-season's Proposed Change cites a Search the report does not hold: no-such-search"], "report-keys-name-records"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -787,17 +788,17 @@ def test_review_observation_sifted_in_its_form_passes(fixtures, work, monkeypatc
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
-@pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    pytest.param(report, said, marks=pytest.mark.reads("design-script-settled.md", report))
-    for report, said in [
-        ("review-taken-up-sifting-no-observation", ["Settlement cafe-hours-sifted holds no Sift, which its form requires where its Verdict is a review observation"]),
+    pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", "--stamp-settled-report", rule),
+                                      pytest.mark.reads("design-script-settled.md", report)])
+    for report, said, rule in [
+        ("review-taken-up-sifting-no-observation", ["Settlement cafe-hours-sifted holds no Sift, which its form requires where its Verdict is a review observation"], "observations-sifted"),
         ("review-taken-up-sifting-the-observation-on-an-authority", ["Settlement cafe-hours-sifted holds a Fix Authority, which its form gives it only "
-            "where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark"]),
+            "where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark"], "fixes-on-their-authority"),
         ("review-taken-up-keeping-the-observation-as-no-record", ["Settlement cafe-hours-sifted's Kept As names cafe-hours-unnoted, which is no record of the design's Kept Observations",
-            "Settlement cafe-hours-sifted keeps Finding reviewer-1-quay-cafe-hours, but its Kept As names no record of the design's Kept Observations whose Source names that Finding"]),
-        ("review-taken-up-departing-to-an-observation-on-the-builders-authority", [KEPT + " holds Fix Authority the builder's, where Whose Fix It Is gives the user the call: its Verdict is review observation"]),
+            "Settlement cafe-hours-sifted keeps Finding reviewer-1-quay-cafe-hours, but its Kept As names no record of the design's Kept Observations whose Source names that Finding"], "observations-sifted"),
+        ("review-taken-up-departing-to-an-observation-on-the-builders-authority", [KEPT + " holds Fix Authority the builder's, where Whose Fix It Is gives the user the call: its Verdict is review observation"], "fixes-on-their-authority"),
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")

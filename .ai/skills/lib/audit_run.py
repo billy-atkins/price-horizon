@@ -32,8 +32,10 @@ SKILL_FORM = "Skill form"
 RUN = ".assignment.json"  # the run's file beside its report, where the design script reads a run's revisions
 FORM = 2  # the form of a run's file, so a run packed in another form is refused and never misread
 BRIEF_TOKENS = 600
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 RECORDS_LABEL = "**Records:**"  # the line a section's records stand under
 PIECE = 24000  # the characters of a printed piece, fewer than an agent's tool was seen to cut a command's output at
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
 ANNOTATION = re.compile(r"^\W*@(?:app|canon)-spec ")  # a spec annotation's line, a comment in any language
 ROW = re.compile(r"^(.+/index\.md) row `([^`]+)`$")  # a directory's index and the row it gives one name
 LINES = re.compile(r"^`?(.+?)`?(?::| lines? )(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)$")  # a file's lines, one run or several
@@ -1305,7 +1307,7 @@ def unanswered(report):
     return len(data.get("unanswered", {})) if data.get("ended") else None
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
 def observation_records(observations):
     """-> the lines of a report's Review Observations part: each observation a record in a Finding's form, keyed by its
     place in the run, or `none`."""

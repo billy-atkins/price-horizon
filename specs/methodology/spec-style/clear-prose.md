@@ -23,7 +23,7 @@ Each kind of file this section reaches is written for a primary reader. It still
 
 **American English.** Spec of Record is written in American English, in both its spelling and its usage. A script's comments and the messages the script prints are written in it too. One spelling throughout lets a reader meet one author. It also lets a search for a word find every use of the word. A word is spelled as Merriam-Webster spells it. Where Merriam-Webster gives two spellings, the word takes the first ([`specs/methodology/external-references.md § External References [Name: Merriam-Webster]`](/specs/methodology/external-references.md#external-references)). A usage that turns on context follows American English. See example [`§ Clear Prose § Example of spelling common terms in American English`](#example-of-spelling-common-terms-in-american-english). See example [`§ Clear Prose § Example of using American agreement and time expressions`](#example-of-using-american-agreement-and-time-expressions).
 
-**A name from outside.** A name from outside the specs keeps its spelling, a British form or a typo included, as a title and a quotation do. Such a name is a standard's, a product's, or one that code already holds, whether in a skill's scripts or in the product's code: an identifier, a database column, an API field or a package. A name the specs give, such as a heading's, a state's or a fact's, is written in American English. A name the specs take from code, such as a state named for a value code holds, is spelled as the code holds it. A name the project holds is respelled only when the user requests or approves it. What an agent does on noticing a misspelled one is decided by [`§ Clear Prose § Respelling a Name`](#respelling-a-name).
+**A name from outside.** A name from outside the specs keeps its spelling, a British form or a typo included, as a title and a quotation do. Such a name is a standard's, a product's, or one that code already holds, whether in a skill's scripts or in the product's code: an identifier, a database column, an API field or a package. A name the specs give, such as a heading's, a state's or a fact's, is written in American English. A name the specs take from code, such as a state named for a value code holds, is spelled as the code holds it. A name the project holds is respelled only when the user requests or approves it. What an agent does on noticing a misspelled one is decided by [`§ Clear Prose § What Becomes of a Misspelled Name`](#what-becomes-of-a-misspelled-name).
 
 **Filler.** Filler, a point made twice, and commentary on the writing itself are cut. Every word read costs the reader, and costs an agent tokens too. [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like) covers the commentary.
 
@@ -130,7 +130,7 @@ Each spends the reader's attention on cadence instead of content.
 
 **The test.** The primary reader, arriving cold, understands the passage on the first read.
 
-### Respelling a Name
+### What Becomes of a Misspelled Name
 
 Respelling a name the project holds changes what other code, stored data, a test or a user relies on, as an extract feeding a data warehouse relies on a column's name. What an agent does when it notices a British form or a typo in a name from outside the specs:
 
@@ -591,4 +591,4 @@ A service established to be fast is described as "fast, reliable and scalable".
 
 #### Specimen
 
-The decision is described as "an enablement of cross-team alignment".
+The billing and orders teams agreed to share one schema for a customer's address. The decision is described as "an enablement of cross-team alignment".

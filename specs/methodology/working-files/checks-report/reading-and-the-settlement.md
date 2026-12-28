@@ -11,7 +11,7 @@ Each field of a report's Reading:
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Design Version | true | | text | the version of the design the check read, as the design's header gave it when the check began. Where the header leaves the version out, the field holds `0.1.0` |
+| Design Version | true | | text | the version of the design the check read, as the design's header gave it when the check began. Where the header leaves the version out, the field holds `0.1.0`, the version [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version) has such a header mean |
 | Reviewer Readings | where the report is a review's | | a list of [`specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading`](/specs/methodology/working-files/checks-report/reviewer-reading.md#reviewer-reading) | what each reviewer read, one record to a reviewer |
 | Reads | where the report is no review's | | text | the places the check read, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written, or `none` where it read nothing |
 | Research Scope | where the report is one of research | | "initial sweep", "focused research" | the scope the brief gives, written without quotes or backticks. Every share of the first sweep holds `initial sweep` |

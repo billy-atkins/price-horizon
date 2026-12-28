@@ -17,6 +17,6 @@ A place in a report names what its check read. So the file, the section and the 
 - the files as the last commit held them;
 - for a Search's places, the files as the commit that Search names held them.
 
-**A place in a design document.** A design document is looked up for its sections, and never for a part a keyed instance in it holds. No earlier version of a working file is kept, so such a part could not be looked up. A check before the apply that reads a step's Draft cites the Draft in the design document.
+**A place in a design document.** A design document is looked up for its sections, and never for a part a keyed instance in it holds. A steer may have changed the design since the check read it, and no earlier version of a working file is kept. So a part missing now may have stood when the check read it. The sections are the ones the design document's form gives it, which a steer leaves standing. A check before the apply that reads a step's Draft cites the Draft in the design document.
 
 **A report cut short.** It binds nothing ([`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending)). So no place in it has to resolve, and its entry is appended whatever its places name.

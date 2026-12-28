@@ -193,7 +193,8 @@ def test_an_answer_is_kept_and_a_later_run_owes_nothing_while_its_text_stands(wo
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
-@pytest.mark.passes
+@pytest.mark.passes("--pack-shares", "--join-answers")
+@pytest.mark.reports("kept-answer-good-only-on-its-text")
 @pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
 def test_a_run_started_again_takes_no_kept_answer_as_good(work, fixtures):
@@ -437,11 +438,11 @@ def test_the_entry_script_reports_a_run_ended_with_judgments_unanswered(work, fi
 def test_an_ended_run_joined_again_after_its_files_changed_is_refused_and_packs_nothing(work, fixtures):
     root = tides(work, fixtures)
     run = ended(root, fixtures)
-    assert ran(root, "--join-answers", REPORT).returncode == 0  # its files as they were, it is as it ended
+    assert audit_run.Run(root, root / REPORT).join() == []  # its files as they were, it is as it ended
     held = (run.file.read_bytes(), run.report.read_bytes())
     (root / GUIDE).write_text(fixtures["tide-guide-neaps-changed"], encoding="utf-8", newline="\n")
-    refused = ran(root, "--join-answers", REPORT)
-    assert refused.returncode != 0 and "the run has ended, and the files it read have changed since" in refused.stderr
+    with pytest.raises(ValueError, match="the run has ended, and the files it read have changed since"):
+        audit_run.Run(root, root / REPORT).join()
     assert (run.file.read_bytes(), run.report.read_bytes()) == held
 
 
@@ -621,8 +622,8 @@ def test_a_run_packed_in_another_form_is_refused_and_left_as_it_was(work, fixtur
     del run.data["form"]
     audit_run.save(run.file, run.data)
     held = (run.file.read_bytes(), run.report.read_bytes(), run.store_file.read_bytes())
-    refused = ran(root, "--join-answers", REPORT)
-    assert refused.returncode != 0 and "another version of this script packed the run" in refused.stderr
+    with pytest.raises(ValueError, match="another version of this script packed the run"):
+        audit_run.Run(root, root / REPORT).join()
     assert (run.file.read_bytes(), run.report.read_bytes(), run.store_file.read_bytes()) == held
 
 
@@ -758,7 +759,8 @@ def test_a_later_run_of_the_same_change_lists_what_a_kept_further_line_names(wor
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
-@pytest.mark.passes
+@pytest.mark.passes("--pack-shares")
+@pytest.mark.reports("kept-answer-good-only-on-its-text")
 @pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-run.md", "tide-guide-neaps-changed")
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-further-search")
@@ -925,7 +927,8 @@ def test_a_cited_section_is_listed_as_a_pair_with_the_passage_citing_it(work, fi
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
-@pytest.mark.passes
+@pytest.mark.passes("--pack-shares")
+@pytest.mark.reports("kept-answer-good-only-on-its-text")
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide-of-boats",
                    "tide-guide-of-boats-ferry-moved", "tide-notes-citing-the-boats")
 def test_a_cited_section_holding_only_its_records_is_read_with_them(work, fixtures):
@@ -1437,13 +1440,11 @@ def test_a_place_saying_the_same_is_never_the_projects_own_part_of_the_root_inst
 
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
-@pytest.mark.reads(*INSTRUCTIONS_READS)
+@pytest.mark.reads(*INSTRUCTIONS_READS, "tide-agents-with-a-line-added-to-the-harbors-own")
 def test_a_change_to_the_projects_own_part_of_the_root_instructions_owes_no_judgment(work, fixtures):
     root = project(work, fixtures, INSTRUCTIONS)
     base = committed(root)
-    text = (root / "AGENTS.md").read_text(encoding="utf-8")
-    (root / "AGENTS.md").write_text(text.replace("## The Harbor's Own\n", "## The Harbor's Own\n\nWind the clock.\n"),
-                                    encoding="utf-8", newline="\n")
+    (root / "AGENTS.md").write_text(fixtures["tide-agents-with-a-line-added-to-the-harbors-own"], encoding="utf-8", newline="\n")
     run, shares = audit_run.start(root, REPORT, spec_text.run_sub_scopes(), base)
     assert run.data["judgments"] == {} and shares == []
 
@@ -1451,12 +1452,10 @@ def test_a_change_to_the_projects_own_part_of_the_root_instructions_owes_no_judg
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
-@pytest.mark.reads("audit-run.md", "tide-agents-citing-the-style-twice", "tide-guide-neaps-changed")
+@pytest.mark.reads("audit-run.md", "tide-agents-telling-of-the-slipway-twice", "tide-guide-neaps-changed")
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-further-search")
 def test_a_further_search_lists_nothing_of_the_projects_own_part_of_the_root_instructions(work, fixtures):
-    root = tides(work, fixtures, tide_agents_citing_the_style_twice="AGENTS.md")
-    text = (root / "AGENTS.md").read_text(encoding="utf-8")
-    (root / "AGENTS.md").write_text(text.replace("own time, as", "own time, and the slipway floods, as"), encoding="utf-8", newline="\n")
+    root = tides(work, fixtures, tide_agents_telling_of_the_slipway_twice="AGENTS.md")
     base = committed(root)
     (root / GUIDE).write_text(fixtures["tide-guide-neaps-changed"], encoding="utf-8", newline="\n")
     run, (share,) = audit_run.start(root, REPORT, spec_text.run_sub_scopes(), base)
@@ -1515,14 +1514,13 @@ def test_a_line_of_code_citing_a_section_is_read_as_the_unit_its_annotation_cove
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.reports
-@pytest.mark.reads("audit-run.md", *PAIRS, "tide-clock-citing-the-style")
+@pytest.mark.reads("audit-run.md", *PAIRS, "tide-clock-citing-the-style", "tide-clock-with-its-hour-changed")
 def test_an_answer_on_a_section_cited_from_code_falls_with_a_change_to_the_code(work, fixtures):
     root = project(work, fixtures, dict(PAIRS, **{"tide-clock-citing-the-style": CLOCK_CODE}))
     run, _ = audit_run.start(root, REPORT, spec_text.run_sub_scopes())
     key = "%s | %s -> %s:12-14" % (HOME, CITED, CLOCK_CODE)
     assert key in run.data["judgments"]
-    text = (root / CLOCK_CODE).read_text(encoding="utf-8")
-    (root / CLOCK_CODE).write_text(text.replace("return time.hour", "return time.hour + 1"), encoding="utf-8", newline="\n")
+    (root / CLOCK_CODE).write_text(fixtures["tide-clock-with-its-hour-changed"], encoding="utf-8", newline="\n")
     assert audit_run.Run(root, root / REPORT).fp(key) != run.fp(key)
 
 

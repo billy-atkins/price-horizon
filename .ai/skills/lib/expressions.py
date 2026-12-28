@@ -977,7 +977,12 @@ def compared(text, facts):
         return None
 
 
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 def declared_tables(text, owner, columns, key):
+    """-> (rows, findings) of the one table the section `owner` declares under these columns and this key, the rows
+    left out where the table is missing, empty or incomplete, and a finding saying which."""
     from record_types import basic_tables
     from spec_text import sections
 

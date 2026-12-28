@@ -1,6 +1,6 @@
 ## Kinds of Working File
 
-A working file is never committed. No reader of the specs needs one. Which specs may name one is set in [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed). What a working file settles reaches a reader only through the spec it changes. In construction's terms, a design document is a change order, and the specs are the as-built drawings: the plans kept true to what stands, so the next change starts from the building as it is.
+A working file is never committed. No reader of the specs needs one. The project's `.gitignore` ignores each, by a line naming it or a directory holding it, and no line un-ignores one. Which specs may name one is set in [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed). What a working file settles reaches a reader only through the spec it changes. In construction's terms, a design document is a change order, and the specs are the as-built drawings: the plans kept true to what stands, so the next change starts from the building as it is.
 
 **Reference Key:** File \
 **Required:** Holds
@@ -13,7 +13,11 @@ A working file is never committed. No reader of the specs needs one. Which specs
 
 A design step never edits a working file. The skill writing a design maintains its document. A working file lies in `working-files`, a scope no design declares ([`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares)).
 
-**A changed form.** A design may change the form a working file takes. When a working file takes the new form is decided by whose file it is:
+**An open question.** A question about what is specified is recorded in a spec, per [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). A working file never holds one.
+
+### When a Working File Takes a Changed Form
+
+A design may change the form a working file takes. When a working file takes the new form is decided by whose file it is:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Whose file \
@@ -26,11 +30,9 @@ A design step never edits a working file. The skill writing a design maintains i
 | "a design's begun after the apply" | from its start |
 | "any other" | when the work next takes the file up, by the builder working it and by no one before then |
 
-While a design changing a form is designed and reviewed, its own working files are written and checked by the rules in force. So no round judges its record by a form its steps are still writing. A new form changes how a log entry is written, never what the entry records of its event ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before commit the builder exercises the new checks on this design wherever its records supply the evidence they require. A missing historical fact limits only the conclusion that depends on it.
+While a design changing a form is designed and reviewed, its own working files are written and checked by the rules in force. So no round judges its record by a form its steps are still writing. A new form changes how a log entry is written, never what the entry records of its event ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before the commit, the builder runs the new form's checks on the changing design itself, wherever that design's records hold what the checks read. A record written before the form may lack a fact a check reads. Only what that check would conclude from the fact is then left open.
 
 No design's work reads another design's working files to bring them to its form. Reading them would fill the builder's context with work that is not its own. Until a working file is brought to the form, it stands as it was written. A check asked of it reports what the form in force does not take. A record it holds from before that form is read under the form the record was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading.
-
-**An open question.** A question about what is specified is recorded in a spec, per [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). A working file never holds one.
 
 ### A Stale Citation
 
@@ -68,7 +70,7 @@ Every agent searching in a design's work writes in a folder of its own, so no tw
 
 A design's folder lasts as long as the design's work. As the design finishes, the folder is deleted whole, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a finished design archived. So nothing a design hands on ever needs a file under `.ai/tmp/`. A spawned design, and the application work a canon design hands on, each carry what is needed to take them up, or name operative files to read fresh. A follow-up does as [`specs/methodology/working-files/follow-up.md § A Follow-up [Part: Body]`](/specs/methodology/working-files/follow-up.md#a-follow-up) has it.
 
-A report with no entry yet can turn out to be written in another form than the one [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives. That report is moved to the design's `scratch/`. Its check is run again, and the new report is written in the form. The user says where the design's work is taken up from.
+A report with no entry yet can turn out to be written in another form than the one [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives. The builder takes such a report in, and what the user says of it, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. That report is moved to the design's `scratch/`. Its check is run again, and the new report is written in the form. The user says where the design's work is taken up from.
 
 ### A Skill's Scratch Space
 
@@ -97,9 +99,9 @@ No test output goes in the design document. The project's turn file sits in `.ai
 
 ### Briefs
 
-A brief is a free-form collection of thoughts saved under `.ai/plans/briefs/`. Anyone may write one at any time. It can hold a discovery, a question to explore, research, a rough approach or anything else worth remembering. It needs no design, template, required fields, validation or approval. Its contents bind no one. The briefs folder is never a skill's plans folder. A brief stays outside the workstack whatever text it contains.
+A brief here is an independent brief: a free-form collection of thoughts saved under `.ai/plans/briefs/`. It is not the brief a cold agent is started with. Anyone may write one at any time. It can hold a discovery, a question to explore, research, a rough approach or anything else worth remembering. It needs no design, template, required fields, validation or approval. Its contents bind no one. The briefs folder is never a skill's plans folder. A brief stays outside the workstack whatever text it contains.
 
-To follow a brief reference, run the shared design script's `--find-brief ./NAME` with the filename from the cited path. The `./` prefix keeps a leading hyphen part of the name. The script checks `.ai/plans/briefs/` and `.ai/plans/briefs/archive/` together. It returns the sole match and gives a `Selection` only for an active brief. Take in the result as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) directs. Report a missing or ambiguous reference without choosing a file. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs`](/specs/methodology/working-files/design-document/what-blocks-what.md#cited-briefs) covers the user's archive choice at completion.
+To follow a brief reference, run the shared design script's `--find-brief ./NAME` with the filename from the cited path. The `./` prefix keeps a leading hyphen part of the name. The script checks `.ai/plans/briefs/` and `.ai/plans/briefs/archive/` together. It returns the sole match. For an active brief it also gives a `Selection`, the value that identifies the file as the lookup read it and that archiving the brief asks for. Take in the result as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) directs. Report a missing or ambiguous reference without choosing a file. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs`](/specs/methodology/working-files/design-document/what-blocks-what.md#cited-briefs) covers the user's archive choice at completion.
 
 ### A Skill's Plans
 

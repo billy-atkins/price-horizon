@@ -2,11 +2,11 @@
 
 For a domain that decomposes into sub-parts, a product module is a folder directly under [`specs/application/product/`](/specs/application/product). For a domain that is one cohesive mechanism, it is a single document in that directory's root. Where that document holds more than one file unit, it is laid out as a folder named for it ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)). A module also holds each root file named in its domain's account in the product specs' `architecture.md`.
 
-A change to a module's code reads:
+Before changing a module's code, the builder reads:
 - the module's product specs;
 - the technical files they name in their `technical-specs` front matter ([`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability)). A file only this module names is read whole. A file several modules name is read at the sections this module's code needs.
 
-Every module also reads what no module owns:
+Whichever module it is, the builder also reads what no module owns:
 - the product specs' own `index.md` and `architecture.md`, and any vision or overview of the product;
 - each root file the product specs' `architecture.md` names as held by no domain;
 - the technical specs' `architecture.md`;

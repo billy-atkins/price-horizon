@@ -1,6 +1,6 @@
 ## Code Reading Checks
 
-These checks identify the rules enforced when examining an implementation. Where Reads Changes is `true`, a run reading a change also reads each unit the change wrote against the text it replaced.
+The table gives each check [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) makes of an implementation, how it is made and the rule it enforces. A flag named under How is one of that skill's script. Where Reads Changes is `true`, a run reading a change also reads each unit the change wrote against the text it replaced.
 
 **Reference Key:** Check \
 **Required:** How, Reads Changes, Enforces
@@ -11,5 +11,5 @@ These checks identify the rules enforced when examining an implementation. Where
 | Governed code and wiring | reading, from `--list-candidates` | false | [`specs/methodology/code.md § Governed Code and Wiring Code`](/specs/methodology/code.md#governed-code-and-wiring-code) |
 | Tests | reading | false | [`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests) |
 | American English in code | reading | false | [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) |
-| Revise, Never Patch | reading, by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks), and, where the run reads a change, by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks) and [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks) | true | [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) |
+| Revise, Never Patch | reading, by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks). A run reading a change also reads by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks). It reads each fix by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks) too | true | [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) |
 | The technical overview's account of the code | reading | false | [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views) |

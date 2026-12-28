@@ -5,7 +5,7 @@ description: Check that code truthfully carries out the application specs govern
 
 # Auditing the code against its specs
 
-This skill is to code what `audit-specs` is to the specs. It is the independent check that runs once the builder's self-review is done, never the builder reading its own work. The project runs its application tests as its own pipeline sets. A run is targeted or full, and is given no design, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit.
+This skill is to code what `audit-specs` is to the specs. A cold agent makes the reading, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]` has an audit made. The project runs its application tests as its own pipeline sets. A run is targeted or full, and is given no design, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit.
 
 ## Workflow
 
@@ -27,7 +27,7 @@ Use the caller's exact `REPORT` path or, for a standalone run without one, choos
 
 Run `--prepare-assignment REPORT` to prepare the inventory under `specs/methodology/working-files/check-evidence.md § Check Evidence`. For a targeted code audit add `--base REVISION`, and the assignment uses the change since that revision. Where you are given a full code audit's report, add `--full-run FULL_REPORT` too. The assignment then names the full audit's report as accounting for the readings `specs/methodology/working-files/check-evidence.md § Check Evidence § What a Targeted Code Audit Is Assigned` leaves to it. Handle preparation failure under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. Assign the inventory's readings under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`.
 
-In a targeted run, assess each assigned rule comparison before extending the reading. Compare both versions independently under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`. Record the decision and its basis under `specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`. Keep each judgment the assignment holds due. Account for each additional place examined against the changed obligation alone.
+In a targeted run, assess each assigned rule comparison before extending the reading. Compare both versions independently under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`. Record the decision and its basis under `specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`. Keep each judgment the assignment holds due.
 
 `--check-annotations` holds each annotation in the code roots to `specs/methodology/code.md § Citing the Specs From Code`. It holds the annotation's form to `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`. What it reports of an annotation:
 - a malformed line;

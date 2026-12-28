@@ -31,8 +31,8 @@ Use the revision printed by the read or check as `--revision REV` under `specs/m
 | Operation | Action | Also Give |
 |---|---|---|
 | Add an entry | `--add-follow-up NAME` | `--priority` with the approved priority, `--category TEXT`, `--location TEXT` and `--body TEXT` |
-| Amend an entry | `--update-follow-up NAME` | the flag of each field to change: `--status`, `--priority`, `--category`, `--location`, `--body`, or `--rename NEW-NAME` for a new name |
-| Remove an entry | `--delete-follow-up NAME` | no field |
+| Amend an entry | `--update-follow-up NAME` | the flag of each part to change: `--status`, `--priority`, `--category`, `--location`, `--body`, or `--rename NEW-NAME` for a new name |
+| Remove an entry | `--delete-follow-up NAME` | nothing more |
 | Amend or remove one of several entries sharing a name | `--update-follow-up NAME` or `--delete-follow-up NAME` | `--line N`, the line of the entry's heading, and what the amendment or the removal takes |
 | Close an example's fence | `--update-follow-up` with no name | `--close-fence-before LINE`, the line the closing fence goes before |
 | Restore the introduction | `--update-follow-up` with no name | `--fix-header` |
@@ -45,4 +45,4 @@ Assess the result under `specs/methodology/design-workflow/design-refactor-refin
 
 ### Record a design handoff
 
-Follow `specs/methodology/working-files/design-log-entry.md § Design Log Entry`. Pass the recorded choice to the approved write with `--handoff DESIGN_PATH handoff-chosen-N`. Once the write is made, log the entry that section has for a handoff placed. The design script checks the placement as it logs the entry.
+Follow `specs/methodology/working-files/design-log-entry.md § Design Log Entry`. Pass the recorded choice to the approved write with `--handoff DESIGN_PATH handoff-chosen-N`. Once the write is made, log the entry that section has for a handoff placed. The design script checks the placement as it logs the entry. Take in what it reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.

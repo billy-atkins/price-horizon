@@ -1,6 +1,6 @@
 ## Design Plan Step
 
-Each step of a design's plan states where it changes the files, as [`§ Design Plan Step § What a Step Rests On`](#what-a-step-rests-on) has it, and what its change achieves, as [`§ Design Plan Step § Step Objective`](#step-objective) has an Objective state it. The steps' What is a design's one statement of where it changes and creates. The text or the code a step asks for is written at the apply, from its Objectives ([`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)). For some places the step also carries a Draft of that text or code, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has one owed. A step reaches as many files as its change does.
+Each step of a design's plan states where it changes the files, as [`§ Design Plan Step § What a Step Rests On`](#what-a-step-rests-on) has it. It states what its change achieves, as [`§ Design Plan Step § Step Objective`](#step-objective) has an Objective state it. The steps' What is a design's one statement of where it changes and creates. The text or the code a step asks for is written at the apply, from its Objectives ([`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)). For some places the step also carries a Draft of that text or code, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has one owed. A step reaches as many files as its change does.
 
 A design plan step is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)). A design's steps sit in its record section of that type:
 
@@ -31,7 +31,7 @@ A step Objective is an Objective ([`specs/methodology/glossary/glossary.md`](/sp
 
 An Objective states its outcome by its meaning, never the work to reach the outcome or the means carrying it out. It holds no construct, no table and no row. It quotes no wording and fixes no name the apply writes, so text carrying the same outcome in other words or under another name meets it. A wording or a name the user chose as the outcome itself is the one exception. The Objective quotes it as the steer gives it ([`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)). An Objective never names a file or folder the design creates. A name for one that came up as the design was shaped guides the apply and binds nothing. An Objective names no place in a file. It says by its meaning what its outcome concerns. It cites the canon's home for each rule it relies on and leaves as it is, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has the design cite it. Such a citation names no place its outcome is placed at.
 
-An Objective states its outcome at the grain of what its step decides, never at the grain of the text carrying it. An Objective is written too specifically where one wording alone meets it, wording or a name the user chose aside. It is also written too specifically where it lists the edits its step makes: the passages the step rewrites, the sentences it keeps or the clauses it adds. Such a list is a second draft of the text. It fails as an Objective stating a means fails.
+An Objective states its outcome at the grain of what its step decides, never at the grain of the text carrying it. It is written too specifically where it lists the edits its step makes: the passages the step rewrites, the sentences it keeps or the clauses it adds. Such a list is a second draft of the text. It fails as an Objective stating a means fails.
 
 A part of the design plan may already make a decision within the areas the step's What names. The apply writes that decision as that part makes it, whether or not the step's Objectives state it, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) has such writing change no step. Every other decision the step's Objectives leave unstated stands as it is. Only the text carrying that decision is the apply's to rewrite. The Objective the canon keeps for every step ([`specs/methodology/working-files/design-document/standing-objective.md § The Standing Objective`](/specs/methodology/working-files/design-document/standing-objective.md#the-standing-objective)) is never listed in the step.
 
@@ -77,7 +77,7 @@ A step Objective is a record type ([`specs/methodology/modeling-constructs.md §
 
 ### Design Plan Step Draft
 
-A Draft shows one way to meet a step's Objectives, for the design's reviewers to read. While shaping the design, the builder revises the Draft with its step and validates and stamps it with the plan ([`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)). A Draft binds nothing. At apply, the builder consults the Draft as a starting point and chooses the means that meet the step's Objectives in the files as they stand. The post-apply reviewer judges the applied work against those Objectives ([`§ Design Plan Step § Step Objective`](#step-objective)). Neither the post-apply reviewer nor the auditor reads the Draft.
+A Draft shows one way to meet a step's Objectives, for the design's reviewers to read. While shaping the design, the builder revises the Draft with its step and validates and stamps it with the plan ([`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)). A Draft binds nothing. At apply, the builder consults the Draft as a starting point and chooses the means that meet the step's Objectives in the files as they stand. The post-apply reviewer judges the applied work against those Objectives ([`§ Design Plan Step § Step Objective`](#step-objective)). The post-apply reviewer never reads the Draft. No auditor reads it either, since [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has no audit read a design.
 
 During design, the builder and the adversarial reviewer read the proposed means verbatim ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review)). Each Draft shows one place. A step owes Drafts in a design changing the specs and in one changing code alike, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has it. A Draft cites the canon's home for each rule it relies on and leaves as it is, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has the design cite it, the place it stands for aside.
 
@@ -95,7 +95,7 @@ A Draft is a record type ([`specs/methodology/modeling-constructs.md § Construc
 |---|---|---|---|---|---|
 | Place | true | true | | text | the full citation of the place the Draft changes within its step's What: a file, section or independently cited item of a keyed non-logic construct, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) identifies it |
 | Operation | false | where Place cites a keyed item | | "add", "replace", "remove" | the change the reviewer will see for this key. The operation and Snippet follow [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). |
-| Snippet | false | unless Operation is remove | | text | one fenced block naming its language. Markdown holds the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) assigns. Code holds the contract or the algorithm the step would write in the cited file. |
+| Snippet | false | unless Operation is "remove" | | text | one fenced block naming its language. Markdown holds the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) assigns. Code holds the contract or the algorithm the step would write in the cited file. |
 
 The builder reads the cited place fresh and drafts its resulting text at the same unit. A Draft proposing a change of identity shows the old key removed and the proposed key added. A whole-file Draft includes its sections. A section Draft includes its heading and own text up to the next heading. A step creating a section drafts any missing parent too.
 
@@ -103,30 +103,39 @@ Before review, the builder checks the Drafts against the Objectives. The design 
 
 #### When a Draft Earns Its Place
 
-The builder reads this section's table for each distinct change. Where a complete file or section is already owed, it includes every affected item within its own text. Its items require no separate Drafts. Whether the change owes a Draft, and at what unit, is decided by its answers to the questions:
+The builder reads this section's table for each distinct change. A change owing a Draft owes it at the unit [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) gives. Whether the change owes one is decided by its answers to the questions:
 - **Changes a construct or its definition?** Whether the change creates or updates a construct, or changes a construct's definition, each construct counted under [`specs/methodology/modeling-constructs.md § When to Use Which`](/specs/methodology/modeling-constructs.md#when-to-use-which).
 - **Means in doubt?** Whether a reviewer cannot judge the means from the step's Objectives.
-- **Kind of place.** Whether the place changed holds text or code.
-- **Whole text file owed?** Whether the change creates the text file or rewrites it whole.
-- **Confined to independently keyed non-logic items?** Whether every changed item is independently identified under [`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct), with its owning construct outside [`specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs`](/specs/methodology/modeling-constructs.md#logic-constructs). The answer is false for a change to a construct's definition, whose Draft takes its definition section.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
-**Conditions:** Changes a construct or its definition?, Means in doubt?, Kind of place, Whole text file owed?, Confined to independently keyed non-logic items? \
+**Conditions:** Changes a construct or its definition?, Means in doubt?
+
+| Changes a construct or its definition? | Means in doubt? | Owes a Draft? |
+|---|---|---|
+| true | - | true |
+| false | true | true |
+| false | false | false |
+
+##### A Draft's Unit
+
+The unit is what the Draft shows whole. Where a complete file or section is already owed, it includes every affected item within its own text. Its items require no separate Drafts. The unit a change owes its Draft at is decided by the change's answers to the questions:
+- **Kind of place.** Whether the place changed holds text or code.
+- **Whole text file owed?** Whether the change creates the text file or rewrites it whole.
+- **Confined to independently keyed non-logic items?** Whether every changed item is independently identified under [`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct), and none is owned by a logic construct. [`specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs`](/specs/methodology/modeling-constructs.md#logic-constructs) names those. The answer is false for a change to a construct's definition.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Kind of place, Whole text file owed?, Confined to independently keyed non-logic items? \
 **Input Values:**
   - Kind of place: "text", "code"
 
-**Why:** A change owing no Draft can also match a row for its kind of place. The row owing no Draft is met before any row that selects a unit, so whether to omit the Draft is settled before its unit is.
+| Kind of place | Whole text file owed? | Confined to independently keyed non-logic items? | Owes |
+|---|---|---|---|
+| "code" | - | - | a Draft of the means in the cited file |
+| "text" | true | - | the complete new or wholly rewritten file |
+| "text" | false | true | one Draft per addition, changed item or removal, named by its complete declared key |
+| "text" | false | false | the holding section's own text, including unkeyed collections, section structure and logic constructs |
 
-| Changes a construct or its definition? | Means in doubt? | Kind of place | Whole text file owed? | Confined to independently keyed non-logic items? | Owes |
-|---|---|---|---|---|---|
-| false | false | - | - | - | no Draft |
-| - | - | "code" | - | - | a Draft of the means in the cited file |
-| - | - | "text" | true | - | the complete new or wholly rewritten file |
-| - | - | "text" | false | true | one Draft per addition, changed item or removal, named by its complete declared key |
-| - | - | "text" | false | false | the holding section's own text, including unkeyed collections, section structure and logic constructs |
-
-A Draft of an item holds every value the item owns, nested examples among them. An edit elsewhere in the file is no reason to include an item the change leaves alone. A change to every item of a collection still owes one Draft per item. It leaves the collection's definition and its section's structure as they were, so it owes no Draft of the section.
+A Draft of an item holds every value the item owns, nested examples among them. An edit elsewhere in the file is no reason to include an item the change leaves alone. A change to every item of a collection is still confined to its items, since it leaves the collection's definition and its section's structure as they were.
 
 Take a failed operation in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Determine whether the submitted key, its declaration or the operation is at fault. Correct a demonstrated input error. For an unsupported operation, report the target key, intended change and reason for failure. Leave the operation unresolved until it can be addressed at the unit the table assigns.
 
@@ -154,7 +163,7 @@ The design script places a step's Drafts together in the files the earlier steps
 | true | true | false | - | true | - | in place of that file, whole |
 | true | true | false | - | false | - | as a new file at that path |
 
-**What is checked.** Where the step changes a keyed collection, each check reads the complete collection the resulting files hold. An item, section or file Draft may change the targets citations can name. The script then compares the citations of those targets before and after the step. A citation repaired in the same step is read in the resulting files. A whole-file Draft drops each section it leaves out. No other Draft drops one, so a section the apply will remove otherwise still stands in the resulting files. Each worked example is read with the declarations its own block holds in the resulting files. No form template is read for a construct, a record or a field, as [`specs/methodology/modeling-constructs.md § Purpose`](/specs/methodology/modeling-constructs.md#purpose) has it.
+**What is checked.** Where the step changes a keyed collection, each check reads the complete collection the resulting files hold. An item, section or file Draft may change the targets citations can name. The script then compares the citations of those targets before and after the step. A citation repaired in the same step is read in the resulting files. A whole-file Draft drops each section it leaves out. No other Draft drops one. So a section the apply will remove still stands in the resulting files, unless a whole-file Draft leaves it out. Each worked example is read with the declarations its own block holds in the resulting files. No form template is read for a construct, a record or a field, as [`specs/methodology/modeling-constructs.md § Purpose`](/specs/methodology/modeling-constructs.md#purpose) has it.
 
 **Whose a finding is.** A finding the step's change newly causes belongs to the step, wherever its evidence stands. A surviving citation in another file, whose target the step removes, is such evidence. The script tells an earlier problem from a new one by the cause and identity each has before and after the step. Within a Draft of any kind, the step answers for each finding on a line of the Snippet, an earlier problem among them. An earlier problem anywhere else is not the step's.
 
@@ -162,10 +171,10 @@ The design script places a step's Drafts together in the files the earlier steps
 
 ##### Application Migration
 
-A step may change the pair of words a construct writes a yes or no decision in, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-changed-decision-convention) has a Draft change one. Application files written in the earlier words then break the construct's form. For each new finding, the design script reads the files before the step twice, once under the words then in force and once under the proposed words alone. Each occurrence the second reading adds is counted once, and answers for one new finding. How a new finding is treated is decided by its answers to the questions:
+A step may change the pair of words a construct writes a yes or no decision in, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-changed-decision-convention) has a Draft change one. Application files written in the earlier words then break the construct's form. For each new finding, the design script reads the files before the step twice, once under the words then in force and once under the proposed words alone. Each occurrence the reading under the proposed words adds is counted once, and answers for one new finding. How a new finding is treated is decided by its answers to the questions:
 - **Research excluded?** Whether the user has not chosen to have the canon design's research read the application, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](/specs/methodology/design-workflow/design-refactor-refine.md#the-sweeps-bound) has the choice made.
 - **Unchanged application file?** Whether the finding lies in an application file the step leaves untouched.
-- **Spelling alone?** Whether an occurrence the second reading adds, and no other new finding has taken, has the finding's rule, file, message and source line.
+- **Spelling alone?** Whether an occurrence the reading under the proposed words adds, and no other new finding has taken, has the finding's rule, file, message and source line.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Research excluded?, Unchanged application file?, Spelling alone?
@@ -179,12 +188,12 @@ A step may change the pair of words a construct writes a yes or no decision in, 
 
 ##### Wider Draft Review
 
-A file or section Draft may change nothing but keyed items, which keyed item Drafts would show alone. This section decides whether the design script reports a file or section Draft for that. The script compares each independently keyed non-logic collection in its own section before and after the step. The result is one of three:
+A file or section Draft may change nothing but keyed items, which keyed item Drafts would show alone. This section decides whether the design script reports a file or section Draft for that. The script compares each independently keyed non-logic collection in its own section before and after the step. The result is one of:
 - `context`: the change needs the section's complete text, so nothing is reported.
 - `report place`: the script reports the Draft's Place.
 - `report place and keys`: the script reports the Draft's Place and every unchanged item the Draft contains.
 
-A change in another section gives this one no need of its complete text, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has it. The result is decided for each collection by its answers to the questions:
+A change in another section gives this one no need of its complete text, as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) has it. The result is decided for each collection by its answers to the questions:
 - **Same owner?** Whether the collection stood under the same owner, with the same declaration, before the step. The answer is false where its file or its owner is new.
 - **Same structure?** Whether the section's text outside the items is the same, ignoring surrounding blank lines.
 - **Same surviving order?** Whether the keys standing both before and after the step keep their order.
@@ -203,7 +212,7 @@ A change in another section gives this one no need of its complete text, as [`§
 
 ##### Keyed Item Operations
 
-The design script resolves a keyed Draft's Place against one eligible collection as it stands before the step. A Place with an incomplete key, or one more than one owner could hold, is a problem of its step and is not placed. So is a Draft that overlaps another of its step. What placing any other keyed Draft does is decided by its answers to the questions:
+The design script resolves a keyed Draft's Place against one eligible collection as it stands before the step. A Place whose key is incomplete is a problem of its step and is not placed. So is a Place several owners could hold, and a Draft that overlaps another of its step. What placing any other keyed Draft does is decided by its answers to the questions:
 - **Operation.** The operation the Draft gives.
 - **Match count.** The number of existing items with the Place's key.
 - **Snippet.** Complete where it holds exactly one valid item whose entire key matches the Place, absent where the Draft holds none, and invalid otherwise.
@@ -263,7 +272,7 @@ The design script classifies each citation of a step's resulting files before re
     **Unit:** per design plan step
 
   - **Name:** construct-drafted-whole \
-    **Tests:** each text Draft presents its complete reviewable unit as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) assigns it, including the owned values of a keyed record, or identifies a removal explicitly at the item's Place. A finding identifies the Place and the missing or extraneous part \
+    **Tests:** each text Draft presents its complete reviewable unit as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) assigns it, including the owned values of a keyed record, or identifies a removal explicitly at the item's Place. A finding identifies the Place and the missing or extraneous part \
     **Reads:**
       - `working-files`
 

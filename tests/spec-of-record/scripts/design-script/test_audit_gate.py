@@ -148,6 +148,7 @@ def triage_stamped(work, fixtures, monkeypatch, root):
         pytest.fail("cannot stamp the triage's report")
 
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", APPLYING)

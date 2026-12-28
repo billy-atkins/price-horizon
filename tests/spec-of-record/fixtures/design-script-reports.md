@@ -548,7 +548,7 @@
       ```
 
   - **Fixture:** ferry-self-review-report \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation, the Delivery Records naming a place for its goal, step Objective and Frame Outcome, and a Settlement naming no earlier report \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -587,30 +587,6 @@
             - `docs/guide.md § The Ferry`
 
           **Result:** The section still names the ferry and gives no time.
-
-      ## Delivery Records
-
-      **Records:**
-        - **Delivers:** guide-says-when-the-ferry-runs \
-          **Kind:** goal \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** The section gives the ferry's crossing times.
-
-        - **Delivers:** section-gives-the-first-and-last-crossing \
-          **Kind:** step Objective \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** The section names the first and the last crossing.
-
-        - **Delivers:** crossing-planned-from-the-guide \
-          **Kind:** Frame Outcome \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
-          **Account:** A reader plans a crossing from the section alone.
 
       ## Settlement
 
@@ -695,7 +671,7 @@
       ```
 
   - **Fixture:** audit-report-finding-nothing \
-    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide and its audit run's report, and a Settlement ended by its own settling, naming no earlier report \
+    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide and its audit run's report, and a Settlement ended by its own settling, naming no earlier report and holding no stamp \
     **Snippet:**
 
       ```markdown
@@ -923,6 +899,8 @@
             - guide-says-when-the-ferry-runs
 
           **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
 
       ### Assessed Areas
 

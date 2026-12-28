@@ -25,7 +25,7 @@ Governed code names each spec it carries out or checks with app-spec annotations
 
 **The height of a citation.** The annotations are the narrowest citations that together state all of what the unit carries out or checks. For each part, the citation names the deepest section holding it. Where the unit carries out a whole file, the citation names the file. See example [`§ Citing the Specs From Code § Example of citing a complete data model`](#example-of-citing-a-complete-data-model). A citation above what is needed claims the unit carries out more than it does. One below it leaves part of what governs the unit uncited.
 
-**Where it sits.** The annotations sit above everything belonging to the smallest unit whose behavior carries out or checks the cited spec, or its part of it. That includes the unit's documentation comment, decorators, attributes and annotations. The unit is a function, a method, a class, or a module. A module's annotations open its file, after whatever the language or its tools require first, such as a shebang, a license header or a package clause. Where a language reads the comment directly above a unit as its documentation, as Go does, a blank line separates the annotations from the unit's own comment.
+**Where it sits.** The app-spec annotations sit above the smallest unit whose behavior carries out or checks what they cite, and above everything belonging to that unit. What belongs to it includes its documentation comment, its decorators and attributes, and any annotations the language itself has, such as Java's `@Override`. The unit is a function, a method, a class, or a module. A module's annotations open its file, after whatever the language or its tools require first, such as a shebang, a license header or a package clause. Where a language reads the comment directly above a unit as its documentation, as Go does, a blank line separates the annotations from the unit's own comment.
 
 ### Example of annotating a unit that implements several specifications
 
@@ -77,15 +77,15 @@ The work resumes once that design is applied and finished.
 
 ### The Route of a Change
 
-The route a change to code takes depends on whether the code is governed, what the edit touches and what causes it. A design changing code is one the user approves, as [`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`](/specs/methodology/working-files/design-document/design-changing-code.md#a-design-changing-code) has it. An edit to annotation lines alone changes nothing the code does. Where something an annotation names is renamed or moved, every annotation naming it takes such an edit, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code) has it. A tactical fix is one the glossary defines ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
+The route a change to code takes depends on whether the code is governed, what the edit touches and what causes it. A design changing code is one the user approves, as [`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`](/specs/methodology/working-files/design-document/design-changing-code.md#a-design-changing-code) has it. An edit to annotation lines alone changes nothing the code does. Where something an annotation names is renamed or moved, every annotation naming it takes such an edit, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code) has it. Whether an edit to wiring may be made directly is decided by [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits § How an Edit Is Made`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-edit-is-made).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The code, What the edit touches, Something it names renamed or moved?, A small tactical fix the user approves? \
+**Conditions:** The code, What the edit touches, Something it names renamed or moved?, May be made directly? \
 **Input Values:**
   - The code: "governed code", "wiring code"
   - What the edit touches: "annotation lines alone", "anything else"
 
-| The code | What the edit touches | Something it names renamed or moved? | A small tactical fix the user approves? | The Route |
+| The code | What the edit touches | Something it names renamed or moved? | May be made directly? | The Route |
 |---|---|---|---|---|
 | "governed code" | "anything else" | - | - | a design changing code |
 | "governed code" | "annotation lines alone" | true | - | the design that renames or moves it, a step of which names each file the edit touches in its What |

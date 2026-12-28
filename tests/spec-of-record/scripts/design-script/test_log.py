@@ -72,12 +72,9 @@ def test_history_of_a_design_abandoned_before_drafting_has_no_problem(work, fixt
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.reads("design-script-log.md", "ferry-design-approved-undrafted")
 def test_approval_proves_drafting_was_due(work, fixtures, monkeypatch, capsys):
-    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
-    path = root / DESIGN
-    text, _ = dd.with_entry(path.read_text(encoding="utf-8"), "plan-approval", [("Approval", "approved")])
-    path.write_text(text, encoding="utf-8")
+    root = project(work, fixtures, {"ferry-design-approved-undrafted": DESIGN})
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
     assert "plan-approval-1: current drafting completion missing" in capsys.readouterr().out
 
@@ -741,19 +738,15 @@ def test_second_step_back_waits_for_a_choice_of_its_own():
     assert dd.step_back_due(rounds("ddd") + [step_back(), first, step_back(2), first])
 
 
+# each kind of review with the design whose log holds one that no start covers, a lapse
+HOLDING_A_LAPSE = {"adversarial-review": "ferry-design-with-a-lapsed-adversarial-review", "post-apply-review": "ferry-design-with-a-lapsed-post-apply-review"}
+READS_LAPSED = {kind: pytest.mark.reads("design-script-log.md", key) for kind, key in HOLDING_A_LAPSE.items()}
+EACH_LAPSE = pytest.mark.parametrize("kind", [pytest.param(kind, marks=mark) for kind, mark in READS_LAPSED.items()])
+
+
 def lapsed(work, fixtures, monkeypatch, kind, *entries):
-    """-> the root of a project whose design holds the entry of a review of this kind that no start covers, a lapse, each
-    entry given then logged."""
-    root = committed(project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN}))
-    path = root / DESIGN
-    before = [["drafting-finished"], ["autopilot-enabled", "Words=enable autopilot"]]
-    before += [["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]] if kind == "post-apply-review" else []
-    for entry in before:
-        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
-    fields = [("Model", "agent managed"), ("Effort", "medium"), ("Design Flaws", "0"),
-              ("Implementation Flaws", "0"), ("Nits", "0"), ("Dropped", "0"), ("Led To", "changing"),
-              (dd.SETTLED_JUDGMENTS, "none")]
-    path.write_text(dd.with_entry(dd.read(path), kind, fields)[0], encoding="utf8")
+    """-> the root of a project whose design holds a lapse of this kind of review, each entry given then logged."""
+    root = committed(project(work, fixtures, {HOLDING_A_LAPSE[kind]: DESIGN}))
     for entry in entries:
         assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
     return root
@@ -774,8 +767,7 @@ RETURNED = ["entered", "Reason=sent back"]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-@pytest.mark.parametrize("kind", ["adversarial-review", "post-apply-review"])
+@EACH_LAPSE
 def test_acknowledgement_naming_a_review_that_did_not_lapse_is_refused(work, fixtures, monkeypatch, kind):
     root = lapsed(work, fixtures, monkeypatch, kind)
     before = held(root)
@@ -786,8 +778,7 @@ def test_acknowledgement_naming_a_review_that_did_not_lapse_is_refused(work, fix
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.reports("--check-activities", "activity-evidence-complete")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-@pytest.mark.parametrize("kind", ["adversarial-review", "post-apply-review"])
+@EACH_LAPSE
 def test_lapse_the_user_acknowledged_waits_for_the_users_choice(work, fixtures, monkeypatch, capsys, kind):
     root = lapsed(work, fixtures, monkeypatch, kind, acknowledged(kind))
     capsys.readouterr()
@@ -798,8 +789,7 @@ def test_lapse_the_user_acknowledged_waits_for_the_users_choice(work, fixtures, 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-@pytest.mark.parametrize("kind", ["adversarial-review", "post-apply-review"])
+@EACH_LAPSE
 def test_lapse_the_user_continues_from_is_reported_no_more(work, fixtures, monkeypatch, kind):
     root = lapsed(work, fixtures, monkeypatch, kind, acknowledged(kind), CONTINUED)
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
@@ -808,8 +798,7 @@ def test_lapse_the_user_continues_from_is_reported_no_more(work, fixtures, monke
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.reports("--check-activities", "activity-evidence-complete")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-@pytest.mark.parametrize("kind", ["adversarial-review", "post-apply-review"])
+@EACH_LAPSE
 def test_lapse_the_user_has_repeated_owes_the_repeat(work, fixtures, monkeypatch, capsys, kind):
     root = lapsed(work, fixtures, monkeypatch, kind, acknowledged(kind), REPEATED)
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
@@ -817,10 +806,9 @@ def test_lapse_the_user_has_repeated_owes_the_repeat(work, fixtures, monkeypatch
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities", "--log-entry")
-@pytest.mark.passes("--check-activities", "activity-evidence-complete")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-@pytest.mark.parametrize("kind", ["adversarial-review", "post-apply-review"])
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@EACH_LAPSE
 def test_repeat_owed_does_not_hold_back_the_review_repeating_it(work, fixtures, monkeypatch, kind):
     path = lapsed(work, fixtures, monkeypatch, kind, acknowledged(kind), REPEATED) / DESIGN
     assert not dd.activity_problems(path, dd.read(path), external=False, for_review=True)
@@ -829,7 +817,7 @@ def test_repeat_owed_does_not_hold_back_the_review_repeating_it(work, fixtures, 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@READS_LAPSED["post-apply-review"]
 def test_repeat_owed_over_applied_work_waits_through_a_send_back(work, fixtures, monkeypatch):
     root = lapsed(work, fixtures, monkeypatch, "post-apply-review", acknowledged("post-apply-review"), REPEATED, RETURNED)
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
@@ -838,7 +826,7 @@ def test_repeat_owed_over_applied_work_waits_through_a_send_back(work, fixtures,
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.reports("--check-activities", "activity-evidence-complete")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@READS_LAPSED["post-apply-review"]
 def test_repeat_owed_over_applied_work_is_due_again_at_the_next_apply(work, fixtures, monkeypatch, capsys):
     root = lapsed(work, fixtures, monkeypatch, "post-apply-review", acknowledged("post-apply-review"), REPEATED, RETURNED,
                   ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"])

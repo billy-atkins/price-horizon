@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** lists-without-numbers \
-    **Holds:** a Markdown file on a bakery holding a bold lead-in, a list of hyphen items, a sentence opening with a number of loaves, and a fenced block holding a numbered list \
+    **Holds:** a Markdown file on a bakery holding a bold lead-in, a list of hyphen items and a fenced block holding a numbered list \
     **Snippet:**
 
       ````markdown
@@ -12,8 +12,6 @@
 
       - Mix the dough.
       - Shape the loaves.
-
-      Twelve loaves fill a tray.
 
       ```text
       1. Mix the dough.

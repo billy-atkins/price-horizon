@@ -16,7 +16,7 @@ This check reads whether a cited section still states what each passage citing i
 
 **The shapes of a finding.** Each is fixed on the side that is wrong, as [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check) has it. None is fixed by weakening the citation:
 - **The cited section never states the rule.** A file cites a section as holding a limit. That section's prose never mentions the limit, and only its scenarios imply it. The prose is what is missing.
-- **The cited section states it differently, and the citing passage is right.** A second file cites the same section while stating the rule in its correct, narrower form. When a citing passage is more accurate than the home it cites, the home is out of date, and the citing passage's wording is the best evidence of what the rule should say. Once the home holds the rule, the citing passage keeps its citation and drops its restatement.
+- **The cited section states it differently, and the citing passage is right.** A section states a rule too widely. A file citing that section states the rule in its correct, narrower form. When a citing passage is more accurate than the home it cites, the home is out of date, and the citing passage's wording is the best evidence of what the rule should say. Once the home holds the rule, the citing passage keeps its citation and drops its restatement.
 - **A fact with no home anywhere.** A mechanism is specified on the technical side, a scenario asserts it, every file assumes it, and no product section states it. [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical) says what the product side states. This check finds the gap because a citation went looking for the fact.
 
 A cited section that never states the rule, and one that states it differently, are the common shapes.
@@ -34,8 +34,8 @@ What a reader reads and judges is decided by the questions:
 
 | For an audit? | A changed section handed? | Reads | Judges |
 |---|---|---|---|
-| false | - | a section cited from several places, with every citation of it, gathered at once | whether the section states what each passage says it states, and whether a bare citation needed more |
-| true | false | each pair handed of one cited section with one passage citing it, as [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives this check, the pairs of one section together | whether the section states what the passage says it states, and whether a bare citation needed more |
+| false | - | a section cited from several places, with every citation of it | whether the section states what each passage says it states, and whether a bare citation needed more |
+| true | false | each pair handed of one cited section with one passage citing it, as [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives this check | whether the section states what the passage says it states, and whether a bare citation needed more |
 | true | true | the section with the text it replaced | no pair. The reader says what the section no longer states or now states differently, and names the passages citing the section that could rely on that, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](/specs/methodology/design-workflow/design-refactor-refine.md#additional-reading-for-a-changed-rule) has a changed section compared |
 
 ### Example of testing an attribution against its source

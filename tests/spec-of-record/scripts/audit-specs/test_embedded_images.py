@@ -33,4 +33,4 @@ def test_no_image_embedded_in_a_spec_passes(fixtures, key, path):
 ])
 def test_an_image_embedded_in_a_spec_is_reported(fixtures, key):
     assert [(line, message) for _, line, message in spec_checks.image_findings("specs/harbor.md", fixtures[key])] == [
-        (5, "embeds an image rather than a diagram's source")]
+        (3, "embeds an image rather than a diagram's source")]

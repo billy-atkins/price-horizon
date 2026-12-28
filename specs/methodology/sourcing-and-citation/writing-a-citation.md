@@ -2,25 +2,13 @@
 
 A citation must let a cold reader follow it without guessing and without reopening files to re-derive the location. At the citation's target, the reader must find what the citer attributes to it.
 
-The token for referencing a section is `§`. A space follows it. A space precedes it wherever a path or a parent title comes before it. Each form this section gives is written inside a single backtick span. It is never split across spans and never left as bare prose. See example [`§ Writing a Citation § Example of writing each form of a citation`](#example-of-writing-each-form-of-a-citation). The form a citation takes:
+The token for referencing a section is `§`. A space follows it. A space precedes it wherever a path or a parent title comes before it. A citation takes the form [`§ Writing a Citation § A Citation's Form`](#a-citations-form) gives. It is written inside a single backtick span.
 
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** What is cited, In another file?
-
-| What is cited | In another file? | Form |
-|---|---|---|
-| a section | false | the section token, then the section's lineage |
-| a section | true | the file's path, the section token, then the section's lineage |
-| a part of a keyed instance | - | the citation of the section holding it, then the part's key in square brackets |
-| an `index.md` | - | no form. An `index.md` is never cited |
-| any other whole file | - | the file's path |
-| a directory | - | the directory's path, closing with a slash |
-
-A path is given from the project root. It is never a directory-relative path.
+A path is given from the project root.
 
 A section is named by its full lineage of heading titles, one segment per level from the top of the file down to the target. A lineage starts below the level-1 heading. That heading is the file's own title rather than a section. A top-level section is one segment on its own. A child heading's citation carries every ancestor's title down to it. A heading is unique only among the headings under its parent, as [`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`](/specs/methodology/sourcing-and-citation/titling-a-heading.md#titling-a-heading) has it. The `§` sign comes from statute citation, which walks a hierarchy from a title down to a subsection, as `42 U.S.C. § 1983(a)(2)` does.
 
-A part of an instance of a construct implementing Keyed Construct ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)) is a record, a row of a Basic Table or a part of a construct. The section holding it is a construct's section, a Basic Table's or a record section. A space follows that section's citation. The part's key then stands in square brackets inside the same span. The key selects one part from the section, as a query parameter selects one resource.
+A part of an instance of a construct implementing Keyed Construct ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)) is a record, a row of a Basic Table or a part of a construct. The section holding it is a construct's section, a Basic Table's or a record section. A space parts that section's citation from the brackets holding the key. The key selects one part from the section, as a query parameter selects one resource.
 
 **A part's key.** Each key and its value are a pair, written `Key: value`. The pairs stand in the order the Reference Key gives them. A semicolon and a space part them. No value a citation names holds a semicolon ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). See example [`§ Writing a Citation § Example of selecting records by simple and composite keys`](#example-of-selecting-records-by-simple-and-composite-keys). A key is written as a path where [`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct) has one cited by a path. See example [`§ Writing a Citation § Example of qualifying a key by its nested table`](#example-of-qualifying-a-key-by-its-nested-table).
 
@@ -43,9 +31,29 @@ A dotted path maps onto JSONPath's notation for selecting a member ([`specs/meth
 
 **A file name that names a kind of file rather than one particular file.** It names whatever file plays that part, in any directory or project the rule reaches, rather than the one file at a path. So it is not a citation. It is written as the bare file name, without a path. Where it matters whose file it is, the name is qualified by its owner, as in the product specs' `architecture.md`. See example [`§ Writing a Citation § Example of distinguishing a kind of file from a particular file`](#example-of-distinguishing-a-kind-of-file-from-a-particular-file).
 
+**A file an `index.md`'s row summarizes.** The row names the file, or the folder, by its bare name, since it stands beside the `index.md`. The name is no citation.
+
+### A Citation's Form
+
+The form a citation takes is decided by what it cites, and, for a section, by whether the section stands in another file than the citation. See example [`§ Writing a Citation § Example of writing each form of a citation`](#example-of-writing-each-form-of-a-citation).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** What is cited, In another file?
+
+| What is cited | In another file? | Form |
+|---|---|---|
+| a section | false | the section token, then the section's lineage |
+| a section | true | the file's path, the section token, then the section's lineage |
+| a part of a keyed instance | - | the citation of the section holding it, then the part's key in square brackets |
+| an `index.md` | - | no form. An `index.md` is never cited |
+| any other whole file | - | the file's path |
+| a directory | - | the directory's path, closing with a slash |
+
 ### Where a Citation Sits
 
-A sentence making several claims, each with its citation, is split into a sentence for each claim. See example [`§ Writing a Citation § Example of glossing a term where it appears`](#example-of-glossing-a-term-where-it-appears). See example [`§ Writing a Citation § Example of using a citation as the subject`](#example-of-using-a-citation-as-the-subject). Where a citation sits in its sentence:
+A sentence making several claims, each with its citation, is split into a sentence for each claim.
+
+A citation sits where the work it does in its sentence puts it. See example [`§ Writing a Citation § Example of glossing a term where it appears`](#example-of-glossing-a-term-where-it-appears). See example [`§ Writing a Citation § Example of using a citation as the subject`](#example-of-using-a-citation-as-the-subject). Where that is:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** What the citation does \
@@ -79,7 +87,7 @@ Whether a wording is a direction:
 |---|---|---|---|
 | containment, naming what a section or file containing the text holds | false | "this section's life cycle", "this Workflow's steps" | text moved within what it names stays within it |
 | a word whose subject is where something sits | false | a heading one level below another, a node drawn above the flow | it sends the reader to no text |
-| a sentence introducing the block directly under it: a table, a list, a code block or a construct. It may name the block by a word such as "these" or "the following" | false | "These parts:", "The following Algorithm:" | its place joins the two, so both move together |
+| a sentence introducing the block directly under it: a table, a list, a code block or a construct | false | "These parts:", "The following Algorithm:" | its place joins the two, so both move together |
 
 ### Citing From Code
 
@@ -95,9 +103,19 @@ See example [`§ Writing a Citation § Citing From Code § Example of writing sp
 
 In a language with block comments only, each annotation is a block comment of its own on one line. Its citation ends before the closer. A heading holding that language's comment closer cannot be cited from code in that language.
 
-**What an annotation covers.** An annotation covers the function, the method or the class starting under it, or else the one it stands in. An annotation that opens its file, with none of these starting under it, covers the module, which is the whole file. Any other annotation covers the statement under it.
+**What an annotation covers.** A definition here is a function, a method or a class. What an annotation covers is decided by where it stands:
 
-**Several annotations together.** A unit or a copy may answer to several specs, a product promise and the technical section making it true among them. It carries an annotation for each, one citation to a line, on consecutive lines. One citation to a line keeps each citation readable, and makes its change a line of its own in a diff. It also leaves a heading free to hold any punctuation. The annotations are sorted in plain character order of the citation. The list then has one order whoever writes it, and two changes to it collide less often.
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** A definition starts under it?, It stands in a definition?, It opens its file?
+
+| A definition starts under it? | It stands in a definition? | It opens its file? | It Covers |
+|---|---|---|---|
+| true | - | - | that definition |
+| false | true | - | the definition it stands in |
+| false | false | true | the module, which is the whole file |
+| false | false | false | the statement under it |
+
+**Several annotations together.** A unit, or a copy a script holds of values a spec states, may answer to several specs, a product promise and the technical section making it true among them. It carries an annotation for each. The annotations stand on consecutive lines. Each line holds one citation. One citation to a line keeps each citation readable, and makes its change a line of its own in a diff. It also leaves a heading free to hold any punctuation. The annotations are sorted in plain character order of the citation. The list then has one order whoever writes it, and two changes to it collide less often.
 
 **Naming the canon.** In a registered skill's scripts, the code the skills share and the tests' code, a spec annotation is the one place the canon is named. No other comment and no docstring names a section of the canon by a section sign. None names a file of the canon by its path or its file name. A name in prose beside the code is read by no check, so when the canon changes, nothing points at it. An annotation is checked as a citation is.
 
@@ -217,6 +235,7 @@ A part in the same file              § Section [Key: value]
 A part in another file               path/from/root.md § Section [Key: value; Key: value]
 A section in another file            path/from/root.md § Parent § Child
 A whole file                         path/from/root.md
+A directory                          path/from/root/
 ```
 
 ### Example of selecting records by simple and composite keys

@@ -270,7 +270,7 @@
       ```
 
   - **Fixture:** garden-tasks-collected-with-a-why \
-    **Holds:** a file titled Garden Tasks of one section, Bed Tasks, declaring a Collect Decision Table of the tasks a bed is given by its soil and the season, its Order any, its Why, on its line after the Input Values, stating that a bed takes each task its soil and its season call for, and three rows: clay aerated, winter mulched and sand in summer watered deeply \
+    **Holds:** a file titled Garden Tasks of one section, Bed Tasks, declaring a Collect Decision Table of the tasks a bed is given by its soil and the season, its Order any, its Why, on its line after the Input Values, stating that a bed takes each task its soil and its season call for, and two rows: clay aerated and winter mulched \
     **Snippet:**
 
       ```markdown
@@ -294,11 +294,10 @@
       |---|---|---|
       | clay | - | aerate |
       | - | winter | mulch |
-      | sand | summer | water deeply |
       ```
 
   - **Fixture:** garden-tasks-collected-without-a-why \
-    **Holds:** a file titled Garden Tasks of one section, Bed Tasks, declaring on line 7 a Collect Decision Table of the tasks a bed is given by its soil and the season, its Order any, holding no Why field, and three rows: clay aerated, winter mulched and sand in summer watered deeply \
+    **Holds:** a file titled Garden Tasks of one section, Bed Tasks, declaring on line 7 a Collect Decision Table of the tasks a bed is given by its soil and the season, its Order any, holding no Why field, and two rows: clay aerated and winter mulched \
     **Snippet:**
 
       ```markdown
@@ -320,7 +319,6 @@
       |---|---|---|
       | clay | - | aerate |
       | - | winter | mulch |
-      | sand | summer | water deeply |
       ```
 
   - **Fixture:** watering-unique \
@@ -343,7 +341,7 @@
       ```
 
   - **Fixture:** watering-default \
-    **Holds:** a Unique watering table with a default for uncovered inputs \
+    **Holds:** a watering table giving no Hit Policy, with a default for uncovered inputs \
     **Snippet:**
 
       ```markdown
@@ -353,7 +351,6 @@
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
-      **Hit Policy:** Unique \
       **Default Output:** little
 
       | soil | season | water |
@@ -689,7 +686,6 @@
       The water and the shade a bed is given.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-      **Order:** any \
       **Hit Policy:** Priority \
       **Conditions:** frost? \
       **Output Values:**

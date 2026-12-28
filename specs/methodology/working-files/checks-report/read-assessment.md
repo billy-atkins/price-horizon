@@ -1,6 +1,6 @@
 ## Read Assessment
 
-A Read Assessment is what a cold agent's research found of one area, for each goal it was asked about. Which verdict governs a place, and where the builder places what the research found, are as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) has them. An area holding both `applies` and `changes` is followed as changed.
+A Read Assessment is what a cold agent's research found of one area, for each goal it was asked about. Which verdict governs a place, how an area holding several impacts is followed, and where the builder places what the research found are as [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) has them.
 
 The records sit in a research report's Read Assessments:
 
@@ -81,7 +81,7 @@ Keep the area in one share. Submit separate reports in turn on the same verified
 
 ### Search Facts
 
-The reader identifies the facts an answer rests on, and the checker never infers them from the Reason. An answer resting on a passage alone needs no claim about how the search found the passage.
+The reader identifies the facts an answer rests on, and the design script never infers them from the Reason. An answer resting on a passage alone needs no claim about how the search found the passage.
 
 Each fact about a search that an answer may rest on, held by a Goal Verdict's Search Evidence:
 
@@ -97,7 +97,7 @@ Each fact about a search that an answer may rest on, held by a Goal Verdict's Se
 | rank | the place standing at an absolute position of the result | the position |
 | unverified | the answer rests on a fact that cannot be captured or verified. The answer is given no reuse | nothing more, not even the Search's key |
 
-A fact is compared only within the reach its request is proven to have. An empty window cannot prove that nothing stands anywhere.
+A fact is compared only within the reach its request is proven to have. So a result of a search by meaning proves nothing of the places outside its Requested Window ([`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search)), and an empty one never proves that nothing stands anywhere.
 
 ### Read Assessment Impacts
 

@@ -856,7 +856,7 @@
       ```
 
   - **Fixture:** bed-season-with-a-why-column-transitions \
-    **Holds:** a file titled Beds of one section, Bed Season, declaring a State Machine whose Transitions table closes with a Why column, two of its cells blank, and which holds no Trigger Classes table \
+    **Holds:** a file titled Beds of one section, Bed Season, declaring a State Machine whose Transitions table closes with a Why column, one of its two cells blank, and which holds no Trigger Classes table \
     **Snippet:**
 
       ```markdown
@@ -881,7 +881,6 @@
       |---|---|---|---|
       | dug | sown | a gardener sows it | |
       | sown | cleared | the crop is lifted | a bed is cleared only once nothing grows in it |
-      | dug | cleared | the season ends | |
       ```
 
   - **Fixture:** bed-waterings-held-with-a-why \
