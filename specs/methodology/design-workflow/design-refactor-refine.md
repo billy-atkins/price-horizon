@@ -8,7 +8,7 @@ The builder ([`specs/methodology/glossary/glossary.md`](/specs/methodology/gloss
 
 #### One Team
 
-A design is the work of a team. The builder, the user, the reviewers, the auditors and the scripts are all on it, and all are working for the same thing: a design that meets the need and, where it can, exceeds it. [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome`](/specs/AGENTS.md#work-for-the-outcome) holds every agent to working for the outcome.
+The user, builder, reviewers, auditors and scripts share one aim, a design that meets the need with no unnecessary work. The builder and reviewer each judge the evidence independently. Agreement proves nothing by itself. A sound solution can earn a clean review, and more findings do not make a review better. [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome`](/specs/AGENTS.md#work-for-the-outcome) holds every agent to working for the outcome.
 
 The builder may be the most able reader in the room. It is never the only one who knows something. Each of the others knows what the builder does not, and each is there to help. Ability without what they know is not enough, and what they know without ability is not enough either.
 
@@ -205,7 +205,7 @@ Start from the problem to solve, stated plainly. Get a draft logically working, 
 
 ### Refactor
 
-Make macro improvements to what is being built, to its internal workings and its external surface. These are structural changes that make it better meet its actual needs and work toward elegance ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). Repeat until Refactor converges, when a round leaves the structure where it was.
+Once the design, specs or code solve the problem, look again at the structure, inside and out. Under [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal`](/specs/AGENTS.md#do-the-least-that-reaches-the-goal), drop what no requirement needs, use what already does the job and replace several parts with one wherever it preserves every required result. Do this for a revision too. Repeat until a round leaves the structure unchanged.
 
 ### Refine
 
@@ -359,14 +359,18 @@ The builder zooms out to find how far the rule the change touches reaches, every
 
 Before the plan's approval, the builder zooms out before it states a step's outcome. It zooms out too before it makes a fix to a step in settling a round. That zoom-out is research, done as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research`](#research) has research done.
 
-At the apply, the builder zooms out before it writes. It zooms out too before it makes a fix to text it wrote. It reads fresh, as [`§ Design, Refactor, Refine § Reading Fresh`](#reading-fresh) has a file read, each area assessed other than `none` that bears on what it writes. Those are the areas the step's What names, which it changes, and the Assessed Areas holding `applies`, which it follows. That zoom-out is no research. A Read Assessment, filtering for relevance, replaces none of its reading. Reading more costs only time and tokens, while reading too little costs the specs and what is built from them.
+At the apply, the builder zooms out before it writes. It zooms out too before it makes a fix to text it wrote. It reads fresh, as [`§ Design, Refactor, Refine § Reading Fresh`](#reading-fresh) has a file read, the areas the step changes and the areas it follows. [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On`](/specs/methodology/working-files/design-plan-step.md#what-a-step-rests-on) identifies the areas the step changes. Read the `applies` verdicts for the areas the step follows under [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area). That zoom-out is no research. A Read Assessment, filtering for relevance, replaces none of its reading. Reading too little puts the specs and what is built from them at risk. Unnecessary reading costs the user time and tokens. Under [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal`](/specs/AGENTS.md#do-the-least-that-reaches-the-goal), read the full reach this section specifies and go further only where the work or a rule requires it.
 
-The zoom-out reaches:
-- around: the parent of the section holding the change, whole, the section's siblings among it. Where the section is a top-level section, or the change sits in a file's text before its first section, the zoom-out reaches that section or that text, with the sections on either side of it;
-- up: each ancestor's text before its first child heading, among them a file's text under its title, before its first section heading;
-- across, by reference: every passage elsewhere referring to the file whole, to a section or a part the zoom-out reached around, or to an ancestor of the section holding the change;
-- across, by wording: every passage elsewhere still stating, in the wording the change replaced, what the change changed, whether or not that passage refers to anything. Such a passage is found as [`specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording`](/specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md#a-passage-still-stating-replaced-wording) has one found;
-- in code or a script: the unit holding the change, the units it calls and the units that call it.
+**Reference Key:** Direction \
+**Required:** Reach
+
+| Direction | Reach |
+|---|---|
+| around | the parent of the section holding the change, whole, the section's siblings among it. Where the section is a top-level section, or the change sits in a file's text before its first section, the zoom-out reaches that section or that text, with the sections on either side of it |
+| up | each ancestor's text before its first child heading, among them a file's text under its title, before its first section heading |
+| across, by reference | every passage elsewhere referring to the file whole, to a section or a part the zoom-out reached around, or to an ancestor of the section holding the change |
+| across, by wording | every passage elsewhere still stating, in the wording the change replaced, what the change changed, whether or not that passage refers to anything. Such a passage is found as [`specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording`](/specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md#a-passage-still-stating-replaced-wording) has one found |
+| in code or a script | the unit holding the change, the units it calls and the units that call it |
 
 The zoom-out reaches around and up from each passage it reaches across, and no further.
 
@@ -511,13 +515,15 @@ A round that any structural check fails stops there. It reports those findings a
 
 After the structural checks, the reviewer tests the steps individually and together. It answers the question in [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review) from what an agent could achieve if the steps were carried out. It traces each agreed outcome through the cases it covers to the Objectives that deliver it. It tests each step for commitments that exceed the goals and the frame as agreed. It confirms or denies too that the steps' Objectives let the implemented design be validated as accomplished. It reads each step's Draft verbatim against the step's Objectives and the frame, for whether the means it works out reaches the outcomes they state. It marks a finding on a Draft as it marks every finding. It judges each Draft by [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1). It judges each step by [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: draft-owed]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1), counting the constructs the step creates or updates. It reads each Draft by [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks).
 
-For either reading the goals are the yardstick and the frame their context. The reviewer judges the work available at that decision against the canon's rules over the design's own composition, as [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) holds every review to them. It looks hardest where the design decides. Defects concentrate there. It takes the design through the Design, Refactor, Refine process again, looking for Rube Goldberg machines and Potemkin villages ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
+For either reading the goals are the yardstick and the frame their context. The reviewer judges the work available at that decision against the canon's rules over the design's own composition, as [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) holds every review to them. It looks hardest where the design decides. Defects concentrate there. It challenges the assumptions behind the solution so far. It takes the design through the Design, Refactor, Refine process again, looking for Rube Goldberg machines and Potemkin villages ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
+
+The reviewer judges the need for the whole solution so far as [`§ Design, Refactor, Refine § Weighing a Review's Findings`](#weighing-a-reviews-findings) directs. At proposal review it judges only the commitments already made.
 
 The reviewer holds the change each step plans to:
 - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks);
 - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks);
 - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4);
-- [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/AGENTS.md#semantic-checks-1), where the change admits a constitutional principle or amends a constitution.
+- [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks), where the change admits or amends a constitutional principle.
 
 It holds each round's change to the same checks. It makes those of [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) only where it can read what the change replaced. It holds each fix made for a finding of a check, where it can read the finding, to [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3). It holds the record of how each finding was settled, where it can read that record, to [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3).
 
@@ -639,8 +645,8 @@ The reviewer makes every judgment in each round, even when an outcome fails.
 | 1 | Check the Objectives of each step, including [`specs/methodology/working-files/design-document/standing-objective.md § The Standing Objective`](/specs/methodology/working-files/design-document/standing-objective.md#the-standing-objective), against all the material just read |
 | 2 | Check that the applied work changes only what the design calls for |
 | 3 | Judge each Frame Outcome under [`specs/methodology/working-files/design-document/frame-part.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks-1) |
-| 4 | Judge each goal within the Out of Scope as [`§ Design, Refactor, Refine § The Adversarial Review`](#the-adversarial-review) requires. Answer the question in [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review) from the applied work alone |
-| 5 | Identify work the result does not need under [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4) |
+| 4 | Check the whole applied solution, including the original work and all its fixes, under [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4) |
+| 5 | Judge each goal within the Out of Scope as [`§ Design, Refactor, Refine § The Adversarial Review`](#the-adversarial-review) requires. Answer the question in [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review) from the applied work alone |
 | 6 | For each path of review paths, in any order: steps 7 to 8 |
 | 7 | Independently trace the path under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](#tracing-a-mechanism) |
 | 8 | If path fails(path), report a finding quoting the path; otherwise, continue |
@@ -1175,7 +1181,7 @@ Calls the builder makes on its own recommendation:
 | the sift of a review observation | each review observation a review or an audit reports, and each issue the builder notices outside a check. The sift keeps in the design each one the user should be made aware of | [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts`](/specs/methodology/working-files/checks-report/settlement.md#sifts) has one sifted |
 | the revision of what an agreement decided | an agreement that breaks no rule, where the change serves the goals better than what the agreement decided | [`specs/methodology/working-files/steering-decision.md § Steering Decision § Revisiting a Steer § What Becomes of a Steer Pressed On`](/specs/methodology/working-files/steering-decision.md#what-becomes-of-a-steer-pressed-on) has it made |
 | where an area goes | each area the user's calls leave to the builder | [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame) has an area placed |
-| where a passage sits and how it reads | the file and section a passage goes in, its wording, its construct, and how a moved reference reads. What the passage states is no part of the call | the rules on writing specs that [`specs/AGENTS.md § Writing specs`](/specs/AGENTS.md#writing-specs) indexes have it written |
+| where a passage sits and how it reads | the file and section a passage goes in, its wording, its construct, and how a moved reference reads. What the passage states is no part of the call | the builder follows the rules cited by the writing procedure for that work ([`specs/AGENTS.md § Writing specs`](/specs/AGENTS.md#writing-specs)) |
 
 #### A Recommendation Changing a Goal
 
@@ -1245,6 +1251,8 @@ The builder shows the user the plan, the applied result and the settled audits e
 | "the plan" | what changed since the user last saw it, and why |
 | "the plan" | whether each change came from the builder's self-review or from a review |
 | "the plan" | whether its last round stopped at the structure |
+| "the plan" | what the whole plan would reuse, remove and add, with the need for each addition, including those in the first draft |
+| "the applied result" | what the work actually reused, removed and added, with the need for each addition, including those in the first draft |
 | "the plan", "the applied result" | the findings each reviewer dropped, with the reviewer's reasons |
 | "the plan", "the applied result", "the settled audit or the audits bypassed" | how each finding was settled, a shared fix explained once for all its findings |
 | "the plan", "the applied result", "the settled audit or the audits bypassed" | for each design fix or step fix, the worked case [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: worked case]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has the builder record |
@@ -1572,7 +1580,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/AGENTS.md#semantic-checks-1)
+      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
       - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
       - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]`](/specs/methodology/working-files/check-evidence.md#script-checks)
       - `--check-design-form` of the design script
@@ -1625,7 +1633,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/AGENTS.md#semantic-checks-1)
+      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
       - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
       - `--check-handed-back` of the design script
 
@@ -1652,6 +1660,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`§ Design, Refactor, Refine § The Post-Apply Review`](#the-post-apply-review)
 
     **Runs:**
+      - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
       - [`specs/methodology/working-files/design-document/frame-part.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks-1)
       - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3)
@@ -1672,6 +1681,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage)
 
     **Runs:**
+      - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: unit-has-no-excess]`](/specs/AGENTS.md#semantic-checks-4)
       - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](/specs/methodology/working-files/check-evidence.md#script-checks)
       - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks)
       - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks)
@@ -1679,7 +1689,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`](/specs/AGENTS.md#semantic-checks-2)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-meets-the-requirements]`](/specs/AGENTS.md#semantic-checks-1)
+      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-meets-the-requirements]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
       - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: no-rule-relaxes-a-principle]`](/specs/AGENTS.md#semantic-checks-1)
       - [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Semantic Checks [Name: script-follows-the-canon]`](/specs/methodology/scope/rules-and-skills.md#semantic-checks)
       - `--check-scope` of the audit script of `audit-specs`
@@ -1730,11 +1740,13 @@ In the collecting pass, the reviewer collects every issue it finds. It marks eac
 
 Between its passes, the reviewer reads the earlier reports, as [`§ Design, Refactor, Refine § Reading the Earlier Reports`](#reading-the-earlier-reports) has them read. An earlier round may have judged a finding wrong, its writer and the builder dropping it or the user setting it aside. The reviewer raises such a finding again only with an argument that round's settlement did not weigh.
 
-In the weighing pass, the reviewer weighs each finding by [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test). A finding it keeps is reported with its rationale and a possible fix. The rationale shows what goes wrong in the work if the finding is left. A finding may land on an earlier change of the design's current major version. Such a change is a round's change, a triage's fix, a nit's fix or a pass's fix. The reviewer traces that change and names it in the finding's Lands On ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)).
+In the weighing pass, even if the collecting pass found nothing, take a second look at the whole solution within the review's reading. Under [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal`](/specs/AGENTS.md#do-the-least-that-reaches-the-goal), what could go, be reused or be combined into fewer parts or steps? Test the original assumptions and the combined effect of the fixes. Look across separate lines for additions that generate further findings. Each fix may work while the part that made them all necessary serves no requirement.
 
-The possible fix is of the kind that [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) gives the finding's fix. Where that kind is a tactical fix, the possible fix is that tactical fix. Where it is a design fix or a step fix, the possible fix names the decision the finding touches and what the decision's revision must deliver. The reviewer leaves that revision to the builder. The builder makes it at the round's causes, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](#propose) has it.
+Report the excess the evidence establishes. Identify the assumption that fails or the work that is unnecessary, the goal or rule at stake and what a simpler solution must still deliver. Leave the design of that solution to the builder.
 
-A finding the reviewer drops is reported as dropped, with the reason the reviewer changed its mind. A reviewer's dropped findings, with its reasons, show where its first reading was preference. A review observation is reported with the reviewer's reason for judging the work wrong. It is reported with no fix.
+The reviewer weighs each finding by [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test). The reviewer explains what would go wrong if a finding it keeps stood unresolved. It records its judgment under [`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding). A finding may land on an earlier change of the design's current major version. Such a change is a round's change, a triage's fix, a nit's fix or a pass's fix. The reviewer traces that change and names it in the finding's Lands On ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)).
+
+The possible fix is of the kind that [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) gives the finding's fix. The reviewer gives it in the form [`specs/methodology/working-files/checks-report/finding.md § Possible Fix`](/specs/methodology/working-files/checks-report/finding.md#possible-fix) requires. The builder revises the decision at its cause under [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](#propose).
 
 ### Settling a Round
 
@@ -1744,52 +1756,40 @@ A round's settling ends once the round's report holds the Settlement and any Cau
 
 The builder takes each item in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in before the test sorts it. The test sorts each item a review reports, and each finding of an audit or of the builder's self-review it is applied to, by what the item bears on, never by the label its writer gave it.
 
-Before the builder asks whether a goal's words reach a case, it reads each goal beside the user's words it was agreed from, those the design's Source and its steers quote. So the goal is read as the user meant it, never narrowed to the builder's own wording. A place no goal's words reach stays as this test sorts it. Where the user's own words reach such a place, the review observation the builder keeps says so, and its Recommended Triage follows those words. A finding its writer marks a design flaw is sorted by the verdict the builder confirms for it, as [`§ Design, Refactor, Refine § Converging, or Not § A Design Flaw`](#a-design-flaw) has one confirmed.
+Before the builder asks whether a goal's words reach a case, it reads each goal beside the user's words it was agreed from, those the design's Source and its steers quote. So the goal is read as the user meant it, never narrowed to the builder's own wording. A place no goal's words reach stays as this test sorts it. Where the user's own words reach such a place, the review observation the builder keeps says so. The Recommended Triage for that observation follows the user's words. A finding its writer marks a design flaw is sorted by the verdict the builder confirms for it, as [`§ Design, Refactor, Refine § Converging, or Not § A Design Flaw`](#a-design-flaw) has one confirmed.
 
 Each review's criteria, as its section states them, hold the design to its goals, its frame and its steps. They hold it to the canon's rules only over the design's own composition, as the design's goals and frame may change those rules. So a breach in text the design only reads bears on no review's criteria. It justifies nothing. A design changing how the work is done is held to the rules [`specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding § A Design Changing the Process`](/specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md#a-design-changing-the-process) holds it to.
 
-The builder weighs each finding the reviewer kept and each it dropped. It takes in the reviewer's rationale and its possible fix. On its own call, the builder drops a finding only where the finding's writer dropped it too, or where the writer marks it a design flaw and the builder confirms the verdict as dropped. The builder is the writer of its own checks' findings. Any other kept finding of a reviewer's that the builder would drop is a departure from its writer, weighed as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has one weighed. So its fix's authority is the user's. A finding the test keeps has its two indicators held in its Settlement ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)). [`§ Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](#whose-fix-it-is) decides whose call its fix is.
+The builder weighs each finding the reviewer kept and each it dropped. It takes in the reviewer's rationale and possible fix. The builder is the writer of its own checks' findings. To decide whether dropping a finding departs from its writer's verdict, apply [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage), including its rule for a verdict confirmed by research. The builder may drop the finding on its own only when the drop is no departure from the writer's verdict. A departure requires the user's decision. A finding the test keeps has its two indicators held in its Settlement ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)). [`§ Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](#whose-fix-it-is) decides whose call its fix is.
 
 The test's questions ask:
 - **An audit's finding not caused?** Whether the item is a review finding of an audit, and the builder's triage holds that the design did not cause it, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has a finding triaged. False of a review observation, which the builder never triages so.
-- **Against a kept item.** What the item bears on of an item the design's Out of Scope keeps ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)):
-  - `alters or worsens it`, where the change alters a part the item keeps unchanged, makes part of a change it declines, or makes a known problem or a stage it hands on worse;
-  - `leaves it true as it was`, where the item bears on a kept item the change leaves as it was and true. An argument that the kept item belongs in the design is such an item, whether or not a goal's words reach the kept item;
-  - `none`, where it bears on no kept item, or on one the change leaves false, which is sorted as any place the change leaves wrong.
+- **Alters a kept item?** Whether the change the item identifies alters a part the design's Out of Scope keeps unchanged, makes part of a change it declines, or worsens a known problem or stage it hands on ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)).
+- **Concerns a true kept item?** Whether the reported issue concerns a kept item the change leaves true as it was. This includes an argument that the kept item belongs in the design, whether or not a goal reaches it. A kept item left false receives the same scrutiny as any other error.
 - **Shows the work's breach?** Whether the item shows the design's own composition breaking the canon. Before the apply, that is text the design writes or its steps would leave wrong. After it, that is a breach [`§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](#whose-a-finding-is) makes the work's, wherever its text lies. A breach over applied work is placed as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding. A breach at a place outside the frame takes the route [`§ Design, Refactor, Refine § Settling a Round § The Test § A Place Outside the Frame`](#a-place-outside-the-frame) gives it.
 - **On a decision of the design plan?** Whether the item bears on a decision the design plan makes inside the frame. Such a decision is one the goals, the frame or the steps make, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes`](/specs/methodology/design-workflow/flaws-and-fixes.md#flaws-and-fixes) has the design plan decide.
-- **Justified?** Whether the builder can name a ground for the item's fix. The ground is a goal of the design the fix helps deliver, or a rule of the canon the design's own text breaks without the fix. A goal the item shows wrong can be that goal. The answer says specifically how the fix serves its ground, however the item is framed.
+- **Justified?** What fails if the problem stands? Name the goal the design would miss or the rule of the canon its own text would break, and say how. A goal the item shows wrong can be that goal. A benefit alone is insufficient. This question establishes the need for a correction. It leaves the choice of correction to [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](#propose).
 - **Goals or frame shown wrong?** Whether the item shows the goals or the frame wrong, as [`§ Design, Refactor, Refine § Converging, or Not § A Design Flaw`](#a-design-flaw) has a design flaw.
-- **Bloat?** Whether the item asks for mechanism, such as a state, a field, a flag, a rule or a check, to cover a case that no goal's or Objective's words name, or a risk that a guard already in the canon or the design covers.
+- **Bloat?** Whether the item requests a mechanism, such as a state, a field, a flag, a rule or a check, to cover a case that no goal's or Objective's words name, or a risk that a guard already in the canon or the design covers. Rejecting an excessive remedy does nothing to correct the harm the finding shows.
 - **May merit a change of its own?** Whether the builder judges that what the item asks for may merit a change of its own.
-- **Shows a harm?** Whether the item shows a harm to the work if it is left, a harm being one of:
-  - the work contradicting itself, its goals or the canon, a wording rule's breach weighed as [`§ Design, Refactor, Refine § Converging, or Not § A Nit`](#a-nit) has it;
-  - an Objective that cannot be confirmed;
-  - a case that a goal's or an Objective's own words name, missed by the work;
-  - a reference or a value that is wrong.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** An audit's finding not caused?, Against a kept item, Shows the work's breach?, On a decision of the design plan?, Justified?, Goals or frame shown wrong?, Bloat?, May merit a change of its own?, Shows a harm? \
-**Input Values:**
-  - Against a kept item: "alters or worsens it", "leaves it true as it was", "none"
+**Conditions:** An audit's finding not caused?, Alters a kept item?, Concerns a true kept item?, Shows the work's breach?, On a decision of the design plan?, Justified?, Goals or frame shown wrong?, Bloat?, May merit a change of its own?
 
-| An audit's finding not caused? | Against a kept item | Shows the work's breach? | On a decision of the design plan? | Justified? | Goals or frame shown wrong? | Bloat? | May merit a change of its own? | Shows a harm? | The Item |
+| An audit's finding not caused? | Alters a kept item? | Concerns a true kept item? | Shows the work's breach? | On a decision of the design plan? | Justified? | Goals or frame shown wrong? | Bloat? | May merit a change of its own? | The Item |
 |---|---|---|---|---|---|---|---|---|---|
 | true | - | - | - | - | - | - | - | - | not caused |
-| false | "alters or worsens it" | - | - | - | - | - | - | - | a review finding |
-| false | "leaves it true as it was" | - | - | - | - | - | - | - | a review observation |
-| false | "none" | true | - | true | true | - | - | - | a design flaw |
-| false | "none" | true | - | true | false | - | - | - | a review finding |
-| false | "none" | true | - | false | - | - | - | - | dropped |
-| false | "none" | false | false | - | - | - | - | - | a review observation |
-| false | "none" | false | true | true | true | - | - | - | a design flaw |
-| false | "none" | false | true | false | - | true | true | - | a review observation |
-| false | "none" | false | true | false | - | true | false | - | dropped |
-| false | "none" | false | true | false | - | false | - | - | dropped |
-| false | "none" | false | true | true | false | true | true | - | a review observation |
-| false | "none" | false | true | true | false | true | false | - | dropped |
-| false | "none" | false | true | true | false | false | - | true | a review finding |
-| false | "none" | false | true | true | false | false | - | false | dropped |
+| false | true | - | - | - | - | - | - | - | a review finding |
+| false | false | true | - | - | - | - | - | - | a review observation |
+| false | false | false | true | - | true | true | - | - | a design flaw |
+| false | false | false | true | - | true | false | - | - | a review finding |
+| false | false | false | true | - | false | - | - | - | dropped |
+| false | false | false | false | false | - | - | - | - | a review observation |
+| false | false | false | false | true | true | true | - | - | a design flaw |
+| false | false | false | false | true | false | - | true | true | a review observation |
+| false | false | false | false | true | false | - | true | false | dropped |
+| false | false | false | false | true | false | - | false | - | dropped |
+| false | false | false | false | true | true | false | - | - | a review finding |
 
 ##### What Becomes of an Item
 
@@ -1966,7 +1966,7 @@ The builder states the round's causes, each flaw's miss beside its cause, and th
 
 Where the goals or the frame let findings in, their revision comes first. The settlement of a cause fixed by a tactical fix gives the reason the fix is a tactical one. A design fix or a step fix of a cause is made by Design, Refactor, Refine. The fix starts from the problem of the decision it changes, as [`§ Design, Refactor, Refine § Design`](#design) starts a draft. It is written whole, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § A Rule Written Whole`](#a-rule-written-whole) has a rule written.
 
-The round's change is the least of the revisions at its causes, as [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal`](/specs/AGENTS.md#do-the-least-that-reaches-the-goal) measures the least. A change removing text, or citing the home that holds the fact, comes before one adding text. Where a finding lands on an earlier change, the builder first traces the line the finding lies on, back to the primary finding at its root, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has a line traced. It then weighs each finding on that line again, as [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) has a finding weighed. Where a finding up the line is not needed, the least change removes what its fix added and each fix below it. That removal settles every finding on the line from there down. A steer an earlier change carried out is weighed as [`specs/methodology/working-files/steering-decision.md § Steering Decision § Revisiting a Steer § What Becomes of a Steer Pressed On`](/specs/methodology/working-files/steering-decision.md#what-becomes-of-a-steer-pressed-on) has it.
+The round's change is the least of the revisions at its causes, as [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal`](/specs/AGENTS.md#do-the-least-that-reaches-the-goal) measures the least. First consider removal, reuse of an existing part or a citation to the fact's home. If the change only adds, the builder names the closest existing provision and the requirement it cannot meet. Where a finding lands on an earlier change, the builder first traces the line the finding lies on, back to the primary finding at its root, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has a line traced. It then weighs each finding on that line again, as [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) has a finding weighed. Where a finding up the line is not needed, the least change removes what its fix added and each fix below it. That removal settles every finding on the line from there down. A steer an earlier change carried out is weighed as [`specs/methodology/working-files/steering-decision.md § Steering Decision § Revisiting a Steer § What Becomes of a Steer Pressed On`](/specs/methodology/working-files/steering-decision.md#what-becomes-of-a-steer-pressed-on) has it.
 
 ###### How a Cause Is Settled
 

@@ -8,23 +8,9 @@ An agent may have many skills available. `specs/methodology/skills/registered-sk
 
 Which files a constitutional principle (`specs/methodology/glossary/glossary.md`) binds is decided by `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File`. `specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed` says which files may cite one. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` says when a skill's text may. No rule, skill or instruction below the principles relaxes one. None exempts itself from one, and none overrides one.
 
-A principle stands on its own from its admission. It governs all the work after it. An amendment to a principle stands on its own the same way. The change admitting or amending a principle states it. That change cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line. Each passage below the principles that conflicts with the principle is aligned afterward, by a migration the user hands on, spawned as a design or logged as a follow-up (`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`). Until that migration, new work follows the principle wherever such a passage conflicts with it.
+A newly admitted or amended principle governs all subsequent work immediately. Where a lower rule still conflicts with it, follow the principle.
 
-A rule may be a constitutional principle only where it meets every requirement this section's table tests. A reader applies each requirement to the rule as stated, its own text and every exception it makes. The reader never applies one to the canon around the rule. So no principle needs the canon reconciled to be admitted. The table asks each requirement as one of its questions:
-- **Universal?** The rule holds for every change to every file in scope, with no exception.
-- **Binding rules of every kind?** The rule binds specification rules and operating rules alike, what the files hold and how the work on them is done. A rule reaching only one kind answers false.
-- **Held?** The rule is held, never weighed against the work in hand.
-- **Guarding against a pull?** The rule guards against a pull agents give in to.
-- **Brief with its why?** The rule is stated briefly, with its why.
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Universal?, Binding rules of every kind?, Held?, Guarding against a pull?, Brief with its why? \
-**Default Output:** keeps its home below the principles \
-**Why:** Importance is left out of the questions on purpose. However much rests on a rule, its importance alone earns it no place among the principles.
-
-| Universal? | Binding rules of every kind? | Held? | Guarding against a pull? | Brief with its why? | Stands |
-|---|---|---|---|---|---|
-| true | true | true | true | true | may be admitted among the principles |
+For a proposed principle or amendment, see `specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility`.
 
 ### Revise, Never Patch
 
@@ -101,16 +87,6 @@ A change failing that test is a patch. It is revised.
 ### Semantic Checks
 
 **Records:**
-  - **Name:** principle-meets-the-requirements \
-    **Tests:** each constitutional principle, read as stated, its own text and every exception it makes, meets every requirement this section gives a rule to be one \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - `.ai/skills/audit-specs/` Principles held
-
-    **Unit:** per principle
-
   - **Name:** no-rule-relaxes-a-principle \
     **Tests:** no rule, skill or instruction below the principles relaxes a principle, exempts itself from one or overrides one, as this section bars \
     **Reads:**
@@ -121,16 +97,6 @@ A change failing that test is a patch. It is revised.
       - `.ai/skills/audit-specs/` Principles held
 
     **Unit:** per rule
-
-  - **Name:** principle-admitted-by-its-own-change \
-    **Tests:** each change admitting or amending a constitutional principle stands on its own as this section has it stand. It states the principle as admitted or amended. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-
-    **Unit:** per change
 
 ### Agents Reason, Scripts Do the Rest
 
@@ -261,6 +227,19 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 
     **Unit:** per change
 
+  - **Name:** unit-has-no-excess \
+    **Tests:** the unit contains no part the assigned evidence shows serves no requirement, repeats work already available or belongs to a group one part could replace while preserving every required result. A finding identifies the excess and what must still hold. A goal or history outside the reading proves nothing either way \
+    **Reads:**
+      - `canon-specs`
+      - `application-specs`
+      - `code`
+
+    **Carried Out By:**
+      - `.ai/skills/audit-specs/` Principles held
+      - `.ai/skills/audit-spec-implementation/` Do the Least That Reaches the Goal
+
+    **Unit:** per unit
+
 ## Writing specs
 
 `specs/methodology/` holds the rules for writing specs and for the code the specs govern. Those rules, and the rules in this file, reach the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. The methodology's own files are among them.
@@ -270,57 +249,6 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 **A design's Scope.** Every design declares one of the scopes `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` lets a design declare, and that Scope bounds its change. `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` sets when a change's design document declares its Scope. `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` sets how a change needing two Scopes is split.
 
 **The skills.** `§ Writing specs § The Skill a Piece of Work Takes` sends each piece of work to its skill. The skills for the specs serve every kind of spec alike, and each forks on the scope where the work differs. `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews` sets which audits and semantic checks a run of `.ai/skills/audit-specs/` makes. Running a skill's procedure, rather than recalling the rules, puts each rule in mind at the step it governs (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`).
-
-**The index.** This section's index finds a rule mid-step, whatever the work, and names the skill for work that is neither changing a file nor checking one. The index routes. It stands in for no step of a procedure.
-
-**Reference Key:** Doing This \
-**Required:** The Rules Are Here
-
-| Doing This | The Rules Are Here |
-|---|---|
-| Finding which files Spec of Record governs, and how to find your way through them | `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`, `specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure` |
-| Meeting a term Spec of Record gives a meaning of its own | `specs/methodology/glossary/glossary.md` |
-| Coining a term, or adding or changing a glossary entry | `specs/methodology/glossary/writing-an-entry.md § Writing an Entry` |
-| Using an abbreviation, or recording one the house coins | `specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation` |
-| Deciding product spec versus technical spec | `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` |
-| Writing a spec or the documentation, or reviewing a design changing either, as its persona | `specs/methodology/spec-placement/personas.md § Personas` |
-| Deciding index, architecture, or detail file | `specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` |
-| Placing a new file, deciding whether content is a file unit of its own, deciding whether a subject area earns a subfolder, or naming a spec file or folder | `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` |
-| Writing the technical stack or an environment | `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, `specs/methodology/spec-placement/environments.md § Environments` |
-| Naming a new product capability domain | `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` |
-| Linking a product file to the technical files that build it | `specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability` |
-| Deciding whether a rule may be restated | `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` |
-| Writing a Spec of Record address, a reference or a citation, referring to other text, or deciding whether a reference may be written | `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`, `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Referring to Other Text`, `specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed` |
-| Adding or retitling a heading | `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` |
-| Describing a rule, a process, or an entity's behavior | `specs/methodology/modeling-constructs.md` |
-| Writing an expression a construct computes or tests | `specs/methodology/expressions.md` |
-| Recording a decision the specs rely on but have not made | `specs/methodology/spec-placement/open-question.md § Open Question` |
-| Writing a field, a bold lead-in, emphasis, literal text, a blank line, a table of items of one kind, or an entry of a repeated kind or a closed set's members | `specs/methodology/modeling-constructs.md § Fields`, `specs/methodology/spec-style/markdown.md § Markdown`, `specs/methodology/modeling-constructs.md § When to Use Which § A Table's Construct`, `specs/methodology/modeling-constructs.md § Constructs § Basic Table`, `specs/methodology/spec-style/markdown.md § Bold Lead-ins`, `specs/methodology/spec-style/markdown.md § Emphasis`, `specs/methodology/spec-style/markdown.md § Literal Text`, `specs/methodology/spec-style/markdown.md § Blank Lines`, `specs/methodology/modeling-constructs.md § Constructs § Record Form` |
-| Writing or updating acceptance scenarios | `specs/methodology/acceptance-scenarios.md` |
-| Removing drafting residue and hedged framing, or explaining a trade-off | `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`, `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § Trade-offs Are Not Journey Language` |
-| Writing prose its primary reader understands on the first read | `specs/methodology/spec-style/clear-prose.md § Clear Prose` |
-| Writing a sentence that states a rule | `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact § One Case to a Sentence` |
-| Deciding whether a rule states its why, and where | `specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why` |
-| Deciding whether a choice earns a Design Decision | `specs/methodology/spec-placement/design-decision.md § Design Decision` |
-| Writing a number, a count, or a mention of an item | `specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts` |
-| Keeping a materialized view, an `architecture.md`, an `index.md` row, the audit skill's view of its checks or a diagram, in sync with its sources, or a product spec aligned with its technical counterpart | `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`, `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`, `specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes` |
-| Adding or changing a diagram | `specs/methodology/diagrams.md § Diagrams`, then `.ai/skills/author-mermaid-diagram/` |
-| Finding the places referring to a place, the sections referred to, with the places referring to each, the lines a Spec of Record address names, the uses of a term, the code holding a structure, the places saying the same as a passage, or the places holding a flaw in formatting or structure, over the operative files as they stand or as a commit held them, over the fixture files of the tests either way, or over the working files named | `.ai/skills/search-spec-of-record-scope/` |
-| Making a semantic check, checking a diagram again among them | `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`, then the file named for the check beside it in `specs/methodology/semantic-check-methods/` |
-| Recording a proposed change, its goals, the cases of its frame's Scope, the principles of its Approach, its Frame Outcomes and Assessed Areas, its steps and their Objectives, its log, a check's report and the Read Assessments of its research, the wording it retires, a steer given it, or work to take up later | `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`, `specs/methodology/working-files/design-goal.md § Design Goal`, `specs/methodology/working-files/design-document/frame-part.md § Frame Part`, `specs/methodology/working-files/design-document/frame-part.md § Scope Case`, `specs/methodology/working-files/design-document/frame-part.md § Approach Principle`, `specs/methodology/working-files/design-document/frame-part.md § Frame Outcome`, `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`, `specs/methodology/working-files/design-log-entry.md § Design Log Entry`, `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`, `specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`, `specs/methodology/working-files/retired-phrase.md § Retired Phrase`, `specs/methodology/working-files/steering-decision.md § Steering Decision`, `specs/methodology/working-files/follow-up.md § A Follow-up` |
-| Checking or changing follow-ups | `specs/methodology/working-files/follow-up.md § A Follow-up`, then `.ai/skills/manage-follow-ups/` |
-| Refactoring and refining specs that have landed, the canon's or the application's | `specs/methodology/glossary/glossary.md`, `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`, then `.ai/skills/design-specs/` |
-| Sorting a finding a check keeps: what is wrong in the work, the kind of the finding's fix, and where the finding lies after the apply | `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes` |
-| Answering a call of the user's while the autopilot is enabled on a design, or enabling or disabling it | `specs/methodology/autopilot.md § Autopilot § Enabling and Disabling`, `specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`, `specs/methodology/autopilot.md § Autopilot § What the User Is Shown at the End`, `specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls` |
-| Setting up access to the project skills and preparing the workspace for local rendering, offline search and the required tests | `.ai/skills/setup-spec-of-record/` |
-| Registering or authoring a skill | `specs/methodology/skills/registered-skills.md § Registered Skills`, `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` |
-| Writing or changing a test of a skill's script or a fixture it reads, finding a fixture that fits a new test, or running the tests and reading their report | `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` |
-| Adding or changing a rule, and the check enforcing it | `specs/methodology/scope/rules-and-skills.md § Rules and Skills` |
-| Recording a check, or finding a check's area | `specs/methodology/checks.md` |
-| Writing an instruction any agent can follow | `specs/methodology/scope/agent-agnostic.md § Agent Agnostic` |
-| Checking that the code carries out its specs | `specs/methodology/code.md`, `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, then `.ai/skills/audit-spec-implementation/` |
-| Designing and writing the code the application specs govern | `specs/methodology/code.md`, `specs/methodology/spec-placement/personas.md § Personas`, `specs/methodology/spec-placement/product-module.md § A Product Module`, `specs/methodology/spec-placement/environments.md § Environments`, `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`, then `.ai/skills/implement-specs/` |
-| Taking a design through its work and its apply, in their order, sizing its reviews by its Scope, choosing a change audit or the extent of a reading of current specifications, choosing a code audit, starting a review or research with its brief, or applying a review's reasoning effort | `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`, `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`, `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`, `specs/methodology/design-workflow/cold-agent-briefs.md § A Review's Brief`, `specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief`, `specs/methodology/design-workflow/reviews-effort.md § A Review's Effort` |
 
 ### The Skill a Piece of Work Takes
 
