@@ -19,7 +19,7 @@ import pytest
 # The files of the script these tests are of, the design script: its code, and each file of the canon it reads a form
 # from as it runs, the checks of the specs and of the code it runs over a design's work among them. A path ending in a
 # slash names each file beneath it.
-SCRIPT_FILES = (".ai/skills/lib/", ".ai/skills/design-specs/scripts/", ".ai/skills/implement-specs/scripts/")
+SCRIPT_FILES = (".ai/skills/lib/spec-of-record/", ".ai/skills/design-specs/scripts/", ".ai/skills/implement-specs/scripts/")
 FORM_FILES = (".ai/skills/search-spec-of-record-scope/SKILL.md",
               "specs/methodology/checks.md",
               "specs/methodology/design-workflow/design-refactor-refine.md",
@@ -64,14 +64,16 @@ FORM_FILES = (".ai/skills/search-spec-of-record-scope/SKILL.md",
               "specs/methodology/working-files/kept-observation.md",
               "specs/methodology/working-files/retired-phrase.md",
               "specs/methodology/working-files/steering-decision.md")
-ACTIONS_IN = ".ai/skills/lib/design_documents.py"
+ACTIONS_IN = ".ai/skills/lib/spec-of-record/design_documents/_commands.py"
 
 PROJECT_FILES = Path(__file__).resolve().parents[4]
-LIB = PROJECT_FILES / ".ai" / "skills" / "lib"
+LIB = PROJECT_FILES / ".ai" / "skills" / "lib" / "spec-of-record"
 if str(LIB) not in sys.path:
     sys.path.insert(0, str(LIB))
+import audit_run
 import design_documents  # noqa: E402
 import spec_text  # noqa: E402
+import design_evidence
 
 ENTRY = {skill: PROJECT_FILES / ".ai" / "skills" / skill / "scripts" / (skill + ".py") for skill in ("design-specs", "implement-specs")}
 # where a design of the fixtures stands in a project, and its reports, by the name its fixtures give it
@@ -112,13 +114,13 @@ def ended_run(root, fixtures, path=SPECS_RUN, record="ferry-run-ended-over-docum
                      if k == "audit-requested" and f.get("Audit Report") == path), {})
         if "Selected Runs" in item:
             inputs = json.loads(item["Audit Inputs"])
-            selection = (design_documents.kept_answers().Selection(root, **body["selection"]).record()
+            selection = (audit_run.Selection(root, **body["selection"]).record()
                          if "selection" in body else json.loads(item["Requested Readings"]))
             body.update(selection=selection, revision=inputs["revision"], destination=path)
             if inputs["base"]:
                 body["base revision"] = inputs["base"]
-            body["discovery"] = design_documents.kept_answers().discovery_proof(body)
-            design_documents.kept_answers().seal_report(root / path, body)
+            body["discovery"] = audit_run.discovery_proof(body)
+            audit_run.seal_report(root / path, body)
     place.write_text(json.dumps(body), encoding="utf-8", newline="\n")
 
 
@@ -195,7 +197,7 @@ def acted(monkeypatch, root, action, value, plans=None):
     """-> the exit status of one of the design script's actions, called as an entry script calls it, in the project's
     root, the plans folder of the skill running it the one given, or the design skill's."""
     monkeypatch.chdir(root)
-    monkeypatch.setattr(design_documents, "PLANS", plans or ".ai/plans/design-specs")
+    monkeypatch.setattr(design_evidence, "PLANS", plans or ".ai/plans/design-specs")
     return action(value)
 
 

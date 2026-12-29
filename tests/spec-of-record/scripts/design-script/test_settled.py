@@ -5,6 +5,7 @@ import pytest
 
 from design_script_set import (DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, audit_response, committed, design_documents as dd,
                                git, held, plans_linked, project, returned_audit, stamped_as_earlier)
+import spec_text
 
 REVIEW, SECOND, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/adversarial-review/2.md", REPORTS + "/handed-off-judgment/1.md"
 ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
@@ -417,7 +418,7 @@ def test_second_round_naming_the_first_and_landing_deeper_passes(fixtures, work,
 def test_second_round_with_a_finding_on_the_first_is_stamped(fixtures, work, monkeypatch):
     root = second_round(work, fixtures, "second-review-taken-up-landing-on-the-first")
     assert acted(monkeypatch, root, dd.stamp_settled_report, SECOND) == 0
-    assert dd.report_stamp(dd.read(root / SECOND)) is not None
+    assert dd.report_stamp(spec_text.read(root / SECOND)) is not None
 
 
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
@@ -466,9 +467,9 @@ def test_second_round_leaving_the_first_out_or_stating_its_order_is_reported(fix
 @pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
 def test_key_of_a_report_no_entry_of_the_major_version_names_is_read_where_earlier_reports_names_it(fixtures, work, report, said):
     root = second_round(work, fixtures, report)
-    text = dd.read(root / DESIGN)
+    text = spec_text.read(root / DESIGN)
     ctx = dd.report_context(root, root / DESIGN, text, "adversarial-review", 2, dd.log_entries(text))
-    problems = [p for _, p in dd.key_problems(dd.read_report(dd.read(root / SECOND)), ctx, {})]
+    problems = [p for _, p in dd.key_problems(dd.read_report(spec_text.read(root / SECOND)), ctx, {})]
     assert problems == [] if said is None else problems and all(said in p for p in problems)
 
 
@@ -752,7 +753,7 @@ def test_cut_short_round_owning_a_judgment_without_a_cause_is_stamped(fixtures, 
     root = settled(work, fixtures, "review-taken-up-cut-short-by-a-freeing", design="ferry-design-freed-of-a-complete-design",
                    **{"harbor-dredged-complete": ".ai/plans/design-specs/harbor-dredged.md", "winter-judgment-no-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
-    assert dd.report_stamp(dd.read(root / REVIEW)) is not None
+    assert dd.report_stamp(spec_text.read(root / REVIEW)) is not None
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
@@ -815,7 +816,7 @@ def test_cut_short_round_citing_a_missing_section_is_stamped(fixtures, work, mon
     root = settled(work, fixtures, "review-taken-up-cut-short-reading-a-section-the-guide-lacks", design="ferry-design-freed-of-a-complete-design",
                    **{"harbor-dredged-complete": ".ai/plans/design-specs/harbor-dredged.md", "winter-judgment-no-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
-    assert dd.report_stamp(dd.read(root / REVIEW)) is not None
+    assert dd.report_stamp(spec_text.read(root / REVIEW)) is not None
     assert "The Winter Timetable" not in capsys.readouterr().out
 
 
@@ -955,9 +956,9 @@ def test_observations_kept_in_their_form_pass(fixtures, work, monkeypatch, capsy
 @pytest.mark.reads("design-script-settled.md", SIFTED, KEEPING)
 def test_observations_kept_in_their_form_stand_last_once_an_entry_is_appended(fixtures, work, monkeypatch):
     root = settled(work, fixtures, SIFTED, design=KEEPING)
-    suffix = dd.read(root / DESIGN).split("## Out of Scope")[1]
+    suffix = spec_text.read(root / DESIGN).split("## Out of Scope")[1]
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-change"]) == 0
-    plan, tail = dd.read(root / DESIGN).split("## Out of Scope")
+    plan, tail = spec_text.read(root / DESIGN).split("## Out of Scope")
     assert "- **Entry:** plan-change-2" in plan.split("## Design Log Entries")[1]
     assert "## Kept Observations" in tail and tail == suffix
 
@@ -1194,7 +1195,7 @@ def test_a_legacy_triage_can_be_logged_only_while_unchanged(fixtures, work, monk
     if edited:
         assert (root / DESIGN).read_bytes() == before
     else:
-        assert "**Entry:** audit-triaged-1" in dd.read(root / DESIGN)
+        assert "**Entry:** audit-triaged-1" in spec_text.read(root / DESIGN)
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
@@ -1276,6 +1277,16 @@ def test_place_citing_a_step_s_draft_resolves_in_the_design(fixtures, work):
     root.mkdir(parents=True, exist_ok=True)
     place = (DESIGN, "Design Plan Steps", None)
     assert dd.unresolved_places(root, fixtures["ferry-design-applying"], [(place, None)], {}) == []
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+def test_differential_checks_cover_only_the_owned_shared_script(work):
+    host, owned = ".ai/skills/lib/host.py", ".ai/skills/lib/spec-of-record/host.py"
+    ctx = {"entry": "self-review-2", "entries": [("self-review", 1, {})], "applied": True,
+           "root": work, "record": [], "rounds": [], "changes": {host, owned}}
+    assert dict(dd.required_checks(ctx))[dd.DIFFERENTIAL] == [(owned, None, None)]
 
 
 POST_APPLY_ROUND = REPORTS + "/post-apply-review/1.md"

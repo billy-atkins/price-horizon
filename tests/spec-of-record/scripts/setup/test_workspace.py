@@ -205,7 +205,7 @@ def test_a_removed_choice_leaves_the_others(prepared, work, monkeypatch):
 @pytest.mark.action("--update-runtime")
 @pytest.mark.reports
 def test_failed_update_preserves_active_runtime(prepared, work, monkeypatch):
-    runtime = prepared.languages.runtime
+    runtime = prepared.runtime
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work))
     previous = runtime.uuid.uuid4().hex
     runtime.atomic_write(runtime.home() / "active", previous)
@@ -273,7 +273,7 @@ def test_without_the_language_pack_the_script_says_so_and_writes_nothing(prepare
     ["--add-language", "Go"], ["--remove-language", "Go"], ["--prepare-languages"])], ids=lambda asked: asked[0].strip("-"))
 def test_without_git_the_script_says_so_and_writes_nothing(prepared, work, monkeypatch, capsys, asked):
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
-    monkeypatch.setattr(prepared.languages.shutil, "which", lambda name: None)
+    monkeypatch.setattr(shutil, "which", lambda name: None)
     assert prepared.main(asked, work) == 1
     assert "Git is missing" in capsys.readouterr().out
     assert list(work.iterdir()) == []

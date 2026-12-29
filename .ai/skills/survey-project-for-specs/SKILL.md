@@ -45,7 +45,7 @@ After the folders the script gives the languages under `Language evidence`, then
 
 Read the whole map. A summary count signals omitted names. For each closed folder the brief needs, write a focused map, a map of that folder alone, by `--write-map` with `--folder <path>`. Check a focused map before inferring absence from a summary.
 
-Read `Language evidence` before summarizing the languages. It gives one source path per variant from `.ai/skills/lib/languages.py`, including TSX and languages omitted from folder summaries. Confirm unresolved extensions against declarations and ownership.
+Read `Language evidence` before summarizing the languages. It gives one source path per variant, including TSX and languages omitted from folder summaries. The survey calls `variant` through `.ai/skills/lib/spec-of-record/languages/__init__.py`. Confirm unresolved extensions against declarations and ownership.
 
 Follow `specs/methodology/code.md § Tests` when mapping Gherkin scenarios. Use the example paths and stack declarations to identify which part implements the steps.
 

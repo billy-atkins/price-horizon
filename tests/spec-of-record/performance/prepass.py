@@ -6,7 +6,11 @@ from unittest.mock import patch
 
 import constructs
 import spec_checks as checks
-import spec_text
+import source_text
+import modeling._forms as forms
+import modeling._read_declarations as read_declarations
+import record_types
+import spec_rules._coverage as coverage
 from support import fixtures
 
 LOAVES = "specs/methodology/loaves.md"
@@ -42,7 +46,7 @@ def annotation_cases(fx):
     # headings alone. The second adds one keyed check and two invalid references.
     headings = annotations([valid[0], valid[2]] * 250)
     records = annotations([valid[1]] * 250 + [bad, bad])
-    read, validate = checks.read, checks.record_citation
+    read, validate = source_text.read, record_types.record_citation
 
     def targets():
         reads = 0
@@ -53,7 +57,7 @@ def annotation_cases(fx):
                 reads += 1
             return read(path)
 
-        with patch.object(checks, "canon_spec_annotations", return_value=headings), patch.object(checks, "read", observed):
+        with patch.object(coverage, "canon_spec_annotations", return_value=headings), patch.object(source_text, "read", observed):
             assert not checks.canon_spec_findings(scope)
         return len(headings), dict(target_reads=reads)
 
@@ -65,7 +69,7 @@ def annotation_cases(fx):
             calls += 1
             return validate(*args)
 
-        with patch.object(checks, "canon_spec_annotations", return_value=records), patch.object(checks, "record_citation", observed):
+        with patch.object(coverage, "canon_spec_annotations", return_value=records), patch.object(record_types, "record_citation", observed):
             found = checks.canon_spec_findings(scope)
         assert all("matches 0 records" in message for _, _, _, message in found)
         assert [(path, line) for _, path, line, _ in found] == [(TAG, 501), (TAG, 503)]
@@ -78,7 +82,7 @@ def document_case(fx):
     # More bodies than the Markdown reader holds. No construct declarations.
     documents = {f"docs/{i}.md": fx["tide-guide"] + f"\nStation {i}.\n" for i in range(288)}
     bodies = set(documents.values())
-    sections, live = spec_text.sections, spec_text.strip_fences
+    sections, live = source_text.sections, source_text.strip_fences
 
     def projections():
         calls = Counter()
@@ -90,8 +94,8 @@ def document_case(fx):
                 return fn(text)
             return read
 
-        with patch.object(spec_text, "sections", observed(sections, "sections")), \
-                patch.object(spec_text, "strip_fences", observed(live, "live")):
+        with patch.object(source_text, "sections", observed(sections, "sections")), \
+                patch.object(source_text, "strip_fences", observed(live, "live")):
             found, warned, _ = constructs.run_checks(documents)
         assert not found and not warned
         return len(bodies), dict(calls)
@@ -101,8 +105,8 @@ def document_case(fx):
 
 def declaration_case(fx):
     body = fx["watering-need"]
-    headings = spec_text.sections(body)
-    parse = constructs._read_declarations
+    headings = source_text.sections(body)
+    parse = read_declarations._read_declarations
 
     def declarations():
         calls = 0
@@ -112,7 +116,7 @@ def declaration_case(fx):
             calls += 1
             return parse(*args)
 
-        with constructs._reuse_declarations(), patch.object(constructs, "_read_declarations", observed):
+        with forms._reuse_declarations(), patch.object(read_declarations, "_read_declarations", observed):
             for _ in range(2000):
                 item, = constructs.declarations(body, headings)
                 assert item[1] == "Decision Table" and len(item[3][0]["rows"]) == 4
@@ -133,7 +137,7 @@ def application_case(fx):
         files[app + f"page{i}.md"] = fx["proving-leaflet-spelled-out"] * 16
     files[app + "index.md"] = index
     scope = checks.Scope(files)
-    equals = spec_text.CommitTree.__eq__
+    equals = source_text.CommitTree.__eq__
 
     def membership():
         comparisons = 0
@@ -144,7 +148,7 @@ def application_case(fx):
                 comparisons += 1
             return equals(left, right)
 
-        with patch.object(spec_text.CommitTree, "__eq__", observed):
+        with patch.object(source_text.CommitTree, "__eq__", observed):
             found = checks.abbreviation_findings(scope)
         assert [(path, line) for _, path, line, _ in found] == [("docs/proving.md", 3)]
         return len(scope.text_of), dict(path_comparisons=comparisons)

@@ -8,6 +8,8 @@ import os
 import pytest
 
 from search_set import HERON, git, project, reader_blocked, search
+import search._identity as search_identity
+import search._parsers as search_parsers
 
 SECTION = "specs/target.md § Target"
 KEPT = dict({k: p for k, p in HERON.items() if k not in ("heron-spec", "heron-function")},
@@ -198,7 +200,7 @@ def test_an_answer_kept_for_the_committed_files_stands_while_no_commit_changed_t
 def test_once_the_search_s_own_code_changed_a_kept_answer_is_not_given(fixtures, opened, work, monkeypatch):
     s = opened(heron(work, fixtures), scratch=work / "index")
     s.terms("heron")
-    monkeypatch.setattr(search, "_OWN_READING", "0" * 16)   # the search's own code as another copy of it holds it
+    monkeypatch.setattr(search_identity, "_OWN_READING", "0" * 16)   # the search's own code as another copy of it holds it
     assert not s.terms("heron").kept
 
 
@@ -209,16 +211,16 @@ def test_once_the_search_s_own_code_changed_a_kept_answer_is_not_given(fixtures,
 def test_an_answer_another_code_of_the_search_computed_is_not_given_by_this_code_which_computes_its_own_and_keeps_it(fixtures, opened, work, monkeypatch):
     s = opened(heron(work, fixtures), scratch=work / "index")
     with monkeypatch.context() as another_copy:
-        another_copy.setattr(search, "_OWN_READING", "0" * 16)
+        another_copy.setattr(search_identity, "_OWN_READING", "0" * 16)
         s.terms("heron")
     assert not s.terms("heron").kept and s.terms("heron").kept
 
 
 @pytest.mark.reads("search-heron-project.md", "egret-function", "heron-class", "heron-function", "script-importing-a-heron-module")
 def test_the_code_of_the_search_s_own_reading_changes_with_a_module_its_script_imports_and_with_no_other(fixtures, work, monkeypatch):
-    lib = work / ".ai/skills/lib"
-    placed = {"script-importing-a-heron-module": "search.py", "heron-function": "heron.py", "egret-function": "egret.py"}
-    monkeypatch.setattr(search, "__file__", str(project(lib, fixtures, placed) / "search.py"))
+    lib = work / ".ai/skills/lib/spec-of-record"
+    placed = {"script-importing-a-heron-module": "search/__init__.py", "heron-function": "heron.py", "egret-function": "egret.py"}
+    monkeypatch.setattr(search_identity, "__file__", str(project(lib, fixtures, placed) / "search/_identity.py"))
     held = search.code_reading()
     project(lib, fixtures, {"heron-class": "egret.py"})
     assert search.SNAPSHOT.fullmatch(held) and search.code_reading() == held
@@ -293,7 +295,7 @@ def grammar(monkeypatch):
     def change(blocked):
         if not blocked and reader_blocked("tsx"):
             pytest.skip("no tsx grammar on this machine")
-        monkeypatch.setattr(search, "tree_sitter_parser", refused if blocked else parser)
+        monkeypatch.setattr(search_parsers, "tree_sitter_parser", refused if blocked else parser)
     return change
 
 
@@ -353,3 +355,76 @@ def test_a_grammar_recovered_twice_gives_one_answer_under_one_key(defined, gramm
         grammar(blocked=True)
         defined()
     assert keys[0] == keys[1]
+
+
+@pytest.mark.reads("search-heron-project.md", "birds-import", "birds-package", "birds-cover", "birds-cover-changed")
+@pytest.mark.parametrize("path, changed", [
+    ("birds/__init__.py", True),
+    ("birds/wing.py", True),
+    ("birds.py", False),
+    ("../search.py", False),
+    ("search/__main__.py", True),
+])
+def test_search_identity_tracks_only_the_selected_package_and_its_entries(work, fixtures, monkeypatch, path, changed):
+    library = work / ".ai/skills/lib/spec-of-record"
+    project(library, fixtures, {"birds-import": "search/__init__.py", "birds-package": "birds/__init__.py",
+                                "birds-cover": "birds/wing.py", "birds-cover-changed": "birds.py"})
+    monkeypatch.setattr(search_identity, "__file__", str(library / "search/_identity.py"))
+    before = search.code_reading()
+    if path == "birds/__init__.py":
+        (library / path).unlink()
+    else:
+        project(library, fixtures, {"birds-cover" if path == "birds.py" else "birds-cover-changed": path})
+    assert (search.code_reading() != before) == changed
+
+
+@pytest.mark.reads("search-heron-project.md", "birds-import")
+def test_an_import_follows_the_namespace_in_an_earlier_inventory(work, fixtures):
+    from library_inputs import SHARED_CODE, dependencies
+
+    child = SHARED_CODE + "birds/cover.py"
+    reached = dependencies(work, ".ai/skills/tide/scripts/tide.py", fixtures["birds-import"], files={child})
+    assert child in reached
+
+
+@pytest.mark.reads("search-heron-project.md", "script-importing-a-heron-module")
+def test_a_skill_tracks_the_shared_module_ahead_of_a_namesake_beside_the_entry(work, fixtures):
+    from library_inputs import SHARED_CODE, dependencies
+
+    shared = SHARED_CODE + "heron.py"
+    local = ".ai/skills/tide/scripts/heron.py"
+    files = {shared, local}
+    reached = dependencies(work, ".ai/skills/tide/scripts/tide.py", fixtures["script-importing-a-heron-module"], files=files)
+    assert reached & files == {shared}
+
+
+@pytest.mark.reads("search-heron-project.md", "script-importing-a-heron-module")
+def test_a_local_namespace_does_not_hide_a_shared_module(work, fixtures):
+    from library_inputs import SHARED_CODE, dependencies
+
+    path = "tests/tide/test_tide.py"
+    (work / "tests/tide/heron").mkdir(parents=True)
+    shared = SHARED_CODE + "heron.py"
+    (work / shared).parent.mkdir(parents=True)
+    (work / shared).touch()
+    assert shared in dependencies(work, path, fixtures["script-importing-a-heron-module"])
+
+
+@pytest.mark.action("--show-pattern-matches")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
+def test_patterns_retain_their_spacing_in_the_result_key_and_the_kept_answer(fixtures, opened, work):
+    engine = opened(heron(work, fixtures), scratch=work / "index")
+    first = engine.pattern("heron stands")
+    second = engine.pattern("heron  stands")
+    again = engine.pattern("heron  stands")
+    assert first.places and not second.places
+    assert not second.kept and again.kept and same_answer(second, again)
+    assert again.query == "heron  stands"
+
+
+def test_patterns_with_different_spacing_have_distinct_keys_even_without_matches():
+    first = search.Result("pattern", "absent name", [], "pattern", "complete", [])
+    second = search.Result("pattern", "absent  name", [], "pattern", "complete", [])
+    assert first.key() != second.key()

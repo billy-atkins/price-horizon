@@ -42,7 +42,7 @@ The audit references preserve the development screen's synthetic controls for au
 | declarations | 2,000 requests for one decision table | One parse and four rows on each request |
 | membership | 80 additional application files and a document using a recorded abbreviation | No linear scan of application paths and one diagnostic |
 
-The ordinary audit tests in `test_prepass_work.py` and `test_audit_run.py` check these operations independently of elapsed time. Keep the stored baseline under review when changing the workloads. Compare equivalent inputs and findings before revising a reference. The runner never rewrites `baseline.json`.
+The ordinary audit tests in `test_prepass_work.py` and `test_audit_prepass.py` check these operations independently of elapsed time. Keep the stored baseline under review when changing the workloads. Compare equivalent inputs and findings before revising a reference. The runner never rewrites `baseline.json`.
 
 ## Timing a complete fresh pre-pass
 

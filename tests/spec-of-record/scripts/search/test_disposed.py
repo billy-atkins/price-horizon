@@ -17,6 +17,10 @@ from pathlib import Path
 import pytest
 
 from search_set import Asking, ask, end_tree, live, project, run_record, search, slow, until
+import search._launch as search_launch
+import process_info
+import search._processes as search_processes
+import search._snapshot as search_snapshot
 import spec_text
 
 reads_spec = pytest.mark.reads("search-heron-project.md", "heron-spec")
@@ -61,7 +65,7 @@ def holding(root, searches):
 def test_a_dispose_has_the_process_finish_its_running_search_and_end_and_each_search_it_held_is_answered(fixtures, work, served, monkeypatch):
     # a stand bound the long search finishes within however loaded the run, so the dispose waits for it; the expiry
     # case uses a shorter bound
-    monkeypatch.setattr(search, "STAND", 120)
+    monkeypatch.setattr(search_snapshot, "STAND", 120)
     root = written(work, fixtures, copies=COPIES)
     first, asked = holding(root, [lambda: served(root).pattern(LONG), lambda: served(root).terms("heron")])
     assert search.dispose(root) and gone(first)
@@ -85,8 +89,8 @@ def test_a_disposed_process_frees_every_file_it_held(fixtures, work, served):
 @reads_spec
 @reads_pattern
 def test_a_running_search_not_finished_within_the_stand_bound_of_a_dispose_is_answered_by_the_next_with_nothing_counted(fixtures, work, served, monkeypatch):
-    monkeypatch.setattr(search, "STAND", 1)
-    monkeypatch.setattr(search, "TRIES", 1)
+    monkeypatch.setattr(search_snapshot, "STAND", 1)
+    monkeypatch.setattr(search_snapshot, "TRIES", 1)
     root = written(work, fixtures, copies=COPIES)
     first, asked = holding(root, [lambda: served(root).pattern(LONG), lambda: served(root).terms("heron")])
     assert search.dispose(root) and gone(first)
@@ -100,7 +104,7 @@ def test_a_running_search_not_finished_within_the_stand_bound_of_a_dispose_is_an
 @reads_spec
 @reads_pattern
 def test_a_dispose_of_a_process_silent_through_a_search_never_ending_ends_it_and_the_search_stops_once_past_the_run_bound(fixtures, work, served, monkeypatch):
-    monkeypatch.setattr(search, "RUN", 8)
+    monkeypatch.setattr(search_snapshot, "RUN", 8)
     root = written(work, fixtures, copies=1)
     never = Asking(lambda: served(root).pattern(NEVER))
     until(lambda: run_record(root).get("state") == search.RUNNING)
@@ -200,10 +204,10 @@ def test_a_process_started_as_the_ending_begins_is_ended_too(work, monkeypatch):
                "subprocess.Popen([sys.argv[1], '-c', 'import time; time.sleep(120)'], cwd=sys.argv[2]); time.sleep(120)")
     parent = subprocess.Popen([getattr(sys, "_base_executable", sys.executable), "-c", program, sys.executable, str(root)],
                               **spec_text.background_worker())
-    started, table = search.process_started(parent.pid), search._process_table
+    started, table = search.process_started(parent.pid), search_processes._process_table
     try:
         until(lambda: search.started_by(parent.pid, started))
-        monkeypatch.setattr(search, "_process_table", lambda: {} if search.process_started(parent.pid) == started else table())
+        monkeypatch.setattr(search_processes, "_process_table", lambda: {} if search.process_started(parent.pid) == started else table())
         assert search.end_outright(parent.pid, started)
         shutil.rmtree(root)
     finally:
@@ -256,25 +260,68 @@ class System:
 def test_a_process_ended_outright_ends_no_process_started_by_another_given_its_id(monkeypatch):
     # 900 started 901, and 890 was started by an earlier process of the id 900
     system = System({1: (0, "1"), 890: (900, "5"), 900: (1, "10"), 901: (900, "20")})
-    monkeypatch.setattr(search, "_kernel", lambda: system)
-    monkeypatch.setattr(search, "_creation_of", system.created)
-    monkeypatch.setattr(search, "_started_of", system.running)
-    monkeypatch.setattr(search, "_process_table", system.table)
+    monkeypatch.setattr(process_info, "kernel", lambda: system)
+    monkeypatch.setattr(process_info, "creation_of", system.created)
+    monkeypatch.setattr(process_info, "started_of", system.running)
+    monkeypatch.setattr(search_processes, "_process_table", system.table)
     assert search.end_outright(900, "10")
     assert system.terminated == [900, 901] and not any(system.handles)
 
 
-@pytest.mark.parametrize("starting", [
-    pytest.param(lambda root: search.launch(root), id="the-launcher"),
-    pytest.param(lambda root: search.internal(["--launch", json.dumps({"root": str(root)})]), id="the-serving-process"),
-    pytest.param(lambda root: search.start_watcher(root, os.getpid(), search.process_started(os.getpid())), id="the-watcher"),
-])
-def test_each_process_the_serving_machinery_starts_stands_outside_the_projects_serving_folder(work, monkeypatch, starting):
+@pytest.fixture
+def process_start(work, monkeypatch):
     root = empty_project(work)
-    folders = []
-    monkeypatch.setattr(search, "_start", lambda argv, cwd, detached=True: folders.append(Path(cwd)) or Done())
-    starting(root)
-    assert folders == [search.STANDS_IN] and root.resolve() not in search.STANDS_IN.parents
+    calls = []
+    monkeypatch.setattr(search_launch, "_start", lambda argv, cwd, detached=True: calls.append((argv, cwd)) or Done())
+    return root, calls
+
+
+def assert_installed_package_started(root, calls):
+    [(argv, cwd)] = calls
+    assert argv[:4] == [sys.executable, "-B", "-m", "search"]
+    assert cwd == search.STANDS_IN and root.resolve() not in cwd.parents
+
+
+def test_launcher_runs_the_installed_package_outside_the_project(process_start):
+    root, calls = process_start
+    search.launch(root)
+    assert_installed_package_started(root, calls)
+
+
+def test_serving_process_runs_the_installed_package_outside_the_project(process_start):
+    root, calls = process_start
+    search.internal(["--launch", json.dumps({"root": str(root)})])
+    assert_installed_package_started(root, calls)
+
+
+def test_watcher_runs_the_installed_package_outside_the_project(process_start):
+    root, calls = process_start
+    search.start_watcher(root, os.getpid(), search.process_started(os.getpid()))
+    assert_installed_package_started(root, calls)
+
+
+def package_beside_host(root):
+    library = root / ".ai/skills/lib/spec-of-record"
+    (library / "search").mkdir(parents=True)
+    (library.parent / "search.py").touch()
+    return library
+
+
+def test_an_incomplete_package_uses_the_installed_entry(work):
+    root = empty_project(work)
+    package_beside_host(root)
+    assert search.served_code(root) == search.STANDS_IN / "search/__main__.py"
+
+
+def test_launcher_selects_the_owned_package_even_beside_a_host_namesake(process_start):
+    root, calls = process_start
+    library = package_beside_host(root)
+    (library / "search/__init__.py").touch()
+    (library / "search/__main__.py").touch()
+    search.launch(root)
+    [(argv, cwd)] = calls
+    assert argv[:5] == [sys.executable, "-B", "-m", "search", "--launch"]
+    assert cwd == library.resolve()
 
 
 class Done:

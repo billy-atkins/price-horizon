@@ -1,0 +1,314 @@
+"""Settlement for design documents."""
+
+import audit_requests
+import design_evidence
+from . import _actions as design_actions
+from . import _causes as design_causes
+from . import _cold_parts_problems as design_cold_parts_problems
+from . import _coverage as design_coverage
+from . import _goals_searched_problems as design_goals_searched_problems
+from . import _questions as design_questions
+from . import _report_research as design_report_research
+from . import _required_checks as design_required_checks
+from . import _stamp_problems as design_stamp_problems
+from . import _stamped_digests as design_stamped_digests
+from . import _triaged_run as design_triaged_run
+from . import _verification as design_verification
+from pathlib import Path
+import spec_text
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-cover-the-misses]
+def miss_read_problems(rep, ctx):
+    """-> [(rule, message)]: a place a Miss of the phase names that the Reads of a self-review following a round's
+    change leave out."""
+    if not ctx["follows_change"]:
+        return []
+    reads = design_verification.own_reads(rep)
+    missed = [design_evidence.place_of(m.get("Place", "")) for _, r in ctx["record"] for c in r["records"]["Causes"]
+              for m in c.get("Misses") or [] if isinstance(m, dict)]
+    return [(ctx["rule"]("Reading"), "its Reads leave out %s, a place a Miss of the phase names" % design_evidence.cite(p))
+            for p in sorted(set(p for p in missed if p), key=design_evidence.place_key) if not design_evidence.covered(reads, p)]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
+def earlier_report_problems(rep, ctx):
+    """-> [(rule, message)]: a report of the phase's record a round's Earlier Reports leave out."""
+    earlier = design_evidence.place_list(design_evidence.settlement_block(rep).get("Earlier Reports", ""))
+    return [(ctx["rule"]("Settlement"), "its Earlier Reports leave out `%s`, a report of the phase's record" % p)
+            for p, _ in ctx["record"] if not design_evidence.covered(earlier, (p, None, None))]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+def settling_read_problems(rep, ctx):
+    """-> [(rule, message)]: a place the Evidence of a marked Finding names that a round's Settling Reads leave out and
+    no Area covers of a Read Assessment taking effect in a handed-off judgment's report the design's log names. A folder the
+    Evidence names is covered by its files alone: each file beneath it that no Settling Read and no such Area lies in
+    is reported, whether or not the folder's own name is listed. A file there that cannot be read as text is owed
+    nothing: no Area may judge it and no Settling Read may name it."""
+    reads = design_evidence.place_list(design_evidence.settlement_block(rep).get("Settling Reads", "")) + ctx["assessed"]()
+    evidence = {p for f in rep["records"]["Findings"] if f.get("Verdict") in design_evidence.MARKS for ev in f.get("Evidence") or []
+                if isinstance(ev, dict) for p in design_evidence.place_list(ev.get("Places", ""))}
+    out = []
+    kept = None
+    for p in sorted(evidence, key=design_evidence.place_key):
+        if p[1] is None and p[2] is None and (Path(ctx["root"]) / p[0]).is_dir():
+            # the reading the hand-back tells a folder's unreadable files by, read once
+            kept = design_evidence.kept_changes(ctx["root"], ctx["design_text"]) if kept is None else kept
+            out += [(ctx["rule"]("Settlement"), "its Settling Reads leave out `%s`, a file beneath %s, a folder the Evidence of a marked "
+                                                "Finding names, and no Read Assessment taking effect in a logged handed-off judgment's report covers it" % (f, design_evidence.cite(p)))
+                    for f in design_actions.folder_files(ctx["root"], p[0])
+                    if not any(a[0] == f for a in reads) and design_evidence.text_at(ctx["root"], f, kept) is not None]
+        elif not design_evidence.covered(reads, p):
+            out.append((ctx["rule"]("Settlement"), "its Settling Reads leave out %s, a place the Evidence of a marked Finding names, "
+                                                   "and no Read Assessment taking effect in a logged handed-off judgment's report covers it" % design_evidence.cite(p)))
+    return out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+def tactical_fix_problems(rep, ctx):
+    """-> [(rule, message)]: a tactical fix naming a Search by meaning, or one of files its defect cannot stand in: over
+    applied work a Search of the operative files narrowed to no path, and before it a Search of the working files with
+    the design document among its paths. Over applied work whose steps name a fixture file, a tactical fix with no
+    Search of the current fixture files asking the same beside it is reported too. A place either Search found that the
+    fix's Places leave out is reported. A Search logged before its record held a Kind is held to its Places alone."""
+    out, searches = [], {s.get("Search"): s for s in rep["records"]["Searches"]}
+    for c in rep["records"]["Causes"]:
+        for change in c.get("Proposed Change") or []:
+            if isinstance(change, dict) and change.get("Kind") == "tactical fix" and change.get("Search") in searches:
+                s, where, also = searches[change["Search"]], "Cause %s's tactical fix" % c.get("Cause"), []
+                if not design_evidence.logged_form(s):
+                    target, _, narrowed = design_evidence.search_target(s)
+                    if design_evidence.unquoted(s.get("Kind", "")) == design_evidence.MEANING:
+                        out.append((ctx["rule"]("Causes"), "%s names Search %s, a search by meaning, which gives a part of a ranking and "
+                                                           "never every place its defect stands in" % (where, s.get("Search"))))
+                    elif ctx["applied"] and (target != design_evidence.CURRENT_FILES or narrowed):
+                        out.append((ctx["rule"]("Causes"), "%s names Search %s, which over applied work is to name %s and be narrowed "
+                                                           "to no path, so it reads every operative file" % (where, s.get("Search"), design_evidence.CURRENT_FILES)))
+                    elif ctx["applied"] and design_evidence.holds_fixture_file(design_evidence.step_places(ctx["design_text"])):
+                        # the Search of the fixture files standing beside it: one asking the same of them, narrowed to no path
+                        beside = [b for b in searches.values() if not design_evidence.logged_form(b) and design_evidence.search_target(b)[0] == design_evidence.CURRENT_FIXTURES and not design_evidence.search_target(b)[2]
+                                  and design_evidence.unquoted(b.get("Kind", "")) == design_evidence.unquoted(s.get("Kind", "")) and design_evidence.unquoted(b.get("Query", "")) == design_evidence.unquoted(s.get("Query", ""))]
+                        if not beside:
+                            out.append((ctx["rule"]("Causes"), "%s names Search %s of the operative files with no Search of %s asking the same "
+                                                               "beside it, though a step's What names a fixture file or a directory holding one" % (where, s.get("Search"), design_evidence.CURRENT_FIXTURES)))
+                        also += [p for b in beside for p in design_evidence.place_list(b.get("Places", ""))]
+                    elif not ctx["applied"] and (target != design_evidence.WORKING_FILES_TARGET or ctx["design_rel"] not in narrowed):
+                        out.append((ctx["rule"]("Causes"), "%s names Search %s, which before the apply is to name %s with the design "
+                                                           "document among the paths it is narrowed to" % (where, s.get("Search"), design_evidence.WORKING_FILES_TARGET)))
+                wrote = design_evidence.change_places(change)
+                out += [(ctx["rule"]("Causes"), "%s leaves out %s, a place its Search found" % (where, design_evidence.cite(p)))
+                        for p in design_evidence.place_list(s.get("Places", "")) + also if not design_evidence.covered(wrote, p)]
+    return out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+def delivery_problems(rep, plan):
+    """-> each goal, step Objective and Frame Outcome of the plan an applied self-review's report leaves without a
+    Delivery Record naming a place, and each record naming none of them."""
+    owed = {**{g: "goal" for g in plan["goals"]}, **{o: "step Objective" for o in plan["objectives"]},
+            **{f: "Frame Outcome" for f in plan["outcomes"]}}
+    held = {r.get("Delivers"): r for r in rep["records"].get("Delivery Records", [])}
+    problems = ["%s %s has no Delivery Record naming a place" % (kind, name) for name, kind in owed.items()
+                if not design_evidence.names_of_text(held.get(name, {}).get("Places"))]
+    return problems + ["Delivery Record %s names no goal, step Objective or Frame Outcome" % name
+                       for name in held if name not in owed]
+
+
+def cover_problems(rep, ctx):
+    """-> [(rule, message)]: what a self-review's records or a round's settlement leave uncovered of what the canon
+    has the design script check of them, by the unit of each record."""
+    if ctx["kind"] not in design_evidence.REVIEWS + ("self-review",):
+        return []
+    units = ((design_verification.trace_problems, design_required_checks.builder_check_problems, miss_read_problems) if ctx["kind"] == "self-review"
+             else (earlier_report_problems, settling_read_problems, tactical_fix_problems))
+    problems = [p for unit in units for p in unit(rep, ctx)]
+    if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged"):
+        changed = {p for p in design_evidence.design_changes(ctx["root"], ctx["design_text"]) if not design_evidence.is_working_file(p)}
+        if ctx["proving"]:
+            changed = {path for path, _, _ in design_verification.own_reads(rep) if not design_evidence.is_working_file(path)}
+        problems.extend((ctx["rule"]("Check Evidence Records"), gap)
+                        for gap in audit_requests.assigned_evidence(ctx["root"], ctx["root"] / ctx["report_rel"], rep["text"], changed))
+        if not ctx["proving"]:
+            problems.extend((ctx["rule"]("Delivery Records"), gap)
+                            for gap in delivery_problems(rep, design_evidence.read_plan(ctx["design_text"])))
+    return problems
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+def steer_cut(design_text, kind, n, read_at=None):
+    """Whether a set of steers ended a round, read from the version and the log's order together -> True, False, or None
+    where the log cannot tell: a set whose highest Changes holds the goals or a part of the frame, its steer entry
+    standing before the round's entry, or before the entry the round is to be appended as, and its version past
+    read_at, the version the round's report read. A Steering Decision recorded and named by no steer entry ends
+    nothing. A round whose report holds no version read, one written before the field, is read as its entry stamps it,
+    a steer entry standing right after it, past the judgments settled with it, leaving it undecided."""
+    full, changes = design_evidence.log_entries(design_text), design_evidence.steer_changes(design_text)
+    own = next((i for i, (k, m, _) in enumerate(full) if k == kind and m == n), None)
+    if read_at is None:
+        if own is None:
+            return None
+        after = [k for k, _, _ in full[own + 1:]]
+        while after and after[0] == design_evidence.JUDGMENT:
+            after.pop(0)
+        return None if after and after[0] == "steer" else False
+    before = full if own is None else full[:own]
+    return any(design_evidence.material(e, changes) and design_evidence.entry_version(e) > read_at for e in before)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
+def counted_reports(root, design, entries):
+    """-> the reports a line of fixes is read through, whose changes count in a later finding's order: those of the
+    checks' entries among these of the design's current major version, whether or not a report still binds."""
+    kinds = design_evidence.log_type()[2]
+    return {design_evidence.rel_to(design_evidence.report_file(design, entries[i][0], entries[i][1]), root) for i in design_evidence.of_current_major(entries)
+            if design_evidence.report_fields(kinds.get(entries[i][0], ()))}
+
+
+def report_context(root, design, design_text, kind, n, entries, reviewer=False):
+    """-> what a report's checks read of its design and its log: its kind and entry, the design's Name and Scope, whether
+    it lies over applied work, whether its Traces give their Outcome, the Settlements of the judgments settled with a
+    round, a Search's ground, the phase's record, the rounds since the last self-review, whether a self-review follows a
+    round's change, the diff's changes over applied work, the rules each part's Holds cites, and the lines of the report
+    a check passes over, none until entry_report_problems gives those a taken-up report's cold agent wrote."""
+    applied = design_evidence.over_applied(entries)
+    start = design_report_research.phase_start(entries, applied)
+    approvals = [i for i, e in enumerate(entries) if i >= start and e[0] == "plan-approval"
+                 and not any(x[0] == "another-round" for x in entries[i + 1:])]
+    kept = [] if applied else design_evidence.kept_changes(root, design_text)
+    fields = dict(design_evidence.read_design(design)[1])
+    path = design_evidence.report_file(design, kind, n)
+    commit = design_evidence.last_commit(root) if applied and kind == "self-review" and not reviewer else None
+    rules = {p: ", ".join(r) or design_evidence.FORM_RULE for p, _, _, r in design_evidence.report_parts()}
+    # the report's own entry, where the log holds it already, or the entry it is to be appended as, after the rest
+    own = next((i for i, (k, m, _) in enumerate(entries) if k == kind and m == n), len(entries))
+    stage = design_questions.launch_stage(entries, f"{kind}-{n}") if kind == design_evidence.REVIEWS[0] else None
+    stage = stage or design_evidence.review_stage(design_text)
+    if not applied and own == len(entries):
+        design_text = design_evidence.review_text(design_text, stage)
+    held = []
+
+    def assessed():
+        """-> each area assessed in the research that stands for the design, read once: the areas of the verdicts carried
+        forward from an earlier major version, then the Area of each verdict the binding research is read with, as
+        researched_areas gives them."""
+        if not held:
+            admitted, _, _ = design_coverage.admitted_research(design, design_text, design_evidence.read_plan(design_text))
+            held.append([p for p, _ in admitted] + design_evidence.researched_areas(design, entries, design_evidence.binding(entries, design)))
+        return held[0]
+
+    return {"assessed": assessed, "design_path": design, "stage": stage,
+            # whether the user ended the round: True of an adversarial round whose phase holds the approval before its
+            # entry, and of one a set of steers changing the goals or the frame ended while it ran or was settled; None
+            # where a logged round's steer leaves it undecided, the round then held to neither rule of Causes
+            "ended": kind == design_evidence.REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
+                design_text, kind, n, design_evidence.report_version(design_evidence.read_report(spec_text.read(path))) if path.is_file() else None)),
+            "root": root, "kind": kind, "entry": "%s-%d" % (kind, n), "design": fields.get("Name", design.stem),
+            "design_scope": fields.get(design_evidence.DESIGN_SCOPE, "").strip(), "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": design_evidence.rel_to(design, root),
+            "design_text": design_text, "steps": design_evidence.step_lines(design_text), "report_rel": design_evidence.rel_to(path, root),
+            "folder": design_evidence.rel_to(path.parents[1], root) + "/",
+            "trace_outcome": kind == "self-review" and not applied and not approvals,
+            # a pass: a self-review over the applied work standing after an earlier self-review of the same apply,
+            # whatever sent the work to proving the fixes, as is_pass reads it
+            "proving": kind == "self-review" and applied and design_stamped_digests.is_pass(entries[start:own]),
+            "judgment_settlements": [],
+            "ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(design_evidence.step_places(design_text)), kept),
+            "kept": bool(kept),
+            "record": design_report_research.phase_record(design, entries, applied, root) if not reviewer else [],
+            "goals": {dict(r).get("Name", "").strip() for r in design_evidence.records(design_evidence.section(design_text, "Design Goals")) or []},
+            "counted": counted_reports(root, design, entries[:own]) | {design_evidence.rel_to(path, root)},
+            "rounds": design_report_research.rounds_since_the_last_reading(design, entries, root) if kind == "self-review" else [],
+            "follows_change": kind == "self-review" and design_report_research.follows_a_rounds_change(design, entries, applied),
+            "changes": design_evidence.work_changes(root, commit)[0] if commit else {},
+            "trace_baseline": commit,
+            "taken_up": frozenset(),
+            "rule": lambda part: rules.get(part, design_evidence.FORM_RULE)}
+
+
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
+def written_before(rep, kind, fields, standing):
+    """-> the parts of today's form a report was written before, each named by the field or the part it lacks. A report
+    whose entry the log holds, its entry's fields given, is read under the form it was written with. So is one its
+    current stamp says was found whole, where the field came after a stamped report could wait for its entry. This is
+    the one place that decides it: a check of a part asks only whether the part is named here."""
+    logged = fields is not None
+    reading = [f["key"] for f in rep["blocks"].get("Reading", [])]
+    lacks = lambda key, records: not any(key in r for r in records)
+    unrecorded = logged and design_evidence.SETTLED_JUDGMENTS not in fields
+    judged = {design_evidence.GOAL_COMPARISON, design_evidence.FRAME_COMPARISON}.intersection(rep["title"]) or {design_evidence.GOAL_JUDGMENTS, design_evidence.FRAME_JUDGMENTS}.intersection(dict(rep["parts"]))
+    rows = ((design_evidence.READ_VERSION, logged and reading and design_evidence.READ_VERSION not in reading),
+            ("Ending", logged and "Ending" not in design_evidence.settlement_block(rep)),
+            (design_evidence.GOAL_JUDGMENTS, logged and not judged),
+            (design_evidence.FRAME_JUDGMENTS, logged and design_evidence.FRAME_COMPARISON not in rep["title"] and design_evidence.FRAME_JUDGMENTS not in dict(rep["parts"])),
+            (design_evidence.SETTLED_JUDGMENTS, unrecorded and kind in design_evidence.REVIEWS),
+            ("Order", unrecorded and lacks("Order", rep["settlements"])),
+            *((key, logged and lacks(key, rep["settlements"])) for key in ("Required By", design_evidence.DEPARTURE_REASON, design_evidence.CONFIRMED_BY, "Sift")),
+            (design_evidence.AUDIT_FINDINGS, standing and lacks(design_evidence.AUDIT_FINDINGS, rep["records"]["Findings"])),
+            (design_evidence.CONSTRUCT, standing and lacks(design_evidence.CONSTRUCT, rep["records"]["Builder Checks"])))
+    return {part for part, holds in rows if holds}
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+def entry_report_problems(root, design, design_text, kind, n, report_text=None, judgments=None, script_output=None):
+    """-> ([(rule, message)] refusing a check's entry, the report read): the report held to its form and its layout,
+    each value holding places in its form, each Finding settled once, each key naming a record, each Search's matches
+    covered, each place its Reads hold assessed where it holds Read Assessments, each marked Finding anchored in the
+    design, and its records covering what its check had to cover. A report the builder writes alone is held so in
+    every part. One a cold agent wrote was held so in that agent's parts as it was handed back and as it was taken up,
+    by handed_back_problems, and is held here in the builder's parts alone: each check passes over the lines cold_lines
+    gives, so nothing the design or the files have come to hold since the take-up refuses a part the cold agent wrote,
+    which cold_parts_problems holds to its fingerprint as the entry is appended. A report whose entry the log holds
+    already is read against the log as it stood before that entry, and under the form it was written with, as
+    written_before decides it; report_text, where given, is read in place of the file."""
+    full = design_evidence.log_entries(design_text)
+    own = next((i for i, (k, m, _) in enumerate(full) if k == kind and m == n), None)
+    entries = full[:len(full) if own is None else own]
+    path = design_evidence.report_file(design, kind, n)
+    raw_report = spec_text.read(path) if report_text is None else report_text
+    rep = design_evidence.read_report(raw_report)
+    ctx = report_context(root, design, design_text, kind, n, entries)
+    if kind in design_evidence.REVIEWS:
+        if judgments is None:
+            judgments = design_verification.round_judgments(design, entries, full[own][2] if own is not None else None)
+        ctx["judgment_settlements"] = judgments.settlements
+    ctx["logged"] = own is not None
+    # a report the log holds, or one its current stamp says was found whole, is read under the form it was written with
+    ctx["standing"] = own is not None or (report_text is None and design_evidence.report_stamp(raw_report) is not None
+                                          and not design_stamp_problems.stamp_problems(root, design_text, kind, entries, path, judgments))
+    if script_output is not None:
+        selected = design_verification.current_trace_requirements(rep, ctx)
+        ctx["trace_selection"] = selected
+        raw_report = design_actions.with_script_output(raw_report, design_verification.trace_output(ctx, selected) + script_output)
+        rep = design_evidence.read_report(raw_report)
+        rep["checked_text"] = raw_report
+    taken_up = ctx["taken_up"] = design_evidence.cold_lines(rep, kind)
+    earlier = ctx["written_before"] = written_before(rep, kind, full[own][2] if own is not None else None, ctx["standing"])
+    if own is not None:
+        # a logged report was settled over the review's and the judgments' reports of its phase alone
+        settled_over = tuple(design_evidence.report_file(design, k, 1).parent for k in (design_evidence.REVIEWS[int(ctx["applied"])], design_evidence.JUDGMENT))
+        ctx["record"] = [(p, r) for p, r in ctx["record"] if (Path(root) / p).parent in settled_over]
+    problems = design_evidence.form_problems(rep, ctx, design_evidence.report_types(), design_evidence.report_parts())
+    if judgments is not None:
+        problems.extend((design_evidence.RECORDED_JUDGMENTS_RULE if own is not None else design_evidence.LOG_RULE, msg) for msg in judgments.problems)
+    if rep["in_form"]:
+        named = design_report_research.named_reports(design, entries, root)
+        problems += design_evidence.layout_problems(rep, root, taken_up) + design_evidence.places_problems(rep, design_evidence.report_types(), taken_up)
+        if design_evidence.report_ending(rep) != design_evidence.CUT_SHORT:
+            problems += [(design_evidence.PLACES_RULE, p) for p in design_evidence.unresolved_places(root, design_text, design_evidence.report_places(rep, taken_up), design_evidence.search_commits(rep))]
+        problems += design_evidence.settled_problems(rep, ctx) + design_triaged_run.audit_carried_problems(rep, ctx) + design_evidence.key_problems(rep, ctx, named) + design_report_research.search_problems(rep, ctx)
+        problems += design_report_research.reads_assessed_problems(rep, ctx) + design_report_research.anchor_problems(rep, ctx) + cover_problems(rep, ctx)
+        if "Order" not in earlier:
+            problems += design_evidence.order_problems(rep, ctx, named)
+        if "Required By" not in earlier:
+            problems += design_evidence.justified_problems(rep, ctx) + design_evidence.authority_problems(rep, ctx) + design_evidence.sift_problems(rep, ctx)
+        problems += design_evidence.departure_problems(rep, ctx)
+        # the checks run only as an entry is appended: a cold agent's parts against their fingerprints, and the
+        # coverage of the binding research where the entry is the one it sits at
+        if own is None:
+            if kind in design_evidence.REVIEWS + (design_evidence.JUDGMENT,):
+                problems += design_cold_parts_problems.cold_parts_problems(rep, kind)
+            if design_evidence.coverage_due(design, kind, entries):
+                problems += design_causes.union_coverage_problems(root, design, design_text, entries, ctx)
+                problems += design_goals_searched_problems.goals_searched_problems(root, design, design_text, entries)
+    return [(rule, "%s: %s" % (ctx["report_rel"], msg)) for rule, msg in problems], rep

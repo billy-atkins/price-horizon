@@ -16,7 +16,7 @@ CODE = "bread-code-carrying-out-the-proving-check"
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.parametrize("at", [".ai/skills/bake-bread/scripts/bake-bread.py", ".ai/skills/lib/proving.py"],
+@pytest.mark.parametrize("at", [".ai/skills/bake-bread/scripts/bake-bread.py", ".ai/skills/lib/spec-of-record/proving.py"],
                          ids=["in-the-skill-carrying-it-out", "in-the-shared-code"])
 @pytest.mark.reads("audit-script-checks-carried-out.md", "bread-code-carrying-out-the-proving-check")
 @pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")

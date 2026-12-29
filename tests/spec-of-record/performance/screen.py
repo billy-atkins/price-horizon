@@ -17,7 +17,7 @@ BUDGET = 75
 
 
 def worker(group, folder):
-    sys.path[:0] = [str(HERE), str(ROOT / ".ai/skills/lib")]
+    sys.path[:0] = [str(HERE), str(ROOT / ".ai/skills/lib/spec-of-record")]
     os.environ.pop("SPEC_OF_RECORD_AUDIT_TIMINGS", None)
     with tempfile.TemporaryDirectory(dir=folder) as name:
         tmp = Path(name)
@@ -57,7 +57,7 @@ def compare(reference, actual):
 
 
 def signature():
-    paths = [*HERE.glob("*.py"), HERE / "baseline.json", *(ROOT / ".ai/skills/lib").glob("*.py")]
+    paths = [*HERE.glob("*.py"), HERE / "baseline.json", *(ROOT / ".ai/skills/lib/spec-of-record").rglob("*.py")]
     fixtures = ROOT / "tests/spec-of-record/fixtures"
     paths.extend(fixtures.glob("audit-*.md"))
     return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}

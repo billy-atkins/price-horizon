@@ -305,3 +305,77 @@
       | Backend | C# 14 | `code` | |
       | Tests | C#, with the same compiler as the backend | `code` | |
       ```
+
+  - **Fixture:** worker-reading-a-bird \
+    **Holds:** a worker that indexes each heron under the name its child supplies, with a placeholder for the installed library \
+    **Snippet:**
+
+      ```python
+      from ._variant import term
+      from pathlib import Path
+      import sys
+
+      sys.path.insert(0, {library})
+      del sys.modules["search"]
+      from search import _identity, _index_storage, _launch, _service
+
+      _identity.__file__ = __file__
+      original = _index_storage.add_content
+
+      def index_bird(db, sha, rel, data, code_roots):
+          return original(db, sha, rel, data.replace(b"heron", term), code_roots)
+
+      _index_storage.add_content = index_bird
+      if sys.argv[1] == "--launch":
+          _launch._worker("--serve", sys.argv[2], Path(__file__).resolve().parents[1])
+      else:
+          sys.exit(_service.internal(sys.argv[1:]))
+      ```
+
+  - **Fixture:** worker-naming-a-heron \
+    **Holds:** a child naming the bird as written \
+    **Snippet:**
+
+      ```python
+      term = b"heron"
+      ```
+
+  - **Fixture:** worker-naming-an-egret \
+    **Holds:** a child naming the bird as an egret \
+    **Snippet:**
+
+      ```python
+      term = b"egret"
+      ```
+
+  - **Fixture:** birds-import \
+    **Holds:** an initializer importing cover from the birds module \
+    **Snippet:**
+
+      ```python
+      from birds import cover
+      ```
+
+  - **Fixture:** birds-package \
+    **Holds:** an initializer taking cover from its own child \
+    **Snippet:**
+
+      ```python
+      from .wing import cover
+      ```
+
+  - **Fixture:** birds-cover \
+    **Holds:** the original cover value \
+    **Snippet:**
+
+      ```python
+      cover = 1
+      ```
+
+  - **Fixture:** birds-cover-changed \
+    **Holds:** a different cover value \
+    **Snippet:**
+
+      ```python
+      cover = 2
+      ```

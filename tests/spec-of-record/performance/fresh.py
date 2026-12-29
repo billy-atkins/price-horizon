@@ -44,17 +44,25 @@ def project(tmp, case):
     return root
 
 
+def library(source):
+    base = source / ".ai/skills/lib"
+    owned = base / "spec-of-record"
+    return owned if owned.is_dir() else base
+
+
 def measure(tmp, case, source):
-    sys.path.insert(0, str(source / ".ai/skills/lib"))
+    sys.path.insert(0, str(library(source)))
     import audit_run as audit
+    # Patch the provider in the selected checkout, including the original flat layout.
+    receipts = sys.modules[audit.prepass.__module__]
     import reading
     from support import digest
 
     root = project(tmp, case)
     warnings = []
     receipt = tmp / "receipt.json"
-    with patch.object(audit, "prepass_path", return_value=receipt), \
-            patch.object(audit, "check_evidence", wraps=audit.check_evidence) as evidence:
+    with patch.object(receipts, "prepass_path", return_value=receipt), \
+            patch.object(receipts, "check_evidence", wraps=audit.check_evidence) as evidence:
         start = time.perf_counter_ns()
         findings = audit.prepass(root, warnings)
         elapsed = (time.perf_counter_ns() - start) / 1_000_000
@@ -77,7 +85,7 @@ def compare(args, folder):
     builds = {"before": args.before, "current": ROOT} if args.before else {"current": ROOT}
     samples = {}
     for name, source in builds.items():
-        if not (source / ".ai/skills/lib/audit_run.py").is_file():
+        if not any((library(source) / name).is_file() for name in ("audit_run/__init__.py", "audit_run.py")):
             sys.exit(f"Missing audit library in {source}")
         cmd = [sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), args.label, args.case,
                "--worker", name, "--source", str(source.resolve())]

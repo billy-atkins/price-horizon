@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 
 from search_set import HERON, PROJECT_FILES, READS_HERON, SKILL_FOLDER, places_in, project, run_entry, search
+import search._commands as search_commands
+import search._requirements as search_requirements
 
 
 @pytest.fixture(params=["the-project-root", pytest.param("a-copy-version-control-made", marks=pytest.mark.reads(
@@ -37,12 +39,12 @@ def test_the_search_s_home_is_the_project_root_of_the_files_its_code_stands_in()
 
 
 def test_with_no_generation_selected_the_model_stands_in_the_project_s_scratch(work, monkeypatch):
-    monkeypatch.setattr(search, "home", lambda: work)
+    monkeypatch.setattr(search_requirements, "home", lambda: work)
     assert search.model_folder() == work / search.SCRATCH / "model"
 
 
 def test_a_generation_selected_is_where_the_model_stands(work, monkeypatch):
-    monkeypatch.setattr(search, "home", lambda: work)
+    monkeypatch.setattr(search_requirements, "home", lambda: work)
     generation = work / search.SCRATCH / "model-herons"
     generation.mkdir(parents=True)
     (generation.parent / "active-model").write_text(generation.name, encoding="ascii")
@@ -64,7 +66,7 @@ def test_a_search_run_outside_every_project_works_over_the_files_its_own_code_st
     is_dir = Path.is_dir
     monkeypatch.setattr(Path, "is_dir", lambda path: path not in markers and is_dir(path))
     fallback = work / "separate-installation"
-    monkeypatch.setattr(search, "__file__", str(fallback / ".ai/skills/lib/search.py"))
+    monkeypatch.setattr(search_commands, "__file__", str(fallback / ".ai/skills/lib/spec-of-record/search/_commands.py"))
     assert search.files_worked_over() == fallback.resolve()
 
 

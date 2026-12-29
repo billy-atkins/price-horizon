@@ -7,6 +7,7 @@ import sys
 import pytest
 
 from search_set import reading, search
+import search._parsers as search_parsers
 
 TICK = "`" * 3
 # the text holds, by its lines: a tilde fence at 5-9 with a heading and a backtick fence line inside it, a fence
@@ -139,7 +140,7 @@ def test_comments_a_grammar_reads_are_prose_and_nothing_is_said_unread(fixtures)
 def test_comments_whose_grammar_cannot_be_loaded_are_said_unread_with_why(fixtures, monkeypatch):
     def missing(language):
         raise ImportError("no grammar for " + language)
-    monkeypatch.setattr(search, "tree_sitter_parser", missing)
+    monkeypatch.setattr(search_parsers, "tree_sitter_parser", missing)
     unread = []
     assert search.tree_sitter_prose(fixtures["commented-typescript"], "typescript", unread) == []
     assert unread == ["typescript parser unavailable: no grammar for typescript"]

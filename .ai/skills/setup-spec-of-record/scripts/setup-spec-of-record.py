@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib"))
+sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib" / "spec-of-record"))
 # @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
 SCRATCH = ".ai/tmp/setup-spec-of-record"
 

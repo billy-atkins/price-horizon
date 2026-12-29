@@ -9,6 +9,7 @@ sets the path to an empty folder for the test alone.
 import pytest
 
 from search_set import HERON, ask, git, project, search
+import subprocess
 
 pytestmark = pytest.mark.reads("search-heron-project.md", *HERON)
 SECTION = "specs/target.md § Target"
@@ -138,14 +139,14 @@ def test_the_entry_script_s_main_stops_with_the_words_of_a_search_it_cannot_answ
 @pytest.mark.parametrize("operation", ["rev-parse", "ls-tree", "cat-file"])
 def test_a_reading_of_the_committed_files_git_is_denied_names_the_command(projects, opened, work, monkeypatch, operation, read):
     root = projects("under-git")
-    run = search.subprocess.run
+    run = subprocess.run
 
     def deny(command, **kwargs):
         if command[:2] == ["git", operation]:
             raise PermissionError("launch denied")
         return run(command, **kwargs)
 
-    monkeypatch.setattr(search.subprocess, "run", deny)
+    monkeypatch.setattr(subprocess, "run", deny)
     with pytest.raises(search.CannotSearch) as stopped:
         read(opened, root, work / "index")
     assert "git " + operation in str(stopped.value) and "launch denied" in str(stopped.value)

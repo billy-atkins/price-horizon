@@ -3,6 +3,8 @@ no file the project ignores."""
 import pytest
 
 from search_set import reader_blocked, search, unseen
+import languages
+import os
 
 
 @pytest.mark.action("--show-code-structure")
@@ -23,9 +25,9 @@ def test_identical_bytes_under_new_variant_are_reinterpreted(variant_project, op
     assert result.coverage == "verified" and result.places[0].path == new
 
 
-@pytest.mark.skipif(search.os.name != "nt", reason="Windows console flags")
+@pytest.mark.skipif(os.name != "nt", reason="Windows console flags")
 def test_a_check_of_the_ignored_files_requests_no_visible_console(work, launches):
     (work / ".git").mkdir()
     (work / "example.py").touch()
-    assert search.languages.project_paths(work) == ["example.py"]
+    assert languages.project_paths(work) == ["example.py"]
     assert [unseen(flags) for flags in launches] == [True]

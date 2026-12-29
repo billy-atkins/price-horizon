@@ -3,6 +3,7 @@ folder's name and describing it, holds a Workflow section, and a skill keeping s
 import pytest
 
 from audit_set import project, scope, spec_checks
+import source_text
 
 pytestmark = [pytest.mark.reads("audit-skill-form.md", "bread-script")]
 REGISTRY = {"registry-of-a-bread-skill": "specs/methodology/skills/registered-skills.md"}
@@ -61,6 +62,6 @@ def test_a_skills_name_past_its_limit_is_reported(fixtures):
 def test_a_field_the_form_gives_no_limit_is_reported(fixtures, work, monkeypatch):
     held = scope(fixtures, dict(REGISTRY, **{"bread-skill-in-its-form": SKILL_FILE, "bread-script": SCRIPT}))
     forms = project(work, fixtures, {"skill-fields-giving-no-limit-of-a-description": spec_checks.AUTHORING_HOME})
-    monkeypatch.setattr(spec_checks.spec_text, "own_files", lambda: forms)
+    monkeypatch.setattr(source_text, "own_files", lambda: forms)
     assert [(f[1], f[3]) for f in spec_checks.skill_findings(held)] == [
         (spec_checks.AUTHORING_HOME, "no Most Characters given for a skill's description, so its length goes unchecked")]

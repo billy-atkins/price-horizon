@@ -33,7 +33,7 @@ import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "spec-of-record"))
 import reading  # noqa: E402  the one reading of a text's fenced blocks and headings, standard library only
 
 # @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space

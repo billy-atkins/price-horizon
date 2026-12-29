@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "spec-of-record"))
 from design_documents import (  # noqa: E402
     audit_destination, audit_report_gaps, code_checks_without_cases, prepare_audit_assignment)
 from code_checks import check_annotations, list_candidates  # noqa: E402

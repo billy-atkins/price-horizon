@@ -7,8 +7,40 @@ import pytest
 
 from design_script_set import (DESIGN, NAME, REPORTS, TRIAGE, acted, audit_response, committed, design_documents as dd, git, held, project,
                                reader_run)
+import design_evidence._changes as design_documents_changes
+import design_documents._stamped_digests as design_documents_stamped_digests
+import design_evidence._test_runtime as design_documents_test_runtime
+import spec_text
 
 GUIDE = {"island-guide": "docs/guide.md"}
+
+
+STATUS_COLUMNS = pytest.mark.parametrize("status", ["A ", " A", "R ", " R", "C ", " C", "??"])
+
+
+@STATUS_COLUMNS
+def test_both_status_columns_distinguish_renames_from_copies(status):
+    new = "lib/new name.py"
+    source = "lib/old name.py\0" if status.strip() in ("R", "C") else ""
+    changes = design_documents_changes._status_paths(f"{status} {new}\0{source} M lib/standing.py\0")
+    expected = [(status, new)]
+    if "R" in status:
+        expected.append((status.replace("R", "D"), "lib/old name.py"))
+    assert changes == [*expected, (" M", "lib/standing.py")]
+
+
+@STATUS_COLUMNS
+def test_only_the_destination_is_created(status):
+    new = "lib/new name.py"
+    changes = [(status, new), (" M", "lib/standing.py")]
+    if "R" in status:
+        changes.insert(1, (status.replace("R", "D"), "lib/old name.py"))
+    assert dd.created_paths(changes) == {new}
+
+
+def test_design_callers_can_still_reach_the_audit_module():
+    import audit_run
+    assert dd.kept_answers() is audit_run
 
 
 STACK = "specs/application/technical/stack"
@@ -35,7 +67,7 @@ def test_authoring_skills_are_optional(work, fixtures, monkeypatch, capsys):
                  marks=pytest.mark.reads("audit-run.md", "tide-station-authoring-skills")),
 ])
 def test_authoring_skills_list_each_matching_source_without_running_it(work, fixtures, monkeypatch, capsys, stack, path, count):
-    root = project(work, fixtures, {stack: STACK + path, "tide-station-registry": dd.REGISTRY,
+    root = project(work, fixtures, {stack: STACK + path, "tide-station-registry": spec_text.REGISTRY,
                                    "tide-station-instructions": STATION})
     settings = ".ai/skills/station-settings/SKILL.md"
     if count == 2:
@@ -54,7 +86,7 @@ def test_authoring_skills_list_each_matching_source_without_running_it(work, fix
 @pytest.mark.reports
 @pytest.mark.reads("audit-run.md", "tide-station-bad-choices", "tide-station-registry", "tide-station-instructions")
 def test_authoring_skills_report_each_unusable_choice(work, fixtures, monkeypatch, capsys):
-    root = project(work, fixtures, {"tide-station-bad-choices": STACK + ".md", "tide-station-registry": dd.REGISTRY,
+    root = project(work, fixtures, {"tide-station-bad-choices": STACK + ".md", "tide-station-registry": spec_text.REGISTRY,
                                    "tide-station-instructions": ".ai/skills/implement-specs/SKILL.md"})
     project(work, fixtures, {"tide-station-instructions": STATION})
     assert acted(monkeypatch, root, dd.show_authoring_skills, ".") == 1
@@ -79,7 +111,7 @@ def test_authoring_skills_report_each_unusable_choice(work, fixtures, monkeypatc
 def test_authoring_skills_report_unresolved_identities(work, fixtures, monkeypatch, capsys, case, message, count):
     root = project(work, fixtures, {"tide-station-authoring-skills": STACK + "/write.md"})
     if case != "registry":
-        project(work, fixtures, {"tide-station-registry": dd.REGISTRY})
+        project(work, fixtures, {"tide-station-registry": spec_text.REGISTRY})
     if case == "absent":
         (root / STATION).parent.parent.mkdir(parents=True, exist_ok=True)
     if case == "empty":
@@ -175,7 +207,7 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_changed_files_that_cannot_be_listed_fail_the_run(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
-    monkeypatch.setattr(dd, "git_changes", lambda: None)
+    monkeypatch.setattr(design_documents_changes, "git_changes", lambda: None)
     assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 2
     assert "no version control, so the files changed cannot be listed" in capsys.readouterr().err
 
@@ -187,7 +219,7 @@ def test_changed_files_that_cannot_be_listed_fail_the_run(fixtures, work, monkey
 def test_a_self_review_with_no_version_control_leaves_the_changed_files_check_out(fixtures, work, monkeypatch):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
     monkeypatch.chdir(root)
-    monkeypatch.setattr(dd, "git_changes", lambda: None)
+    monkeypatch.setattr(design_documents_changes, "git_changes", lambda: None)
     output = dd.self_review_output(root, root / DESIGN, fixtures["ferry-design-applying-to-the-guide-and-the-tides"])
     assert "$ --check-work" in output and "$ --check-changed-files" not in output
     assert "--check-changed-files not run: no version control" in output
@@ -245,7 +277,7 @@ def full_run(work, fixtures, left=0):
     """-> a project whose design logs an earlier exhaustive audit of the specs over its documentation, requested, completed and
     triaged, the readers' run of it ended with all but the last `left` of its judgments answered."""
     root = project(work, fixtures, {"ferry-design-applying-its-audit-run": DESIGN, "ferry-coverage-triage": TRIAGE,
-                                    "ferry-targeted-catalog": dd.spec_text.READING_CHECKS, "tide-limits": LIMITS})
+                                    "ferry-targeted-catalog": spec_text.READING_CHECKS, "tide-limits": LIMITS})
     dd.keep_files(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY, dd.evidence_revision(root))
     project(work, fixtures, GUIDE)
     reader_run(root, ".ai/tmp/audit-specs/ferry.md", left=left)
@@ -619,7 +651,7 @@ def test_a_self_review_checks_the_constructs_of_each_changed_file_the_steps_do_n
     root = committed(project(work, fixtures, {**GUIDE, "ferry-design-applying": DESIGN}))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "guide-holding-the-hours-table": "docs/hours.md"})
     monkeypatch.chdir(root)
-    output = dd.self_review_output(root, root / DESIGN, dd.read(root / DESIGN))
+    output = dd.self_review_output(root, root / DESIGN, spec_text.read(root / DESIGN))
     assert [line for line in output.split("\n") if line.startswith("$ --check-constructs")] == ["$ --check-constructs docs/hours.md"]
 
 
@@ -693,7 +725,7 @@ def test_placement_follows_file_presence_since_the_last_review(work, fixtures, m
     import json
     path = STACK + ".md"
     root = committed(project(work, fixtures, {"ferry-design-applying": DESIGN, "tide-station-stack": path,
-                                            "tide-placement-check": dd.spec_text.READING_CHECKS}))
+                                            "tide-placement-check": spec_text.READING_CHECKS}))
     report = root / REPORTS / "self-review/1.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     (root / path).unlink()
@@ -702,8 +734,8 @@ def test_placement_follows_file_presence_since_the_last_review(work, fixtures, m
         design = root / DESIGN
         text = design.read_text(encoding="utf-8")
         prior = dd.stamped_digests(root, design, text, dd.log_entries(text), report)
-        monkeypatch.setattr(dd, "stamped_units_of", lambda _: prior)
-        monkeypatch.setattr(dd, "applied_self_reviews", lambda *_: [(0, report)])
+        monkeypatch.setattr(design_documents_stamped_digests, "stamped_units_of", lambda _: prior)
+        monkeypatch.setattr(design_documents_stamped_digests, "applied_self_reviews", lambda *_: [(0, report)])
         project(work, fixtures, {"tide-station-stack": path})
         second = report.with_name("2.md")
         assert acted(monkeypatch, root, dd.prepare_assignment, [second]) == 0
@@ -763,7 +795,7 @@ def test_unsupported_pytest_cannot_assign_runner_identities(work, monkeypatch):
 def test_assignment_credits_the_check_and_action_demonstrated_by_the_individual_parameter(fixtures, work, monkeypatch):
     import json
     rows = json.loads(fixtures["ferry-case-reporting-one-of-two-cited-checks"])
-    monkeypatch.setattr(dd, "collect_test_links", lambda root, run: (rows, None))
+    monkeypatch.setattr(design_documents_test_runtime, "collect_test_links", lambda root, run: (rows, None))
     cases, _, issue = dd.collected_script_cases(work, work / "audit.md")
     assert issue is None
     assert cases == {"scripts.ferry.test_times::test_time[arrival]": {
@@ -787,7 +819,7 @@ def test_rule_comparisons_remain_due_across_separately_assigned_files(work, fixt
 # a project whose design applies to its guide: the Finished style reading table, the guide and a second
 # documentation file, the design given by the fixture holding its audit entries
 LIMITS = "specs/methodology/design-workflow/audit-assignment.md"
-TARGETED = {"ferry-targeted-catalog": dd.spec_text.READING_CHECKS, "ferry-guide-two-crossings": "docs/guide.md",
+TARGETED = {"ferry-targeted-catalog": spec_text.READING_CHECKS, "ferry-guide-two-crossings": "docs/guide.md",
             "ferry-notes": "docs/notes.md", "tide-limits": LIMITS}
 TARGETED_READS = ("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-guide-two-crossings",
                   "ferry-guide-morning-changed", "ferry-guide-both-changed", "ferry-notes", "targeted-run-triage")
@@ -889,7 +921,7 @@ def test_a_change_the_logs_historical_audit_left_unanswered_is_owed_by_each_judg
     out = capsys.readouterr().out
     import json
     inventory = root / (".ai/tmp/design-specs/%s/audit-specs/commit-list.assignment.json" % NAME)
-    expected = json.loads(dd.read(inventory))["judgments"]
+    expected = json.loads(spec_text.read(inventory))["judgments"]
     prefix = "no good answer as the files stand: "
     reported = [line.partition(prefix)[2] for line in out.splitlines() if prefix in line]
     assert expected and sorted(reported) == sorted(expected)
@@ -932,7 +964,7 @@ def targeted_handback(work, fixtures, monkeypatch):
 def test_the_triage_of_a_targeted_run_is_stamped(fixtures, work, monkeypatch):
     root = targeted_handback(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
-    assert dd.report_stamp(dd.read(root / TRIAGE)) is not None
+    assert dd.report_stamp(spec_text.read(root / TRIAGE)) is not None
 
 
 @pytest.mark.action("--log-entry", "--stamp-settled-report")

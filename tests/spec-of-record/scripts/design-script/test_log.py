@@ -4,6 +4,8 @@ the milestones it proves, the choices it waits for and the stop a run of flaws o
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
+import design_evidence._historical_checks as design_documents_historical_checks
+import spec_text
 
 DIAGNOSIS = ".ai/tmp/design-specs/%s/diagnosis/1.md" % NAME
 STEP_BACK = [("Cause", "step back: a run of flaws"), ("Decision", "reassess"),
@@ -119,7 +121,7 @@ def test_entry_recording_a_move_writes_the_designs_status(work, fixtures, monkey
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 def test_refused_apply_leaves_the_copy_the_apply_under_way_kept(work, fixtures, monkeypatch):
     root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
-    monkeypatch.setattr(dd, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
     for entry in (["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
         assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
     kept = dd.design_folder(root / DESIGN) / dd.APPLYING_COPY / dd.KEPT_REVISION
@@ -321,7 +323,7 @@ def test_first_diagnosis_of_a_design_freed_before_is_appended_with_its_second_re
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     assert "- **Entry:** design-reassessment-2" in capsys.readouterr().out
     assert "**Version:** 3.0.0" in (root / DESIGN).read_text(encoding="utf-8")
-    kind, number, fields = dd.log_entries(dd.read(root / DESIGN))[-1]
+    kind, number, fields = dd.log_entries(spec_text.read(root / DESIGN))[-1]
     assert (kind, number, fields["Diagnosis"].strip("`")) == ("design-reassessment", 2, DIAGNOSIS)
 
 
@@ -520,7 +522,7 @@ def test_legacy_autopilot_proves_only_agreement(work, fixtures, builder):
 ])
 def test_review_restores_only_what_no_entry_withdrew_after_it_began(work, fixtures, key, expected):
     design = project(work, fixtures, {key: DESIGN}) / DESIGN
-    fields = dd.history_fields(design, dd.read(design))
+    fields = dd.history_fields(design, spec_text.read(design))
     assert dd.activity_data(dict(fields))["value"][:3] == expected
 
 
@@ -836,7 +838,7 @@ def test_lapse_the_user_has_repeated_owes_the_repeat(work, fixtures, monkeypatch
 @EACH_LAPSE
 def test_repeat_owed_does_not_hold_back_the_review_repeating_it(work, fixtures, monkeypatch, kind):
     path = lapsed(work, fixtures, monkeypatch, kind, acknowledged(kind), REPEATED) / DESIGN
-    assert not dd.activity_problems(path, dd.read(path), external=False, for_review=True)
+    assert not dd.activity_problems(path, spec_text.read(path), external=False, for_review=True)
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -1070,10 +1072,10 @@ def test_two_frame_change_appends(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {"ferry-before-inventory": DESIGN})
     path = root / DESIGN
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-change", "Subject=fares"]) == 0
-    captured_log = "## Design Log Entries" + dd.read(path).split("## Design Log Entries")[1]
+    captured_log = "## Design Log Entries" + spec_text.read(path).split("## Design Log Entries")[1]
     path.write_text(fixtures["ferry-after-step-removal"].replace("<captured-log>", captured_log), encoding="utf8")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-change", "Subject=times"]) == 0
-    log = dd.read(path)
+    log = spec_text.read(path)
     captured = dd.inventory_queue(dd.log_entries(log), {})
     assert [dd.activity_data(c)["value"][0] for c in captured] == ["1", "0"]
 

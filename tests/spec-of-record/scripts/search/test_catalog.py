@@ -6,6 +6,8 @@ import warnings
 import pytest
 
 from search_set import line_holding, project, reader_missing, search
+import search._parsers as search_parsers
+import search._references as search_references
 import design_documents
 
 READS = "search-corpus-code.md"
@@ -213,7 +215,7 @@ def test_python_neither_of_its_readers_can_read_is_a_gap(fixtures, monkeypatch):
     def unavailable(name):
         raise RuntimeError("blocked")
 
-    monkeypatch.setattr(search, "tree_sitter_parser", unavailable)
-    monkeypatch.setattr(search, "read_python", lambda text, stem: ([], [], "unsupported syntax"))
+    monkeypatch.setattr(search_parsers, "tree_sitter_parser", unavailable)
+    monkeypatch.setattr(search_references, "read_python", lambda text, stem: ([], [], "unsupported syntax"))
     _, facts, note = read("python", fixtures["ledger-python-generic"])
     assert not facts and "syntax version" in note and "blocked" in note

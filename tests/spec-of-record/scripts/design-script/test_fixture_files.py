@@ -7,6 +7,7 @@ import re
 import pytest
 
 from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, project, request_audit, spec_text
+import spec_text
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "index-listing-one-file"),
@@ -158,4 +159,4 @@ def test_settled_choice_naming_no_sub_scope_of_a_run_is_a_usage_error(fixtures, 
     message = capsys.readouterr().err.strip()
     assert "--show-audit-choice" in message and "sub-scope" in message
     assert re.search(r"(?<![\w-])code(?![\w-])", message)
-    assert "code" not in dd.run_sub_scopes()
+    assert "code" not in spec_text.run_sub_scopes()

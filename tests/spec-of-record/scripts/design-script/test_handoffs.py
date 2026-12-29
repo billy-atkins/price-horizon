@@ -3,6 +3,7 @@ handoff, and what the check of activities finds missing or changed."""
 import pytest
 
 from design_script_set import DESIGN, NAME, acted, design_documents as dd, project
+import follow_ups._storage as follow_ups_storage
 
 PLANS = ".ai/plans/design-specs"
 CHILD = PLANS + "/child.md"
@@ -228,7 +229,7 @@ def test_handoff_whose_write_failed_is_not_witnessed_by_a_later_write_of_the_sam
         raise PermissionError("denied")
 
     with monkeypatch.context() as failing:
-        failing.setattr(todos, "save", fail_save)
+        failing.setattr(follow_ups_storage, "save", fail_save)
         assert todos.main(args + ["--handoff", DESIGN, "handoff-chosen-1"]) == 1
     assert todos.main(args) == 0
     assert place_handoff(root, monkeypatch, 1) == 1

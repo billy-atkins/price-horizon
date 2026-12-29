@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** design-retargeting-a-proving-check \
-    **Holds:** a design whose one step holds three Drafts: one removing the check loaf-proved-an-hour, one adding the check dough-proved, and one of `.ai/skills/lib/oven.py` with an annotation citing each \
+    **Holds:** a design whose one step holds three Drafts: one removing the check loaf-proved-an-hour, one adding the check dough-proved, and one of `.ai/skills/lib/spec-of-record/oven.py` with an annotation citing each \
     **Snippet:**
 
       ````markdown
@@ -71,7 +71,7 @@
 
       **Records:**
         - **Name:** crossing-information-updated \
-          **What:** `specs/methodology/loaves.md § Proving § Script Checks`, `.ai/skills/lib/oven.py` \
+          **What:** `specs/methodology/loaves.md § Proving § Script Checks`, `.ai/skills/lib/spec-of-record/oven.py` \
           **Why:** The proving rule has changed. \
           **Depends On Steps:** none \
           **Drafts:**
@@ -92,7 +92,7 @@
                       - `.ai/skills/bake-bread/` `--check-proving`
                 ```
 
-            - **Place:** `.ai/skills/lib/oven.py` \
+            - **Place:** `.ai/skills/lib/spec-of-record/oven.py` \
               **Snippet:**
 
                 ```python

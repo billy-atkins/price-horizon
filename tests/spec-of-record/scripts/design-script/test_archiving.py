@@ -6,6 +6,8 @@ from pathlib import Path
 import pytest
 
 from design_script_set import acted, design_documents as dd, held, plans_linked, project, workstack
+import design_evidence._vocabulary as design_documents_vocabulary
+import shutil
 
 PLANS, CODE_PLANS = ".ai/plans/design-specs", ".ai/plans/implement-specs"
 BRIEF = ".ai/plans/briefs/notes.md"
@@ -30,7 +32,7 @@ def brief_at(work, monkeypatch, path):
     brief.parent.mkdir(parents=True)
     brief.write_bytes(b"thoughts")
     monkeypatch.chdir(work)
-    monkeypatch.setattr(dd, "PLANS", PLANS)
+    monkeypatch.setattr(design_documents_vocabulary, "PLANS", PLANS)
     return brief
 
 
@@ -173,7 +175,7 @@ def archived_cut_short(work, fixtures, monkeypatch):
         raise PermissionError("a file is held open")
 
     with monkeypatch.context() as failing:
-        failing.setattr(dd.shutil, "rmtree", cut_short)
+        failing.setattr(shutil, "rmtree", cut_short)
         return root, folder, acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md")
 
 

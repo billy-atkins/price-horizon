@@ -59,7 +59,7 @@ def test_no_script_tests_a_file_against_a_path_the_tree_names_on_a_sub_scope(tre
     import ast
     named = {p.rstrip("/") for s in tree.leaves() for p in tree.paths(s)}
     held = []
-    for script in sorted((ROOT / ".ai/skills").rglob("*.py")):
+    for script in sorted(p for name in spec_text.skill_dirs(ROOT) for p in (ROOT / ".ai/skills" / name).rglob("*.py")):
         for node in ast.walk(ast.parse(script.read_text(encoding="utf-8"))):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "startswith"
                     and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
@@ -77,7 +77,7 @@ def test_a_sub_scopes_folder_is_read_from_the_tree(scope, folder):
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.parametrize("path, named, sub_scopes", [
     ("specs/methodology/checks.md", "core-canon", ["core-canon"]),
-    (".ai/skills/lib/spec_text.py", "skills", ["skills"]),
+    (".ai/skills/lib/spec-of-record/spec_text/__init__.py", "skills", ["skills"]),
     ("README.md", "documentation", ["documentation"]),
     ("AGENTS.md", "other", ["other"]),
     (".ai/follow-ups.md", "working-files", ["working-files"]),
@@ -119,3 +119,76 @@ def test_a_set_reading_every_record_type_names_each_canon_file_declaring_one(sui
     named = next(ast.literal_eval(node.value) for node in ast.parse(source).body
                  if isinstance(node, ast.Assign) and node.targets[0].id == "FORM_FILES")
     assert declaring and sorted(declaring - set(named)) == []
+
+
+def test_shared_packages_keep_implementation_modules_private():
+    library = ROOT / ".ai/skills/lib/spec-of-record"
+    for path in library.glob("*/*.py"):
+        if path.name not in ("__init__.py", "__main__.py"):
+            assert path.name.startswith("_") and not path.name.startswith("__"), path
+
+
+def test_skills_import_only_public_package_members():
+    import ast
+
+    skills = ROOT / ".ai/skills"
+    library = skills / "lib/spec-of-record"
+    packages = {p.parent.name for p in library.glob("*/__init__.py")}
+    for path in [*library.rglob("*.py"), *skills.glob("*/scripts/*.py")]:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                for item in node.names:
+                    assert "." not in item.name or item.name.split(".")[0] not in packages, (path, item.name)
+            elif isinstance(node, ast.ImportFrom) and not node.level:
+                if node.module.split(".")[0] in packages:
+                    assert node.module in packages and all(not i.name.startswith("_") for i in node.names), path
+
+
+def test_shared_modules_have_one_way_dependencies():
+    from graphlib import TopologicalSorter
+    from library_inputs import dependencies
+
+    library = ROOT / ".ai/skills/lib/spec-of-record"
+    files = {p.relative_to(library).as_posix(): p for p in library.rglob("*.py")}
+    modules = TopologicalSorter()
+    for name, file in files.items():
+        source = file.read_text(encoding="utf-8")
+        # Include every initializer and private provider reached by an import.
+        modules.add(name, *(files.keys() & dependencies(library, name, source, "", files=files)))
+    assert set(modules.static_order()) == set(files)
+
+
+def test_shared_packages_have_one_way_dependencies():
+    """Two packages can depend on one another through disjoint provider files."""
+    import ast
+    from graphlib import TopologicalSorter
+
+    library = ROOT / ".ai/skills/lib/spec-of-record"
+    files = {p.relative_to(library).as_posix(): p for p in library.rglob("*.py")}
+    roots = {name.partition("/")[0].removesuffix(".py") for name in files}
+    packages = TopologicalSorter()
+    for name, file in files.items():
+        source = file.read_text(encoding="utf-8")
+        owner = name.partition("/")[0].removesuffix(".py")
+        imported = set()
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.Import):
+                imported.update(item.name.partition(".")[0] for item in node.names)
+            elif isinstance(node, ast.ImportFrom) and not node.level:
+                imported.add(node.module.partition(".")[0])
+        packages.add(owner, *(roots & imported))
+    assert set(packages.static_order()) == roots
+
+
+@pytest.mark.parametrize("path, owned", [
+    (".ai/skills/lib/spec-of-record/reading.py", True),
+    (".ai/skills/lib/reading.py", False),
+])
+def test_only_the_owned_library_belongs_to_skills(tree, path, owned):
+    assert ("skills" in tree.sub_scopes_of(path)) == owned
+
+
+def test_skill_directories_include_only_the_owned_library_once():
+    directories = spec_text.skill_dirs(ROOT)
+    assert directories.count("lib/spec-of-record") == 1
+    assert "lib" not in directories

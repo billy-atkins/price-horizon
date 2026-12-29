@@ -4,6 +4,8 @@ process refuses."""
 import pytest
 
 from search_set import answer_of, project, search, SKILL_FOLDER
+import search._requirements as search_requirements
+import search._transport as search_transport
 
 reads_heron = pytest.mark.reads("search-heron-project.md", "heron-spec")
 
@@ -52,7 +54,7 @@ def test_a_request_without_the_process_s_key_is_refused_as_unauthorized(fixtures
     root = written(work, fixtures)
     served(root).terms("heron")
     address = search.read_address(root / search.PROCESS)
-    status, headers, _ = search._request(dict(address, key="not-the-key"), "GET", "/health/live")
+    status, headers, _ = search_transport._request(dict(address, key="not-the-key"), "GET", "/health/live")
     assert status == 401 and headers.get("WWW-Authenticate") == "Bearer"
 
 
@@ -61,8 +63,8 @@ def test_a_request_bearing_the_key_is_answered_naming_the_project_root_and_the_p
     root = written(work, fixtures)
     served(root).terms("heron")
     address = search.read_address(root / search.PROCESS)
-    status, headers, body = search._request(address, "GET", "/health/live")
-    assert status == 200 and search._names(headers, root.resolve(), address["pid"]) and body["pid"] == address["pid"]
+    status, headers, body = search_transport._request(address, "GET", "/health/live")
+    assert status == 200 and search_transport._names(headers, root.resolve(), address["pid"]) and body["pid"] == address["pid"]
 
 
 @pytest.mark.action("--show-term-uses")
@@ -74,8 +76,8 @@ def test_the_command_over_another_project_leaves_both_serving_folders_absent(fix
     home.mkdir()
     # Keep the installed model available to the real requirements check.
     model = search.model_folder()
-    monkeypatch.setattr(search, "model_folder", lambda: model)
-    monkeypatch.setattr(search, "home", lambda: home)
+    monkeypatch.setattr(search_requirements, "model_folder", lambda: model)
+    monkeypatch.setattr(search_requirements, "home", lambda: home)
     (root / SKILL_FOLDER).mkdir(parents=True)
     monkeypatch.chdir(root)
     ran = search.main(["search", "--show-term-uses", "heron", "--output", "searches/heron.md"])

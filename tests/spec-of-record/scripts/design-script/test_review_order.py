@@ -7,6 +7,10 @@ self-review's report given; a further round's is a design whose log holds a post
 import pytest
 
 from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, applied_evidence, committed, design_documents as dd, held, make_test_set, project
+import design_documents._stamp_problems as design_documents_stamp_problems
+import design_documents._stamped_digests as design_documents_stamped_digests
+import design_documents._tests_run as design_documents_tests_run
+import spec_text
 
 APPLIED_READS = list(TEST_SET_READS) + [pytest.mark.reads("design-script-ferry.md", "island-guide"),
                                         pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry"),
@@ -48,7 +52,7 @@ def after_a_round(work, fixtures, monkeypatch, stale):
     each self-review's report standing, the stamp of each report whose path stale holds no longer current."""
     root = project(work, fixtures, {"island-guide": "docs/guide.md", ROUND: DESIGN, "ferry-self-review-report": SELF})
     (root / PASS).write_bytes((root / SELF).read_bytes())
-    monkeypatch.setattr(dd, "stamp_problems", lambda root_, text, kind, entries, path, judgments=None:
+    monkeypatch.setattr(design_documents_stamp_problems, "stamp_problems", lambda root_, text, kind, entries, path, judgments=None:
                         [("rule", "stale")] if path.as_posix().endswith(tuple(stale)) else [])
     return root
 
@@ -206,9 +210,9 @@ def test_unexamined_assigned_unit_stops_testing(fixtures, work, monkeypatch, cap
     manifest = json.loads(path.with_suffix(".assignment.json").read_text(encoding="utf8"))
     name, units = next((k, v) for k, v in manifest["judgments"].items() if v)
     path.write_text(with_inventory(fixtures["ferry-guide-review-examining-nothing"], manifest), encoding="utf8")
-    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: pytest.fail("ran tests before evidence passed"))
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: pytest.fail("ran tests before evidence passed"))
     if pass_after_review:
-        monkeypatch.setattr(dd, "is_pass", lambda entries: True)
+        monkeypatch.setattr(design_documents_stamped_digests, "is_pass", lambda entries: True)
     assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
     assert f"{name}: Examined missing {units[0]}" in capsys.readouterr().out
     assert dd.report_stamp(path.read_text(encoding="utf8")) is None
@@ -285,7 +289,7 @@ def test_fixes_accepted_as_good_enough_stand_until_the_work_moves_on(fixtures, w
     ferry = guide_unit(root, "The Ferry")
     # the reading read the ferry before its own settling fixed it: its stamped report keeps the earlier digest
     read = dict(dd.stamped_units_of((root / SELF).read_text(encoding="utf-8")), **{ferry: "0" * 16})
-    monkeypatch.setattr(dd, "stamped_units_of", lambda text: read)
+    monkeypatch.setattr(design_documents_stamped_digests, "stamped_units_of", lambda text: read)
     text = (root / DESIGN).read_text(encoding="utf-8")
     entries = dd.log_entries(text)
     accepted = entries + [("passes-choice", 1, {"Choice": "good enough"})]
@@ -516,7 +520,7 @@ def reading_a_proposal(test):
 
 def edited(fixtures, path):
     """Add a sentence to a design as a later edit does, on the text a run has written its own entries into."""
-    path.write_text(dd.read(path) + "\n" + fixtures["sentence-added-to-a-design"], encoding="utf8")
+    path.write_text(spec_text.read(path) + "\n" + fixtures["sentence-added-to-a-design"], encoding="utf8")
 
 
 READS_EDIT = pytest.mark.reads("design-script-pages.md", "sentence-added-to-a-design")
@@ -565,7 +569,7 @@ def test_launch_records_settings_before_a_report_exists(work, fixtures, monkeypa
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
     fields = dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][2]
     assert dd.activity_data(fields) == {"subject": "adversarial-review-1",
-                                        "value": ["self-review-1", dd.plan_digest(dd.read(root / DESIGN))]}
+                                        "value": ["self-review-1", dd.plan_digest(spec_text.read(root / DESIGN))]}
     assert fields["Model"] == "agent managed" and fields["Effort"] == "medium" and fields[dd.BASIS].startswith("steps:")
 
 
@@ -602,7 +606,7 @@ def steps_read_in_full(work, fixtures, monkeypatch):
 def test_steps_read_in_full_support_validation(work, fixtures, monkeypatch):
     root = steps_read_in_full(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
-    assert "**Validated:** " in dd.read(root / DESIGN)
+    assert "**Validated:** " in spec_text.read(root / DESIGN)
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -756,7 +760,7 @@ def test_joint_agreement_uses_the_completed_proposal_once(work, fixtures, monkey
     root = proposal_read_in_full(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
-    first, second = [fields for kind, _, fields in dd.log_entries(dd.read(root / DESIGN)) if kind == "frame-agreed"]
+    first, second = [fields for kind, _, fields in dd.log_entries(spec_text.read(root / DESIGN)) if kind == "frame-agreed"]
     # the first agreement takes the proposal its review read as its basis, and the second takes none again
     assert first[dd.BASIS].startswith("proposal:") and dd.BASIS not in second
 
@@ -846,7 +850,7 @@ def record_plan_pass(root, monkeypatch):
     path = root / PLAN_PASS
     now = "2026-01-01T00:00:03Z "
     dd.write_report_stamp(path, now + "sha256:" + "0" * 16)
-    dd.write_report_stamp(path, now + dd.report_hash(root, dd.read(path), []))
+    dd.write_report_stamp(path, now + dd.report_hash(root, spec_text.read(path), []))
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "design-refactor-refine", *SELF_REVIEW[2:]]) == 0
 
 

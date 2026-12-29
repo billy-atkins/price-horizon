@@ -21,7 +21,7 @@ These are the steps a change to the canon owes beyond the Workflow of `.ai/skill
 - the audits table and the Skipped Step records naming it in their Sections;
 - the records of the checks standing under it;
 - the rules building on it;
-- the labels in `.ai/skills/lib/` naming the section.
+- the labels in `.ai/skills/lib/spec-of-record/` naming the section.
 
 A search for the section's citers finds the places referring to it, and a search of code structure finds the labels in the code. Name them all among the research's Searches and places, so the cold agent assesses each. A retitled section takes every reference to it along, as `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` has it. Give each reference to a moved section the section's new Spec of Record address, as `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` has it.
 

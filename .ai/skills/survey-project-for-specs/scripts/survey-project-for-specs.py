@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
 SKILL = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(SKILL.parent / "lib"))
+sys.path.insert(0, str(SKILL.parent / "lib" / "spec-of-record"))
 import constructs
 import reading
 from design_documents import kebab
@@ -415,7 +415,7 @@ def lead_errors(lines):
                     yield f"Duplicate slice: {name}"
                 names.add(name)
             continue
-        cells = constructs._cells(text)
+        cells = constructs.cells(text)
         if not header:
             if cells != LEAD_COLUMNS:
                 yield "Expected lead columns: " + ", ".join(LEAD_COLUMNS)

@@ -7,7 +7,12 @@ from unittest.mock import patch
 
 import audit_run
 import design_documents
+import design_evidence
+import spec_checks
+import spec_text
+from record_checks import _prose
 import search
+import audit_selection
 from support import digest, fixtures
 
 fx = fixtures("audit-run")
@@ -129,7 +134,7 @@ def verify(tmp):
     proj = tmp / 'project'
     project(proj, 128)
     base = init(proj)
-    orig = design_documents.independent_readings
+    orig = design_evidence.independent_readings
     inv = []
 
     def reads(*args, **kw):
@@ -151,9 +156,9 @@ def verify(tmp):
     row = ['Finished style', unit, None]
     key = audit_run.key_of(*row)
     prior = dict(preserved=True, issues={'1': dict(key=key, subjects=row)}, scope=['documentation'])
-    with (patch.object(design_documents, 'independent_readings', reads),
+    with (patch.object(design_evidence, 'independent_readings', reads),
           patch.object(search, 'search_of', return_value=Ranking()),
-          patch.object(audit_run, 'report_reference', return_value=(base, prior))):
+          patch.object(audit_selection, 'report_reference', return_value=(base, prior))):
         ms, (run, shares) = timed(audit_run.start, proj, '.ai/tmp/audit-specs/verify/report.md', ['documentation'],
                 verify='previous.md')
     assert list(run.data['judgments']) == [key], list(run.data['judgments'])[:5]
@@ -188,7 +193,7 @@ def rule(tmp):
     proj = tmp / 'project'
     project(proj, 1024)
     base = init(proj)
-    orig = design_documents.independent_readings
+    orig = design_evidence.independent_readings
 
     def reads(*args, **kw):
         listed = orig(*args, **kw)
@@ -208,7 +213,7 @@ def rule(tmp):
     row = [audit_run.RULE_LIVES, 'docs/tides.md § Station 0042', 'docs/tides.md § Station 0998']
     key = audit_run.key_of(*row)
     prior = [dict(key=key, subjects=row)]
-    with patch.object(design_documents, 'independent_readings', reads), patch.object(search, 'search_of', return_value=Ranking()):
+    with patch.object(design_evidence, 'independent_readings', reads), patch.object(search, 'search_of', return_value=Ranking()):
         ms, result = timed(audit_run.judgments, proj, audit_run.Texts(proj), ['documentation'], base, repairs=prior)
     assert list(result[0]) == [key], list(result[0])[:5]
     assert len(calls) == 2, len(calls)
@@ -216,11 +221,12 @@ def rule(tmp):
 
 
 def report_sample(proj, saved, cold):
-    assert bool(audit_run.spec_text.canon_texts.held) != cold
+    assert bool(spec_text.canon_texts.held) != cold
     assert audit_run.prepass_path(proj).exists() == saved
     warnings = []
-    with patch.object(audit_run.spec_checks, 'check', wraps=audit_run.spec_checks.check) as full, \
-            patch.object(audit_run.spec_checks, 'ignore_rules', wraps=audit_run.spec_checks.ignore_rules) as ignored:
+    with patch.object(spec_checks, 'check', wraps=spec_checks.check) as full, \
+            patch.object(spec_checks, 'ignore_rules', wraps=spec_checks.ignore_rules) as ignored, \
+            patch.object(_prose, 'ignore_rules', ignored):
         ms, findings = timed(audit_run.report_checks, proj, warnings)
     assert full.call_count == int(not saved) and ignored.call_count == 1
     result = dict(findings=len(findings), warnings=len(warnings),
@@ -290,9 +296,9 @@ def run(tmp, name):
     measure = {"bench": bench, "citations": citations, "rule": rule, "verify": verify}[name]
     reads = {}
     if name in ("citations", "rule"):
-        with patch.object(design_documents.spec_text, "spec_texts", wraps=design_documents.spec_text.spec_texts) as inventory, \
-                patch.object(design_documents.spec_text, "canon_files", wraps=design_documents.spec_text.canon_files) as canon, \
-                patch.object(design_documents, "logic_constructs", wraps=design_documents.logic_constructs) as logic:
+        with patch.object(spec_text, "spec_texts", wraps=spec_text.spec_texts) as inventory, \
+                patch.object(spec_text, "canon_files", wraps=spec_text.canon_files) as canon, \
+                patch.object(design_evidence, "logic_constructs", wraps=design_evidence.logic_constructs) as logic:
             times, counts = measure(tmp)
         reads = {"spec_inventories": inventory.call_count + canon.call_count, "logic_table_reads": logic.call_count}
         if reads != {"spec_inventories": 0, "logic_table_reads": 1}:

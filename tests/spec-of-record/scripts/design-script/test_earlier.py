@@ -3,6 +3,7 @@ named an unfinished design, and a log's old values, each read as it was written 
 import pytest
 
 from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, workstack
+import spec_text
 
 PLANS = ".ai/plans/design-specs"
 OLD_FIELD = "ferry-design-holding-the-old-depends-on-field"
@@ -95,7 +96,7 @@ def test_design_moved_back_while_blocked_takes_the_entry_of_its_move(fixtures, w
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "entered", "Reason=" + reason]) == 0
     assert "- **Entry:** entered-2" in capsys.readouterr().out
     assert "- **Entry:** entered-2" in (root / DESIGN).read_text(encoding="utf-8")
-    assert dd.log_entries(dd.read(root / DESIGN))[-1][2]["Reason"] == reason
+    assert dd.log_entries(spec_text.read(root / DESIGN))[-1][2]["Reason"] == reason
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks

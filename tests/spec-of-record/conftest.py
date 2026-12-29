@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 PROJECT_FILES = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_FILES / ".ai" / "skills" / "lib"))
+sys.path.insert(0, str(PROJECT_FILES / ".ai" / "skills" / "lib" / "spec-of-record"))
 import spec_text  # noqa: E402  the reading the skills' scripts share: the form of a fixture file, and the one clean-up
 
 RUN = Path(os.environ.get(spec_text.TEST_RUN_NAMED) or PROJECT_FILES / spec_text.TEST_RUN).resolve()

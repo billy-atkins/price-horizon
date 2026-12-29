@@ -4,6 +4,7 @@ a record type is a field the type declares, in the type's order."""
 import pytest
 
 from audit_set import scope, spec_checks
+import spec_rules._coverage as spec_checks_coverage
 
 TEMPLATE = "specs/loaf-card-form-template.md"
 SKILLS_TEMPLATE = ".ai/skills/bake-bread/references/loaf-card-form-template.md"
@@ -58,7 +59,7 @@ def test_a_skills_template_is_held_to_the_form_its_skill_gives(fixtures, key, ex
 @pytest.mark.reads("audit-form-templates.md", "index-of-the-loaf-card", "loaf-card-form", "loaf-card-form-under-a-table-of-ovens")
 def test_a_forms_parts_are_read_from_the_table_keyed_by_part_wherever_its_columns_stand(fixtures):
     held = scope(fixtures, BAKERY | {"loaf-card-form-under-a-table-of-ovens": "specs/oven-card.md"})
-    parts, _ = spec_checks._form_parts(held.root, "specs/oven-card.md", "Loaf Card")
+    parts, _ = spec_checks_coverage._form_parts(held.root, "specs/oven-card.md", "Loaf Card")
     assert parts == ["# Loaf Card", "## Loaves"]
 
 

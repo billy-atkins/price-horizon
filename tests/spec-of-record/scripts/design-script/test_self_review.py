@@ -5,6 +5,11 @@ import hashlib
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, applied_evidence, design_documents as dd, held, project, stamped_as_earlier
+import design_evidence._historical_checks as design_documents_historical_checks
+import design_documents._show_replacements as design_documents_show_replacements
+import design_documents._stamp_problems as design_documents_stamp_problems
+import design_documents._tests_run as design_documents_tests_run
+import spec_text
 
 SELF, SECOND = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
 ROUND = REPORTS + "/adversarial-review/1.md"
@@ -91,11 +96,11 @@ def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch
         path.write_text(verified[-1] + "replaced", encoding="utf8")
         return result
 
-    monkeypatch.setattr(dd, "stamp_problems", replace_after_check)
+    monkeypatch.setattr(design_documents_stamp_problems, "stamp_problems", replace_after_check)
     assert "- **Entry:** self-review-1" in appended(root, monkeypatch, capsys)
-    fields = dd.log_entries(dd.read(root / DESIGN))[-1][2]
+    fields = dd.log_entries(spec_text.read(root / DESIGN))[-1][2]
     assert fields["Report Digests"] == dd.report_digests(verified)
-    assert fields["Report Digests"] != dd.report_digests([dd.read(root / SELF)])
+    assert fields["Report Digests"] != dd.report_digests([spec_text.read(root / SELF)])
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
@@ -380,8 +385,8 @@ def trace_context(*, proving=False):
 def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(dd, "last_commit", lambda root: None)
-    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: ("", []))
+    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: ("", []))
     assert acted(monkeypatch, root, action, SELF) == 1
     out = capsys.readouterr().out
     assert heading in out and "no Trace of the Decision Table at " + FERRY in out
@@ -403,7 +408,7 @@ def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypa
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 def test_construct_choice_naming_no_construct_is_reported(fixtures, work, monkeypatch, capsys, action, heading, review, said):
     root = reviewed(work, fixtures, review, design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: ("", []))
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: ("", []))
     assert acted(monkeypatch, root, action, SELF) == 1
     out = capsys.readouterr().out
     assert heading in out and said in out
@@ -433,11 +438,11 @@ def appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output):
     change against, its run of the tests giving the output."""
     root = reviewed(work, fixtures, "applied-ferry-review-tracing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(dd, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
     applied_evidence(root, SELF, fixtures["ferry-season-assignment"])
     # Isolate the trace and append contract from unrelated project checks.
-    monkeypatch.setattr(dd, "self_review_output", lambda *args: "exit 0\n")
-    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: (output, []))
+    monkeypatch.setattr(design_documents_show_replacements, "self_review_output", lambda *args: "exit 0\n")
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: (output, []))
     appended(root, monkeypatch, capsys)
     return root, (root / SELF).read_text(encoding="utf-8")
 
@@ -721,7 +726,7 @@ def completed(fixtures, root, text, number):
 def before_return(fixtures, work, failed):
     from .test_suite_review import applied
     root = applied(work, fixtures, design="ferry-before-return", report=failed)
-    text = dd.read(root / DESIGN)
+    text = spec_text.read(root / DESIGN)
     first = fixtures["ferry-completed-pass-1"]
     first_path = dd.report_file(root / DESIGN, "self-review", 1)
     first_path.parent.mkdir(exist_ok=True, parents=True)
@@ -761,7 +766,7 @@ def failed_pass(fixtures, work, monkeypatch, capsys, failed):
     text = completed(fixtures, root, text, 2)
     (root / DESIGN).write_text(text, encoding="utf8")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "history-started"]) == 0
-    text, _ = dd.with_entry(dd.read(root / DESIGN), "applied-reading",
+    text, _ = dd.with_entry(spec_text.read(root / DESIGN), "applied-reading",
                             dd.activity_fields("self-review-3", "step-back-choice-1"))
     (root / DESIGN).write_text(text, encoding="utf8")
     return unsuccessful(fixtures, work, monkeypatch, capsys, root, failed)
@@ -794,7 +799,7 @@ def restarted(fixtures, work, monkeypatch, capsys):
 
 
 def recover(root):
-    return dd.applied_history(root, DESIGN, "step-back-choice-1", dd.read(root / DESIGN))
+    return dd.applied_history(root, DESIGN, "step-back-choice-1", spec_text.read(root / DESIGN))
 
 
 @logged_failure
@@ -813,7 +818,7 @@ def test_restarted_history_requires_the_original_evidence(fixtures, work, monkey
         prior.unlink()
     elif case == "changed":
         other = fixtures["post-apply-review-taken-up-searching-the-operative-files-alone"]
-        prior.write_text(dd.with_report_stamp(other, dd.report_stamp(dd.read(prior))), encoding="utf8")
+        prior.write_text(dd.with_report_stamp(other, dd.report_stamp(spec_text.read(prior))), encoding="utf8")
     elif case == "issue":
         project(work, fixtures, {"ferry-failed-at-reading-1": path})
     elif case == "receipt":
@@ -829,11 +834,11 @@ def test_restarted_history_requires_the_original_evidence(fixtures, work, monkey
 @pytest.mark.reports("--stamp-settled-report")
 def test_a_failed_pass_records_its_issue(fixtures, work, monkeypatch, capsys):
     root, path, receipt = restarted(fixtures, work, monkeypatch, capsys)
-    kind, number, fields = dd.log_entries(dd.read(root / DESIGN))[-1]
+    kind, number, fields = dd.log_entries(spec_text.read(root / DESIGN))[-1]
     assert (kind, number) == ("self-review", 3)
     assert fields["Implementation Flaws"] == "1"
-    assert fields["Report Digests"] == dd.report_digests([dd.read(root / path)])
-    assert dd.activity_data(fields) == {"subject": "self-review-3", "value": "failed:" + dd.read(receipt)}
+    assert fields["Report Digests"] == dd.report_digests([spec_text.read(root / path)])
+    assert dd.activity_data(fields) == {"subject": "self-review-3", "value": "failed:" + spec_text.read(receipt)}
 
 
 @logged_failure
@@ -848,7 +853,7 @@ def test_a_restart_retains_the_failed_pass_issue(fixtures, work, monkeypatch, ca
 @pytest.mark.reads("design-script-log.md", "ferry-completed-pass-4")
 def test_a_later_completed_pass_clears_the_issue(fixtures, work, monkeypatch, capsys):
     root, _, _ = restarted(fixtures, work, monkeypatch, capsys)
-    text, _ = dd.with_entry(dd.read(root / DESIGN), "applied-reading",
+    text, _ = dd.with_entry(spec_text.read(root / DESIGN), "applied-reading",
                             dd.activity_fields("self-review-4", "step-back-choice-1"))
     text = completed(fixtures, root, text, 4)
     (root / DESIGN).write_text(text, encoding="utf8")
@@ -892,8 +897,8 @@ def test_apply_replays_earlier_triage_as_only_source(fixtures, work, kind, case)
     saved.parent.mkdir(parents=True, exist_ok=True)
     saved.write_text(pending, encoding="utf8")
     if case == "open":
-        assert due(dd.read(saved)) == {pair}
+        assert due(spec_text.read(saved)) == {pair}
         return
     path.unlink()
     with pytest.raises(ValueError, match="missing settlement evidence"):
-        due(dd.read(saved))
+        due(spec_text.read(saved))

@@ -14,6 +14,8 @@ import pytest
 
 from design_script_set import (GUIDE_SET, GUIDE_TESTS, TEST_FOLDER, TEST_FIXTURES, TEST_RUN, acted, committed, design_documents as dd,
                                git, held, make_test_set, project, spec_text)
+import design_evidence._historical_checks as design_documents_historical_checks
+import design_evidence
 import search
 
 TIDES = {"tides-script": "tools/tides.py", "tides-set-conftest": TEST_FOLDER + "/scripts/tides/conftest.py",
@@ -446,7 +448,7 @@ def test_input_changed_as_runner_finished_is_not_credited(work, fixtures, monkey
         if "--junitxml" in args:
             project(work, fixtures, {"guide-set-tests-one-failing": GUIDE_TESTS})
         return result
-    monkeypatch.setattr(dd, "run_pytest", amend)
+    monkeypatch.setattr(design_evidence, "run_pytest", amend)
     _, problems = dd.tests_run(root, [GUIDE_TESTS])
     assert any("inputs changed" in reason for _, reason in problems)
     assert {r["status"] for r in dd.read_results(root / TEST_RUN).values()} == {"pending"}
@@ -485,13 +487,15 @@ def test_repository_reader_depends_on_its_inventory(work, fixtures, change, monk
     if change == "tracked paths":
         tracked.add("tools/guide.py")
     else:
-        project(work, fixtures, {"guide-script": ".ai/skills/other/scripts/guide.py"})
+        project(work, fixtures, {"guide-script": ".ai/skills/lib/guide.py"})
+        assert before == dd.case_inputs(root, sets, rows)
+        project(work, fixtures, {"guide-script": ".ai/skills/lib/spec-of-record/guides/guide.py"})
     assert before != dd.case_inputs(root, sets, rows)
 
 
 @turn_inputs
 @pytest.mark.reads("design-script-test-sets.md", "guide-script-importing-the-tides", "tides-script")
-@pytest.mark.parametrize("module", ["tools/tides.py", ".ai/skills/lib/tides.py"])
+@pytest.mark.parametrize("module", ["tools/tides.py", ".ai/skills/lib/spec-of-record/tides.py"])
 def test_a_module_a_script_imports_is_among_its_cases_inputs_though_no_set_names_it_and_once_deleted(work, fixtures, module):
     root = make_test_set(work, fixtures, {"tides-script": module})
     project(work, fixtures, {"guide-script-importing-the-tides": "tools/guide.py"})
@@ -526,7 +530,7 @@ def test_edited_declaration_cannot_drop_surviving_actions(work, fixtures):
 def test_no_commit_uses_the_changed_child_in_the_apply_copy(work, fixtures, monkeypatch):
     root = make_test_set(work, fixtures)
     design = root / ".ai/plans/design-specs/guide.md"
-    monkeypatch.setattr(dd, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
     dd.keep_files(root, dd.design_folder(design) / dd.APPLYING_COPY, dd.evidence_revision(root))
     project(work, fixtures, {"guide-set-tests-one-failing": GUIDE_TESTS})
     files = dd.report_stamp_files(root, "", "self-review", [("apply", 1, {})], design)
@@ -901,3 +905,29 @@ def test_a_selected_case_skipped_by_pytest_leaves_its_named_result_open(fixtures
     report = ET.parse(dd.test_run_folder(root) / "report.xml").getroot()
     assert dd.junit_problems(report) == []
     assert report.find(f"testsuite[@name='{path}']").get("skipped") == "1"
+
+
+@pytest.mark.parametrize("key, importer, expected", [
+    pytest.param("tides-absolute", "tools/guide.py", {"tides/__init__.py", "tides/data/__init__.py", "tides/data/table.py"},
+                 marks=pytest.mark.reads("design-script-test-sets.md", "tides-absolute")),
+    pytest.param("tides-parent", "tides/data/table.py", {"tides/clock.py"},
+                 marks=pytest.mark.reads("design-script-test-sets.md", "tides-parent")),
+    pytest.param("tides-beyond-parent", "tides/data/table.py", set(),
+                 marks=pytest.mark.reads("design-script-test-sets.md", "tides-beyond-parent")),
+])
+def test_shared_package_imports_track_each_initializer_and_relative_child(work, fixtures, key, importer, expected):
+    from library_inputs import dependencies
+
+    shared = ".ai/skills/lib/spec-of-record/"
+    for path in ("tides/__init__.py", "tides/data/__init__.py", "tides/data/table.py",
+                 "tides/clock.py", "../tides/data/table.py"):
+        file = work / shared / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.touch()
+    path = importer if importer.startswith("tools/") else shared + importer
+    reached = dependencies(work, path, fixtures[key], shared)
+    assert ".ai/skills/lib/tides/data/table.py" not in reached
+    if expected:
+        assert {shared + target for target in expected} <= reached
+    else:
+        assert not reached

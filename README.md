@@ -194,7 +194,7 @@ The planned trial on [Apache Fineract](https://github.com/apache/fineract/), an 
 
 The specifications, methodology, documentation and [Spec of Record test fixtures](tests/spec-of-record/fixtures/) are licensed under [CC BY 4.0](LICENSE).
 
-The scripts in `.ai/skills/*/scripts/`, the [shared skill libraries](.ai/skills/lib/) and the [Spec of Record test suite](tests/spec-of-record/) outside its `fixtures/` directory are licensed under the [MIT License](LICENSE-CODE).
+The scripts in `.ai/skills/*/scripts/`, the [shared skill libraries](.ai/skills/lib/spec-of-record/) and the [Spec of Record test suite](tests/spec-of-record/) outside its `fixtures/` directory are licensed under the [MIT License](LICENSE-CODE).
 
 Attribution: "PriceHorizon by Billy Atkins, https://github.com/billy-atkins/price-horizon"
 

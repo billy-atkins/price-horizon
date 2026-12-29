@@ -3,6 +3,7 @@ the files, a fault in the builder's parts stays with the builder, and a check cu
 import pytest
 
 from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, held, project
+import spec_text
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
 REVIEW = REPORTS + "/adversarial-review/1.md"
@@ -36,7 +37,7 @@ def test_finding_stands_though_the_part_it_names_is_gone_from_the_design(fixture
 def test_a_report_whose_goal_was_renamed_is_stamped(fixtures, work, monkeypatch):
     root = round_settled(work, fixtures, "ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder")
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
-    assert dd.report_stamp(dd.read(root / REVIEW)) is not None
+    assert dd.report_stamp(spec_text.read(root / REVIEW)) is not None
 
 
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
