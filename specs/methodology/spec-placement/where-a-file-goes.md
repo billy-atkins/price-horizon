@@ -1,6 +1,6 @@
 ## Where a File Goes
 
-**A directory's index.** Every directory has an `index.md`, which holds what [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) gives it. Its rows stand in the order a reader takes them. That is the order an agent browsing the directory loads them in ([`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure)). A parent's `index.md` names a subdirectory as a single row pointing at it, and never expands that subdirectory's files inline.
+**A directory's index.** Every directory has an `index.md`, which holds what [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) gives it. Give each other file and each immediate subdirectory one row linking its name to it and describing it. Leave a subdirectory's contents to its own index. Its rows stand in the order a reader takes them. That is the order an agent browsing the directory loads them in ([`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure)).
 
 **Before adding a file.** Check the directory's `index.md` first. Prefer extending an existing spec over creating a new one that duplicates its content.
 
@@ -17,11 +17,8 @@
 
 **A file unit's file.** This rule lays out the specs alone, the core canon's and the application's. The files of instructions to agents, each an `AGENTS.md` file, and the skills stand as they are. A file unit ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) takes a file named for it, whatever its size.
 
-**When content takes a file of its own.** Content needed together with other content for understanding in most circumstances stays in one file with it, however long the file grows. Any other content that some step has an agent read by itself has a reading use case of its own. Such content takes a file of its own. So an agent's context holds what the work at hand needs, and is rich where the work needs it. Where the test is in doubt, the content stays together. Content that is no file unit of its own is a heading in the file of the content whose context it reads with. A reference naming content gives it no reading use case of its own. A step referring to a part reads it with what holds it. Content needed together, as aids to judgment and never a closed set:
-- a family of sections defining one thing;
-- content a human reads beside the text it serves, as a diagram is read beside its text;
-- each part of a keyed construct's instance, a record or a row its key locates, read with that instance. The instance keeps its set or list of parts whole in one file;
-- content another rule keeps inside the section it serves, as a capability's test scenarios are read with the capability they test ([`specs/methodology/acceptance-scenarios.md § Acceptance Scenarios`](/specs/methodology/acceptance-scenarios.md#acceptance-scenarios)).
+Choose the file units under [`§ Where a File Goes § When Content Takes a File of Its Own`](#when-content-takes-a-file-of-its-own).
+
 
 **What a file unit cites.** A file unit depending on another cites that unit's own file, as [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) has a rule cited where it applies. A file unit moved out of the text that held it no longer takes anything from that text by its position: a term, a scope, or what a reference points at. It states each such thing or cites it. A file unit standing on its own cites no parent.
 
@@ -32,6 +29,27 @@
 **A file's or a folder's name.** A file or folder under [`specs/`](/specs) is named for its subject area's term for what it holds, never a description of it. Its name is that term in kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)), a leading article dropped first. See example [`§ Where a File Goes § Example of naming a directory for its subject`](#example-of-naming-a-directory-for-its-subject). A document laid out as a folder keeps the name its file had. The names `index.md` and `architecture.md` are their altitudes' ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)), never a term's. A kind of file the canon names by a rule of its own keeps that rule.
 
 **The same filename in more than one directory.** It is deliberate, as with `architecture.md` and `index.md`. How one particular file is named, and how a kind of file is, is as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) has it.
+
+### When Content Takes a File of Its Own
+
+A file should bring an agent the context the work needs. Treat content that stays together as headings in the same file, however long it grows. Ask these questions of the content:
+- **Understood alone?** Can a reader typically understand the content without the surrounding text? In doubt, answer false.
+- **Read alone?** Does a step have an agent read the content by itself? A reference to a part still has the agent read it with what holds it. In doubt, answer false.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Understood alone?, Read alone?
+
+| Understood alone? | Read alone? | Placement |
+|---|---|---|
+| false | - | keep together |
+| true | false | keep together |
+| true | true | give the content its own file |
+
+Content needed together, as aids to judgment and never a closed set:
+- a family of sections defining one thing;
+- content a human reads beside the text it serves, as a diagram is read beside its text;
+- each part of a keyed construct's instance, a record or a row its key locates, read with that instance. The instance keeps its set or list of parts whole in one file;
+- content another rule keeps inside the section it serves, as a capability's test scenarios are read with the capability they test ([`specs/methodology/acceptance-scenarios.md § Acceptance Scenarios`](/specs/methodology/acceptance-scenarios.md#acceptance-scenarios)).
 
 ### Example of naming a directory for its subject
 

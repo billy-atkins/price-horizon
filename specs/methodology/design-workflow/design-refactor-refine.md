@@ -1338,7 +1338,7 @@ For a pair with a whole file, keep the identical check, roles and companion when
 
 Keep any further reading the reader names with the answer that prompted it under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer). While that answer remains good, each run listing the original judgment also lists those further judgments. So does `--check-audits`. Locate each judgment in the current files so a move cannot erase work owed before the commit.
 
-The table gives the work for each permitted combination of audit and choice. The reading of current files is classified by [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units). A targeted run uses all applicable checks in the reach of the change, including any that are additions in a review of current files. An unfinished prerequisite leaves a gap.
+The settled sub-scopes bound the list of judgments at every depth. The table gives the work for each permitted combination of audit and choice. The reading of current files is classified by [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units). A targeted run follows the change through standard readings, repeated rules, citation support, skill scripts, tests and fixtures. Only Deep selects comparisons of architecture or index descriptions with their sources. Verification of a reported defect still checks that specific comparison where it stands. An unfinished prerequisite leaves a gap.
 - **A script check?** Whether the check's type is a script check or a semantic check, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) declares the types.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -1355,7 +1355,7 @@ The table gives the work for each permitted combination of audit and choice. The
 | false | "deep specs" | each applicable standard judgment and every applicable judgment of each selected reading |
 | false | "targeted specs" | each judgment the script lists for the change. It also reads the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives |
 | false | "full code" | the whole of the code, each reader reading its share in full |
-| false | "targeted code" | each part the change wrote, with the zoom-out's reach from that part. Where the check's method compares a unit with other places, the audit also reads each place the unit's citations, its searches by terms or its searches by meaning match from that part. It reads each such place with the zoom-out around and up from the place and no further, and reads the matches in one section once together. It also reads the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives a changed rule |
+| false | "targeted code" | each part the change wrote, with the zoom-out's reach from that part. Where the check's method compares a unit with other places, the audit also reads each place the unit's citations, its searches by terms or its searches by meaning match from that part. It reads each such place with the zoom-out around and up from the place and no further. It reads the matches in one section once together. It also reads the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives a changed rule |
 
 ###### Coverage by Other Judgments
 
@@ -1387,7 +1387,7 @@ A missing comparison gives no credit. A judgment on present text alone cannot es
 
 ###### What a Targeted Audit of the Specs Lists
 
-A targeted run lists what its change raises across every reading. The table applies to the union of earlier and current relationships, including dependencies of moved or removed material. An earlier relationship can require judgment of a surviving place without giving a deleted unit a present answer. A current judgment is the one [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives. For a file comparison, an affected unit is a surviving unit whose contribution to the result might differ because of any change on either side or to material support. An unchanged file can have affected units. Apply the same listing test when determining change credit.
+A targeted run lists what its change raises within the readings of that run. The table applies to the union of earlier and current relationships, including dependencies of moved or removed material. An earlier relationship can require judgment of a surviving place without giving a deleted unit a present answer. A current judgment is the one [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives. For a file comparison, an affected unit is a surviving unit whose contribution to the result might differ because of any change on either side or to material support. An unchanged file can have affected units. Apply the same listing test when determining change credit.
 
 For a change to a skill's code, judge the current definitions and the surviving units whose use of them the change can affect. Follow references across files, including calls through imports and aliases. A removed definition can leave a caller or a test relying on it. The old reference establishes where to look. The surviving code is what must meet the rule.
 
@@ -1397,7 +1397,6 @@ The table asks:
 - **The judgment.** What the judgment reads. A unit of a file cited whole is a cited section for the passages citing that file. A file may stand on either side of its pair.
 - **File removed?** Whether the change removed the file the judgment reads whole.
 - **File added or moved?** Whether the change added or moved that file.
-- **Its own row written?** Whether the change wrote the file's own row of the index.
 - **Unit rewritten?** Whether the change wrote or replaced the unit itself.
 - **Current judgment affected?** Whether the change affects the unit, a part of the file read whole, either side of the pair or material support for the judgment, including a change in location that affects the answer.
 - **Citing passage touched?** Whether the change touched the passage citing the section.
@@ -1407,37 +1406,31 @@ The table asks:
 - **No effect proved?** Whether [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) establishes that every relevant change, including changes to support, leaves the conclusion unaffected.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The judgment, File removed?, File added or moved?, Its own row written?, Unit rewritten?, Current judgment affected?, Citing passage touched?, Complete unit proof?, File-wide effect?, Companion preserved?, No effect proved? \
+**Conditions:** The judgment, File removed?, File added or moved?, Unit rewritten?, Current judgment affected?, Citing passage touched?, Complete unit proof?, File-wide effect?, Companion preserved?, No effect proved? \
 **Annotations:** Why \
 **Input Values:**
-  - The judgment: "a unit alone", "a unit's change against the text it replaced", "a file whole with its own row of an index", "a file whole with any other place", "a cited section with a passage citing it", "any other pair"
+  - The judgment: "a unit alone", "a unit's change against the text it replaced", "a file whole with another place", "a cited section with a passage citing it", "any other pair"
 
-| The judgment | File removed? | File added or moved? | Its own row written? | Unit rewritten? | Current judgment affected? | Citing passage touched? | Complete unit proof? | File-wide effect? | Companion preserved? | No effect proved? | Listed | Why |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| "a file whole with its own row of an index", "a file whole with any other place" | true | - | - | - | - | - | - | - | - | - | not listed | The file has no text to judge. |
-| "a file whole with its own row of an index", "a file whole with any other place" | false | true | - | - | - | - | - | - | - | - | with the file whole |  |
-| "a file whole with its own row of an index" | false | false | true | - | - | - | - | - | - | - | with the file whole | A new row is held to all it describes. A changed index brings only the files whose own rows the change wrote. |
-| "a file whole with its own row of an index" | false | false | false | - | true | - | true | false | true | - | once per affected unit | A change outside the file can change what the comparison establishes. |
-| "a file whole with its own row of an index" | false | false | false | - | true | - | false | - | - | - | with the file whole |  |
-| "a file whole with its own row of an index" | false | false | false | - | true | - | true | true | - | - | with the file whole |  |
-| "a file whole with its own row of an index" | false | false | false | - | true | - | true | false | false | - | with the file whole |  |
-| "a file whole with its own row of an index" | false | false | false | - | false | - | - | - | - | - | not listed |  |
-| "a file whole with any other place" | false | false | - | - | true | - | true | false | true | - | once per affected unit | A change outside the file can change what the comparison establishes. |
-| "a file whole with any other place" | false | false | - | - | true | - | false | - | - | - | with the file whole |  |
-| "a file whole with any other place" | false | false | - | - | true | - | true | true | - | - | with the file whole |  |
-| "a file whole with any other place" | false | false | - | - | true | - | true | false | false | - | with the file whole |  |
-| "a file whole with any other place" | false | false | - | - | false | - | - | - | - | - | not listed |  |
-| "a unit alone" | - | - | - | - | true | - | - | - | - | - | as a current judgment |  |
-| "a unit's change against the text it replaced" | - | - | - | true | - | - | - | - | - | - | once for each check reading a unit's change against the text it replaced, the unit read with the replaced text | An answer on the change never stands for one on the unit as it stands. |
-| "a cited section with a passage citing it" | - | - | - | - | - | true | - | - | - | - | as a current judgment |  |
-| "a cited section with a passage citing it" | - | - | - | - | true | false | - | - | - | true | not listed |  |
-| "a cited section with a passage citing it" | - | - | - | - | true | false | - | - | - | false | as a current judgment | An unchanged parent can depend on a changed condition in a subordinate section. |
-| "a cited section with a passage citing it" | - | - | - | - | false | false | - | - | - | - | not listed |  |
-| "any other pair" | - | - | - | - | true | - | - | - | - | - | as a current judgment | Judging the pair costs no more than a comparison that would decide whether to judge it. |
-| "a unit alone", "any other pair" | - | - | - | - | false | - | - | - | - | - | not listed |  |
-| "a unit's change against the text it replaced" | - | - | - | false | - | - | - | - | - | - | not listed |  |
+| The judgment | File removed? | File added or moved? | Unit rewritten? | Current judgment affected? | Citing passage touched? | Complete unit proof? | File-wide effect? | Companion preserved? | No effect proved? | Listed | Why |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| "a file whole with another place" | true | - | - | - | - | - | - | - | - | not listed | The file has no text to judge. |
+| "a file whole with another place" | false | true | - | - | - | - | - | - | - | with the file whole |  |
+| "a file whole with another place" | false | false | - | true | - | true | false | true | - | once per affected unit | A change outside the file can change what the comparison establishes. |
+| "a file whole with another place" | false | false | - | true | - | false | - | - | - | with the file whole |  |
+| "a file whole with another place" | false | false | - | true | - | true | true | - | - | with the file whole |  |
+| "a file whole with another place" | false | false | - | true | - | true | false | false | - | with the file whole |  |
+| "a file whole with another place" | false | false | - | false | - | - | - | - | - | not listed |  |
+| "a unit alone" | - | - | - | true | - | - | - | - | - | as a current judgment |  |
+| "a unit's change against the text it replaced" | - | - | true | - | - | - | - | - | - | once for each check reading a unit's change against the text it replaced, the unit read with the replaced text | An answer on the change never stands for one on the unit as it stands. |
+| "a cited section with a passage citing it" | - | - | - | - | true | - | - | - | - | as a current judgment |  |
+| "a cited section with a passage citing it" | - | - | - | true | false | - | - | - | true | not listed |  |
+| "a cited section with a passage citing it" | - | - | - | true | false | - | - | - | false | as a current judgment | An unchanged parent can depend on a changed condition in a subordinate section. |
+| "a cited section with a passage citing it" | - | - | - | false | false | - | - | - | - | not listed |  |
+| "any other pair" | - | - | - | true | - | - | - | - | - | as a current judgment | Judging the pair costs no more than a comparison that would decide whether to judge it. |
+| "a unit alone", "any other pair" | - | - | - | false | - | - | - | - | - | not listed |  |
+| "a unit's change against the text it replaced" | - | - | false | - | - | - | - | - | - | not listed |  |
 
-A changed overview brings the sections [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) assigns it. Script checks find obsolete rows and broken links. The reader judges surviving claims affected by a removal. A repair also brings back the original obligation wherever it still applies, even if another selection would omit it. An earlier finding supplies no answer to the reader.
+An edit to an overview receives the ordinary checks of changed text. A change to a rule governing an optional reading still calls for comparison with the earlier rule. Script checks find obsolete rows and broken links. The reader judges surviving claims affected by a removal. A repair also brings back the original obligation wherever it still applies, even if another selection would omit it. An earlier finding supplies no answer to the reader.
 
 ###### Additional Reading for a Changed Rule
 

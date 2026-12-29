@@ -15,6 +15,8 @@ file in the sub-scopes a run is given. See the skill's own file.
 """
 
 import argparse
+import hashlib
+import os
 import sys
 from pathlib import Path
 
@@ -125,15 +127,34 @@ def told(run, shares):
 
 
 # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Reader's Brief
+def stream_guard(root, share):
+    """Pin a single share to the checked runtime, code and delivery for this reader."""
+    import runtime
+    selected = os.environ.get("SPEC_OF_RECORD_GENERATION")
+    if not selected or Path(selected) != runtime.active() or Path(sys.executable) != runtime.executable(Path(selected)):
+        raise ValueError("use the active checked runtime for --piece-stream")
+    files = [Path(__file__), *sorted(Path(audit_run.__file__).parent.glob("*.py")),
+             (root / share).with_suffix(".receipt")]
+    return selected, [(path.name, hashlib.sha256(path.read_bytes()).digest()) for path in files]
+
+
 def show_share(args, root, keep, share):
     """Print the requested piece and its position after verifying the saved delivery.
     Return 1 if the piece cannot be read or verified."""
     try:
-        count, text = audit_run.read_piece(root, share, args.piece)
+        stream = getattr(args, "piece_stream", False)
+        expected = stream_guard(root, share) if stream else None
+        for raw in sys.stdin if stream else (args.piece,):
+            number = int(raw)
+            if stream and stream_guard(root, share) != expected:
+                raise ValueError("the reader session changed before retrieval")
+            count, text = audit_run.read_piece(root, share, number)
+            if stream and stream_guard(root, share) != expected:
+                raise ValueError("the reader session changed during retrieval")
+            print("Piece %d of %d of %s\n%s" % (number, count, share, text), flush=True)
     except (ValueError, OSError) as error:
         print(error)
         return 1
-    print("Piece %d of %d of %s\n%s" % (args.piece, count, share, text))
     return 0
 
 
@@ -191,16 +212,21 @@ def main(argv):
     # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What an Audit Is Given
     parser.add_argument("--depth", choices=("standard", "deep"), help="current readings, standard by default")
     parser.add_argument("--include", nargs="+", action="extend", default=[],
-                        help="Deep additions: repeated-rules, citation-support, skill-scripts, tests-and-fixtures")
+                        help="Deep additions: architecture, citation-support, index-descriptions, repeated-rules, skill-scripts, tests-and-fixtures")
     parser.add_argument("--all", action="store_true", help="all Deep additions")
     parser.add_argument("--verify", metavar="EARLIER_REPORT", help="compare repairs with a preserved audit")
-    parser.add_argument("--piece", metavar="N", type=int, default=1,
-                        help="with --show-share, the piece to print, the first unless given")
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument("--piece", metavar="N", type=int, default=1,
+                         help="with --show-share, the piece to print, the first unless given")
+    display.add_argument("--piece-stream", action="store_true",
+                         help="read piece numbers from standard input for one checked share")
     parser.add_argument("--root", metavar="DIR", default=".",
                         help="the project root the scope is read from; the current directory unless given")
     args = parser.parse_args(argv[1:])
     chosen = [(run, getattr(args, flag[2:].replace("-", "_"))) for flag, _, run, _ in FLAGS]
     chosen = [(run, value) for run, value in chosen if value]
+    if args.piece_stream and (not args.show_share or len(chosen) != 1):
+        parser.error("--piece-stream requires --show-share alone")
     if not args.pack_shares and any((args.base is not None, args.afresh, args.verify is not None,
                                     args.depth, args.include, args.all)):
         parser.error("audit selection requires --pack-shares")

@@ -52,3 +52,27 @@
 
       The tide is worked out ahead (`tools/tide.py`).
       ```
+
+  - **Fixture:** harbor-citation-in-front-matter \
+    **Holds:** a linked citation of Springs in front matter on line 2 and the same citation on line 5 in the body \
+    **Snippet:**
+
+      ```markdown
+      ---
+      source: [`docs/tides.md § Springs`](/docs/tides.md#springs)
+      ---
+
+      [`docs/tides.md § Springs`](/docs/tides.md#springs)
+      ```
+
+  - **Fixture:** harbor-citation-in-a-quotation \
+    **Holds:** a linked citation of Springs inside a quoted tilde fence on line 2 and the same citation on line 5 outside it \
+    **Snippet:**
+
+      ```markdown
+      > ~~~
+      > [`docs/tides.md § Springs`](/docs/tides.md#springs)
+      > ~~~
+
+      [`docs/tides.md § Springs`](/docs/tides.md#springs)
+      ```

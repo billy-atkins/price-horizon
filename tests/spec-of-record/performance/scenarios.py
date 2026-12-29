@@ -7,17 +7,17 @@ import time
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import audit_run as ar
+import audit_run
 import code_checks
-import design_documents as dd
+import design_documents
 import search
 from support import fixtures, digest
 
 HOME = Path.cwd()
 LIB = Path(".ai/skills/lib")
 fx = fixtures("audit-run", "audit-reader-answers", "audit-targeted-assignment")
-CHECK = ar.READING_CHECKS
-LIMIT = ar.LIMITS_HOME
+CHECK = audit_run.READING_CHECKS
+LIMIT = audit_run.LIMITS_HOME
 STYLE = "docs/style.md"
 GUIDE = "docs/tides.md"
 RULE = STYLE+" § Tide Style"
@@ -25,9 +25,9 @@ TEST = "tests/spec-of-record/scripts/harbor/test_clock.py"
 FIX = "tests/spec-of-record/fixtures/harbor.md"
 CLOCK = ".ai/skills/lib/clock.py"
 USER = ".ai/skills/lib/harbor.py"
-METHOD = ar.METHODS+"finished-style.md"
+METHOD = audit_run.METHODS+"finished-style.md"
 REPORT = ".ai/tmp/audit-specs/"
-OPTIONS = ["citation-support","repeated-rules","skill-scripts","tests-and-fixtures"]
+OPTIONS = ["architecture","citation-support","index-descriptions","repeated-rules","skill-scripts","tests-and-fixtures"]
 cases = {}
 
 
@@ -77,6 +77,31 @@ def shape(items):
     return dict(size=len(items), digest=identity(sorted(items)))
 
 
+def release_readings(tmp):
+    p = make(tmp / 'release', 'tide-reading-checks-of-pairs')
+    put(p, 'specs/index.md', fx['tide-product-index-of-a-folder'])
+    for name, fixture in [('index.md', 'tide-harbor-folder-index'), ('architecture.md', 'tide-product-overview'),
+                          ('posting.md', 'tide-product-harbor')]:
+        put(p, 'specs/harbor/' + name, fx[fixture])
+    def compare(options):
+        choice = audit_run.Selection(p, 'deep' if options else None, options)
+        texts = audit_run.Texts(p)
+        listed = audit_run.judgments(p, texts, ['core-canon'], selection=choice)[0]
+        return set(listed), sorted(texts.subjects)
+
+    cases = {}
+    for name, options in [('standard', []), ('architecture', ['architecture']),
+                          ('index-descriptions', ['index-descriptions']),
+                          ('both', ['architecture', 'index-descriptions'])]:
+        cases[name] = measure('release.' + name, lambda: compare(options), lambda result: dict(
+            questions=shape(result[0]), files=shape(result[1])))
+    assert not cases['standard'][0]
+    assert all(files == cases['standard'][1] for _, files in cases.values())
+    architecture, indexes = cases['architecture'][0], cases['index-descriptions'][0]
+    assert len(architecture) == 2 and len(indexes) == 3 and architecture.isdisjoint(indexes)
+    assert cases['both'][0] == architecture | indexes
+
+
 def choice_matrix(tmp):
     p = make(tmp / 'selection', **{GUIDE: 'tide-guide', 'docs/notes.md': 'tide-notes-citing',
             CLOCK: 'tide-clock-citing-the-style', FIX: 'tide-fixture-file', TEST: 'tide-fixture-tests',
@@ -95,14 +120,15 @@ def choice_matrix(tmp):
 
     def discover(options):
         calls.clear()
-        selection = ar.Selection(p, 'deep' if options else None, options if options != 'all' else (), options == 'all')
-        t = ar.Texts(p)
-        listed = ar.judgments(p, t, ['documentation', 'skills'], comparisons=comparisons, selection=selection)[0]
+        selection = audit_run.Selection(p, 'deep' if options else None, options if options != 'all' else (), options == 'all')
+        t = audit_run.Texts(p)
+        listed = audit_run.judgments(p, t, ['documentation', 'skills'], comparisons=comparisons, selection=selection)[0]
         return (set(listed), sorted(t.subjects), len(calls))
     rows = {}
+    ordinary = [name for name in OPTIONS if name not in ('architecture', 'index-descriptions')]
     with patch.object(search.Local, 'meaning', rank):
         discover('all')
-        for item in ['standard', *OPTIONS, 'explicit-all', 'all']:
+        for item in ['standard', *ordinary, 'explicit-all', 'all']:
             options = [] if item == 'standard' else OPTIONS if item == 'explicit-all' else 'all' if item == 'all' else [item]
             rows[item] = measure('depth.' + item, lambda: discover(options), lambda v: dict(questions=shape(v[0]),
                     files=shape(v[1]), rankings=v[2]))
@@ -110,9 +136,9 @@ def choice_matrix(tmp):
     assert standard and all((r[1] == files for r in rows.values()))
     assert rows['standard'][2] == 0 and rows['repeated-rules'][2] > 0
     assert rows['all'] == rows['explicit-all']
-    for name in OPTIONS:
+    for name in ordinary:
         assert standard < rows[name][0] <= rows['all'][0], (name, rows)
-    assert set.union(*(rows[n][0] for n in OPTIONS)) == rows['all'][0]
+    assert set.union(*(rows[n][0] for n in ordinary)) == rows['all'][0]
     return rows
 
 
@@ -129,8 +155,8 @@ def relationships(tmp):
             TEST: 'tide-fixture-tests', 'tests/spec-of-record/scripts/harbor/conftest.py': 'tide-fixture-tests-set'})
 
     def inventory():
-        texts = ar.Texts(folder)
-        data = ar.judgments(folder, texts, ['skills'], comparisons=links())[0]
+        texts = audit_run.Texts(folder)
+        data = audit_run.judgments(folder, texts, ['skills'], comparisons=links())[0]
         assert {len(v) for v in texts.readers.values()} == {1, 2}
         return [k for k, v in data.items() if v[1].startswith(FIX)]
     assert len(measure('fixtures.readers', inventory, shape)) == 2
@@ -138,18 +164,18 @@ def relationships(tmp):
     put(folder, TEST, fx['harbor-high-reader'])
 
     def removed():
-        data = ar.judgments(folder, ar.Texts(folder), ['skills'], start, {x for x in links() if 'test_a_high' in x})[0]
+        data = audit_run.judgments(folder, audit_run.Texts(folder), ['skills'], start, {x for x in links() if 'test_a_high' in x})[0]
         return [(unit, place or '') for _, unit, place in data.values() if unit.startswith(FIX)]
     removed_items = measure('fixtures.removed-consumer', removed, shape)
-    assert len(removed_items) == 2 and sorted((v for _, v in removed_items)) == ['', ar.READERS]
+    assert len(removed_items) == 2 and sorted((v for _, v in removed_items)) == ['', audit_run.READERS]
     p = make(tmp / 'callers', 'tide-reading-checks-of-skill-form', **{CLOCK: 'tide-clock-before',
             USER: 'tide-clock-callers'})
     base = commit(p)
     put(p, CLOCK, fx['tide-clock-after'])
 
     def current():
-        t = ar.Texts(p)
-        data = ar.judgments(p, t, ['skills'], base)[0]
+        t = audit_run.Texts(p)
+        data = audit_run.judgments(p, t, ['skills'], base)[0]
         assert sorted((k for k in t.callers if k.startswith(USER))) == [USER + '::' + name for name in ('light',
                 'read_tide', 'ring')], t.callers
         assert USER + '::wind' not in t.callers
@@ -162,18 +188,18 @@ def relationships(tmp):
     put(p, STYLE, fx['tide-style-revised'])
 
     def affected():
-        data, _, _, deps = ar.judgments(p, ar.Texts(p), ['documentation'], base)
+        data, _, _, deps = audit_run.judgments(p, audit_run.Texts(p), ['documentation'], base)
         assert deps and any(('docs/notes.md' in line[2] for lines in deps.values() for line in lines)), deps
         return (list(data), sorted((line[2] for lines in deps.values() for line in lines)))
     measure('targeted.changed-rule-and-dependents', affected,
-            lambda v: dict(keys=shape([k.split(ar.EARLIER)[0] for k in v[0]]), dependents=shape(v[1])))
+            lambda v: dict(keys=shape([k.split(audit_run.EARLIER)[0] for k in v[0]]), dependents=shape(v[1])))
 
 
 def access(tmp):
     p = make(tmp / 'required', **{GUIDE: 'tide-guide'})
     target = p / GUIDE
-    expected = dd.evidence_revision(p)
-    assert measure('access.normal', lambda: dd.evidence_revision(p), lambda v: v == expected) == expected
+    expected = design_documents.evidence_revision(p)
+    assert measure('access.normal', lambda: design_documents.evidence_revision(p), lambda v: v == expected) == expected
     original = Path.open
 
     def blocked(remaining):
@@ -187,7 +213,7 @@ def access(tmp):
             return original(path, *args, **kwargs)
         with patch.object(Path, 'open', busy):
             try:
-                value = dd.evidence_revision(p)
+                value = design_documents.evidence_revision(p)
             except OSError as error:
                 assert remaining == 3 and GUIDE in str(error).replace('\\', '/'), error
             else:
@@ -218,7 +244,7 @@ def diagnostic(tmp):
     p = make(tmp / 'tracing', **{GUIDE: 'tide-guide'})
 
     def request():
-        return ar.judgments(p, ar.Texts(p), ['documentation'])[0]
+        return audit_run.judgments(p, audit_run.Texts(p), ['documentation'])[0]
     expected = request()
     for name in ('off', 'on'):
         log = tmp / 'timings.jsonl'
@@ -238,8 +264,8 @@ def distribution(tmp):
     put(p, LIMIT, fx['tide-limits'].replace('400,000', '18,000'))
     put(p, GUIDE, ''.join(('## Station %03d\n\nMeasure station %03d. %s\n\n' % (i, i,
             'Read the tide before publishing it. ' * 9) for i in range(96))))
-    run = ar.Run(p, p / REPORT / 'plan.md')
-    ar.listed_run(run, ['documentation'], None)
+    run = audit_run.Run(p, p / REPORT / 'plan.md')
+    audit_run.listed_run(run, ['documentation'], None)
     expected = shape(run.data['judgments'])
     assert expected['size'] == 194
 
@@ -258,23 +284,23 @@ def distribution(tmp):
         repeated_units=sum(len(v) - 1 for v in owners.values()), estimates=run.data.get('packing costs'))
 
     def deliver():
-        return [[ar.read_piece(p, s['share'], n)[1] for n in range(1, s['pieces'] + 1)] for s in shares]
+        return [[audit_run.read_piece(p, s['share'], n)[1] for n in range(1, s['pieces'] + 1)] for s in shares]
     parts = measure('distribution.retrieve-all', deliver,
             lambda lists: assigned(shares) if all((all(x) for x in lists)) else None)
     assert all(('Station %03d' % i in '\n'.join((x for group in parts for x in group)) for i in range(96)))
     cases['distribution.retrieve-all']['details'] = dict(characters=sum((len(x) for group in parts for x in group)),
             manifest_bytes=sum(((p / s['share']).stat().st_size for s in shares)))
     fresh = make(tmp / 'resume', **{GUIDE: 'tide-guide'})
-    r, (part,) = ar.start(fresh, REPORT + 'first.md', ['documentation'])
+    r, (part,) = audit_run.start(fresh, REPORT + 'first.md', ['documentation'])
 
     def resume():
-        loaded = ar.Run(fresh, r.report)
+        loaded = audit_run.Run(fresh, r.report)
         return loaded.join()
     pending = measure('retry.interrupted', resume, lambda rows: shape([k for s in rows for k,
             _ in s['judgments'].values()]))
     assert len(pending) == 1 and pending[0]['share'] == part['share']
     put(fresh, part['answers'], fx['tide-answers-satisfied'])
-    loaded = ar.Run(fresh, r.report)
+    loaded = audit_run.Run(fresh, r.report)
     assert loaded.join() == [] and (not loaded.owed())
 
     def report():
@@ -285,7 +311,7 @@ def distribution(tmp):
     assert 'Coverage' in text and 'Delivered input' in text and (loaded.data['accounted'] == 3)
 
     def restart():
-        return ar.start(fresh, REPORT + 'again.md', ['documentation'], afresh=True)
+        return audit_run.start(fresh, REPORT + 'again.md', ['documentation'], afresh=True)
     restarted, parts = measure('retry.start-again', restart, lambda pair: shape([k for s in pair[1] for k,
             _ in s['judgments'].values()]))
     assert len(parts) == 1 and restarted.owed() == sorted(loaded.data['judgments'])
@@ -293,13 +319,13 @@ def distribution(tmp):
 
 def repair(tmp):
     p = make(tmp / 'repair', **{GUIDE: 'tide-guide'})
-    first, (part,) = ar.start(p, REPORT + 'original.md', ['documentation'])
+    first, (part,) = audit_run.start(p, REPORT + 'original.md', ['documentation'])
     put(p, part['answers'], fx['tide-answers-finding-and-observation'])
     assert not first.join() and len(first.data['findings']) == 1
     original = first.data['revision']
 
     def verify(name):
-        return ar.start(p, REPORT + name + '.md', [], verify=first.report)
+        return audit_run.start(p, REPORT + name + '.md', [], verify=first.report)
 
     def summary(pair):
         r, shares = pair
@@ -319,11 +345,11 @@ def repair(tmp):
     assert not changed.join()
     assert all((x.startswith('resolved') for x in changed.data['repairs'].values())), changed.data['repairs']
     q = make(tmp / 'support', **{GUIDE: 'ferry-time-repaired'})
-    r, (share,) = ar.start(q, REPORT + 'dependency.md', ['documentation'])
+    r, (share,) = audit_run.start(q, REPORT + 'dependency.md', ['documentation'])
     put(q, share['answers'], fx['tide-answers-satisfied'].rstrip() + '\n' + fx['tide-citation-support'])
     assert not r.join()
     put(q, GUIDE, fx['ferry-guide-two-crossings'])
-    result = measure('repair.invalidated-support', lambda: ar.start(q, REPORT + 'verify.md', [], verify=r.report),
+    result = measure('repair.invalidated-support', lambda: audit_run.start(q, REPORT + 'verify.md', [], verify=r.report),
             lambda pair: shape(pair[0].owed()))
     assert 'Finished style | ' + RULE in result[0].owed(), result[0].owed()
 
@@ -331,11 +357,11 @@ def repair(tmp):
 def opening(tmp):
     # Local byte reads only. This measures no agent activity.
     p = tmp / 'opening'
-    for path in ar.ENTRY:
+    for path in audit_run.ENTRY:
         put(p, path, fx['tide-style'] * 300)
 
     def reading():
-        return tuple(((p / f).read_bytes() for f in ar.ENTRY))
+        return tuple(((p / f).read_bytes() for f in audit_run.ENTRY))
 
     def outcome(rows):
         assert all((r == rows[0] for r in rows))
@@ -365,7 +391,7 @@ def test_a_low_tide_follows_a_high_tide():
     shutil.copytree(HOME / LIB, p / LIB, ignore=shutil.ignore_patterns('__pycache__'))
 
     def collected():
-        cases, comparisons = ar.script_tests(p, p / REPORT / 'cases.md', ['skills'])
+        cases, comparisons = audit_run.script_tests(p, p / REPORT / 'cases.md', ['skills'])
         assert comparisons == links(), comparisons
         return comparisons
     measure('fixtures.collect-pytest', collected, shape)
@@ -376,7 +402,7 @@ def pack_timing(tmp):
         p = make(tmp / ('pipeline-' + switch), **{GUIDE: 'tide-guide'})
         log = tmp / 'operation.jsonl'
         with patch.dict(os.environ, {'SPEC_OF_RECORD_AUDIT_TIMINGS': str(log)} if switch == 'on' else {}):
-            r, shares = measure('timing.start-' + switch, lambda: ar.start(p, REPORT + 'test.md', ['documentation']),
+            r, shares = measure('timing.start-' + switch, lambda: audit_run.start(p, REPORT + 'test.md', ['documentation']),
                     lambda pair: shape(pair[0].data['judgments']))
         assert len(shares) == 1
         if switch == 'on':
@@ -388,7 +414,7 @@ def pack_timing(tmp):
 
 def regroup(tmp):
     p = make(tmp / 'regroup', **{GUIDE: 'tide-guide', 'docs/styles.md': 'tide-style'})
-    r, (s,) = ar.start(p, REPORT + 'group.md', ['documentation'])
+    r, (s,) = audit_run.start(p, REPORT + 'group.md', ['documentation'])
 
     def locate(share, name):
         return next((j for j, (key, _) in share['judgments'].items() if key.endswith(' | ' + name)))
@@ -403,7 +429,7 @@ def regroup(tmp):
         return r.data['judgments']
     measure('retry.split-evidence', finish, shape)
     assert len(r.data['shares']) == 1
-    cases['retry.split-evidence']['details'] = dict(readers=len(r.data['shares']), assigned=sum((len(ar.asked_as(row,
+    cases['retry.split-evidence']['details'] = dict(readers=len(r.data['shares']), assigned=sum((len(audit_run.asked_as(row,
             j)) for row in r.data['shares'] for j in row['judgments'])))
 
 
@@ -413,7 +439,7 @@ def oversized(tmp):
     put(p, GUIDE, '## Very large\n\n' + 'Read the complete table for this station. ' * 1500)
 
     def attempt():
-        run, shares = ar.start(p, REPORT + 'large.md', ['documentation'])
+        run, shares = audit_run.start(p, REPORT + 'large.md', ['documentation'])
         keys = {k for s in shares for k, _ in s['judgments'].values()}
         large = set(run.data['oversized'])
         assert any((GUIDE in k for k in large))
@@ -431,7 +457,7 @@ def run(tmp):
 
     cases.clear()
     with patch.object(search, "model_folder", installed_model):
-        for check in (diagnostic, pack_timing, choice_matrix, relationships, access, collection,
+        for check in (diagnostic, pack_timing, choice_matrix, release_readings, relationships, access, collection,
                       distribution, repair, opening, regroup, oversized):
             check(tmp)
     return cases

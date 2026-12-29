@@ -81,6 +81,27 @@ def test_the_canons_own_table_of_units_is_one_the_script_carries_out():
     assert dd.unit_table_held()
 
 
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+def test_checking_the_unit_table_reads_only_its_home_on_first_use(monkeypatch):
+    reads = []
+    read = dd.read
+
+    def counted(path):
+        reads.append(path)
+        return read(path)
+
+    monkeypatch.setattr(dd, "read", counted)
+    monkeypatch.setattr(dd, "canon_texts", lambda: pytest.fail("The unit table needs no canon inventory"))
+    dd.unit_table_held.cache_clear()
+    try:
+        assert dd.unit_table_held()
+        assert dd.unit_table_held()
+        assert reads == [dd.spec_text.own_files() / dd.UNIT_HOME]
+    finally:
+        dd.unit_table_held.cache_clear()
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.parametrize("key, valid", [
     pytest.param(key, valid, marks=[pytest.mark.reads("design-script-test-coverage.md", key), pytest.mark.passes if valid else pytest.mark.reports])

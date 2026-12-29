@@ -532,10 +532,11 @@ def declared_types(text_of):
     FIELD_KEYS.clear()
     FIELD_KEYS.update(FORM_FIELD_KEYS)
     out, raw = [], {}
-    # the canon's declarations first, so a type sharing a canon type's Plural Name is the one reported
+    # Only a declaration with a Plural Name can register a type. The separate
+    # construct check still diagnoses missing fields in every submitted text.
     methodology = scope_folder(CORE_CANON)
     for r, body in sorted(text_of.items(), key=lambda kv: (not kv[0].startswith(methodology), kv[0])):
-        if not read_for_records(r):
+        if "**Plural Name:**" not in body or not read_for_records(r):
             continue
         for line, name, fields, tables, lineage in constructs.declarations(strip_fences(body), sections(body)):
             values = dict((k, v) for _, k, v in fields)
@@ -562,11 +563,13 @@ def declared_types(text_of):
     out += _self_holding_findings(TYPES)
     # the types a fenced `markdown` block declares, read with the canon's, each reaching the block alone
     for r, body in sorted(text_of.items()):
-        if not read_for_records(r):
+        if layout.MARKDOWN_INFO not in body or not read_for_records(r):
             continue
         for start, _, inner in layout.markdown_blocks(body):
             path = block_path(r, start)
             _TEXT_OF[path] = inner
+            if "**Plural Name:**" not in inner:
+                continue
             block_raw = {}
             for line, name, fields, tables, lineage in constructs.declarations(strip_fences(inner), sections(inner)):
                 values = dict((k, v) for _, k, v in fields)
@@ -653,8 +656,11 @@ def closed_set_findings(text_of):
     """A closed set's records sit in the one record section a Values
     cites, a fact's or a field's; another section of its type holding records where they may sit is reported, and so is
     a field whose Values cite the definition of the set's type, since a field naming a member cites the set's section."""
+    # Fact values and second record sections both require a Records field.
+    # A candidate still goes through the ordinary Markdown and field readers.
+    candidates = {r: body for r, body in text_of.items() if "**Records:**" in body}
     out, homes = [], {}
-    for r, body in text_of.items():
+    for r, body in candidates.items():
         if not read_for_records(r):
             continue
         for _, _, d in constructs.fact_records(strip_fences(body), sections(body)):
@@ -671,7 +677,7 @@ def closed_set_findings(text_of):
         if not spec:
             continue
         closed.add(title)
-        for r, body in text_of.items():
+        for r, body in candidates.items():
             if not r.startswith(spec["reach"]):
                 continue
             live = strip_fences(body).split("\n")

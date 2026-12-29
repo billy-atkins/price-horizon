@@ -321,6 +321,9 @@ def live(text, front_matter=False, blank=None):
     """-> the text with each line of a fenced block, its fences among them, blanked to its own length, so a place in it
     is the same place in the text as written; with front_matter, the front matter's lines too. `blank` gives what a
     blanked line becomes, a line of spaces as long unless given."""
+    # Only a fence or an opening front matter delimiter can require blanking.
+    if "```" not in text and "~~~" not in text and not (front_matter and text.lstrip().startswith("---")):
+        return text
     out = []
     for ln in lines(text):
         if ln.kind == FENCED or (front_matter and ln.kind == FRONT_MATTER):

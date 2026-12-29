@@ -4638,7 +4638,6 @@ def _run_checks(text_of, citations=False, draft=False):
     found = [f for f in found if f[1] in text_of]
     # the parts a reference names, read for the Name column's check; the reference's own findings, the audit-specs
     # script's check that a reference to a part matches exactly one part, kept where they are asked for
-    lineage = {path: sections(body) for path, body in setup.items()}
     for r, body in text_of.items():
         for i, line in enumerate(strip_fences(body).split("\n"), 1):
             for m in CITATION.finditer(line):
@@ -4646,7 +4645,7 @@ def _run_checks(text_of, citations=False, draft=False):
                 if " § " not in cite and not cite.startswith("§"):
                     continue
                 path, target, sel = parse_citation(cite, r)
-                if sel is not None and path in lineage and target in lineage[path]:
+                if sel is not None and path in setup and target in sections(setup[path]):
                     record_types.record_citation(sel, path, target, setup, r, i, found if citations else [])
     for r, body in text_of.items():
         construct_findings(r, strip_fences(body), found, sections(body))

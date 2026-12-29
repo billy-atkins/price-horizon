@@ -544,7 +544,7 @@ Each scoped check lists its associated case identities, including an empty list 
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
   - **Name:** fixtures-index-lists-its-folder \
-    **Tests:** the index of the tests' fixture files lists each file standing in the fixtures' folder, and each file it lists stands there \
+    **Tests:** the fixture index lists each fixture file in the folder exactly once. Each listed file stands there. Each entry has a description cell \
     **Reads:**
       - `fixture-files`
 

@@ -1230,10 +1230,11 @@ def index_findings(scope):
     for d in sorted({root / "specs"} | {p for p in (root / "specs").rglob("*") if p.is_dir()}):
         rel_d = d.relative_to(root).as_posix()
         idx = d / "index.md"
-        if not idx.exists():
+        if not idx.is_file():
             found.append((WHERE_A_FILE_GOES, rel_d, 0, "directory has no index.md"))
             continue
-        named = set(re.findall(r'^\|\s*`([^`]+)`', read(idx), re.M))
+        named, problems = spec_text.index_entries(read(idx))
+        found += [(WHERE_A_FILE_GOES, rel_d + "/index.md", 0, problem) for problem in problems]
         present = {c.name + ("/" if c.is_dir() else "") for c in d.iterdir() if c.name != "index.md"}
         found += [(WHERE_A_FILE_GOES, rel_d + "/index.md", 0, f"no row names {n}") for n in sorted(present - named)]
         found += [(WHERE_A_FILE_GOES, rel_d + "/index.md", 0, f"a row names {n}, which is not here") for n in sorted(named - present)]

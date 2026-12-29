@@ -10032,6 +10032,9 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
             continue
         sources = {path for path, scopes in read_by.items() if scopes & reads and
                    (selection is None or selection.includes(method, path))}
+        # An audit uses indexes as evidence for overviews and judges descriptions only when selected.
+        if owed is None and method not in ("Directory summary currency", "Index descriptions"):
+            sources = {p for p in sources if not spec_text.navigation_index(p)}
         if method in ("Ordinals and counts", "Markup", "Glossary terms"):
             obligations[method] = {path for path in sources if path.endswith(".md")}
         elif method == "Agent agnostic":
@@ -10069,7 +10072,12 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
                 root, sources, application_audit=owed is None and APPLICATION_SPECS in scope,
                 applied_review=owed is not None)
         elif method == "Directory summary currency":
-            obligations[method] = search.summary_reading_units(root, sources)
+            obligations[method] = search.summary_reading_units(root, sources, design=owed is not None)
+        elif method == "Index descriptions" and owed is None:
+            obligations[method] = search.index_reading_units(root, sources)
+        elif method == "Whether the home holds the fact":
+            obligations[method] = {
+                item for item in comparisons if owed is not None or not spec_text.navigation_index(item.partition(":")[0])}
         elif method == "Counterpart currency":
             obligations[method] = search.counterpart_reading_units(root, sources)
         elif method == "Scenario coverage":
@@ -10078,8 +10086,6 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
             if code_units is None:
                 code_units = search.code_reading_units(root, sources, full_run)
             obligations[method] = code_units.get(method, sources)
-    if "Whether the home holds the fact" in prescribed_readings(root, scope):
-        obligations["Whether the home holds the fact"] = comparisons
     obligations = {method: items if method == "Scope membership" else instructions_reached(root, items)
                    for method, items in obligations.items()}
     if owed is None:
@@ -10209,6 +10215,8 @@ def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
         if manifest.get("scope") != scope:
             return ["self-review assignment scope differs from its units"]
     if base and audit:
+        if not code:
+            return ["targeted specifications audits require the saved reader judgments"]
         # a targeted run's assignment: its scope is the change since its Base Revision, read again here, the files
         # a full code audit it names read as they stand left to that audit, as the assignment left them
         try:
@@ -10216,7 +10224,7 @@ def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
             if left_to:
                 earlier = json.loads((root / left_to).with_suffix(".assignment.json").read_text(encoding="utf-8"))
                 judged = set(revision_paths(root)) - set(files_at(root, earlier.get("revision") or ""))
-            changed, cases_scope, targeted = targeted_readings(root, base, code, judged)
+            changed, cases_scope, targeted = targeted_code_readings(root, base, judged)
         except (ValueError, OSError, search.CannotSearch, search.MissingRequirements) as error:
             return ["cannot establish required evidence: " + str(error)]
         scope = changed
@@ -10711,25 +10719,20 @@ def rule_comparisons(root, edits, prescribed, code):
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
-def targeted_readings(root, base, code=False, judged=None):
-    """-> (the change's files, the required sub-scopes, {reading audit: its judgments}) of a targeted run reading the
-    change since `base`. Every check reads alike: each part the change wrote, with the zoom-out's reach from it, and
-    the instruction to read, where the check's method compares a unit with other places, its matches around and up,
-    one judgment to a section its matches fall in. A changed source of a check has a judgment of its own. Every
-    reading check's judgment names the units the apply rewrote, its change since the revision its first targeted run
-    read, the boundary of its findings for an older breach.
-
-    `judged` lists files with unchanged evidence from the apply's full code audit."""
+def targeted_code_readings(root, base, judged=None):
+    """Return changed code paths, required sub-scopes and judgments for a targeted code audit.
+    Zoom out from changes since `base` except where the apply's full code audit already judged the file.
+    Units rewritten since the start of the apply set the boundary for older breaches."""
     import search
     tree = scope_tree(root)
     edits = {}
     changes, replaced = change_since(root, base, edits)
-    changes = {p: l for p, l in changes.items() if (CODE in tree.read_by(p)) == code}
+    changes = {p: lines for p, lines in changes.items() if CODE in tree.read_by(p)}
     rewritten = rewritten_units(root, changes)
     origin = apply_origin(root, base)
     if origin != base:
         whole, _ = change_since(root, origin)
-        whole = {p: l for p, l in whole.items() if (CODE in tree.read_by(p)) == code}
+        whole = {p: lines for p, lines in whole.items() if CODE in tree.read_by(p)}
         applied = rewritten_units(root, whole)
     else:
         whole, applied = changes, rewritten
@@ -10738,14 +10741,14 @@ def targeted_readings(root, base, code=False, judged=None):
     paths = sorted(changes)
     # the required sub-scopes of the design's audit, those the apply's whole change lies in
     required = sorted({s for p in sorted(set(paths) | set(whole)) for s in tree.sub_scopes_of(p)
-                       if s in run_sub_scopes() or (code and s == CODE)})
+                       if s in run_sub_scopes() or s == CODE})
     prescribed = prescribed_readings(root, required) if required else {}
     judged = set(judged or ())
-    reach = search.zoom_out_reach(root, {p: l for p, l in changes.items() if p not in judged}, code=code, replaced=replaced)
+    reach = search.zoom_out_reach(root, {p: l for p, l in changes.items() if p not in judged}, code=True, replaced=replaced)
     compare = (" -> where the check's method compares a unit with other places, its matches by citation, by terms "
                "and by meaning, each read around and up and no further, one judgment to a section its matches fall in")
     alone = " -> its change alone, read against what it replaced: a full code audit judged the unit as it stands"
-    reads_a_change = change_reading_checks(root, code)
+    reads_a_change = change_reading_checks(root, code=True)
     judgments = {"Scope membership": set(paths)}
     for method, reads in prescribed.items():
         judgments[method] = {"%s:%d-%d%s%s" % (p, a, b, compare, boundary) for p, lines in reach.items()
@@ -10753,7 +10756,7 @@ def targeted_readings(root, base, code=False, judged=None):
         if method in reads_a_change:
             judgments[method] |= {"%s:%d-%d%s%s" % (p, a, b, alone, boundary) for p, spans in rewritten.items()
                                   if p in judged and tree.read_by(p) & reads for a, b in spans}
-    judgments.update(rule_comparisons(root, edits, prescribed, code))
+    judgments.update(rule_comparisons(root, edits, prescribed, code=True))
     return paths, required, judgments
 
 
@@ -10814,7 +10817,7 @@ def prepare_audit_assignment(root, report_path, base=None, full_run=None):
                 if earlier.get("base revision") or not kept_copy(root, earlier.get("revision") or ""):
                     raise ValueError("no full code audit's run and kept copy stand at " + accounted)
                 judged = set(revision_paths(root)) - set(files_at(root, earlier["revision"]))
-            scope, cases_scope, judgments = targeted_readings(root, base, True, judged)
+            scope, cases_scope, judgments = targeted_code_readings(root, base, judged)
             if not scope:
                 print("no change since " + base)
                 return 1
@@ -11376,7 +11379,8 @@ def unit_table_held(body=None):
     lie; raises CanonTableError where the table names a place text_units does not carry out, leaves out one it does,
     or gives a place a unit other than the one text_units carries out, so the code holds no reading of the table of
     its own."""
-    body = (section_at_level(canon_texts()[UNIT_HOME], "A Unit", 5) or "") if body is None else body
+    if body is None:
+        body = section_at_level(read(spec_text.own_files() / UNIT_HOME), "A Unit", 5) or ""
     for _, kind, fields, tables, _ in constructs.declarations(body, {}):
         if kind == "Decision Table" and tables:
             values = {key: value for _, key, value in fields}
@@ -13819,8 +13823,6 @@ def tests_folder_problems(root, rows):
     last two unread."""
     from spec_text import FIXTURES_INDEX
     folder, out = Path(root) / TEST_FOLDER, []
-    if not folder.is_dir():
-        return out
     standing = sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     out += [(TEST_NO_INSTRUCTIONS_RULE, "%s carries the name of an agent instructions file" % rel_to(p, root))
             for p in standing if p.name.lower() == INSTRUCTIONS_NAME.lower()]
@@ -13834,13 +13836,14 @@ def tests_folder_problems(root, rows):
             out += [(TEST_CANON_NAMED_RULE, "%s line %d names the canon outside a spec annotation: %s" % (rel, n, line.strip()))
                     for n, line in code_checks.canon_named_outside_an_annotation(rel, read(p), canon)]
     files = sorted(p.relative_to(fixtures).as_posix() for p in standing if fixtures in p.parents and p != index)
-    if not files and not index.is_file():
-        return out
-    listed = re.findall(r"^\|\s*`([^`]+)`\s*\|", read(index), re.M) if index.is_file() else []
-    if not index.is_file():
+    listed = set()
+    if index.is_file():
+        listed, problems = spec_text.index_entries(read(index))
+        out += [(TEST_INDEX_RULE, f"{FIXTURES}/{FIXTURES_INDEX} {problem}") for problem in problems]
+    elif files:
         out.append((TEST_INDEX_RULE, "%s holds no %s" % (FIXTURES, FIXTURES_INDEX)))
     out += [(TEST_INDEX_RULE, "%s/%s does not list %s, which stands in its folder" % (FIXTURES, FIXTURES_INDEX, f)) for f in files if f not in listed]
-    out += [(TEST_INDEX_RULE, "%s/%s lists %s, which does not stand in its folder" % (FIXTURES, FIXTURES_INDEX, f)) for f in listed if f not in files]
+    out += [(TEST_INDEX_RULE, "%s/%s lists %s, which does not stand in its folder" % (FIXTURES, FIXTURES_INDEX, f)) for f in sorted(listed) if f not in files]
     held = {}
     for f in files:
         rel = "%s/%s" % (FIXTURES, f)

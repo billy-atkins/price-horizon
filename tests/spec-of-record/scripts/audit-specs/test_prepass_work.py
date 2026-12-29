@@ -3,7 +3,49 @@ from collections import Counter
 
 import pytest
 
-from audit_set import constructs, scope, spec_checks, spec_text
+from audit_set import citation_links, constructs, record_types, scope, spec_checks, spec_text
+
+
+@pytest.mark.reads("audit-citation-links.md", "harbor-readme-citing-bare")
+@pytest.mark.parametrize("key", [
+    "harbor-readme-citing-bare",
+    pytest.param("harbor-readme-citing-by-link", marks=pytest.mark.reads("audit-citation-links.md", "harbor-readme-citing-by-link")),
+])
+def test_stripping_an_ordinary_link_needs_no_block_parse(fixtures, monkeypatch, key):
+    def unexpected(text):
+        pytest.fail("reading blocks for a file without fences or front matter")
+
+    monkeypatch.setattr(citation_links.reading, "lines", unexpected)
+    assert citation_links.strip(fixtures[key]) == fixtures["harbor-readme-citing-bare"]
+
+
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-citation-links.md", key))
+    for key in ("harbor-citation-in-front-matter", "harbor-citation-in-a-quotation")
+])
+def test_only_the_live_citation_loses_its_link(fixtures, key):
+    body = fixtures[key]
+    lines = citation_links.strip(body).splitlines()
+    assert lines[:4] == body.splitlines()[:4]
+    assert lines[4:] == ["`docs/tides.md § Springs`"]
+
+
+@pytest.mark.reads("audit-citation-links.md", "harbor-tides", "harbor-readme-citing-bare")
+def test_unused_setup_text_needs_no_record_or_citation_scan(fixtures, monkeypatch):
+    body = fixtures["harbor-tides"]
+    canon = dict(spec_text.canon_texts(), **{"specs/tides.md": body})
+    monkeypatch.setattr(spec_text, "canon_texts", lambda: canon)
+
+    def observe(fn):
+        def read(text):
+            assert text != body, "scanned a setup file without records, types or a keyed reference"
+            return fn(text)
+        return read
+
+    for module in (record_types, spec_text):
+        monkeypatch.setattr(module, "sections", observe(module.sections))
+    found, warned, _ = constructs.run_checks({"README.md": fixtures["harbor-readme-citing-bare"]}, citations=True)
+    assert not found and not warned
 
 
 @pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")

@@ -236,6 +236,15 @@ def test_tests_folder_in_order_passes(fixtures, work):
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+def test_a_declared_fixture_is_missing_when_the_folder_is_absent(work):
+    found = dd.tests_folder_problems(work, QUAY_READ)
+    assert found == [(dd.TEST_CHECKS % "each-fixture-read-by-a-test",
+                      "scripts/guide/test_x.py::test_the_quay_is_named names the fixture quay-line of guide.md, which does not stand")]
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
