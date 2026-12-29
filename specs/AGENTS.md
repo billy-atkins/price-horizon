@@ -221,7 +221,9 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 
     **Carried Out By:**
       - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
       - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
 
     **Unit:** per change
 

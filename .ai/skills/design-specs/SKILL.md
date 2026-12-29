@@ -38,7 +38,7 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 ### Frame the change
 
-Declare the design's Scope before any file is edited, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has the Scope declared. The Scope settles which instruction file you read, by `§ Workflow § Fork on the kind of specification`. Read that instruction file here, since its steps join this Workflow's from this step on.
+Declare the design's Scope before any file is edited, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has the Scope declared. The Scope settles which instruction file you read, by `§ Workflow § Fork on the kind of specification`. Read it now. At each step below, carry out the instructions for that step alongside this Workflow.
 
 Agree on the goals by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing on the Goals`.
 
@@ -63,7 +63,7 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 ### Fork on the kind of specification
 
-Every design declares a Scope, and this skill forks on it, as `specs/AGENTS.md § Writing specs` has it. An instruction file holds the steps only its kind of change owes. Its steps stand in the order the Workflow reaches the last step each joins. Each names the step it joins or, where it decides and writes, the deciding step and the writing step. A Refactor and Refine cycle (`specs/methodology/glossary/glossary.md`) also reads `.ai/skills/design-specs/references/refactor-and-refine-existing-specs.md`.
+Every design declares a Scope, and this skill forks on it, as `specs/AGENTS.md § Writing specs` has it. An instruction file holds the steps only its kind of change owes. Its instructions follow this Workflow from top to bottom. Each names the step it joins. A task spanning planning and application has separate instructions for deciding what to change and for writing it. A Refactor and Refine cycle (`specs/methodology/glossary/glossary.md`) also reads `.ai/skills/design-specs/references/refactor-and-refine-existing-specs.md`.
 
 #### Which Instruction File a Design Reads
 
@@ -117,6 +117,10 @@ Read fresh each file anything is compressed from, as `specs/methodology/design-w
 Research each step's reach, and rest the step on what the research found, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Drafting a Step` has it.
 
 ### State each step as its outcome
+
+`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync` says what is kept in sync with a change.
+
+As you state a step, research each passage and diagram restating what it changes, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep` has research handed off. Take in what the research reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Name each such place in the step's What, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On` has an area named.
 
 Write each step, its Objectives and the Drafts it owes by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Drafting a Step`. A step's Draft holds text, so choose that text's form by `specs/methodology/modeling-constructs.md § When to Use Which` as you draft it.
 
@@ -175,11 +179,7 @@ Refer to a section as `specs/methodology/sourcing-and-citation/writing-a-referen
 
 ### Synchronize whatever restates what you changed
 
-`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync` says what is kept in sync with a change. This step decides at `§ Workflow § State each step as its outcome` and writes at the apply.
-
-As you state a step, research each passage and diagram restating what it changes, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep` has research handed off. Take in what the research reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Name each such place in the step's What, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On` has an area named.
-
-At the apply, bring each such place in sync with the text you wrote. The references back in the sections you changed name the diagrams to check again (`specs/methodology/diagrams.md § Diagrams`). Draw or render a diagram through `.ai/skills/author-mermaid-diagram/`, as `specs/methodology/diagrams.md § Diagrams` has it. Check it again as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has it checked, from its source and from its render.
+Update the passages and diagrams identified at `§ Workflow § State each step as its outcome` to match the applied change. The references back in the sections you changed name the diagrams to check again (`specs/methodology/diagrams.md § Diagrams`). Draw or render a diagram through `.ai/skills/author-mermaid-diagram/`, as `specs/methodology/diagrams.md § Diagrams` has it. Check it again as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has it checked, from its source and from its render.
 
 Once the steps are written, settle the `index.md` rows as `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles` has them settled. For each cold agent that section calls for:
 - Give it the brief `specs/methodology/design-workflow/cold-agent-briefs.md § A Summary Brief` holds, its blanks filled. The output of `--show-index-rows <design-document>` gives its Entries.

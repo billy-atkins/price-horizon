@@ -37,7 +37,7 @@ These are the steps a change to the application specs owes beyond the Workflow o
 
 **Establish the project's structure.** During `.ai/skills/design-specs/SKILL.md § Workflow § Write the text in the form the rules give it`, establish the shared files first when deriving specs from code. Fill gaps in the stack under `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`. Fill gaps in the environment descriptions under `specs/methodology/spec-placement/environments.md § Environments`. Record the approved arrangement under `specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure`. Extend the mapping to projects and tests as each slice establishes more.
 
-**Describe the project's authoring choices.** When creating or revising the technical stack, follow `specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills`, even for a change to a task description alone. Read the whole stack across its files as a new reader would.
+**Describe the project's authoring choices.** Within `.ai/skills/design-specs/SKILL.md § Workflow § Write the text in the form the rules give it`, follow `specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills` when creating or revising the technical stack, even for a change to a task description alone. Read the whole stack across its files as a new reader would.
 
 **Check for an existing open question.** During `.ai/skills/design-specs/SKILL.md § Workflow § Write the text in the form the rules give it`, check whether the question about intent is already recorded before applying `specs/methodology/spec-placement/open-question.md § Open Question`.
 
