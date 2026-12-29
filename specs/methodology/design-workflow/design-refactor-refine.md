@@ -1152,7 +1152,7 @@ Calls the builder makes on its own recommendation:
 | the sift of a review observation | each review observation a review or an audit reports, and each issue the builder notices outside a check. The sift keeps in the design each one the user should be made aware of | [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts`](/specs/methodology/working-files/checks-report/settlement.md#sifts) has one sifted |
 | the revision of what an agreement decided | an agreement that breaks no rule, where the change serves the goals better than what the agreement decided | [`specs/methodology/working-files/steering-decision.md § Steering Decision § Revisiting a Steer § What Becomes of a Steer Pressed On`](/specs/methodology/working-files/steering-decision.md#what-becomes-of-a-steer-pressed-on) has it made |
 | where an area goes | each area the user's calls leave to the builder | [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame) has an area placed |
-| where a passage sits and how it reads | the file and section a passage goes in, its wording, its construct, and how a moved reference reads. What the passage states is no part of the call | the rules on writing specs that [`specs/AGENTS.md § Writing specs`](/specs/AGENTS.md#writing-specs) indexes have it written |
+| where a passage sits and how it reads | the file and section a passage goes in, its wording, its construct, and how a moved reference reads. What the passage states is no part of the call | the builder follows the rules cited by the writing procedure for that work ([`specs/AGENTS.md § Writing specs`](/specs/AGENTS.md#writing-specs)) |
 
 #### A Recommendation Changing a Goal
 

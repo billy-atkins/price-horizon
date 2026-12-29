@@ -22,7 +22,6 @@ Each directory's own `index.md` lists what the directory holds. [`specs/methodol
 - the constitutional principles, above every other rule of Spec of Record;
 - the skill each piece of work is sent to, whether the work changes a file or checks one;
 - the rule that every design declares a Scope, which bounds its change;
-- an index that finds a rule mid-step;
 - the rule that what a change reaches is kept in sync with it.
 
 **[`specs/methodology/`](/specs/methodology).** The rules for writing a specification here, and for the code the specs govern. They include the workflow that takes a change through its design, its reviews and its approval: who makes each check, how findings are settled and who decides each fix ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)). A small fix of low risk that decides nothing new may skip the workflow once the user approves it as a direct edit ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits)). Code that carries out or checks a spec takes no direct edit ([`specs/methodology/code.md § Changing Code § The Route of a Change`](/specs/methodology/code.md#the-route-of-a-change)). The methodology's overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), describes how its rules fit together, with the skills carrying them out.
