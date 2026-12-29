@@ -102,7 +102,7 @@ If a fact has a home, cite it as `specs/methodology/sourcing-and-citation/one-ho
 
 `specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` decides index versus architecture versus detail. `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` decides which file and which folder, whether content standing alone takes a file of its own, and where the file's row sits in its directory's `index.md`. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` says how the domain new product content belongs to is found. `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain § Home of New Product Content` decides the file the content goes in. `specs/methodology/spec-placement/product-module.md § A Product Module` gives the product module that follows from the domain.
 
-Before the design plans a new section, file, domain or notation, hold it to `§ Never propose structure before proving the existing structure fails`.
+Before the design adds any structure or mechanism, hold it to `§ Never propose structure before proving the existing structure fails`.
 
 ### Record what the specs rely on but have not decided
 
@@ -132,11 +132,11 @@ Hand anything the script cannot decide to a cold agent, by `specs/methodology/de
 
 Take the design through `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Design Through Its Reviews`, state by state. Some of its states take a step of their own:
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § The Builder's Own Findings`, for what your pass or your self-review finds.
-- `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Round's Settling`, once a review hands its report back.
+- Take in a review's report under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Settle it under `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Round's Settling`.
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Report's Stamp and Its Entry`, as the settling of each check ends.
 - `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Asking for Approval`, at awaiting approval.
 
-At your self-review, ask too whether each new section, file, domain or notation the plan adds passes `§ Never propose structure before proving the existing structure fails`.
+At your self-review, test every addition, including each fix, under `§ Never propose structure before proving the existing structure fails`.
 
 ### Write the text in the form the rules give it
 
@@ -219,9 +219,9 @@ An overview, a diagram and any passage saying in its own words what another says
 
 ## Never propose structure before proving the existing structure fails
 
-New sections, new files, new domains, new notation. Each is expensive, hard to remove later, and the most satisfying thing to write. That is how a Rube Goldberg machine gets built where the aim is elegance (`specs/methodology/glossary/glossary.md`).
+Before proposing a new section, file, domain or notation, name the existing home for the content and say why it cannot hold it. Apply the same test to a new mechanism, including a state, field, flag, check or step. Name the closest thing already doing the work and the requirement it cannot meet. If you cannot name one, look again.
 
-Before proposing any, name the existing home that would have to receive the content, and say why it cannot. If you cannot name one, you have not looked hard enough. A proposal that starts from new structure and reasons toward it will always find the reasoning. The self-review of `§ Workflow § Refactor and refine, then the reviews and the approval` checks that the design says so of each new structure it plans.
+`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal` applies even to a fix. Apply `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Refactor` to the working draft. `§ Workflow § Refactor and refine, then the reviews and the approval` checks each addition against this test.
 
 **Reference Key:** Source \
 **Required:** Test

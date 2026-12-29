@@ -30,7 +30,7 @@ The records sit in a report's Findings:
 | Description | false | true | | text | the finding, or the observation |
 | Evidence | false | where its Verdict is not a review observation | | a list of [`§ Report Evidence`](#report-evidence) | its evidence |
 | Rationale | false | true | | text | what goes wrong in the work if it is left, or why it was dropped, set aside, set apart or found not caused |
-| Possible Fix | false | where its Verdict is a mark | | [`§ Possible Fix`](#possible-fix) | its possible fix, in the form [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) gives it |
+| Possible Fix | false | where its Verdict is a mark | | [`§ Possible Fix`](#possible-fix) | its possible fix |
 | Lies In | false | where its Verdict is a mark and the report lies over applied work | | [`§ Where a Finding Lies`](#where-a-finding-lies) | where it lies, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding |
 | Audit Findings | false | where the report is an audit's triage and its Verdict is not a review observation | | text | the findings of the audit run's report it stands for, a list, each named as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) has a run's finding named |
 | Lands On | false | false | none | text | the earlier change of the design's current major version it lands on, as its writer traces it, referred to as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has a Lands On refer to one |
@@ -51,7 +51,7 @@ A piece of a finding's evidence. The records sit in a Finding's Evidence:
 
 ## Possible Fix
 
-A finding's possible fix, in a form [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) gives. Its record sits in a Finding's Possible Fix:
+This record sits in a Finding's Possible Fix field.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Possible Fixes \
