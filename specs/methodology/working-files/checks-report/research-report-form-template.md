@@ -9,7 +9,7 @@
 
 **Design Version:** {the version of the design the check read, as the design's header gave it when the check began, or `0.1.0` where the header leaves it out ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Reads:**
-  - {the Spec of Record address of a place the check read, one to an item, or `none` alone where it read nothing ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
+  - {the Spec of Record address of a place the check read, one to an item, or `none` alone where it read nothing. A passage read only in support of a verdict goes in that verdict's Context and not here ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
 
 **Research Scope:** {the scope the brief gives, `initial sweep` or `focused research`, written without the backticks ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Assignments:**
@@ -85,7 +85,7 @@
 
 ## Change Comparisons
 
-{Keep this section only for comparisons made under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison). Remove this note.}
+{Keep this section only for comparisons the builder asked for, made under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison). Remove this note.}
 
 **Records:**
   - **Comparison:** {the assigned key under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison)} \
@@ -100,7 +100,7 @@
         **Claim:** {what the reader must establish ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#question-for-reading))}
 
     **Interrupted Questions:**
-      - **Earlier:** {omit Interrupted Questions unless replacing unfinished work. Give the earlier question’s full reference or its direct assignment key under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#interrupted-question)} \
+      - **Earlier:** {omit Interrupted Questions, which only reports written while a change interrupted an assignment hold. There, the earlier question's full reference or its direct assignment key under [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#interrupted-question)} \
         **Current:**
           - {a current question key or `none` ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Interrupted Question`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#interrupted-question))}
 

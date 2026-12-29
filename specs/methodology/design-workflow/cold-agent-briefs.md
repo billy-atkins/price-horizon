@@ -42,7 +42,7 @@ Work in the order of the list:
 - Read .ai/skills/search-spec-of-record-scope/ for the purposes of the search kinds.
 - Choose targets under specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks.
 - Do the research under specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research. Keep to the part specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: a judgment the builder hands off] gives you in it.
-- Judge each change under specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research.
+- Make each comparison assigned to you, and no other, under specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research.
 - Write the report from specs/methodology/working-files/checks-report/research-report-form-template.md, writing only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part gives the cold agent, and check them as that section has them checked before handing the report back.
 ```
 

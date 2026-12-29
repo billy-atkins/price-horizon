@@ -437,12 +437,6 @@ def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures,
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("report, notes, said, rule", [
-    # the Search by terms, run over the files as they stand, gives the notes naming the quay
-    pytest.param("research-taken-up-searching-both-ways", "walkers-notes",
-     "Search ferry-times-by-terms of %s gives `docs/notes.md`, which no binding research report's Read Assessment's Area covers" % RESEARCH,
-         "research-covers-its-matches", marks=[pytest.mark.reports("--check-design", "research-covers-its-matches"),
-         pytest.mark.reads("design-script-pages.md", "walkers-notes"),
-         pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")]),
     pytest.param("research-searching-both-ways-narrowed-to-the-guide", "notes-citing-nothing",
      "the Searches by terms naming the goal %s were narrowed to paths that together leave out" % GOAL,
          "goals-searched-over-the-sweeps-bound", marks=[pytest.mark.reports("--check-design", "goals-searched-over-the-sweeps-bound"),
@@ -463,6 +457,20 @@ def test_research_leaving_a_place_or_a_file_out_is_reported(fixtures, work, monk
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 1
     out = capsys.readouterr().out
     assert "== check-design " + NAME in out and said in out and "[Name: %s]" % rule in out and kept(root) == before
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.passes("--check-design", "research-covers-its-matches")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
+@pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
+def test_match_first_appearing_after_its_search_is_told_and_owes_no_reading(fixtures, work, monkeypatch, capsys, ferry_ranking):
+    root = researched(work, fixtures, "research-taken-up-searching-both-ways", "walkers-notes")
+    assert acted(monkeypatch, root, dd.check_design, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "for the builder to judge: `docs/notes.md` now matches Search ferry-times-by-terms of %s" % RESEARCH in out
 
 
 APPLICATION_FILE = "specs/application/ferry.md"

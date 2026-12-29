@@ -314,16 +314,16 @@ def test_drafted_admission_is_the_one_the_frame_verifies(fixtures, work, monkeyp
 
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
-@pytest.mark.reports("--draft-admissions", CARRIED)
+@pytest.mark.passes("--draft-admissions", CARRIED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide-with-new-timetable")
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdict")
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
-def test_area_whose_text_changed_is_left_for_research(fixtures, work, monkeypatch, capsys):
+def test_area_whose_text_changed_is_carried_forward(fixtures, work, monkeypatch, capsys):
     root, *_ = ferry_admission(fixtures, work, monkeypatch, "direct-original-ferry-verdict", "direct-ferry-verdict-admission")
     (root / "docs/guide.md").write_text(fixtures["island-guide-with-new-timetable"], encoding="utf-8")
     status = acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs"])
     out = capsys.readouterr().out
-    assert status == 1 and "0 verdicts" in out and "changed evidence" in out and "1 left for research" in out
+    assert status == 0 and "1 verdict and" in out and "0 left for research" in out
 
 
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
@@ -497,13 +497,12 @@ def test_answers_split_and_merged_by_their_links_are_verified(fixtures, work, mo
 
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
-@pytest.mark.reports(CARRIED)
+@pytest.mark.passes(CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdicts-on-two-goals")
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
-def test_answer_whose_search_gives_its_place_no_more_is_withdrawn_alone(fixtures, work, monkeypatch):
+def test_answer_whose_search_gives_its_place_no_more_is_kept(fixtures, work, monkeypatch):
     evidence, issues, decided, whole = split_and_merged(fixtures, work, monkeypatch, found=False)
-    assert len(issues) == 1 and "fares" in issues[0] and evidence == whole
-    assert [question for question, decision in decided if decision != "verified"] == ["fares"]
+    assert not issues and evidence == whole and [decision for _, decision in decided] == ["verified"] * 3
 
 
 def sealed_ferry(work, fixtures, monkeypatch):
@@ -546,7 +545,7 @@ def test_approval_keeps_its_reading_while_live_research_compares_the_edit(fixtur
         assert not frozen.gaps and [a.path for a in frozen.history.effective()] == [reports[0][0]]
         live = dd.checked_work(root / DESIGN, text, plan, reports, ctx)
         answer, = frozen.history.effective()
-        assert live.unavailable == {answer.identity()}
+        assert not live.gaps and [a.identity() for a in live.history.effective()] == [answer.identity()]
         assert sorted((t["Goal"], t["Area"], t["Source"]) for t in live.tasks.values()) == sorted(
             (answer.goal, dd.cite(answer.area), source) for source in ("none", answer.source()))
         assert set(live.changes) == {task["Change"] for task in live.tasks.values()}
@@ -573,4 +572,5 @@ def test_approval_requires_the_protected_inputs(fixtures, work, monkeypatch, pro
             dd.checked_work(root / DESIGN, text, plan, reports, ctx, frozen=True)
     else:
         state = dd.checked_work(root / DESIGN, text, plan, reports, ctx, frozen=True)
-        assert state.gaps and state.unavailable
+        # the answer stands, and the builder is told that its evidence is lost
+        assert not state.gaps and any("cannot be recovered" in note for note in state.notes)
