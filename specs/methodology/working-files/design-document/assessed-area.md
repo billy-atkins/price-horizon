@@ -81,7 +81,7 @@ Judge the original answers independently under [`§ Assessed Area § Research Ca
 
 An earlier verdict is a verdict the original report gave at one area for the original goal, a `none` among them.
 
-**How it is derived.** The script rebuilds each link from the original reports, files and search requests. It keeps the inspection by goal and place in [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder). During the apply, inspection shows the frozen approval and a separate live view of assignments and gaps. The script refuses a missing or corrupt approval basis or protected report. Missing evidence for one answer leaves that question open.
+**How it is derived.** The script rebuilds each link from the original reports, files and search requests. It keeps the inspection by goal and place in [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder). During the apply, inspection shows the frozen approval and a separate live view of assignments and gaps. The script refuses a missing or corrupt approval basis or protected report. Where the evidence of one answer is missing, the script tells the builder, who judges whether the answer still holds.
 
 **What is left to research.** Use the Gap condition in [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict) for each question. Apply replacements under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
@@ -152,13 +152,13 @@ The builder's admission of one earlier search into a rebuilt frame. Its records 
 Consider the answers still in effect at the end of the earlier version, separately for each question. Omit an answer already superseded for that question. A later answer to a different question at the same area and goal leaves the earlier one in effect. Decide what each answer contributes by the following questions.
 - **Surviving goal?** Whether an agreed goal of the current major version carries the question of the verdict's goal.
 - **Eligible source?** Whether it is the latest answer to that question at its original area and goal and has an intact source. A later comparison can preserve that source without giving a new verdict.
-- **Established basis?** Whether the question, its attribution, the searched scope and the evidence still support this answer through each change under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). Use the last verified grounds for the linked question, keeping its original goal distinct from the current one.
+- **Still holds?** Whether the builder judges that the answer still holds for the current goal, under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](/specs/methodology/design-workflow/design-refactor-refine.md#what-a-change-reaches-in-the-research). Keep the question's original goal distinct from the current one.
 - **Gap?** Whether any question still due for this state remains unanswered after considering current and admitted answers together. Include unresolved interruptions even at a place either covers.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Surviving goal?, Eligible source?, Established basis?, Gap?
+**Conditions:** Surviving goal?, Eligible source?, Still holds?, Gap?
 
-| Surviving goal? | Eligible source? | Established basis? | Gap? | Due |
+| Surviving goal? | Eligible source? | Still holds? | Gap? | Due |
 |---|---|---|---|---|
 | false | - | - | - | nothing: the verdict is carried no further |
 | true | false | - | - | research of the question |
