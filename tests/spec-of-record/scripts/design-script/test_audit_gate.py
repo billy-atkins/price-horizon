@@ -3,6 +3,7 @@ import pytest
 
 from design_script_set import (CODE_RUN, DESIGN, SPECS_RUN, TRIAGE, acted, audit_response, design_documents as dd,
                                held, project, reader_run, request_audit)
+import spec_text
 
 NEXT_CODE = ".ai/tmp/audit-spec-implementation/next.md"
 FERRY = ".ai/tmp/audit-specs/ferry.md"
@@ -65,7 +66,7 @@ def gate(root, monkeypatch, capsys, *due):
 ])
 def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, monkeypatch, capsys, stage):
     root = both_owed(work, fixtures, monkeypatch,
-                     baseline={READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+                     baseline={READINGS: spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     logged(root, monkeypatch, BYPASS_SPECS)
     if stage != "absent":
         logged(root, monkeypatch, CODE)
@@ -86,7 +87,7 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, 
 def test_a_code_audits_assignment_starts_its_reports_inventory(fixtures, work, monkeypatch):
     import json
     root = both_owed(work, fixtures, monkeypatch,
-                     baseline={READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+                     baseline={READINGS: spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     assert dd.prepare_audit_assignment(root, root / CODE_RUN) == 0
     assigned = json.loads((root / CODE_RUN).with_suffix(".assignment.json").read_text(encoding="utf-8"))
     inventory = dd.section((root / CODE_RUN).read_text(encoding="utf-8"), "Check Inventory").strip()
@@ -98,7 +99,7 @@ def specs_run_started(work, fixtures, monkeypatch):
     """-> (the project's root, the specs audit's run), its shares packed and no answer joined."""
     import audit_run
     root = both_owed(work, fixtures, monkeypatch,
-                     baseline={READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
+                     baseline={READINGS: spec_text.READING_CHECKS, **LIMITS})
     logged(root, monkeypatch, BYPASS_CODE, SPECS)
     audit_run.start(root, SPECS_RUN, ["documentation"])
     return root, audit_run.Run(root, root / SPECS_RUN)
@@ -137,7 +138,7 @@ def handed_back_unfinished(work, fixtures, monkeypatch, *entries):
     """-> the root of a project whose specs audit is handed back with one judgment unanswered, each entry given then
     logged."""
     root = both_owed(work, fixtures, monkeypatch,
-                     baseline={"ferry-targeted-catalog": dd.spec_text.READING_CHECKS, **LIMITS})
+                     baseline={"ferry-targeted-catalog": spec_text.READING_CHECKS, **LIMITS})
     logged(root, monkeypatch, BYPASS_CODE, SPECS)
     reader_run(root, SPECS_RUN, left=1)
     logged(root, monkeypatch, audit_response("audit-completed"), *entries)
@@ -291,7 +292,7 @@ def test_audits_never_requested_are_answered_by_their_bypass(fixtures, work, mon
 def code_failed_after_specs(work, fixtures, monkeypatch):
     """-> the root of a project whose specs audit is handed back and whose code audit then failed."""
     root = both_owed(work, fixtures, monkeypatch,
-                     baseline={READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
+                     baseline={READINGS: spec_text.READING_CHECKS, **LIMITS})
     logged(root, monkeypatch, CODE, SPECS)
     reader_run(root, SPECS_RUN)
     logged(root, monkeypatch, audit_response("audit-completed", 2), audit_response("audit-failed"))
@@ -328,7 +329,7 @@ def test_triage_of_one_audit_leaves_its_peers_failure_alone_due(fixtures, work, 
 def full_code_audit_triaged(work, fixtures, monkeypatch):
     """-> the root of a project whose full code audit is triaged and whose specs audit is bypassed."""
     root = both_owed(work, fixtures, monkeypatch,
-                     baseline={READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+                     baseline={READINGS: spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     logged(root, monkeypatch, CODE)
     run = root / CODE_RUN
     if dd.prepare_audit_assignment(root, run):
@@ -380,7 +381,7 @@ def code_retry_failed(work, fixtures, monkeypatch, *entries):
     """-> the root of a project whose specs audit is triaged, whose code audit failed and whose retry of it failed too,
     each entry given then logged."""
     root = both_owed(work, fixtures, monkeypatch, SETTLED,
-                     baseline={READINGS: dd.spec_text.READING_CHECKS, **LIMITS, "ferry-coverage-triage": TRIAGE})
+                     baseline={READINGS: spec_text.READING_CHECKS, **LIMITS, "ferry-coverage-triage": TRIAGE})
     reader_run(root, FERRY)
     logged(root, monkeypatch, CODE, audit_response("audit-failed", 2), request_audit("code", NEXT_CODE),
            audit_response("audit-failed", 3), *entries)

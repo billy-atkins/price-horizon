@@ -8,6 +8,7 @@ import pytest
 
 from design_script_set import (GUIDE_SET, TEST_FOLDER, TEST_FIXTURES, TEST_RUN, acted, design_documents as dd, held, make_test_set,
                                project, spec_text)
+import record_types
 
 BREAD = ".ai/skills/bake-bread/scripts/"
 SHAPING = "specs/methodology/loaves.md § Shaping"
@@ -356,7 +357,7 @@ def test_headed_fixture_file_reports_the_source_line(fixtures, key, location, re
 ])
 def test_a_citation_requires_a_sound_collection_even_for_a_well_formed_record(fixtures, key, selector, resolves):
     found = []
-    dd.record_types.record_citation("Fixture: " + selector, "quay.md", "Test Fixtures",
+    record_types.record_citation("Fixture: " + selector, "quay.md", "Test Fixtures",
                                     {"quay.md": fixtures[key]}, "guide.md", 1, found)
     assert [message for _, _, _, message in found] == (
         [] if resolves else [f"a record reference matches 0 records: § Test Fixtures [Fixture: {selector}]"])

@@ -12,6 +12,11 @@ import pytest
 
 from search_set import (Asking, end_tree, live, project, run_record, search, slow, suspend,
                         until)
+import search._clients as search_clients
+import search._launch as search_launch
+import search._records as search_records
+import search._snapshot as search_snapshot
+import search._transport as search_transport
 
 pytestmark = pytest.mark.reads("search-heron-project.md", "heron-spec")
 # a pattern taking a moment over each copy of the long run, so over three hundred it runs some seconds while the
@@ -87,8 +92,8 @@ def test_a_search_bringing_down_each_process_that_runs_it_stops_after_tries_sayi
     finally:
         killing.stopped = True
         killing.join()
-    assert isinstance(longer.error, search.NotServed) and "was lost %d times while it ran it" % search.TRIES in str(longer.error)
-    assert not queued.error and queued.found.served and len(killing.ended) == search.TRIES
+    assert isinstance(longer.error, search.NotServed) and "was lost %d times while it ran it" % search_snapshot.TRIES in str(longer.error)
+    assert not queued.error and queued.found.served and len(killing.ended) == search_snapshot.TRIES
 
 
 @pytest.mark.reads("search-absent-requirement.md", "python-without-fastembed")
@@ -96,12 +101,12 @@ def test_a_search_whose_started_processes_never_come_to_serve_stops_after_starts
     # the fixture is loaded by each process started as its site customization, so its Python finds no fastembed
     project(work / "no-fastembed", fixtures, {"python-without-fastembed": "sitecustomize.py"})
     monkeypatch.setenv("PYTHONPATH", str(work / "no-fastembed"))
-    monkeypatch.setattr(search, "READY", 4)
+    monkeypatch.setattr(search_snapshot, "READY", 4)
     root = written(work, fixtures)
     with pytest.raises(search.NotServed) as stopped:
         served(root).terms("heron")
     said = str(stopped.value)
-    assert "%d were started, and none was ready" % search.STARTS in said and "The last to fail wrote:" in said and "fastembed" in said
+    assert "%d were started, and none was ready" % search_snapshot.STARTS in said and "The last to fail wrote:" in said and "fastembed" in said
     assert search.read_address(root / search.PROCESS) is None
 
 
@@ -112,14 +117,14 @@ def test_an_address_answering_for_another_project_is_passed_over_and_the_search_
     left, answering = search.read_address(root / search.PROCESS), search.read_address(other / search.PROCESS)
     search.end_outright(left["pid"], left["started"])
     until(lambda: gone(left["pid"], left["started"]))
-    search._write_json(root / search.PROCESS / search.ADDRESS, dict(left, host=answering["host"], port=answering["port"], key=answering["key"]))
+    search_records._write_json(root / search.PROCESS / search.ADDRESS, dict(left, host=answering["host"], port=answering["port"], key=answering["key"]))
     answered = served(root).terms("heron")
     assert answered.served["process"] not in (left["pid"], answering["pid"]) and live(other)["pid"] == answering["pid"]
 
 
 @pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
 def test_a_search_running_past_the_run_bound_stops_saying_why_its_process_ended_and_one_queued_behind_it_answered(fixtures, work, served, monkeypatch):
-    monkeypatch.setattr(search, "RUN", 2)
+    monkeypatch.setattr(search_snapshot, "RUN", 2)
     root = written(work, fixtures, copies=COPIES)
     longer = Asking(lambda: served(root).pattern(LONG))
     until(lambda: run_record(root).get("state") == search.RUNNING)
@@ -133,7 +138,7 @@ def test_a_search_running_past_the_run_bound_stops_saying_why_its_process_ended_
 
 @pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
 def test_a_search_running_past_the_run_bound_with_no_searcher_left_has_its_process_ended(fixtures, work, served, monkeypatch):
-    monkeypatch.setattr(search, "RUN", 3)
+    monkeypatch.setattr(search_snapshot, "RUN", 3)
     root = written(work, fixtures, copies=1)
     searcher = served.searcher(root, "pattern", NEVER)
     until(lambda: run_record(root).get("state") == search.RUNNING, 120)
@@ -150,10 +155,10 @@ def test_silent_busy_search_keeps_its_queue(work, fixtures, monkeypatch):
     worker.folder.mkdir(parents=True, exist_ok=True)
     worker.state = "idle"
     address = {"pid": worker.me, "started": worker.started}
-    identity = {search.ROOT_HEADER: search._quoted(root),
+    identity = {search.ROOT_HEADER: search_transport._quoted(root),
                 search.PROCESS_HEADER: str(worker.me)}
     entered, release, queued = (threading.Event() for _ in range(3))
-    run, order, probes, replacements = search._searched, [], [], []
+    run, order, probes, replacements = search_clients._searched, [], [], []
 
     def controlled(root, given, call, args, kwargs):
         order.append(args[0])
@@ -194,11 +199,11 @@ def test_silent_busy_search_keeps_its_queue(work, fixtures, monkeypatch):
         return status, identity | dict(extra), data
 
     monkeypatch.setattr(search.Served, "_probe", observe)
-    monkeypatch.setattr(search, "_searched", controlled)
-    monkeypatch.setattr(search, "_end_recorded", forbidden)
-    monkeypatch.setattr(search, "launch", forbidden)
-    monkeypatch.setattr(search, "read_address", lambda folder: address)
-    monkeypatch.setattr(search, "_request", transport)
+    monkeypatch.setattr(search_clients, "_searched", controlled)
+    monkeypatch.setattr(search_records, "_end_recorded", forbidden)
+    monkeypatch.setattr(search_launch, "launch", forbidden)
+    monkeypatch.setattr(search_records, "read_address", lambda folder: address)
+    monkeypatch.setattr(search_transport, "_request", transport)
     thread = threading.Thread(target=worker.work, daemon=True)
     thread.start()
     clients = []
@@ -267,7 +272,31 @@ def test_a_process_told_it_began_with_other_code_stands_down_and_the_search_is_a
 def test_a_search_of_a_version_the_process_does_not_serve_stops_saying_so(fixtures, work, served, monkeypatch):
     root = written(work, fixtures)
     served(root).terms("heron")
-    monkeypatch.setattr(search, "VERSION", "v0")
+    monkeypatch.setattr(search_snapshot, "VERSION", "v0")
     with pytest.raises(search.NotServed) as stopped:
         served(root).terms("heron")
     assert "does not serve the version `v0`" in str(stopped.value)
+
+
+@pytest.mark.reads("search-heron-project.md", "worker-reading-a-bird", "worker-naming-a-heron", "worker-naming-an-egret")
+def test_editing_a_worker_child_replaces_the_worker_and_reindexes_unchanged_markdown(work, fixtures, served):
+    from search_set import LIB
+
+    def prepare(name, variant):
+        root = written(work, fixtures, name)
+        package = root / ".ai/skills/lib/spec-of-record/search"
+        project(package, fixtures, {variant: "_variant.py"})
+        (package / "__init__.py").touch()
+        entry = fixtures["worker-reading-a-bird"].replace("{library}", repr(str(LIB)))
+        (package / "__main__.py").write_text(entry, encoding="utf-8")
+        return root, package
+
+    root, package = prepare("served", "worker-naming-a-heron")
+    first = served(root).terms("heron")
+    assert any(p.path == "specs/target.md" for p in first.places)
+    project(package, fixtures, {"worker-naming-an-egret": "_variant.py"})
+    changed = served(root).terms("egret")
+    assert changed.served["process"] != first.served["process"]
+    assert any(p.path == "specs/target.md" for p in changed.places)
+    fresh, _ = prepare("fresh", "worker-naming-an-egret")
+    assert changed.places == served(fresh).terms("egret").places

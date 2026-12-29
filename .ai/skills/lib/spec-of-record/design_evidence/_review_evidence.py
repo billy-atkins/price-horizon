@@ -1,0 +1,164 @@
+"""Review evidence for design documents."""
+
+from . import _over_applied as design_over_applied
+from . import _part_span as design_part_span
+from . import _proposal_decisions as design_proposal_decisions
+from . import _report_ending as design_report_ending
+from . import _report_fields as design_report_fields
+from . import _vocabulary as design_vocabulary
+import spec_text
+import hashlib
+import json
+import re
+
+
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+STEER_CITED = re.compile(r"§ Steering Decisions \[Name: ([^\]]+)\]")
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+HISTORY = "history-started"
+ACTIVITY = "Activity"
+VALIDATIONS = ("validation-passed", "validation-failed", "validation-interrupted")
+AUTHORIZED = {"direct-edit": "change-authorized", "branch-created": "branch-authorized",
+              "commit-failed": "commit-authorized", "committed": "commit-authorized",
+              "design-spawned": "handoff-chosen", "follow-up-logged": "handoff-chosen",
+              "handoff-updated": "handoff-chosen", "feedback-resolved": "feedback-received",
+              "review-stopped": "review-started", "step-back-choice": "step-back"}
+APPLY_ACTIVITY = {"result-reviewed", "feedback-received", "commit-authorized", "change-authorized",
+                  "review-requested", "applied-without-commit"}
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def activity_data(fields):
+    """-> an entry's Activity, {} where it holds none or one out of its form: a `subject`, and a `value` of one
+    string or a list of them where its kind gives it one."""
+    try:
+        data = json.loads(fields.get(ACTIVITY, "null"))
+    except ValueError:
+        return {}
+    if not isinstance(data, dict) or set(data) - {"subject", "value"}:
+        return {}
+    subject, value = data.get("subject"), data.get("value", "")
+    if not isinstance(subject, str) or not subject.strip():
+        return {}
+    if "value" in data:
+        parts = value if isinstance(value, list) else [value]
+        if not parts or not all(isinstance(v, str) and v.strip() for v in parts):
+            return {}
+    return data
+
+
+def activity_progress(entries, changes):
+    """Use None for a milestone the earlier form cannot establish."""
+    agreed, drafted = (None, None) if entries else (False, False)
+    for entry in entries:
+        kind, _, fields = entry
+        if design_vocabulary.starts_major(entry) or design_vocabulary.material(entry, changes) or kind == "frame-invalidated":
+            agreed = drafted = False
+        elif kind == HISTORY:
+            initial = activity_data(fields).get("value", [])
+            if isinstance(initial, list) and len(initial) >= 3:
+                agreed, drafted = ({"yes": True, "no": False}.get(v) for v in initial[:2])
+        elif kind == "frame-agreed":
+            if agreed is not True:
+                drafted = False
+            agreed = True
+        elif kind == "drafting-finished" and agreed is True:
+            drafted = True
+    return agreed, drafted
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+BASIS = "Review Basis"
+
+
+def review_stage(text, *, self_review=False):
+    entries = design_over_applied.log_entries(text)
+    if not any(k == HISTORY for k, _, _ in entries) or design_over_applied.over_applied(entries):
+        return None
+    agreed, drafted = activity_progress(entries, design_vocabulary.steer_changes(text))
+    if agreed is not True:
+        return "proposal"
+    # The builder checks the written steps before recording drafting completion.
+    return "steps" if drafted or self_review else "drafting"
+
+
+def review_text(text, stage=None):
+    """Keep earlier steps on disk while reviewing a replacement proposal."""
+    if (stage or review_stage(text)) == "proposal":
+        body = design_part_span.section(text, "Design Plan Steps")
+        if body is not None:
+            start = design_part_span.part_span(text, "Design Plan Steps")[1]
+            return text[:start] + "\n" + design_vocabulary.NOT_YET_DRAFTED + "\n\n" + text[start + len(body):]
+    return text
+
+
+def review_basis(text, stage):
+    fields = ("The Problem", "Design Goals", "The Design Frame", "Out of Scope", design_vocabulary.IMPACT)
+    digest = hashlib.sha256(json.dumps([design_part_span.section(text, key) for key in fields]).encode()).hexdigest()
+    if stage == "steps":
+        digest += ":" + hashlib.sha256((design_part_span.section(text, "Design Plan Steps") or "").encode()).hexdigest()
+    else:
+        digest += "+" + design_proposal_decisions.proposal_decisions(text)
+    return stage + ":" + digest
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def withdraws_reading(kind, fields):
+    """Both validation and launch lose their reading when this revision changes."""
+    return kind in ("frame-invalidated", "plan-change") or bool(fields.get("Diagnosis"))
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def review_evidence(design, entries, changes):
+    """Replay each launch against its own reading. A late settlement cannot revive superseded work."""
+    checked = validated = settled = agreement = None
+    launches, errors = {}, []
+    for entry in entries:
+        kind, n, fields = entry
+        key, basis = fields["Entry"], fields.get(BASIS)
+        if design_vocabulary.starts_major(entry) or design_vocabulary.material(entry, changes) or kind == "frame-invalidated":
+            agreement = None
+        if (design_vocabulary.starts_major(entry) or design_vocabulary.material(entry, changes) or withdraws_reading(kind, fields)
+                or (kind == "entered" and fields.get("Reason") != "taken up")
+                or kind in ("apply", "another-round", "steer")):
+            checked = validated = settled = None
+            launches.clear()
+        if kind == "frame-agreed" and basis:
+            if agreement != basis:
+                if settled != basis or not basis.startswith("proposal:"):
+                    errors.append(f"{key}: current proposal needs completed independent review")
+                checked = validated = settled = None
+                agreement = basis
+        if kind == "self-review" and basis:
+            rep = design_over_applied.load_report(design, kind, n)
+            path = design_report_fields.report_file(design, kind, n)
+            output = design_part_span.section(spec_text.read(path), "Script Output") if path.is_file() else None
+            if "Review Basis: " + basis not in (output or "").splitlines():
+                errors.append(f"{key}: self-review belongs to different work")
+            complete = (design_report_fields.STOPPED_AT not in rep["title"] and design_report_fields.GOAL_COMPARISON in rep["title"]
+                        and design_report_fields.FRAME_COMPARISON in rep["title"] and design_report_ending.report_ending(rep) != design_report_fields.CUT_SHORT)
+            checked = basis if complete else None
+            launches.clear()
+            validated = None
+            # Proving an unchanged decision preserves its independent reading.
+            if checked != settled:
+                settled = None
+        if kind == "validation-passed" and basis and basis == checked:
+            validated = basis
+        if kind in ("validation-failed", "validation-interrupted"):
+            validated = settled = None
+        if kind == "review-started" and basis:
+            if validated != basis:
+                errors.append(f"{key}: current self-review followed by successful validation required")
+            launches[activity_data(fields).get("subject")] = (key, basis)
+            settled = None
+        if kind == "review-stopped":
+            launches = {k: v for k, v in launches.items() if v[0] != activity_data(fields).get("subject")}
+        if kind == "adversarial-review" and key in launches:
+            _, launch = launches.pop(key)
+            rep = design_over_applied.load_report(design, kind, n)
+            if (launch == validated and design_report_fields.STOPPED_AT not in rep["title"] and design_report_fields.GOAL_COMPARISON in rep["title"]
+                    and design_report_fields.FRAME_COMPARISON in rep["title"] and design_report_ending.report_ending(rep) == design_report_fields.OWN_SETTLING
+                    and fields.get("Design Flaws") == "0"):
+                settled = launch
+    return errors, agreement, settled

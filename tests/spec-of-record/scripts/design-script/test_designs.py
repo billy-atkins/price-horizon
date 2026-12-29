@@ -7,6 +7,12 @@ earlier steps' Drafts leave."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
+import design_documents._stand_step as design_documents_stand_step
+import design_evidence._workspace as design_documents_workspace
+from pathlib import Path
+import constructs
+import record_types
+import spec_text
 
 GOAL, OUTCOME = "guide-says-when-the-ferry-runs", "crossing-planned-from-the-guide"
 RESEARCH = REPORTS + "/handed-off-judgment/1.md"
@@ -17,8 +23,8 @@ REGISTER = "specs/ferry.md"
 
 
 def register_findings(home, body):
-    files = {dd.constructs.HOME: home, REGISTER: body}
-    findings = dd.constructs.run_checks(files, definitions=dd.projected_definitions(home), draft=True)[0]
+    files = {constructs.HOME: home, REGISTER: body}
+    findings = constructs.run_checks(files, definitions=dd.projected_definitions(home), draft=True)[0]
     return [f for f in findings if f[1] == REGISTER]
 
 
@@ -33,7 +39,7 @@ def design_case(key, *values):
 @pytest.mark.passes
 def test_draft_decision_inherits_unique_identifier(fixtures):
     assert not register_findings(fixtures["draft-decision-roles"], fixtures["draft-inherited-obligations"])
-    assert dd.record_types.TYPES["Ferries"]["unique"] == ["Identifier"]
+    assert record_types.TYPES["Ferries"]["unique"] == ["Identifier"]
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -83,7 +89,7 @@ def test_draft_decision_restores_installed_rules(fixtures, key, refused):
     design_case("draft-extra-cell"), design_case("draft-missing-required-list"),
 ])
 def test_draft_decision_rejects_bad_role_table(fixtures, key):
-    assert dd.constructs.draft_conventions(fixtures[key])[1]
+    assert constructs.draft_conventions(fixtures[key])[1]
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -97,7 +103,7 @@ def test_draft_decision_rejects_bad_role_table(fixtures, key):
 ])
 def test_a_drafted_register_is_read_by_the_roles_the_steps_to_its_own_leave(fixtures, monkeypatch, work, change, later, register_key):
     import spec_text
-    path = dd.constructs.HOME
+    path = constructs.HOME
     start = {path: fixtures["draft-prior-roles"]}
     monkeypatch.setattr(spec_text, "spec_texts", lambda source: start)
     edit = dict(path=path, lineage="Fields", place=path + " § Fields", text=fixtures[change], info="markdown", line=0)
@@ -110,7 +116,7 @@ def test_a_drafted_register_is_read_by_the_roles_the_steps_to_its_own_leave(fixt
         after, placed = dd.stand_step(files, drafts)
         stood.append(({"name": name}, files, after, [(d, placed[id(d)]) for d in drafts], {}))
         files = after
-    monkeypatch.setattr(dd, "stood_steps", lambda *args: stood)
+    monkeypatch.setattr(design_documents_stand_step, "stood_steps", lambda *args: stood)
     errors = dd.draft_problems(DESIGN, "", work)
     if register_key == "draft-inherited-obligations":
         assert not errors
@@ -129,8 +135,8 @@ def test_a_drafted_register_is_read_by_the_roles_the_steps_to_its_own_leave(fixt
 def test_a_drafted_protocol_differing_from_its_role_binding_is_reported(fixtures, key, conflict):
     home = fixtures[key]
     found = []
-    with dd.constructs.drafted_copy(dd.projected_definitions(home), dd.constructs.draft_conventions(home)[0]):
-        dd.constructs.check_decisions(dd.constructs.HOME, home, found)
+    with constructs.drafted_copy(dd.projected_definitions(home), constructs.draft_conventions(home)[0]):
+        constructs.check_decisions(constructs.HOME, home, found)
     assert any("definition conflicts with State Machine.Protocol" in f[-1] for f in found) == conflict
 
 
@@ -148,7 +154,7 @@ def test_a_drafted_protocol_differing_from_its_role_binding_is_reported(fixtures
 ])
 def test_a_drafted_citation_resolving_to_no_heading_is_reported_at_its_line(fixtures, work, key, count):
     body = fixtures[key]
-    files = {dd.constructs.HOME: fixtures["draft-decision-roles"], REGISTER: body}
+    files = {constructs.HOME: fixtures["draft-decision-roles"], REGISTER: body}
     errors = dd.heading_findings(files, work)
     assert len(errors) == count
     assert errors[-1][2] == body[:body.rindex("See")].count("\n") + 1
@@ -161,9 +167,9 @@ def test_a_drafted_citation_resolving_to_no_heading_is_reported_at_its_line(fixt
 @pytest.mark.parametrize("key", [design_case("protocol-revised-section"), design_case("protocol-revised-row")])
 def test_changed_binding_checks_the_unchanged_definition(fixtures, work, monkeypatch, key):
     import spec_text
-    home = dd.constructs.HOME
+    home = constructs.HOME
     before = {home: fixtures["draft-bound-protocol"]}
-    dd.canon_texts()
+    spec_text.canon_texts()
     monkeypatch.setattr(spec_text, "spec_texts", lambda source: before)
     edit = dict(path=home, lineage="Fields", place=home + " § Fields", text=fixtures[key], info="markdown", line=0)
     if key == "protocol-revised-row":
@@ -171,7 +177,7 @@ def test_changed_binding_checks_the_unchanged_definition(fixtures, work, monkeyp
                     place=home + " § Fields [Role: State Machine.Protocol]")
     after, placed = dd.stand_step(before, [edit])
     step = ({"name": "protocol"}, before, after, [(edit, placed[id(edit)])], {})
-    monkeypatch.setattr(dd, "stood_steps", lambda *args: [step])
+    monkeypatch.setattr(design_documents_stand_step, "stood_steps", lambda *args: [step])
     errors = dd.draft_problems(DESIGN, "", work)
     assert any("definition conflicts with State Machine.Protocol" in e for e in errors), errors
 
@@ -317,7 +323,7 @@ def audit_choice_shown(work, fixtures, monkeypatch, capsys, key):
 
 
 def test_a_run_is_given_the_leaves_but_code_and_the_working_files():
-    assert dd.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "other"]
+    assert spec_text.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "other"]
 
 
 # the targeted audit is shown first, recommended, reading the change since the last commit, and a current reading alongside it
@@ -397,7 +403,7 @@ def test_user_edit_records_the_overview(fixtures, work, monkeypatch):
     root = a_design(work, fixtures, "ferry-design-applying")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
     assert "- **Entry:** user-edit-1" in (root / DESIGN).read_text(encoding="utf-8")
-    assert "specs/index.md" in dd.log_entries(dd.read(root / DESIGN))[-1][2]["Places"]
+    assert "specs/index.md" in dd.log_entries(spec_text.read(root / DESIGN))[-1][2]["Places"]
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -556,7 +562,7 @@ def test_a_rename_cut_short_leaves_the_design_as_it_stood(fixtures, work, monkey
         raise PermissionError("denied")
 
     with monkeypatch.context() as failing:
-        failing.setattr(dd.Path, "replace", cut_short)
+        failing.setattr(Path, "replace", cut_short)
         with pytest.raises(PermissionError):
             acted(failing, root, dd.rename_part, (DESIGN, GOAL, "new-timetable"))
     assert (root / DESIGN).read_bytes() == before
@@ -610,7 +616,7 @@ def with_saved_results(work, fixtures, monkeypatch, labelled, newline):
     `labelled` is true."""
     root = a_design(work, fixtures, "ferry-design-approved-its-stamp-to-be-filled")
     monkeypatch.chdir(root)
-    monkeypatch.setattr(dd, "repo_root", lambda: root)
+    monkeypatch.setattr(design_documents_workspace, "repo_root", lambda: root)
     text = (root / DESIGN).read_text(encoding="utf-8")
     saved = next(dd.receipt_paths(text))
     saved.parent.mkdir(parents=True, exist_ok=True)
@@ -1012,7 +1018,7 @@ def test_a_citation_of_the_key_a_draft_removes_is_reported_and_of_the_one_it_add
     root = project(work, fixtures, {
         "design-retargeting-a-proving-check": DESIGN,
         "loaves-spec-of-a-script-check": "specs/methodology/loaves.md",
-        "bread-script-annotated-in-form": ".ai/skills/lib/bread.py",
+        "bread-script-annotated-in-form": ".ai/skills/lib/spec-of-record/bread.py",
     })
     assert acted(monkeypatch, root, action, DESIGN) == 1
     assert (diagnostic in capsys.readouterr().out) == expected
@@ -1246,7 +1252,7 @@ def test_a_whole_file_draft_answers_for_the_citations_of_a_section_it_drops(fixt
     edit = dict(path="docs/fares.md", lineage=None, place="docs/fares.md", info="markdown", line=0,
                 text=whole[:whole.index("## Fares")] + whole[whole.index("## Facts"):])
     after, placed = dd.stand_step(before, [edit])
-    monkeypatch.setattr(dd, "stood_steps", lambda *args: [({"name": "fares-dropped"}, before, after, [(edit, placed[id(edit)])], {})])
+    monkeypatch.setattr(design_documents_stand_step, "stood_steps", lambda *args: [({"name": "fares-dropped"}, before, after, [(edit, placed[id(edit)])], {})])
     errors = dd.draft_problems(DESIGN, "", work)
     assert any("step fares-dropped: docs/crossing.md, line " in e and "a heading docs/fares.md does not hold" in e for e in errors), errors
 

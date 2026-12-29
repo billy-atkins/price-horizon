@@ -4,6 +4,8 @@ to its rebuilt goals, and --draft-admissions drafting it."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, workstack
+import design_evidence
+import spec_text
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete"),
@@ -111,7 +113,7 @@ FREED_DESIGNS = pytest.mark.parametrize("key", [pytest.param("ferry-design-draft
 @FREED_DESIGNS
 def test_freeing_opens_the_next_major(fixtures, work, monkeypatch, key):
     root, _, status = freed(work, fixtures, monkeypatch, key)
-    assert status == 0 and "**Version:** 2.0.0 " in dd.read(root / DESIGN)
+    assert status == 0 and "**Version:** 2.0.0 " in spec_text.read(root / DESIGN)
 
 
 @pytest.mark.action("--free-design", "--check-design-names")
@@ -408,7 +410,7 @@ def searched_again(fixtures, work, monkeypatch):
 
     def replay(search, ctx):
         return [area] if search["Query"].startswith("Today") else [], [], None, False
-    monkeypatch.setattr(dd, "run_search", replay)
+    monkeypatch.setattr(design_evidence, "run_search", replay)
     assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal]) == 0
     return root, (root / DESIGN).read_text(encoding="utf-8"), area, goal, source
 
@@ -420,7 +422,7 @@ def approved_with_routes(monkeypatch, root, text, routes):
     previous = dict(dd.read_design(root / DESIGN)[1])["Validated"]
     text = text.replace("**Validated:** " + previous, "**Validated:** " + dd.stamp(text), 1)
     (root / DESIGN).write_text(text.replace("**Status:** in-progress", "**Status:** approved", 1), encoding="utf-8")
-    monkeypatch.setattr(dd, "run_search", lambda *_: pytest.fail("replayed after approval"))
+    monkeypatch.setattr(design_evidence, "run_search", lambda *_: pytest.fail("replayed after approval"))
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
@@ -478,7 +480,7 @@ def split_and_merged(fixtures, work, monkeypatch, found):
     plan["goals"].append("departures")
     links = [{"Original Goal": before, "Goal": after, "Earlier Major": "1", "Link": name, "Basis": "same question"}
              for before, after, name in [(old, goal, "times"), (old, "departures", "split"), ("fares", goal, "merge")]]
-    monkeypatch.setattr(dd, "run_search", lambda *_: ([area] if found else [], [], None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda *_: ([area] if found else [], [], None, False))
     details = []
     evidence, _, issues = dd.linked_research(root / DESIGN, text, plan, links, details=details)
     whole = {(area, name): ({"changes"}, source) for name in (goal, "departures")}
@@ -516,7 +518,7 @@ def sealed_ferry(work, fixtures, monkeypatch):
     folder = dd.input_folder(root / DESIGN)
     report = fixtures["ferry-original-before-take-up"].strip() + "\n"
     rep = dd.read_report(report)
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of("`docs/guide.md § The Ferry`")], [], None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([dd.place_of("`docs/guide.md § The Ferry`")], [], None, False))
     ctx = {"root": root, "kept": False}
     basis, blobs = dd.research_inputs(root / DESIGN, body, [(source, rep)], ctx)
     for content in blobs.values():

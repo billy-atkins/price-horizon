@@ -6,6 +6,8 @@ reports an area's answer rests on, each named in its Assessment, in the form the
 import pytest
 
 from design_script_set import design_documents as dd
+import design_documents._coverage as design_documents_coverage
+import design_documents._fold_verdicts as design_documents_fold_verdicts
 
 SOURCED = "ferry-step-with-goal-source"
 TWICE_SOURCED = SOURCED + "-in-two-reports"
@@ -25,8 +27,8 @@ def lineage(fixtures, monkeypatch, key, winter):
     text = fixtures[key]
     evidence = {(dd.place_of("`%s`" % FERRY), "guide-says-when-the-ferry-runs"): ({"changes"}, REPORT % 1),
                 (dd.place_of("`%s`" % WINTER), "passenger-fares"): ({winter}, REPORT % 2)}
-    monkeypatch.setattr(dd, "admitted_research", lambda design, text, plan: (dict(evidence), None, []))
-    monkeypatch.setattr(dd, "fold_verdicts", lambda plan, reports, evidence: None)
+    monkeypatch.setattr(design_documents_coverage, "admitted_research", lambda design, text, plan: (dict(evidence), None, []))
+    monkeypatch.setattr(design_documents_fold_verdicts, "fold_verdicts", lambda plan, reports, evidence: None)
     return dd.verdict_lineage(None, text, dd.read_plan(text), [])
 
 
@@ -63,7 +65,7 @@ def answered_twice(fixtures, monkeypatch, key):
     evidence, answer = {}, (dd.place_of("`%s`" % FERRY), "guide-says-when-the-ferry-runs")
     for i in (1, 2):
         dd.combine_answer(evidence, answer, {"changes"}, REPORT % i)
-    monkeypatch.setattr(dd, "admitted_research", lambda *args: (dict(evidence), [], []))
+    monkeypatch.setattr(design_documents_coverage, "admitted_research", lambda *args: (dict(evidence), [], []))
     text = fixtures[key]
     return dd.verdict_lineage(None, text, dd.read_plan(text), [])
 

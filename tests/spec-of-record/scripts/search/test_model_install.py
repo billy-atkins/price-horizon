@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from search_set import ask, search
+import search._requirements as search_requirements
 
 
 @pytest.fixture
@@ -12,7 +13,7 @@ def installing(work, monkeypatch):
     """-> what the installs of a stand-in model did: the folders downloaded into, and each folder verified with the
     active marker as it stood then."""
     import fastembed
-    monkeypatch.setattr(search, "home", lambda: work)
+    monkeypatch.setattr(search_requirements, "home", lambda: work)
     done = SimpleNamespace(downloaded=[], verified=[])
     active = search.model_folder().parent / "active-model"
 
@@ -81,7 +82,7 @@ def test_an_install_removes_each_older_model_and_leaves_one_a_process_holds(work
 @pytest.mark.reports
 def test_failing_install_keeps_the_previous_model_location(work, monkeypatch):
     import fastembed
-    monkeypatch.setattr(search, "home", lambda: work)
+    monkeypatch.setattr(search_requirements, "home", lambda: work)
     original = search.model_folder()
     original.mkdir(parents=True)
     def broken(**kwargs):
@@ -96,7 +97,7 @@ def test_failing_install_keeps_the_previous_model_location(work, monkeypatch):
 @pytest.mark.reports
 def test_downloaded_model_that_fails_verification_is_never_published(work, monkeypatch):
     import fastembed
-    monkeypatch.setattr(search, "home", lambda: work)
+    monkeypatch.setattr(search_requirements, "home", lambda: work)
     previous = search.model_folder()
     previous.mkdir(parents=True)
     downloaded = []

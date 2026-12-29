@@ -545,7 +545,7 @@
     **Snippet:**
 
       ```python
-      SCRIPT_FILES = (".ai/skills/lib/",)
+      SCRIPT_FILES = (".ai/skills/lib/spec-of-record/",)
       ```
 
   - **Fixture:** tide-guide-of-boats \
@@ -1791,4 +1791,343 @@
       ### Finished style
 
       Check the wording and the reason for the rule.
+      ```
+
+  - **Fixture:** tide-reader-first \
+    **Holds:** the first revision of a package reader \
+    **Snippet:**
+
+      ```python
+      version = 1
+      ```
+
+  - **Fixture:** tide-reader-second \
+    **Holds:** the second revision of a package reader \
+    **Snippet:**
+
+      ```python
+      version = 2
+      ```
+
+  - **Fixture:** tide-clock-value \
+    **Holds:** a clock returning the tide \
+    **Snippet:**
+
+      ```python
+      def tide(): return 1
+      ```
+
+  - **Fixture:** tide-clock-reading \
+    **Holds:** a skill reading a flat clock module \
+    **Snippet:**
+
+      ```python
+      import clock
+      def read():
+          return clock.tide()
+      ```
+
+  - **Fixture:** tide-clock-watch \
+    **Holds:** a caller importing a clock under an alias \
+    **Snippet:**
+
+      ```python
+      from docks import clock as watch
+      watch.tide()
+      ```
+
+  - **Fixture:** tide-clock-qualified \
+    **Holds:** a caller qualifying the clock with its package \
+    **Snippet:**
+
+      ```python
+      import docks.clock
+      docks.clock.tide()
+      ```
+
+  - **Fixture:** tide-clock-relative \
+    **Holds:** a caller importing the tide under a relative alias \
+    **Snippet:**
+
+      ```python
+      from .clock import tide as read
+      read()
+      ```
+
+  - **Fixture:** tide-clock-sibling \
+    **Holds:** a caller using a sibling clock \
+    **Snippet:**
+
+      ```python
+      from . import clock
+      clock.tide()
+      ```
+
+  - **Fixture:** tide-watch-relative \
+    **Holds:** a relative export of the clock as watch \
+    **Snippet:**
+
+      ```python
+      from . import clock as watch
+      ```
+
+  - **Fixture:** tide-watch-absolute \
+    **Holds:** an absolute export of the clock as watch \
+    **Snippet:**
+
+      ```python
+      import docks.clock as watch
+      ```
+
+  - **Fixture:** tide-watch-qualified \
+    **Holds:** a caller using a watch through its package \
+    **Snippet:**
+
+      ```python
+      import docks
+      docks.watch.tide()
+      ```
+
+  - **Fixture:** tide-watch-local \
+    **Holds:** a caller importing the watch under a local name \
+    **Snippet:**
+
+      ```python
+      from docks import watch as local
+      local.tide()
+      ```
+
+  - **Fixture:** tide-watch-package \
+    **Holds:** an alias for the package containing the clock \
+    **Snippet:**
+
+      ```python
+      from . import sub as watch
+      ```
+
+  - **Fixture:** tide-watch-guarded \
+    **Holds:** an optional import of the tide function \
+    **Snippet:**
+
+      ```python
+      try:
+          from .sub.clock import tide
+      except ImportError:
+          pass
+      ```
+
+  - **Fixture:** tide-watch-star \
+    **Holds:** an import of all clock exports \
+    **Snippet:**
+
+      ```python
+      from .sub.clock import *
+      ```
+
+  - **Fixture:** tide-watch-nested \
+    **Holds:** a caller reaching the clock through a package alias \
+    **Snippet:**
+
+      ```python
+      from docks import watch as local
+      local.clock.tide()
+      ```
+
+  - **Fixture:** tide-watch-direct \
+    **Holds:** a caller importing the exported tide \
+    **Snippet:**
+
+      ```python
+      from docks import tide
+      tide()
+      ```
+
+  - **Fixture:** tide-reads-absolute \
+    **Holds:** a test importing its fixture declaration through the tests package \
+    **Snippet:**
+
+      ```python
+      from tests.helpers import READS
+      @pytest.mark.reads(*READS)
+      def test_read(): pass
+      ```
+
+  - **Fixture:** tide-reads-relative \
+    **Holds:** a test importing its fixture declaration from a sibling \
+    **Snippet:**
+
+      ```python
+      from .helpers import READS
+      @pytest.mark.reads(*READS)
+      def test_read(): pass
+      ```
+
+  - **Fixture:** tide-reads-removed \
+    **Holds:** the earlier shared fixture declaration \
+    **Snippet:**
+
+      ```python
+      READS = ('file.md', 'key')
+      ```
+
+  - **Fixture:** tide-layer-reader \
+    **Holds:** a caller following one path through ten pairs of aliases \
+    **Snippet:**
+
+      ```python
+      import layer0
+      layer0.left.right.left.right.left.right.left.right.left.right.tide()
+      ```
+
+  - **Fixture:** tide-layer-0 \
+    **Holds:** the two aliases of layer1 exported by layer0 \
+    **Snippet:**
+
+      ```python
+      import layer1 as left
+      import layer1 as right
+      ```
+
+  - **Fixture:** tide-layer-1 \
+    **Holds:** the two aliases of layer2 exported by layer1 \
+    **Snippet:**
+
+      ```python
+      import layer2 as left
+      import layer2 as right
+      ```
+
+  - **Fixture:** tide-layer-2 \
+    **Holds:** the two aliases of layer3 exported by layer2 \
+    **Snippet:**
+
+      ```python
+      import layer3 as left
+      import layer3 as right
+      ```
+
+  - **Fixture:** tide-layer-3 \
+    **Holds:** the two aliases of layer4 exported by layer3 \
+    **Snippet:**
+
+      ```python
+      import layer4 as left
+      import layer4 as right
+      ```
+
+  - **Fixture:** tide-layer-4 \
+    **Holds:** the two aliases of layer5 exported by layer4 \
+    **Snippet:**
+
+      ```python
+      import layer5 as left
+      import layer5 as right
+      ```
+
+  - **Fixture:** tide-layer-5 \
+    **Holds:** the two aliases of layer6 exported by layer5 \
+    **Snippet:**
+
+      ```python
+      import layer6 as left
+      import layer6 as right
+      ```
+
+  - **Fixture:** tide-layer-6 \
+    **Holds:** the two aliases of layer7 exported by layer6 \
+    **Snippet:**
+
+      ```python
+      import layer7 as left
+      import layer7 as right
+      ```
+
+  - **Fixture:** tide-layer-7 \
+    **Holds:** the two aliases of layer8 exported by layer7 \
+    **Snippet:**
+
+      ```python
+      import layer8 as left
+      import layer8 as right
+      ```
+
+  - **Fixture:** tide-layer-8 \
+    **Holds:** the two aliases of layer9 exported by layer8 \
+    **Snippet:**
+
+      ```python
+      import layer9 as left
+      import layer9 as right
+      ```
+
+  - **Fixture:** tide-layer-9 \
+    **Holds:** the two aliases of layer10 exported by layer9 \
+    **Snippet:**
+
+      ```python
+      import layer10 as left
+      import layer10 as right
+      ```
+
+  - **Fixture:** tide-reader-own-package \
+    **Holds:** a reader importing an alias from its package \
+    **Snippet:**
+
+      ```python
+      from . import READS as selected
+      @pytest.mark.reads(*selected)
+      def test_read(): pass
+      ```
+
+  - **Fixture:** tide-reader-parent-package \
+    **Holds:** a reader importing an alias from its parent package \
+    **Snippet:**
+
+      ```python
+      from .. import READS as ancestor
+      @pytest.mark.reads(*ancestor)
+      def test_read(): pass
+      ```
+
+  - **Fixture:** tide-reader-provider \
+    **Holds:** a reader using the declaration through a module alias \
+    **Snippet:**
+
+      ```python
+      from . import provider as source
+      @pytest.mark.reads(*source.READS)
+      def test_read(): pass
+      ```
+
+  - **Fixture:** clock-imported-by-name \
+    **Holds:** a module exposing the clock through an ordinary import \
+    **Snippet:**
+
+      ```python
+      import clock
+      ```
+
+  - **Fixture:** clock-imported-by-child \
+    **Holds:** a module exposing the clock by importing its hour module \
+    **Snippet:**
+
+      ```python
+      import clock.hour
+      ```
+
+  - **Fixture:** clock-via-docks \
+    **Holds:** a caller asking the clock through the docks package \
+    **Snippet:**
+
+      ```python
+      import docks
+      docks.clock.tide()
+      ```
+
+  - **Fixture:** clock-tide-export \
+    **Holds:** a package re-exporting a tide without calling it \
+    **Snippet:**
+
+      ```python
+      from ._clock import tide
       ```

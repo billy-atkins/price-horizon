@@ -9,7 +9,7 @@ pass or writes the report. `--show-share` prints what a share gives its reader t
 `--write-checks-view` writes the skill's view of its checks from the tables that are its
 sources. No action answers what a reader answers, since a script decides nothing that needs reasoning.
 
-Standard library and the code the skills share in .ai/skills/lib/ only: every check and candidate list it runs, one
+Standard library and the code the skills share in .ai/skills/lib/spec-of-record/ only: every check and candidate list it runs, one
 copy of each; the run of an audit by readers; the reading of a spec's text; and the tree of scopes, which places each
 file in the sub-scopes a run is given. See the skill's own file.
 """
@@ -23,10 +23,13 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
 # the shared code, found from the script's own place, so the script runs the same from any working directory and
 # under an interpreter that leaves the script's directory off the import path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "spec-of-record"))
+import library_inputs  # noqa: E402
 import audit_run  # noqa: E402
+import record_types  # noqa: E402
+from design_evidence import AUTHORING_HOME  # noqa: E402
 import spec_checks  # noqa: E402
-from spec_text import md_files, run_sub_scopes, scope_tree  # noqa: E402
+from spec_text import canon_texts, skill_dirs, md_files, run_sub_scopes, scope_tree  # noqa: E402
 
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
@@ -37,8 +40,45 @@ def in_sub_scopes(root, given):
     return lambda path: any(s in tree.sub_scopes_of(path) for s in given)
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+def script_line_threshold():
+    """Read the advisory threshold from the canon beside the script."""
+    tables = record_types.basic_tables(canon_texts().get(AUTHORING_HOME, ""))
+    values = []
+    for table in tables.get("Authoring a Skill", ()):
+        if table["key"] != ["Report"] or "Physical Lines" not in table["header"]:
+            continue
+        for _, cells in table["rows"]:
+            row = dict(zip(table["header"], cells))
+            if row.get("Report") == "Long scripts":
+                values.append(row.get("Physical Lines", ""))
+    if len(values) != 1 or not values[0].isdecimal() or int(values[0]) < 1:
+        raise ValueError(f"{AUTHORING_HOME} requires one Long scripts row with a positive integer in Physical Lines")
+    return int(values[0])
+
+
+def oversized_scripts(root, keep, threshold):
+    """Count physical lines of the selected skills and shared code for information only."""
+    for name in sorted(set(skill_dirs(root))):
+        folder = root / ".ai/skills" / name
+        if name != library_inputs.DIRECTORY:
+            folder /= "scripts"
+        for script in sorted(folder.rglob("*.py")):
+            path = script.relative_to(root).as_posix()
+            if script.is_file() and keep(path):
+                with script.open("rb") as source:
+                    lines = sum(1 for _ in source)
+                if lines > threshold:
+                    yield path, lines
+
+
 def check_scope(args, root, keep, _):
     """Every check of the scope, each finding under its rule, then the warnings apart -> the exit status."""
+    try:
+        threshold = script_line_threshold()
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
     warned = []
     every = audit_run.prepass(root, warned) + audit_run.view_findings(root)
     found = [f for f in every if keep(f[1])]
@@ -62,6 +102,12 @@ def check_scope(args, root, keep, _):
         print(f"\nWarnings, {len(warned)} rule{'' if len(warned) == 1 else 's'} the specs record as kept by nothing; listed, not findings")
         for rule, path, line, msg in sorted(warned):
             print(f"  {path}:{line}\n    {msg}")
+
+    sizes = sorted(oversized_scripts(root, keep, threshold))
+    if sizes:
+        print(f"\nScripts over {threshold:,} lines (for information only)")
+        for path, lines in sizes:
+            print(f"  {path}  {lines} lines")
     return 1 if n else 0
 
 
@@ -133,9 +179,9 @@ def stream_guard(root, share):
     selected = os.environ.get("SPEC_OF_RECORD_GENERATION")
     if not selected or Path(selected) != runtime.active() or Path(sys.executable) != runtime.executable(Path(selected)):
         raise ValueError("use the active checked runtime for --piece-stream")
-    files = [Path(__file__), *sorted(Path(audit_run.__file__).parent.glob("*.py")),
-             (root / share).with_suffix(".receipt")]
-    return selected, [(path.name, hashlib.sha256(path.read_bytes()).digest()) for path in files]
+    library = Path(audit_run.__file__).resolve().parents[1]
+    files = [Path(__file__), *sorted(library.rglob("*.py")), (root / share).with_suffix(".receipt")]
+    return selected, [(path.as_posix(), hashlib.sha256(path.read_bytes()).digest()) for path in files]
 
 
 def show_share(args, root, keep, share):

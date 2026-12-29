@@ -10,6 +10,7 @@ from contextlib import contextmanager
 import pytest
 
 from search_set import READS_SERVED, SERVED, Asking, answer_of, end_tree, live, project, run_record, search, until
+import spec_text
 
 pytestmark = READS_SERVED
 CITED = "specs/target.md § Target"
@@ -25,7 +26,7 @@ def hold_first_index_write(root):
     """Hold the first request while the other requests enter the queue."""
     scratch = root / search.SCRATCH
     scratch.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(scratch / search.INDEX[search.spec_text.OPERATIVE])
+    connection = sqlite3.connect(scratch / search.INDEX[spec_text.OPERATIVE])
     try:
         connection.execute("pragma journal_mode=wal")
         connection.execute("begin immediate")

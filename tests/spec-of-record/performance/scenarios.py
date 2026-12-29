@@ -11,10 +11,11 @@ import audit_run
 import code_checks
 import design_documents
 import search
+import search._requirements as requirements
 from support import fixtures, digest
 
 HOME = Path.cwd()
-LIB = Path(".ai/skills/lib")
+LIB = Path(".ai/skills/lib/spec-of-record")
 fx = fixtures("audit-run", "audit-reader-answers", "audit-targeted-assignment")
 CHECK = audit_run.READING_CHECKS
 LIMIT = audit_run.LIMITS_HOME
@@ -23,8 +24,8 @@ GUIDE = "docs/tides.md"
 RULE = STYLE+" § Tide Style"
 TEST = "tests/spec-of-record/scripts/harbor/test_clock.py"
 FIX = "tests/spec-of-record/fixtures/harbor.md"
-CLOCK = ".ai/skills/lib/clock.py"
-USER = ".ai/skills/lib/harbor.py"
+CLOCK = ".ai/skills/lib/spec-of-record/clock.py"
+USER = ".ai/skills/lib/spec-of-record/harbor.py"
 METHOD = audit_run.METHODS+"finished-style.md"
 REPORT = ".ai/tmp/audit-specs/"
 OPTIONS = ["architecture","citation-support","index-descriptions","repeated-rules","skill-scripts","tests-and-fixtures"]
@@ -452,11 +453,11 @@ def run(tmp):
     model = search.model_folder
 
     def installed_model():
-        with patch.object(search, "home", return_value=HOME):
+        with patch.object(requirements, "home", return_value=HOME):
             return model()
 
     cases.clear()
-    with patch.object(search, "model_folder", installed_model):
+    with patch.object(requirements, "model_folder", installed_model):
         for check in (diagnostic, pack_timing, choice_matrix, release_readings, relationships, access, collection,
                       distribution, repair, opening, regroup, oversized):
             check(tmp)

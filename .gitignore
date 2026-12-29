@@ -2,6 +2,7 @@
 .ai/plans/
 .ai/follow-ups.md
 .ai/skills/lib/__pycache__
+.ai/skills/lib/spec-of-record/**/__pycache__
 .ai/skills/*/scripts/__pycache__/
 .claude/settings.local.json
 .claude/skills

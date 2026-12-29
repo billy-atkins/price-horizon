@@ -337,7 +337,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --refresh-links [root]
     python .ai/skills/design-specs/scripts/design-specs.py --show-refactor-and-refine-of-existing-specs <baseline-commit>
 
-The script's actions are the code the skills share in `.ai/skills/lib/design_documents.py`, and its `--help` gives them. `.ai/skills/implement-specs/` runs that code through its own entry script too. The script cannot tell you a design is right. It tells you the design holds together and refers to what is there, which is a cheaper thing to be wrong about.
+The script's `--help` lists its actions. It calls the shared package through `.ai/skills/lib/spec-of-record/design_documents/__init__.py`. `.ai/skills/implement-specs/` runs that code through its own entry script too. The script cannot tell you a design is right. It tells you the design holds together and refers to what is there, which is a cheaper thing to be wrong about.
 
 **Design documents.**
 

@@ -262,7 +262,7 @@ def test_folders_past_the_named_ones_give_their_own_languages(survey, fixtures, 
 @pytest.mark.reports
 @pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
 def test_no_map_is_written_without_the_language_pack(survey, fixtures, work, monkeypatch, capsys):
-    monkeypatch.setattr(survey.languages.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: None)
     project = laid_out(work, fixtures["mixed-map"])
     assert survey.main(["--write-map", str(work / "map.md"), "--root", str(project)]) == 1
     assert "tree-sitter-language-pack is missing" in capsys.readouterr().err

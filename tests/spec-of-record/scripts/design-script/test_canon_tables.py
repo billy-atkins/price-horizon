@@ -4,6 +4,9 @@ table writes in backticks read bare; and a Spec of Record address whose key hold
 import pytest
 
 from design_script_set import design_documents as dd, project
+import search
+import record_types
+import spec_text
 
 
 @pytest.mark.parametrize("key, column, held", [
@@ -15,7 +18,7 @@ from design_script_set import design_documents as dd, project
     ]
 ])
 def test_a_table_is_found_by_its_reference_key_wherever_its_column_and_the_other_tables_stand(fixtures, key, column, held):
-    header, rows = dd.record_types.table_holding(fixtures[key], column)
+    header, rows = record_types.table_holding(fixtures[key], column)
     assert header[0] == column and [row[0] for row in rows] == held
 
 
@@ -38,7 +41,7 @@ def as_a_commit(work, held):
     """-> a commit's tree holding each text given at its path."""
     blobs = {path: text.encode() for path, text in held.items()}
     dirs = {""} | {path.rsplit("/", i)[0] for path in held for i in range(1, path.count("/") + 1)}
-    return dd.spec_text.CommitTree(work, "HEAD", store={"files": {path: path for path in held}, "dirs": dirs, "blobs": blobs})
+    return spec_text.CommitTree(work, "HEAD", store={"files": {path: path for path in held}, "dirs": dirs, "blobs": blobs})
 
 
 @pytest.mark.reads("design-script-pages.md", "ferry-reading-units-before-the-column", "ferry-method-reading-a-change",
@@ -75,13 +78,13 @@ def test_each_question_of_an_audits_sub_scopes_is_read_with_the_leaf_it_asks_of(
 
 @pytest.mark.reads("design-script-record-parts.md", "audit-sub-scopes-asked-in-other-words")
 def test_a_question_of_an_audits_sub_scopes_naming_no_leaf_the_script_reads_stops_it(fixtures, monkeypatch):
-    monkeypatch.setattr(dd, "canon_texts", lambda: {dd.AUDIT_CHOICE_HOME[0]: fixtures["audit-sub-scopes-asked-in-other-words"]})
+    monkeypatch.setattr(spec_text, "canon_texts", lambda: {dd.AUDIT_CHOICE_HOME[0]: fixtures["audit-sub-scopes-asked-in-other-words"]})
     with pytest.raises(dd.CanonTableError, match="the question of Documentation changed\\? names no leaf"):
         dd.audit_choice_table()
 
 
 def test_an_audits_sub_scopes_given_by_no_table_stop_the_script(monkeypatch):
-    monkeypatch.setattr(dd, "canon_texts", lambda: {})
+    monkeypatch.setattr(spec_text, "canon_texts", lambda: {})
     with pytest.raises(dd.CanonTableError, match="holds no Decision Table"):
         dd.audit_choice_table()
 
@@ -105,7 +108,7 @@ def test_a_citation_whose_key_holds_a_backtick_is_read_and_written_as_the_canon_
 
 
 def test_a_citing_place_whose_own_heading_holds_the_word_cites_is_kept(monkeypatch):
-    import search
+    import search._clients as clients
     place = "`docs/guide.md § What A Page Cites` line 3 cites ``docs/tides.md § Tides [Code: `T1`]``"
     odd = "`docs/guide.md § A page cites now` line 5 cites `docs/tides.md § Tides`"
 
@@ -115,5 +118,5 @@ def test_a_citing_place_whose_own_heading_holds_the_word_cites_is_kept(monkeypat
 
         def close(self):
             pass
-    monkeypatch.setattr(search, "search_of", lambda root: Engine())
+    monkeypatch.setattr(clients, "search_of", lambda root: Engine())
     assert dd.citing_places(None) == [("docs/guide.md", 3, "docs/tides.md", "Tides"), ("docs/guide.md", 5, "docs/tides.md", "Tides")]

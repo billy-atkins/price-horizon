@@ -11,6 +11,10 @@ import pytest
 
 from design_script_set import (DESIGN, GUIDE_SET, TEST_FIXTURES, TEST_RUN, NAME, REPORTS, acted, applied_evidence, committed, design_documents as dd, held,
                                make_test_set, project)
+import design_documents._settlement as design_documents_settlement
+import design_documents._stamp_problems as design_documents_stamp_problems
+import design_documents._tests_run as design_documents_tests_run
+import spec_text
 
 
 def runner_inputs(test):
@@ -166,7 +170,7 @@ def forbid_execution(monkeypatch):
     def unexpected_run(*args, **kwargs):
         pytest.fail("a review that cannot run tests reached execution")
 
-    monkeypatch.setattr(dd, "tests_run", unexpected_run)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", unexpected_run)
 
 
 @pytest.mark.action("--stamp-settled-report")
@@ -235,10 +239,10 @@ def unsuccessful(fixtures, work, monkeypatch, capsys, root=None, review="review-
 
     def settled(root, design, text, kind, n, **kwargs):
         report = dd.load_report(design, kind, n)
-        report["checked_text"] = dd.read(root / path)
+        report["checked_text"] = spec_text.read(root / path)
         return [], report
 
-    monkeypatch.setattr(dd, "entry_report_problems", settled)
+    monkeypatch.setattr(design_documents_settlement, "entry_report_problems", settled)
     assert acted(monkeypatch, root, dd.stamp_settled_report, path) == 1
     assert "semantic findings remain" in capsys.readouterr().out
     receipt = (root / path).with_suffix(".unsuccessful")
@@ -282,7 +286,7 @@ def test_log_counts_an_unsuccessful_pass_once(fixtures, work, monkeypatch, capsy
     entry = [DESIGN, "self-review", "Model=a model", "Effort=medium"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     assert acted(monkeypatch, root, dd.log_entry, entry) != 0
-    assert dd.unsuccessful_passes(dd.log_entries(dd.read(root / DESIGN))) == 1
+    assert dd.unsuccessful_passes(dd.log_entries(spec_text.read(root / DESIGN))) == 1
 
 
 @pytest.mark.action("--stamp-settled-report")
@@ -294,10 +298,10 @@ def test_log_counts_an_unsuccessful_pass_once(fixtures, work, monkeypatch, capsy
 @with_runner
 def test_retry_keeps_the_failed_execution_while_awaiting_the_finding(fixtures, work, monkeypatch):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")
-    monkeypatch.setattr(dd, "proving_fixes", lambda entries: True)
+    monkeypatch.setattr(design_documents_stamp_problems, "proving_fixes", lambda entries: True)
     code, before = stamped(monkeypatch, root)
     assert code == 1 and RAN % 1 in before
-    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: pytest.fail("repeated failed attempt"))
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: pytest.fail("repeated failed attempt"))
     code, after = stamped(monkeypatch, root)
     assert code == 1 and dd.report_stamp(after) is None
     assert after.split("$ --check-tests", 1)[1] == before.split("$ --check-tests", 1)[1]
@@ -313,7 +317,7 @@ def test_retry_keeps_the_failed_execution_while_awaiting_the_finding(fixtures, w
 @with_runner
 def test_failed_attempt_keeps_inputs_from_before_execution(fixtures, work, monkeypatch, capsys):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")
-    monkeypatch.setattr(dd, "proving_fixes", lambda entries: True)
+    monkeypatch.setattr(design_documents_stamp_problems, "proving_fixes", lambda entries: True)
     run = dd.tests_run
 
     def change_during_run(*args, **kwargs):
@@ -321,10 +325,10 @@ def test_failed_attempt_keeps_inputs_from_before_execution(fixtures, work, monke
         project(work, fixtures, {"walkers-notes": "docs/guide.md"})
         return result
 
-    monkeypatch.setattr(dd, "tests_run", change_during_run)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", change_during_run)
     assert stamped(monkeypatch, root)[0] == 1
     assert "reviewed inputs changed while testing" in capsys.readouterr().out
-    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: pytest.fail("repeated failed attempt"))
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: pytest.fail("repeated failed attempt"))
     assert stamped(monkeypatch, root)[0] == 1
     assert "restore the original failure record and inputs" in capsys.readouterr().out
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md"})

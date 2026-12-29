@@ -176,6 +176,8 @@ A run chooses no unit. The script lists the run's judgments, as `specs/methodolo
 
 ## What the script checks
 
+For the selected sub-scopes, the scope check lists the path and physical line count of each script above the threshold in `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill [Report: Long scripts]`. This information has no effect on findings, warnings or exit status.
+
 The script checks the conditions in `specs/methodology/audit-script-checks.md § Audit Script Checks`.
 
 **The script's scope.** The pre-pass, `--check-scope`, reads the operative files (`specs/methodology/glossary/glossary.md`) that `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` names, the application's code and the tests' folder aside. These files are the script's scope. The shared listing of operative files finds the Markdown among them. It takes each spec that the index tables name, from `specs/index.md` down, and each Markdown file of the other places the scope names. The pre-pass also reads the code of each registered skill and the code the skills share. One check reads the project's `.gitignore`: the check that keeps the working files out of version control.

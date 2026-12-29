@@ -5,6 +5,7 @@ on rooms."""
 import pytest
 
 from search_set import LIBRARY, READS_LIBRARY, ask, asked_places, every_file, line_holding, printed_places, project, search
+import search._references as search_references
 
 ASKED = "A book that is out on loan may be kept longer only when no one else has asked for it."
 RENEWALS = "specs/library/loans.md § Renewals"
@@ -132,7 +133,7 @@ def test_a_rule_restated_in_one_sentence_of_a_longer_passage_is_ranked_by_that_s
 @RESTATED
 def test_with_no_sentence_ranked_the_passage_restating_a_rule_stands_outside_the_first_twenty(fixtures, opened, work, monkeypatch):
     # the same search with no sentence ranked, the passages alone, shows the case is one the sentences decide
-    monkeypatch.setattr(search, "sentences", lambda text: [])
+    monkeypatch.setattr(search_references, "sentences", lambda text: [])
     at = restating_place(fixtures, opened, work)
     assert at is None or at > search.RANKED
 

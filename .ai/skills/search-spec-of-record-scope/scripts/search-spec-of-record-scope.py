@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "spec-of-record"))
 from search import main  # noqa: E402
 
 if __name__ == "__main__":

@@ -3,7 +3,10 @@ from collections import Counter
 
 import pytest
 
-from audit_set import citation_links, constructs, record_types, scope, spec_checks, spec_text
+from audit_set import constructs, scope, spec_checks, spec_text
+import citation_links
+import project_files
+import source_text
 
 
 @pytest.mark.reads("audit-citation-links.md", "harbor-readme-citing-bare")
@@ -34,7 +37,7 @@ def test_only_the_live_citation_loses_its_link(fixtures, key):
 def test_unused_setup_text_needs_no_record_or_citation_scan(fixtures, monkeypatch):
     body = fixtures["harbor-tides"]
     canon = dict(spec_text.canon_texts(), **{"specs/tides.md": body})
-    monkeypatch.setattr(spec_text, "canon_texts", lambda: canon)
+    monkeypatch.setattr(project_files, "canon_texts", lambda: canon)
 
     def observe(fn):
         def read(text):
@@ -42,7 +45,7 @@ def test_unused_setup_text_needs_no_record_or_citation_scan(fixtures, monkeypatc
             return fn(text)
         return read
 
-    for module in (record_types, spec_text):
+    for module in (source_text,):
         monkeypatch.setattr(module, "sections", observe(module.sections))
     found, warned, _ = constructs.run_checks({"README.md": fixtures["harbor-readme-citing-bare"]}, citations=True)
     assert not found and not warned
@@ -55,7 +58,7 @@ def test_annotation_headings_are_read_once_even_for_an_unindexed_target(fixtures
     placed = scope(fixtures, {"registry-of-one-skill": "specs/methodology/skills/registered-skills.md",
                               "loaves-spec-of-a-script-check": path,
                               "bread-script-annotated-in-form": ".ai/skills/bake-bread/scripts/bake.py"})
-    original = spec_checks.read
+    original = source_text.read
     reads = []
 
     def observe(file):
@@ -63,11 +66,11 @@ def test_annotation_headings_are_read_once_even_for_an_unindexed_target(fixtures
             reads.append(file)
         return original(file)
 
-    monkeypatch.setattr(spec_checks, "read", observe)
+    monkeypatch.setattr(source_text, "read", observe)
     assert spec_checks.canon_spec_findings(placed) == []
     assert len(reads) == 1
     placed.text_of[path] = fixtures["loaves-spec-of-a-script-check"]
-    placed.lineage[path] = spec_text.lineages(placed.text_of[path])
+    placed.lineage[path] = source_text.lineages(placed.text_of[path])
     assert spec_checks.canon_spec_findings(placed) == []
     assert len(reads) == 1
 
@@ -84,8 +87,8 @@ def test_cross_file_checks_share_one_reading_per_body_per_run(fixtures, monkeypa
             return fn(text)
         return count
 
-    monkeypatch.setattr(spec_text, "sections", observe(spec_text.sections))
-    monkeypatch.setattr(spec_text, "strip_fences", observe(spec_text.strip_fences))
+    monkeypatch.setattr(source_text, "sections", observe(source_text.sections))
+    monkeypatch.setattr(source_text, "strip_fences", observe(source_text.strip_fences))
     for attempt in (1, 2):
         found, warned, _ = constructs.run_checks({"docs/a.md": body, "docs/b.md": body})
         assert not found and not warned
@@ -101,7 +104,7 @@ def test_abbreviations_do_not_scan_application_paths_for_each_line(fixtures, mon
                               "ovens-recording-dko": "specs/application/ovens.md",
                               "bakery-glossary": "specs/methodology/glossary/glossary.md",
                               "proving-leaflet-abbreviated": "docs/proving.md"})
-    equals = spec_text.CommitTree.__eq__
+    equals = source_text.CommitTree.__eq__
     comparisons = []
 
     def compare(left, right):
@@ -109,7 +112,7 @@ def test_abbreviations_do_not_scan_application_paths_for_each_line(fixtures, mon
             comparisons.append(left.rel)
         return equals(left, right)
 
-    monkeypatch.setattr(spec_text.CommitTree, "__eq__", compare)
+    monkeypatch.setattr(source_text.CommitTree, "__eq__", compare)
     found = spec_checks.abbreviation_findings(placed)
     assert [(path, line) for _, path, line, _ in found] == [("docs/proving.md", 3)]
     assert not comparisons

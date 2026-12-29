@@ -3,6 +3,7 @@ and, of an action that checks or shows, no file at all."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, workstack
+import spec_text
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete"),
@@ -146,7 +147,7 @@ def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, re
     for _ in range(2):
         dd.save_attempt(path, item)
         acted(monkeypatch, root, dd.check_design, DESIGN)
-        recorded = [(kind, dd.activity_data(fields)["subject"]) for kind, _, fields in dd.log_entries(dd.read(root / DESIGN))
+        recorded = [(kind, dd.activity_data(fields)["subject"]) for kind, _, fields in dd.log_entries(spec_text.read(root / DESIGN))
                     if kind in dd.VALIDATIONS and dd.activity_data(fields)["value"] == "trial"]
         assert recorded == [("validation-" + result, "review")] and not path.exists()
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0

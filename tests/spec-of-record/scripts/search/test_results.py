@@ -6,7 +6,14 @@ import json
 import pytest
 
 from search_set import result_file, search
+import search._clients as search_clients
 import design_documents
+
+
+@pytest.mark.parametrize("query", [" heron", "heron ", "  ", "heron  stands", r"heron \\"])
+def test_reading_a_recorded_pattern_preserves_its_spaces(query):
+    result = search.Result("pattern", query, [], "pattern", "complete", [])
+    assert search.Result.recorded(result.text())["Query"] == query
 
 
 @pytest.mark.action("--check-result")
@@ -93,7 +100,7 @@ def structure(coverage, places=()):
 
 def test_a_result_carried_from_the_serving_process_keeps_its_coverage_and_its_key():
     answer = structure([GAP])
-    restored = search._value_of(search._value_data(answer))
+    restored = search_clients._value_of(search_clients._value_data(answer))
     assert restored.coverage == [GAP] and restored.key() == answer.key()
 
 
@@ -103,16 +110,16 @@ def test_a_result_whose_coverage_changes_takes_another_key():
 
 @pytest.mark.parametrize("coverage", ["verified", [["elsewhere.py", "python", "defines", "blocked", "repair"]]], ids=["verified", "another-gap"])
 def test_a_result_carried_with_coverage_its_key_does_not_hold_is_refused(coverage):
-    data = search._value_data(structure([GAP]))
+    data = search_clients._value_data(structure([GAP]))
     data["result"]["coverage"] = coverage
     with pytest.raises(ValueError, match="coverage"):
-        search._value_of(data)
+        search_clients._value_of(data)
 
 
 def test_a_result_carried_without_coverage_is_unverified():
-    data = search._value_data(structure("unverified"))
+    data = search_clients._value_data(structure("unverified"))
     del data["result"]["coverage"]
-    assert search._value_of(data).coverage == "unverified"
+    assert search_clients._value_of(data).coverage == "unverified"
 
 
 @pytest.mark.parametrize("coverage, said", [

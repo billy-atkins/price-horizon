@@ -1,0 +1,53 @@
+"""Annotations for code checks."""
+
+import source_text
+from . import _stack as code_stack
+
+
+def annotations(f):
+    """-> [(line number, line)] of every line naming the tag."""
+    try:
+        text = f.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return []
+    return [(n, line) for n, line in enumerate(text.split("\n"), 1) if code_stack.TAG.search(line)]
+
+
+def rule_of(finding):
+    """-> the section a finding of check_annotations enforces: the technical stack's for a finding on the stack
+    file, the annotations' rule for any other."""
+    return code_stack.STACK_RULE if finding[0] == "stack.md" else code_stack.RULE
+
+
+# @canon-spec specs/methodology/code.md § Citing the Specs From Code
+def check_annotations(root):
+    stack = code_stack.code_roots(root)
+    if stack is None:
+        return [("stack.md", 0, "no stack file naming a code root: " + code_stack.STACK)]
+    found, heads = code_stack.missing_roots(root, *stack) + code_stack.unnamed_languages(root), {}
+    for f, rel in code_stack.code_files(root, *stack):
+        run = []
+        for n, line in annotations(f) + [(None, None)]:
+            m = code_stack.FORM.match(line) if line is not None else None
+            if line is not None and not m:
+                found.append((rel, n, "not an annotation in the form the rule sets: " + line.strip()))
+            if m and run and run[-1][0] == n - 1:
+                run.append((n, m.group(1)))
+            else:
+                if len(run) > 1 and [c for _, c in run] != sorted(c for _, c in run):
+                    found.append((rel, run[0][0], "annotations not in plain character order"))
+                run = [(n, m.group(1))] if m else []
+            if not m:
+                continue
+            path, _, target = (s.strip() for s in m.group(1).partition(" § "))
+            if not path.startswith(code_stack.SPECS) or not path.endswith(".md"):
+                found.append((rel, n, "cites no product or technical spec: " + m.group(1)))
+                continue
+            if path not in heads:
+                spec = root / path
+                heads[path] = source_text.lineages(spec.read_text(encoding="utf-8")) if spec.is_file() else None
+            if heads[path] is None:
+                found.append((rel, n, "names no file that exists: " + path))
+            elif target and target not in heads[path]:
+                found.append((rel, n, "names no section that exists: " + m.group(1)))
+    return found

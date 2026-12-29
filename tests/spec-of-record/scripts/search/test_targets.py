@@ -11,11 +11,15 @@ test's code defines. The fixture text has since gained the avocet.
 import pytest
 
 from search_set import HERON, READS_HERON, ask, asked_places, git, paths_of, project, search
+import code_checks
+import languages
+import spec_text
+import subprocess
 
 SECTION = "specs/target.md § Target"
-CODE = search.code_checks.STACK
+CODE = code_checks.STACK
 COMMITTED, WORKING = search.COMMITTED_OPERATIVE, search.WORKING
-FIXTURE, FIXTURE_CODE = search.spec_text.FIXTURES + "/herons.md", search.spec_text.FIXTURES + "/herons.py"
+FIXTURE, FIXTURE_CODE = spec_text.FIXTURES + "/herons.md", spec_text.FIXTURES + "/herons.py"
 TEST = "tests/spec-of-record/scripts/heron-tests.py"
 SAID = "A heron waits among the reeds at the water's edge for a fish."
 PASSAGE = "specs/reeds.md § Herons"
@@ -239,7 +243,7 @@ def test_a_project_in_a_folder_of_a_larger_repository_is_read_as_under_git_by_it
 @pytest.mark.parametrize("committed", [False, True], ids=["as-they-stand", "committed"])
 def test_the_listing_of_the_operative_files_holds_no_fixture_file_and_the_tests_own_code(durable, committed):
     listed = search.operative_files(durable["root"], committed=committed)
-    assert TEST in listed and not [f for f in listed if f.startswith(search.spec_text.FIXTURES + "/")]
+    assert TEST in listed and not [f for f in listed if f.startswith(spec_text.FIXTURES + "/")]
 
 
 @READS_HERON[0]
@@ -255,7 +259,7 @@ def test_the_listing_of_the_fixture_files_holds_the_fixture_files_alone(durable,
 def test_the_listing_of_the_operative_files_reads_the_project_s_own_registry_of_skills(fixtures, work, skill, listed):
     # the project's registry registers the harbor guide alone; the skill's file stands at the folder named
     placed = ".ai/skills/%s/SKILL.md" % skill
-    root = project(work / "project", fixtures, {"project-registry-of-one-skill": search.spec_text.REGISTRY, "project-skill-file": placed})
+    root = project(work / "project", fixtures, {"project-registry-of-one-skill": spec_text.REGISTRY, "project-skill-file": placed})
     assert (placed in search.operative_files(root)) == listed
 
 
@@ -282,7 +286,7 @@ def test_a_search_of_the_operative_files_finds_its_places_in_the_operative_files
 ])
 def test_a_ranking_by_meaning_ranks_the_passages_of_its_target_s_kind_of_file_alone(shared, durable, target, kind, first):
     found = files_of(KINDS[kind](searched(shared, durable, target)))
-    assert found[0] == first and {search.spec_text.durable_kind(f) for f in found} == {search.spec_text.durable_kind(first)}
+    assert found[0] == first and {spec_text.durable_kind(f) for f in found} == {spec_text.durable_kind(first)}
 
 
 @pytest.mark.action("--show-similar-passages")
@@ -304,7 +308,7 @@ def test_a_ranking_of_the_fixture_files_by_a_passage_of_an_operative_file_names_
 def test_the_index_of_the_operative_files_holds_no_word_and_no_place_of_a_fixture_file(shared, durable):
     s = searched(shared, durable, search.CURRENT_OPERATIVE)
     assert not s.terms("spoonbill").places and not s.db.execute("select count(*) from terms where terms match 'spoonbill'").fetchone()[0]
-    assert not s.db.execute("select count(*) from placed where path like ?", (search.spec_text.FIXTURES + "/%",)).fetchone()[0]
+    assert not s.db.execute("select count(*) from placed where path like ?", (spec_text.FIXTURES + "/%",)).fetchone()[0]
 
 
 @pytest.mark.action("--show-lines")
@@ -429,7 +433,7 @@ def test_a_search_of_the_fixture_files_as_they_stand_naming_a_commit_is_refused(
 def test_the_entry_script_s_main_takes_each_target_of_the_fixture_files(durable, capsys, target):
     assert ask(durable["root"], "--show-term-uses", "heron", "--target", target) == 0
     printed = asked_places()
-    assert printed and all(p.startswith("`" + search.spec_text.FIXTURES + "/") for p in printed)
+    assert printed and all(p.startswith("`" + spec_text.FIXTURES + "/") for p in printed)
 
 
 @pytest.mark.action("--show-term-uses")
@@ -440,7 +444,7 @@ def test_the_entry_script_s_main_takes_each_target_of_the_fixture_files(durable,
 def test_the_entry_script_s_main_naming_no_target_gives_no_fixture_file(durable, capsys):
     assert ask(durable["root"], "--show-term-uses", "heron") == 0
     printed = asked_places()
-    assert printed and not [p for p in printed if search.spec_text.FIXTURES in p]
+    assert printed and not [p for p in printed if spec_text.FIXTURES in p]
 
 
 @READS_HERON[0]
@@ -449,8 +453,8 @@ def test_the_entry_script_s_main_naming_no_target_gives_no_fixture_file(durable,
 @pytest.mark.parametrize("reader", [search.operative_files, search.fixture_files])
 def test_direct_commit_read_without_git_stderr_reports_command_and_status(durable, monkeypatch, reader):
     def fail(command, **kwargs):
-        return search.subprocess.CompletedProcess(command, 17, b"", b"")
-    monkeypatch.setattr(search.subprocess, "run", fail)
+        return subprocess.CompletedProcess(command, 17, b"", b"")
+    monkeypatch.setattr(subprocess, "run", fail)
     with pytest.raises(search.CannotSearch, match="git rev-parse.*exit code 17"):
         reader(durable["root"], committed=True)
 
@@ -532,7 +536,7 @@ def test_a_search_for_a_structure_narrowed_to_a_folder_leaves_out_a_source_outsi
 @STACKED
 def test_a_language_chosen_by_hand_joins_those_of_the_stack_s_code(nest, fixtures, opened, work):
     index = opened(nest, scratch=work / "index")
-    search.languages.change(nest, ["tsx"], [])
+    languages.change(nest, ["tsx"], [])
     project(nest, fixtures, {"stack-naming-one-code-root": CODE})
     index.update()
     assert STEPS in search.operative_files(nest) and index.selected_languages == {"python", "tsx"}
@@ -576,7 +580,7 @@ def test_no_file_of_a_repository_s_own_folder_is_operative(nest, fixtures):
 @UNWRITTEN
 def test_a_source_the_project_did_not_write_selects_no_language(nest, fixtures, opened, work, source):
     index = opened(holding_a_source_it_did_not_write(nest, fixtures, source), scratch=work / "index")
-    assert search.languages.selected(nest) == index.selected_languages == {"python"}
+    assert languages.selected(nest) == index.selected_languages == {"python"}
 
 
 @pytest.mark.action("--show-code-structure")
@@ -596,7 +600,7 @@ def test_a_source_the_project_did_not_write_is_a_gap(nest, fixtures, opened, wor
 @STACKED
 def test_a_feature_file_under_the_stack_s_code_root_is_no_code_file(nest, fixtures):
     project(nest, fixtures, {"stack-naming-one-code-root": CODE})
-    code = {rel for _, rel in search.code_checks.code_files(nest, *search.code_checks.code_roots(nest))}
+    code = {rel for _, rel in code_checks.code_files(nest, *code_checks.code_roots(nest))}
     assert STEPS in code and FEATURE not in code
 
 
@@ -606,7 +610,7 @@ def test_a_feature_file_under_the_stack_s_code_root_is_no_code_file(nest, fixtur
 @NEST[1]
 @STACKED
 def test_a_commit_made_before_the_stack_is_searched_with_neither_the_stack_nor_a_language_chosen_since(nest, fixtures, opened, work):
-    search.languages.change(nest, ["tsx"], [])
+    languages.change(nest, ["tsx"], [])
     project(nest, fixtures, {"stack-naming-one-code-root": CODE})
     previous = opened(nest, scratch=work / "previous", target=COMMITTED)
     assert previous.selected_languages == {"python"} and STEPS not in search.operative_files(nest, committed=True)
@@ -633,7 +637,7 @@ def unpacked(work, fixtures, opened, monkeypatch):
 @UNPACKED[2]
 def test_an_unpacked_project_selects_no_language_of_a_source_it_ignores_and_gains_no_repository(unpacked, work):
     root = work / "unpacked"
-    assert search.languages.selected(root) == unpacked.selected_languages == {"python"}
+    assert languages.selected(root) == unpacked.selected_languages == {"python"}
     assert not (root / ".git").exists()
 
 

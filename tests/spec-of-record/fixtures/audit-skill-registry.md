@@ -88,3 +88,64 @@
 
       Bakes the day's loaves before the shop opens.
       ```
+
+  - **Fixture:** short-script-threshold \
+    **Holds:** a script length threshold in the second row of a report table with the key column last \
+    **Snippet:**
+
+      ```markdown
+      ## Authoring a Skill
+
+      **Reference Key:** Report \
+      **Required:** Physical Lines
+
+      | Physical Lines | Report |
+      |---|---|
+      | 10 | Other |
+      | 42 | Long scripts |
+      ```
+
+  - **Fixture:** missing-script-threshold \
+    **Holds:** a report table where only another report has a threshold \
+    **Snippet:**
+
+      ```markdown
+      ## Authoring a Skill
+
+      **Reference Key:** Report \
+      **Required:** Physical Lines
+
+      | Report | Physical Lines |
+      |---|---|
+      | Other | 10 |
+      ```
+
+  - **Fixture:** two-line-icing-script \
+    **Holds:** a Python script at the two-line reporting threshold \
+    **Snippet:**
+
+      ```python
+      def ice():
+          return True
+      ```
+
+  - **Fixture:** three-line-bread-script \
+    **Holds:** a Python script one line over the reporting threshold \
+    **Snippet:**
+
+      ```python
+      from bakery import oven
+
+      done = oven.ready()
+      ```
+
+  - **Fixture:** four-line-oven-helper \
+    **Holds:** a Python helper two lines over the reporting threshold \
+    **Snippet:**
+
+      ```python
+      def ready():
+          temperature = 180
+          target = 175
+          return temperature >= target
+      ```

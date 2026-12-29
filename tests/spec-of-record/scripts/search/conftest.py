@@ -25,22 +25,53 @@ import pytest
 
 # The files of the script these tests are of, the search: its code, and each file of the canon it reads a form from
 # as it runs. A path ending in a slash names each file beneath it.
-SCRIPT_FILES = (".ai/skills/lib/search.py", ".ai/skills/lib/design_documents.py", ".ai/skills/lib/reading.py", ".ai/skills/lib/spec_text.py", ".ai/skills/lib/citation_links.py",
-                ".ai/skills/lib/code_checks.py", ".ai/skills/lib/constructs.py", ".ai/skills/lib/expressions.py",
-                ".ai/skills/lib/external_references.py", ".ai/skills/lib/runtime.py", ".ai/skills/lib/languages.py", ".ai/skills/lib/record_types.py",
-                ".ai/skills/search-spec-of-record-scope/scripts/")
+SCRIPT_FILES = (
+    ".ai/skills/lib/spec-of-record/search/",
+    ".ai/skills/lib/spec-of-record/search_targets.py",
+    ".ai/skills/lib/spec-of-record/process_info.py",
+    ".ai/skills/lib/spec-of-record/construct_rules/",
+    ".ai/skills/lib/spec-of-record/design_evidence/",
+    ".ai/skills/lib/spec-of-record/feel/",
+    ".ai/skills/lib/spec-of-record/follow_up_items/",
+    ".ai/skills/lib/spec-of-record/modeling/",
+    ".ai/skills/lib/spec-of-record/project_files/",
+    ".ai/skills/lib/spec-of-record/project_scope/",
+    ".ai/skills/lib/spec-of-record/record_checks/",
+    ".ai/skills/lib/spec-of-record/source_text/",
+    ".ai/skills/lib/spec-of-record/spec_rules/",
+
+    ".ai/skills/lib/spec-of-record/library_inputs.py",
+    ".ai/skills/lib/spec-of-record/design_documents/",
+    ".ai/skills/lib/spec-of-record/reading.py",
+    ".ai/skills/lib/spec-of-record/spec_text/",
+    ".ai/skills/lib/spec-of-record/citation_links.py",
+    ".ai/skills/lib/spec-of-record/reference_text.py",
+    ".ai/skills/lib/spec-of-record/code_checks/",
+    ".ai/skills/lib/spec-of-record/constructs/",
+    ".ai/skills/lib/spec-of-record/expressions/",
+    ".ai/skills/lib/spec-of-record/external_references.py",
+    ".ai/skills/lib/spec-of-record/runtime.py",
+    ".ai/skills/lib/spec-of-record/languages/",
+    ".ai/skills/lib/spec-of-record/record_types/",
+    ".ai/skills/search-spec-of-record-scope/scripts/",
+)
 FORM_FILES = ("specs/methodology/external-references.md",
               "specs/methodology/modeling-constructs.md",
               "specs/methodology/scope/what-spec-of-record-governs.md")
-ACTIONS_IN = ".ai/skills/lib/search.py"
+ACTIONS_IN = ".ai/skills/lib/spec-of-record/search/_commands.py"
 
 PROJECT_FILES = Path(__file__).resolve().parents[4]
-LIB = PROJECT_FILES / ".ai" / "skills" / "lib"
+LIB = PROJECT_FILES / ".ai" / "skills" / "lib" / "spec-of-record"
 if str(LIB) not in sys.path:
     sys.path.insert(0, str(LIB))
 import reading  # noqa: E402
+import search._snapshot as search_snapshot
 import search  # noqa: E402
 import spec_text  # noqa: E402
+import process_info
+import search._transport as search_transport
+import code_checks
+import languages
 
 ENTRY = PROJECT_FILES / ".ai" / "skills" / search.SKILL / "scripts" / (search.SKILL + ".py")
 SKILL_FOLDER = ".ai/skills/" + search.SKILL
@@ -50,7 +81,7 @@ SKILL_FOLDER = ".ai/skills/" + search.SKILL
 CORPUS = {"forms-spec": "specs/forms.md", "target-spec": "specs/target.md", "promise-product-file": "product/promise.md",
           "ledger-glossary": "specs/methodology/glossary/glossary.md", "ledger-python": "code/sample.py", "ledger-typescript": "code/sample.ts",
           "ledger-csharp": "code/sample.cs", "ledger-table-sql": "code/schema.sql", "ledger-settings-yaml": "code/settings.yaml"}
-HERON = {"heron-spec": "specs/target.md", "stack-naming-one-code-root": search.code_checks.STACK, "heron-function": "code/sample.py",
+HERON = {"heron-spec": "specs/target.md", "stack-naming-one-code-root": code_checks.STACK, "heron-function": "code/sample.py",
          "egret-function": "src/other.py", "design-citing-the-heron": ".ai/plans/design-specs/a-design.md",
          "plan-citing-the-heron": ".ai/plans/other-plan.md", "follow-ups-naming-a-heron": ".ai/follow-ups.md"}
 LIBRARY = {"library-" + name: "specs/library/%s.md" % name
@@ -243,9 +274,10 @@ SEARCHER = r"""
 import json, os, sys
 sys.path.insert(0, sys.argv[1])
 import search
+import search._snapshot as search_snapshot
 given = json.loads(sys.argv[2])
 for name, value in given["bounds"].items():
-    setattr(search, name, value)
+    setattr(search_snapshot, name, value)
 owner = os.getpid() if given["owner"] == "self" else given["owner"]
 asked = search.search_of(given["root"], target=given["target"], paths=given["paths"], project=given["project"], owner=owner)
 try:
@@ -273,7 +305,7 @@ class Serving:
         named as the one served unless told not to; the serving process it starts owned by the test unless `owner`
         is "self", the searcher itself."""
         given = {"root": str(root), "call": call, "args": list(args), "target": target or search.CURRENT_OPERATIVE, "paths": paths,
-                 "project": str(root) if served else None, "owner": owner or os.getpid(), "bounds": {n: getattr(search, n) for n in search.BOUNDS}}
+                 "project": str(root) if served else None, "owner": owner or os.getpid(), "bounds": {n: getattr(search_snapshot, n) for n in search_snapshot.BOUNDS}}
         if served:
             self.roots.append(Path(root))
         started = subprocess.Popen([sys.executable, "-B", "-c", SEARCHER, str(LIB), json.dumps(given)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **spec_text.background_worker())
@@ -294,7 +326,7 @@ def served(work, monkeypatch):
     """-> a Serving: the bounds shortened, and every serving process and searcher process the test started ended as
     it ends, before its folder is cleared."""
     for name, value in SHORT.items():
-        monkeypatch.setattr(search, name, value)
+        monkeypatch.setattr(search_snapshot, name, value)
     held = Serving()
     yield held
     held.end()
@@ -310,7 +342,7 @@ def live(root):
     """-> the liveness answer of the process serving a project, or None where none answers."""
     address = search.read_address(Path(root) / search.PROCESS)
     try:
-        status, _, body = search._request(address, "GET", "/health/live") if address else (None, None, None)
+        status, _, body = search_transport._request(address, "GET", "/health/live") if address else (None, None, None)
     except search.ANSWERED_NOT:
         return None
     return body if status == 200 else None
@@ -401,7 +433,7 @@ def suspend(pid):
     """Stop a process where it stands, holding all it holds, so it answers nothing."""
     if os.name == "nt":
         import ctypes
-        k, nt = search._kernel(), ctypes.WinDLL("ntdll")
+        k, nt = process_info.kernel(), ctypes.WinDLL("ntdll")
         nt.NtSuspendProcess.argtypes = (ctypes.c_void_p,)
         handle = k.OpenProcess(0x0800, False, int(pid))
         nt.NtSuspendProcess(handle)
@@ -420,7 +452,7 @@ def reader_missing(variant):
     import tree_sitter_language_pack as pack
 
     try:
-        search.languages.pack().language_cache_only(search.languages.canonical(variant))
+        languages.pack().language_cache_only(languages.canonical(variant))
     except (pack.CacheMissError, pack.DynamicLoadError, pack.UntrustedLibraryError, OSError) as error:
         return error
     return None
@@ -453,11 +485,11 @@ def launches(monkeypatch):
             raise PermissionError("job does not allow breakaway")
         return SimpleNamespace(returncode=0, stdout=b"")
 
-    monkeypatch.setattr(search.subprocess, "Popen", start)
-    monkeypatch.setattr(search.subprocess, "run", start)
+    monkeypatch.setattr(subprocess, "Popen", start)
+    monkeypatch.setattr(subprocess, "run", start)
     return flags
 
 
 def unseen(flags):
     """-> whether a launch asks for no window and for no console that would show one."""
-    return bool(flags & search.subprocess.CREATE_NO_WINDOW) and not flags & (search.subprocess.CREATE_NEW_CONSOLE | search.subprocess.DETACHED_PROCESS)
+    return bool(flags & subprocess.CREATE_NO_WINDOW) and not flags & (subprocess.CREATE_NEW_CONSOLE | subprocess.DETACHED_PROCESS)

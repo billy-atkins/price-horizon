@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from code_checks import STACK, check_annotations, stack_languages
+import spec_text
 
 
 @pytest.fixture
@@ -49,6 +50,20 @@ def test_a_missing_annotation_target_names_the_source_and_target(application, wo
     assert check_annotations(work) == [
         ("code/bird.py", 1, "names no file that exists: specs/application/product/bird.md")
     ]
+
+
+# @canon-spec specs/methodology/code.md § Tests
+@pytest.mark.action("--check-annotations")
+@pytest.mark.parametrize("name, expected", [
+    pytest.param("bird.feature", [], marks=pytest.mark.passes),
+    pytest.param("bird_steps.py", [("code/bird_steps.py", 1, "names no file that exists: specs/application/product/bird.md")],
+                 marks=pytest.mark.reports),
+])
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
+@pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")
+def test_annotation_checks_distinguish_scenarios_from_their_step_code(application, work, fixtures, name, expected):
+    (application / name).write_text(fixtures["bird-citing-product-target"], encoding="utf-8")
+    assert check_annotations(work) == expected
 
 
 # @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
@@ -163,7 +178,7 @@ def test_saved_code_report_requires_every_examined_unit(auditor, application, fi
 
     (application / "bird.py").write_text(fixtures["heron-function"], encoding="utf-8")
     for catalog, filename in [("project-code-checks", "specs/methodology/code-reading-checks.md"),
-                              ("ferry-reading-catalog", dd.spec_text.READING_CHECKS)]:
+                              ("ferry-reading-catalog", spec_text.READING_CHECKS)]:
         path = work / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(fixtures[catalog], encoding="utf-8")

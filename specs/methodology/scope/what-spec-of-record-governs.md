@@ -71,7 +71,7 @@ A Scope ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/
     **Holds:** the procedures that apply the methodology's rules, and the code their scripts share \
     **Named By:**
       - each registered skill's directory ([`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills))
-      - [`.ai/skills/lib/`](/.ai/skills/lib)
+      - [`.ai/skills/lib/spec-of-record/`](/.ai/skills/lib/spec-of-record)
 
   - **Name:** application-specs \
     **Parent:** specs \
@@ -170,6 +170,8 @@ Which of the methodology rules ([`specs/methodology/glossary/glossary.md`](/spec
 
 ## The Shape of the Scope
 
+This tree shows the paths named in [`§ What Spec of Record Governs § Scopes`](#scopes).
+
 ```
 AGENTS.md                      the project's own instructions, pointing to specs/AGENTS.md
 README.md                      the project's documentation, read first
@@ -208,7 +210,7 @@ specs/
 .ai/
 └── skills/
     ├── <skill-name>/          a registered skill: SKILL.md, its entry point, references/ and scripts/
-    └── lib/                   the code the registered skills' scripts share
+    └── lib/spec-of-record/    the code the registered skills' scripts share
 tests/
 └── spec-of-record/            the tests of the skills' scripts, with the runner's settings
     ├── scripts/               the tests' code, and what runs and compares with it

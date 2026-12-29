@@ -181,7 +181,7 @@
 
       ```text
       specs/methodology/tides.md
-      .ai/skills/lib/tide_tables.py
+      .ai/skills/lib/spec-of-record/tide_tables.py
       ```
 
   - **Fixture:** code-naming-the-canon-in-annotations-alone \
@@ -268,4 +268,117 @@
       @pytest.mark.skip(reason="The quay is closed.")
       def test_the_ferry_boards():
           assert True
+      ```
+
+  - **Fixture:** tides-absolute \
+    **Holds:** a guide importing the tide table by its package path \
+    **Snippet:**
+
+      ```python
+      from tides.data import table as values
+      ```
+
+  - **Fixture:** tides-parent \
+    **Holds:** a table importing the clock from its parent package \
+    **Snippet:**
+
+      ```python
+      from .. import clock
+      ```
+
+  - **Fixture:** tides-beyond-parent \
+    **Holds:** a table importing beyond its top-level package \
+    **Snippet:**
+
+      ```python
+      from ... import host
+      ```
+
+  - **Fixture:** tides-flat-scope \
+    **Holds:** the skills scope of a revision owning the flat library \
+    **Snippet:**
+
+      ```markdown
+      ## What Spec of Record Governs
+
+      ### Scopes
+
+      **Records:**
+        - **Name:** skills \
+          **Named By:** `.ai/skills/lib/`
+      ```
+
+  - **Fixture:** tides-tree \
+    **Holds:** a reader naming the revision it checks \
+    **Snippet:**
+
+      ```python
+      def CommitTree(repo, commit): return commit
+      ```
+
+  - **Fixture:** tides-code-checks \
+    **Holds:** a code checker with no findings or candidates \
+    **Snippet:**
+
+      ```python
+      def check_annotations(tree): return []
+      def list_candidates(tree): return []
+      ```
+
+  - **Fixture:** tides-flat-checks \
+    **Holds:** a flat checker reporting the revision it read \
+    **Snippet:**
+
+      ```python
+      def check(tree): return [[tree, 'committed']]
+      def candidate_groups(tree): return []
+      ```
+
+  - **Fixture:** tides-package-checks \
+    **Holds:** a checker importing a rule from a nested package \
+    **Snippet:**
+
+      ```python
+      from rules.nested import check
+      def candidate_groups(tree): return []
+      ```
+
+  - **Fixture:** tides-nested-checks \
+    **Holds:** the rule exposed by the nested package \
+    **Snippet:**
+
+      ```python
+      from .checks import check
+      ```
+
+  - **Fixture:** tides-rule \
+    **Holds:** a rule reporting the revision it read \
+    **Snippet:**
+
+      ```python
+      def check(tree): return [[tree, 'committed']]
+      ```
+
+  - **Fixture:** tides-host \
+    **Holds:** an unrelated host module that fails if loaded \
+    **Snippet:**
+
+      ```python
+      raise RuntimeError('host code ran')
+      ```
+
+  - **Fixture:** tides-later-checks \
+    **Holds:** a later revision that fails if loaded \
+    **Snippet:**
+
+      ```python
+      raise RuntimeError('other revision')
+      ```
+
+  - **Fixture:** tides-host-decisions \
+    **Holds:** a host setting with the same name as the library's decisions \
+    **Snippet:**
+
+      ```python
+      INSTALLED = {'host': True}
       ```

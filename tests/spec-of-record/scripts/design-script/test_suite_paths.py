@@ -4,6 +4,7 @@ taken as a changed file, its script's tests run. Each project holds the guide's 
 import pytest
 
 from design_script_set import TEST_SET_READS, acted, committed, design_documents as dd, make_test_set
+import design_documents._tests_run as design_documents_tests_run
 
 pytestmark = list(TEST_SET_READS) + [pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")]
 
@@ -18,7 +19,7 @@ def forbid_test_run(monkeypatch):
     def unexpected_run(*args, **kwargs):
         pytest.fail("test execution started for a refused path")
 
-    monkeypatch.setattr(dd, "tests_run", unexpected_run)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", unexpected_run)
 
 
 @pytest.mark.action("--check-tests")

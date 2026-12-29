@@ -6,6 +6,19 @@ import pytest
 
 from design_script_set import (CODE_RUN, DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, audit_response, design_documents as dd,
                                ended_run, held, kept, project, request_audit)
+from dataclasses import replace
+import design_evidence
+import design_documents._questions as design_questions
+import design_documents._validation as design_validation
+import design_evidence._citation_file as design_documents_citation_file
+import design_documents._comparisons as design_documents_comparisons
+import design_documents._coverage as design_documents_coverage
+import design_documents._current_support as design_documents_current_support
+import design_evidence._handback as design_documents_handback
+import design_documents._history as design_documents_history
+import design_documents._research_inputs as design_documents_research_inputs
+import design_evidence._search_evidence as design_documents_search_evidence
+import spec_text
 
 RESEARCH, SECOND = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/handed-off-judgment/2.md"
 SELF = REPORTS + "/self-review/1.md"
@@ -222,7 +235,7 @@ def test_checks_entry_stands_at_the_version_its_report_read(fixtures, work, monk
     # an earlier version the log held, the header left at the log's
     assert "**Design Version:** 1.0.0 \\\n    **Model:**" in capsys.readouterr().out
     assert "**Version:** 1.0.1 \\" in (root / DESIGN).read_text(encoding="utf-8")
-    assert dd.log_entries(dd.read(root / DESIGN))[-1][2]["Design Version"] == "1.0.0"
+    assert dd.log_entries(spec_text.read(root / DESIGN))[-1][2]["Design Version"] == "1.0.0"
     assert "- **Entry:** handed-off-judgment-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
@@ -330,7 +343,7 @@ def test_targeted_audit_entry_names_its_kind_and_its_settled_sub_scopes(fixtures
     assert acted(monkeypatch, root, dd.log_entry, TARGETED_ENTRY + ["Settled Sub-scopes=documentation"]) == 0
     out = capsys.readouterr().out
     assert "**Audit Kind:** targeted" in out and "**Settled Sub-scopes:** documentation" in out
-    kind, number, fields = dd.log_entries(dd.read(root / DESIGN))[-1]
+    kind, number, fields = dd.log_entries(spec_text.read(root / DESIGN))[-1]
     assert (kind, number) == ("audit-requested", 1)
     assert fields["Audit Kind"] == "targeted" and fields["Settled Sub-scopes"] == "documentation"
 
@@ -664,9 +677,9 @@ def answer_problem(monkeypatch, report, frozen=False):
     rep = dd.read_report(report)
     assessment = rep["records"]["Read Assessments"][0]
     area = dd.place_of(assessment["Area"])
-    monkeypatch.setattr(dd, "evidence_marks", lambda rep: {area: "same"})
-    monkeypatch.setattr(dd, "evidence_fingerprint", lambda *args: "same")
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(LIGHTHOUSE)], [], None, False))
+    monkeypatch.setattr(design_documents_handback, "evidence_marks", lambda rep: {area: "same"})
+    monkeypatch.setattr(design_documents_citation_file, "evidence_fingerprint", lambda *args: "same")
+    monkeypatch.setattr(design_documents_search_evidence, "run_search", lambda s, ctx: ([dd.place_of(LIGHTHOUSE)], [], None, False))
     return dd.check_answer(rep, area, dd.assessment_verdicts(assessment)[0], {"root": None}, frozen=frozen)
 
 
@@ -715,7 +728,7 @@ def test_citer_lookup_uses_the_target_holding_the_changed_file(monkeypatch, path
         assert search == {"Kind": "citers", "Query": path, "Target": target}
         return [citer], [], None, False
 
-    monkeypatch.setattr(dd, "run_search", lookup)
+    monkeypatch.setattr(design_evidence, "run_search", lookup)
     evidence = {(area, "goal"): ({"changes"}, "first")}
     assert list(dd.citer_gaps(evidence, {"design_rel": DESIGN}, lambda p: True)) == [
         f"citer {LIGHTHOUSE} of `{path}` needs coverage for goal"]
@@ -723,7 +736,7 @@ def test_citer_lookup_uses_the_target_holding_the_changed_file(monkeypatch, path
 
 def citer_gaps_among(monkeypatch, citers, changed):
     """-> the gaps reported of the changed places, each place's citers given."""
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(p) for p in citers["`%s`" % s["Query"]]], [], None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([dd.place_of(p) for p in citers["`%s`" % s["Query"]]], [], None, False))
     evidence = {(dd.place_of(place), "goal"): ({"changes"}, "first") for place in changed}
     return list(dd.citer_gaps(evidence, {"design_rel": DESIGN}, lambda path: True))
 
@@ -762,7 +775,7 @@ def test_changed_places_citing_each_other_need_no_more_coverage(monkeypatch):
 def test_citer_coverage_follows_the_sweep_bound(fixtures, work, monkeypatch, design, citer, expected):
     root = researched(work, fixtures, design, **{"direct-original-ferry-verdict": RESEARCH})
     # Hold the verdict current so only the scope of its citers varies.
-    monkeypatch.setattr(dd, "check_answer", lambda *_: None)
+    monkeypatch.setattr(design_evidence, "check_answer", lambda *_: None)
     text = (root / DESIGN).read_text(encoding="utf-8")
     goal = dd.read_plan(text)["goals"][0]
 
@@ -770,7 +783,7 @@ def test_citer_coverage_follows_the_sweep_bound(fixtures, work, monkeypatch, des
         places = [(citer, None, None)] if search["Kind"] == "citers" else [dd.place_of(FERRY)]
         return places, [], None, False
 
-    monkeypatch.setattr(dd, "run_search", lookup)
+    monkeypatch.setattr(design_evidence, "run_search", lookup)
     gaps = dd.union_coverage_problems(root, root / DESIGN, text, [(dd.JUDGMENT, 1, {})],
                                       ctx={"design_rel": DESIGN, "root": root}, among=[0])
     message = f"citer `{citer}` of {FERRY} needs coverage for {goal}"
@@ -787,7 +800,7 @@ def test_citer_search_uses_the_changed_files_scope(monkeypatch):
         searches[request["Query"]] = request["Target"]
         return [], [], None, False
 
-    monkeypatch.setattr(dd, "run_search", search)
+    monkeypatch.setattr(design_evidence, "run_search", search)
     index = "tests/spec-of-record/fixtures/index.md"
     data = {(dd.place_of(place), "goal"): ({"changes"}, "first") for place in (FERRY, f"`{index}`")}
     assert not list(dd.citer_gaps(data, {"design_rel": DESIGN}, lambda path: True))
@@ -798,7 +811,7 @@ def replayed(work, fixtures, monkeypatch, share, result):
     """-> the problems of a design bound by one share of research, its Search run again giving the result, and what the
     builder is told."""
     root = researched(work, fixtures, "ferry-design-drafted", **{share: RESEARCH})
-    monkeypatch.setattr(dd, "run_search", lambda *_: result)
+    monkeypatch.setattr(design_evidence, "run_search", lambda *_: result)
     shown = []
     problems = dd.union_coverage_problems(root, root / DESIGN, fixtures["ferry-design-drafted"], [(dd.JUDGMENT, 1, {})],
                                           ctx={"design_rel": DESIGN, "root": root}, among=[0], shown=shown)
@@ -848,9 +861,13 @@ def told_changed(work, fixtures, monkeypatch, ferry="ferry-answer-resting-on-a-r
     root = researched(work, fixtures, "ferry-design-drafted")
     gives = {"when the ferry runs": ferry_search, "when the light is lit": lighthouse_search}
     read = [dd.place_of(p) for p in (FERRY, LIGHTHOUSE, "`docs/common.md`")]
-    monkeypatch.setattr(dd, "evidence_marks", lambda rep: dict.fromkeys(read, "as read"))
-    monkeypatch.setattr(dd, "evidence_fingerprint", lambda root, place, kept: "changed" if dd.cite(place) == changed else "as read")
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(p) for p in gives[s["Query"]]], [], None, False))
+    monkeypatch.setattr(design_documents_handback, "evidence_marks", lambda rep: dict.fromkeys(read, "as read"))
+    monkeypatch.setattr(design_documents_citation_file, "evidence_fingerprint", lambda root, place, kept: "changed" if dd.cite(place) == changed else "as read")
+    def lookup(s, ctx):
+        return [dd.place_of(p) for p in gives[s["Query"]]], [], None, False
+
+    monkeypatch.setattr(design_evidence, "run_search", lookup)
+    monkeypatch.setattr(design_documents_search_evidence, "run_search", lookup)
     reports = [(RESEARCH, dd.read_report(fixtures[ferry])), (SECOND, dd.read_report(fixtures["lighthouse-answer-resting-on-no-search"]))]
     details = []
     dd.current_support(dd.read_plan(fixtures["ferry-design-drafted"]), reports, {"root": root}, details)
@@ -1125,7 +1142,7 @@ def test_place_whose_only_verdict_kept_no_evidence_still_needs_one(fixtures, wor
     (root / RESEARCH).write_text(taken_up(root, fixtures["direct-original-ferry-verdict"]), encoding="utf-8")
     (root / "docs").mkdir(exist_ok=True)
     (root / "docs/guide.md").write_text(fixtures["island-guide"], encoding="utf-8")
-    monkeypatch.setattr(dd, "run_search", lambda *_: GIVING_THE_FERRY)
+    monkeypatch.setattr(design_evidence, "run_search", lambda *_: GIVING_THE_FERRY)
     problems = dd.union_coverage_problems(root, root / DESIGN, fixtures["ferry-design-drafted"], [(dd.JUDGMENT, 1, {})],
                                           ctx={"design_rel": DESIGN, "root": root}, among=[0])
     assert [message for _, message in problems] == [
@@ -1178,7 +1195,7 @@ def design_input(root, target):
 def test_research_distinguishes_design_decisions_from_its_own_output(work, fixtures, monkeypatch, target, variant, changed):
     root = framed(work, fixtures)
     other = fixtures[variant]
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([], [], None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([], [], None, False))
     original = design_input(root, target)
     assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
     assert design_input(root, target) == original
@@ -1201,7 +1218,7 @@ class FerryResearch:
         self.interrupting = False
         self.folder = dd.input_folder(self.design)
         self.guide = self.root / "docs/guide.md"
-        monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(FERRY)], [], None, False))
+        monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([dd.place_of(FERRY)], [], None, False))
         self.give(fixtures["ferry-original-before-take-up"])
 
     def view(self, approval=None, frozen=None):
@@ -1470,7 +1487,7 @@ def inspect_comparison(ferry_research, monkeypatch, capsys, comparison):
     root = place_original_research(ferry_research)
     if comparison == "ferry-comparison-after-removal":
         ferry_research.guide.unlink()
-        monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([], [], None, False))
+        monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([], [], None, False))
     else:
         ferry_research.edit("island-guide-with-bench")
     capsys.readouterr()
@@ -1575,7 +1592,7 @@ def test_discovery_does_not_cover_an_unread_citer(ferry_research, new_target, mo
     previous = ferry_research.reports[0][1]["records"]["Searches"][0]
     basis = dd.keep_input(ferry_research.folder, state.basis)
     history.checked[GOAL, ""] = basis, dd.place_of(FERRY)
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(new_target)], [], None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([dd.place_of(new_target)], [], None, False))
     ctx = {"design_rel": DESIGN, "discovery_covers": state.covers_match}
     evidence = {(dd.place_of(LIGHTHOUSE if new_target == FERRY else FERRY), GOAL): ({"changes"}, RESEARCH)}
     gap, = dd.citer_gaps(evidence, ctx, lambda _: True)
@@ -1615,8 +1632,8 @@ def test_two_links_carry_both_unfinished_discoveries(ferry_research, current, mo
         questions = {ref: {"Place": FERRY, "Claim": ref} for ref in ("returned-" + old, "due-" + old)}
         answer = dd.ResearchAnswer(area, old, RESEARCH, ferry_research.reports[0][1], {"Goal": old}, old)
         earlier.finish(dd.ReadingDue("none", old, area, old, old, questions, {"returned-" + old: answer}, (old,)))
-    monkeypatch.setattr(dd, "linked_reports", lambda d, t: (links, {"1": {}}))
-    monkeypatch.setattr(dd, "replay_research", lambda p, r, f, history=None: history or earlier)
+    monkeypatch.setattr(design_documents_comparisons, "linked_reports", lambda d, t: (links, {"1": {}}))
+    monkeypatch.setattr(design_documents_history, "replay_research", lambda p, r, f, history=None: history or earlier)
     linked = dd.research_history(ferry_research.design, ferry_research.text, plan, [])
     assert len(linked.discovery) == len(linked.open) == 2
     assert {ref for t in linked.open.values() for ref in t.interrupted()} == {"due-" + GOAL, "due-" + FARES}
@@ -1637,7 +1654,7 @@ def test_only_the_answer_whose_evidence_is_lost_is_told(ferry_research, other):
     state.basis["files"][dd.CURRENT_FILES][other] = dd.input_key(ferry_research.fixtures["island-guide-with-noon-crossing"])
     before = dd.keep_input(ferry_research.folder, state.basis)
     answer.basis, answer.proof = before, (before,)
-    second = dd.replace(answer, area=(other, None, None))
+    second = replace(answer, area=(other, None, None))
     state.history.answers[second.identity()] = second
     state.history.discovery[GOAL, ""] = before, answer.area, (before,)
     state.basis["files"][dd.CURRENT_FILES][other] = guide
@@ -1699,9 +1716,9 @@ def test_applying_inspection_keeps_approval_and_exposes_the_live_assignment(ferr
     ferry_research.text = ferry_research.design.read_text(encoding="utf-8")
     design, fields, rest, text = dd.read_design(ferry_research.design)
     applying = list(dict(fields, Status="applying").items())
-    monkeypatch.setattr(dd, "read_design", lambda p: (design, applying, rest, text))
-    monkeypatch.setattr(dd, "validation", lambda *args: ("validated", None))
-    monkeypatch.setattr(dd, "approval_routes", lambda d, t: saved)
+    monkeypatch.setattr(design_evidence, "read_design", lambda p: (design, applying, rest, text))
+    monkeypatch.setattr(design_evidence, "validation", lambda *args: ("validated", None))
+    monkeypatch.setattr(design_documents_current_support, "approval_routes", lambda d, t: saved)
     now = ferry_research.edit(edit)
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.show_research, [DESIGN, GOAL, FERRY]) == 0
@@ -1718,11 +1735,11 @@ def test_applying_inspection_keeps_approval_and_exposes_the_live_assignment(ferr
 def test_a_direct_key_for_a_shared_source_cannot_replace_the_other_goal(ferry_research, other):
     state = ferry_research.view()
     first, = state.history.effective()
-    second = dd.replace(first, goal=other)
+    second = replace(first, goal=other)
     state.history.answers[second.identity()] = second
     task = {"Source": first.source(), "Goal": first.goal, "interrupted": {},
             "direct": {"loss-one": {"Place": FERRY}}}
-    returned = dd.replace(second, verdict=dict(second.verdict, Goal=other), path=SECOND)
+    returned = replace(second, verdict=dict(second.verdict, Goal=other), path=SECOND)
     with pytest.raises(ValueError, match="wrong goal"):
         state.history.direct(returned, "loss-one", task)
     assert not state.history.open and list(state.history.effective()) == [first, second]
@@ -1793,9 +1810,9 @@ def test_retirement_without_a_gap_clears_the_last_area(work, monkeypatch, fixtur
     design = work / DESIGN
     design.parent.mkdir(parents=True, exist_ok=True)
     design.write_text(fixtures["ferry-design-agreed-researched"], encoding="utf-8")
-    monkeypatch.setattr(dd, "research_reports", lambda *args: [(RESEARCH, {})])
-    monkeypatch.setattr(dd, "admitted_research", lambda *args: ({}, [], []))
-    monkeypatch.setattr(dd, "fold_supported", lambda *args: [])
+    monkeypatch.setattr(design_evidence, "research_reports", lambda *args: [(RESEARCH, {})])
+    monkeypatch.setattr(design_documents_coverage, "admitted_research", lambda *args: ({}, [], []))
+    monkeypatch.setattr(design_documents_comparisons, "fold_supported", lambda *args: [])
     assert acted(monkeypatch, work, dd.write_assessed_areas, DESIGN) == 1
     assert dd.frame_parts(design.read_text(encoding="utf-8"))[dd.AREAS].strip() == dd.NOT_YET_STATED
 
@@ -1834,7 +1851,7 @@ def test_research_brief_reads_the_research_once_for_all_its_questions(ferry_rese
     import json
     root, _, view = inspect_comparison(ferry_research, monkeypatch, capsys, comparison)
     readings, research_inputs = [], dd.research_inputs
-    monkeypatch.setattr(dd, "research_inputs", lambda *a: readings.append(a) or research_inputs(*a))
+    monkeypatch.setattr(design_documents_research_inputs, "research_inputs", lambda *a: readings.append(a) or research_inputs(*a))
     selection = {"Research Scope": "focused research", "Cause": "the guide changed",
                  "Assignments": [{"Place": FERRY, "Goals": [GOAL]}, {"Place": dd.cite((dd.place_of(FERRY)[0], None, None)), "Goals": [GOAL]}]}
     path = root / "selection.json"
@@ -1877,7 +1894,7 @@ def test_historical_search_without_replay_proof_leaves_a_gap(work, fixtures, mon
     search, = report["records"]["Searches"]
     search.pop("Kind")
     search.update(request_fields)
-    monkeypatch.setattr(dd, "load_report", lambda *_: report)
+    monkeypatch.setattr(design_evidence, "load_report", lambda *_: report)
     problems = dd.union_coverage_problems(root, root / DESIGN, fixtures["ferry-design-drafted"], [(dd.JUDGMENT, 1, {})],
                                           ctx={"design_rel": DESIGN, "root": root}, among=[0])
     assert any(rule == dd.RESEARCH_COVERS_RULE and message in issue and RESEARCH in issue for rule, issue in problems)
@@ -1909,6 +1926,19 @@ def decision_recorded(text):
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands
+def assert_original_answer_stands(state):
+    assert not state.gaps
+    assert [answer.path for answer in state.history.effective()] == [RESEARCH]
+
+
+# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work
+def research_changes(root, monkeypatch, capsys):
+    """The work the builder sees on resuming the design."""
+    capsys.readouterr()
+    acted(monkeypatch, root, dd.check_activities, DESIGN)
+    return capsys.readouterr().out
+
+
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.parametrize("design", ["ferry-design-drafted", pytest.param(
@@ -1921,8 +1951,7 @@ def test_answer_stands_through_a_change_to_the_design(ferry_research, design, ch
     before = ferry_research.fixtures[design]
     ferry_research.text = change(before)
     assert ferry_research.text != before
-    state = ferry_research.view()
-    assert not state.gaps and [a.path for a in state.history.effective()] == [RESEARCH]
+    assert_original_answer_stands(ferry_research.view())
 
 
 def guide_changed(root):
@@ -1941,7 +1970,6 @@ FILE_CHANGES = [pytest.param(change, became, path, id=became) for change, became
     (guide_changed, "changed", "docs/guide.md"), (page_added, "added", "docs/harbor.md"), (guide_removed, "removed", "docs/guide.md")]]
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.parametrize("change, became, path", FILE_CHANGES)
@@ -1954,10 +1982,10 @@ def test_answer_stands_through_a_change_to_the_files(ferry_research, change, bec
     change(ferry_research.root)
     for frozen in (None, approved):
         state = ferry_research.view(frozen=frozen)
-        assert not state.gaps and not state.notes and [a.path for a in state.history.effective()] == [RESEARCH]
+        assert_original_answer_stands(state)
+        assert not state.notes
 
 
-# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes("--check-activities")
 @pytest.mark.parametrize("change, became, path", FILE_CHANGES)
@@ -1966,14 +1994,25 @@ def test_answer_stands_through_a_change_to_the_files(ferry_research, change, bec
 @pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "ferry-original-settlement", "ferry-design-agreed-researched")
 def test_resuming_names_each_file_changed_since_the_research(ferry_research, monkeypatch, capsys, change, became, path):
     root = place_original_research(ferry_research)
-    capsys.readouterr()
-    acted(monkeypatch, root, dd.check_activities, DESIGN)
-    assert "since the research" not in capsys.readouterr().out
+    assert "since the research" not in research_changes(root, monkeypatch, capsys)
     change(root)
     before = kept(root)
-    acted(monkeypatch, root, dd.check_activities, DESIGN)
-    told = [line for line in capsys.readouterr().out.splitlines() if "since the research" in line]
+    told = [line for line in research_changes(root, monkeypatch, capsys).splitlines() if "since the research" in line]
     assert told == ["%s since the research: `%s`" % (became, path)] and kept(root) == before
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+@pytest.mark.action("--take-up-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide", "island-guide-with-noon-crossing")
+@pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "ferry-direct-after-loss")
+def test_a_changed_timetable_cannot_claim_a_loss_that_was_never_assigned(ferry_research):
+    state = ferry_research.edit("island-guide-with-noon-crossing")
+    assert_original_answer_stands(state)
+    with pytest.raises(ValueError, match="unverified loss or obsolete key loss-at-noon"):
+        ferry_research.give(ferry_research.fixtures["ferry-direct-after-loss"])
+    assert_original_answer_stands(ferry_research.view())
 
 
 def answered_again(ferry_research, cause):
@@ -2047,7 +2086,7 @@ def test_place_referring_to_a_changing_one_owes_a_reading_only_from_when_it_was_
     dd.keep_input(ferry_research.folder, body)
     files = {dd.CURRENT_FILES: {"docs/guide.md": dd.input_key(body)}}
     answer.basis = dd.keep_input(ferry_research.folder, dict(state.basis, files=files))
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(LIGHTHOUSE)], [], None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([dd.place_of(LIGHTHOUSE)], [], None, False))
     shown = []
     ctx = {"design_rel": DESIGN, "referred_then": state.referred_then}
     found = list(dd.citer_gaps({(answer.area, GOAL): ({"changes"}, RESEARCH)}, ctx, lambda _: True, shown))
@@ -2065,7 +2104,7 @@ def test_place_no_address_names_passes_and_one_removed_is_told_as_removed(fixtur
     root = researched(work, fixtures, "ferry-design-drafted")
     if not stands:
         (root / "docs/guide.md").unlink()
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: (None, "no address resolves", None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: (None, "no address resolves", None, False))
     shown = []
     evidence = {(("docs/guide.md", None, None), GOAL): ({"changes"}, RESEARCH)}
     assert list(dd.citer_gaps(evidence, {"root": root, "design_rel": DESIGN}, lambda _: True, shown)) == []
@@ -2114,12 +2153,12 @@ def test_writer_is_told_everything_a_report_lacks_at_once(fixtures, work, monkey
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_frame_with_no_case_is_told_beside_the_other_problems(work, fixtures, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-drafted")
-    monkeypatch.setattr(dd, "review_stage", lambda text, **_: "proposal")
+    monkeypatch.setattr(design_evidence, "review_stage", lambda text, **_: "proposal")
     text = (root / DESIGN).read_text(encoding="utf-8")
     start = text.index("## The Design Frame")
     (root / DESIGN).write_text(text[:start] + text[text.index("\n## ", start) + 1:], encoding="utf-8")
-    monkeypatch.setattr(dd, "design_problems", lambda design, **_: [(design.stem, "another problem")])
-    monkeypatch.setattr(dd, "reconcile_attempt", lambda *_: None)
+    monkeypatch.setattr(design_questions, "design_problems", lambda design, **_: [(design.stem, "another problem")])
+    monkeypatch.setattr(design_validation, "reconcile_attempt", lambda *_: None)
     assert acted(monkeypatch, root, lambda value: dd.run_validation((root / value).resolve(), "review"), DESIGN) == 1
     out = capsys.readouterr().out
     assert "another problem" in out and "its design frame cannot be read whole: missing scope cases" in out
@@ -2135,7 +2174,7 @@ def test_frame_with_no_case_is_told_beside_the_other_problems(work, fixtures, mo
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up")
 def test_search_taken_up_that_cannot_run_now_blocks_nothing(ferry_research, monkeypatch, result):
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: result)
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: result)
     state = ferry_research.view()
     assert not state.gaps and [a.path for a in state.history.effective()] == [RESEARCH]
     assert [row["places"] for row in state.basis["searches"].values()] == [[FERRY]]
@@ -2162,8 +2201,8 @@ def test_recorded_match_its_search_gives_no_more_owes_a_reading_while_it_stands(
     if not stands:
         text = fixtures["island-guide"]
         (root / "docs/guide.md").write_text(text[:text.index("## The Lighthouse")], encoding="utf-8")
-    monkeypatch.setattr(dd, "load_report", lambda *_: rep)
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([dd.place_of(FERRY)], [], None, False))
+    monkeypatch.setattr(design_evidence, "load_report", lambda *_: rep)
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([dd.place_of(FERRY)], [], None, False))
     shown = []
     found = dd.union_coverage_problems(root, root / DESIGN, fixtures["ferry-design-drafted"], [(dd.JUDGMENT, 1, {})],
                                        ctx={"design_rel": DESIGN, "root": root}, among=[0], shown=shown)
@@ -2194,7 +2233,7 @@ def test_unread_place_owes_its_reading_after_its_reference_or_the_area_is_gone(f
     answer.basis = dd.keep_input(ferry_research.folder, dict(state.basis, files=kept(guide("## The Ferry", "It lights %s." % FERRY))))
     state.basis["files"] = kept(now)
     ferry_research.guide.write_text(now, encoding="utf-8")
-    monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([], [] if heading == "## The Ferry" else ["the address"], None, False))
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([], [] if heading == "## The Ferry" else ["the address"], None, False))
     ctx = {"design_rel": DESIGN, "root": ferry_research.root, "referred_then": state.referred_then, "referring_then": state.referring_then}
     evidence = {(answer.area, GOAL): ({"changes"}, RESEARCH)}
     assert list(dd.citer_gaps(evidence, ctx, lambda _: True, [])) == [
@@ -2226,7 +2265,6 @@ def test_open_question_is_told_with_whose_it_is(fixtures, own):
     assert line.endswith("yours to answer in this report" if own else "left to the researcher of that place")
 
 
-# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes("--check-activities")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -2236,9 +2274,7 @@ def test_resuming_says_where_it_cannot_tell_what_changed(ferry_research, monkeyp
     root = place_original_research(ferry_research)
     for saved in ferry_research.folder.glob("*.json"):
         saved.unlink()
-    capsys.readouterr()
-    acted(monkeypatch, root, dd.check_activities, DESIGN)
-    assert "cannot tell which files changed after handed-off-judgment-1" in capsys.readouterr().out
+    assert "cannot tell which files changed after handed-off-judgment-1" in research_changes(root, monkeypatch, capsys)
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]

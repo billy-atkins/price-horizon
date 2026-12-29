@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from search_set import HERON, READS_HERON, ask, project, run_entry, search
+import search._install_model as search_install_model
 
 pytestmark = READS_HERON
 
@@ -32,7 +33,7 @@ def test_with_a_requirement_absent_a_search_stops_before_it_reads_or_writes(fixt
         return original_open(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", refuse_source_read)
-    monkeypatch.setattr(search, "REQUIREMENTS", search.REQUIREMENTS + [
+    monkeypatch.setattr(search_install_model, "REQUIREMENTS", search.REQUIREMENTS + [
         search.Requirement("a package that is absent", "a test takes it away", "python -m pip install it", lambda root: False)])
     output = work / "result.md"
     assert ask(root, flag, *query, "--output", output) == 1
