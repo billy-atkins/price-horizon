@@ -69,45 +69,97 @@ def question_keys(inventory):
         raise ValueError("expected an inventory from --show-open-questions")
     keys = set()
     for owner, names in inventory["questions"].items():
-        if not owner or not isinstance(names, list) or not all(isinstance(n, str) and n.strip() for n in names):
+        if not isinstance(owner, str) or not owner.strip() or not isinstance(names, list):
+            raise ValueError(f"invalid question list for {owner}")
+        if not all(isinstance(n, str) and n.strip() for n in names):
             raise ValueError(f"invalid question list for {owner}")
         keys.update((owner, name) for name in names)
         if len(names) != len(set(names)):
             raise ValueError(f"duplicate question in {owner}")
-    if inventory.get("total") != len(keys):
+    if type(inventory.get("total")) is not int or inventory["total"] != len(keys):
         raise ValueError("question count does not match the inventory")
     return keys
+
+
+def _read_inventory(path):
+    return json.loads(Path(path).read_bytes(), object_pairs_hook=design_evidence.unique_evidence_fields)
+
+
+def _open_questions(baseline):
+    """Read the inventory and the records for the review offer in the same pass."""
+    before = question_keys(_read_inventory(baseline)) if baseline else None
+    root = Path.cwd()
+    owners, details = {}, {}
+    for path in sorted(set(spec_text.indexed(root, spec_text.scope_folder(spec_text.APPLICATION_SPECS).rstrip("/")))):
+        body = spec_text.read(path)
+        if "Open Questions" not in spec_text.sections(body):
+            continue
+        records, problems = record_types.parse_records(body, "Open Questions")
+        if problems:
+            raise ValueError(f"{path}:{problems[0][1] + 1}: {problems[0][2]}")
+        owner = path.relative_to(root).as_posix()
+        names = []
+        for record in records:
+            fields = {key: value for key, value, _ in record}
+            if not all(fields.get(key) for key in ("Name", "Open Question", "Provisional Answer", "Impacts")):
+                raise ValueError(f"{path}: incomplete Open Question")
+            names.append(fields["Name"])
+            details[owner, fields["Name"]] = fields
+        owners[owner] = sorted(names)
+    inventory = {"total": sum(map(len, owners.values())), "questions": owners}
+    current = question_keys(inventory)
+    if before is not None:
+        inventory["added"] = sorted(current - before)
+    return inventory, details
 
 
 def show_open_questions(baseline):
     """List the indexed application records. An unreadable baseline is never an empty baseline."""
     try:
-        before = question_keys(json.loads(Path(baseline).read_bytes())) if baseline else None
-        root = Path.cwd()
-        owners = {}
-        for path in sorted(set(spec_text.indexed(root, spec_text.scope_folder(spec_text.APPLICATION_SPECS).rstrip("/")))):
-            body = spec_text.read(path)
-            if "Open Questions" not in spec_text.sections(body):
-                continue
-            records, problems = record_types.parse_records(body, "Open Questions")
-            if problems:
-                raise ValueError(f"{path}:{problems[0][1] + 1}: {problems[0][2]}")
-            names = []
-            for record in records:
-                fields = {key: value for key, value, _ in record}
-                if not all(fields.get(key) for key in ("Name", "Open Question", "Provisional Answer", "Impacts")):
-                    raise ValueError(f"{path}: incomplete Open Question")
-                names.append(fields["Name"])
-            owners[path.relative_to(root).as_posix()] = sorted(names)
-        inventory = {"total": sum(map(len, owners.values())), "questions": owners}
-        current = question_keys(inventory)
-        if before is not None:
-            inventory["added"] = sorted(current - before)
+        inventory, _ = _open_questions(baseline)
         print(json.dumps(inventory, indent=2))
         return 0
     except (OSError, ValueError) as error:
         print(f"Cannot list open questions: {error}", file=sys.stderr)
         return 1
+
+
+def check_open_question_report(value):
+    """Check the saved comparison before presenting any part of the review offer."""
+    baseline, report = value
+    try:
+        if not baseline:
+            raise ValueError("expected a slice baseline")
+        inventory, details = _open_questions(baseline)
+        proposed = _read_inventory(report)
+        keys = question_keys(proposed)
+        if proposed["total"] != inventory["total"]:
+            raise ValueError(f"expected {inventory['total']} open questions, found {proposed['total']}")
+        if keys != details.keys() or proposed["questions"].keys() != inventory["questions"].keys():
+            raise ValueError("questions grouped by owning spec do not match the current inventory")
+        added = proposed.get("added")
+        if (not isinstance(added, list)
+                or not all(isinstance(pair, list) and len(pair) == 2 and all(isinstance(s, str) for s in pair)
+                           for pair in added)
+                or sorted(map(tuple, added)) != inventory["added"]):
+            raise ValueError("added questions do not match the changes since the baseline")
+    except (OSError, ValueError) as error:
+        print(f"Cannot check open question report: {error}", file=sys.stderr)
+        return 1
+
+    new = set(inventory["added"])
+    print(f"**Open questions** — {inventory['total']} outstanding, {len(new)} new")
+    for owner, names in inventory["questions"].items():
+        if not names:
+            continue
+        print(f"\n**{owner}**")
+        for name in names:
+            record = details[owner, name]
+            label = " (new)" if (owner, name) in new else ""
+            print(f"- **{name}**{label} — {record['Open Question']}")
+            print(f"  - Provisional answer — {record['Provisional Answer']}")
+            print(f"  - Impacts — {record['Impacts']}")
+    return 0
 
 
 def show_workstack(value):

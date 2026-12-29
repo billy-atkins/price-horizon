@@ -65,6 +65,8 @@ FLAGS = (
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-open-questions", "BASELINE", design_dependencies.show_open_questions,
      "list and count application Open Questions by owner and name, with additions since an optional earlier JSON inventory"),
+    ("--check-open-question-report", "BASELINE REPORT", design_dependencies.check_open_question_report,
+     "check the saved JSON comparison against the baseline and current Open Questions and print the verified review offer"),
     ("--show-workstack", "PLANS_DIR", design_dependencies.show_workstack,
      "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, each design whose Status is no state apart with its Status, never listed to work next, and each finished design, each to archive by --archive-design; beside each design holding kept observations whose triage is open, how many it holds, and nothing beside one holding none; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-design", "DESIGN", design_dependencies.show_design,
@@ -151,6 +153,8 @@ def main(argv, plans=design_evidence.PLANS):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=design_evidence.PLANS, action="append", help=help_text)
         elif flag == "--show-open-questions":
             parser.add_argument(flag, metavar=metavar, nargs="?", const="", action="append", help=help_text)
+        elif flag == "--check-open-question-report":
+            parser.add_argument(flag, metavar=("BASELINE", "REPORT"), nargs=2, action="append", help=help_text)
         elif flag in ("--refresh-links", "--show-authoring-skills"):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
         elif flag == "--archive-brief":

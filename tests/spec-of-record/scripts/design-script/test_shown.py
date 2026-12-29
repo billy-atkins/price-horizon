@@ -171,3 +171,106 @@ def test_question_inventory_does_not_hide_a_missing_baseline_or_incomplete_quest
     (app / "dues.md").write_text(fixtures["dues-with-an-open-question-of-no-impacts"], encoding="utf-8")
     assert dd.show_open_questions("") == 1
     assert "incomplete Open Question" in capsys.readouterr().err
+
+
+@pytest.fixture
+def question_report(work, fixtures, monkeypatch, capsys):
+    """The same question name belongs to two specs. Only the second is new."""
+    monkeypatch.chdir(work)
+    app = work / "specs/application"
+    app.mkdir(parents=True)
+    (app / "index.md").write_text(fixtures["index-listing-two-files"], encoding="utf-8")
+    question = fixtures["dues-with-open-questions-last"]
+    (app / "guide.md").write_text(question, encoding="utf-8")
+    baseline, report = work / "baseline.json", work / "report.json"
+    assert dd.show_open_questions("") == 0
+    baseline.write_text(capsys.readouterr().out, encoding="utf-8")
+    (app / "harbor.md").write_text(question, encoding="utf-8")
+    assert dd.show_open_questions(baseline) == 0
+    report.write_text(capsys.readouterr().out, encoding="utf-8")
+    return baseline, report
+
+
+@pytest.mark.action("--check-open-question-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-searched.md", "index-listing-two-files")
+@pytest.mark.reads("audit-records.md", "dues-with-open-questions-last")
+def test_review_offer_groups_records_and_marks_only_new_questions(question_report, capsys):
+    baseline, report = question_report
+    assert dd.main(["design-specs.py", "--check-open-question-report", str(baseline), str(report)]) == 0
+    offer = capsys.readouterr().out
+    assert "2 outstanding, 1 new" in offer
+    guide, harbor = offer.split("**specs/application/harbor.md**")
+    assert "**specs/application/guide.md**" in guide and "(new)" not in guide
+    assert "**Winter Rate** (new)" in harbor
+    for group in (guide, harbor):
+        assert "Does a boat pay less in winter?" in group
+        assert "A boat pays the same each night of the year." in group
+        assert "the nightly dues" in group
+
+
+@pytest.mark.action("--check-open-question-report")
+@pytest.mark.passes
+def test_review_offer_when_no_questions_remain(work, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    (work / "specs/application").mkdir(parents=True)
+    baseline, report = work / "baseline.json", work / "report.json"
+    assert dd.show_open_questions("") == 0
+    baseline.write_text(capsys.readouterr().out, encoding="utf-8")
+    assert dd.show_open_questions(baseline) == 0
+    report.write_text(capsys.readouterr().out, encoding="utf-8")
+    assert dd.check_open_question_report((baseline, report)) == 0
+    assert "0 outstanding, 0 new" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-open-question-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-searched.md", "index-listing-two-files")
+@pytest.mark.reads("audit-records.md", "dues-with-open-questions-last")
+@pytest.mark.parametrize("fault, message", [
+    ("total", "count"),
+    ("missing", "expected 2"),
+    ("owner", "owning spec"),
+    ("duplicate", "duplicate question"),
+    ("wrong addition", "added questions"),
+    ("duplicate addition", "added questions"),
+    ("malformed addition", "added questions"),
+    ("missing additions", "added questions"),
+    ("stale", "expected 1"),
+    ("empty baseline path", "slice baseline"),
+    ("unreadable baseline", "baseline.json"),
+    ("unreadable report", "report.json"),
+])
+def test_invalid_comparison_never_produces_an_offer(question_report, work, capsys, fault, message):
+    baseline, report = question_report
+    data = json.loads(report.read_bytes())
+    owner = "specs/application/harbor.md"
+    if fault == "total":
+        data["total"] += 1
+    elif fault == "missing":
+        del data["questions"][owner]
+        data["total"] -= 1
+    elif fault == "owner":
+        data["questions"]["wrong.md"] = data["questions"].pop(owner)
+    elif fault == "duplicate":
+        data["questions"][owner] *= 2
+    elif fault == "wrong addition":
+        data["added"][0][0] = "specs/application/guide.md"
+    elif fault == "duplicate addition":
+        data["added"] *= 2
+    elif fault == "malformed addition":
+        data["added"][0].pop()
+    elif fault == "missing additions":
+        del data["added"]
+    elif fault == "stale":
+        (work / owner).unlink()
+    elif fault == "empty baseline path":
+        baseline = ""
+    elif fault == "unreadable baseline":
+        baseline.unlink()
+    report.write_text(json.dumps(data), encoding="utf-8")
+    if fault == "unreadable report":
+        report.unlink()
+    assert dd.check_open_question_report((baseline, report)) == 1
+    result = capsys.readouterr()
+    assert message in result.err and not result.out

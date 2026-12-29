@@ -149,7 +149,7 @@ from ._current_support import (
     earlier_research, report_set,
 )
 from ._dependencies import (
-    STATUS_ENTERED, check_design_names, check_workstack, free_design, plans_folder, question_keys,
+    STATUS_ENTERED, check_design_names, check_open_question_report, check_workstack, free_design, plans_folder, question_keys,
     show_dependents, show_design, show_open_questions, show_workstack, with_status,
 )
 from ._entries import (

@@ -498,7 +498,7 @@ The reviewer holds the change each step plans to:
 - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks);
 - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks);
 - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4);
-- [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/AGENTS.md#semantic-checks-1), where the change admits a constitutional principle or amends a constitution.
+- [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks), where the change admits or amends a constitutional principle.
 
 It holds each round's change to the same checks. It makes those of [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) only where it can read what the change replaced. It holds each fix made for a finding of a check, where it can read the finding, to [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3). It holds the record of how each finding was settled, where it can read that record, to [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3).
 
@@ -1542,7 +1542,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/AGENTS.md#semantic-checks-1)
+      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
       - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
       - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]`](/specs/methodology/working-files/check-evidence.md#script-checks)
       - `--check-design-form` of the design script
@@ -1595,7 +1595,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/AGENTS.md#semantic-checks-1)
+      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
       - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
       - `--check-handed-back` of the design script
 
@@ -1648,7 +1648,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`](/specs/AGENTS.md#semantic-checks-2)
       - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
       - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: principle-meets-the-requirements]`](/specs/AGENTS.md#semantic-checks-1)
+      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-meets-the-requirements]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
       - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: no-rule-relaxes-a-principle]`](/specs/AGENTS.md#semantic-checks-1)
       - [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Semantic Checks [Name: script-follows-the-canon]`](/specs/methodology/scope/rules-and-skills.md#semantic-checks)
       - `--check-scope` of the audit script of `audit-specs`
