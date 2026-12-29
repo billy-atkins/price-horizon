@@ -24,8 +24,17 @@ A Goal Judgment is a reader's judgment of one goal of the design, in the version
 
 A directional judgment asks whether a part of the design states the result wanted and leaves the means to the steps. Of a goal, it is the Outcome Only answer. Of a frame part, it is the Direction of its Frame Judgment ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment)), which answers [`specs/methodology/working-files/design-document/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks).
 
-The reader gives a reason tied to the wording read in this version:
-- **Wording that restricts the means.** The reader weighs an alternative that relaxes the restriction. It identifies the result or the constraint the user would lose. Where the alternative delivers both, the reader acknowledges that the wording excludes it.
-- **Wording that leaves the means to the steps.** The reader shows how another means would fit.
+Read the commitments together. Explain what the task would lose by dropping or combining them and whether meeting them all would suffice, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) requires. Tie each reason to the wording in this version.
+
+Weigh another way to deliver the outcome. If the wording restricts the means, try an alternative that relaxes the restriction.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Wording restricts the means?, Alternative preserves the result and the user's constraints?
+
+| Wording restricts the means? | Alternative preserves the result and the user's constraints? | Evidence for the judgment |
+|---|---|---|
+| false | - | How another means fits the wording. |
+| true | false | The result or user constraint lost by relaxing the restriction. |
+| true | true | The viable alternative the wording excludes. |
 
 An earlier pass alone gives no reason to pass again. One worked alternative may support several judgments where each explains its bearing on the part it judges. Where a finding supplies the explanation, the reason can refer to that finding. The reader tests a restriction introduced to settle a finding on the same terms as one present from the start. The reader tells the user's own requirement from a route the builder first offered, as [`specs/methodology/working-files/steering-decision.md § Steering Decision § A Steer's Type`](/specs/methodology/working-files/steering-decision.md#a-steers-type) provides.

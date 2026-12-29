@@ -20,7 +20,7 @@ Which evidence a review owes is decided by its answers to the questions:
 
 | Review of | Stopped at the structure? | Evidence owed |
 |---|---|---|
-| "proposal" | - | Goal Comparison, Frame Comparison, and judgments of every goal and frame part against the problem, directions and research. A structural stop is invalid |
+| "proposal" | - | Goal Comparison, Frame Comparison and judgments of every goal and frame part against the problem, directions and research. Give the reasons under [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment § A Directional Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#a-directional-judgment). A structural stop is invalid |
 | "steps" | true | Stopped At, and the findings explaining the stop |
-| "steps" | false | Goal Comparison, Frame Comparison, and judgments showing how the steps together meet each goal and frame part, identifying gaps and excess commitments |
+| "steps" | false | Goal Comparison, Frame Comparison and judgments of how the steps together meet each goal and frame part. Explain what the agent could achieve, any gap and any needless work under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-self-review) |
 | "other" | - | no judgments of goals or frame, no comparison and no structural stop |

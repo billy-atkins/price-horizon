@@ -138,12 +138,12 @@
 {the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where the self-review is over applied work and is no pass proving the fixes ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. This note is removed with its braces once the part is written}
 
 **Records:**
-  - **Delivers:** {the Name of a goal, step Objective or Frame Outcome of the design, each with a record of its own ([`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record))} \
-    **Kind:** {`goal`, `step Objective` or `Frame Outcome` ([`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record))} \
+  - **Delivers:** {the outcome name the builder's script takes from the design ([`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record))} \
+    **Kind:** {the corresponding kind the script supplies, `goal`, `step Objective` or `Frame Outcome` ([`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record))} \
     **Places:**
       - {a place in the applied work that delivers it, one to an item ([`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record))}
 
-    **Account:** {how those places deliver it ([`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record))}
+    **Account:** {what the agent can do and verify from the ordinary starting point, how these places help and where any gap remains ([`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record))}
 
 ## Script Output
 
