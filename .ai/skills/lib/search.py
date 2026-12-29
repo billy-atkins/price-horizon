@@ -2362,7 +2362,7 @@ def placement_reading_units(root, sources, *, application_audit=False, applied_r
                  and (applied_review or not (root / p).is_file()))
     directories = {Path(path).parent for path in sources if path.startswith("specs/")}
     units = {f"{directory.as_posix()}/ -> {path}" for path in paths
-             if (directory := Path(path).parent) in directories}
+             if (directory := Path(path).parent) in directories and (applied_review or not spec_text.navigation_index(path))}
     if application_audit and any(map(stack_path, sources)):
         uses, _ = stack_readings(stack_sources(root))
         units.update(f"{use} -> {STACK_TERMS}" for use in uses)
@@ -2370,9 +2370,8 @@ def placement_reading_units(root, sources, *, application_audit=False, applied_r
 
 
 # @canon-spec specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency
-def summary_reading_units(root, sources):
-    """Each index row with its immediate source, and each affected overview with the files it describes."""
-    import record_types
+def summary_reading_units(root, sources, *, design=False):
+    """Pair each affected overview with its sources. Include index entries here during design review."""
     spec_files = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)
                   if p.relative_to(root).as_posix().startswith("specs/")}
     units = set()
@@ -2389,18 +2388,34 @@ def summary_reading_units(root, sources):
             for source in spec_files:
                 if source != path and Path(source).is_relative_to(folder) and (source in sources or path in sources):
                     units.add(path + " -> " + source)
-        if not path.endswith("/index.md"):
+    if design:
+        units.update(index_reading_units(root, sources))
+    return units
+
+
+# @canon-spec specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions
+def index_reading_units(root, sources):
+    """Return each selected entry with its immediate source, using a child's index for a directory."""
+    indexes = set()
+    for path in sources:
+        if spec_text.navigation_index(path):
+            indexes.add(path)
+            if path.endswith("/index.md") and path != "specs/index.md":
+                path = Path(path).parent.as_posix()
+        if path.startswith(("specs/", spec_text.FIXTURES + "/")):
+            indexes.add((Path(path).parent / "index.md").as_posix())
+    units = set()
+    for path in sorted(indexes):
+        if not spec_text.navigation_index(path) or not (root / path).is_file():
             continue
-        for tables in record_types.basic_tables(spec_text.read(root / path)).values():
-            for table in tables:
-                for _, cells in table["rows"]:
-                    label = re.fullmatch(r"`([^`]+)`", cells[0].strip())
-                    if not label:
-                        continue
-                    name = label[1]
-                    source = (folder / name / "index.md" if name.endswith("/") else folder / name).as_posix()
-                    if path in sources or source in sources:
-                        units.add(path + " -> " + source)
+        folder = Path(path).parent
+        names, _ = spec_text.index_entries(spec_text.read(root / path))
+        for name in names:
+            if not re.fullmatch(r"[^/\\]+/?", name) or name.rstrip("/") in (".", "..", "index.md"):
+                continue
+            source = (folder / name / "index.md" if name.endswith("/") else folder / name).as_posix()
+            if (path in sources or source in sources) and (root / source).is_file():
+                units.add(path + " -> " + source)
     return units
 
 

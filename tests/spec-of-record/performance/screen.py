@@ -12,7 +12,7 @@ import time
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 OUTPUT = ROOT / ".ai/tmp/audit-performance"
-SUITES = ("scenarios", "groups", "follow", "bench", "verify", "citations", "rule", "prepass")
+SUITES = ("scenarios", "groups", "follow", "bench", "verify", "citations", "rule", "report", "prepass")
 BUDGET = 75
 
 

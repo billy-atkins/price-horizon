@@ -80,3 +80,38 @@
       | `nightly.md` | What a visiting boat pays by the night |
       | `rates.yaml` | Each fee's rate |
       ```
+
+  - **Fixture:** harbor-fee-index-repeated-entry \
+    **Holds:** a Fees index naming `nightly.md` twice, with the second description cell empty and a fenced example outside the table \
+    **Snippet:**
+
+      ````markdown
+      # Fees
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `nightly.md` | The daily schedule |
+      | `nightly.md` | |
+
+      ```markdown
+      | `example.md` | Example |
+      ```
+      ````
+
+  - **Fixture:** harbor-fee-index-different-subject \
+    **Holds:** a Fees index with one entry naming `nightly.md` and describing a ferry schedule \
+    **Snippet:**
+
+      ```markdown
+      # Fees
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `nightly.md` | The ferry schedule |
+      ```

@@ -332,7 +332,7 @@ def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch,
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
     out = capsys.readouterr().out
     assert ("== show-audit-choice %s\nTargeted specs audit (Recommended): the change since %s, the last commit\n"
-            "Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+            "Standard reads the current specifications. Deep adds: architecture, citation-support, index-descriptions, repeated-rules, skill-scripts, tests-and-fixtures\n"
             "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
             "Sub-scopes for every specifications audit:\nChanged:" % (NAME, dd.last_commit(root))) in out
     assert "- A. Required only (Default)" in out and held(root) == before
@@ -344,7 +344,7 @@ def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch,
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_an_application_design_names_in_the_application_specs(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "application-design-targeting-the-architecture")
-    assert ("Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+    assert ("Standard reads the current specifications. Deep adds: architecture, citation-support, index-descriptions, repeated-rules, skill-scripts, tests-and-fixtures\n"
             "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
             "Sub-scopes for every specifications audit:\nChanged:\n- none\nRequired: application-specs\nOptions:\n"
             "- A. Required only (Default)\n") in out and "core-canon" not in out
@@ -356,7 +356,7 @@ def test_audit_choice_places_an_overview_an_application_design_names_in_the_appl
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_a_canon_design_names_in_the_core_canon(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "canon-design-targeting-the-index")
-    assert ("Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+    assert ("Standard reads the current specifications. Deep adds: architecture, citation-support, index-descriptions, repeated-rules, skill-scripts, tests-and-fixtures\n"
             "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
             "Sub-scopes for every specifications audit:\nChanged:\n- none\nRequired: core-canon\nOptions:\n"
             "- A. Required only (Default)\n") in out
@@ -411,7 +411,7 @@ def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overvie
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
-    assert ("Standard reads the current specifications. Deep adds: citation-support, repeated-rules, skill-scripts, tests-and-fixtures\n"
+    assert ("Standard reads the current specifications. Deep adds: architecture, citation-support, index-descriptions, repeated-rules, skill-scripts, tests-and-fixtures\n"
             "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
             "Sub-scopes for every specifications audit:\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
             "Options:\n- A. Required only (Default)\n") in capsys.readouterr().out

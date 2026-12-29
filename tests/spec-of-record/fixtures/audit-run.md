@@ -1,6 +1,66 @@
 ## Test Fixtures
 
 **Records:**
+  - **Fixture:** tide-pair-method \
+    **Holds:** a reading check for the guide, with a section for the method Where a rule lives \
+    **Snippet:**
+
+      ```markdown
+      ## Specification Reading Checks
+
+      | Audit | Reads | Enforces |
+      |---|---|---|
+      | Where a rule lives | `documentation` | `docs/style.md § Tide Style` |
+
+      ### Where a rule lives
+
+      Compare the two rules before assigning ownership.
+      ```
+
+  - **Fixture:** tide-pair-families \
+    **Holds:** families for matching passages, deciding ownership, checking style, script behavior and directory placement and comparing skill descriptions with stack terms, with a separate citation question and the reading tables \
+    **Snippet:**
+
+      ```markdown
+      ## Reading Units
+
+      ### Semantic Families
+
+      | Semantic Family | Description |
+      |---|---|
+      | passage-matching | Compare passages. |
+      | source-attribution | Decide which passage owns a rule. |
+      | spec-organization | Check directory placement. |
+      | capability-contracts | Compare the skill with the stack. |
+      | script-behavior | Check the implementation against its rule. |
+      | style | Check the finished prose. |
+
+      ### Classification of Reading Checks
+
+      | Check ID | Audit | Class | Semantic Family | Target | Question | Other Evidence | Requires | Rule |
+      |---|---|---|---|---|---|---|---|---|
+      | candidate-equivalence | Where a rule lives | 2.2.1 | passage-matching | passage | Same rule? | other passage | | `docs/style.md § Tide Style` |
+      | rule-ownership | Where a rule lives | 2.1.1 | source-attribution | passage | Right home? | same rule | candidate-equivalence | `docs/style.md § Tide Style` |
+      | citation-addition | Where a rule lives | 2.1.1 | source-attribution | passage | Added rule? | citation | | `docs/style.md § Tide Style` |
+      | authoring-skill-terms | Placement | 2.1.1 | capability-contracts | description | Same stack terms? | stack terms | | `docs/style.md § Tide Style` |
+      | directory-placement | Placement | 2.1.1 | spec-organization | file | Right directory? | index | | `docs/style.md § Tide Style` |
+      | drafting-residue | Finished style | 1.1 | style | passage | Is the wording final? | | | `docs/style.md § Tide Style` |
+      | stated-reason | Finished style | 1.1 | style | passage | Does the rule give its reason? | | | `docs/style.md § Tide Style` |
+      | script-follows-the-canon | Skill form | 2.1.2 | script-behavior | script unit | Does the code follow its rule? | cited text | | `docs/tides.md § Spring Tides` |
+
+      ### Reading a Check
+
+      | Check ID | Instructions |
+      |---|---|
+      | candidate-equivalence | Compare the passages. |
+
+      #### Reading the Files of the Tests
+
+      | Material | Instructions |
+      |---|---|
+      | Supporting documentation | Read the guide. |
+      ```
+
   - **Fixture:** tide-reading-checks \
     **Holds:** a tide guide's Specification Reading Checks table of two checks reading `documentation`, Finished style and Ordinals and counts, each enforcing the guide's section Tide Style \
     **Snippet:**
@@ -63,7 +123,7 @@
       ```
 
   - **Fixture:** tide-limits-of-a-small-share \
-    **Holds:** a table of the limits of a share, with a working limit of 1,205 tokens and k of 0.1 \
+    **Holds:** a table of the limits of a share, with a working limit of 1,200 tokens and k of 0.1. The style rule fits with one guide section, but the two guide sections cannot fit together. \
     **Snippet:**
 
       ```markdown
@@ -73,7 +133,7 @@
 
       | Name | Figure | Value | Basis | Why |
       |---|---|---|---|---|
-      | `W` | Working limit | 1,205 tokens | set for the test | the most one reader uses |
+      | `W` | Working limit | 1,200 tokens | set for the test | the most one reader uses |
       | `k` | Work per token read | 0.1 | set for the test | the work each token read costs |
       | `N` | Readers at once | 4 | set for the test | the readers started together |
       ```
@@ -143,7 +203,7 @@
       ```
 
   - **Fixture:** tide-reading-checks-of-pairs \
-    **Holds:** a Specification Reading Checks table of two checks, Directory summary currency and Whether the home holds the fact, each reading `canon-specs`, `application-specs`, `documentation` and `other` \
+    **Holds:** a Specification Reading Checks table for Directory summary currency and Whether the home holds the fact over `canon-specs`, `application-specs`, `documentation` and `other`, with Index descriptions over the specs and fixture files \
     **Snippet:**
 
       ```markdown
@@ -152,6 +212,7 @@
       | Audit | Reads | Enforces |
       |---|---|---|
       | Directory summary currency | `canon-specs`, `application-specs`, `documentation`, `other` | `docs/style.md § Tide Style` |
+      | Index descriptions | `canon-specs`, `application-specs`, `fixture-files` | `docs/style.md § Tide Style` |
       | Whether the home holds the fact | `canon-specs`, `application-specs`, `documentation`, `other` | `docs/style.md § Tide Style` |
       ```
 
@@ -643,6 +704,27 @@
       A tide table gives each time in the harbor's own time, as `docs/style.md § Tide Style` has it.
       ```
 
+  - **Fixture:** tide-clock-claim \
+    **Holds:** a claim about the clock's shared command interface, a file-wide claim and a claim about a missing option \
+    **Snippet:**
+
+      ```markdown
+      ## Tide Style
+
+      The commands in `.ai/skills/lib/clock.py` appear in `--help`. The `.ai/skills/ferry/` skill shares this entry point.
+      Every definition in `.ai/skills/lib/clock.py` contributes to `--help`.
+      The clock has a `--missing` option.
+      ```
+
+  - **Fixture:** tide-clock-entry \
+    **Holds:** an entry script that calls the clock's shared parser \
+    **Snippet:**
+
+      ```python
+      from clock import main
+      main()
+      ```
+
   - **Fixture:** tide-clock-before \
     **Holds:** a clock with dock(time), the hour before its reading is extracted, the bell before renaming and a lamp, with an unchanged sunrise definition \
     **Snippet:**
@@ -836,6 +918,10 @@
       | Audit | Reads | Enforces |
       |---|---|---|
       | Placement | `application-specs` | `docs/style.md § Tide Style` |
+
+      ### Placement
+
+      Check file placement and the terms used by the station skills.
       ```
 
   - **Fixture:** tide-station-authoring-skills \
@@ -1230,4 +1316,479 @@
 
       ```text
       {
+      ```
+
+  - **Fixture:** tide-construct-readings \
+    **Holds:** a binary rule in prose, a Basic Table whose meanings mention a trigger and a guard, and a Decision Table elsewhere in the file \
+    **Snippet:**
+
+      ```markdown
+      ## Boarding
+
+      A passenger with a ticket boards. A passenger without one waits.
+
+      ## Terms
+
+      **Reference Key:** Word
+
+      | Word | Meaning |
+      |---|---|
+      | Bell | trigger |
+      | Ticket | guard |
+
+      ## Crossing
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Ready?, Paid?
+
+      | Ready? | Paid? | Result |
+      |---|---|---|
+      | true | true | board |
+      | true | false | buy |
+      | false | - | wait |
+      ```
+
+  - **Fixture:** tide-construct-unknown \
+    **Holds:** the boarding rules with an unrecognized crossing construct \
+    **Snippet:**
+
+      ```markdown
+      ## Boarding
+
+      A passenger with a ticket boards. A passenger without one waits.
+
+      ## Terms
+
+      **Reference Key:** Word
+
+      | Word | Meaning |
+      |---|---|
+      | Bell | trigger |
+      | Ticket | guard |
+
+      ## Crossing
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Unknown` \
+      **Conditions:** Ready?, Paid?
+
+      | Ready? | Paid? | Result |
+      |---|---|---|
+      | true | true | board |
+      | true | false | buy |
+      | false | - | wait |
+      ```
+
+  - **Fixture:** tide-construct-condition \
+    **Holds:** the boarding rules with a changed meaning for Ticket \
+    **Snippet:**
+
+      ```markdown
+      ## Boarding
+
+      A passenger with a ticket boards. A passenger without one waits.
+
+      ## Terms
+
+      **Reference Key:** Word
+
+      | Word | Meaning |
+      |---|---|
+      | Bell | trigger |
+      | Ticket | condition |
+
+      ## Crossing
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Ready?, Paid?
+
+      | Ready? | Paid? | Result |
+      |---|---|---|
+      | true | true | board |
+      | true | false | buy |
+      | false | - | wait |
+      ```
+
+  - **Fixture:** tide-construct-traveler \
+    **Holds:** the boarding rules with a changed passenger description outside the table \
+    **Snippet:**
+
+      ```markdown
+      ## Boarding
+
+      A traveler with a ticket boards. A traveler without one waits.
+
+      ## Terms
+
+      **Reference Key:** Word
+
+      | Word | Meaning |
+      |---|---|
+      | Bell | trigger |
+      | Ticket | guard |
+
+      ## Crossing
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Ready?, Paid?
+
+      | Ready? | Paid? | Result |
+      |---|---|---|
+      | true | true | board |
+      | true | false | buy |
+      | false | - | wait |
+      ```
+
+  - **Fixture:** tide-construct-logs \
+    **Holds:** the boarding rules followed by a separate list of log records \
+    **Snippet:**
+
+      ```markdown
+      ## Boarding
+
+      A passenger with a ticket boards. A passenger without one waits.
+
+      ## Logs
+
+      **Records:**
+        - **Name:** log
+      ```
+
+  - **Fixture:** tide-clock-unused-entry \
+    **Holds:** an entry script importing the shared parser without calling it \
+    **Snippet:**
+
+      ```python
+      from clock import main
+      pass
+      ```
+
+  - **Fixture:** tide-clock-context-before \
+    **Holds:** the clock before the change with an extended unchanged sunrise definition \
+    **Snippet:**
+
+      ```python
+      def hour(time):
+          value = time.hour
+          return value % 24
+
+
+      def bell(time):
+          return time.minute
+
+
+      def lamp(time):
+          return time.second
+
+
+      def sunrise(time):
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          return time.sunrise
+
+
+      def dock(time):
+          return time.dock
+      ```
+
+  - **Fixture:** tide-parser-before \
+    **Holds:** the clock before the change with the shared parser, command table and caller \
+    **Snippet:**
+
+      ```python
+      def hour(time):
+          value = time.hour
+          return value % 24
+
+
+      def bell(time):
+          return time.minute
+
+
+      def lamp(time):
+          return time.second
+
+
+      def sunrise(time):
+          return time.sunrise
+
+
+      def dock(time):
+          return time.dock
+
+      import argparse
+
+      COMMANDS = {"--hour": hour}
+
+      def main():
+          parser = argparse.ArgumentParser()
+          for name in COMMANDS:
+              parser.add_argument(name)
+          return parser
+
+      def display(time):
+          return hour(time)
+
+      def unrelated():
+          return "--other"
+      ```
+
+  - **Fixture:** tide-clock-context-after \
+    **Holds:** the clock after the change with an extended unchanged sunrise definition \
+    **Snippet:**
+
+      ```python
+      def hour(time):
+          return reading(time)
+
+
+      def reading(time):
+          value = time.hour
+          return value % 24
+
+
+      def chime(time):
+          return time.minute
+
+
+      def sunrise(time):
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          # unchanged context
+          return time.sunrise
+
+
+      def tide(time):
+          return time.tide
+
+
+      def dock(time, zone=None):
+          return time.dock
+      ```
+
+  - **Fixture:** tide-parser-after \
+    **Holds:** the clock after the change with the shared parser, command table and caller \
+    **Snippet:**
+
+      ```python
+      def hour(time):
+          return reading(time)
+
+
+      def reading(time):
+          value = time.hour
+          return value % 24
+
+
+      def chime(time):
+          return time.minute
+
+
+      def sunrise(time):
+          return time.sunrise
+
+
+      def tide(time):
+          return time.tide
+
+
+      def dock(time, zone=None):
+          return time.dock
+
+      import argparse
+
+      COMMANDS = {"--hour": hour}
+
+      def main():
+          parser = argparse.ArgumentParser()
+          for name in COMMANDS:
+              parser.add_argument(name)
+          return parser
+
+      def display(time):
+          return hour(time)
+
+      def unrelated():
+          return "--other"
+      ```
+
+  - **Fixture:** tide-repeated-links \
+    **Holds:** numbered guide lines repeating a full link and a local link with the same heading \
+    **Snippet:**
+
+      ```text
+      1: ## Spring Tides [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      2:  [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      3: See [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      4:  [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      5: ## Neap Tides [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      6:  [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      7: See [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      ```
+
+  - **Fixture:** tide-colliding-links \
+    **Holds:** the repeated guide links beside a literal citation abbreviation \
+    **Snippet:**
+
+      ```text
+      1: ## Spring Tides [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      2:  [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      3: See [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      4:  [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      5: ## Neap Tides [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      6:  [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      7: See [`docs/tides.md § Spring Tides`](/docs/tides.md#spring-tides) and [`§ Tide Guide § Spring Tides`](#spring-tides).
+      ⟦1 Spring Tides⟧
+      ```
+
+  - **Fixture:** tide-library-receivers \
+    **Holds:** calls to string and hash methods sharing names with imported clock functions and a call on an unknown receiver \
+    **Snippet:**
+
+      ```python
+      import hashlib
+      import re
+      from clock import strip, digest
+
+      def display(text, clock):
+          re.sub("a", "b", text).strip("-")
+          "abc".strip()
+          hashlib.sha256(text.encode()).digest()
+          strip(text)
+          digest(text)
+          clock.strip()
+      ```
+
+  - **Fixture:** tide-clock-dispatch \
+    **Holds:** a command parser and dispatcher called together by the clock's main function \
+    **Snippet:**
+
+      ```python
+      import argparse
+
+
+      def parse():
+          parser = argparse.ArgumentParser()
+          parser.add_argument("--hour")
+          return parser.parse_args()
+
+
+      def dispatch(args):
+          return args.hour
+
+
+      def main():
+          return dispatch(parse())
+      ```
+
+  - **Fixture:** tide-clock-option \
+    **Holds:** a guide citing the hour option that the clock dispatches \
+    **Snippet:**
+
+      ```markdown
+      ## Clock
+
+      The clock in `.ai/skills/lib/clock.py` displays the value of `--hour`.
+      ```
+
+  - **Fixture:** tide-shadowed-alias \
+    **Holds:** a clock parameter shadowing the alias of an imported module at a method call \
+    **Snippet:**
+
+      ```python
+      import time as clock
+
+
+      def display(clock):
+          return clock.hour()
+      ```
+
+  - **Fixture:** tide-family-style-check \
+    **Holds:** a Finished style check with its method section covering both questions in the style family \
+    **Snippet:**
+
+      ```markdown
+      ## Specification Reading Checks
+
+      | Audit | Reads | Enforces |
+      |---|---|---|
+      | Finished style | `documentation` | `docs/style.md § Tide Style` |
+
+      ### Finished style
+
+      Check the wording and the reason for the rule.
       ```

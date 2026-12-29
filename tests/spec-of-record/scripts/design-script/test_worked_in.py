@@ -388,12 +388,16 @@ def test_empty_reading_needs_independent_evidence_that_the_method_has_no_units(w
 
 @pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees", "harbor-nightly-fees")
 @pytest.mark.reads("audit-whole-project.md", "project-moorings")
-def test_a_changed_source_owes_its_index_comparison(work, fixtures):
+@pytest.mark.parametrize("options, expected", [
+    ({}, set()),
+    ({"design": True}, {"specs/index.md -> specs/moorings.md"}),
+])
+def test_only_a_design_owes_the_index_comparison_in_summary_readings(work, fixtures, options, expected):
     import search
     root = project(work, fixtures, {"index-of-a-harbor-guide": "specs/index.md",
                                     "index-of-the-harbor-fees": "specs/fees/index.md",
                                     "project-moorings": "specs/moorings.md", "harbor-nightly-fees": "specs/fees/nightly.md"})
-    assert search.summary_reading_units(root, {"specs/moorings.md"}) == {"specs/index.md -> specs/moorings.md"}
+    assert search.summary_reading_units(root, {"specs/moorings.md"}, **options) == expected
 
 
 @pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees")
@@ -667,13 +671,16 @@ def test_design_document_is_refused_by_the_construct_checks(fixtures, work, monk
 
 
 @pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees", "harbor-nightly-fees")
-def test_placement_reads_the_index_beside_the_affected_file(work, fixtures):
+@pytest.mark.parametrize("options, expected", [
+    ({}, {"specs/fees/ -> specs/fees/nightly.md"}),
+    ({"applied_review": True}, {"specs/fees/ -> specs/fees/index.md", "specs/fees/ -> specs/fees/nightly.md"}),
+])
+def test_placement_adds_the_index_for_applied_reviews(work, fixtures, options, expected):
     import search
     root = project(work, fixtures, {"index-of-a-harbor-guide": "specs/index.md",
                                     "index-of-the-harbor-fees": "specs/fees/index.md",
                                     "harbor-nightly-fees": "specs/fees/nightly.md"})
-    assert search.placement_reading_units(root, {"specs/fees/nightly.md"}) == {
-        "specs/fees/ -> specs/fees/index.md", "specs/fees/ -> specs/fees/nightly.md"}
+    assert search.placement_reading_units(root, {"specs/fees/nightly.md"}, **options) == expected
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]

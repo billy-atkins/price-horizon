@@ -94,14 +94,15 @@ The reader writes to the answers file for its share. After finishing each file i
 
 | Kind | Says |
 |---|---|
-| `satisfied` | every judgment the share holds of one check over one file is satisfied, but for those the line leaves out. The script expands the line to the judgments it covers. So what a reader writes for satisfied judgments does not grow with their number |
+| `satisfied` | every judgment other than candidate equivalence the share holds of one check over one file is satisfied, but for those the line leaves out. The script expands the line to the judgments it covers. So what a reader writes for satisfied judgments does not grow with their number |
 | `answer` | a finding, an open judgment or a satisfied judgment at one named location of a group |
+| `relationship` | one candidate-equivalence judgment identified by `judgment`, its `result` of `same`, `different` or `open`, and the reader's `basis` for that decision |
 | `candidate` | what the reader made of one candidate the script gave |
 | `observation` | anything else the reader noticed, a breach it met outside its share among it. It is kept as a review observation |
 | `further` | reading is owed beyond the share, reaching what [`§ Check Evidence § Audit Hand-Back § A Reader's Answers § What a Further Line Reaches`](#what-a-further-line-reaches) has it reach |
 | `support` | material evidence the reader used beyond the judgment's assigned inputs |
 
-A line names each judgment and each candidate by the name its share gives it.
+A line names each judgment and each candidate by the name its share gives it. For candidate equivalence, give exactly one `relationship` line for the assigned pair. The script keeps the basis with the decision. It gives the dependent reader the established relationship and the evidence for the pair. The earlier reader's reasoning and findings stay out of the new assignment.
 
 **One reading at several locations.** Use the group's name for a shared answer under [`§ Check Evidence § Kept Answer § A Shared Answer`](#a-shared-answer). For separate answers, use the location names in the share. A group named `J1`, for example, can have locations `J1.1` and `J1.2`. Name additional evidence in a `support` line. Attach support, candidates and further reading to the location they concern. The script judges coverage at each location under [`§ Check Evidence § Audit Hand-Back § A Reader's Answers § An Unanswered Judgment`](#an-unanswered-judgment).
 
@@ -115,6 +116,9 @@ The keys each kind of line holds beside `kind`:
 | `satisfied` | `check` | true | the check |
 | `satisfied` | `file` | true | the file, as the share lists the check's judgments under it |
 | `satisfied` | `except` | true | an array naming the judgments the line leaves out, empty where it leaves none out |
+| `relationship` | `judgment` | true | the pair's local judgment name |
+| `relationship` | `result` | true | `same`, `different` or `open` |
+| `relationship` | `basis` | true | the evidence for that decision or the reason the pair remains open |
 | `answer` | `judgment` | true | the judgment, group or individual location named in the share |
 | `answer` | `result` | true | `finding` or `open`, or `satisfied` for one named location of a group. Use `open` where the reader cannot close the judgment |
 | `answer` | `basis` | for `finding` or `open` | for a finding, the Basis [`§ Check Evidence § Kept Answer`](#kept-answer) gives. For an `open` answer, what kept the reader from judging it either way |
@@ -138,9 +142,9 @@ The script keeps a `further` line as [`§ Check Evidence § Kept Answer`](#kept-
 
 Whether a reader answered a judgment of its share is decided by the questions:
 - **Separate location?** Has the reader named an individual location in the group?
-- **Direct answer?** Does an accepted `answer` line name the judgment itself, using the location's name for an individual judgment?
-- **Shared coverage?** Does an accepted answer name the group or does a `satisfied` line cover the judgment's check and file without excluding it in `except`?
-- **Left open?** Does the applicable answer give `open`?
+- **Direct answer?** For candidate equivalence, is there exactly one valid `relationship` line for the pair, with no conflicting answer? For every other judgment, does an accepted `answer` line name the judgment itself, using the location's name for an individual judgment?
+- **Shared coverage?** For candidate equivalence, always false. For other judgments, does an accepted answer name the group or does a `satisfied` line cover the judgment's check and file without excluding it in `except`?
+- **Left open?** Does the applicable `relationship` or `answer` line give `open`?
 - **Candidates answered?** Does every candidate the share lists for the judgment's file have a `candidate` line?
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -155,6 +159,21 @@ Whether a reader answered a judgment of its share is decided by the questions:
 | false | false | false | - | true | unanswered |
 | false | false | true | true | true | unanswered |
 | false | false | true | false | true | answered |
+
+##### Answering a Changed Source Comparison
+
+For a changed source compared on behalf of its citing passages, the reader answers according to whether the evidence suffices to complete the comparison and whether a claim could be affected.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Complete?, Claim at risk?
+
+| Complete? | Claim at risk? | Answer |
+|---|---|---|
+| false | - | `open` |
+| true | false | `satisfied` |
+| true | true | `satisfied` and `further` |
+
+On the `further` line give the comparison's judgment, the reason and a complete search or `"all"`. The script refuses a citation finding on the comparison itself and leaves it unanswered even if a file-wide answer covers it. Each affected pair receives its own judgment.
 
 ##### What a Further Line Follows From
 
@@ -390,8 +409,9 @@ The script resolves each good answer's further readings against that answer's ow
 | Fingerprint | false | true | | text | the versioned fingerprint of the question |
 | Share | false | true | | text | the share whose reader gave the answer, by its file's path |
 | Judgment | false | true | | text | the check, the unit and, for a pair, the place read with it, each place by its Spec of Record address |
-| Result | false | true | | "satisfied", "finding" | the reader's answer: the unit meets the check or breaches it |
-| Basis | false | unless Result is "satisfied" | | text | for a finding, the rule broken, the place breaking it and the evidence |
+| Result | false | true | | "satisfied", "finding" | a resolved relationship counts as satisfied. For other judgments the unit meets the check or breaches it |
+| Relationship | false | for candidate equivalence | | "same", "different" | the decision on the exact pair |
+| Basis | false | for a finding or a relationship | | text | the evidence for the relationship or, for a finding, the rule broken, the place breaking it and the evidence |
 | Further | false | false | none | text | each `further` line its reader wrote following from the judgment, a list, one line's check and searches to an item, as [`§ Check Evidence § Audit Hand-Back § A Reader's Answers`](#a-readers-answers) gives the line |
 | Support | false | for answers under the current form | | text | the additional places relied on and their snapshot evidence, or an explicit empty list. Preserve sufficient evidence to check each place and its role again |
 
@@ -414,6 +434,8 @@ A reader can give one answer for several locations when they ask the same questi
 
 #### When a Kept Answer Is Good
 
+Before considering a dependent answer, establish that its prerequisite holds under [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check`](/specs/methodology/semantic-check-methods/reading-units.md#reading-a-check). Only an applicable judgment can use a kept answer.
+
 Whether a run takes a kept answer as good is decided by the questions:
 - **Kept before a fresh start?** Whether the user had the run made again from the start, and the answer was kept before that run.
 - **Fingerprint matches?** Does the saved fingerprint match the one the script computes for this judgment from the current snapshot?
@@ -431,9 +453,13 @@ Whether a run takes a kept answer as good is decided by the questions:
 
 #### The Text Read With a Unit
 
-The script fingerprints the check and the judgment's role, the locations, the unit's text, its companion evidence, the method and the rules enforced, in that order. It uses a version marker first. A line range identifies the file independently of incidental shifts in line numbers. For Finished style on a unit alone, the location identifies the applicable scopes, file extension and section. For a fixture comparison, include the test addresses in the locations.
+For [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Script References`](/specs/methodology/semantic-check-methods/reading-units.md#script-references), bind the answer to the original source text, the passage or passages, the selected ranges and the path and content of each supporting entry script. A change to that evidence requires a fresh answer.
 
-The script normalizes line endings to LF and encodes text in UTF-8. It prefixes each value with its byte length and each list with its item count. Both prefixes use eight bytes in big-endian order. This keeps distinct items distinguishable even when their text contains line breaks. The fingerprint is the SHA-256 digest of that sequence.
+The script fingerprints the check and the judgment's role, the locations, the unit's text, its companion evidence, the method and the rules enforced, in that order. It uses a version marker first. A line range identifies the file independently of incidental shifts in line numbers. For Finished style on a unit alone, the location identifies the applicable scopes, file extension and section. These establish which wording rules apply. Moving the same text without changing any of them leaves the wording question unchanged. For a fixture comparison, include the test addresses in the locations.
+
+For a packaged judgment, bind the fingerprint to the reading classification and the assigned group, family, checks, method and prerequisite. For candidate equivalence and its dependent judgments, include the revision and the original pair's identity. For each dependent judgment include the prerequisite judgment's fingerprint too. This identifies the evidence behind the decision. The decision itself governs applicability before reuse.
+
+The script normalizes line endings to LF and encodes text in UTF-8. It prefixes each value with its byte length. It prefixes each list with its item count. Both prefixes use eight bytes in big-endian order. This keeps distinct items distinguishable even when their text contains line breaks. The fingerprint is the SHA-256 digest of that sequence.
 
 The text a fingerprint takes in beside the unit's is decided by the kind of judgment. Where that is a unit's text as a revision held it, and the unit's file held no unit of that name then, the text is the whole file's as the revision held it. Where the revision held no such file, the text is empty. A file's text outside its sections is read as the revision held that text, whatever lines it stood on.
 
@@ -448,6 +474,6 @@ The judgment determines the companion evidence:
 |---|---|
 | "a pair" | the text of the place read with the unit |
 | "a unit read with its earlier text", "a unit read with what its change replaced" | that text as the revision held it |
-| "a cited section compared for the passages depending on it" | the marker `, for the passages depending on it`, the section's earlier text, then each dependent passage's address and text as separate items |
+| "a cited section compared for the passages depending on it" | the marker `, for the passages depending on it`, the section's earlier text, then each dependent passage's address and text as separate items. Retain both full revisions when shared lines appear once |
 | "a fixture read with its tests" | each test reading the fixture as a separate text item, in citation order |
 | "any other" | empty |

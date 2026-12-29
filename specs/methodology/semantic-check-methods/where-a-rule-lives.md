@@ -1,6 +1,6 @@
 ## Where a Rule Lives
 
-This check looks for a rule in the wrong file and for a rule stated in two places. Both are judged over the same statements, so they are one check.
+This reading tests rule placement and duplication separately. A rule can belong in its file and still be stated twice. [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks`](/specs/methodology/semantic-check-methods/reading-units.md#classification-of-reading-checks) identifies the question and evidence for each check.
 
 **Who gathers the statements.** A reader outside an audit gathers them itself. It lists every statement of a rule, in the files it is given and in the files that state the rules, [`specs/AGENTS.md`](/specs/AGENTS.md) and [`specs/methodology/`](/specs/methodology), before it judges any of them. Whether a rule already has a home cannot be answered about the first file until the last file has been read. A reader that judges as it goes ends up sampling. An audit's reader gathers nothing. Each of its judgments names one unit, or one unit with one place the search found saying the same as a passage of the unit, as [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives this check. It judges the unit alone for a rule in the wrong file and for a rule stated twice within the unit. It judges the unit with the place for whether the two state one rule, and if so which of them is its home.
 

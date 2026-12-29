@@ -100,7 +100,7 @@ A skipped step that leaves something wrong in the files is found by what it leav
 
 ### Skipped Step
 
-A Skipped Step is one failure left when a step carrying out an operating rule is skipped. It is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)), its records standing in [`§ Rules and Skills § Skipped Steps`](#skipped-steps):
+A Skipped Step describes what can go wrong when a step carrying out an operating rule is missed. Keep at least one such record so the coverage check can detect the loss of the list. A Skipped Step is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)), its records standing in [`§ Rules and Skills § Skipped Steps`](#skipped-steps):
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Skipped Steps \
@@ -134,6 +134,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
       - [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks)
       - [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units)
       - [`specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`](/specs/methodology/semantic-check-methods/directory-summary-currency.md#directory-summary-currency)
+      - `specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions`
       - [`specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency`](/specs/methodology/semantic-check-methods/counterpart-currency.md#counterpart-currency)
       - [`specs/methodology/semantic-check-methods/scenario-coverage.md § Scenario Coverage`](/specs/methodology/semantic-check-methods/scenario-coverage.md#scenario-coverage)
       - [`specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives`](/specs/methodology/semantic-check-methods/where-a-rule-lives.md#where-a-rule-lives)
@@ -1613,6 +1614,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
     **Leaves:** the view or the counterpart, out of sync with what the change reached \
     **Caught By:**
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) Directory summary currency
+      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) Index descriptions
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) Diagram currency
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) Counterpart currency
 

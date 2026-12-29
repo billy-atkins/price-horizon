@@ -11,12 +11,11 @@
       ```
 
   - **Fixture:** tide-answers-summaries-satisfied \
-    **Holds:** a reader's answers finding Directory summary currency satisfied over the specs' harbor folder's file, its overview and its index \
+    **Holds:** a reader's answers finding Directory summary currency satisfied over the harbor posting file and its folder's index \
     **Snippet:**
 
       ```text
       {"kind": "satisfied", "check": "Directory summary currency", "file": "specs/harbor/posting.md", "except": []}
-      {"kind": "satisfied", "check": "Directory summary currency", "file": "specs/harbor/architecture.md", "except": []}
       {"kind": "satisfied", "check": "Directory summary currency", "file": "specs/harbor/index.md", "except": []}
       ```
 
@@ -329,4 +328,62 @@
 
       ```text
       {"kind": "satisfied", "check": "Finished style", "file": "docs/styles.md", "except": []}
+      ```
+
+  - **Fixture:** tide-relationship-same \
+    **Holds:** a reader returning same as the relationship between the guide and its rule \
+    **Snippet:**
+
+      ```text
+      {"kind":"relationship","judgment":"J1","result":"same","basis":"Both give the time."}
+      ```
+
+  - **Fixture:** tide-relationship-different \
+    **Holds:** a reader returning different as the relationship between the guide and its rule \
+    **Snippet:**
+
+      ```text
+      {"kind":"relationship","judgment":"J1","result":"different","basis":"Flood versus time."}
+      ```
+
+  - **Fixture:** tide-relationship-open \
+    **Holds:** a reader returning open as the relationship between the guide and its rule \
+    **Snippet:**
+
+      ```text
+      {"kind":"relationship","judgment":"J1","result":"open","basis":"Uncertain."}
+      ```
+
+  - **Fixture:** tide-relationship-conflicting \
+    **Holds:** a reader returning both same and different for one relationship \
+    **Snippet:**
+
+      ```text
+      {"kind":"relationship","judgment":"J1","result":"same","basis":"Uncertain."}
+      {"kind":"relationship","judgment":"J1","result":"different","basis":"Uncertain."}
+      ```
+
+  - **Fixture:** tide-finding-without-further-reading \
+    **Holds:** a satisfied file with a finding on its source comparison in place of a request for further reading \
+    **Snippet:**
+
+      ```text
+      {"kind":"satisfied","check":"Whether the home holds the fact","file":"docs/style.md","except":[]}
+      {"kind":"answer","judgment":"JUDGMENT","result":"finding","basis":"docs/notes.md:3"}
+      ```
+
+  - **Fixture:** tide-observation-null-place \
+    **Holds:** an observation with a null place \
+    **Snippet:**
+
+      ```text
+      {"kind":"observation","place":null,"text":"The guide omits the harbor."}
+      ```
+
+  - **Fixture:** tide-observation-null-text \
+    **Holds:** an observation with null text \
+    **Snippet:**
+
+      ```text
+      {"kind":"observation","place":"docs/tides.md","text":null}
       ```

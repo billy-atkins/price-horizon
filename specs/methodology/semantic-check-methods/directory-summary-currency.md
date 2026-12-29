@@ -1,10 +1,8 @@
 ## Directory Summary Currency
 
-This check reads a directory's summaries, its `index.md` and its `architecture.md`, against the files they summarize.
+The architecture addition compares a directory's `architecture.md` with the files it describes. [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) gives the two summaries different purposes.
 
-**Two summaries, read apart.** An `index.md` and an `architecture.md` cover different ground, as [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) gives each altitude. So the reader checks each on its own, a pair at a time.
-
-**Who is handed what.** [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives an audit's reader the pairs of this check. In a targeted audit, a part of a file the change wrote may stand in the whole file's place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has it. For a reader over a design's work, [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](/specs/methodology/design-workflow/design-refactor-refine.md#a-unit) gives the pairs the reader owes. What each reader judges is as [`§ Directory Summary Currency § What the Reader Judges`](#what-the-reader-judges) decides.
+**Who is handed what.** [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives an audit's reader the pairs of this check. For a reader over a design's work, [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](/specs/methodology/design-workflow/design-refactor-refine.md#a-unit) gives the pairs the reader owes. What each reader judges is as [`§ Directory Summary Currency § What the Reader Judges`](#what-the-reader-judges) decides.
 
 **The source beside each clause.** The reader compares each clause with its source open, as [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check) has it. The reader reads for each fault that [`specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md § How a Summary Distorts Its Source`](/specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md#how-a-summary-distorts-its-source) names.
 
@@ -14,20 +12,9 @@ This check reads a directory's summaries, its `index.md` and its `architecture.m
 
 ### What the Reader Judges
 
-What a reader judges of a pair is decided by the work the reader reads for and by what the pair holds.
+For an architecture reading, judge the overview against the file in the assigned pair. The `specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions` reading has its own pairs.
 
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Read for, The pair \
-**Input Values:**
-  - Read for: "an audit", "a design's work"
-  - The pair: "a whole file with its row or an overview", "a changed part of a file with its row or an overview", "a section of an overview with a place saying the same"
-
-| Read for | The pair | The Reader Judges |
-|---|---|---|
-| "an audit" | "a whole file with its row or an overview" | that pair alone. The reader does not read every file the summaries cover |
-| "an audit" | "a changed part of a file with its row or an overview" | only whether what that part now says leaves the row or the overview wrong. The reader does not judge whether they cover the rest of the file |
-| "an audit" | "a section of an overview with a place saying the same" | that pair |
-| "a design's work" | - | the overview or the row of the pair, against the file on the pair's other side. The reader reads around them as far as the reach [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) gives |
+For a design's work, compare the overview or index row with the file on the other side of the pair. Read around them as far as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) requires.
 
 ### Example of accepting an incomplete overview
 

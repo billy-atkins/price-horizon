@@ -133,9 +133,14 @@ class Resolver:
 def strip(text):
     """-> the text with each link a reference carries removed, the reference's span left as written, a fenced block's
     example of a link left as it stands."""
-    lines = text.split("\n")
-    live = live_lines(text)
-    return "\n".join(LINKED.sub(lambda m: m.group("span"), line) if live[i] else line for i, line in enumerate(lines))
+    if "[`" not in text:
+        return text
+    live = reading.live(text, front_matter=True, blank="")
+    # LINKED never crosses a newline. Split only when a protected line must be kept.
+    if live == text:
+        return LINKED.sub(r"\g<span>", text)
+    return "\n".join(LINKED.sub(r"\g<span>", line) if visible else line
+                     for line, visible in zip(text.split("\n"), live.split("\n")))
 
 
 def refresh_tree(root):

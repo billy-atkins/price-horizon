@@ -541,7 +541,9 @@ def canon_texts():
     if not canon_texts.held:
         base = own_files()
         canon = {p for p in canon_files(base) if not p.startswith(TESTS + "/")}
-        canon_texts.held.update((p, t) for p, t in spec_texts(base).items() if p in canon)
+        # Keep the same indexed Markdown order. Only open files retained in the canon.
+        files = ((path.relative_to(base).as_posix(), path) for path in md_files(base))
+        canon_texts.held.update({name: read(path) for name, path in files if name in canon})
     return canon_texts.held
 
 
@@ -1023,6 +1025,35 @@ def reads_markers(text):
             if isinstance(value, str):
                 out.add(value)
     return out
+
+
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+def navigation_index(path):
+    """Identify a directory or fixture index by its project-relative path."""
+    return (path.startswith("specs/") and path.endswith("/index.md")) or path == FIXTURES + "/" + FIXTURES_INDEX
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
+# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+def index_entries(text):
+    """Return the listed names and structural problems, without interpreting the descriptions."""
+    import record_types
+    tables = [table for group in record_types.basic_tables(text).values() for table in group]
+    names, problems = set(), []
+    if len(tables) != 1 or tables[0]["header"] != ["File", "Description"]:
+        problems.append("expected one index table with File and Description columns")
+    for table in tables:
+        for line, cells in table["rows"]:
+            name = re.fullmatch(r"`([^`]+)`", cells[0]) if cells else None
+            if not name:
+                problems.append(f"line {line} has no file or directory name in code spans")
+                continue
+            if name[1] in names:
+                problems.append(f"line {line} repeats the entry for {name[1]}")
+            names.add(name[1])
+            if len(cells) != 2 or not cells[1]:
+                problems.append(f"line {line} needs a name and one nonempty description cell")
+    return names, problems
 
 
 # @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
