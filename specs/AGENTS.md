@@ -259,6 +259,19 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 
     **Unit:** per change
 
+  - **Name:** unit-has-no-excess \
+    **Tests:** the unit contains no part the assigned evidence shows serves no requirement, repeats work already available or belongs to a group one part could replace while preserving every required result. A finding identifies the excess and what must still hold. A goal or history outside the reading proves nothing either way \
+    **Reads:**
+      - `canon-specs`
+      - `application-specs`
+      - `code`
+
+    **Carried Out By:**
+      - `.ai/skills/audit-specs/` Principles held
+      - `.ai/skills/audit-spec-implementation/` Do the Least That Reaches the Goal
+
+    **Unit:** per unit
+
 ## Writing specs
 
 `specs/methodology/` holds the rules for writing specs and for the code the specs govern. Those rules, and the rules in this file, reach the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. The methodology's own files are among them.
