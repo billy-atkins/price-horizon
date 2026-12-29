@@ -134,7 +134,7 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
       - [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks)
       - [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units)
       - [`specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`](/specs/methodology/semantic-check-methods/directory-summary-currency.md#directory-summary-currency)
-      - `specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions`
+      - [`specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions`](/specs/methodology/semantic-check-methods/index-descriptions.md#index-descriptions)
       - [`specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency`](/specs/methodology/semantic-check-methods/counterpart-currency.md#counterpart-currency)
       - [`specs/methodology/semantic-check-methods/scenario-coverage.md § Scenario Coverage`](/specs/methodology/semantic-check-methods/scenario-coverage.md#scenario-coverage)
       - [`specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives`](/specs/methodology/semantic-check-methods/where-a-rule-lives.md#where-a-rule-lives)

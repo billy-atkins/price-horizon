@@ -12,7 +12,7 @@ The architecture addition compares a directory's `architecture.md` with the file
 
 ### What the Reader Judges
 
-For an architecture reading, judge the overview against the file in the assigned pair. The `specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions` reading has its own pairs.
+For an architecture reading, judge the overview against the file in the assigned pair. The [`specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions`](/specs/methodology/semantic-check-methods/index-descriptions.md#index-descriptions) reading has its own pairs.
 
 For a design's work, compare the overview or index row with the file on the other side of the pair. Read around them as far as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) requires.
 

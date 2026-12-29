@@ -56,14 +56,6 @@ These are separate runs, each with a 75-second budget. `documents` exercises 121
 
 Append `--before PATH` to compare another checkout containing the same installed canon and a compatible pre-pass. Both builds run against the same project in separate Python processes and share the time limit. The comparison checks the file bytes, paths, tracked membership, findings and warnings before reporting a change. Repeat with fresh labels for a distribution of timings.
 
-## Temporary comparison of reading assignments
-
-Run `python -B tests/spec-of-record/performance/reading_comparison.py` with the project Python runtime to print the two assignment inputs as JSON. The helper reads [Classification of Reading Checks](../../../specs/methodology/semantic-check-methods/reading-units.md#classification-of-reading-checks). Only rows with Enabled set to `true` enter either input. The inventory includes the separate architecture and index descriptions readings. Apply the same depth and additions to both inputs. Its fingerprint pins the questions, citations, prerequisites, targets, evidence and audit names. Compare runs only when their workload fingerprints agree. Family assignments may vary. The same checks appear once by method and once by evidence group and family.
-
-This compares rule assignment for a common workload. The Git packager assigns entire methods. A timing comparison with Git also needs identical targets, applicable obligations, discovery results and evidence. Do not credit disabled rows or pass the full inventory to readers. Keep the inventory outside the timed target snapshot unless both runs audit the identical copy. This experiment runs separately from the performance screen and awards no audit coverage.
-
-Before opening a pull request, remove the temporary column, its comparison instructions, this helper and this section. Retain the inventory and its family assignments.
-
 ## Construct reading regression
 
 This separate trial compares two deliveries of the same synthetic judgments. It uses the ordinary delivery function with the whole method as a control and with the current reading table for the other run. Both use the same revision of the canon. The single-case check gets the same passage in both. The trial measures coverage by the reader even where a mechanical check could also detect a defect. It does not award audit credit.

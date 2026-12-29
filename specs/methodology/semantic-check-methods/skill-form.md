@@ -68,7 +68,7 @@ Apply [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Te
 
 ### Reading the Fixture Index
 
-During design work, compare the index description with the fixtures in its file as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture`](/specs/methodology/skills/authoring-a-skill.md#fixture) requires. `specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions` governs a separate reading of the descriptions.
+During design work, compare the index description with the fixtures in its file as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture`](/specs/methodology/skills/authoring-a-skill.md#fixture) requires. [`specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions`](/specs/methodology/semantic-check-methods/index-descriptions.md#index-descriptions) governs a separate reading of the descriptions.
 
 ### Descriptions of Fixtures
 

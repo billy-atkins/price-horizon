@@ -31,7 +31,7 @@ Each audit reads its unit against every rule that the sections in its Enforces c
 
 ### Index descriptions
 
-Read each description with its source as `specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions` directs.
+Read each description with its source as [`specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions`](/specs/methodology/semantic-check-methods/index-descriptions.md#index-descriptions) directs.
 
 ### Directory summary currency
 
