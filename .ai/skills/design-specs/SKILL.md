@@ -303,6 +303,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --check-workstack [plans-dir]
     python .ai/skills/design-specs/scripts/design-specs.py --show-workstack [plans-dir]
     python .ai/skills/design-specs/scripts/design-specs.py --show-open-questions [baseline.json]
+    python .ai/skills/design-specs/scripts/design-specs.py --check-open-question-report <baseline.json> <report.json>
     python .ai/skills/design-specs/scripts/design-specs.py --show-design <design-document-or-name>
     python .ai/skills/design-specs/scripts/design-specs.py --check-design-names <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --free-design <design-document>
@@ -359,6 +360,7 @@ The script's `--help` lists its actions. It calls the shared package through `.a
 | `--show-design` | Shows the header and goals for a design named by file or dependency name. It reports each invalid or missing field. It excludes designs outside a plans folder. | |
 | `--show-workstack` | Draws the tree of the designs standing in the plans folders. It marks each as blocked, waiting to be freed, validated or stale, and counts the kept observations whose Triage is open. It lists the designs ready to work, the one the most designs wait on first. It lists apart the blocked ones, those whose Status is no state, and each finished design not yet archived. It prints a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named. The action refuses a directory that is no plans folder. | |
 | `--show-open-questions` | Prints a JSON inventory of indexed application Open Questions grouped by owning file, with the total. Given an earlier inventory, it also lists additions by file and record name. It reports unreadable inventories or incomplete records. | |
+| `--check-open-question-report` | Checks the saved comparison from `--show-open-questions` against the slice baseline and the current records. It checks the total, the additions and the names grouped by owning spec. On success it prints the review offer with each question, provisional answer and impacts. | |
 | `--check-workstack` | Reads the same designs. It reports a header field out of its form, an approved or applying design naming an unfinished one, and a loop in Depends On Designs or Spawned By. A finished or gone name is `--check-design-names`'s to report. | |
 | `--archive-design` | Archives one finished design, or refuses it, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived` decides. | |
 | `--find-brief` | Finds the brief a reference names, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` has it. | |

@@ -8,23 +8,9 @@ An agent may have many skills available. `specs/methodology/skills/registered-sk
 
 Which files a constitutional principle (`specs/methodology/glossary/glossary.md`) binds is decided by `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File`. `specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed` says which files may cite one. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` says when a skill's text may. No rule, skill or instruction below the principles relaxes one. None exempts itself from one, and none overrides one.
 
-A principle stands on its own from its admission. It governs all the work after it. An amendment to a principle stands on its own the same way. The change admitting or amending a principle states it. That change cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line. Each passage below the principles that conflicts with the principle is aligned afterward, by a migration the user hands on, spawned as a design or logged as a follow-up (`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`). Until that migration, new work follows the principle wherever such a passage conflicts with it.
+A newly admitted or amended principle governs all subsequent work immediately. Where a lower rule still conflicts with it, follow the principle.
 
-A rule may be a constitutional principle only where it meets every requirement this section's table tests. A reader applies each requirement to the rule as stated, its own text and every exception it makes. The reader never applies one to the canon around the rule. So no principle needs the canon reconciled to be admitted. The table asks each requirement as one of its questions:
-- **Universal?** The rule holds for every change to every file in scope, with no exception.
-- **Binding rules of every kind?** The rule binds specification rules and operating rules alike, what the files hold and how the work on them is done. A rule reaching only one kind answers false.
-- **Held?** The rule is held, never weighed against the work in hand.
-- **Guarding against a pull?** The rule guards against a pull agents give in to.
-- **Brief with its why?** The rule is stated briefly, with its why.
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Universal?, Binding rules of every kind?, Held?, Guarding against a pull?, Brief with its why? \
-**Default Output:** keeps its home below the principles \
-**Why:** Importance is left out of the questions on purpose. However much rests on a rule, its importance alone earns it no place among the principles.
-
-| Universal? | Binding rules of every kind? | Held? | Guarding against a pull? | Brief with its why? | Stands |
-|---|---|---|---|---|---|
-| true | true | true | true | true | may be admitted among the principles |
+For a proposed principle or amendment, see `specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility`.
 
 ### Revise, Never Patch
 
@@ -101,16 +87,6 @@ A change failing that test is a patch. It is revised.
 ### Semantic Checks
 
 **Records:**
-  - **Name:** principle-meets-the-requirements \
-    **Tests:** each constitutional principle, read as stated, its own text and every exception it makes, meets every requirement this section gives a rule to be one \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - `.ai/skills/audit-specs/` Principles held
-
-    **Unit:** per principle
-
   - **Name:** no-rule-relaxes-a-principle \
     **Tests:** no rule, skill or instruction below the principles relaxes a principle, exempts itself from one or overrides one, as this section bars \
     **Reads:**
@@ -121,16 +97,6 @@ A change failing that test is a patch. It is revised.
       - `.ai/skills/audit-specs/` Principles held
 
     **Unit:** per rule
-
-  - **Name:** principle-admitted-by-its-own-change \
-    **Tests:** each change admitting or amending a constitutional principle stands on its own as this section has it stand. It states the principle as admitted or amended. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-
-    **Unit:** per change
 
 ### Agents Reason, Scripts Do the Rest
 

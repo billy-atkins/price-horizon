@@ -139,7 +139,7 @@ Take in the answer under `specs/methodology/design-workflow/design-refactor-refi
 
 On yes, give `design-specs` the generated `name`, `brief` and `problem` as the design name, brief the design refers to and text of `## The Problem`. Follow `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` for that reference. Use the application specifications' scope. Quote the user's answer as Source. In this step, verify that the scope and Source reflect that agreement and the design addresses the uncovered shared work under `§ Workflow § Write the brief`.
 
-Research `Left Open` as the relevant slices come up. A survey lead alone decides neither a capability nor the need for an engineer's decision.
+A survey lead alone decides neither a capability nor the need for an engineer's decision.
 
 ## The Survey's Brief
 
