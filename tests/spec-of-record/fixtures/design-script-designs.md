@@ -1560,6 +1560,21 @@
       **Scope:** none
       ```
 
+  - **Fixture:** first-observation-from-proposal-review \
+    **Holds:** a first kept observation from the independent proposal review before the frame is agreed \
+    **Snippet:**
+
+      ```markdown
+      ## Kept Observations
+
+      **Records:**
+        - **Name:** cafe-hours-stale \
+          **Source:** adversarial-review-1 \
+          **Description:** The guide gives the quay cafe's hours of an earlier season. \
+          **Recommended Triage:** ignored \
+          **Recommendation Reason:** The hours bear on no crossing.
+      ```
+
   - **Fixture:** first-kept-observation \
     **Holds:** a design's Kept Observations section holding one observation, of the quay cafe's hours, its triage open \
     **Snippet:**

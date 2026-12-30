@@ -779,16 +779,38 @@ def test_history_accepts_consecutive_frame_agreements(work, fixtures, monkeypatc
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
-def keeping_a_first_observation(work, fixtures, monkeypatch, out_of_scope):
-    """-> the root of a project whose user agreed to the frame, and whose design then keeps its first observation in a
-    section after its Out of Scope, that part's word "out" now the one given."""
+def keeping_a_first_observation(work, fixtures, monkeypatch, out_of_scope, *, agreed):
+    """Keep the first observation after review, either before or after agreement."""
     root = proposal_read_in_full(work, fixtures, monkeypatch)
-    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
+    if agreed:
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
     before, heading, after = spec_text.read(root / DESIGN).partition("## Out of Scope\n")
     assert heading and "left out" in after and "\n## " not in after
     after = after.replace("left out", "left " + out_of_scope)
-    (root / DESIGN).write_text(before + heading + after + "\n" + fixtures["first-kept-observation"], encoding="utf-8")
+    observation = "first-kept-observation" if agreed else "first-observation-from-proposal-review"
+    (root / DESIGN).write_text(before + heading + after + "\n" + fixtures[observation], encoding="utf-8")
     return root
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.parametrize("word, status", [
+    pytest.param("out", 0, marks=pytest.mark.passes("--log-entry", "activity-evidence-complete")),
+    pytest.param("aside", 1, marks=pytest.mark.reports("--log-entry", "activity-evidence-complete")),
+])
+@reading_a_proposal
+@pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
+@pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
+@pytest.mark.reads("design-script-designs.md", "first-observation-from-proposal-review")
+def test_frame_agreement_after_first_kept_observation_requires_the_reviewed_scope(work, fixtures, monkeypatch, capsys, word, status):
+    root = keeping_a_first_observation(work, fixtures, monkeypatch, word, agreed=False)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == status
+    entries = dd.log_entries(spec_text.read(root / DESIGN))
+    assert [kind for kind, _, _ in entries if kind == "frame-agreed"] == ([] if status else ["frame-agreed"])
+    if status:
+        assert "frame-agreed-1: current proposal needs completed independent review" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -800,7 +822,7 @@ def keeping_a_first_observation(work, fixtures, monkeypatch, out_of_scope):
 @pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
 @pytest.mark.reads("design-script-designs.md", "first-kept-observation")
 def test_first_kept_observation_leaves_the_agreement_standing(work, fixtures, monkeypatch, capsys):
-    root = keeping_a_first_observation(work, fixtures, monkeypatch, "out")
+    root = keeping_a_first_observation(work, fixtures, monkeypatch, "out", agreed=True)
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
     assert "proposal changed since agreement, record frame invalidation" not in capsys.readouterr().out
@@ -815,7 +837,7 @@ def test_first_kept_observation_leaves_the_agreement_standing(work, fixtures, mo
 @pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
 @pytest.mark.reads("design-script-designs.md", "first-kept-observation")
 def test_changed_out_of_scope_beside_a_first_kept_observation_ends_the_agreement(work, fixtures, monkeypatch, capsys):
-    root = keeping_a_first_observation(work, fixtures, monkeypatch, "aside")
+    root = keeping_a_first_observation(work, fixtures, monkeypatch, "aside", agreed=True)
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
     assert "proposal changed since agreement, record frame invalidation" in capsys.readouterr().out
