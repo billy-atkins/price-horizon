@@ -9,6 +9,7 @@ from pathlib import Path
 import spec_text
 import re
 import reading
+import record_checks
 
 SWEEP_BOUND_HOME = "specs/methodology/design-workflow/design-refactor-refine.md"
 
@@ -35,8 +36,8 @@ def sweep_bound(design_text):
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def sweep_includes(root, design_text):
     """Return the same file predicate for goal searches and incoming reference coverage."""
     if sweep_bound(design_text) != BOUND_LEAVING_THE_APPLICATION:
@@ -63,15 +64,15 @@ TEST_DECLARES, TEST_FILE_PATTERN = "conftest.py", "test_*.py"
 SUITE_FILE_FIELDS, TEST_ACTIONS, TEST_ACTIONS_NAME = ("SCRIPT_FILES", "FORM_FILES"), "ACTIONS_IN", "FLAGS"
 TEST_SHARED = (spec_text.TESTS + "/pytest.ini", spec_text.TESTS + "/conftest.py")
 TEST_WAYS = ("passes", "reports")
-TEST_CHECKS = AUTHORING_HOME + " § Authoring a Skill § Script Checks [Name: %s]"
+TEST_CHECKS = "specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: %s]"
 TESTS_RULE = TEST_CHECKS % "tests-pass-at-the-self-review"
 TEST_HELD_RULE = TEST_CHECKS % "each-script-check-and-action-held-by-a-test"
 TEST_NO_INSTRUCTIONS_RULE = TEST_CHECKS % "no-instructions-file-under-the-tests"
 TEST_INDEX_RULE = TEST_CHECKS % "fixtures-index-lists-its-folder"
 TEST_FIXTURE_FORM_RULE = TEST_CHECKS % "fixture-file-holds-fixtures-in-their-form"
 TEST_FIXTURE_READ_RULE = TEST_CHECKS % "each-fixture-read-by-a-test"
-TEST_REPORT_RULE = AUTHORING_HOME + " § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]"
-TEST_CANON_NAMED_RULE = ("specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code"
+TEST_REPORT_RULE = "specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]"
+TEST_CANON_NAMED_RULE = ("specs/methodology/rule-checks/citing-from-code.md § Citing From Code"
                          " § Script Checks [Name: canon-named-only-in-an-annotation]")
 
 # @canon-spec specs/methodology/external-references.md § External References
@@ -137,11 +138,12 @@ CARRIED_BY_SKILL = re.compile(r"`\.ai/skills/([^`/]+)/`")
 
 
 def script_check_records(root):
-    """-> {a Script Check record's Name: the registered skills its Carried Out By names} for each Script Check record
+    """-> {a Script Check record's address (Name for older sources): the registered skills its Carried Out By names} for each Script Check record
     standing in the specs as they stand, a record in a fenced block aside."""
     out = {}
     for path in spec_text.md_files(root):
-        if not design_report_fields.rel_to(path, root).startswith("specs/"):
+        rel = design_report_fields.rel_to(path, root)
+        if not rel.startswith("specs/"):
             continue
         stands, heading = reading.lines(spec_text.read(path).replace("\r\n", "\n")), ""
         named = [None if ln.fenced else SCRIPT_CHECK_NAMED.match(ln.text) for ln in stands]
@@ -152,7 +154,10 @@ def script_check_records(root):
                 continue
             end = next((j for j in range(i + 1, len(stands)) if named[j] or stands[j].kind == reading.HEADING), len(stands))
             held = "\n".join(ln.text for ln in stands[i:end] if not ln.fenced)
-            out[named[i].group(1)] = set(CARRIED_BY_SKILL.findall(held.partition("**Carried Out By:**")[2]))
+            name = named[i].group(1)
+            if rel.startswith(record_checks.CHECK_DIRECTORY):
+                name = f"{rel} § {' § '.join(line.lineage)} [Name: {name}]"
+            out[name] = set(CARRIED_BY_SKILL.findall(held.partition("**Carried Out By:**")[2]))
     return out
 
 
@@ -162,7 +167,7 @@ def held_by_script(files, records):
     return sorted(name for name, skills in records.items() if any(suite_covers_path(files, ".ai/skills/%s/scripts/x" % s) for s in skills))
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 def held_both_ways(names, rows):
     """-> [(a name, the way no test holds it)] for each action or Script Check among names that no test among rows,
     what the runner gave of each test, holds where it passes, or none where it reports. A test holds a name it names,
@@ -218,7 +223,7 @@ def table_enforced(root, files, missing=None):
     return out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 def check_units(root, files, enforced):
     """-> {the place a unit carrying out a check cites by its canon-spec annotation: the unit's file and line} for
     each such unit among a script's files: an annotation citing a Script Check record by its Name, or a section among
@@ -235,14 +240,43 @@ def check_units(root, files, enforced):
             if not m:
                 continue
             cited = m.group(1)
-            place = spec_text.check_named(cited) if " § Script Checks [Name: " in cited else (cited if cited in enforced else None)
+            place = cited if cited in enforced else None
+            if " § Script Checks [Name: " in cited:
+                place = cited if cited.startswith(record_checks.CHECK_DIRECTORY) else spec_text.check_named(cited)
             unit = next((k for k in range(n + 1, len(lines)) if not lines[k].startswith("#")), n)
             if place and place not in out:
                 out[place] = (path, unit + 1)
     return out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+def addressed_tests(root, rows, checks):
+    """Join the runner's short marker names to the exact records each test cites."""
+    annotations = {}
+    names = {spec_text.check_named(key) for key in checks if key.startswith(record_checks.CHECK_DIRECTORY)}
+    for row in rows:
+        if names.isdisjoint(row["script_checks"]):
+            yield row
+            continue
+        file = Path(root) / row["file"]
+        if file not in annotations:
+            annotations[file] = spec_text.test_annotations(spec_text.read(file)) if file.is_file() else {}
+        unit = row["test"].partition("::")[2].partition("[")[0].replace("::", ".")
+        citations = annotations[file].get(unit, ())
+        references = {}
+        for citation in citations:
+            name = spec_text.check_named(citation)
+            if citation.startswith(record_checks.CHECK_DIRECTORY) and name in row["script_checks"]:
+                references.setdefault(name, []).append(citation)
+
+        def addressed(keys):
+            return [address for key in keys for address in references.get(key, [key])]
+
+        yield dict(row, script_checks=addressed(row["script_checks"]),
+                   ways={way: addressed(keys) for way, keys in row["ways"].items()})
+
+
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 def coverage_problems(root, one, rows, records):
     """-> [(rule, message)] of one set of tests: its script stating no actions in the home's form, each action it
     states, each Script Check it carries out and each section its skill's table enforces that a unit of its files
@@ -273,11 +307,11 @@ def coverage_problems(root, one, rows, records):
     return out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
+# @canon-spec specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def tests_folder_problems(root, rows):
     """-> [(rule, message)] of the tests' folder as a whole, read from the files alone: a file kept there under
     the name of an agent instructions file; a line of the tests' code naming the canon in a comment or a docstring
@@ -349,7 +383,7 @@ JUNIT_TIME = re.compile(r"(([0-9]{0,3},)*[0-9]{3}|[0-9]{0,3})*(\.[0-9]{0,3})?") 
 JUNIT_FAILED = ("failure", "error")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def junit_problems(element, top=True):
     """-> [what puts a report out of the registered schema], for an element of it and each element beneath."""
     if element.tag not in JUNIT or (top and element.tag not in JUNIT_ROOTS):
@@ -364,7 +398,7 @@ def junit_problems(element, top=True):
     return out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def read_test_report(path):
     """-> ([{test, the test's name with its class before it; outcome, passed, failed or skipped; said, what a failing
     test reported; time, its seconds as the report holds them}], the report's root element) for a run's report, or

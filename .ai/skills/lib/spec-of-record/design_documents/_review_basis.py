@@ -103,7 +103,7 @@ def plan_digest(text):
     return design_evidence.content_hash("\n".join(kept), leave_out=(), leave_out_sections=())
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def reading_before(entries, wanted):
     """Use only the latest reading of the current revision in this phase."""
     applied = design_evidence.over_applied(entries)

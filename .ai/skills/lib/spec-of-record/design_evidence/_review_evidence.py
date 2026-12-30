@@ -28,7 +28,7 @@ APPLY_ACTIVITY = {"result-reviewed", "feedback-received", "commit-authorized", "
                   "review-requested", "applied-without-commit"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def activity_data(fields):
     """-> an entry's Activity, {} where it holds none or one out of its form: a `subject`, and a `value` of one
     string or a list of them where its kind gives it one."""
@@ -102,13 +102,13 @@ def review_basis(text, stage):
     return stage + ":" + digest
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def withdraws_reading(kind, fields):
     """Both validation and launch lose their reading when this revision changes."""
     return kind in ("frame-invalidated", "plan-change") or bool(fields.get("Diagnosis"))
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def review_evidence(design, entries, changes):
     """Replay each launch against its own reading. A late settlement cannot revive superseded work."""
     checked = validated = settled = agreement = None

@@ -80,7 +80,7 @@ def _span_fits(match):
     return bool(runs) and delimiter == max(runs) + 1
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File § Script Checks [Name: added-section-stands]
+# @canon-spec specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]
 def added_section_findings(scope):
     """The project's root instructions, in a project holding the specs' entry point, hold the section Spec of Record adds."""
     text = scope.text_of.get(source_text.ROOT_INSTRUCTIONS)
@@ -88,7 +88,7 @@ def added_section_findings(scope):
         return []
     return [(ADDED_SECTION_STANDS, source_text.ROOT_INSTRUCTIONS, 1, 'no section titled "%s", which Spec of Record adds to '
              "name %s as its entry point" % (source_text.ADDED_SECTION, record_checks.SPECS_AGENTS))]
-ADDED_SECTION_STANDS = "scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File § Script Checks [Name: added-section-stands]"
+ADDED_SECTION_STANDS = "rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]"
 SCOPE_CHECKS = (record_checks.blank_line_table_findings, record_checks.construct_findings, record_checks.index_findings, checks_coverage.canon_spec_findings,
                 checks_coverage.canon_named_findings, checks_skill_form.script_check_carried_out_findings, checks_skill_form.form_template_findings, checks_diagrams.mapping_rule_findings,
                 checks_declarations.example_pointer_findings, checks_declarations.example_citation_findings, checks_skill_form.registry_findings, checks_skill_form.scope_findings, checks_skill_form.scope_tree_findings, skill_findings,

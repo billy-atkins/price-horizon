@@ -376,7 +376,7 @@ A design written under the earlier dependency rules is read and brought to the f
 
 | Action | Effect | Why |
 |---|---|---|
-| `--log-entry` | Appends an entry with its count, time and the version its work read. It writes the design's Version to the header. It checks the entry under `specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks` on append. It reads only what `specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended` specifies and runs no test. | The script sets the version consistently. At the apply, no validation review will catch a faulty entry. |
+| `--log-entry` | Appends an entry with its count, time and the version its work read. It writes the design's Version to the header. It checks the entry under `specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks` on append. It reads only what `specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended` specifies and runs no test. | The script sets the version consistently. At the apply, no validation review will catch a faulty entry. |
 | `--check-handed-back` | Checks the parts a cold agent wrote, as the agent hands its report back. It writes no file. | |
 | `--take-up-report` | Makes the same checks again and takes the report up, as `specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow` has a report taken up. | |
 | `--check-settled-report` | Checks a settled report under `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`. For an unlogged self-review only, it previews the Script Output without tests. It writes nothing. | |
@@ -388,7 +388,7 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--write-assessed-areas` | Derives the frame’s areas and reports outstanding questions. A completed retirement can clear the final area. | |
 | `--show-research` | For `DESIGN GOAL PLACE` inspect the sources, changes, assignments, handoff data and gaps reconstructed under `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`, including the views available during application. For `DESIGN @brief SELECTION` print the brief under `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep § Research Brief Inputs`. | |
 
-`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § Which Action Checks a Part` says which of these actions checks which part of a report. `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks` says what each check reports.
+`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § Which Action Checks a Part` says which of these actions checks which part of a report. `specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks` says what each check reports.
 
 **Applied work.**
 

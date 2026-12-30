@@ -12,7 +12,7 @@ import time
 class Packing:
     # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
     # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
     def pack(self, *, publish=True):
         """Pack a pass. The first pass waits for the caller to verify its revision before publication."""
         limit, work, _ = audit_selection.limits(self.root)

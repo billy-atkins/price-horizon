@@ -8,7 +8,7 @@ import json
 import subprocess
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def earlier_run_gaps(root, run, manifest):
     """-> the gaps in an earlier targeted run's evidence, read as complete for the Revision it read."""
     try:
@@ -22,16 +22,16 @@ def earlier_run_gaps(root, run, manifest):
     return audit_requests.evidence_gaps(root, evidence, manifest.get("scope") or [], obligations,
                          {k for k, v in obligations.items() if not v}, read_revision=manifest.get("revision"))
 TEST_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
-ORDER_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
+ORDER_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks "
               "[Name: post-apply-review-started-after-the-self-review]")
 
 # the rule of the same check made as the commit is offered or approved
-COMMIT_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
+COMMIT_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks "
                "[Name: commit-offered-after-the-last-reading]")
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § What a Reading's Work Is
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def touched_units(root, design_text=None):
     """-> {path: units} the apply touched against the last commit, for the first self-review over the applied work and
     for the post-apply review, each unit as text_units decides it: those whose lines the diff touched, a file removed

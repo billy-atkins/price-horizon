@@ -8,7 +8,7 @@ import collections
 import re
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+# @canon-spec specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]
 def local_skill(root, name):
     """Return the exact local instructions or an explanation, without executing or displaying them."""
     folder = root / ".ai" / "skills"
@@ -32,7 +32,7 @@ def local_skill(root, name):
     return instructions.relative_to(root).as_posix(), None
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+# @canon-spec specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]
 def show_authoring_skills(value):
     """--show-authoring-skills: report the checked project choices without choosing the work or running a skill."""
     import search

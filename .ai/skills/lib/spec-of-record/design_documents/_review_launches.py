@@ -12,7 +12,7 @@ import record_types
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 class Launches:
     """A design's review launches, read entry by entry from its history boundary: each launch still open, by its
     assignment, as (its entry, whether its start was earned); each review that lapsed; each lapse the user acknowledged
@@ -86,8 +86,8 @@ def lapse_undecided(entries, blocked=False, design=None):
     return bool(launches.lapses or launches.acknowledged)
 
 
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def readiness(entries, launch, proof, blocked=False, reported=False, design=None):
     """-> the Action the canon's table gives an attempted revision, or an attempted launch: proof is the current
     self-review qualifying the launch, and reported is whether its assignment's report already exists."""
@@ -126,7 +126,7 @@ def proposal_with_prior_sources(text, evidence):
 
 
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def corroborates_agreement(design, text, entries, changes, agreement):
     """Replay the research available at agreement. Full review and launch checks still use the current reading."""
     end = next((i for i in reversed(range(len(entries))) if entries[i][0] == "frame-agreed"

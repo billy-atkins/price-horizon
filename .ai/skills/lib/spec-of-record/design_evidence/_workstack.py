@@ -76,9 +76,9 @@ def check_scope(design, root):
     return problems
 
 
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 # @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation
 def check_stack(folder):
     """-> (report lines, [(file name, problem)]) for the designs of the plans folders.

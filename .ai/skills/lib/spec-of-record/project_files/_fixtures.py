@@ -50,7 +50,7 @@ FIXTURE_INDENT = 6  # the spaces a fixture's fenced block stands in from, as a r
 FIXTURE_KEY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
 def fixtures_of(text):
     """-> ([{key, holds, language, snippet, line, body_lines}], [(1-based line, problem)]) for a fixture file's text: each fixture

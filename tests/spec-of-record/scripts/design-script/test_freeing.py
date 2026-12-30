@@ -425,7 +425,7 @@ def approved_with_routes(monkeypatch, root, text, routes):
     monkeypatch.setattr(design_evidence, "run_search", lambda *_: pytest.fail("replayed after approval"))
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.passes("research-covers-its-matches")
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "focused-ferry-search-giving-no-place",

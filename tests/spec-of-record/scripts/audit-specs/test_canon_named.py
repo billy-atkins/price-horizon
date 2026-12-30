@@ -11,7 +11,7 @@ BAKERY = {"registry-of-one-skill": "specs/methodology/skills/registered-skills.m
           "loaves-spec-of-a-script-check": "specs/methodology/loaves.md"}
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-canon-named.md", "bread-code-naming-the-canon-in-an-annotation-alone")
@@ -20,7 +20,7 @@ def test_code_naming_the_canon_in_an_annotation_alone_passes(fixtures):
     assert spec_checks.canon_named_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [

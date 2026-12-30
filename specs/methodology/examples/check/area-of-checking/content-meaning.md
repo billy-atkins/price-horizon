@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-The example invents a methodology with a style file. The file's Headings and Captions sections both use one rule. The rule stands in a section of its own beside them, and its semantic check stands under it. The example is written whole, as a file would hold it:
+The example invents a methodology with a style file. The file's Headings and Captions sections both use one rule. The rule stands in a section of its own beside them. The example shows the rule and check as excerpts. The rule's Check Reference leads to `Titles Stay Current` in `specs/methodology/rule-checks/titles-stay-current.md`.
 
 ```markdown
 ## Titles
@@ -28,11 +28,18 @@ A caption names what its figure shows, then the figure's source after a colon. I
 
 A heading names its section as the file holds it now. A caption names its figure as the file holds it now. Neither names a version gone or one to come. A reader can then trust a title to describe what it titles.
 
-#### Semantic Checks
+```
+
+The separate file `specs/methodology/rule-checks/titles-stay-current.md` identifies the rule once for the checks it holds. Its Rule citation leads to `Titles Stay Current` in `specs/methodology/style.md`.
+
+```markdown
+## Titles Stay Current
+
+### Semantic Checks
 
 **Records:**
   - **Name:** title-stays-current \
-    **Tests:** each heading names what its section holds now, and each caption what its figure shows now, as this section has it \
+    **Tests:** each heading names what its section holds now, and each caption what its figure shows now, as the governing section has it \
     **Reads:**
       - `canon-specs`
       - `application-specs`

@@ -2,6 +2,8 @@
 
 This file is the entry point to Spec of Record for these specs. Read it before any work on a file in Spec of Record's scope (`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`). It holds the constitutional principles, which rank above every other rule of Spec of Record. It sends each change to the procedure that governs it, and it holds the rules that reach every author. Read `specs/methodology/glossary/glossary.md` next, before anything else (`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`). `specs/architecture.md` describes the specs as a whole.
 
+When reading or supplying a rule, take its own text together with its direct child titled Check Reference, if present. Find that child by the rule's full heading path even when other children come first. Leave the cited checks unopened until the task needs them (`specs/methodology/checks.md § Check`).
+
 An agent may have many skills available. `specs/methodology/skills/registered-skills.md § Registered Skills` sets which of them are registered skills. To run one, follow `specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`.
 
 ## Constitutional Principles
@@ -27,76 +29,13 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
 
 A change failing that test is a patch. It is revised.
 
-#### Semantic Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** change-revised-whole \
-    **Tests:** each change, read against what it replaced, is made as this section has a change revised. It rewrites whole the unit holding what it alters, and each other unit stating what that unit states. It wedges no clause, exception, condition on one path or case beside what stood. It rewrites no unit separate from those, a kept history's earlier records among them \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `code`
-      - `documentation`
-      - `other`
-      - `fixture-files`
-      - `working-files`
+`specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch`
 
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/audit-specs/` Principles held
-      - `.ai/skills/audit-spec-implementation/` Revise, Never Patch
+### Check Reference
 
-    **Unit:** per change
-
-  - **Name:** case-decided-whole \
-    **Tests:** each fix deciding a case, read against what it replaced, revises the whole rule or section that should decide it and every case like it, and names no case, as this section has a case decided \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `code`
-      - `documentation`
-      - `other`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/audit-specs/` Principles held
-      - `.ai/skills/audit-spec-implementation/` Revise, Never Patch
-
-    **Unit:** per fix
-
-  - **Name:** unit-reads-as-written \
-    **Tests:** each unit of text reads as written in one sitting rather than amended, as this section has a revision read. The check applies where the text a change replaced cannot be read \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `code`
-      - `working-files`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/audit-specs/` Principles held
-      - `.ai/skills/audit-spec-implementation/` Revise, Never Patch
-
-    **Unit:** per unit
-
-### Semantic Checks
-
-**Records:**
-  - **Name:** no-rule-relaxes-a-principle \
-    **Tests:** no rule, skill or instruction below the principles relaxes a principle, exempts itself from one or overrides one, as this section bars \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-
-    **Carried Out By:**
-      - `.ai/skills/audit-specs/` Principles held
-
-    **Unit:** per rule
+`specs/methodology/rule-checks/constitutional-principles.md § Constitutional Principles`
 
 ### Agents Reason, Scripts Do the Rest
 
@@ -114,22 +53,9 @@ The pull this principle resists is the wish to have an agent read, do or vouch f
 
 Before giving or doing a piece of work, placing a check, taking an agent's word or writing a fact, at the moment the pull is strongest, ask whether the files alone determine it. Where they do and a script does it, the script is used. Where none does yet, the instruction leaving the work to an agent is the flaw. A check finds it there as it finds any flaw, and the agent following the instruction does the work as it is written.
 
-#### Semantic Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** scripts-do-the-rest \
-    **Tests:** each passage divides the work as this section has it divided, leaving an agent or a reader only what needs reasoning about meaning. It gives a script the work the files alone determine, both the doing and each check. It has a script verify what an agent wrote. It has a script report each flaw a script can decide, as the work is written, to whoever wrote the work. It writes each fact a script could check in a form a script reads \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `working-files`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/audit-specs/` Principles held
-
-    **Unit:** per passage
+`specs/methodology/rule-checks/agents-reason-scripts-do-the-rest.md § Agents Reason, Scripts Do the Rest`
 
 ### Work for the Outcome
 
@@ -143,57 +69,9 @@ The pull this principle resists is the wish to look right rather than be right. 
 
 Before settling a finding, answering a script's refusal or bringing the user a problem, at the moment the pull is strongest, ask what in one's own work produced it and what those who depend on the work need from it.
 
-#### Semantic Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** fix-removes-what-the-finding-reports \
-    **Tests:** each fix made for a check's finding, read against the finding and against what it replaced, changes the work so that what the finding reports no longer holds, and never only what makes the check stop reporting it. A fix that only rewords the evidence, or narrows the check's input, scope, fixture or expected result, changes only what makes the check stop reporting. The check holds each fix to what this section has a fix remove \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `code`
-      - `documentation`
-      - `other`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
-
-    **Unit:** per fix
-
-  - **Name:** check-stated-as-serving-the-work \
-    **Tests:** each passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as this section has every such passage state it, as serving the result the work is for. It sets no agent against a check. It states no finding as a loss. It states no count as a score against whoever made the work \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `code`
-      - `documentation`
-      - `other`
-      - `working-files`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/audit-specs/` Principles held
-
-    **Unit:** per passage
-
-  - **Name:** builder-answers-for-its-work \
-    **Tests:** the record of how each finding was settled shows the builder working as this section has it work. It looks for the finding's cause in the builder's own work first, and names plainly each lapse found there. It solves each problem the builder's role gives it. It brings the user only a call the user is given \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
-
-    **Unit:** per finding
+`specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome`
 
 ### Do the Least That Reaches the Goal
 
@@ -205,40 +83,9 @@ The pull this principle resists is the wish to look thorough. Adding feels like 
 
 Before adding anything, at the moment the pull is strongest, ask whether the goal fails without it, and whether something already here could do the job.
 
-#### Semantic Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** change-is-the-least \
-    **Tests:** each change, read against the goal it serves and the work around it, is the least this section asks. It holds nothing the goal does not need. It adds nothing where something that already exists does the job. It holds no group of parts that one part doing their work would replace. The work that made the change, read from the record that work left, took no step the goal did not need \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `code`
-      - `documentation`
-      - `other`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
-
-    **Unit:** per change
-
-  - **Name:** unit-has-no-excess \
-    **Tests:** the unit contains no part the assigned evidence shows serves no requirement, repeats work already available or belongs to a group one part could replace while preserving every required result. A finding identifies the excess and what must still hold. A goal or history outside the reading proves nothing either way \
-    **Reads:**
-      - `canon-specs`
-      - `application-specs`
-      - `code`
-
-    **Carried Out By:**
-      - `.ai/skills/audit-specs/` Principles held
-      - `.ai/skills/audit-spec-implementation/` Do the Least That Reaches the Goal
-
-    **Unit:** per unit
+`specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal`
 
 ## Writing specs
 

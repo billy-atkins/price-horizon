@@ -53,8 +53,8 @@ SETTLEMENT_FIELDS = ("Validated", "Ending", "Earlier Reports", "Settling Reads",
 # @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 # the Settlement's field holding the report's stamp, which the stamp leaves out
 REPORT_STAMPED = ("Validated",)
-STAMPED_REPORT_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]"
-RECORDED_JUDGMENTS_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]"
+STAMPED_REPORT_RULE = "specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]"
+RECORDED_JUDGMENTS_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]"
 
 # @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement
 # the endings a report's Settlement states, the first held alone and each other followed by a comma and what ended it
