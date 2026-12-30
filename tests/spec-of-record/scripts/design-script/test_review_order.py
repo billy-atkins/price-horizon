@@ -218,6 +218,45 @@ def test_unexamined_assigned_unit_stops_testing(fixtures, work, monkeypatch, cap
     assert dd.report_stamp(path.read_text(encoding="utf8")) is None
 
 
+TERRAFORM_TEST = "infra/fares.tftest.hcl"
+
+
+def adding_a_terraform_test(work, fixtures, monkeypatch):
+    """-> the root of the applied project once it adds a Terraform test file, and the assignment is prepared anew."""
+    root = applied(work, fixtures)
+    project(work, fixtures, {"hcl-test-file": TERRAFORM_TEST})
+    (root / SELF).with_suffix(".assignment.json").unlink()
+    assert acted(monkeypatch, root, dd.prepare_assignment, [SELF]) == 0
+    return root
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@reading_the_applied_work
+@pytest.mark.usefixtures("terraform_naming_no_definition")
+@pytest.mark.reads("search-corpus-code.md", "hcl-test-file")
+def test_an_added_terraform_test_file_is_assigned_whole(fixtures, work, monkeypatch):
+    import json
+    root = adding_a_terraform_test(work, fixtures, monkeypatch)
+    judgments = json.loads((root / SELF).with_suffix(".assignment.json").read_text(encoding="utf-8"))["judgments"]
+    owed = {unit for units in judgments.values() for unit in units if TERRAFORM_TEST in unit}
+    assert owed == {TERRAFORM_TEST}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--prepare-assignment", "--stamp-settled-report")
+@pytest.mark.passes("--stamp-settled-report", "applied-evidence-holds-its-units")
+@reading_the_applied_work
+@pytest.mark.usefixtures("terraform_naming_no_definition")
+@pytest.mark.reads("search-corpus-code.md", "hcl-test-file")
+def test_the_stamp_keeps_a_terraform_test_file_as_one_unit(fixtures, work, monkeypatch):
+    root = adding_a_terraform_test(work, fixtures, monkeypatch)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    kept = dd.stamped_digests(root, root / DESIGN, text, dd.log_entries(text), root / SELF)
+    assert [unit for unit in kept if unit.startswith(TERRAFORM_TEST)] == [TERRAFORM_TEST]
+
+
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--stamp-settled-report", "applied-evidence-holds-its-units")

@@ -77,6 +77,14 @@ def test_a_line_the_change_wrote_rewrites_the_unit_holding_it_and_no_other(fixtu
     assert len(held) == len(unit) and all(words in line for words, line in zip(unit, held))
 
 
+@pytest.mark.usefixtures("terraform_naming_no_definition")
+@pytest.mark.reads("search-corpus-code.md", "hcl-test-file")
+def test_a_line_written_in_code_holding_no_definition_rewrites_the_whole_file(fixtures, work):
+    root = project(work, fixtures, {"hcl-test-file": "fares.tftest.hcl"})
+    whole = (1, len((root / "fares.tftest.hcl").read_text(encoding="utf-8").split("\n")))
+    assert dd.rewritten_units(root, {"fares.tftest.hcl": {2}}) == {"fares.tftest.hcl": [whole]}
+
+
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
