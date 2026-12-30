@@ -84,12 +84,12 @@ def search_result(engine, asked):
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 def support_at(texts, name):
     cited = reading.parse_citation(name.strip("`"))
-    if not cited:
+    if not cited and texts.lines(name.strip("` ")) is None:  # a file at the root is named by its bare name
         raise ValueError("support needs a citation: " + name)
     path, numbers = texts.place(name, "rule")
     if not path or not numbers or min(numbers) < 1 or max(numbers) > len(texts.lines(path)):
         raise ValueError("support names no material in this revision: " + name)
-    if cited.selector is not None and name.strip("`") not in texts.units_of(path):
+    if cited and cited.selector is not None and name.strip("`") not in texts.units_of(path):
         import search
         lines = texts.lines(path)
         if not search.find_part([(n, lines[n - 1]) for n in sorted(numbers)], cited.key):

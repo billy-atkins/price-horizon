@@ -102,7 +102,7 @@ def stood_steps(text, root, source=None):
     for s in steps:
         what = str(record_types.value_of(s["fields"]["What"])) if "What" in s["fields"] else ""
         drafts = [d for d in s["drafts"] if d["info"] is not None or d.get("selector")]
-        outside = design_evidence.draft_place_problems(s["name"], what, drafts, source)
+        outside = design_evidence.draft_place_problems(s["name"], what, drafts, source, root)
         inside = [d for d in drafts if id(d) not in outside]
         texts = [dict(d, text=reference_text.strip(d["text"]) if d["text"] is not None else None)
                  for d in inside if d["info"] == layout.MARKDOWN_INFO or d.get("selector")]
