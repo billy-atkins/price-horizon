@@ -17,7 +17,7 @@ def required_checks(ctx, reads=None):
     self-review. Each step requires its own check keyed by the capture and step name, so a repeated entry
     reference alone cannot establish coverage. A report holding the construct choice, which none
     requires, is read for the mechanisms it identifies. Beside those every self-review owes, the list holds:
-    - a problem re-evaluation, for each place the design's Problem names, in the first self-review of a major version;
+    - a purpose re-evaluation, for each place the design's Purpose names, in the first self-review of a major version;
     - a carried finding, after a send-back and before the plan's next approval, for each Finding a binding report over
       the apply gives Lies In the design plan or a Carried By;
     - a user edit, for the places of each `user-edit` entry since the last self-review;
@@ -30,7 +30,7 @@ def required_checks(ctx, reads=None):
     entries, out = ctx["entries"], [(k, []) for k in design_evidence.EVERY_SELF_REVIEW]
     own = next((i for i, (k, m, _) in enumerate(entries) if "%s-%d" % (k, m) == ctx["entry"]), len(entries))
     if not any(e[0] == "self-review" for e in entries[design_evidence.major_start(entries[:own]):own]):
-        out.append((design_evidence.PROBLEM_RE_EVALUATION, list(dict.fromkeys(design_evidence.named_places(design_evidence.section(ctx["design_text"], "The Problem") or "")))))
+        out.append((design_evidence.PURPOSE_RE_EVALUATION, list(dict.fromkeys(design_evidence.named_places(design_evidence.section(ctx["design_text"], "Purpose") or "")))))
     back = max((i for i, e in enumerate(entries) if e[0] == "entered" and e[2].get("Reason") in design_evidence.SENT_BACK), default=-1)
     if back > max((i for i, e in enumerate(entries) if e[0] == "apply"), default=-1) \
             and not any(e[0] == "plan-approval" for e in entries[back + 1:]):

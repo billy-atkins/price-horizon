@@ -111,7 +111,7 @@ def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch
     for report, said in [
         ("self-review-holding-no-check-of-linked-work", "no Builder Check of linked work, which is required of it"),
         ("self-review-holding-no-check-of-steers", "no Builder Check of steers against the user's messages, which is required of it"),
-        ("self-review-holding-no-re-evaluation", "no Builder Check of problem re-evaluation, which is required of it"),
+        ("self-review-holding-no-re-evaluation", "no Builder Check of purpose re-evaluation, which is required of it"),
     ]
 ])
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
@@ -127,10 +127,10 @@ def test_required_builder_check_missing_is_reported(fixtures, work, monkeypatch,
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-problem-citing-the-lighthouse")
-def test_re_evaluation_leaving_out_a_place_the_problem_cites_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
-    root = reviewed(work, fixtures, "ferry-self-review-before-approval", "ferry-design-drafted-its-problem-citing-the-lighthouse")
-    assert "its Builder Checks of problem re-evaluation leave out " + LIGHTHOUSE in refused(root, monkeypatch, capsys, action, heading)
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-purpose-citing-the-lighthouse")
+def test_re_evaluation_leaving_out_a_place_the_purpose_cites_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
+    root = reviewed(work, fixtures, "ferry-self-review-before-approval", "ferry-design-drafted-its-purpose-citing-the-lighthouse")
+    assert "its Builder Checks of purpose re-evaluation leave out " + LIGHTHOUSE in refused(root, monkeypatch, capsys, action, heading)
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
@@ -138,10 +138,10 @@ def test_re_evaluation_leaving_out_a_place_the_problem_cites_is_reported(fixture
 @pytest.mark.passes("--log-entry", "builder-checks-required")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-problem-citing-the-lighthouse",
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-purpose-citing-the-lighthouse",
     "self-review-re-evaluating-the-ferry-and-the-lighthouse")
-def test_re_evaluation_covering_each_place_the_problem_cites_passes(fixtures, work, monkeypatch, capsys):
-    root = reviewed(work, fixtures, "self-review-re-evaluating-the-ferry-and-the-lighthouse", "ferry-design-drafted-its-problem-citing-the-lighthouse")
+def test_re_evaluation_covering_each_place_the_purpose_cites_passes(fixtures, work, monkeypatch, capsys):
+    root = reviewed(work, fixtures, "self-review-re-evaluating-the-ferry-and-the-lighthouse", "ferry-design-drafted-its-purpose-citing-the-lighthouse")
     assert "- **Entry:** self-review-1" in appended(root, monkeypatch, capsys)
 
 
@@ -169,7 +169,7 @@ def test_first_self_review_of_a_new_major_version_asks_the_re_evaluation_again(f
     root = reviewed(work, fixtures, "ferry-self-review-before-approval", "ferry-design-reassessed-after-a-self-review",
                     **{"second-self-review-at-the-next-major-version-holding-no-re-evaluation": SECOND})
     out = refused(root, monkeypatch, capsys, action, heading, SECOND)
-    assert "no Builder Check of problem re-evaluation, which is required of it" in out
+    assert "no Builder Check of purpose re-evaluation, which is required of it" in out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]

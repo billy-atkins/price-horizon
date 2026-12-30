@@ -9,9 +9,9 @@
 **Depends On Designs:** {design documents' Names, separated by semicolons, or none (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} \
 **Validated:** {none, until the design script writes the stamp (`specs/methodology/working-files/stamp.md § A Stamp`)}
 
-## The Problem
+## Purpose
 
-{the problem (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)}
+{who benefits, what would change for them, why it matters and what supports that expectation (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)}
 
 ## Design Goals
 

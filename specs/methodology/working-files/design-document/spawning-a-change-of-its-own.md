@@ -46,7 +46,7 @@ What the builder recommends for a problem the design did not cause is decided by
 | false | true | - | - | - | nothing | it is recorded against the item keeping it, or where the item hands its stage on |
 | false | false | true | - | - | handing it on | by spawning a design or logging a follow-up, whichever suits how the user means to work it |
 | false | false | false | true | - | fixing it by the steps | the frame names it, the steps remove it, and the goal is unchanged. Once the plan is approved, the design is sent back for it |
-| false | false | false | false | true | widening the goals | by the route any steer changing the goals takes, the problem joining the design's Problem |
+| false | false | false | false | true | widening the goals | by the route any steer changing the goals takes, the additional need joining the design's Purpose |
 | false | false | false | false | false | handing it on | by spawning a design or logging a follow-up, whichever suits how the user means to work it |
 
 ### A Problem Left Unfixed

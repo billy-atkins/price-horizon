@@ -65,7 +65,7 @@
       ````
 
   - **Fixture:** drafting-headed-guide \
-    **Holds:** a design excerpt whose Problem refers to The Ferry and whose Draft holds a fixture file, the Snippet of its one fixture holding a Test Fixtures heading, an invented heading and a reference to it \
+    **Holds:** a design excerpt whose Purpose refers to The Ferry and whose Draft holds a fixture file, the Snippet of its one fixture holding a Test Fixtures heading, an invented heading and a reference to it \
     **Snippet:**
 
       `````markdown
@@ -73,7 +73,7 @@
 
       **Name:** ferry-times-in-the-guide
 
-      ## The Problem
+      ## Purpose
 
       See `docs/guide.md § The Ferry`.
 

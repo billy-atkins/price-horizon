@@ -1009,3 +1009,74 @@ def test_new_evidence_changes_the_steps_basis(fixtures, variant):
 def test_research_account_does_not_change_the_cases(fixtures, other, same):
     first = fixtures[WINTER_SOURCE + "applying"]
     assert (dd.proposal_decisions(first) == dd.proposal_decisions(fixtures[other])) is same
+
+
+# Recorded by the earlier writer on the winter sailings design before its heading changed.
+EARLIER = ("proposal:f62fd6c1aa575a237e755131b1e5c7c408ad538f85be910b1da76b389cbcae4c+"
+           "d8f51c54d282f79b37c37b1004470483fa95eafe6cb889fe6335b8f2ebcbde3a")
+
+
+WINTER_CHANGES = (("clarification", True), ("new-beneficiary", False), ("unsupported-clarification", False))
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "applying")
+def test_heading_migration_preserves_the_agreement(fixtures):
+    from design_documents import agreement_stands
+
+    assert agreement_stands(None, fixtures[WINTER_SOURCE + "applying"], [], {}, EARLIER)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.parametrize("before_migration", [
+    True,
+    pytest.param(False, marks=pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "applying")),
+])
+@pytest.mark.parametrize("variant, stands", [
+    pytest.param(key, stands, marks=pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + key))
+    for key, stands in WINTER_CHANGES
+])
+def test_migrated_agreement_retains_the_agreed_grounds(fixtures, variant, stands, before_migration):
+    from design_documents import agreement_stands, review_basis
+
+    agreed = EARLIER if before_migration else review_basis(fixtures[WINTER_SOURCE + "applying"], "proposal")
+    assert agreement_stands(None, fixtures[WINTER_SOURCE + variant], [], {}, agreed) is stands
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + "applying")
+@pytest.mark.parametrize("basis", ["proposal", "steps"])
+@pytest.mark.parametrize("variant", [
+    pytest.param(key, marks=pytest.mark.reads("design-script-designs.md", WINTER_SOURCE + key))
+    for key, _ in WINTER_CHANGES
+])
+def test_each_purpose_edit_requires_fresh_review(fixtures, variant, basis):
+    from design_documents import review_basis
+
+    migrated = fixtures[WINTER_SOURCE + "applying"]
+    assert review_basis(fixtures[WINTER_SOURCE + variant], basis) != review_basis(migrated, basis)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("0.1.0", (0, 1, 0)),
+    ("10.20.30", (10, 20, 30)),
+    ("01.0.0", None),
+    ("1.00.0", None),
+    ("1.0.01", None),
+])
+def test_version_counters_have_one_spelling(text, expected):
+    from design_evidence import parse_version
+
+    assert parse_version(text) == expected
+
+
+@pytest.mark.action("--rename-part")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-goal-with-conflicting-bindings")
+def test_same_version_bindings_cannot_authorize_a_rename(fixtures, work, monkeypatch):
+    from design_documents import rename_part
+
+    root = project(work, fixtures, {"ferry-goal-with-conflicting-bindings": DESIGN})
+    before = held(root)
+    assert acted(monkeypatch, root, rename_part, (DESIGN, "guide-says-when-the-ferry-runs", "new-timetable")) == 1
+    assert held(root) == before

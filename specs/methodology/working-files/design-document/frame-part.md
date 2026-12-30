@@ -11,7 +11,7 @@ Each kind of part is a record type of its own, extending this one with the Descr
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | true | true | | text | the part's slug, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), by which a field names it |
+| Name | true | true | | text | a slug naming the situation, constraint or required property without choosing a means, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), by which a field names it |
 | Goals | false | true | | text | the goals it rests on, a list, one goal's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name a goal |
 
 A frame part leaves to the steps every way of delivering the result within the user's constraints. When two ways differ, ask what the user would lose by choosing either. Where both deliver the promised result, the operational choice belongs in the steps. Where one loses a required result or constraint, the frame identifies that difference.
@@ -20,7 +20,7 @@ A frame part leaves to the steps every way of delivering the result within the u
 
 **Records:**
   - **Name:** frame-part-leaves-the-means-to-the-steps \
-    **Tests:** each frame part describes a situation, a constraint or a property whose meaning survives a different way of meeting the user's need. A means prescribed in the part is justified by the result or constraint that replacing it would lose, as this section has the frame leave each means to the steps \
+    **Tests:** the Name and Description each admit every way to meet the user's need under the same constraints. Neither prescribes how to meet it \
     **Reads:**
       - `working-files`
 

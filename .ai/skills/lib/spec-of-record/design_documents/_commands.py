@@ -80,7 +80,7 @@ FLAGS = (
     ("--archive-design", "DESIGN", design_archive.archive_design,
      "archive a finished design, complete or abandoned: move its design document to the archive/ beneath its plans folder and delete its folder under .ai/tmp/ whole, refusing a design not yet finished, one standing in no plans folder and one whose name an archived design already holds"),
     ("--rename-part", "DESIGN OLD NEW", design_validation.rename_part,
-     "once a design's Name Bindings hold the rename of a goal or a step Objective from OLD to NEW, write NEW in the record's Name and in each of the plan's references to it, and list the lines of the plan still naming OLD; refuses a rename the bindings do not hold; leaves the Problem, the steers, the bindings, the log and the Drafts as they stand"),
+     "once a design's Name Bindings hold the rename of a goal or a step Objective from OLD to NEW, write NEW in the record's Name and in each of the plan's references to it, and list the lines of the plan still naming OLD; refuses a rename the bindings do not hold; leaves the Purpose, the steers, the bindings, the log and the Drafts as they stand"),
     ("--show-flaw-set", "DESIGN", design_archive.show_flaw_set,
      "list the design's flaw set, each finding a Settlement of its checks keeps as a design flaw or an implementation flaw, across every kind of check and every major version, as the reference a diagnosis's Flaw is keyed by, with its verdict; writes no file; the builder runs it as it diagnoses the design at the step back"),
     ("--show-dependents", "DESIGN NAME", design_dependencies.show_dependents,

@@ -9,7 +9,9 @@ def agreement_stands(design, text, entries, changes, recorded):
     # Use only after replay has cleared material changes and invalidations.
     prior, separator, decision = recorded.partition("+")
     if separator:
-        return decision == design_evidence.proposal_decisions(text)
+        if decision == design_evidence.proposal_decisions(text):
+            return True
+        return decision == design_evidence.proposal_decisions(text, agreed_account=True)
     # Compare the historic full digest, without the new decision suffix.
     if prior == design_evidence.review_basis(text, "proposal").partition("+")[0]:
         return True

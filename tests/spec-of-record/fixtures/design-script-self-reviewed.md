@@ -44,8 +44,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -120,8 +120,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -234,8 +234,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -313,8 +313,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -465,8 +465,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -547,8 +547,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -601,7 +601,7 @@
       ```
 
   - **Fixture:** self-review-holding-no-check-of-linked-work \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of the problem's re-evaluation, none of linked work \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of the purpose's re-evaluation, none of linked work \
     **Snippet:**
 
       ```markdown
@@ -656,8 +656,8 @@
 
           **Result:** The design records no steer, and the user gave none.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -855,7 +855,7 @@
       ```
 
   - **Fixture:** self-review-holding-no-check-of-steers \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of linked work and of the problem's re-evaluation, none of steers against the user's messages \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of linked work and of the purpose's re-evaluation, none of steers against the user's messages \
     **Snippet:**
 
       ```markdown
@@ -910,8 +910,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -924,7 +924,7 @@
       ```
 
   - **Fixture:** self-review-holding-no-re-evaluation \
-    **Holds:** the first self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of linked work, none of the problem's re-evaluation \
+    **Holds:** the first self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of linked work, none of the purpose's re-evaluation \
     **Snippet:**
 
       ```markdown
@@ -993,7 +993,7 @@
       ```
 
   - **Fixture:** self-review-re-evaluating-the-ferry-and-the-lighthouse \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation, its re-evaluation checking the guide's sections The Ferry and The Lighthouse \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and three Builder Checks, of steers against the user's messages, of linked work and of the purpose's re-evaluation, its re-evaluation checking the guide's sections The Ferry and The Lighthouse \
     **Snippet:**
 
       ```markdown
@@ -1055,8 +1055,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
             - `docs/guide.md § The Lighthouse`
@@ -1069,8 +1069,8 @@
         - none
       ```
 
-  - **Fixture:** ferry-design-drafted-its-problem-citing-the-lighthouse \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Problem referring to the guide's section The Lighthouse beside The Ferry \
+  - **Fixture:** ferry-design-drafted-its-purpose-citing-the-lighthouse \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Purpose referring to the guide's section The Lighthouse beside The Ferry \
     **Snippet:**
 
       ```markdown
@@ -1085,9 +1085,9 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
-      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs, though `docs/guide.md § The Lighthouse` gives the keeper's hours.
+      Visitors should be able to decide whether a crossing fits their day. The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs, though `docs/guide.md § The Lighthouse` gives the keeper's hours.
 
       ## Design Goals
 
@@ -1188,7 +1188,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1286,7 +1286,7 @@
       ```
 
   - **Fixture:** second-self-review-holding-no-re-evaluation \
-    **Holds:** the second self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of linked work, none of the problem's re-evaluation \
+    **Holds:** the second self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of linked work, none of the purpose's re-evaluation \
     **Snippet:**
 
       ```markdown
@@ -1370,7 +1370,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1481,7 +1481,7 @@
       ```
 
   - **Fixture:** second-self-review-at-the-next-major-version-holding-no-re-evaluation \
-    **Holds:** the second self-review's report on the design ferry-times-in-the-guide, read at version 2.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of linked work, none of the problem's re-evaluation \
+    **Holds:** the second self-review's report on the design ferry-times-in-the-guide, read at version 2.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of linked work, none of the purpose's re-evaluation \
     **Snippet:**
 
       ```markdown
@@ -1550,7 +1550,7 @@
       ```
 
   - **Fixture:** self-review-tracing-the-hours \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, a Traces part tracing the mechanism at the guide's section The Ferry, its Outcome that the goals and the frame cover the mechanism, and three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, a Traces part tracing the mechanism at the guide's section The Ferry, its Outcome that the goals and the frame cover the mechanism, and three Builder Checks, of steers against the user's messages, of linked work and of the purpose's re-evaluation \
     **Snippet:**
 
       ```markdown
@@ -1619,8 +1619,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -1633,7 +1633,7 @@
       ```
 
   - **Fixture:** self-review-tracing-the-hours-with-no-outcome \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, a Traces part tracing the mechanism at the guide's section The Ferry and holding no Outcome, and three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, a Traces part tracing the mechanism at the guide's section The Ferry and holding no Outcome, and three Builder Checks, of steers against the user's messages, of linked work and of the purpose's re-evaluation \
     **Snippet:**
 
       ```markdown
@@ -1701,8 +1701,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -1715,7 +1715,7 @@
       ```
 
   - **Fixture:** self-review-working-the-rounds-case \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the problem's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season and its Finding \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season and its Finding \
     **Snippet:**
 
       ```markdown
@@ -1777,8 +1777,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -1799,7 +1799,7 @@
       ```
 
   - **Fixture:** self-review-working-the-rounds-case-reading-no-guide \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design alone, and four Builder Checks: of steers against the user's messages, of linked work and of the problem's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season and its Finding \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design alone, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season and its Finding \
     **Snippet:**
 
       ```markdown
@@ -1860,8 +1860,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -1882,7 +1882,7 @@
       ```
 
   - **Fixture:** self-review-working-the-rounds-cause-alone \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the problem's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season alone \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season alone \
     **Snippet:**
 
       ```markdown
@@ -1944,8 +1944,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -2026,8 +2026,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -2089,8 +2089,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -2158,8 +2158,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -2245,8 +2245,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -2332,8 +2332,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -2412,8 +2412,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -2499,8 +2499,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
