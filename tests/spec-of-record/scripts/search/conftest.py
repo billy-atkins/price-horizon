@@ -476,12 +476,13 @@ def variant_project(work, fixtures):
 
 @pytest.fixture
 def launches(monkeypatch):
-    """-> the console flags of each process launched, a job here letting no process leave it."""
+    """-> the console flags of each process launched, none where a launch gives none, a job here letting no process
+    leave it."""
     flags = []
 
     def start(argv, **options):
-        flags.append(options["creationflags"])
-        if options["creationflags"] & search.BREAKAWAY_FROM_JOB:
+        flags.append(options.get("creationflags", 0))
+        if flags[-1] & search.BREAKAWAY_FROM_JOB:
             raise PermissionError("job does not allow breakaway")
         return SimpleNamespace(returncode=0, stdout=b"")
 
@@ -491,5 +492,8 @@ def launches(monkeypatch):
 
 
 def unseen(flags):
-    """-> whether a launch asks for no window and for no console that would show one."""
+    """-> whether a launch asks for no window and for no console that would show one. Only Windows opens a console for a
+    process, and only it takes the flags, so elsewhere a launch gives none."""
+    if os.name != "nt":
+        return not flags
     return bool(flags & subprocess.CREATE_NO_WINDOW) and not flags & (subprocess.CREATE_NEW_CONSOLE | subprocess.DETACHED_PROCESS)
