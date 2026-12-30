@@ -14,7 +14,7 @@ The technical specs hold one stack document, `stack.md`, at their root. Where it
 | Framework | the framework it builds on, and the libraries that shape how its code is written. A client library for a service the part reaches is no framework |
 | Build Tool | the tools that build it, its lint tools and any tool generating files among them |
 | Test Framework | the framework its tests are written in, the executable copies of the acceptance scenarios among them ([`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)). For a user interface, that may be a browser automation framework such as Playwright or Selenium |
-| Code Roots | the directories holding its code, its tests' directories among them |
+| Code Roots | the directories holding its code, its tests' directories among them, and each file of its code standing outside them, such as a `Dockerfile` at the project root |
 | Excluded | paths and patterns for material under the code roots that the application does not own, such as vendored code and files a tool generates. Name the tool in the stack |
 
 **How exclusions match.** Prefer a project-relative pattern when the same output occurs in several places or can recur as the project grows. One pattern then covers new components without another stack edit. Use a literal path for a single exception. Keep the match narrow enough to retain the application's own files.

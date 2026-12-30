@@ -36,7 +36,7 @@ class Search:
     operative files as `commit` held them, the last commit unless one is named; CURRENT_FIXTURE and COMMITTED_FIXTURE,
     the fixture files the same two ways; or WORKING, the working files under `paths`, which that target requires. It
     opens the index of the kind of durable file its target reads, which holds no file of the other kind, so nothing it
-    answers rests on one. `cover`, given by a test, names the files to cover in place of the canon's listing, each
+    answers rests on one. `cover` names the files to cover in place of the canon's listing, each
     still told for its kind by where it stands. `locked` has it hold the search lock of its scratch space, taken once
     it has passed its checks of what it requires and of the commit it was given, until it is closed (`close`), as a
     search run in its asker's process does (`Local`)."""
@@ -110,13 +110,10 @@ class Search:
         found = set()
         for p in paths:
             base = self.root / p
-            found.update([p] if base.is_file() else self._under(base) if base.is_dir() else [])
+            found.update([p] if base.is_file() else search_targets.under(base, self.root) if base.is_dir() else [])
         # the search's own index, and its serving process's folder, are no place a search reads
         own = (search_identity.SCRATCH + "/", search_processes.PROCESS + "/")
         return sorted(f for f in found if not f.startswith(own) and (self.cover is None or f in self.cover))
-
-    def _under(self, base):
-        return search_targets.under(base, self.root)
 
     # -- the index
 
@@ -128,7 +125,7 @@ class Search:
         shutil.rmtree(self.scratch / search_identity.OLD_RESULTS, ignore_errors=True)
         if self.target == search_identity.WORKING:
             self._bring(search_identity.CURRENT_OPERATIVE)
-        listed, _ = self._bring(self.target, own=True)
+        listed = self._bring(self.target)
         self._codes.clear()
         self.db.commit()
         self.seconds = time.perf_counter() - started
@@ -193,14 +190,14 @@ class Search:
         digest = hashlib.sha256(encoded.encode()).hexdigest()
         return {ext: name + digest for ext, name in names.items()}
 
-    def _bring(self, target, own=False):
-        """Bring one target's files up to date -> whether any changed, with the count listed where `own`. A file as it
+    def _bring(self, target):
+        """Bring one target's files up to date -> the count of files it covers. A file as it
         stands is read only where its size or the time it was changed differs from what the index holds, and a
         commit's only where git's own name for its content does. A content is parsed only where it is new to the
         index. A working file the search in hand was not given keeps its content in the index, held apart, so a search
         given it again reads it only where it changed."""
         db, tree = self.db, self.tree if target in search_identity.OF_A_COMMIT else None
-        listed, left, read, moved = self.covered(target), set(), 0, False
+        listed, left, read = self.covered(target), set(), 0
         evidence = self._selection(listed, target, tree)
         sources = (search_identity.WORKING, search_identity.HELD) if target == search_identity.WORKING else (target,)
         held = {}
@@ -236,7 +233,6 @@ class Search:
             if same and was[0][64:] == key:
                 if was[4] != target:
                     db.execute("update placed set target=? where target=? and path=?", (target, was[4], rel))
-                    moved = True
                 continue
             data = ((tree if tree is not None else self.root) / rel).read_bytes()  # a commit's files are held already
             read += 1
@@ -247,25 +243,20 @@ class Search:
                 left.add(was[0])
                 db.execute("delete from placed where target=? and path=?", (was[4], rel))
             db.execute("insert or replace into placed values(?,?,?,?,?,?)", (target, rel, sha, size, mtime, stamp))
-        gone = set(held) - set(listed)
-        for p in gone:
+        for p in set(held) - set(listed):
             if target == search_identity.WORKING and (self.root / p).is_file():
                 if held[p][4] != search_identity.HELD:
                     db.execute("update placed set target=? where target=? and path=?", (search_identity.HELD, search_identity.WORKING, p))
-                    moved = True
                 continue
             left.add(held[p][0])
             db.execute("delete from placed where target=? and path=?", (held[p][4], p))
-        gone = {p for p in gone if not (target == search_identity.WORKING and (self.root / p).is_file())}
         self.read_count += read
-        if read or gone:
-            # only the content a changed or removed file held is looked at again, so this costs what changed; no
-            # vector is computed here, since only a search by meaning reads one (`_embed_missing`)
-            for sha in left:
-                if not db.execute("select 1 from placed where sha=? limit 1", (sha,)).fetchone():
-                    index_storage.drop_content(db, sha)
-        changed = bool(read or gone or moved)
-        return (len(listed), changed) if own else changed
+        # only the content a changed or removed file held is looked at again, so this costs what changed; no
+        # vector is computed here, since only a search by meaning reads one (`embed_missing`)
+        for sha in left:
+            if not db.execute("select 1 from placed where sha=? limit 1", (sha,)).fetchone():
+                index_storage.drop_content(db, sha)
+        return len(listed)
 
     def _vectors(self, texts):
         import sqlite_vec
@@ -410,23 +401,29 @@ class Search:
                 if search_identity.NO_FILE not in result.names_nothing:
                     result.names_nothing.append(search_identity.NO_FILE)
 
-    def _shared(self, path, lineage, among="files"):
+    def _shared(self, path, lineage):
         """-> the note of a path more than one heading of a file holds: how many times it stands and at which lines,
         so a reader of a place under one of them reads each."""
-        at = [r[0] for r in self.db.execute(f"select h.line from {among} f join headings h on h.sha=f.sha where f.path=? and h.lineage=? order by h.line", (path, lineage))]
+        at = [r[0] for r in self.db.execute("select h.line from files f join headings h on h.sha=f.sha where f.path=? and h.lineage=? order by h.line", (path, lineage))]
         return (f"`{path}`: the path `{lineage}` stands more than once in the file, {len(at)} times, at lines {', '.join(str(n) for n in at)}. "
                 f"A Spec of Record address of it names what they hold together, so read each")
 
-    def _rows(self, path, first, last, among="files"):
+    def _rows(self, path, first, last):
         """-> [(line, text, a reference's link set aside)] of a file's lines from `first` up to `last`."""
         return [(n, search_models.strip_links(text)) for n, text in self.db.execute(
-            f"select l.n, l.text from {among} f join lines l on l.sha=f.sha where f.path=? and l.n>=? and l.n<? order by l.n", (path, first, last))]
+            "select l.n, l.text from files f join lines l on l.sha=f.sha where f.path=? and l.n>=? and l.n<? order by l.n", (path, first, last))]
+
+    def _address(self, written):
+        """-> (path, lineage, key) of the place a text gives: a Spec of Record address, or a code file at the project
+        root by its bare name. None where it gives no place."""
+        asked = written.strip().strip("`")
+        return search_models.parse_citation(asked) or ((asked, "", None) if asked in self._root_code() else None)
 
     def _resolve(self, citation, among="files"):
-        """-> (path, lineage, key, why): the place a Spec of Record address names among the target's files, or why it names none.
+        """-> (path, lineage, key, why): the place an address (_address) names among the target's files, or why it names none.
         With `among` "known", a search of the working files reads it against the operative files as they stand too,
         for the place a working file names."""
-        parsed = search_models.parse_citation(citation.strip().strip("`"))
+        parsed = self._address(citation)
         if not parsed:
             return None, None, None, "it is not in a Spec of Record address's form"
         path, lineage, key = parsed
@@ -438,6 +435,27 @@ class Search:
             return path, lineage, key, f"`{path}` holds no section `{lineage}`"
         return path, lineage, key, None
 
+    BY_BARE_NAME = ("a code file at the project root is listed wherever its bare name stands alone in a code span, "
+                    "so read each such place for whether it means that file or any file of the name")
+
+    def _root_code(self):
+        """-> the code files standing at the project root by the stack's naming, whose address is a bare name."""
+        stack = code_checks.code_roots(self.tree or self.root) if self.cover is None else None
+        return {p for p in (stack[0] if stack else []) if "/" not in p
+                and self.db.execute("select 1 from known where path=?", (p,)).fetchone()}
+
+    def _naming(self, narrowed):
+        """-> {(name, file, line)} for each line of the target's Markdown holding, alone in a code span, the bare name of a
+        code file at the project root."""
+        names, out = self._root_code(), set()
+        if not names:
+            return out
+        for host, sha in self.db.execute("select f.path, f.sha from files f join contents c on c.sha=f.sha where c.kind='markdown'").fetchall():
+            if self._within(host, narrowed):
+                text = "\n".join(t for _, t in self.db.execute("select n, text from lines where sha=? order by n", (sha,)))
+                out |= {(name, host, n) for name in names if name in text for n in search_models.lines_naming(search_models.strip_links(text), name)}
+        return out
+
     # -- who refers to a place
 
     def citers(self, citation, narrowed=None):
@@ -445,7 +463,8 @@ class Search:
         return self._answer("citers", citation, narrowed, lambda: self._citing(citation, narrowed))
 
     def _citing(self, citation, narrowed=None):
-        """-> the result of a search for the places referring to a place, not yet written as a file."""
+        """-> the result of a search for the places referring to a place, not yet written as a file. The place asked for is
+        one an address names (_address)."""
         narrowed = self._narrow(narrowed)
         path, lineage, key, why = self._resolve(citation, "known")
         if why and path is None:
@@ -456,31 +475,32 @@ class Search:
             + self.db.execute(columns + "where c.path > ? and c.path < ?", (path + "/", path + "0")).fetchall()
             + self.db.execute(columns + "where c.path is null and c.sha in (select sha from files where path = ?)", (path,)).fetchall()),
             key=lambda r: (r[0], r[1], r[4], r[2]))
-        places, notes, related = [], [], []
-        for host, line, form, fenced, written, target, tl, tk, unit in rows:
+        named = sorted((host, line) for name, host, line in self._naming(narrowed) if name == path) if path in self._root_code() and not lineage else []
+        places, notes, related = [self._place(host, line) for host, line in named], [], []
+        for host, line, form, fenced, written, target, its_lineage, its_key, unit in rows:
             if not self._within(host, narrowed):
                 continue
             how = None
             if form == "bare":
-                tl, tk = self._bare(target, tl)
-                if tl is None:
+                its_lineage, its_key = self._bare(target, its_lineage)
+                if its_lineage is None:
                     continue
-                written = target + " § " + tl + (f" [{tk}]" if tk else "")
-            if target == path and tl == lineage and (tk or None) == key:
+                written = target + " § " + its_lineage + (f" [{its_key}]" if its_key else "")
+            if target == path and its_lineage == lineage and (its_key or None) == key:
                 how = "refers to it"
-            elif target == path and tl == lineage and key and not tk:
+            elif target == path and its_lineage == lineage and key and not its_key:
                 how = "refers to the section holding it"
             elif form == "label" and target == path and not lineage:
                 how = "refers to it"
-            elif target == path and tl == lineage and key is None and tk:
-                how = f"refers to a part of it, `[{tk}]`"
-            elif target == path and lineage and tl.startswith(lineage + " § "):
+            elif target == path and its_lineage == lineage and key is None and its_key:
+                how = f"refers to a part of it, `[{its_key}]`"
+            elif target == path and lineage and its_lineage.startswith(lineage + " § "):
                 how = "refers to a section within it"
-            elif target == path and lineage and tl and lineage.startswith(tl + " § "):
+            elif target == path and lineage and its_lineage and lineage.startswith(its_lineage + " § "):
                 how = "refers to a section above it"
-            elif target == path and lineage and not tl:
+            elif target == path and lineage and not its_lineage:
                 how = "refers to its file"
-            elif target == path and not lineage and tl:
+            elif target == path and not lineage and its_lineage:
                 how = "refers to a section within it"
             elif target != path and target.startswith(path + "/"):
                 how = "refers to a file within it"
@@ -497,6 +517,8 @@ class Search:
                 related.append(f"{place}: {how}{', ' + ', '.join(marks) if marks else ''}, as `{written}`")
         if why:
             notes.insert(0, f"the Spec of Record address does not resolve: {why}")
+        if named:
+            notes.append(self.BY_BARE_NAME)
         if related:
             notes.append("Related places, each told apart from the places referring to it:")
             notes += related
@@ -505,15 +527,17 @@ class Search:
     # -- which sections are referred to, and from where
 
     def cited_sections(self, narrowed=None):
-        """-> every section, keyed part and file a place of the target refers to, each with every place referring to it: a place
-        is a referring place of the target and says what it refers to, the list ordered by what is referred to, so what is referred to is
-        no place of the result. What it gives for one agrees with the places `citers` gives asked of that one alone."""
+        """-> every section, keyed part and file the target refers to, each with every place referring to it. The list holds
+        the referring places, each saying what it refers to, and is ordered by what is referred to. A code file at the
+        project root is referred to by its bare name (_naming). What the list gives for one agrees with the places
+        `citers` gives asked of that one alone."""
         narrowed = self._narrow(narrowed)
         return self._answer("cited sections", "every place cited", narrowed, lambda: self._cited_sections(narrowed))
 
     def _cited_sections(self, narrowed):
         rows = self.db.execute("select f.path, c.line, c.form, c.written, coalesce(c.path, f.path), c.lineage, c.key from citations c join files f on f.sha = c.sha").fetchall()
-        found = set()
+        found = self._naming(narrowed)
+        notes = [self.BY_BARE_NAME] if found else []
         for host, line, form, written, target, lineage, key in rows:
             if not self._within(host, narrowed):
                 continue
@@ -526,7 +550,7 @@ class Search:
         places = [f"{self._place(host, line)} cites {reading.code_span(cited)}" for cited, host, line in sorted(found)]
         run = ("every reference the target's files hold, each read to the section, the keyed part or the file it names, as written: a reference to a place that does not stand is listed as written, "
                "and a reference to a section within a section is listed under its own and not under the one above it")
-        return search_results.Result("cited sections", "every place cited", narrowed, run, "complete", places)
+        return search_results.Result("cited sections", "every place cited", narrowed, run, "complete", places, notes)
 
     def _bare(self, path, rest):
         """-> (lineage, key) a Spec of Record address written bare names: the longest heading path of the file it names that the rest
@@ -830,7 +854,8 @@ class Search:
         def nothing(note, names=()):
             return self._finish(search_results.Result("meaning", passage, narrowed, "as asked", "ranked", [], [note], part=(start, 0), names_nothing=names))
 
-        if search_models.parse_citation(asked) and search_models.parse_citation(asked)[0]:
+        address = self._address(asked)
+        if address and address[0]:
             path, lineage, key, why = self._resolve(asked, "known")
             if why:
                 return nothing(f"the Spec of Record address does not resolve: {why}", [search_identity.NO_PLACE])
@@ -845,13 +870,13 @@ class Search:
         scorer = search_scoring.PassageScores(self, narrowed, units)
         stands = {}
 
-        def where(pid):
+        def where(passage_id):
             """-> the file and the section a passage stands in, or None where it stands in no file of the target or
             outside what the search is narrowed to."""
-            if pid not in stands:
-                rows = self.db.execute("select f.path, p.lineage from passages p join files f on f.sha=p.sha where p.id=? order by f.path", (pid,))
-                stands[pid] = next((tuple(row) for row in rows if self._within(row[0], narrowed) and tuple(row) != own), None)
-            return stands[pid]
+            if passage_id not in stands:
+                rows = self.db.execute("select f.path, p.lineage from passages p join files f on f.sha=p.sha where p.id=? order by f.path", (passage_id,))
+                stands[passage_id] = next((tuple(row) for row in rows if self._within(row[0], narrowed) and tuple(row) != own), None)
+            return stands[passage_id]
 
         def rankings(text, vector):
             """-> the rankings of the passages against one text: by its words and by its vector, each against every
@@ -887,10 +912,10 @@ class Search:
             while True:
                 read, ranking = fetch(pool)
                 kept = []
-                for pid in ranking:
-                    if where(pid) is None:
+                for passage_id in ranking:
+                    if where(passage_id) is None:
                         continue
-                    kept.append(pid)
+                    kept.append(passage_id)
                     if len(kept) == depth:
                         return kept, True
                 if read < pool or pool >= search_identity.DEEPEST:
@@ -907,8 +932,8 @@ class Search:
                         found.update(ranking)
                         more = more or held
             order, seen = [], set()
-            for pid in scorer.order(found, " ".join(texts)):
-                for path, first, last in self.db.execute("select f.path, p.line_start, p.line_end from passages p join files f on f.sha=p.sha where p.id=? order by f.path", (pid,)):
+            for passage_id in scorer.order(found, " ".join(texts)):
+                for path, first, last in self.db.execute("select f.path, p.line_start, p.line_end from passages p join files f on f.sha=p.sha where p.id=? order by f.path", (passage_id,)):
                     place = self._place(path, first, last)
                     if place not in seen and (path, place.lineage) != own and self._within(path, narrowed):
                         seen.add(place)

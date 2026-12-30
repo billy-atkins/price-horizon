@@ -117,7 +117,7 @@ def _is_code(rel, code_roots):
     if code_roots is None:
         return Path(rel).suffix.lower() not in ("", ".txt")
     return (rel.startswith(".ai/skills/") and "/scripts/" in rel
-            or any(rel.startswith(root + "/") for root in code_roots))
+            or any(rel == root or rel.startswith(root + "/") for root in code_roots))
 
 
 def add_content(db, sha, rel, data, code_roots):
@@ -153,7 +153,7 @@ def add_content(db, sha, rel, data, code_roots):
         else:
             units, structures = [(stem, "file", 1, len(lines))], []
             note = (f"{search_references.NO_UNITS[suffix]} has no units, so the file is one unit and no structure is searched in it" if suffix in search_references.NO_UNITS
-                    else f"the search has no parser for a {suffix or 'file of this kind'} file, so the file is one unit and no structure is searched in it")
+                    else f"the search has no parser for {f'a {suffix} file' if suffix else 'a file of this kind'}, so the file is one unit and no structure is searched in it")
         db.executemany("insert into units values(?,?,?,?,?)", [(sha,) + u for u in units])
         db.executemany("insert into structures values(?,?,?,?,?)", [(sha,) + s for s in structures])
         for line, written, path, lineage, key in search_markdown_keys.comment_annotations(lines):

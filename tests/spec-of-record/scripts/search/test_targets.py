@@ -678,3 +678,93 @@ def test_a_header_of_no_language_told_is_a_gap_its_summary_names(unpacked, work)
 def test_a_summary_opens_on_the_places_found_and_the_coverage_of_the_paths_searched(unpacked, work, name, narrowed, said):
     answer = unpacked.code_structure("defines", name, narrowed=narrowed)
     assert answer.summary(work / "unpacked").splitlines()[1].startswith(said)
+
+
+ROOT_FILE = pytest.mark.reads("search-heron-project.md", "stack-naming-a-file-at-the-root", "spec-naming-the-file-at-the-root", "heron-spec")
+CITING = pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")
+
+
+@pytest.fixture
+def root_file(work, fixtures, opened):
+    """-> the search of a project whose stack names the file `Dockerfile` at the project root, beside a file of the same
+    text in its code folder, both citing the bird's section, and a spec naming the root file."""
+    root = project(work, fixtures, {"stack-naming-a-file-at-the-root": CODE, "heron-spec": "specs/application/product/bird.md",
+                                    "spec-naming-the-file-at-the-root": "specs/image.md", "bird-citing-product-target": "Dockerfile"})
+    project(root, fixtures, {"bird-citing-product-target": "code/Dockerfile"})
+    return opened(root)
+
+
+@pytest.mark.action("--show-citers")
+@pytest.mark.passes
+@ROOT_FILE
+@CITING
+def test_a_file_the_stack_names_is_read_for_what_it_cites_as_one_in_a_code_folder_is(root_file):
+    assert paths_of(root_file.citers("specs/application/product/bird.md § Target")) == ["Dockerfile", "code/Dockerfile"]
+
+
+@pytest.mark.action("--show-citers")
+@pytest.mark.passes
+@ROOT_FILE
+@CITING
+def test_who_refers_to_a_code_file_at_the_project_root_is_answered(root_file):
+    asked = root_file.citers("Dockerfile")
+    assert "specs/image.md" in paths_of(asked) and asked.names_nothing == []
+
+
+@pytest.mark.action("--show-citers")
+@pytest.mark.passes
+@ROOT_FILE
+@CITING
+def test_places_naming_a_root_file_by_its_bare_name_are_noted_to_be_read(root_file):
+    assert root_file.BY_BARE_NAME in root_file.citers("Dockerfile").notes
+    assert root_file.BY_BARE_NAME not in root_file.citers("code/Dockerfile").notes
+
+
+@pytest.mark.action("--show-cited-sections")
+@pytest.mark.passes
+@ROOT_FILE
+@CITING
+def test_the_listing_notes_that_a_bare_name_is_to_be_read(root_file):
+    assert root_file.BY_BARE_NAME in root_file.cited_sections().notes
+
+
+@pytest.mark.action("--show-citers")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "stack-naming-two-files-at-the-root", "spec-naming-the-file-at-the-root")
+@CITING
+def test_a_root_file_no_place_names_is_answered_without_the_note(work, fixtures, opened):
+    root = project(work, fixtures, {"stack-naming-two-files-at-the-root": CODE, "spec-naming-the-file-at-the-root": "specs/image.md",
+                                    "bird-citing-product-target": "Dockerfile"})
+    project(root, fixtures, {"bird-citing-product-target": "Procfile"})
+    asked = opened(root).citers("Procfile", ["specs/image.md"])
+    assert asked.places == [] and asked.notes == []
+
+
+@pytest.mark.action("--show-citers")
+@pytest.mark.reports
+@ROOT_FILE
+@CITING
+def test_a_bare_name_of_no_code_file_at_the_project_root_is_refused(root_file):
+    asked = root_file.citers("Makefile")
+    assert asked.names_nothing == [search.NO_PLACE] and asked.places == []
+
+
+@pytest.mark.action("--show-cited-sections", "--show-citers")
+@pytest.mark.passes
+@ROOT_FILE
+@CITING
+def test_the_listing_of_what_is_referred_to_agrees_on_a_code_file_at_the_project_root(root_file):
+    listed = [str(p) for p in root_file.cited_sections().places]
+    asked = {str(p) for p in root_file.citers("Dockerfile").places}
+    assert asked and {p.partition(" cites ")[0] for p in listed if p.endswith(" cites `Dockerfile`")} == asked
+    assert not any(p.endswith(" cites `Makefile`") for p in listed)
+
+
+@pytest.mark.action("--show-similar-passages")
+@pytest.mark.reports
+@ROOT_FILE
+@CITING
+@pytest.mark.parametrize("name", ["Dockerfile", "code/Dockerfile"])
+def test_a_code_file_named_for_similar_passages_is_read_as_the_file_wherever_it_stands(root_file, name):
+    asked = root_file.meaning(name)
+    assert asked.places == [] and asked.notes == ["the place it names holds no passage of prose to compare"]
