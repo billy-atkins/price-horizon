@@ -220,7 +220,8 @@ def test_a_process_started_as_the_ending_begins_is_ended_too(work, monkeypatch):
 
 class System:
     """A system of processes, each by its id: (its parent's id, when it started). An ended process's id is given again,
-    to a process no test started that starts another, once no handle is open on it, as Windows gives one."""
+    to a process no test started that starts another, once no handle is open on it, as only Windows has a handle hold
+    one. An ended process's children keep its id as their parent on Windows, and are given another parent elsewhere."""
 
     def __init__(self, processes):
         self.alive, self.ended, self.handles, self.terminated = dict(processes), {}, [], []
@@ -246,6 +247,14 @@ class System:
         pid = self.handles[handle - 1]
         return (self.alive.get(pid) or self.ended[pid])[1]
 
+    def started(self, pid):
+        return self.alive[pid][1] if pid in self.alive else None
+
+    def kill(self, pid, signal):
+        self.ended[pid] = self.alive.pop(pid)
+        self.terminated.append(pid)
+        self.alive.update({child: (1, when) for child, (parent, when) in self.alive.items() if parent == pid})
+
     def running(self, handle):
         return self.created(handle) if self.handles[handle - 1] in self.alive else None
 
@@ -256,13 +265,14 @@ class System:
         return {pid: (parent, when, False) for pid, (parent, when) in self.alive.items()}
 
 
-@pytest.mark.skipif(os.name != "nt", reason="only Windows keeps an ended process's id as its children's parent")
 def test_a_process_ended_outright_ends_no_process_started_by_another_given_its_id(monkeypatch):
-    # 900 started 901, and 890 was started by an earlier process of the id 900
-    system = System({1: (0, "1"), 890: (900, "5"), 900: (1, "10"), 901: (900, "20")})
+    # 900 started 901, and 890 was started by an earlier process of the id 900, which only Windows still names its parent
+    system = System({1: (0, "1"), 890: (900 if os.name == "nt" else 1, "5"), 900: (1, "10"), 901: (900, "20")})
     monkeypatch.setattr(process_info, "kernel", lambda: system)
     monkeypatch.setattr(process_info, "creation_of", system.created)
     monkeypatch.setattr(process_info, "started_of", system.running)
+    monkeypatch.setattr(process_info, "process_started", system.started)
+    monkeypatch.setattr(os, "kill", system.kill)
     monkeypatch.setattr(search_processes, "_process_table", system.table)
     assert search.end_outright(900, "10")
     assert system.terminated == [900, 901] and not any(system.handles)

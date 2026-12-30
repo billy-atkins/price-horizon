@@ -55,7 +55,7 @@ Run each offline eval declared for the code audit, and grade its outcome under `
 
 ### Report, and settle as an audit
 
-Write the report at `REPORT`. Run `--check-report REPORT` under `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`. Follow `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back` for any gap and for hand-back.
+Write the report at `REPORT`. Run `--check-report REPORT` under `specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`. Follow `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back` for any gap and for hand-back.
 
 Name in each finding the rule or spec it breaks and the place breaking it, as `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check` has a finding name both. A place in code is its file and its line.
 

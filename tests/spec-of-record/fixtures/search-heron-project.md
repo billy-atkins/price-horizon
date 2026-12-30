@@ -43,6 +43,46 @@
       | Python | `code` | |
       ```
 
+  - **Fixture:** stack-naming-a-file-at-the-root \
+    **Holds:** a technical stack whose table names Python with two code roots, the directory `code` and the file `Dockerfile` at the project root, and excludes nothing \
+    **Snippet:**
+
+      ```markdown
+      # Stack
+
+      ## The Stack
+
+      | Language | Code Roots | Excluded |
+      |---|---|---|
+      | Python | `code`, `Dockerfile` | |
+      ```
+
+  - **Fixture:** stack-naming-two-files-at-the-root \
+    **Holds:** a technical stack whose table names Python with two code roots, the files `Dockerfile` and `Procfile` at the project root, and excludes nothing \
+    **Snippet:**
+
+      ```markdown
+      # Stack
+
+      ## The Stack
+
+      | Language | Code Roots | Excluded |
+      |---|---|---|
+      | Python | `Dockerfile`, `Procfile` | |
+      ```
+
+  - **Fixture:** spec-naming-the-file-at-the-root \
+    **Holds:** a spec of one section, Image, naming `Dockerfile` and `Makefile` each alone in a code span \
+    **Snippet:**
+
+      ```markdown
+      # Image File
+
+      ## Image
+
+      The image is built from `Dockerfile` and never by a `Makefile`.
+      ```
+
   - **Fixture:** heron-function \
     **Holds:** a Python function named heron returning a string that holds the word heron \
     **Snippet:**

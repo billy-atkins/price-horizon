@@ -14,7 +14,9 @@ from . import _launches as design_launches
 from . import _review_launches as design_review_launches
 from . import _questions as design_questions
 from . import _review_basis as design_review_basis
+from . import _settlement as design_settlement
 from . import _stamp_problems as design_stamp_problems
+from . import _triaged_run as design_triaged_run
 from . import _verification as design_verification
 from . import _with_entry as design_with_entry
 import spec_text
@@ -26,21 +28,21 @@ import sys
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 def log_entry(value):
     """--log-entry DESIGN KIND [FIELD=VALUE ...]: appends an entry to the design's log, its count among its kind and
     the UTC time it is appended. It refuses an entry out of its type; an entry the freeing of a design alone appends;
@@ -190,7 +192,8 @@ def log_entry(value):
     if kept:
         return design_evidence.report("log-entry, not logged", [(design_evidence.OBSERVATION_RULE, p) for p in kept])
     count = design_with_entry.next_count(text, kind)
-    if kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL):
+    audit_event = kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL)
+    if audit_event:
         if kind != design_evidence.REQUEST and not design_evidence.is_applying(text):
             return design_evidence.report("log-entry, not logged", [(design_evidence.LOG_RULE, f"{kind} stands outside an apply")])
         if len(held) != len(fields) or any("\n" in v or "\r" in v for _, v in fields):
@@ -211,7 +214,7 @@ def log_entry(value):
     try:
         dispatch = (design, text) if kind == design_evidence.REQUEST else None
         _, current = audit_requests.audit_history(so_far + [(kind, count, held)], dispatch=dispatch)
-        if kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL):
+        if audit_event:
             fields = [(k, held[k]) for k in kinds[kind] if k in held] + [(k, v) for k, v in fields if k not in kinds[kind]]
         if kind == "audit-completed":
             run = current[held["Audit"]]
@@ -308,7 +311,10 @@ def log_entry(value):
     if kind == design_evidence.TRIAGE and not problems:
         run = current[held["Audit"]]
         try:
-            design_evidence.triaged_report(root, found, run)
+            # The stamp covers the triage. A late answer can still change the run it settles.
+            source = design_evidence.triaged_report(root, found, run)
+            earlier = design_settlement.written_before(found, kind, None, standing=True)
+            problems.extend(design_triaged_run.run_coverage_problems(found, run.audit, run.path, spec_text.read(source), earlier))
         except (ValueError, OSError, RuntimeError) as error:
             problems.append(str(error))
     if problems:

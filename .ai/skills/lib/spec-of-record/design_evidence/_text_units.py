@@ -62,8 +62,8 @@ def unit_table_held(body=None):
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def text_units(path, text, logic=None, *, parsed=None):
     """-> {unit: (digest, lines)} for each unit of a file's text, a unit as the scope a check runs over has one: in
     Markdown, each keyed part of a collection of entries alone, a section's own text outside its parts, a section
@@ -105,7 +105,8 @@ def text_units(path, text, logic=None, *, parsed=None):
             out[name] = (digest(own - inner), own - inner)
     elif language := (search.LANGUAGES.get(PurePosixPath(path).suffix.lower()) or languages.variant(path)):
         found, _, gap, _ = parsed if parsed is not None else search.read_units("\n".join(lines), PurePosixPath(path).stem, language)
-        if gap and (gap != search.TAG_LIMIT or not any(kind not in ("file", "module") for _, kind, _, _ in found)):
+        # TAG_LIMIT speaks of the language and not of the file: a file it names no definition in is one unit, whole
+        if gap and gap != search.TAG_LIMIT:
             raise ValueError(f"{path}: cannot verify enclosing units: {gap}")
         # a constant the search names stays in the rest of the module, which holds what no definition does
         held = [(name, first, last) for name, kind, first, last in found if kind not in ("module", "file", "constant")]

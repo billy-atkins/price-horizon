@@ -47,7 +47,7 @@ def clock_run(root, monkeypatch):
     return audit_run.start(root, REPORT, ["skills"], depth="deep", all_options=True)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")

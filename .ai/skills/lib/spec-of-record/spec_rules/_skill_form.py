@@ -11,7 +11,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def form_template_findings(scope):
     """Each form template, the core canon's and the skills', a file whose name ends
     `-form-template`, cites in its first placeholder a section holding a table of its form's parts; each heading it lays
@@ -80,7 +80,7 @@ def form_template_findings(scope):
     return out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
     """Each Script Check record standing in the specs, a record in a fenced block aside, cited by a canon-spec
     annotation in the scripts of a skill its Carried Out By names, or in the code the skills share."""

@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** island-guide \
-    **Holds:** a guide to an island: a section The Ferry naming the north quay the ferry leaves from, and a section The Lighthouse placing the lighthouse at the western point and naming its keeper \
+    **Holds:** a guide to an island: a section The Ferry naming the north quay the ferry leaves from, and a section The Lighthouse placing the lighthouse at the western point \
     **Snippet:**
 
       ```markdown
@@ -14,7 +14,7 @@
 
       ## The Lighthouse
 
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      The lighthouse stands at the western point.
       ```
 
   - **Fixture:** island-guide-its-ferry-line-wrapped \
@@ -109,6 +109,22 @@
       | `winter` | north quay |
       ```
 
+  - **Fixture:** island-guide-with-linked-crossings \
+    **Holds:** a ferry table keyed by links to the winter and summer timetables, with a different quay for each season \
+    **Snippet:**
+
+      ```markdown
+      ## The Ferry
+
+      **Reference Key:** Name \
+      **Required:** Crossing
+
+      | Name | Crossing |
+      |---|---|
+      | [`docs/winter.md`](/docs/winter.md) | north quay |
+      | [`docs/summer.md`](/docs/summer.md) | south quay |
+      ```
+
   - **Fixture:** island-guide-with-south-pier \
     **Holds:** the island guide with the ferry departing from the south pier, the same length as the original north quay \
     **Snippet:**
@@ -122,7 +138,7 @@
 
       ## The Lighthouse
 
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      The lighthouse stands at the western point.
       ```
 
   - **Fixture:** island-guide-with-bench \
@@ -138,7 +154,7 @@
 
       ## The Lighthouse
 
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      The lighthouse stands at the western point.
       ```
 
   - **Fixture:** island-guide-with-lighthouse-crossing \
@@ -154,7 +170,7 @@
 
       ## The Lighthouse
 
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk. In winter the ferry leaves at dusk.
+      The lighthouse stands at the western point. In winter the ferry leaves at dusk.
       ```
 
   - **Fixture:** island-guide-with-noon-crossing \
@@ -170,7 +186,7 @@
 
       ## The Lighthouse
 
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      The lighthouse stands at the western point.
       ```
 
   - **Fixture:** island-guide-with-weekday-crossing \
@@ -186,7 +202,7 @@
 
       ## The Lighthouse
 
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      The lighthouse stands at the western point.
       ```
 
   - **Fixture:** island-guide-with-hour-alone \
@@ -202,5 +218,5 @@
 
       ## The Lighthouse
 
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      The lighthouse stands at the western point.
       ```

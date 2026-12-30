@@ -268,9 +268,9 @@ def with_status(text, status):
     return re.sub(r"^(\*\*Status:\*\*[ \t]*)[\w-]+", lambda m: m.group(1) + status, text, count=1, flags=re.M)
 
 
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 def free_design(value):
     """--free-design DESIGN: frees the design of each finished or gone design its Depends On Designs names, read from
     the plans folders as they stand, writing that design alone, once: it removes each such name; where the user's

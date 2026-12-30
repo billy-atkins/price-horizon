@@ -208,6 +208,26 @@ def test_the_units_of_a_source_read_with_a_gap_cannot_be_verified(fixtures):
         design_documents.text_units("sample.ts", fixtures["partial-declaration"])
 
 
+@pytest.mark.parametrize("key, path, language", [
+    pytest.param(key, path, language, marks=pytest.mark.reads(READS, key))
+    for key, path, language in [("hcl-test-file", "infra/fares.tftest.hcl", "hcl"), ("hcl-comment-alone", "infra/fares.tf", "terraform")]])
+def test_a_source_the_search_names_no_definition_in_is_one_unit_whole(fixtures, key, path, language):
+    text = fixtures[key]
+    if reader_missing(language):
+        with pytest.raises(ValueError, match=f"cannot verify enclosing units: {language} parser unavailable"):
+            design_documents.text_units(path, text)
+        return
+    units = design_documents.text_units(path, text)
+    assert {unit: lines for unit, (_, lines) in units.items()} == {path: set(range(1, len(text.split("\n")) + 1))}
+
+
+@pytest.mark.reads(READS, "hcl-test-file-damaged")
+def test_a_damaged_source_naming_no_definition_is_refused(fixtures):
+    why = "hcl parser unavailable" if reader_missing("hcl") else "its parser met text it could not read"
+    with pytest.raises(ValueError, match="cannot verify enclosing units: " + why):
+        design_documents.text_units("infra/fares.tftest.hcl", fixtures["hcl-test-file-damaged"])
+
+
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.reports
 @pytest.mark.reads(READS, "ledger-python-generic")

@@ -189,6 +189,37 @@
       function unfinished(
       ```
 
+  - **Fixture:** hcl-test-file \
+    **Holds:** a Terraform test file, its two blocks a set of variables and a run, neither a definition the search names \
+    **Snippet:**
+
+      ```hcl
+      variables {
+        fare = 3
+      }
+
+      run "fare" {
+        command = plan
+      }
+      ```
+
+  - **Fixture:** hcl-test-file-damaged \
+    **Holds:** a Terraform test file whose one block is never closed and holds a doubled equals sign \
+    **Snippet:**
+
+      ```hcl
+      run "fare" {
+        command = = plan
+      ```
+
+  - **Fixture:** hcl-comment-alone \
+    **Holds:** a Terraform file holding one comment and no block \
+    **Snippet:**
+
+      ```hcl
+      # the fares are set by the harbor
+      ```
+
   - **Fixture:** ambiguous-header \
     **Holds:** a function declaration in a header with no indication of the owning language \
     **Snippet:**

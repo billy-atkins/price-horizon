@@ -34,7 +34,7 @@ def ran_for(output):
     return dict(line[len("the tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the tests of "))
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.parametrize("changed, run, counts", [
@@ -72,7 +72,7 @@ def test_change_holding_no_file_of_a_set_runs_no_test_and_says_so(fixtures, work
     assert output == said and problems == []
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
@@ -86,7 +86,7 @@ def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, w
     assert problems == [(dd.TESTS_RULE, "%s holds a test that fails: %s" % (GUIDE_TESTS, FAILED))]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
@@ -119,7 +119,7 @@ def test_given_no_file_the_files_changed_against_the_last_commit_are_read_the_wo
     assert said in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("more, said", [
@@ -139,7 +139,7 @@ def test_file_whose_run_leaves_no_report_in_the_schema_could_not_be_run(fixtures
     assert "  2 tests, 0 failed\n" in output
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes("test-results-read-from-the-report")
 @pytest.mark.reports("--check-tests")
@@ -378,7 +378,7 @@ def test_changed_fixture_runs_its_reader_again(fixtures, work):
     assert executed_cases(root / TEST_RUN) == ["scripts.guide.test_guide::test_the_quay_is_named"]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @turns
 def test_pass_whose_evidence_is_corrupt_is_run_again(fixtures, work):
     root = make_test_set(work, fixtures)
@@ -409,7 +409,7 @@ def test_fix_to_a_file_of_tests_runs_that_files_cases_alone(work, fixtures, brok
     assert len(rerun) == count and all(changed.endswith(key.split("::")[0]) for key in rerun)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "ferry-teardown")
@@ -435,8 +435,8 @@ def test_edited_lookup_cannot_establish_pass(work, fixtures):
     assert not dd.read_results(run)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
@@ -454,7 +454,7 @@ def test_input_changed_as_runner_finished_is_not_credited(work, fixtures, monkey
     assert {r["status"] for r in dd.read_results(root / TEST_RUN).values()} == {"pending"}
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.parametrize("rename", [False, True])
@@ -509,7 +509,7 @@ def test_a_module_a_script_imports_is_among_its_cases_inputs_though_no_set_names
     assert before != after and all(module in inputs[GUIDE_TESTS + "::reader"][1] for inputs in (before, after))
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @turn_inputs
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-sets.md", "tides-set-conftest")
@@ -712,7 +712,7 @@ def test_a_run_ends_each_serving_process_an_earlier_run_left_and_leaves_another_
         theirs.kill()
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("placed, left_out, said", [
@@ -799,7 +799,7 @@ def test_runner_that_cannot_find_the_tests_says_why(fixtures, work):
     assert rows is None and why.startswith("the runner could not find the tests, exit 2: ")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
@@ -810,7 +810,7 @@ def test_report_is_read_test_by_test(fixtures, work):
         {"test": FAILED, "said": "AssertionError: two and two make four", "time": "0.030", "outcome": "failed"}]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, why", [
@@ -827,7 +827,7 @@ def test_report_not_standing_no_xml_or_out_of_the_schema_is_not_read(fixtures, w
     assert cases is None and said.startswith(why)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("report, problems", [
     pytest.param(report, problems, marks=[pytest.mark.passes if not problems else pytest.mark.reports, pytest.mark.reads("design-script-test-runs.md", report)])
@@ -842,7 +842,7 @@ def test_junit_testcase_requires_its_name_and_accepts_only_declared_attributes_a
     assert dd.junit_problems(ET.fromstring(fixtures[report].split("?>", 1)[1])) == problems
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--show-test-times")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
@@ -853,7 +853,7 @@ def test_times_of_the_last_run_are_shown_the_slowest_first(fixtures, work, monke
                                        "    0.01 s  passed  scripts.guide.test_guide::test_the_quay_is_named\n\n" % FAILED)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--show-test-times")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said", [
@@ -889,7 +889,7 @@ def test_run_stands_below_the_priority_of_a_persons_own_work_and_so_does_each_pr
     assert started.stdout.strip() == "below", started.stdout + started.stderr
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")

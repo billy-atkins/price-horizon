@@ -5,7 +5,6 @@ import project_files
 import project_scope
 import source_text
 from pathlib import Path
-from . import _check_homes as checks_check_homes
 from . import _citations as checks_citations
 from . import _records as checks_records
 import os
@@ -26,17 +25,122 @@ def sections_enforced(text, title, home):
     return {(path.strip(), target.strip()) for path, target in cited if target}
 
 
+# @canon-spec specs/methodology/checks.md § Check
+CHECK_DIRECTORY = "specs/methodology/rule-checks/"
+# @canon-spec specs/methodology/checks.md § Check
+CHECK_REFERENCE = "Check Reference"
+# @canon-spec specs/methodology/checks.md § Check
+CHECK_TYPES = {"Script Checks", "Semantic Checks"}
+
+
+# @canon-spec specs/methodology/checks.md § Check
+def _address(body, path):
+    """Read one whole-section citation, linked or plain."""
+    match = re.fullmatch(r"(?:\[(`[^`\n]+`)\]\([^)]+\)|(`[^`\n]+`))", body)
+    if match:
+        file, title, selector = source_text.parse_citation((match[1] or match[2])[1:-1], path)
+        if title and selector is None and file.startswith("specs/") and not set(file.split("/")) & {"", ".", ".."}:
+            return file + " § " + title
+    return None
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+def check_references(path, text):
+    """Yield (owner, group, heading) for each direct reference, keeping malformed and repeated claims."""
+    if CHECK_REFERENCE not in text:
+        return
+    lines = text.split("\n")
+    for h in reading.headings(text):
+        if h.title == CHECK_REFERENCE:
+            parent = " § ".join(h.lineage[:-1])
+            body = "\n".join(lines[h.line:h.ends - 1]).strip()
+            group = _address(body, path) if h.ends == h.subtree_ends else None
+            yield path + " § " + parent, group, h
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+def group_rule(path, text, *, headings=None):
+    """Return the single group's address and its return reference."""
+    titles = [h for h in (reading.headings(text) if headings is None else headings) if h.level == 2]
+    if len(titles) != 1:
+        return None, None
+    h = titles[0]
+    body = "\n".join(text.split("\n")[h.line:h.ends - 1]).strip()
+    return path + " § " + h.title, _address(body.removeprefix("**Rule.** "), path) if body.startswith("**Rule.** ") else None
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+def check_owners(files, found):
+    """Validate both directions before applying exemptions for readings or operating rules."""
+    claims, groups, owners, valid = {}, {}, {}, set()
+
+    def report(path, line, problem):
+        found.append((checks_records.COVERAGE_RULE, path, line, problem))
+
+    for path, text in files.items():
+        if path.startswith(CHECK_DIRECTORY):
+            headings = reading.headings(text)
+            group, owner = group_rule(path, text, headings=headings)
+            types, keys = set(), set()
+            for h in headings:
+                if h.level <= 2:
+                    continue
+                if h.level != 3 or h.title not in CHECK_TYPES or h.title in types:
+                    report(path, h.line, "expected one direct section per type of check")
+                    continue
+                types.add(h.title)
+                section = " § ".join(h.lineage)
+                records, errors = modeling.parse_records(text, section)
+                if not records or errors:
+                    report(path, h.line, "expected a nonempty section of check records")
+                for record in records:
+                    name = next((v for k, v, _ in record if k == "Name"), None)
+                    if not isinstance(name, str) or not name.strip():
+                        report(path, h.line, "expected a check Name in text")
+                        continue
+                    key = (h.title, name)
+                    if key in keys:
+                        report(path, h.line, "expected a unique check Name in the record section")
+                    keys.add(key)
+            if not group or not owner or not keys or owner.startswith(CHECK_DIRECTORY):
+                report(path, 0, "expected a nonempty check group identifying one governing rule")
+            else:
+                groups[group] = owner
+            continue
+        for owner, group, heading in check_references(path, text):
+            owners.setdefault(owner, []).append(group)
+            if len(heading.lineage) < 2 or not group or not group.startswith(CHECK_DIRECTORY):
+                report(path, heading.line, "expected a direct reference to a group of checks")
+            else:
+                claims.setdefault(group, []).append(owner)
+        for h in reading.headings(text):
+            if h.title in CHECK_TYPES:
+                report(path, h.line, "check records must be separate from the governing rule")
+    for group in sorted(set(claims) | set(groups)):
+        owner = groups.get(group)
+        if not owner or claims.get(group) != [owner] or owners.get(owner) != [group]:
+            report(group.partition(" § ")[0], 0, f"check group and governing section must agree uniquely: {group}")
+        else:
+            valid.add(owner)
+    return valid
+
+
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def coverage_findings(scope):
     """Every section stating a rule, of the specs' entry point and of the methodology's files, is covered: named, itself
-    or through a section it sits under, by the table of the audit reading it or by a Skipped Step, or holding a check's
-    record directly under it. A section stating operating rules is also cited by a step of a registered skill's
+    or through a section it sits under, by the table of the audit reading it or by a Skipped Step, or citing its own
+    separate group of checks. A section stating operating rules is also cited by a step of a registered skill's
     Workflow, or by a shared step such a step reaches."""
     root = scope.root
     of_specs, of_code = checks_citations.in_place(root, source_text.READING_CHECKS), checks_citations.in_place(root, source_text.CODE_READING_CHECKS)
-    if not of_specs.exists():
-        return [(checks_records.COVERAGE_RULE, source_text.READING_CHECKS, 0, "the specification reading checks are missing, so no rule's check is named")]
     operating, found = set(), []
+    files = {f.relative_to(root).as_posix(): source_text.read(f)
+             for f in [root / checks_records.SPECS_AGENTS] + project_files.methodology_files(root)
+             if f.exists() and f.name != "architecture.md" and not modeling.is_form_template(f.name)}
+    covered = check_owners(files, found)
+    if not of_specs.exists():
+        found.append((checks_records.COVERAGE_RULE, source_text.READING_CHECKS, 0, "the specification reading checks are missing, so no rule's check is named"))
+        return found
     by_specs = sections_enforced(source_text.read(of_specs), "Specification Reading Checks", source_text.READING_CHECKS)
     if by_specs is None:
         found.append((checks_records.COVERAGE_RULE, source_text.READING_CHECKS, 0, "no Enforces column in a table under Specification Reading Checks"))
@@ -62,17 +166,12 @@ def coverage_findings(scope):
         if path in scope.known and not any(p == path and (s == target or target.startswith(s + " § ")) for p, s in cited):
             found.append((checks_records.COVERAGE_RULE, source_text.READING_CHECKS, 0,
                           f"no registered skill's Workflow step cites the section stating operating rules {path} § {target}"))
-    for f in [root / checks_records.SPECS_AGENTS] + project_files.methodology_files(root):
-        rel = f.relative_to(root).as_posix()
-        # no form template takes a check, told by its name
-        if not f.exists() or rel == "specs/methodology/architecture.md" or modeling.is_form_template(f.name):
+    for rel, text in files.items():
+        if rel.startswith(CHECK_DIRECTORY):
             continue
-        lins = source_text.sections(source_text.read(f))
-        # a check's records stand under the section stating the rule it enforces, and hold no rule themselves
-        records = {lin for lin in lins if (modeling.type_of(lin.split(" § ")[-1], rel) or {}).get("home") in checks_check_homes.CHECK_HOMES}
-        for lin in lins:
+        for lin in source_text.sections(text):
             parts = lin.split(" § ")
-            if lin in records or any(r.rpartition(" § ")[0] == lin for r in records):
+            if parts[-1] == CHECK_REFERENCE or rel + " § " + lin in covered:
                 continue
             if not any((rel, " § ".join(parts[:k])) in named for k in range(1, len(parts) + 1)):
                 found.append((checks_records.COVERAGE_RULE, rel, 0, f"no check or step names § {lin}"))

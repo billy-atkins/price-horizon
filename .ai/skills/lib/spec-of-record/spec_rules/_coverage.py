@@ -154,7 +154,7 @@ def canon_named_findings(scope):
             out += [(CANON_NAMED, rel, n, "names the canon outside a spec annotation: " + line.strip())
                     for n, line in code_checks.canon_named_outside_an_annotation(rel, source_text.read(f), canon)]
     return out
-CANON_NAMED = CITING_FROM_CODE + " § Script Checks [Name: canon-named-only-in-an-annotation]"
+CANON_NAMED = "rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]"
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
@@ -215,12 +215,12 @@ def canon_spec_findings(scope):
     return out
 
 # the record of the check this script carries out over the Script Check records
-SCRIPT_CHECK_CARRIED_OUT = "skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]"
+SCRIPT_CHECK_CARRIED_OUT = "rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]"
 
 # the record of the check holding a form template to its form; a placeholder, a token in braces; a
 # field a template lays out, its key and its placeholder; a citation a placeholder holds, its file and its section; and
 # a heading
-FORM_TEMPLATE_RULE = "scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]"
+FORM_TEMPLATE_RULE = "rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]"
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 TEMPLATE_FIELD = re.compile(r"^\s*(?:- )?\*\*([^*]+):\*\*\s*(\{.*\})")
 PLACEHOLDER_CITE = re.compile(r"`((?:specs|\.ai/skills)/[^`§]+?\.md) § ([^`\[]+?)(?: \[[^`]*\])?`")

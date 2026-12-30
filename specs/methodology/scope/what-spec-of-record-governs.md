@@ -157,16 +157,9 @@ Which of the methodology rules ([`specs/methodology/glossary/glossary.md`](/spec
 
 **What Spec of Record adds to the root `AGENTS.md`.** Adopting Spec of Record adds one section to the project's root `AGENTS.md`, titled `Spec of Record`. The section names [`specs/AGENTS.md`](/specs/AGENTS.md) as the entry point to Spec of Record. An agent starting from the root file then finds it. Adopting only adds to the file. It never has the project reformat, reorder or reword what the file already holds. Many projects use Spec of Record, and one may come to it with a root `AGENTS.md` it has long worked by. Spec of Record is the authority for itself and for what it explicitly governs. It is not the project's root authority, and the rest of the file is the project's own. So a check or an audit reading the root `AGENTS.md` reads that section with the sections beneath it, and nothing else of the file.
 
-#### Script Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** added-section-stands \
-    **Tests:** the project's root `AGENTS.md` holds the section Spec of Record adds to it, under the title this section gives it. A project with no root `AGENTS.md` is not reported \
-    **Reads:**
-      - `other`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
+[`specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File`](/specs/methodology/rule-checks/rules-that-reach-a-file.md#the-rules-that-reach-a-file)
 
 ## The Shape of the Scope
 
@@ -196,6 +189,7 @@ specs/
 │   ├── external-references.md
 │   ├── glossary/
 │   ├── modeling-constructs.md
+│   ├── rule-checks/
 │   ├── scope/
 │   ├── semantic-check-methods/
 │   ├── skills/

@@ -31,7 +31,7 @@ def research_requests(reports):
     return requests
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def research_findings(design, text, root, entries, named=None):
     """Index current checks and the protected return of a review still being settled."""
     sources = {}
@@ -60,7 +60,7 @@ def research_findings(design, text, root, entries, named=None):
             (row.get("Verdict") == "design flaw" or kind in design_evidence.REVIEWS and row.get("Verdict") in design_evidence.MARKS)}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_design_text(text):
     """Keep the author's decisions wherever they stand. Recording research must not change its own inputs."""
     lines = text.split("\n")
@@ -78,7 +78,7 @@ def research_design_text(text):
     return "\n".join(lines)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_inputs(design, text, reports, ctx):
     """One inventory and set of file bodies shared by all the questions in this reading.
 
@@ -172,7 +172,7 @@ def prior_scope(basis, other):
     return dict(basis, files=files, searches={k: basis["searches"].get(k) for k in other["searches"]})
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
 def search_facts_hold(answer, basis):
     """Verify the answer's own observations, even when the saved and current requests are identical."""
@@ -195,7 +195,7 @@ def search_facts_hold(answer, basis):
     return True
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
 def only_route_changed(answer, before, after):
     """Prove independence of the changed routes from the text and the observations used."""

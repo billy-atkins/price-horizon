@@ -130,6 +130,13 @@ def test_a_keyed_part_is_found_by_its_value_as_written_its_backticks_among_it(fi
     assert search.find_part(rows, key) == found
 
 
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-linked-crossings")
+@pytest.mark.parametrize("key, found", [("Name: `docs/winter.md`", (8, 8)), ("Name: docs/winter.md", None)])
+def test_a_linked_crossing_is_found_by_its_label_with_backticks(fixtures, key, found):
+    rows = list(enumerate(fixtures["island-guide-with-linked-crossings"].splitlines(), 1))
+    assert search.find_part(rows, key) == found
+
+
 @pytest.mark.reads("search-corpus-specs.md", "kiln-spec")
 def test_each_part_is_listed_under_the_key_its_table_or_its_construct_declares_and_no_other(fixtures):
     # the transition, giving no Name, and the clay, its table declaring no key, are no keyed parts

@@ -114,7 +114,7 @@ def test_action_that_checks_or_shows_writes_no_file(fixtures, work, monkeypatch,
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.parametrize("action, value", [
     pytest.param(dd.check_activities, DESIGN, marks=pytest.mark.action("--check-activities")),
     pytest.param(dd.log_entry, [DESIGN, "drafting-finished"], marks=pytest.mark.action("--log-entry")),
@@ -132,7 +132,7 @@ def test_a_validation_without_its_entry_is_reported_and_left_to_the_next_validat
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-design", "--check-activities")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
@@ -153,7 +153,7 @@ def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, re
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--check-design")
 @pytest.mark.reports("--check-activities", "activity-evidence-complete")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")

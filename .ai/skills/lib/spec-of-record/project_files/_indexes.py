@@ -11,7 +11,7 @@ def navigation_index(path):
     return (path.startswith("specs/") and path.endswith("/index.md")) or path == source_text.FIXTURES + "/" + spec_fixtures.FIXTURES_INDEX
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
 # @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 def index_entries(text):
     """Return the listed names and structural problems, without interpreting the descriptions."""

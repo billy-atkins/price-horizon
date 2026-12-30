@@ -342,7 +342,7 @@ def test_a_run_is_given_the_leaves_but_code_and_the_working_files():
     assert spec_text.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "other"]
 
 
-# the targeted audit is shown first, recommended, reading the change since the last commit, and a current reading alongside it
+# the targeted audit is shown first, recommended, reading the change since the last commit, and a current reading alongside
 # it, then the sub-scopes either audit of the specs is given, the options in the canon's form
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -398,7 +398,7 @@ def test_audit_choice_counts_only_the_files_the_design_changed(fixtures, work, m
     assert "Changed:\n- documentation: 1 file\nRequired: documentation" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @pytest.mark.reads("design-script-designs.md", "canon-design-targeting-the-index")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--show-audit-choice")
@@ -437,6 +437,54 @@ def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overvie
             "Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.\n"
             "Sub-scopes for every specifications audit:\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
             "Options:\n- A. Required only (Default)\n") in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-designs.md", "code-design-changing-a-root-file")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design")
+@pytest.mark.reports
+@pytest.mark.parametrize("held, states, seen", [
+    pytest.param("Dockerfile", ["committed"], True, id="standing"),
+    pytest.param("Dockerfile", [], True, id="never-committed"),
+    pytest.param("Dockerfile", ["committed", "removed"], True, id="removed"),
+    pytest.param("Dockerfile", ["committed", "removed", "committed"], True, id="removal-committed"),
+    pytest.param(None, [], False, id="no-such-file"),
+    pytest.param("Dockerfile/guide.md", ["committed"], False, id="a-folder-of-that-name"),
+])
+@pytest.mark.parametrize("above", [False, True], ids=["root-of-its-repository", "folder-of-a-larger-repository"])
+def test_root_file_without_an_extension_is_a_place_a_step_reaches(fixtures, work, monkeypatch, capsys, held, states, seen, above):
+    import design_documents
+    root = a_design(work, fixtures, "code-design-changing-a-root-file", CODE_DESIGN)
+    repository = committed(work if above else root)
+    if held:
+        (root / held).parent.mkdir(exist_ok=True)
+        (root / held).write_text(fixtures["island-guide"], encoding="utf-8")
+    for state in states:
+        committed(repository) if state == "committed" else (root / held).unlink()
+    acted(monkeypatch, root, design_documents.check_design, CODE_DESIGN, ".ai/plans/implement-specs")
+    out = capsys.readouterr().out
+    assert "== check-design code-design" in out
+    assert ("assessed area `Dockerfile` holds changes, and no step's What reaches it" not in out) is seen
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-naming-words-too-long-for-a-file")
+def test_words_longer_than_a_file_name_can_be_are_no_place(fixtures):
+    import design_evidence
+    assert design_evidence.step_places(fixtures["ferry-design-naming-words-too-long-for-a-file"]) == set()
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_draft_of_a_root_file_is_within_its_steps_what_wherever_the_check_runs(fixtures, work, monkeypatch):
+    import design_evidence
+    root = project(work / "project", fixtures, {"island-guide": "Dockerfile"})
+    (work / "elsewhere").mkdir()
+    monkeypatch.chdir(work / "elsewhere")
+    draft = {"path": "Dockerfile", "lineage": None, "place": "`Dockerfile`", "place_line": 0}
+    assert design_evidence.draft_place_problems("ferry-times-stated", "`Dockerfile`", [draft], root, root) == {}
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -626,10 +674,10 @@ def saved_results(test):
     return test
 
 
-def with_saved_results(work, fixtures, monkeypatch, labelled, newline):
+def with_saved_results(work, fixtures, monkeypatch, labeled, newline):
     """-> (the root of a project holding an approved design and the search results saved at its approval, their lines
     ended as given, the results' file): the design stamped over both, the results labeled as stamps once had them where
-    `labelled` is true."""
+    `labeled` is true."""
     root = a_design(work, fixtures, "ferry-design-approved-its-stamp-to-be-filled")
     monkeypatch.chdir(root)
     monkeypatch.setattr(design_documents_workspace, "repo_root", lambda: root)
@@ -637,7 +685,7 @@ def with_saved_results(work, fixtures, monkeypatch, labelled, newline):
     saved = next(dd.receipt_paths(text))
     saved.parent.mkdir(parents=True, exist_ok=True)
     saved.write_bytes(fixtures["saved-search-results-of-no-route"].replace("\n", newline).encode("utf-8"))
-    (root / DESIGN).write_text(text.replace("STAMP", dd.content_hash(text, labelled_results=labelled)), encoding="utf-8")
+    (root / DESIGN).write_text(text.replace("STAMP", dd.content_hash(text, labelled_results=labeled)), encoding="utf-8")
     return root, saved
 
 
@@ -670,9 +718,9 @@ def test_stamp_made_the_earlier_way_still_stands(fixtures, work, monkeypatch, ca
 @saved_results
 @pytest.mark.action("--show-validation")
 @pytest.mark.reports
-@pytest.mark.parametrize("labelled", [False, True])
-def test_stamp_is_stale_once_the_saved_results_change(fixtures, work, monkeypatch, capsys, labelled):
-    root, saved = with_saved_results(work, fixtures, monkeypatch, labelled, "\n")
+@pytest.mark.parametrize("labeled", [False, True])
+def test_stamp_is_stale_once_the_saved_results_change(fixtures, work, monkeypatch, capsys, labeled):
+    root, saved = with_saved_results(work, fixtures, monkeypatch, labeled, "\n")
     saved.write_bytes(b"{}")
     assert NAME + ": stale; " in state_shown(monkeypatch, capsys, root)
 
@@ -769,7 +817,7 @@ def test_design_in_no_plans_folder_is_not_stamped_and_not_written(fixtures, work
     assert "it stands in no plans folder" in refused_stamp(monkeypatch, capsys, root, at) and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 @pytest.mark.reads("design-script-designs.md", "ferry-design-with-renamed-timetable")
 @pytest.mark.parametrize("key, refused", [
     pytest.param("review-taken-up-settling-another-finding", False,

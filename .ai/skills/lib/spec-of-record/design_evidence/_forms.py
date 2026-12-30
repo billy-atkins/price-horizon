@@ -62,11 +62,11 @@ def later_apply_replaced(entries, i):
     return later is not None and any(e[0] == design_report_fields.REVIEWS[1] for e in entries[later + 1:])
 
 # the script checks of the log the design script carries out, by the rules naming them
-GOALS_AGREED_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]"
-ENTRY_AT_VERSION_READ = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]"
+GOALS_AGREED_RULE = "specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]"
+ENTRY_AT_VERSION_READ = "specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]"
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 def agreed_before(entries, i, read=None):
     """Whether a `goals-agreed` entry of a major version stands before the entry at index i. Given read, the version a
     check's work read, the major version is that version's, wherever the entry stands in the log: the entries from the
@@ -84,7 +84,7 @@ def agreed_before(entries, i, read=None):
     return any(e[0] == design_vocabulary.GOALS_AGREED for e in entries[start:starts[major - 1] if major <= len(starts) else i])
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 def gate_problems(entries, checks):
     """-> problems with the log's order over the whole log: each check's entry, one of the kinds in checks, with no
     `goals-agreed` entry before it in its major version, the one of the Design Version it holds, or, where it
@@ -192,11 +192,11 @@ STATES = ("not-started", "in-progress", "approved", "applying", "complete", "aba
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # the states a design finishes in
 FINISHED = ("complete", "abandoned")
-STATUS_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
+STATUS_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks "
                "[Name: status-a-state-of-a-design]")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 def status_unread(status):
     """-> why a design's own Status is taken for no state, or None where it is one of STATES: a Status missing, or
     written as none of the states a design moves through, is read as no state, never as an unfinished design, so no
@@ -388,8 +388,8 @@ def own_names(design):
     return [(d, read_name(designs, d)) for d in named(held)]
 
 
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 def held_back(design, kind):
     """-> why --log-entry appends no entry of kind to the design at this path, by where it stands and what its Depends
     On Designs names, or [] where the entry may be appended: a design in no plans folder, or whose Status is no state,

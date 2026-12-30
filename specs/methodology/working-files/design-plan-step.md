@@ -50,30 +50,9 @@ A step Objective is a record type ([`specs/methodology/modeling-constructs.md §
 | Upholds Frame Outcomes | false | true | | text | the Frame Outcomes the Objective upholds, a list, one Frame Outcome's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name one |
 | State | false | true | | text | the state the applied work holds once the step is applied, written as this section has an Objective's text written |
 
-#### Semantic Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** objective-serves-its-goals \
-    **Tests:** each step Objective's State achieves something that every goal named in its Goals asks of the change, as this section has an Objective state the outcome its step achieves toward the goals it names \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per step Objective
-
-  - **Name:** objective-states-an-outcome \
-    **Tests:** each step Objective states the outcome its step achieves, by its meaning, at the grain of what its step decides, and never how the step is implemented. It fails where other text carrying the same outcome, in other wording, under another name or in another form, would leave it unmet, wording or a name the user chose aside. It also fails where it lists the edits its step makes, as this section has an Objective written too specifically \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per step Objective
+[`specs/methodology/rule-checks/step-objective.md § Step Objective`](/specs/methodology/rule-checks/step-objective.md#step-objective)
 
 ### Design Plan Step Draft
 
@@ -83,7 +62,7 @@ During design, the builder and the adversarial reviewer read the proposed means 
 
 A Draft's Place is a Spec of Record address in the files as the Drafts of the steps before it leave them, before any Draft of its own step stands. A section its step retitles is named by the title those files hold. A place its step creates is named by the path it will stand at. The files the first step's Drafts start from are those [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's References Read`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#what-a-designs-references-read) has any other part of the design read. No order among a step's Drafts changes where one stands.
 
-A Draft's Snippet refers to the files as its own step's Drafts and those of the steps before it leave them. A heading its own step's Drafts create resolves. So one step may draft a new section, the check standing under it and the records referring to that check. A heading only a later step's Drafts create resolves nowhere. The design script's `--check-cited-headings` and `--check-design` read each Draft's references in those files, which [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands`](#where-a-draft-stands) has the script build.
+A Draft's Snippet refers to the files as its own step's Drafts and those of the steps before it leave them. A heading its own step's Drafts create resolves. So one step may draft a new section, the separately recorded check it cites and the records referring to that check. A heading only a later step's Drafts create resolves nowhere. The design script's `--check-cited-headings` and `--check-design` read each Draft's references in those files, which [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands`](#where-a-draft-stands) has the script build.
 
 A Draft is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)). A step's Drafts sit in its Drafts field:
 
@@ -257,27 +236,6 @@ The design script classifies each reference of a step's resulting files before r
 | "fixture index description" | false | true |
 | "elsewhere" | - | true |
 
-#### Semantic Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** draft-owed \
-    **Tests:** each step carries a Draft of each place [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has it owe one for. What a text Draft holds is [`§ Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`](#semantic-checks-1)'s to test \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per design plan step
-
-  - **Name:** construct-drafted-whole \
-    **Tests:** each text Draft presents its complete reviewable unit as [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place § A Draft's Unit`](#a-drafts-unit) assigns it, including the owned values of a keyed record, or identifies a removal explicitly at the item's Place. A finding identifies the Place and the missing or extraneous part \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per design plan step
+[`specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft`](/specs/methodology/rule-checks/design-plan-step-draft.md#design-plan-step-draft)

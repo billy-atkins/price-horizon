@@ -116,6 +116,28 @@ def test_a_section_whose_child_alone_is_cited_is_a_reading_candidate(auditor, ap
     assert [line.partition("cites: ")[2] for line in uncited] == ["§ Target"]
 
 
+# @canon-spec specs/methodology/code.md § Citing the Specs From Code
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+@pytest.mark.action("--check-annotations")
+@pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-naming-a-file-at-the-root")
+@pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")
+def test_a_file_named_at_the_project_root_has_its_annotations_checked(application, work, fixtures):
+    (work / STACK).write_text(fixtures["stack-naming-a-file-at-the-root"], encoding="utf-8")
+    (work / "Dockerfile").write_text(fixtures["bird-citing-product-target"], encoding="utf-8")
+    assert check_annotations(work) == [("Dockerfile", 1, "names no file that exists: specs/application/product/bird.md")]
+
+
+@pytest.mark.action("--list-candidates")
+@pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-naming-a-file-at-the-root", "heron-function")
+def test_an_unannotated_file_at_the_project_root_is_a_reading_candidate(auditor, application, work, fixtures, capsys):
+    (work / STACK).write_text(fixtures["stack-naming-a-file-at-the-root"], encoding="utf-8")
+    (work / "Dockerfile").write_text(fixtures["heron-function"], encoding="utf-8")
+    assert auditor.main(["audit-spec-implementation.py", "--list-candidates"]) == 0
+    assert "Dockerfile:0  a file citing no spec" in capsys.readouterr().out
+
+
 @pytest.mark.action("--list-candidates")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
@@ -162,7 +184,7 @@ def test_existing_code_assignment_survives_a_second_request(auditor, work, capsy
     assert path.read_text(encoding="utf-8") == fixtures["quay-assignment-pytest"]
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 @pytest.mark.action("--check-report")
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
@@ -314,7 +336,7 @@ def test_a_targeted_code_run_leaves_a_full_audit_the_units_standing_as_it_read_t
     assert {unit.split(":")[0] for unit in assignment["judgments"]["Terms defined"]} == {"code/bird.py"}
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 @pytest.mark.action("--check-report", "--prepare-assignment")
 @pytest.mark.reports("--check-report", "audit-report-matches-assignment")
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function", "heron-class")

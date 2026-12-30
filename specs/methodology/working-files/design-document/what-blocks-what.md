@@ -57,7 +57,7 @@ A design whose frame is agreed may come to name an unfinished design in its Depe
 `--archive-design` archives one finished design, as [`§ What Blocks What`](#what-blocks-what) has a finished design archived. It checks the design before changing either folder. It deletes the design's folder under `.ai/tmp/` first and moves the document last, so an action cut short is finished by running it again. Whether it archives the design is decided by the answers to the questions:
 - **In a plans folder?** Whether the design stands in a plans folder.
 - **Finished?** Whether the design's Status is complete or abandoned.
-- **Activity unresolved?** Whether an activity check reports a gap or a validation attempt remains pending ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)).
+- **Activity unresolved?** Whether an activity check reports a gap or a validation attempt remains pending ([`specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/rule-checks/design-log-entry.md#script-checks)).
 - **Its name archived?** Whether an archived design already holds the design's name.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \

@@ -16,6 +16,7 @@ import hashlib
 import json
 import re
 import reading
+import record_checks
 import subprocess
 
 
@@ -162,6 +163,13 @@ class Texts:
         units = self.units_of(path)
         if name == path and not (role == "alone" and name in units):
             return path, set(range(1, len(lines) + 1))
+        if role == "rule" and keyed and path.startswith(record_checks.CHECK_DIRECTORY):
+            if name != keyed.string or name not in units:
+                return None, None
+            # A named check needs its group heading and return citation, never the other records.
+            section = keyed.group(1)
+            group = section.rpartition(" § ")[0]
+            return path, set().union(*(units[key][1] for key in (group, section, name) if key in units))
         if role != "rule" and name in units:
             numbers = set(units[name][1])
             if path.endswith(".py") and "::" in name and numbers:
@@ -294,6 +302,25 @@ class Texts:
         return path, {n: lines[n - 1] for n in sorted(numbers) if 0 < n <= len(lines)}
 
 
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+def check_sources(texts, cited):
+    """Include each enforced section's check sources in its evidence, including those of descendants."""
+    sources = set()
+    for section in cited:
+        path = section.partition(" § ")[0]
+        body = "\n".join(texts.lines(path) or ())
+        for owner, group, _ in record_checks.check_references(path, body):
+            if owner == section or owner.startswith(section + " § "):
+                if not group or not group.startswith(record_checks.CHECK_DIRECTORY):
+                    raise ValueError(f"invalid check reference for {owner}")
+                file = group.partition(" § ")[0]
+                if record_checks.group_rule(file, "\n".join(texts.lines(file) or ())) != (group, owner):
+                    raise ValueError(f"unresolved or inconsistent check reference for {owner}")
+                sources.add(group)
+    return sorted(sources)
+
+
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 def methods(root, texts):
     """-> {check: (where its method is found, the method's text, the text of the sections its row cites in Enforces)}:
@@ -313,7 +340,9 @@ def methods(root, texts):
         own = texts.text("%s § Specification Reading Checks § %s" % (audit_inputs.READING_CHECKS, check), "rule")
         method = "\n".join((line, own, texts.text(slug)))
         where = ["%s § Specification Reading Checks § %s" % (audit_inputs.READING_CHECKS, check), slug] + cited
-        out[check] = (where, method, [texts.text(c, "rule") for c in cited])
+        groups = check_sources(texts, cited)
+        # Track all sources for freshness. The package selects its own named tests for delivery.
+        out[check] = (where, method, [texts.text(c, "rule") for c in cited + groups])
     return out
 
 
@@ -379,6 +408,10 @@ def fingerprint(texts, held, check, unit, place):
             evidence.extend(block[3] for block in readings.blocks(unit) or ())
     sequence(evidence)
     scalar(method)
+    if check == audit_inputs.SKILL_FORM and " § " in unit and not unit.endswith("]"):
+        for group in check_sources(texts, [unit]):
+            scalar(group)
+            scalar(texts.text(group, "rule"))
     sequence(enforced)
     return digest.hexdigest()
 

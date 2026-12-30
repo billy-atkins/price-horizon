@@ -1220,7 +1220,7 @@
           **Required Evidence:** ["code/bird.py"] \
           **Examined:** ["code/bird.py"] \
           **Result:** finding \
-          **Basis:** The bird function lies under the declared code root.
+          **Basis:** The assignment includes code/bird.py although the declared code root is src/.
 
         - **Judgment:** Terms defined \
           **Required By:** code reading \
@@ -1238,7 +1238,7 @@
       ## Findings
 
       - **Location.** `code/bird.py`
-      - **Rule.** `specs/heron.md`
+      - **Rule.** `specs/heron.md` limits the audit to src/.
       ````
 
   - **Fixture:** heron-code-report-its-finding-of-no-judgment \

@@ -4,7 +4,7 @@ from . import _candidates as code_candidates_module
 import reading
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def canon_named_outside_an_annotation(path, text, canon):
     """Each line of a Python file naming a section of the canon by a section sign, or a file of the canon by its path
     or its file name, in a comment or a docstring that is no spec annotation -> [(line number, the line)]. A comment
