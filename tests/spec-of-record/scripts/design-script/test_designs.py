@@ -7,6 +7,7 @@ earlier steps' Drafts leave."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
+import design_documents._check_form as design_check_form
 import design_documents._stand_step as design_documents_stand_step
 import design_evidence._workspace as design_documents_workspace
 from pathlib import Path
@@ -186,6 +187,21 @@ def a_design(work, fixtures, key, at=DESIGN, **more):
     """-> the root of a project holding the guide and the design of the fixture given, at its place in the plans
     folder or at the place given, with the further fixtures given at their paths."""
     return project(work, fixtures, {"island-guide": "docs/guide.md", key: at, **more})
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reads("design-script-fixture-sections.md", "draft-quoting-a-goal")
+@pytest.mark.parametrize("frame, held, missing", [
+    pytest.param(None, {GOAL}, [], marks=pytest.mark.passes, id="quoted-goal"),
+    pytest.param(None, set(), [GOAL], marks=pytest.mark.reports, id="live-step-goal"),
+    pytest.param("frame-citing-a-missing-goal", {GOAL}, ["summer-crossing"],
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-fixture-sections.md", "frame-citing-a-missing-goal")],
+                 id="live-frame-goal"),
+])
+def test_only_goals_in_the_enclosing_prose_must_belong_to_the_design(fixtures, frame, held, missing):
+    problems = design_check_form.prose_goal_problems(fixtures[frame] if frame else "", fixtures["draft-quoting-a-goal"], held)
+    assert problems == ["a reference to a goal the design does not hold: " + goal for goal in missing]
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
