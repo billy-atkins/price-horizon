@@ -186,7 +186,7 @@ def vectors_held(s):
 
 class Opened:
     """The searches a test or a file's own fixture opened, each index closed as the test or the file ends, so the
-    clean-up that follows finds no file held open."""
+    cleanup that follows finds no file held open."""
 
     def __init__(self):
         self.held = []

@@ -29,18 +29,18 @@ def projected_definitions(home):
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-def draft_place_problems(step, what, drafts, root):
+def draft_place_problems(step, what, drafts, source, root):
     """-> {id(draft): problem} for each Draft of a step whose Place lies within no place its step's What names: within
     one is that place or a section beneath it, or, under a directory the What names, a file not yet standing at that
     path or a section of such a file. Such a Draft stands nowhere and is checked no further, its spec annotations among
-    it."""
-    named, dirs = design_what_paths.named_places(what), [d for d in design_what_paths.what_paths(what) if d.endswith("/")]
+    it. `source` holds the files the Drafts are read against, and `root` is the project's."""
+    named, dirs = design_what_paths.named_places(what, root), [d for d in design_what_paths.what_paths(what, root) if d.endswith("/")]
 
     def within(path, lineage, selector):
         if any(p.lstrip("/") == path and (lin is None or lineage == lin or (lineage or "").startswith(lin + " § "))
                and (not key or (lin == lineage and key == selector)) for p, lin, key in named):
             return True
-        return not (root / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
+        return not (source / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
 
     return {id(d): "design plan step %s's Draft, line %d: its Place %s lies within no place its "
                    "step's What names" % (step, d["place_line"] + 1, d["place"])
