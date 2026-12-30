@@ -12,6 +12,8 @@ def proposal_decisions(text):
     # The agreement covers the commitments, including their stated grounds.
     frame = design_part_span.frame_parts(text)
     parts = [design_part_span.section(text, key) for key in ("The Problem", "Design Goals", "Out of Scope", design_vocabulary.IMPACT)]
+    # The blank line before a section that later follows Out of Scope is no part of what was agreed.
+    parts[2] = parts[2] and parts[2].rstrip() + "\n"
     cases = design_field_of.records_read(frame.get("Scope"), "Cases")
     if not cases:
         raise ValueError("missing scope cases")
