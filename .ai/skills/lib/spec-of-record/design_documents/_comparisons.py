@@ -16,9 +16,9 @@ def research_context(design, text, root):
     return {"root": root, "kept_paths": kept, "kept": bool(kept), "design_rel": design_evidence.rel_to(design, root)}
 
 
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § Coverage of Research's Matches
 class ResearchWork:
     """One requested state, used for inspection, take-up, frame derivation and approval."""
@@ -236,7 +236,7 @@ class ResearchWork:
                 details.append(row)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Results Kept at Approval
 def research_work(design, text, history, ctx, frozen=False, approval=None, candidate=None):
     folder = design_evidence.input_folder(design)
@@ -257,7 +257,7 @@ def research_work(design, text, history, ctx, frozen=False, approval=None, candi
     return work
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def check_research_return(design, path, rep, publish=False):
     text = spec_text.read(design).replace("\r\n", "\n")
     root, folder = design_evidence.repo_root(), design_evidence.input_folder(design)

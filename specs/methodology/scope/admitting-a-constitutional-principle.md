@@ -22,25 +22,6 @@ Keeping migration separate lets reviewers judge the principle on its merits with
 
 Every passage below the principles that conflicts with the new or amended principle is aligned afterward. The user hands on that migration as a separate design or a follow-up ([`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own)). Until then, [`specs/AGENTS.md § Constitutional Principles`](/specs/AGENTS.md#constitutional-principles) determines which rule governs new work.
 
-### Semantic Checks
+### Check Reference
 
-**Records:**
-  - **Name:** principle-meets-the-requirements \
-    **Tests:** each constitutional principle, read as stated, its own text and every exception it makes, meets every requirement this section gives a rule to be one \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) Principles held
-
-    **Unit:** per principle
-
-  - **Name:** principle-admitted-by-its-own-change \
-    **Tests:** each admission or amendment meets this section's requirements for a standalone change, including the statement of the principle, citations where its checks run and separate migration of conflicting passages \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-
-    **Unit:** per change
+`specs/methodology/rule-checks/constitutional-principle-eligibility.md § Constitutional Principle Eligibility`

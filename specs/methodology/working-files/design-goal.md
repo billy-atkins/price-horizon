@@ -15,27 +15,6 @@ A design goal is a record type ([`specs/methodology/modeling-constructs.md § Co
 | Name | true | true | | text | the goal's slug, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)) |
 | Description | false | true | | text | what the goal asks of the change: an outcome removing a root cause of the harm the Problem states, written as this section has a goal written |
 
-### Semantic Checks
+### Check Reference
 
-**Records:**
-  - **Name:** goal-states-an-outcome \
-    **Tests:** each goal states the result the user needs across ways to deliver it, with a particular means required only where this section lets a tool or method into a goal \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per goal
-
-  - **Name:** goal-states-a-change \
-    **Tests:** each goal's outcome is a change, something new, updated or removed, and fails where its outcome already holds in full wherever Spec of Record governs, as this section has a goal state a change \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per goal
+`specs/methodology/rule-checks/design-goal.md § Design Goal`

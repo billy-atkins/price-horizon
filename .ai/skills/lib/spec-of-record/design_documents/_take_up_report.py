@@ -11,7 +11,7 @@ import spec_text
 import sys
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def take_up_report(value):
     """--take-up-report REPORT: the builder takes up a review's or a handed-off judgment's report its cold agent handed
     back. The hand-back check is run again and a report of research is told what it was pointed at and did not read.

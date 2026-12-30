@@ -28,21 +28,9 @@ Taking feedback in decides nothing. The section governing the place where the fe
 
 Every place below the constitutional principles of [`specs/AGENTS.md`](/specs/AGENTS.md) where feedback reaches the builder cites this section, and none states it again.
 
-##### Semantic Checks
+##### Check Reference
 
-**Records:**
-  - **Name:** feedback-place-cites-the-instruction \
-    **Tests:** each passage below the constitutional principles of [`specs/AGENTS.md`](/specs/AGENTS.md) that has feedback ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) reach the builder cites this section, as this section has every such place cite it. The citation stands before the first thing the passage has the builder decide of the feedback. The passage states none of this section again \
-    **Reads:**
-      - `canon-specs`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) Feedback received
-
-    **Unit:** per passage
+`specs/methodology/rule-checks/receiving-feedback.md § Receiving Feedback`
 
 ### Reading Fresh
 
@@ -66,7 +54,7 @@ From the first proposal, keep the goals and frame concise. State only the outcom
 
 Would meeting the whole promise let the agent finish the task? What would be lost by dropping, combining or relaxing a commitment? The builder asks these questions while drafting. The builder answers them afresh in [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review). The independent reviewer does so in [`§ Design, Refactor, Refine § The Adversarial Review`](#the-adversarial-review).
 
-Before presenting a frame, including a revision, the builder checks the support for its principles ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)). It weighs each named part against a different valid means ([`specs/methodology/working-files/design-document/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks)).
+Before presenting a frame, including a revision, the builder checks the support for its principles (`specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`). It weighs each named part against a different valid means (`specs/methodology/rule-checks/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`).
 
 The sweep supports the proposal of the goals and frame together. The user decides whether to agree to the frame and the goals as they then stand once the builder's self-review, validation and independent adversarial review have tested it and the findings are settled ([`§ Design, Refactor, Refine § The Adversarial Review`](#the-adversarial-review)). This sequence holds even where a dependency prevents drafting. An unsupported promise is cheapest to correct before any step depends on it.
 
@@ -409,7 +397,7 @@ At step review and again after application, the builder and the independent revi
 
 > Walk a mile in the shoes of an agent using this applied design. Does it achieve its intended benefits?
 
-Take a concrete task from the agent's usual starting point. At step review, judge what the plan would make possible. After application, judge what the agent can find, do and verify without directions from the design. At both stages ask what work could be removed under [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4).
+Take a concrete task from the agent's usual starting point. At step review, judge what the plan would make possible. After application, judge what the agent can find, do and verify without directions from the design. At both stages ask what work could be removed under `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`.
 
 At the apply, the self-review judges whether the applied work delivers what the design set out to. For each goal, step Objective and Frame Outcome, the builder reads the applied work as it stands and records how the agent reaches and verifies it, or where the task fails, as [`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record) has the record kept. For the checks on the applied work, see [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks`](#the-self-reviews-script-checks). What the self-review leaves to the targeted audit is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](#the-scope-a-check-runs-over) has it left.
 
@@ -417,7 +405,7 @@ Each pass proving the fixes after a check runs over the scope [`§ Design, Refac
 
 Beside the judgments of the review that follows, the self-review makes the checks only the builder makes, each as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it, where that table requires it. After making a round's change, the builder reads each place named by a [`specs/methodology/working-files/checks-report/cause.md § Miss`](/specs/methodology/working-files/checks-report/cause.md#miss) in the phase's record. Include this round's misses if the record holds its report. What that record holds is as [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#a-phases-record) has it. Each such miss shows what the builder's reading lacked. The builder traces each mechanism as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](#tracing-a-mechanism) has it. For code, it runs the local environment's tasks, as [`specs/methodology/spec-placement/environments.md § Environments`](/specs/methodology/spec-placement/environments.md#environments) sets.
 
-Over applied work, the design script establishes current results for the affected tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) as it validates the report of the self-review and of each pass proving the fixes. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) sets what a design's changes run, and where the tests come among the report's semantic checks and its other checks. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks-1) sets what keeps the report from being stamped and where each run's result is written. The builder makes and records each differential test as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: differential test]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it.
+Over applied work, the design script establishes current results for the affected tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) as it validates the report of the self-review and of each pass proving the fixes. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) sets what a design's changes run, and where the tests come among the report's semantic checks and its other checks. `specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]` sets what keeps the report from being stamped and where each run's result is written. The builder makes and records each differential test as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: differential test]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it.
 
 The builder records each reading, search, trace and test in its report, as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has it. The report is validated and stamped as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has it. `--log-entry` then appends the self-review's entry, reading of the report only what [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) has the appending read. The builder takes in what each script check and each test reports or refuses as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in.
 
@@ -507,43 +495,43 @@ For the proposal the reviewer reads the places the assessments identify. For the
 For the proposal, the reviewer tests the whole for necessity and sufficiency as [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame) requires. It traces each problem and directive to the goals, and each goal through the cases, principles and outcomes. It checks each promise in reverse against the goals and research. It reports both a need left unanswered and a promise whose reach lacks support. It judges these decisions without assuming how a step might implement them. The same tests apply after adjustment. A material change to the grounds for a decision reopens it even where the wording stands. Confirming evidence leaves it settled.
 
 For the steps, the reviewer judges the plan's structure first, by these structural checks:
-- [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-serves-its-goals]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks), asked of every step Objective;
-- [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks), asked of every step Objective;
-- [`specs/methodology/working-files/design-document/frame-part.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks-1), asked of every Frame Outcome.
+- `specs/methodology/rule-checks/step-objective.md § Step Objective § Semantic Checks [Name: objective-serves-its-goals]`, asked of every step Objective;
+- `specs/methodology/rule-checks/step-objective.md § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`, asked of every step Objective;
+- `specs/methodology/rule-checks/frame-outcome.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`, asked of every Frame Outcome.
 
 A round that any structural check fails stops there. It reports those findings alone. The reviewer writes in the report's Title the field Stopped At, holding `the structure`, as [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) has a round stopped at the structure marked. A plan whose parts do not hold together must change first. Reading the design's whole reach before that would be spent on a design about to change.
 
-After the structural checks, the reviewer tests the steps individually and together. It answers the question in [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review) from what an agent could achieve if the steps were carried out. It traces each agreed outcome through the cases it covers to the Objectives that deliver it. It tests each step for commitments that exceed the goals and the frame as agreed. It confirms or denies too that the steps' Objectives let the implemented design be validated as accomplished. It reads each step's Draft verbatim against the step's Objectives and the frame, for whether the means it works out reaches the outcomes they state. It marks a finding on a Draft as it marks every finding. It judges each Draft by [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1). It judges each step by [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: draft-owed]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1), counting the constructs the step creates or updates. It reads each Draft by [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks).
+After the structural checks, the reviewer tests the steps individually and together. It answers the question in [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review) from what an agent could achieve if the steps were carried out. It traces each agreed outcome through the cases it covers to the Objectives that deliver it. It tests each step for commitments that exceed the goals and the frame as agreed. It confirms or denies too that the steps' Objectives let the implemented design be validated as accomplished. It reads each step's Draft verbatim against the step's Objectives and the frame, for whether the means it works out reaches the outcomes they state. It marks a finding on a Draft as it marks every finding. It judges each Draft by `specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`. It judges each step by `specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: draft-owed]`, counting the constructs the step creates or updates. It reads each Draft by `specs/methodology/rule-checks/receiving-feedback.md § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`.
 
 For either reading the goals are the yardstick and the frame their context. The reviewer judges the work available at that decision against the canon's rules over the design's own composition, as [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) holds every review to them. It looks hardest where the design decides. Defects concentrate there. It challenges the assumptions behind the solution so far. It takes the design through the Design, Refactor, Refine process again, looking for Rube Goldberg machines and Potemkin villages ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 
 The reviewer judges the need for the whole solution so far as [`§ Design, Refactor, Refine § Weighing a Review's Findings`](#weighing-a-reviews-findings) directs. At proposal review it judges only the commitments already made.
 
 The reviewer holds the change each step plans to:
-- [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks);
-- [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks);
-- [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4);
-- [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks), where the change admits or amends a constitutional principle.
+- `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`;
+- `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`;
+- `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`;
+- `specs/methodology/rule-checks/constitutional-principle-eligibility.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`, where the change admits or amends a constitutional principle.
 
-It holds each round's change to the same checks. It makes those of [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) only where it can read what the change replaced. It holds each fix made for a finding of a check, where it can read the finding, to [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3). It holds the record of how each finding was settled, where it can read that record, to [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3).
+It holds each round's change to the same checks. It makes those of [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) only where it can read what the change replaced. It holds each fix made for a finding of a check, where it can read the finding, to `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`. It holds the record of how each finding was settled, where it can read that record, to `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`.
 
 The reviewer holds the plan as it stands to:
-- [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks);
-- [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`](/specs/AGENTS.md#semantic-checks-2), for each passage;
-- [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3), for each passage;
-- [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks);
-- [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks), for the Problem and the frame.
+- `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`;
+- `specs/methodology/rule-checks/agents-reason-scripts-do-the-rest.md § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`, for each passage;
+- `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`, for each passage;
+- `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`;
+- `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`, for the Problem and the frame.
 
 The reviewer judges each goal's form by:
-- [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](/specs/methodology/working-files/design-goal.md#semantic-checks);
-- [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`](/specs/methodology/working-files/design-goal.md#semantic-checks).
+- `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`;
+- `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`.
 
 It records each judgment as [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment) requires. It challenges whether the goals reach what the problem needs. It judges each goal as the design's Out of Scope bounds it. So a goal with a stage handed on is judged delivered as far as the design's stage. A finding arguing that a goal misses what the problem needs or reaches past it, or that the frame misses a place, is sorted as [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) sorts it.
 
-The reviewer judges every Scope case, Approach principle and Frame Outcome by [`specs/methodology/working-files/design-document/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks). It records each result under [`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment). The judgment is grounded as [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment § A Directional Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#a-directional-judgment) has it.
+The reviewer judges every Scope case, Approach principle and Frame Outcome by `specs/methodology/rule-checks/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`. It records each result under [`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment). The judgment is grounded as [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment § A Directional Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#a-directional-judgment) has it.
 
 The reviewer judges the goals each frame part names, for whether the part serves them. It judges the frame's Assessed Areas. It judges the design against each whose Impact holds `applies`. It judges the design's other parts against [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document):
-- each item of the Out of Scope, for meeting its bar, by [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks);
+- each item of the Out of Scope, for meeting its bar, by `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`;
 - in a canon design, the Impact on the Application Specs, for holding what the section has it hold.
 
 Whether each reference in the design resolves, and whether the places the steps' What names lie within the design's Scope, are script checks the builder ran, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks`](#the-self-reviews-script-checks) has them run. The reviewer judges whether each section the design refers to states what the design has it state.
@@ -644,14 +632,14 @@ The reviewer makes every judgment in each round, even when an outcome fails.
 |---|---|
 | 1 | Check the Objectives of each step, including [`specs/methodology/working-files/design-document/standing-objective.md § The Standing Objective`](/specs/methodology/working-files/design-document/standing-objective.md#the-standing-objective), against all the material just read |
 | 2 | Check that the applied work changes only what the design calls for |
-| 3 | Judge each Frame Outcome under [`specs/methodology/working-files/design-document/frame-part.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks-1) |
-| 4 | Check the whole applied solution, including the original work and all its fixes, under [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4) |
+| 3 | Judge each Frame Outcome under `specs/methodology/rule-checks/frame-outcome.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]` |
+| 4 | Check the whole applied solution, including the original work and all its fixes, under `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]` |
 | 5 | Judge each goal within the Out of Scope as [`§ Design, Refactor, Refine § The Adversarial Review`](#the-adversarial-review) requires. Answer the question in [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review) from the applied work alone |
 | 6 | For each path of review paths, in any order: steps 7 to 8 |
 | 7 | Independently trace the path under [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](#tracing-a-mechanism) |
 | 8 | If path fails(path), report a finding quoting the path; otherwise, continue |
-| 9 | Check each fix to the applied work in the files covered by [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3) |
-| 10 | Check the settlement of each finding from earlier rounds over the applied work under [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3). End |
+| 9 | Check each fix to the applied work in the files covered by `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]` |
+| 10 | Check the settlement of each finding from earlier rounds over the applied work under `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`. End |
 
 The review judges no goal or frame decision for whether it was the right one. What the review leaves to the targeted audit is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](#the-scope-a-check-runs-over) has it left.
 
@@ -1561,28 +1549,28 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review)
 
     **Runs:**
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-serves-its-goals]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks)
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/frame-part.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks-1)
-      - [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](/specs/methodology/working-files/design-goal.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks)
-      - [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`](/specs/methodology/working-files/design-goal.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: draft-owed]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1)
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`](/specs/AGENTS.md#semantic-checks-2)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
-      - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
-      - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]`](/specs/methodology/working-files/check-evidence.md#script-checks)
+      - `specs/methodology/rule-checks/step-objective.md § Step Objective § Semantic Checks [Name: objective-serves-its-goals]`
+      - `specs/methodology/rule-checks/step-objective.md § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`
+      - `specs/methodology/rule-checks/frame-outcome.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`
+      - `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`
+      - `specs/methodology/rule-checks/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`
+      - `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`
+      - `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`
+      - `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`
+      - `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`
+      - `specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: draft-owed]`
+      - `specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`
+      - `specs/methodology/rule-checks/agents-reason-scripts-do-the-rest.md § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`
+      - `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`
+      - `specs/methodology/rule-checks/constitutional-principle-eligibility.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`
+      - `specs/methodology/rule-checks/receiving-feedback.md § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`
+      - `specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]`
       - `--check-design-form` of the design script
       - `--check-design` of the design script
       - `--stamp-settled-report` of the design script
@@ -1614,27 +1602,27 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`§ Design, Refactor, Refine § The Adversarial Review`](#the-adversarial-review)
 
     **Runs:**
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-serves-its-goals]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks)
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/frame-part.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks-1)
-      - [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](/specs/methodology/working-files/design-goal.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks)
-      - [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`](/specs/methodology/working-files/design-goal.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)
-      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: draft-owed]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1)
-      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks-1)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`](/specs/AGENTS.md#semantic-checks-2)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
-      - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
+      - `specs/methodology/rule-checks/step-objective.md § Step Objective § Semantic Checks [Name: objective-serves-its-goals]`
+      - `specs/methodology/rule-checks/step-objective.md § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`
+      - `specs/methodology/rule-checks/frame-outcome.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`
+      - `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`
+      - `specs/methodology/rule-checks/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`
+      - `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`
+      - `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`
+      - `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`
+      - `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`
+      - `specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: draft-owed]`
+      - `specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`
+      - `specs/methodology/rule-checks/agents-reason-scripts-do-the-rest.md § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`
+      - `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`
+      - `specs/methodology/rule-checks/constitutional-principle-eligibility.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-admitted-by-its-own-change]`
+      - `specs/methodology/rule-checks/receiving-feedback.md § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`
       - `--check-handed-back` of the design script
 
     **Leaves:**
@@ -1660,11 +1648,11 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`§ Design, Refactor, Refine § The Post-Apply Review`](#the-post-apply-review)
 
     **Runs:**
-      - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/methodology/working-files/design-document/frame-part.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks-1)
-      - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/AGENTS.md#semantic-checks-3)
+      - `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`
+      - `specs/methodology/rule-checks/frame-outcome.md § Frame Outcome § Semantic Checks [Name: outcome-upheld]`
+      - `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: change-is-the-least]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`
       - `--check-handed-back` of the design script
       - `--check-work` of the design script
 
@@ -1681,17 +1669,17 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage)
 
     **Runs:**
-      - [`specs/AGENTS.md § Constitutional Principles § Do the Least That Reaches the Goal § Semantic Checks [Name: unit-has-no-excess]`](/specs/AGENTS.md#semantic-checks-4)
-      - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](/specs/methodology/working-files/check-evidence.md#script-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`](/specs/AGENTS.md#semantic-checks-2)
-      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`](/specs/AGENTS.md#semantic-checks-3)
-      - [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`](#semantic-checks)
-      - [`specs/methodology/scope/admitting-a-constitutional-principle.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-meets-the-requirements]`](/specs/methodology/scope/admitting-a-constitutional-principle.md#semantic-checks)
-      - [`specs/AGENTS.md § Constitutional Principles § Semantic Checks [Name: no-rule-relaxes-a-principle]`](/specs/AGENTS.md#semantic-checks-1)
-      - [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Semantic Checks [Name: script-follows-the-canon]`](/specs/methodology/scope/rules-and-skills.md#semantic-checks)
+      - `specs/methodology/rule-checks/do-the-least-that-reaches-the-goal.md § Do the Least That Reaches the Goal § Semantic Checks [Name: unit-has-no-excess]`
+      - `specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`
+      - `specs/methodology/rule-checks/revise-never-patch.md § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`
+      - `specs/methodology/rule-checks/agents-reason-scripts-do-the-rest.md § Agents Reason, Scripts Do the Rest § Semantic Checks [Name: scripts-do-the-rest]`
+      - `specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: check-stated-as-serving-the-work]`
+      - `specs/methodology/rule-checks/receiving-feedback.md § Receiving Feedback § Semantic Checks [Name: feedback-place-cites-the-instruction]`
+      - `specs/methodology/rule-checks/constitutional-principle-eligibility.md § Constitutional Principle Eligibility § Semantic Checks [Name: principle-meets-the-requirements]`
+      - `specs/methodology/rule-checks/constitutional-principles.md § Constitutional Principles § Semantic Checks [Name: no-rule-relaxes-a-principle]`
+      - `specs/methodology/rule-checks/rules-and-skills.md § Rules and Skills § Semantic Checks [Name: script-follows-the-canon]`
       - `--check-scope` of the audit script of `audit-specs`
       - `--join-answers` of the audit script of `audit-specs`
       - `--check-annotations` of the audit script of `audit-spec-implementation`
@@ -1915,7 +1903,7 @@ An audit's findings are settled as [`specs/methodology/working-files/design-docu
 
 ##### Group
 
-The builder judges whether each finding's evidence supports it, before acting on the finding. A review can be confidently wrong. That the words a finding quotes stand at its Places is the design script's to check, as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks) has it checked. Before grouping, the builder reads the earlier reports, as [`§ Design, Refactor, Refine § Reading the Earlier Reports`](#reading-the-earlier-reports) has them read. It judges each finding's lineage from them, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has it.
+The builder judges whether each finding's evidence supports it, before acting on the finding. A review can be confidently wrong. That the words a finding quotes stand at its Places is the design script's to check, as `specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]` has it checked. Before grouping, the builder reads the earlier reports, as [`§ Design, Refactor, Refine § Reading the Earlier Reports`](#reading-the-earlier-reports) has them read. It judges each finding's lineage from them, as [`§ Design, Refactor, Refine § Settling a Round § Order and Lineage`](#order-and-lineage) has it.
 
 The builder hands off the research the round needs. Each place is assessed as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research`](#research) has a place assessed. The round needs research for:
 - each new place a finding names, one that no current research and no admitted earlier verdict covers for the affected goal, for a first assessment;

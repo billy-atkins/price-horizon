@@ -10,8 +10,8 @@ A Goal Judgment is a reader's judgment of one goal of the design, in the version
 |---|---|---|---|---|---|
 | Goal | true | true | | text | the Name of the goal judged |
 | Wording | false | true | | text | the full Description the reader judged |
-| Outcome Only | false | true | | text | the directional judgment's answer, to [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](/specs/methodology/working-files/design-goal.md#semantic-checks) |
-| Genuine Change | false | true | | text | the answer to [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`](/specs/methodology/working-files/design-goal.md#semantic-checks) |
+| Outcome Only | false | true | | text | the directional judgment's answer, to `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]` |
+| Genuine Change | false | true | | text | the answer to `specs/methodology/rule-checks/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]` |
 | Reason | false | true | | text | the reason for the Outcome Only answer |
 
 **An answer.** Each answer is `met` or the key of a design flaw. The flaw is one the reader upheld in the same report, on that item and that question. A single finding may establish more than one failure.
@@ -22,7 +22,7 @@ A Goal Judgment is a reader's judgment of one goal of the design, in the version
 
 ### A Directional Judgment
 
-A directional judgment asks whether a part of the design states the result wanted and leaves the means to the steps. Of a goal, it is the Outcome Only answer. Of a frame part, it is the Direction of its Frame Judgment ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment)), which answers [`specs/methodology/working-files/design-document/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`](/specs/methodology/working-files/design-document/frame-part.md#semantic-checks).
+A directional judgment asks whether a part of the design states the result wanted and leaves the means to the steps. Of a goal, it is the Outcome Only answer. Of a frame part, it is the Direction of its Frame Judgment ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment)), which answers `specs/methodology/rule-checks/frame-part.md § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`.
 
 Read the commitments together. Explain what the task would lose by dropping or combining them and whether meeting them all would suffice, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) requires. Tie each reason to the wording in this version.
 

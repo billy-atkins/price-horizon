@@ -14,6 +14,8 @@ from functools import lru_cache
 from pathlib import Path
 import search
 import spec_text
+import reading
+import record_checks
 import hashlib
 import json
 
@@ -129,6 +131,25 @@ class Selection:
                 "excluded": self.excluded}
 
 
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
+def changed_check_owners(edits):
+    """Select coverage on a group or reference edit without declaring the owner's own text rewritten."""
+    affected = set()
+    for path, versions in edits.items():
+        if not path.endswith(".md"):
+            continue
+        for text, numbers in versions:
+            if path.startswith(record_checks.CHECK_DIRECTORY):
+                _, owner = record_checks.group_rule(path, text)
+                if owner:
+                    affected.add(owner)
+            else:
+                for owner, _, heading in record_checks.check_references(path, text):
+                    if any(heading.line <= n < heading.subtree_ends for n in numbers):
+                        affected.add(owner)
+    return affected
+
+
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 @audit_inputs.measured
 def judgments(root, texts, scope, base=None, comparisons=(), selection=None, support=(), repairs=()):
@@ -162,6 +183,7 @@ def judgments(root, texts, scope, base=None, comparisons=(), selection=None, sup
             prior.held[path] = old.split("\n") if old else None
             texts.before[base, path] = prior
         texts.callers = audit_comparison.script_callers(texts, base, edits, touched)
+    coverage = changed_check_owners(edits) if audit_inputs.SKILL_FORM in listed else set()
     added = {path for path, (old, _) in edits.items() if not old[0]}
     tree = spec_text.scope_tree(root)
 
@@ -287,15 +309,17 @@ def judgments(root, texts, scope, base=None, comparisons=(), selection=None, sup
                 for name in names:
                     if texts.records_alone(name):
                         continue
-                    tests = texts.readers.get(name, ()) if check == audit_inputs.SKILL_FORM else ()
                     own = full or hit(name, "alone")
-                    lost = False
-                    if check == audit_inputs.SKILL_FORM and " [Fixture: " in name:
-                        file, key = Path(unit).name, name.rpartition(" [Fixture: ")[2][:-1]
-                        lost = prior_fixtures is None or bool(prior_fixtures & {(file, key), (file, None), (None, key)})
-                    if (own or lost or name in texts.callers or audit_texts.key_of(check, name, audit_revisions.READERS if tests else None) in affected
-                            or any(hit(test) for test in tests)):
-                        with_ = audit_revisions.READERS if tests else None
+                    tests = ()
+                    support_changed = name in texts.callers
+                    if check == audit_inputs.SKILL_FORM:
+                        tests = texts.readers.get(name, ())
+                        support_changed |= name in coverage or any(hit(test) for test in tests)
+                        if " [Fixture: " in name:
+                            file, key = Path(unit).name, name.rpartition(" [Fixture: ")[2][:-1]
+                            support_changed |= prior_fixtures is None or bool(prior_fixtures & {(file, key), (file, None), (None, key)})
+                    with_ = audit_revisions.READERS if tests else None
+                    if own or support_changed or audit_texts.key_of(check, name, with_) in affected:
                         require(check, name, with_)
                         if own and check in reads_a_change:
                             require(check, name, replaced)

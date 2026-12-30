@@ -11,7 +11,7 @@ Use `python .ai/skills/manage-follow-ups/scripts/manage-follow-ups.py` from the 
 
 ### Read or check
 
-Use `--show-follow-ups [NAME]` to read the list or one named item. Run `--check-follow-ups` under `specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]`. Assess the output under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`.
+Use `--show-follow-ups [NAME]` to read the list or one named item. Run `--check-follow-ups` under `specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]`. Assess the output under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`.
 
 ### Decide what belongs on the list
 
@@ -23,7 +23,7 @@ Show the user the proposed wording and priority together, for the approval that 
 
 ### Write an approved change
 
-Use the revision printed by the read or check as `--revision REV` under `specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]`. For the first addition to a missing list use `--revision missing`. The action and the flags each operation takes:
+Use the revision printed by the read or check as `--revision REV` under `specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]`. For the first addition to a missing list use `--revision missing`. The action and the flags each operation takes:
 
 **Reference Key:** Operation \
 **Required:** Action, Also Give

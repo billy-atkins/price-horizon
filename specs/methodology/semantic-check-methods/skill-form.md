@@ -35,7 +35,7 @@ Check skill text and the comments and messages of scripts for American spelling 
 
 ### Checks and Their Citations
 
-- **The checks standing under each section.** Whether, between them, they enforce each of the section's rules, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section`](/specs/methodology/scope/rules-and-skills.md#what-covers-a-section) has them. Whether each check falls in one area, the area of the rule it enforces, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has it.
+- **The checks of each section.** Whether, between them, they enforce each of the section's rules, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section`](/specs/methodology/scope/rules-and-skills.md#what-covers-a-section) has them. Whether each check falls in one area, the area of the rule it enforces, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has it.
 - **Each place that names a check standing as a record, or an action that makes many.** Against [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check), which says which places these are and what each names.
 
 ### Reading a Test

@@ -25,16 +25,9 @@ Progressive disclosure governs when to read, not how much. Whatever is loaded is
 
 At the canon instruction a worked example illustrates, write `See example` followed by a reference to the full section lineage of that case. Refer to each distinct case separately where the instruction offers more than one. The destination follows [`specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction`](/specs/methodology/spec-style/clear-prose.md#example-introduction). When applying an unfamiliar instruction, follow its reference to the case and read the introduction before using the specimen. Browse the topic directory and its index when choosing among examples. Write the reference as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) has one written.
 
-#### Script Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** example-citation-reaches-case \
-    **Tests:** each point-of-use reference to an example names one existing case section with its own introduction \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
+`specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example`
 
 ### Example of choosing a subject and topic
 

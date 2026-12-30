@@ -4,9 +4,9 @@ import pytest
 
 from audit_set import messages, scope, spec_checks
 
-pytestmark = [pytest.mark.reads("audit-coverage.md", "harbor-moorings-section", "harbor-skipped-steps", "index-of-a-harbor-methodology",
-    "registry-of-a-mooring-skill"),
-              pytest.mark.reads("audit-index-chains.md", "index-of-specs-holding-a-methodology")]
+HARBOR_RULES = pytest.mark.reads("audit-coverage.md", "harbor-moorings-section", "harbor-skipped-steps", "index-of-a-harbor-methodology",
+    "registry-of-a-mooring-skill")
+HARBOR_INDEX = pytest.mark.reads("audit-index-chains.md", "index-of-specs-holding-a-methodology")
 TIDES, AUDITS = "specs/methodology/tides.md", "specs/methodology/semantic-check-methods/specification-reading-checks.md"
 CODE, CODE_CHECKS = "specs/methodology/code.md", "specs/methodology/code-reading-checks.md"
 HARBOUR = {"index-of-specs-holding-a-methodology": "specs/index.md", "index-of-a-harbor-methodology": "specs/methodology/index.md",
@@ -18,6 +18,8 @@ HARBOUR = {"index-of-specs-holding-a-methodology": "specs/index.md", "index-of-a
 
 
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+@HARBOR_RULES
+@HARBOR_INDEX
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-code-section",
@@ -34,6 +36,8 @@ def with_shared_steps(fixtures, skill):
 
 
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+@HARBOR_RULES
+@HARBOR_INDEX
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-code-section", "harbor-shared-steps",
@@ -43,6 +47,8 @@ def test_what_a_shared_step_reaches_counts_as_the_skills_own(fixtures):
 
 
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+@HARBOR_RULES
+@HARBOR_INDEX
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-code-section", "harbor-shared-steps",
@@ -53,6 +59,8 @@ def test_the_shared_steps_cited_whole_give_no_step_of_theirs(fixtures):
 
 
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+@HARBOR_RULES
+@HARBOR_INDEX
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("swapped, left_out, found", [
@@ -83,3 +91,61 @@ def test_the_shared_steps_cited_whole_give_no_step_of_theirs(fixtures):
 def test_a_section_no_check_or_step_reaches_is_reported(fixtures, swapped, left_out, found):
     placed = {k: p for k, p in HARBOUR.items() if p not in swapped.values() and k != left_out}
     assert messages(spec_checks.coverage_findings(scope(fixtures, dict(placed, **swapped)))) == found
+
+
+SHOAL = "specs/methodology/shoal.md"
+GROUP = "specs/methodology/rule-checks/shoal.md"
+OWNER = SHOAL + " § Shoal"
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.parametrize("key,group", [
+    pytest.param("shoal-direct", "group-valid", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-valid")),
+    pytest.param("shoal-late", "group-valid", marks=pytest.mark.reads("rule-checks.md", "shoal-late", "group-valid")),
+    pytest.param("shoal-direct", "group-both-types", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-both-types")),
+])
+def test_only_the_direct_owner_is_covered(fixtures, key, group):
+    import record_checks
+    files = {SHOAL: fixtures[key], GROUP: fixtures[group]}
+    problems = []
+    assert record_checks.check_owners(files, problems) == {OWNER}
+    assert not problems
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.parametrize("reference,group", [
+    pytest.param("shoal-absent", "group-valid", marks=pytest.mark.reads("rule-checks.md", "shoal-absent", "group-valid")),
+    pytest.param("shoal-direct", None, marks=pytest.mark.reads("rule-checks.md", "shoal-direct")),
+    pytest.param("shoal-direct", "group-empty", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-empty")),
+    pytest.param("shoal-direct", "group-wrong", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-wrong")),
+    pytest.param("shoal-repeated", "group-valid", marks=pytest.mark.reads("rule-checks.md", "shoal-repeated", "group-valid")),
+    pytest.param("shoal-shared", "group-valid", marks=pytest.mark.reads("rule-checks.md", "shoal-shared", "group-valid")),
+    pytest.param("shoal-missing", "group-valid", marks=pytest.mark.reads("rule-checks.md", "shoal-missing", "group-valid")),
+    pytest.param("shoal-direct", "group-sections", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-sections")),
+    pytest.param("shoal-direct", "group-names", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-names")),
+    pytest.param("shoal-direct", "group-nested-name", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-nested-name")),
+    pytest.param("shoal-direct", "group-orphan", marks=pytest.mark.reads("rule-checks.md", "shoal-direct", "group-orphan")),
+    pytest.param("shoal-empty", "group-valid", marks=pytest.mark.reads("rule-checks.md", "shoal-empty", "group-valid")),
+])
+def test_ownership_errors_are_reported(fixtures, reference, group):
+    import record_checks
+    problems = []
+    files = {SHOAL: fixtures[reference]}
+    if group:
+        files[GROUP] = fixtures[group]
+    record_checks.check_owners(files, problems)
+    assert problems
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("rule-checks.md", "coast-single")
+def test_a_missing_catalog_does_not_hide_an_unresolved_group(fixtures):
+    problems = messages(spec_checks.coverage_findings(scope(fixtures, {"coast-single": "specs/AGENTS.md"})))
+    assert any("specification reading checks are missing" in problem for problem in problems)
+    assert any("agree uniquely" in problem and GROUP in problem for problem in problems)

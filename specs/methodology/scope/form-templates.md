@@ -9,16 +9,9 @@ A form template holds a form's parts for the step that fills it. The form is the
 
 A skill keeps its form templates among its instruction files ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)). A form template in the core canon is a file unit of its own ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)).
 
-### Script Checks
+### Check Reference
 
-**Records:**
-  - **Name:** form-template-in-its-form \
-    **Tests:** each form template, a skill's and the core canon's, cites a section in its first placeholder. That section holds the form's table of parts, keyed by `Part`, `Section` or `Field`. Each heading the form template lays out, outside a fence, is the heading of a part that table gives. Where the table gives no heading of that level, the section's words name it. Where the table gives fields, each field under the title is one of them. The parts stand in the table's order. Each field the form template lays out, with a placeholder citing a record type's section, is a field that type declares. The fields stand in the type's order \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
+`specs/methodology/rule-checks/form-templates.md § Form Templates`
 
 ### Example of replacing a placeholder
 

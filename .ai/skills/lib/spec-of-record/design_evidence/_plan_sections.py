@@ -45,7 +45,7 @@ STARTED_BY = {"review": "--check-design", "approval": "--stamp-validation"}  # e
 VALIDATION_RUNNING = "a validation of this design is running"
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def unrecorded_attempts(design):
     """-> (whether another process is validating the design now, [what to say of each action that started a validation
     which ended before its entry was written]). A validation holds the turn while it runs, so an attempt standing while

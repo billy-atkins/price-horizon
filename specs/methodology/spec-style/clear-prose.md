@@ -177,16 +177,9 @@ Every worked example in the canon stands in a section of its own, whether it sit
 | Warning Sign | false | where Purpose is `Issue to recognize` | | text | what the reader can observe going wrong |
 | Consequence | false | where Purpose is `Issue to recognize` | | text | what follows from the fault |
 
-#### Script Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** example-opens-with-introduction \
-    **Tests:** each worked example in the canon stands under a heading of its own opening with `Example of`, and starts with one introduction of its own in the declared form, before its specimen \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
+`specs/methodology/rule-checks/example-introduction.md § Example Introduction`
 
 ### Example of describing how a job orders records
 

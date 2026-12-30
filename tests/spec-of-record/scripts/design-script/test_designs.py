@@ -382,7 +382,7 @@ def test_audit_choice_counts_only_the_files_the_design_changed(fixtures, work, m
     assert "Changed:\n- documentation: 1 file\nRequired: documentation" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @pytest.mark.reads("design-script-designs.md", "canon-design-targeting-the-index")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--show-audit-choice")
@@ -753,7 +753,7 @@ def test_design_in_no_plans_folder_is_not_stamped_and_not_written(fixtures, work
     assert "it stands in no plans folder" in refused_stamp(monkeypatch, capsys, root, at) and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 @pytest.mark.reads("design-script-designs.md", "ferry-design-with-renamed-timetable")
 @pytest.mark.parametrize("key, refused", [
     pytest.param("review-taken-up-settling-another-finding", False,

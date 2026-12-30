@@ -5,7 +5,7 @@
 
 | File | Description |
 |---|---|
-| `parts-of-a-checks-report.md` | The parts of a check's report, when each is required and what it holds. How research records a change comparison, the questions it raises and what becomes of interrupted questions. How an audit's triage carries the run's observations and names its findings, and the script checks held to a report. |
+| `parts-of-a-checks-report.md` | The parts of a check's report, when each is required and what it holds. How research records a change comparison, the questions it raises and what becomes of interrupted questions. How an audit's triage carries the run's observations and names its findings, and where to find the script checks on a report. |
 | `who-writes-each-part.md` | Who writes and checks each part of a report, how the cold agent's work is preserved and the workflow a report moves through, an unsuccessful pass proving fixes among its states. |
 | `what-the-design-script-checks.md` | What the design script checks of a report against the files, what no check decides, and the traces owed at review time. How it reads older reports and checks the answers to a diagnosis, the steps in place at a change of frame and the outstanding issues a self-review must address. How it runs a search again, telling navigation from evidence, which files no search reads, and what it keeps at approval. How it checks comparisons and answers across reports, tells the writer of a report what it lacks and shows the builder what is new since the research. |
 | `reviewer-reading.md` | A cold reviewer's reading. |

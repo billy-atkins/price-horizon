@@ -16,7 +16,7 @@ def test_a_parser_option_includes_the_dispatch_called_beside_the_parser(work, fi
     assert selection.current >= {4, 5, 6, 7, 10, 11, 14, 15}
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads("audit-run.md", "tide-construct-readings")

@@ -120,18 +120,9 @@ In a language with block comments only, each annotation is a block comment of it
 
 **Naming the canon.** In a registered skill's scripts, the code the skills share and the tests' code, a spec annotation is the one place the canon is named. No other comment and no docstring names a section of the canon by a section sign. None names a file of the canon by its path or its file name. A name in prose beside the code is read by no check, so when the canon changes, nothing points at it. An annotation is checked as a reference in a spec is.
 
-#### Script Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** canon-named-only-in-an-annotation \
-    **Tests:** no comment and no docstring of a registered skill's scripts, of the code the skills share or of the tests' code names the canon on a line that is not a spec annotation, as [`§ Writing a Reference § Citing From Code`](#citing-from-code) has code name a spec by an annotation alone. Naming the canon is naming a section of it by a section sign, or a file of it by its path or its file name. A comment is what Python's tokenizer finds to be one, after code on its line or on a line of its own. A docstring is what Python's parser finds to be one \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
+`specs/methodology/rule-checks/citing-from-code.md § Citing From Code`
 
 #### Example of writing spec annotations in code
 

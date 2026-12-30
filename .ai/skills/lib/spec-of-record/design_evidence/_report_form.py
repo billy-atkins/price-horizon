@@ -25,7 +25,7 @@ import layout
 import re
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def form_problems(rep, ctx, types, parts):
     """-> [(rule, message)]: a report out of the form the canon gives a report: its title, its parts in their order
     and those its kind and its settling require, its Reading's and its Settlement's fields, and each record of the type
@@ -252,7 +252,7 @@ def form_problems(rep, ctx, types, parts):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
 def layout_problems(rep, root, taken_up=frozenset()):
     """-> [(rule, message)]: the report laid out otherwise than the canon's rules of a block of fields and of blank
     lines have a block of fields laid out, each line taken_up gives passed over."""
@@ -261,7 +261,7 @@ def layout_problems(rep, root, taken_up=frozenset()):
             if line - 1 not in taken_up]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
 def settled_problems(rep, ctx):
     """-> [(rule, message)]: a Finding settled by no Settlement, or by more than one."""
     times = collections.Counter(k for s in rep["settlements"] for k in design_judgments.settled_findings(s))
@@ -279,8 +279,8 @@ JUDGED_FINDING = re.compile(r"^- \*\*(.+?)\.\*\* ", re.M)
 SCRIPT_FINDING = re.compile(r"^- (`[^`]+` (?:\[[^\]]*\]|[^\[\n])*?): ", re.M)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 def triage_read(rep):
     """Identify exactly one audit report across all current and historical report directories."""
     names = "|".join(re.escape(name) for name in sorted({*design_forms.AUDIT_SKILLS.values(), *design_forms.HISTORICAL_TRIAGES}))
@@ -296,8 +296,8 @@ def triage_read(rep):
     return runs[0]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def triaged_report(root, rep, run):
     path = triage_read(rep)
     if run.path and path != run.path:
@@ -306,7 +306,7 @@ def triaged_report(root, rep, run):
     return design_plan.audit_destination(root, skill, path)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 def audit_finding_problems(rep, audit, run, text):
     """-> [message]: a finding of an audit run's report no Finding of its triage names among its Audit Findings, and
     a name there that no finding of the run bears. The code audit's findings are its Check Evidence Records' alone,

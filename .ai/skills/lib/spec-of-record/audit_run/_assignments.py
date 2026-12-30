@@ -6,6 +6,7 @@ import audit_selection
 import design_evidence
 import constructs
 from pathlib import Path
+import record_checks
 import search
 import hashlib
 
@@ -61,7 +62,7 @@ def save_delivery(path, pieces, revision, record):
     path.with_suffix(".receipt").write_text(record["receipt"], encoding="ascii")
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @audit_selection.measured
 def read_piece(root, share, number):
     """Seek directly to one prepared piece. Every part belongs to the same immutable delivery."""
@@ -173,6 +174,16 @@ def delivery(texts, data, record, held, descriptive=False, plan=None):
             change = audit_evidence.comparison(texts, check, unit, place, revision, audit_selection.role_of(place))
         said = "%s, %s, unit `%s`: %s" % (
             j, check, unit, taken(judged, unit, audit_selection.role_of(place), reading.current if reading else None))
+        if " § " in unit and not unit.endswith("]"):
+            reference = unit + " § " + record_checks.CHECK_REFERENCE
+            path = design_evidence.unit_file(unit)
+            if reference in texts.units_of(path):
+                said += "; check reference " + taken(judged, reference, "alone")
+                if check.split(" [", 1)[0] == audit_selection.SKILL_FORM and not place:
+                    body = "\n".join(texts.lines(path))
+                    for owner, group, _ in record_checks.check_references(path, body):
+                        if owner == unit and group:
+                            said += "; checks " + taken(judged, group, "rule")
         if plan:
             for citation in plan.annotations(record["judgments"][j][0]):
                 address = taken(judged, citation, "rule")

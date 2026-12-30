@@ -4,7 +4,7 @@ import design_evidence
 from . import _review_launches as design_review_launches
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def agreement_stands(design, text, entries, changes, recorded):
     # Use only after replay has cleared material changes and invalidations.
     prior, separator, decision = recorded.partition("+")

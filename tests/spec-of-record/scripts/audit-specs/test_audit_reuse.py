@@ -249,7 +249,7 @@ def findings(root, report=REPORT):
     return (root / report).read_text(encoding="utf-8").split("## Findings")[1].split("## ")[0]
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -283,7 +283,7 @@ def test_an_answer_counts_for_each_judgment_on_its_texts_and_the_reports_counts_
             "  - covered by the answers on their parts: 0\n  - unanswered: 2\n") in report
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "audit-report-accounts-for-every-judgment")
 @pytest.mark.reads(*READS)

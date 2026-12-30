@@ -11,9 +11,9 @@ import spec_text
 import hashlib
 import re
 
-PLACES_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]"
-QUOTED_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]"
-COLD_PARTS_KEPT = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]"
+PLACES_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]"
+QUOTED_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]"
+COLD_PARTS_KEPT = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]"
 
 
 def part_texts(text):
@@ -71,7 +71,7 @@ def cold_lines(rep, kind):
     return frozenset(out)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def unmatched_cold_parts(texts):
     """-> [(rule, message)]: each part of a report taken up that no longer matches the fingerprint its Hand-back holds
     of it, changed or removed since the take-up, a review's Searches matched over the lines its fingerprint covers, so

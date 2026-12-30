@@ -127,7 +127,7 @@ def test_a_file_cited_whole_is_read_by_the_parts_saying_what_the_passage_says_an
                if " § " in name and span)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -194,7 +194,7 @@ def further_named(work, fixtures):
     return root, base
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -206,7 +206,7 @@ def test_a_later_run_of_the_same_change_lists_what_a_kept_further_line_names(wor
     assert sorted(later.data["judgments"]) == sorted(KEY + unit for unit in (SPRING, NEAP))
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")
@@ -230,7 +230,7 @@ def refused_over_the_neaps(work, fixtures, answers):
     return line
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -247,7 +247,7 @@ def test_a_line_naming_what_its_share_does_not_hold_is_refused_and_lists_nothing
     assert refusal in refused_over_the_neaps(work, fixtures, answers)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -263,7 +263,7 @@ def test_a_further_search_out_of_its_form_is_refused_and_lists_nothing(work, fix
     assert refusal in refused_over_the_neaps(work, fixtures, answers)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)

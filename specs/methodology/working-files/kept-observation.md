@@ -37,14 +37,6 @@ The triages the user gives a kept observation, held by its record:
 | folded in | the user takes it into the design, by the steer its Route names |
 | handed on | the user hands it on, to the design or the follow-up its Route names |
 
-### Script Checks
+### Check Reference
 
-**Records:**
-  - **Name:** kept-observations-in-their-form \
-    **Tests:** each record of a design's Kept Observations takes the form [`§ Kept Observation`](#kept-observation) gives it. Its Source names a Finding of a report in the design's folder or an Entry of the design's log \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-form`, `--check-design`, `--stamp-validation`, `--log-entry`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-form`, `--check-design`, `--stamp-validation`, `--log-entry`
+`specs/methodology/rule-checks/kept-observation.md § Kept Observation`

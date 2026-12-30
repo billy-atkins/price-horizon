@@ -4,9 +4,9 @@ Each design document is a file of its own, one per change taken through the Desi
 
 A design document is the plan for its change, the plan [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines. The user's approval of the plan covers the design's goals, its frame and its steps. It does not cover the text or code the apply writes. No audit reads a design ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)).
 
-A design's frame, its steps' Objectives and its Drafts state what the design changes. Each cites the canon's home for a rule it relies on and leaves as it is. None states that rule again. An Approach principle relying on such a rule cites it where the principle uses it. The principle shows how the rule supports its conclusion for each materially different case. The frame distinguishes the cases where a condition changes the conclusion. [`§ Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`](#semantic-checks) judges this before the frame is presented and at review.
+A design's frame, its steps' Objectives and its Drafts state what the design changes. Each cites the canon's home for a rule it relies on and leaves as it is. None states that rule again. An Approach principle relying on such a rule cites it where the principle uses it. The principle shows how the rule supports its conclusion for each materially different case. The frame distinguishes the cases where a condition changes the conclusion. `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]` judges this before the frame is presented and at review.
 
-A design's Problem and its frame's Scope leave out nothing the user asks for in the words its Source and its steers quote. Where the user said all, every or everywhere, the Scope's cases bound a kind of place. The Scope's research method then says how the places were found, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has the Searches find them. [`§ Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`](#semantic-checks) judges this as the frame is presented and at review.
+A design's Problem and its frame's Scope leave out nothing the user asks for in the words its Source and its steers quote. Where the user said all, every or everywhere, the Scope's cases bound a kind of place. The Scope's research method then says how the places were found, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has the Searches find them. `specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]` judges this as the frame is presented and at review.
 
 A design opens with a level-one heading, `Design Document`, whose section holds the design's fields ([`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields)). The design's sections follow as level-two headings. A design's parts, in the order it holds them:
 
@@ -88,43 +88,6 @@ Every reading of a design's references reads the files this section gives, the d
 | "any other part" | false | false | the files as they stand |
 | "any other part" | false | true | the files as the last commit held them |
 
-### Semantic Checks
+### Check Reference
 
-**Records:**
-  - **Name:** plan-cites-what-it-keeps \
-    **Tests:** a design's frame, its steps' Objectives and its Drafts cite the canon's home for each rule they rely on and leave as it is, and never state it again, as this section has the design cite it. A restatement is judged as [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) judges one, a Draft's copy of the place it stands for aside. Each Approach principle relying on such a rule shows how the rule supports its conclusion, and the frame distinguishes its cases, as this section has them do \
-    **Reads:**
-      - `canon-specs`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Frame the change
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Write the design
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per design document
-
-  - **Name:** out-of-scope-item-bounded \
-    **Tests:** each item of a design's Out of Scope is something the design's own words could be read to include, and is of one of the kinds this section's Out of Scope row gives an item. It names where it goes only where that row has an item name it \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per Out of Scope item
-
-  - **Name:** problem-holds-what-the-user-asked \
-    **Tests:** a design's Problem and its frame's Scope leave out nothing asked for in the user's words, which its Source and its Steering Decisions quote. Where those words say all, every or everywhere, the Scope's cases and its research method hold what this section has them hold then \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Frame the change
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Write the design
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per design document
+`specs/methodology/rule-checks/parts-of-a-design-document.md § Parts of a Design Document`

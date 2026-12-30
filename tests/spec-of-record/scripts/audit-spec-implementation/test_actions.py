@@ -162,7 +162,7 @@ def test_existing_code_assignment_survives_a_second_request(auditor, work, capsy
     assert path.read_text(encoding="utf-8") == fixtures["quay-assignment-pytest"]
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 @pytest.mark.action("--check-report")
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
@@ -314,7 +314,7 @@ def test_a_targeted_code_run_leaves_a_full_audit_the_units_standing_as_it_read_t
     assert {unit.split(":")[0] for unit in assignment["judgments"]["Terms defined"]} == {"code/bird.py"}
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 @pytest.mark.action("--check-report", "--prepare-assignment")
 @pytest.mark.reports("--check-report", "audit-report-matches-assignment")
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function", "heron-class")

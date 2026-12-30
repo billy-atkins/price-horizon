@@ -48,7 +48,7 @@ ONE_PLACE = {(design_what_paths.COMPARISONS, "Area"), ("Questions for Reading", 
              ("Settlements", design_report_fields.CONFIRMED_BY)}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def read_report(text):
     """-> a check's report as its form reads it: {"in_form", "title" {field: (value, 0-based line)}, "parts"
     [(part, 0-based line)], "blocks" {part: [field]}, "raw" {plural: records as the one reader gives them}, "records"
@@ -95,7 +95,7 @@ def read_report(text):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 def places_problems(rep, types, taken_up=frozenset()):
     """-> [(rule, message)]: each value holding places in a report out of the form the canon gives a report, a list
     of Spec of Record addresses with their paths, one to an item, or one such address alone; `none` where its field holds it; a

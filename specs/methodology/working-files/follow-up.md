@@ -55,26 +55,6 @@ Close each Markdown code fence within the entry that opens it. An unclosed fence
 
 A check leaves the file unchanged. It reports each offending place, the rule the place breaks and what would satisfy the rule. A change succeeds only when the whole result conforms, including any approved corrections. No unrelated entry changes. A refusal, failure or change to the file since approval leaves the current file intact.
 
-### Script Checks
+### Check Reference
 
-**Records:**
-  - **Name:** follow-up-file-valid \
-    **Tests:** the whole document conforms to the format in [`§ A Follow-up`](#a-follow-up). \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) `--check-follow-ups`
-      - [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) `--add-follow-up`
-      - [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) `--update-follow-up`
-      - [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) `--delete-follow-up`
-
-  - **Name:** follow-up-change-valid \
-    **Tests:** a proposed write changes only the selected entries and approved repairs according to [`§ A Follow-up`](#a-follow-up). \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) `--add-follow-up`
-      - [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) `--update-follow-up`
-      - [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) `--delete-follow-up`
+`specs/methodology/rule-checks/follow-up.md § A Follow-up`
