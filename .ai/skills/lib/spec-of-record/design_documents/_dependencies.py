@@ -272,16 +272,10 @@ def with_status(text, status):
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def free_design(value):
-    """--free-design DESIGN: frees the design of each finished or gone design its Depends On Designs names, read from
-    the plans folders as they stand, writing that design alone, once: it removes each such name; where the user's
-    agreement to its goals stands in its log in its current major version, it appends the `design-reassessment`
-    entry, its Cause a changed foundation naming each design it was freed from and whether that design finished or
-    is gone; where no such agreement stands and its history has started, it appends the `dependencies-cleared` entry
-    naming them; and where the design then stood approved or applying, it moves its Status to in-progress and appends the
-    `entered` entry of that move, its Reason freed. A design whose own Status is no state is refused, writing nothing,
-    until the user names its state. A complete or an abandoned design, one naming no finished or gone design and one
-    standing in no plans folder are left as they stand; -> 0, 1 where the design stands in no plans folder or its
-    Status is no state, 2 where it is not found."""
+    """--free-design DESIGN: release the named design from finished or gone dependencies.
+    Apply the status and log changes specified by Freeing a Design to that design alone.
+    Return 0 on success, 1 for a path outside the plans folders or an invalid status,
+    and 2 if the design is missing."""
     design = design_evidence.design_file(value)
     if design is None:
         return 2
@@ -303,15 +297,16 @@ def free_design(value):
         return 0
     kept = [d for d, reading in names if reading == design_evidence.UNFINISHED_NAME]
     m = re.search(r"^\*\*%s:\*\*[ \t]*(.*?)([ \t]*\\)?[ \t]*$" % design_evidence.DEPENDS_ON, text, re.M)
-    text = text[:m.start()] + "**%s:** %s%s" % (design_evidence.DEPENDS_ON, "; ".join(kept) or "none", m.group(2) or "") + text[m.end():]
-    print("freed of %s; its Depends On Designs now %s" % ("; ".join("%s, %s" % c for c in changed), "; ".join(kept) or "none"))
+    remaining = "; ".join(kept) or "none"
+    text = text[:m.start()] + "**%s:** %s%s" % (design_evidence.DEPENDS_ON, remaining, m.group(2) or "") + text[m.end():]
+    print("freed of %s; its Depends On Designs now %s" % ("; ".join("%s, %s" % c for c in changed), remaining))
     entries = design_evidence.log_entries(text)
     if not design_evidence.agreed_before(entries, len(entries)):
         if any(k == design_evidence.HISTORY for k, _, _ in entries):
             text, block = design_with_entry.with_entry(text, "dependencies-cleared", design_questions.activity_fields(design.stem, [d for d, _ in changed]))
             print(block)
         else:
-            print("its goals are not agreed in its current major version, so no entry is appended: its work goes on from its Problem\n")
+            print("its goals are not agreed in its current major version, so no entry is appended: its work goes on from its Purpose\n")
         design_with_entry.write_design(design, raw, text)
         return 0
     cause = "%s: %s" % (design_evidence.CHANGED_FOUNDATION, "; ".join("%s %s" % c for c in changed))

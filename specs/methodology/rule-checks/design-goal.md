@@ -6,7 +6,7 @@
 
 **Records:**
   - **Name:** goal-states-an-outcome \
-    **Tests:** each goal states the result the user needs across ways to deliver it, with a particular means required only where the governing section lets a tool or method into a goal \
+    **Tests:** the Name and Description each state the required outcome and neither rules out another way to meet the user's need within the user's constraints \
     **Reads:**
       - `working-files`
 

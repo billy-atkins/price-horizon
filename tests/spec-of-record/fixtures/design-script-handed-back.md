@@ -92,7 +92,7 @@
       ```
 
   - **Fixture:** review-handed-back-quoting-the-guide \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its one Finding quoting a sentence of the guide's section The Ferry and a run of words of the design's section The Problem, each beside the place holding it \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its one Finding quoting a sentence of the guide's section The Ferry and a run of words of the design's Purpose section, each beside the place holding it \
     **Snippet:**
 
       ```markdown
@@ -163,12 +163,12 @@
               **Places:**
                 - `docs/guide.md § The Ferry`
 
-            - **Description:** The design's problem names no season either. \
+            - **Description:** The design's purpose names no season either. \
               **Quoted Words:**
                 - "names the ferry without saying when it runs"
 
               **Places:**
-                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § The Problem`
+                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Purpose`
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
@@ -177,7 +177,7 @@
       ```
 
   - **Fixture:** review-handed-back-reading-a-first-version \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 0.1.0, its one Finding quoting a run of words of the design's section The Problem \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 0.1.0, its one Finding quoting a run of words of the design's Purpose section \
     **Snippet:**
 
       ```markdown
@@ -241,12 +241,12 @@
 
           **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
           **Evidence:**
-            - **Description:** The design's problem names no season either. \
+            - **Description:** The design's purpose names no season either. \
               **Quoted Words:**
                 - "names the ferry without saying when it runs"
 
               **Places:**
-                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § The Problem`
+                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Purpose`
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**

@@ -65,7 +65,7 @@
       ````
 
   - **Fixture:** drafting-headed-guide \
-    **Holds:** a design excerpt whose Problem refers to The Ferry and whose Draft holds a fixture file, the Snippet of its one fixture holding a Test Fixtures heading, an invented heading and a reference to it \
+    **Holds:** a design excerpt whose Purpose refers to The Ferry and whose Draft holds a fixture file, the Snippet of its one fixture holding a Test Fixtures heading, an invented heading and a reference to it \
     **Snippet:**
 
       `````markdown
@@ -73,7 +73,7 @@
 
       **Name:** ferry-times-in-the-guide
 
-      ## The Problem
+      ## Purpose
 
       See `docs/guide.md § The Ferry`.
 
@@ -256,6 +256,47 @@
             The ferry leaves from the north quay.
             ```
       ````
+
+  - **Fixture:** draft-quoting-a-goal \
+    **Holds:** a step excerpt with a goal reference inside a sample fixture and a reference to a different goal in the enclosing step \
+    **Snippet:**
+
+      ~~~~~markdown
+      **Drafts:**
+        - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+          **Snippet:**
+
+            ````markdown
+            ## Test Fixtures
+
+            **Records:**
+              - **Fixture:** winter-crossing \
+                **Holds:** a reference to a winter crossing \
+                **Snippet:**
+
+                  ```markdown
+                  See `§ Design Goals [Name: winter-crossing]`.
+                  ```
+            ````
+
+      **Objectives:**
+        - **Name:** useful-crossing-times \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Upholds Frame Outcomes:**
+            - crossing-planned-from-the-guide
+
+          **State:** The guide gives the times required by `§ Design Goals [Name: guide-says-when-the-ferry-runs]`.
+      ~~~~~
+
+  - **Fixture:** frame-citing-a-missing-goal \
+    **Holds:** frame prose naming an extra goal \
+    **Snippet:**
+
+      ```markdown
+      The sweep also covered `§ Design Goals [Name: summer-crossing]`.
+      ```
 
   - **Fixture:** quay-example \
     **Holds:** a headed collection with a sample quay record inside the only snippet \

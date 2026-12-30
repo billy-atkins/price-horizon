@@ -30,7 +30,7 @@ Whether the evidence supports an answer takes a reader. So does whether a reason
 
 The script compares the design's goals with the goals an earlier review read, by their Names and complete Descriptions. It compares the design's frame parts with the ones the review read in the same way, apart from the goals. Which comparison is available is decided by the questions:
 - **Same major version?** Whether the review read the design's current major version.
-- **The goals changed since?** Whether a set of steers has changed the goals since the version the review read. A change of goals can rebuild their frame, so it reaches both comparisons.
+- **The goals changed since?** Whether a set of steers since the version reviewed includes `the goals` in Changes under [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision). That decision reaches both comparisons.
 - **The frame changed since?** Whether a set of steers has changed the Scope, the Approach or the Frame Outcomes since that version.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
