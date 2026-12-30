@@ -1,7 +1,9 @@
 """Pack, answer and join an audit of the tide guide."""
+import json
 import pytest
 from audit_set import audit_run, entry_script, project, spec_text
 import audit_selection
+import design_evidence
 from audit_set import (
     ALL, CHECKS, GUIDE, KEY, LIMITS, METHOD, NEAP, OVER_GUIDE, READS, REPORT, RULE, SPRING, STYLE, answer,
     committed, ended, keys, started, tides,
@@ -187,6 +189,35 @@ def test_an_answer_is_good_no_longer_once_its_unit_its_method_or_its_enforced_ru
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", ALL, "tide-answers-search-as-pairs")
+def test_a_search_given_as_pairs_leaves_its_check_unanswered(work, fixtures):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share, fixtures[ALL].rstrip() + "\n" + fixtures["tide-answers-search-as-pairs"])
+    assert run.join() == []
+    assert sorted(run.data["unanswered"]) == keys([share])
+    assert any("each search must be an object" in reason for reason in run.data["refused"])
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-uppercase-exception")
+def test_a_satisfied_line_with_an_uppercase_key_credits_no_judgment(work, fixtures):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share, fixtures["tide-answers-uppercase-exception"])
+    assert run.join() == []
+    assert sorted(run.data["unanswered"]) == keys([share])
+    assert "refused line" in run.data["unanswered"][KEY + NEAP]["why"]
+    assert any("keys must be lowercase" in reason for reason in run.data["refused"])
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
+@pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-outside-their-form")
 def test_a_line_outside_the_answers_form_is_refused_and_its_judgment_left_owed(work, fixtures):
     root = tides(work, fixtures)
@@ -195,6 +226,8 @@ def test_a_line_outside_the_answers_form_is_refused_and_its_judgment_left_owed(w
     (after,) = run.join()
     assert len(run.data["refused"]) == 6 and all(share["answers"] + " line" in line for line in run.data["refused"])
     assert keys([after]) == sorted([KEY + NEAP, KEY + SPRING]) and after["pass"] == 2
+    rejected = share["judgments"]["J3"][0]
+    assert "refused line 4" in run.data["unanswered"][rejected]["why"]
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
@@ -220,13 +253,39 @@ def test_a_report_counts_the_answers_refused(work, fixtures):
 @pytest.mark.passes("--join-answers", "audit-report-accounts-for-every-judgment")
 @pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-finding-and-observation")
+@pytest.mark.reads("design-script-settled.md", "audit-messages-quoting-fences")
+def test_quoted_fences_do_not_move_findings_between_sections(work, fixtures, monkeypatch):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share, fixtures["tide-answers-finding-and-observation"])
+    messages = json.loads(fixtures["audit-messages-quoting-fences"])
+
+    def diagnostics(root, warned):
+        warned.append(messages["warning"])
+        return [messages["finding"]]
+
+    monkeypatch.setattr(run, "finding", lambda key: messages["basis"])
+    monkeypatch.setattr(audit_selection, "report_checks", diagnostics)
+    assert run.join() == []
+    report = (root / REPORT).read_text(encoding="utf-8")
+    assert "      ~~~python" in design_evidence.section(report, "Findings")
+    assert "      ~~~\n" in design_evidence.section(report, "Script Checks")
+    assert "observation-1" in design_evidence.section(report, "Review Observations")
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers", "audit-report-accounts-for-every-judgment")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-finding-and-observation")
 def test_a_report_holds_each_finding_and_each_observation_as_a_record(work, fixtures):
     root = tides(work, fixtures)
     run, (share,) = started(root)
     answer(root, share, fixtures["tide-answers-finding-and-observation"])
     assert run.join() == []
     report = (root / REPORT).read_text(encoding="utf-8")
-    assert "- **%s.** The rule names no time zone." % (KEY + RULE) in report.split("## Findings")[1].split("## ")[0]
+    items = report.split("## Findings")[1].split("## ")[0].strip().splitlines()
+    assert items == ["- **%s.** The rule names no time zone." % (KEY + RULE)]
     observed = report.split("## Review Observations")[1].split("## ")[0]
     assert "  - **Finding:** observation-1 \\\n    **Verdict:** review observation \\\n    **Description:** The guide never names the harbor. \\\n" in observed
 
