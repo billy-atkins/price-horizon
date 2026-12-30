@@ -137,7 +137,7 @@ Confirm that the run's maps and its brief are the only files the survey wrote. R
 
 Take in the answer under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. A no ends the survey and leaves the brief available for a later design.
 
-On yes, give `design-specs` the generated `name`, `brief` and `problem` as the design name, brief the design refers to and text of `## The Problem`. Follow `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` for that reference. Use the application specifications' scope. Quote the user's answer as Source. In this step, verify that the scope and Source reflect that agreement and the design addresses the uncovered shared work under `§ Workflow § Write the brief`.
+On yes, give `design-specs` the generated `name`, `brief` and `purpose` as the design name, brief the design refers to and text of `## Purpose`. Follow `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` for that reference. Use the application specifications' scope. Quote the user's answer as Source. In this step, verify that the scope and Source reflect that agreement and the design addresses the uncovered shared work under `§ Workflow § Write the brief`.
 
 A survey lead alone decides neither a capability nor the need for an engineer's decision.
 

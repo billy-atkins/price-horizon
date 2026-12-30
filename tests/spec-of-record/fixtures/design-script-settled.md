@@ -329,7 +329,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3361,7 +3361,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3483,9 +3483,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:5687f03b9dbabfb5
+      **Validated:** 2026-01-01T00:00:00Z sha256:2ce083cf0ab25b36
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4906,7 +4906,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5026,7 +5026,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5146,7 +5146,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5259,7 +5259,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 

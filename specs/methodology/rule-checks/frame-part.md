@@ -6,7 +6,7 @@
 
 **Records:**
   - **Name:** frame-part-leaves-the-means-to-the-steps \
-    **Tests:** each frame part describes a situation, a constraint or a property whose meaning survives a different way of meeting the user's need. A means prescribed in the part is justified by the result or constraint that replacing it would lose, as the governing section has the frame leave each means to the steps \
+    **Tests:** the Name and Description each admit every way to meet the user's need under the same constraints. Neither prescribes how to meet it \
     **Reads:**
       - `working-files`
 

@@ -30,8 +30,8 @@
 
     **Unit:** per Out of Scope item
 
-  - **Name:** problem-holds-what-the-user-asked \
-    **Tests:** a design's Problem and its frame's Scope leave out nothing asked for in the user's words, which its Source and its Steering Decisions quote. Where those words say all, every or everywhere, the Scope's cases and its research method hold what the governing section has them hold then \
+  - **Name:** purpose-holds-what-the-user-asked \
+    **Tests:** a design's Purpose and its frame's Scope account for every intended benefit and leave out nothing asked for in the user's words, which its Source and its Steering Decisions quote. Where those words say all, every or everywhere, the Scope's cases and its research method hold what the governing section has them hold then \
     **Reads:**
       - `working-files`
 

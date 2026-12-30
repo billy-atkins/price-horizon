@@ -92,6 +92,8 @@ def review_text(text, stage=None):
     return text
 
 
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def review_basis(text, stage):
     parts = design_proposal_decisions.proposal_sections(text, include_frame=True)
     digest = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
