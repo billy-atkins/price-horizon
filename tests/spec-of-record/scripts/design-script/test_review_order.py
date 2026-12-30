@@ -339,6 +339,40 @@ def test_fixes_accepted_as_good_enough_stand_until_the_work_moves_on(fixtures, w
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
+@reading_the_applied_work
+@pytest.mark.reads("search-corpus-code.md", "partial-declaration")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
+def test_a_report_in_the_plans_form_is_told_so_before_a_file_whose_units_cannot_be_read(fixtures, work, monkeypatch, capsys):
+    root = applied(work, fixtures)
+    project(work, fixtures, {"partial-declaration": "src/sample.ts", "ferry-self-review-report": SELF})
+    dd.write_report_stamp(root / SELF, "2026-01-01T00:00:00Z sha256:" + "0" * 16)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: pytest.fail("ran tests over a report out of its form"))
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
+    out = capsys.readouterr().out
+    assert 0 < out.find("has no Delivery Record naming a place") < out.find("src/sample.ts: cannot verify enclosing units")
+    assert dd.report_stamp((root / SELF).read_text(encoding="utf-8")) is None
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
+@reading_the_applied_work
+def test_a_sound_report_is_refused_where_the_units_of_the_work_cannot_be_read(fixtures, work, monkeypatch, capsys):
+    root = applied(work, fixtures)
+
+    def unread(*args):
+        raise ValueError("docs/guide.md: cannot verify enclosing units")
+    monkeypatch.setattr(design_documents_stamped_digests, "stamped_digests", unread)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: pytest.fail("ran tests over work whose units cannot be read"))
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
+    out = capsys.readouterr().out
+    assert "docs/guide.md: cannot verify enclosing units" in out and "1 problem\n" in out
+    assert dd.report_stamp((root / SELF).read_text(encoding="utf-8")) is None
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
 @reading_the_applied_work
