@@ -3035,6 +3035,53 @@
               **Search Evidence:** none
       ```
 
+  - **Fixture:** ferry-search-at-linked-crossing \
+    **Holds:** research on the ferry citing the row returned by a search for north quay, keyed by the winter timetable's path \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:** none
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-quay-by-terms \
+          **For:** the quay the ferry leaves from \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** terms \
+          **Query:** north quay \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - ``docs/guide.md § The Ferry [Name: `docs/winter.md`]``
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The ferry table points readers to the winter timetable. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
   - **Fixture:** keyed-part-as-verdict-area \
     **Holds:** a report of an initial sweep with no Assignments, its Search giving the place `docs/guide.md § The Ferry [Name: winter]` and its Read Assessment's Area that keyed part \
     **Snippet:**
