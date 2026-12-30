@@ -237,6 +237,9 @@ def written_before(rep, kind, fields, standing):
     lacks = lambda key, records: not any(key in r for r in records)
     unrecorded = logged and design_evidence.SETTLED_JUDGMENTS not in fields
     judged = {design_evidence.GOAL_COMPARISON, design_evidence.FRAME_COMPARISON}.intersection(rep["title"]) or {design_evidence.GOAL_JUDGMENTS, design_evidence.FRAME_JUDGMENTS}.intersection(dict(rep["parts"]))
+    findings = rep["records"]["Findings"]
+    old_audit = (standing and kind in design_evidence.AUDITS and lacks("Audit Finding", findings)
+                 and any(f.get("Verdict") != "review observation" for f in findings))
     rows = ((design_evidence.READ_VERSION, logged and reading and design_evidence.READ_VERSION not in reading),
             ("Ending", logged and "Ending" not in design_evidence.settlement_block(rep)),
             (design_evidence.GOAL_JUDGMENTS, logged and not judged),
@@ -244,7 +247,8 @@ def written_before(rep, kind, fields, standing):
             (design_evidence.SETTLED_JUDGMENTS, unrecorded and kind in design_evidence.REVIEWS),
             ("Order", unrecorded and lacks("Order", rep["settlements"])),
             *((key, logged and lacks(key, rep["settlements"])) for key in ("Required By", design_evidence.DEPARTURE_REASON, design_evidence.CONFIRMED_BY, "Sift")),
-            (design_evidence.AUDIT_FINDINGS, standing and lacks(design_evidence.AUDIT_FINDINGS, rep["records"]["Findings"])),
+            ("Audit Finding", old_audit),
+            (design_evidence.AUDIT_FINDINGS, old_audit and lacks(design_evidence.AUDIT_FINDINGS, rep["records"]["Findings"])),
             (design_evidence.CONSTRUCT, standing and lacks(design_evidence.CONSTRUCT, rep["records"]["Builder Checks"])))
     return {part for part, holds in rows if holds}
 

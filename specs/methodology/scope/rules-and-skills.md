@@ -306,7 +306,7 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) \
-    **Leaves:** a builder's triage of an audit holding no Finding that names, in its Audit Findings, a finding the audit run's report holds \
+    **Leaves:** the audit report holds a finding with no corresponding judgment in the triage \
     **Caught By:**
       - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 

@@ -138,20 +138,23 @@ Whether a report holds the Causes part is decided by its answers to the question
 
 ### An Audit Run's Own Report
 
-An audit run's own report keeps its own skill's form and folder. Whatever that form, the report holds its review observations under a `## Review Observations` part. Each observation is written as a review's report holds a Finding ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)), its Verdict a review observation. The part holds `none` where the run noticed none.
+An audit report takes the form its skill specifies. Its destination follows [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`](/specs/methodology/working-files/check-evidence.md#audit-hand-back). It holds its review observations under a `## Review Observations` part. Each observation is written as a review's report holds a Finding ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)), its Verdict a review observation. The part holds `none` where the run noticed none.
 
-The builder's triage of the run names the run's report in the triage's Reads. The triage holds each of the run's review observations as a Finding of its own, under the key the run's report gives it. Each finding of the run stands in the Audit Findings of at least one of the triage's Findings ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)). The name it stands under is decided by where the run's report holds it:
+The triage's Reads identify the completed run's report as the only audit report being settled. Keep that report available until the triage is logged. The triage holds each review observation under its own key with its Verdict still a review observation. Each finding of the run has one Finding of its own in the triage. Its Audit Finding identifies the source within that report. The claim and evidence belong to the source. The builder takes the report in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) and records only the judgment in the triage. Several Findings may share a [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement).
+
+Number the findings of each kind separately in report order, starting at one. For a specification audit, locate each finding in [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report). For a code audit, use the records defined in [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence). Take the Prefix from the row for that source. Append the number in decimal without leading zeros, then `@` and the SHA-256 digest of the run's report in lowercase hexadecimal. Take the UTF-8 text with line endings normalized to LF and final line breaks removed. The check supplies the complete references for missing findings. If the report changes before logging, take in the new report under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) and judge the findings afresh. A later version of the report cannot establish what an earlier triage judged. Even identical entries have different numbers.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Held in \
+**Annotations:** Evidence \
 **Input Values:**
   - Held in: "the Findings of an audit of the specs", "the Script Checks part of an audit of the specs", "a Check Evidence Record of the code audit, its Result a finding"
 
-| Held in | Named by |
-|---|---|
-| "the Findings of an audit of the specs" | the judgment the report writes in bold |
-| "the Script Checks part of an audit of the specs" | its place and its rule, the words before its message |
-| "a Check Evidence Record of the code audit, its Result a finding" | the record's Judgment |
+| Held in | Prefix | Evidence |
+|---|---|---|
+| "the Findings of an audit of the specs" | `reader-` | the judgment and its full Basis, including any disagreement |
+| "the Script Checks part of an audit of the specs" | `script-` | the location, rule and complete message of the finding, excluding the Warnings subsection |
+| "a Check Evidence Record of the code audit, its Result a finding" | `code-` | the judgment with its Basis, evidence examined and the reported breach it supports |
 
 ### Script Checks
 
@@ -239,26 +242,30 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** audit-observations-carried \
-    **Tests:** an audit's triage names in its Reads the audit report it settles. The triage carries every review observation of that report, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has the triage hold them. Both are asked until the log holds the triage's entry, and until then the audit report has to stand \
+    **Tests:** an audit's triage names in its Reads the audit report it settles. The triage carries every review observation of that report, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has the triage hold them. Check both while that section requires the report to remain available \
     **Reads:**
       - `working-files`
 
     **Carried Out By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** audit-findings-carried \
-    **Tests:** the Audit Findings of an audit's triage name each finding of the audit report it settles, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has it named. They name no other finding. Both are asked until the log holds the triage's entry, and until then the audit report has to stand \
+    **Tests:** during the retention period in [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report), check that each finding in the run has exactly one corresponding Finding in the triage. Each Audit Finding identifies its source as that section requires. The triage supplies no second description or evidence for it \
     **Reads:**
       - `working-files`
 
     **Carried Out By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** settlements-justified \
     **Tests:** each Settlement of a report a check's entry names holds the Justifying Goals and the Justifying Rules its Required By names, and each goal is one the design holds, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Each Settlement`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-each-settlement) has them checked \

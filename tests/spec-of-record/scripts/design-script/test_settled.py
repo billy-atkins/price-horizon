@@ -1100,6 +1100,72 @@ def test_audit_triage_leaving_out_its_runs_observations_is_reported(fixtures, wo
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--stamp-settled-report", "audit-findings-carried")
+@pytest.mark.parametrize("changed", [
+    pytest.param(False, marks=pytest.mark.passes("--log-entry", "audit-findings-carried")),
+    pytest.param(True, marks=[pytest.mark.reports("--log-entry"),
+                              pytest.mark.reads("design-script-settled.md", "audit-run-finding-a-term-and-a-blank-line")]),
+])
+@pytest.mark.parametrize("triage, run", [
+    pytest.param("audit-triage-holding-the-runs-observation", "audit-run-noticing-the-cafe-hours",
+        marks=pytest.mark.reads("design-script-settled.md", "audit-triage-holding-the-runs-observation", "audit-run-noticing-the-cafe-hours")),
+    pytest.param("audit-report-finding-nothing", "audit-run-noticing-nothing",
+        marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
+               pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")]),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_first_finding_after_stamp_requires_triage(fixtures, work, monkeypatch, capsys, triage, run, changed):
+    root = returned_audit(work, fixtures, monkeypatch, triage, run)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    if changed:
+        project(work, fixtures, {"audit-run-finding-a-term-and-a-blank-line": SPECS_RUN})
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == int(changed)
+    assert ("missing Audit Finding" in capsys.readouterr().out) == changed
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--stamp-settled-report", "audit-findings-carried")
+@pytest.mark.reports("--log-entry", "audit-findings-carried")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-finding-a-term-and-a-blank-line", "audit-triage-naming-each-finding-of-its-run", "audit-run-noticing-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_changed_run_prevents_logging_the_stamped_triage(fixtures, work, monkeypatch, capsys):
+    root = returned_audit(work, fixtures, monkeypatch, "audit-triage-naming-each-finding-of-its-run", "audit-run-finding-a-term-and-a-blank-line")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    project(work, fixtures, {"audit-run-noticing-nothing": SPECS_RUN})
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 1
+    assert f"Audit Finding absent from {SPECS_RUN}: reader-1@" in capsys.readouterr().out
+    assert "**Entry:** audit-triaged-1" not in spec_text.read(root / DESIGN)
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.parametrize("changed", [
+    pytest.param(False, marks=pytest.mark.passes("--log-entry", "audit-observations-carried")),
+    pytest.param(True, marks=[pytest.mark.reports("--log-entry", "audit-observations-carried"),
+                              pytest.mark.reads("design-script-settled.md", "audit-run-noticing-the-cafe-hours")]),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_a_new_observation_after_stamping_prevents_logging(fixtures, work, monkeypatch, capsys, changed):
+    root = returned_audit(work, fixtures, monkeypatch, "audit-report-finding-nothing", "audit-run-noticing-nothing")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    if changed:
+        project(work, fixtures, {"audit-run-noticing-the-cafe-hours": SPECS_RUN})
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == int(changed)
+    assert ("leaves out review observation cafe-hours-stale" in capsys.readouterr().out) == changed
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 @pytest.mark.action("--check-settled-report", "--log-entry")
 @pytest.mark.passes("--check-settled-report", "audit-findings-carried")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1118,11 +1184,13 @@ def test_audit_triage_naming_each_finding_of_its_run_passes(fixtures, work, monk
 @pytest.mark.parametrize("triage, said", [
     pytest.param(triage, said, marks=pytest.mark.reads("design-script-settled.md", triage)) for triage, said in [
         ("audit-triage-naming-a-finding-its-run-lacks", [
-            "the triage names in no Finding's Audit Findings the finding `docs/guide.md:5` docs/rules.md § Rules [Name: blank-lines] of " + SPECS_RUN,
-            "Finding guide-unkempt-before-the-change names in its Audit Findings a finding %s does not hold: Terms defined | docs/guide.md § The Lighthouse" % SPECS_RUN]),
+            "missing Audit Finding of %s: script-1@" % SPECS_RUN,
+            "missing Audit Finding of %s: script-2@" % SPECS_RUN,
+            "Finding extra names an Audit Finding absent from %s: reader-2@" % SPECS_RUN]),
         ("audit-triage-naming-no-finding-of-its-run", [
-            "the triage names in no Finding's Audit Findings the finding Terms defined | docs/guide.md § The Ferry of " + SPECS_RUN,
-            "Finding guide-unkempt-before-the-change holds no Audit Findings, which its form requires where the report is an audit's triage"]),
+            "missing Audit Finding of %s: reader-1@" % SPECS_RUN,
+            "Finding guide-unkempt-before-the-change holds no Audit Finding, which its form requires where the report is an audit's triage",
+            "holds a Description", "holds a Evidence"]),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1135,6 +1203,7 @@ def test_audit_triage_leaving_out_a_finding_of_its_run_is_reported(fixtures, wor
     assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == 1
     out = capsys.readouterr().out
     assert all(s in out for s in said) and held(root) == before
+    assert "script-3@" not in out  # neither the indented diagnostic nor the warning is a source
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
@@ -1148,9 +1217,9 @@ def test_audit_triage_leaving_out_a_finding_of_its_run_is_reported(fixtures, wor
         ("heron-code-report-its-finding-of-scope-membership", "audit-triage-naming-the-scope-finding", False),
     ]
 ])
-def test_code_audits_finding_is_named_by_its_judgment(fixtures, run, triage, unnamed):
-    assert dd.audit_finding_problems(dd.read_report(fixtures[triage]), "code", "run.md", fixtures[run]) == [
-        "the triage names in no Finding's Audit Findings the finding Scope membership of run.md"][:unnamed]
+def test_code_audits_only_require_sources_for_finding_records(fixtures, run, triage, unnamed):
+    problems = dd.audit_finding_problems(dd.read_report(fixtures[triage]), "code", "run.md", fixtures[run])
+    assert [p.split("@")[0] for p in problems] == ["missing Audit Finding of run.md: code-1"][:unnamed]
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
@@ -1171,7 +1240,7 @@ def test_triage_stamped_before_its_findings_named_the_runs_is_read_as_it_was_wri
         project(work, fixtures, {"audit-triage-naming-no-finding-of-its-run-its-finding-renamed": TRIAGE})
         dd.write_report_stamp(root / TRIAGE, stamp)
     assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == int(edited)
-    assert ("Audit Findings" in capsys.readouterr().out) == edited
+    assert ("Audit Finding" in capsys.readouterr().out) == edited
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")

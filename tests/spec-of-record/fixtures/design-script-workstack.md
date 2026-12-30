@@ -2171,20 +2171,7 @@
 
       ## Design Plan Steps
 
-      **Records:**
-        - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
-          **Why:** The section names the ferry and gives no time. \
-          **Depends On Steps:** none \
-          **Objectives:**
-            - **Name:** section-gives-the-first-and-last-crossing \
-              **Goals:**
-                - guide-says-when-the-ferry-runs
-
-              **Upholds Frame Outcomes:**
-                - crossing-planned-from-the-guide
-
-              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+      Not yet drafted.
 
       ## Design Log Entries
 

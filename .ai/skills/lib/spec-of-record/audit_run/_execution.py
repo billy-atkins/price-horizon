@@ -25,7 +25,7 @@ def start(root, report, scope, base=None, afresh=False, *, depth=None, include=(
     run = selection = None
     phase = "opening the request"
     try:
-        report.parent.mkdir(parents=True, exist_ok=True)
+        spec_text.audit_read(report.parent.mkdir, parents=True, exist_ok=True)
         base, prior = audit_selection.report_reference(root, verify, base)
         selection = audit_selection.Selection(root, depth, include, all_options, base is not None)
         scope = scope or (prior["scope"] if prior else spec_text.run_sub_scopes())

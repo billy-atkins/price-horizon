@@ -95,6 +95,14 @@
       {"kind": "satisfied", "check": "Ordinals and counts", "file": "docs/tides.md", "except": []}
       ```
 
+  - **Fixture:** tide-answers-uppercase-exception \
+    **Holds:** a satisfied line for the tide guide with an empty `except` list and a second key `Except` naming J2 \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": [], "Except": ["J2"]}
+      ```
+
   - **Fixture:** tide-answers-outside-their-form \
     **Holds:** a reader's answers of one finding in the answers' form, on the first judgment of its share, after six lines outside it: a line of prose, an answer with no basis, an answer naming a judgment the share does not hold, an answer with a result the form does not give, a line of an unknown kind and a satisfied line excepting a judgment the share does not hold \
     **Snippet:**
@@ -135,6 +143,14 @@
       ```text
       {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
       {"kind": "further", "check": "Finished style", "searches": "all", "reason": "the rule changed"}
+      ```
+
+  - **Fixture:** tide-answers-search-as-pairs \
+    **Holds:** a request for further reading with a list of pairs in place of a search object \
+    **Snippet:**
+
+      ```text
+      {"kind": "further", "check": "Finished style", "searches": [[["kind", "terms"], ["query", "slipway"]]], "reason": "look for uses"}
       ```
 
   - **Fixture:** tide-answers-further-search-with-no-query \

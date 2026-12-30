@@ -14,7 +14,9 @@ from . import _launches as design_launches
 from . import _review_launches as design_review_launches
 from . import _questions as design_questions
 from . import _review_basis as design_review_basis
+from . import _settlement as design_settlement
 from . import _stamp_problems as design_stamp_problems
+from . import _triaged_run as design_triaged_run
 from . import _verification as design_verification
 from . import _with_entry as design_with_entry
 import spec_text
@@ -190,7 +192,8 @@ def log_entry(value):
     if kept:
         return design_evidence.report("log-entry, not logged", [(design_evidence.OBSERVATION_RULE, p) for p in kept])
     count = design_with_entry.next_count(text, kind)
-    if kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL):
+    audit_event = kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL)
+    if audit_event:
         if kind != design_evidence.REQUEST and not design_evidence.is_applying(text):
             return design_evidence.report("log-entry, not logged", [(design_evidence.LOG_RULE, f"{kind} stands outside an apply")])
         if len(held) != len(fields) or any("\n" in v or "\r" in v for _, v in fields):
@@ -211,7 +214,7 @@ def log_entry(value):
     try:
         dispatch = (design, text) if kind == design_evidence.REQUEST else None
         _, current = audit_requests.audit_history(so_far + [(kind, count, held)], dispatch=dispatch)
-        if kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL):
+        if audit_event:
             fields = [(k, held[k]) for k in kinds[kind] if k in held] + [(k, v) for k, v in fields if k not in kinds[kind]]
         if kind == "audit-completed":
             run = current[held["Audit"]]
@@ -308,7 +311,10 @@ def log_entry(value):
     if kind == design_evidence.TRIAGE and not problems:
         run = current[held["Audit"]]
         try:
-            design_evidence.triaged_report(root, found, run)
+            # The stamp covers the triage. A late answer can still change the run it settles.
+            source = design_evidence.triaged_report(root, found, run)
+            earlier = design_settlement.written_before(found, kind, None, standing=True)
+            problems.extend(design_triaged_run.run_coverage_problems(found, run.audit, run.path, spec_text.read(source), earlier))
         except (ValueError, OSError, RuntimeError) as error:
             problems.append(str(error))
     if problems:
