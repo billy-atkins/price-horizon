@@ -1560,6 +1560,21 @@
       **Scope:** none
       ```
 
+  - **Fixture:** first-kept-observation \
+    **Holds:** a design's Kept Observations section holding one observation, of the quay cafe's hours, its triage open \
+    **Snippet:**
+
+      ```markdown
+      ## Kept Observations
+
+      **Records:**
+        - **Name:** cafe-hours-stale \
+          **Source:** frame-agreed-1 \
+          **Description:** The guide gives the quay cafe's hours of an earlier season. \
+          **Recommended Triage:** ignored \
+          **Recommendation Reason:** The hours bear on no crossing.
+      ```
+
   - **Fixture:** ferry-design-agreed-undrafted \
     **Holds:** the ferry design at 1.0.0 with both agreements recorded and drafting still open, its log opening with the history-started entry of a new design, with no design dependencies and no validation stamp \
     **Snippet:**
