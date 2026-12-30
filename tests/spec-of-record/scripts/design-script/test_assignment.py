@@ -9,6 +9,18 @@ from design_script_set import (GUIDE_TESTS, TEST_FIXTURES, TEST_FOLDER, design_d
 FARES = "docs/fares.md"
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-linked-crossings")
+def test_each_linked_crossing_has_its_own_assignment_unit(fixtures):
+    units = dd.text_units("docs/guide.md", fixtures["island-guide-with-linked-crossings"])
+    section = "docs/guide.md § The Ferry"
+    assert units[section + " [Name: `docs/winter.md`]"][1] == {8}
+    assert units[section + " [Name: `docs/summer.md`]"][1] == {9}
+    assert units[section][1].isdisjoint({8, 9})
+
+
 def units_changed(before, after):
     """-> the units of the fares guide whose digest the change from before to after moved."""
     old, new = dd.text_units(FARES, before), dd.text_units(FARES, after)

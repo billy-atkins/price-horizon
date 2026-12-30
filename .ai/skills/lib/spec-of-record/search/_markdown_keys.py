@@ -53,15 +53,18 @@ def key_columns(value):
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def find_part(rows, key, parts=None):
     """-> (first line, last line) of the keyed part a key names within a section's lines, [(line, text)]: a record, by
-    its identifying fields, or a table's row, by the columns its key names, each value matched exactly as written, or
-    None where it names none."""
+    its identifying fields, or a table's row, by the columns its key names. Match each value as written with
+    reference links set aside. Return None where the key names no part."""
     pairs = [tuple(search_models.squeeze(x) for x in p.split(":", 1)) for p in key.split("; ") if ":" in p]
     if not pairs:
         return None
     if rows and rows[0][1] == "## Test Fixtures":
         span = project_files.fixture_spans("\n".join(text for _, text in rows)).get(key)
         return tuple(rows[i - 1][0] for i in span) if span else None
-    items, tabled = parts or section_parts(rows)
+    if parts is None:
+        rows = [(n, search_models.strip_links(text)) for n, text in rows]
+        parts = section_parts(rows)
+    items, tabled = parts
     table = None
     if "." in pairs[0][0]:
         table = pairs[0][0].split(".", 1)[0]
@@ -119,15 +122,17 @@ def construct_tables(texts, fenced):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def markdown_parts(texts, fenced, headings):
     """-> [(lineage, key, first line, last line)] for each keyed part a file's sections hold, as a Spec of Record address of the part
     writes its key: a record, by the field its item opens with, a row of a Basic Table declaring a Reference Key, by
-    its key's columns, and a row of a construct's table, by the key its definition declares. A value is written as its
-    cell holds it, its backticks with it, and one no Spec of Record address may name is left out. A key standing more than once
+    its key's columns, and a row of a construct's table, by the key its definition declares. A value keeps its
+    backticks and leaves out the reference's link. Omit values that cannot be named in an address. A repeated key
     under one path, whether in one section or under two headings sharing the path, names its first part alone."""
     if any(h[0] == "Test Fixtures" for h in headings):
         return [("Test Fixtures", key, first, last)
                 for key, (first, last) in project_files.fixture_spans("\n".join(texts)).items()]
+    texts = [search_models.strip_links(text) for text in texts]
     out, listed, declared = [], set(), construct_tables(texts, fenced)
     for lineage, occurrence, _, start, own_end, subtree_end in headings:
         if not lineage:

@@ -109,6 +109,22 @@
       | `winter` | north quay |
       ```
 
+  - **Fixture:** island-guide-with-linked-crossings \
+    **Holds:** a ferry table keyed by links to the winter and summer timetables, with a different quay for each season \
+    **Snippet:**
+
+      ```markdown
+      ## The Ferry
+
+      **Reference Key:** Name \
+      **Required:** Crossing
+
+      | Name | Crossing |
+      |---|---|
+      | [`docs/winter.md`](/docs/winter.md) | north quay |
+      | [`docs/summer.md`](/docs/summer.md) | south quay |
+      ```
+
   - **Fixture:** island-guide-with-south-pier \
     **Holds:** the island guide with the ferry departing from the south pier, the same length as the original north quay \
     **Snippet:**

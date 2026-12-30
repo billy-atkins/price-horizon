@@ -615,6 +615,36 @@ def test_search_only_hand_back(fixtures, work, monkeypatch, key):
     unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.parametrize("action", [
+    pytest.param(dd.check_handed_back, marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.take_up_report, marks=pytest.mark.action("--take-up-report")),
+])
+@pytest.mark.parametrize("guide, status", [
+    pytest.param("island-guide-with-linked-crossings", 0, marks=[
+        pytest.mark.passes, pytest.mark.reads("design-script-ferry.md", "island-guide-with-linked-crossings")]),
+    pytest.param("island-guide-with-backticked-crossing", 1, marks=[
+        pytest.mark.reports, pytest.mark.reads("design-script-ferry.md", "island-guide-with-backticked-crossing")]),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-search-at-linked-crossing")
+def test_search_place_requires_the_linked_crossing_it_names(fixtures, work, monkeypatch, capsys, action, guide, status):
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, guide: "docs/guide.md",
+                                    "ferry-search-at-linked-crossing": RESEARCH})
+    assert acted(monkeypatch, root, action, RESEARCH) == status
+    out = capsys.readouterr().out
+    if status:
+        assert "names a part that stands in no version its check could read: Name: `docs/winter.md`" in out
+    else:
+        assert "0 problems" in out
+
+
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-linked-crossings")
+def test_words_at_a_linked_crossing_keep_the_link_and_only_that_row(fixtures):
+    guide = fixtures["island-guide-with-linked-crossings"]
+    assert dd.words_at(guide, "The Ferry", "Name: `docs/winter.md`") == guide.splitlines()[7]
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
