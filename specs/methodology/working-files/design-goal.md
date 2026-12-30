@@ -17,4 +17,4 @@ A design goal is a record type ([`specs/methodology/modeling-constructs.md § Co
 
 ### Check Reference
 
-`specs/methodology/rule-checks/design-goal.md § Design Goal`
+[`specs/methodology/rule-checks/design-goal.md § Design Goal`](/specs/methodology/rule-checks/design-goal.md#design-goal)

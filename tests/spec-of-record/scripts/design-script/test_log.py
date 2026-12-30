@@ -706,14 +706,16 @@ def test_launch_after_the_user_decided_the_lapse_is_recorded():
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
-@pytest.mark.reports
+@pytest.mark.parametrize("entry, expected", [
+    pytest.param("adversarial-review-1", "refuse dispatch of an assignment already reported", marks=pytest.mark.reports),
+    pytest.param("adversarial-review-2", RECORDED, marks=pytest.mark.passes),
+])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-reports.md", "ferry-review-report")
-def test_launch_whose_report_already_stands_is_refused(work, fixtures):
+def test_launch_readiness_depends_on_whether_the_assignment_already_has_a_report(work, fixtures, entry, expected):
     root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "ferry-review-report": REPORTS + "/adversarial-review/1.md"})
-    reported = dd.already_reported(root / DESIGN, "adversarial-review-1")
-    assert dd.readiness([], True, True, reported=reported) == "refuse dispatch of an assignment already reported"
-    assert dd.readiness([], True, True, reported=dd.already_reported(root / DESIGN, "adversarial-review-2")) == RECORDED
+    reported = dd.already_reported(root / DESIGN, entry)
+    assert dd.readiness([], True, True, reported=reported) == expected
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]

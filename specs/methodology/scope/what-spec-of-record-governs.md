@@ -159,7 +159,7 @@ Which of the methodology rules ([`specs/methodology/glossary/glossary.md`](/spec
 
 #### Check Reference
 
-`specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File`
+[`specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File`](/specs/methodology/rule-checks/rules-that-reach-a-file.md#the-rules-that-reach-a-file)
 
 ## The Shape of the Scope
 

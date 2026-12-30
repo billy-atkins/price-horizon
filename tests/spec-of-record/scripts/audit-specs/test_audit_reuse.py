@@ -87,6 +87,26 @@ def test_a_busy_input_that_opens_on_retry_is_in_the_packed_revision(work, fixtur
     assert (kept / GUIDE).read_bytes() == target.read_bytes()
 
 
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+def test_preparation_retries_a_temporarily_busy_report_directory(work, fixtures, monkeypatch):
+    root = tides(work, fixtures)
+    directory = (root / REPORT).parent
+    original = type(directory).mkdir
+    blocked = [directory]
+
+    def mkdir(path, *args, **kwargs):
+        if path in blocked:
+            blocked.remove(path)
+            raise PermissionError("busy")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(type(directory), "mkdir", mkdir)
+    run, shares = started(root)
+    assert not blocked and shares and run.data["complete inventory"]
+
+
 def blocked_revision(work, fixtures, monkeypatch):
     root = tides(work, fixtures)
     report = root / REPORT
@@ -249,20 +269,30 @@ def findings(root, report=REPORT):
     return (root / report).read_text(encoding="utf-8").split("## Findings")[1].split("## ")[0]
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
-@pytest.mark.action("--pack-shares", "--join-answers")
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+@pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
-@pytest.mark.reads("audit-reader-answers.md", "tide-answers-finding-and-observation")
-def test_judgments_on_the_same_texts_are_asked_once_and_a_finding_is_reported_at_each_place(work, fixtures):
+def test_judgments_on_the_same_texts_are_asked_once(work, fixtures):
     root = with_a_copy(work, fixtures)
     run, (share,) = started(root)
     assert len(run.data["judgments"]) == 4 and keys([share]) == sorted(KEY + unit for unit in (RULE, SPRING, NEAP))
     line = next(line for line in (root / share["share"]).read_text(encoding="utf-8").split("\n") if line.startswith("- J1 "))
     assert "unit: `%s`" % RULE in line and "J1.1" in line and "J1.2 `%s`" % COPY in line
+
+
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-finding-and-observation")
+def test_a_finding_on_shared_texts_is_reported_at_each_place(work, fixtures):
+    root = with_a_copy(work, fixtures)
+    run, (share,) = started(root)
     answer(root, share, fixtures["tide-answers-finding-and-observation"])
     assert run.join() == [] and run.data["unanswered"] == {}
     told = findings(root)
+    assert len([line for line in told.splitlines() if line.startswith("- ")]) == 2
     assert "- **%s.** The rule names no time zone.\n" % (KEY + RULE) in told
     assert "- **%s.** The rule names no time zone. The reader was given the same texts as `%s`." % (KEY + COPY, KEY + RULE) in told
 
@@ -304,7 +334,7 @@ def test_where_two_readers_differ_on_the_same_texts_the_finding_stands_whichever
     answer(root, first, fixtures[late])  # the first reader answers the rule once another has
     assert audit_run.Run(root, root / REPORT).join() == []
     assert ("- **%s.** The rule names no time zone. Readers differed: 1 of 2 answers on these texts found them satisfied."
-            % (KEY + RULE)) in findings(root)
+            % (KEY + RULE)) in findings(root).splitlines()
 
 
 @pytest.mark.action("--pack-shares", "--join-answers")

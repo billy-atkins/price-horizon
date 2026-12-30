@@ -122,7 +122,7 @@ In a language with block comments only, each annotation is a block comment of it
 
 #### Check Reference
 
-`specs/methodology/rule-checks/citing-from-code.md § Citing From Code`
+[`specs/methodology/rule-checks/citing-from-code.md § Citing From Code`](/specs/methodology/rule-checks/citing-from-code.md#citing-from-code)
 
 #### Example of writing spec annotations in code
 

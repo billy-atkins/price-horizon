@@ -39,4 +39,4 @@ The triages the user gives a kept observation, held by its record:
 
 ### Check Reference
 
-`specs/methodology/rule-checks/kept-observation.md § Kept Observation`
+[`specs/methodology/rule-checks/kept-observation.md § Kept Observation`](/specs/methodology/rule-checks/kept-observation.md#kept-observation)

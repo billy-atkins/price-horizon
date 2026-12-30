@@ -159,7 +159,7 @@ The size of a share follows from the figures a share is limited by. A figure no 
 
   - **Name:** accepted answers \
     **Type:** function<string> -> list<string> \
-    **Means:** given a share, the fingerprint of each judgment its answers file answers, as `specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]` has an answer kept. The audit skill's script works it out
+    **Means:** given a share, the fingerprint of each judgment its answers file answers, as [`specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]`](/specs/methodology/rule-checks/check-evidence.md#script-checks) has an answer kept. The audit skill's script works it out
 
   - **Name:** share size \
     **Type:** function<number, number, number> -> number \

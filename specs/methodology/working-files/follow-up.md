@@ -57,4 +57,4 @@ A check leaves the file unchanged. It reports each offending place, the rule the
 
 ### Check Reference
 
-`specs/methodology/rule-checks/follow-up.md § A Follow-up`
+[`specs/methodology/rule-checks/follow-up.md § A Follow-up`](/specs/methodology/rule-checks/follow-up.md#a-follow-up)

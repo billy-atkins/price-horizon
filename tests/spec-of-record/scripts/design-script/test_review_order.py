@@ -218,6 +218,45 @@ def test_unexamined_assigned_unit_stops_testing(fixtures, work, monkeypatch, cap
     assert dd.report_stamp(path.read_text(encoding="utf8")) is None
 
 
+TERRAFORM_TEST = "infra/fares.tftest.hcl"
+
+
+def adding_a_terraform_test(work, fixtures, monkeypatch):
+    """-> the root of the applied project once it adds a Terraform test file, and the assignment is prepared anew."""
+    root = applied(work, fixtures)
+    project(work, fixtures, {"hcl-test-file": TERRAFORM_TEST})
+    (root / SELF).with_suffix(".assignment.json").unlink()
+    assert acted(monkeypatch, root, dd.prepare_assignment, [SELF]) == 0
+    return root
+
+
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@reading_the_applied_work
+@pytest.mark.usefixtures("terraform_naming_no_definition")
+@pytest.mark.reads("search-corpus-code.md", "hcl-test-file")
+def test_an_added_terraform_test_file_is_assigned_whole(fixtures, work, monkeypatch):
+    import json
+    root = adding_a_terraform_test(work, fixtures, monkeypatch)
+    judgments = json.loads((root / SELF).with_suffix(".assignment.json").read_text(encoding="utf-8"))["judgments"]
+    owed = {unit for units in judgments.values() for unit in units if TERRAFORM_TEST in unit}
+    assert owed == {TERRAFORM_TEST}
+
+
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--prepare-assignment", "--stamp-settled-report")
+@pytest.mark.passes("--stamp-settled-report", "applied-evidence-holds-its-units")
+@reading_the_applied_work
+@pytest.mark.usefixtures("terraform_naming_no_definition")
+@pytest.mark.reads("search-corpus-code.md", "hcl-test-file")
+def test_the_stamp_keeps_a_terraform_test_file_as_one_unit(fixtures, work, monkeypatch):
+    root = adding_a_terraform_test(work, fixtures, monkeypatch)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    kept = dd.stamped_digests(root, root / DESIGN, text, dd.log_entries(text), root / SELF)
+    assert [unit for unit in kept if unit.startswith(TERRAFORM_TEST)] == [TERRAFORM_TEST]
+
+
 # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--stamp-settled-report", "applied-evidence-holds-its-units")
@@ -297,6 +336,40 @@ def test_fixes_accepted_as_good_enough_stand_until_the_work_moves_on(fixtures, w
     assert dd.changed_since_stamp(root, root / DESIGN, text, accepted) == set()
     guide_becomes(work, fixtures, SOUTH_QUAY)
     assert ferry in dd.changed_since_stamp(root, root / DESIGN, text, accepted)
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
+@reading_the_applied_work
+@pytest.mark.reads("search-corpus-code.md", "partial-declaration")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
+def test_a_report_in_the_plans_form_is_told_so_before_a_file_whose_units_cannot_be_read(fixtures, work, monkeypatch, capsys):
+    root = applied(work, fixtures)
+    project(work, fixtures, {"partial-declaration": "src/sample.ts", "ferry-self-review-report": SELF})
+    dd.write_report_stamp(root / SELF, "2026-01-01T00:00:00Z sha256:" + "0" * 16)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: pytest.fail("ran tests over a report out of its form"))
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
+    out = capsys.readouterr().out
+    assert 0 < out.find("has no Delivery Record naming a place") < out.find("src/sample.ts: cannot verify enclosing units")
+    assert dd.report_stamp((root / SELF).read_text(encoding="utf-8")) is None
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
+@reading_the_applied_work
+def test_a_sound_report_is_refused_where_the_units_of_the_work_cannot_be_read(fixtures, work, monkeypatch, capsys):
+    root = applied(work, fixtures)
+
+    def unread(*args):
+        raise ValueError("docs/guide.md: cannot verify enclosing units")
+    monkeypatch.setattr(design_documents_stamped_digests, "stamped_digests", unread)
+    monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: pytest.fail("ran tests over work whose units cannot be read"))
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
+    out = capsys.readouterr().out
+    assert "docs/guide.md: cannot verify enclosing units" in out and "1 problem\n" in out
+    assert dd.report_stamp((root / SELF).read_text(encoding="utf-8")) is None
 
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
@@ -777,6 +850,70 @@ def test_history_accepts_consecutive_frame_agreements(work, fixtures, monkeypatc
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+def keeping_a_first_observation(work, fixtures, monkeypatch, out_of_scope, *, agreed):
+    """Keep the first observation after review, either before or after agreement."""
+    root = proposal_read_in_full(work, fixtures, monkeypatch)
+    if agreed:
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
+    before, heading, after = spec_text.read(root / DESIGN).partition("## Out of Scope\n")
+    assert heading and "left out" in after and "\n## " not in after
+    after = after.replace("left out", "left " + out_of_scope)
+    observation = "first-kept-observation" if agreed else "first-observation-from-proposal-review"
+    (root / DESIGN).write_text(before + heading + after + "\n" + fixtures[observation], encoding="utf-8")
+    return root
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.parametrize("word, status", [
+    pytest.param("out", 0, marks=pytest.mark.passes("--log-entry", "activity-evidence-complete")),
+    pytest.param("aside", 1, marks=pytest.mark.reports("--log-entry", "activity-evidence-complete")),
+])
+@reading_a_proposal
+@pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
+@pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
+@pytest.mark.reads("design-script-designs.md", "first-observation-from-proposal-review")
+def test_frame_agreement_after_first_kept_observation_requires_the_reviewed_scope(work, fixtures, monkeypatch, capsys, word, status):
+    root = keeping_a_first_observation(work, fixtures, monkeypatch, word, agreed=False)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == status
+    entries = dd.log_entries(spec_text.read(root / DESIGN))
+    assert [kind for kind, _, _ in entries if kind == "frame-agreed"] == ([] if status else ["frame-agreed"])
+    if status:
+        assert "frame-agreed-1: current proposal needs completed independent review" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--check-activities", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.passes("--check-activities", "activity-evidence-complete")
+@reading_a_proposal
+@pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
+@pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
+@pytest.mark.reads("design-script-designs.md", "first-kept-observation")
+def test_first_kept_observation_leaves_the_agreement_standing(work, fixtures, monkeypatch, capsys):
+    root = keeping_a_first_observation(work, fixtures, monkeypatch, "out", agreed=True)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert "proposal changed since agreement, record frame invalidation" not in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--check-activities", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.reports("--check-activities", "activity-evidence-complete")
+@reading_a_proposal
+@pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
+@pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
+@pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
+@pytest.mark.reads("design-script-designs.md", "first-kept-observation")
+def test_changed_out_of_scope_beside_a_first_kept_observation_ends_the_agreement(work, fixtures, monkeypatch, capsys):
+    root = keeping_a_first_observation(work, fixtures, monkeypatch, "aside", agreed=True)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert "proposal changed since agreement, record frame invalidation" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]

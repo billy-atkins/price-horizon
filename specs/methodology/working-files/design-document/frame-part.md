@@ -18,7 +18,7 @@ A frame part leaves to the steps every way of delivering the result within the u
 
 ### Check Reference
 
-`specs/methodology/rule-checks/frame-part.md § Frame Part`
+[`specs/methodology/rule-checks/frame-part.md § Frame Part`](/specs/methodology/rule-checks/frame-part.md#frame-part)
 
 ## Scope Case
 
@@ -60,4 +60,4 @@ A design's Frame Outcomes sit in its frame's record section of this type ([`spec
 
 ### Check Reference
 
-`specs/methodology/rule-checks/frame-outcome.md § Frame Outcome`
+[`specs/methodology/rule-checks/frame-outcome.md § Frame Outcome`](/specs/methodology/rule-checks/frame-outcome.md#frame-outcome)

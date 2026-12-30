@@ -512,7 +512,7 @@ Each count of a check's entry is taken from its report, never given by the build
 
 ### Check Reference
 
-`specs/methodology/rule-checks/design-log-entry.md § Design Log Entry`
+[`specs/methodology/rule-checks/design-log-entry.md § Design Log Entry`](/specs/methodology/rule-checks/design-log-entry.md#design-log-entry)
 
 ### When an Entry Is Appended
 
@@ -525,7 +525,7 @@ Each entry is appended when [`§ Design Log Entry`](#design-log-entry)'s kinds t
 
 A check's entry is appended by the step running the check, as its settling ends with its report in hand. `--log-entry` appends it only where the report stands as [`§ Design Log Entry § The Report an Entry Names`](#the-report-an-entry-names) has it. The report must also be one that its workflow lets move to the workflow's state `entered`, as [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#the-reports-workflow) has it. So a report is stamped first, or is an unsuccessful pass with its failure receipt, whose entry grants no approval. The builder takes each refusal of an entry in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in.
 
-**What the appending reads.** Appending an entry reads the design's header, log and steering decisions. It reads the design's kept observations, whatever the entry, and refuses every entry while one of them fails `specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]`. Of a check's report, it reads the counts, the version in the Reading, and the stamp or the failure receipt. For a review round it also selects the eligible judgments under [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round). It reads the candidate reports to identify the judgments and research. It uses the same selected contents to verify the stamp and records the corresponding keys, or `none` for an empty selection. For each other file the stamp covers, the appending reads its contents to verify the hash. The other refusals kept with the appending read only what bears on that entry. So a design whose other parts do not parse still takes an entry. Appending runs no test.
+**What the appending reads.** Appending an entry reads the design's header, log and steering decisions. It reads the design's kept observations, whatever the entry, and refuses every entry while one of them fails [`specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]`](/specs/methodology/rule-checks/kept-observation.md#script-checks). Of a check's report, it reads the counts, the version in the Reading, and the stamp or the failure receipt. For a review round it also selects the eligible judgments under [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round). It reads the candidate reports to identify the judgments and research. It uses the same selected contents to verify the stamp and records the corresponding keys, or `none` for an empty selection. For each other file the stamp covers, the appending reads its contents to verify the hash. The other refusals kept with the appending read only what bears on that entry. So a design whose other parts do not parse still takes an entry. Appending runs no test.
 
 **A check's entry and the goals.** No check's entry is appended before the `goals-agreed` entry of its major version, since no check's report stands before the agreement of the goals it is judged against ([`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version)).
 
@@ -537,4 +537,4 @@ A check's entry is appended by the step running the check, as its settling ends 
 
 #### Check Reference
 
-`specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended`
+[`specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended`](/specs/methodology/rule-checks/when-an-entry-is-appended.md#when-an-entry-is-appended)

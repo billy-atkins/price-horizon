@@ -24,4 +24,4 @@ Every passage below the principles that conflicts with the new or amended princi
 
 ### Check Reference
 
-`specs/methodology/rule-checks/constitutional-principle-eligibility.md § Constitutional Principle Eligibility`
+[`specs/methodology/rule-checks/constitutional-principle-eligibility.md § Constitutional Principle Eligibility`](/specs/methodology/rule-checks/constitutional-principle-eligibility.md#constitutional-principle-eligibility)

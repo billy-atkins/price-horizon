@@ -11,7 +11,7 @@ A skill keeps its form templates among its instruction files ([`specs/methodolog
 
 ### Check Reference
 
-`specs/methodology/rule-checks/form-templates.md § Form Templates`
+[`specs/methodology/rule-checks/form-templates.md § Form Templates`](/specs/methodology/rule-checks/form-templates.md#form-templates)
 
 ### Example of replacing a placeholder
 

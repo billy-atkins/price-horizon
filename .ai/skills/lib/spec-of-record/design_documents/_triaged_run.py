@@ -16,10 +16,22 @@ def audit_carried_problems(rep, ctx):
         audit, run, text = triaged_run(rep, ctx)
     except (OSError, ValueError, RuntimeError) as error:
         return [(ctx["rule"]("Findings"), str(error))]
-    problems = design_evidence.audit_observation_problems(rep, run, text)
-    if design_evidence.AUDIT_FINDINGS not in ctx["written_before"]:
-        problems += design_evidence.audit_finding_problems(rep, audit, run, text)
+    problems = run_coverage_problems(rep, audit, run, text, ctx["written_before"])
     return [(ctx["rule"]("Findings"), p) for p in problems]
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+def run_coverage_problems(rep, audit, run, text, written_before):
+    """Compare the triage with the current run at validation and again at append."""
+    earlier = "Audit Finding" in written_before
+    findings = rep["records"]["Findings"]
+    observations = [f for f in findings if f.get("Verdict") == "review observation"]
+    checked = rep if earlier else dict(rep, records=dict(rep["records"], Findings=observations))
+    problems = design_evidence.audit_observation_problems(checked, run, text)
+    if design_evidence.AUDIT_FINDINGS not in written_before:
+        problems += design_evidence.audit_finding_problems(rep, audit, run, text, earlier=earlier)
+    return problems
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]

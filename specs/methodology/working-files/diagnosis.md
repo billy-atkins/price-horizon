@@ -44,4 +44,4 @@ A root cause is a cause a design reassessment found by reading the design's flaw
 
 ### Check Reference
 
-`specs/methodology/rule-checks/diagnosis.md § A Diagnosis`
+[`specs/methodology/rule-checks/diagnosis.md § A Diagnosis`](/specs/methodology/rule-checks/diagnosis.md#a-diagnosis)

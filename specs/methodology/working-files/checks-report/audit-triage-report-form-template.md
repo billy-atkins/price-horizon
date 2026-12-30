@@ -13,7 +13,7 @@
 
 ## Findings
 
-{the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where the check found anything ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. This note is removed with its braces once the part is written}
+{the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where the check found anything ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)), and left out with its heading otherwise. Record findings and observations as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) requires. This note is removed with its braces once the part is written}
 
 **Records:**
   - **Finding:** {its key, with its reviewer's file's name before it where a reviewer wrote it ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
@@ -31,25 +31,15 @@
     **Broken Rules:**
       - {left out where it is none: the rules of the canon that the work breaks and the finding shows broken, one place to an item ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))}
 
-    **Description:** {the finding, or the observation ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
-    **Evidence:**
-      - **Description:** {kept where its Verdict is not a review observation: the evidence, in its writer's words ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))} \
-        **Quoted Words:**
-          - {left out where the evidence quotes no file: the words quoted, one unbroken run to an item, in double quotation marks and as its Places hold it ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))}
-
-        **Places:**
-          - {the places it is drawn from, one to an item ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))}
-
-    **Rationale:** {what goes wrong in the work if it is left, or why it was dropped, set aside, set apart or found not caused ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
+    **Description:** {only for a review observation, the observation ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
+    **Rationale:** {the builder's reason for the verdict, or why the builder keeps or passes over the observation ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
     **Possible Fix:**
       - **Kind:** {kept where its Verdict is a mark: its form ([`specs/methodology/working-files/checks-report/finding.md § Possible Fix`](/specs/methodology/working-files/checks-report/finding.md#possible-fix))} \
         **Fix:** {kept where its Kind is `tactical fix`: the tactical fix ([`specs/methodology/working-files/checks-report/finding.md § Possible Fix`](/specs/methodology/working-files/checks-report/finding.md#possible-fix))} \
         **Delivers:** {kept where its Kind is `design fix` or `step fix`: what the fix of its Finding's Decision must deliver ([`specs/methodology/working-files/checks-report/finding.md § Possible Fix`](/specs/methodology/working-files/checks-report/finding.md#possible-fix))}
 
     **Lies In:** {kept where its Verdict is a mark and the report lies over applied work: where it lies ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
-    **Audit Findings:**
-      - {left out where its Verdict is a review observation: the findings of the audit run's report it stands for, one name to an item, as that report gives it ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))}
-
+    **Audit Finding:** {except for a review observation, the reference the check gives for this source in the run's report ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
     **Lands On:** {left out where it is none: the earlier change of the design's current major version it lands on, as its writer traces it, one place ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))}
 
 ## Searches

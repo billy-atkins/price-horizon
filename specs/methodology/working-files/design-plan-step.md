@@ -52,7 +52,7 @@ A step Objective is a record type ([`specs/methodology/modeling-constructs.md §
 
 #### Check Reference
 
-`specs/methodology/rule-checks/step-objective.md § Step Objective`
+[`specs/methodology/rule-checks/step-objective.md § Step Objective`](/specs/methodology/rule-checks/step-objective.md#step-objective)
 
 ### Design Plan Step Draft
 
@@ -238,4 +238,4 @@ The design script classifies each reference of a step's resulting files before r
 
 #### Check Reference
 
-`specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft`
+[`specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft`](/specs/methodology/rule-checks/design-plan-step-draft.md#design-plan-step-draft)

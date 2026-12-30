@@ -69,7 +69,7 @@ Where a check accounts for the judgments it owes is decided by which check it is
 
 An audit's report goes to the caller's exact repository-relative report path. For a standalone run without a supplied path, choose a fresh Markdown file in the skill's scratch space. Preserve earlier reports and assignments under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space`](/specs/methodology/working-files/kinds-of-working-file.md#a-skills-scratch-space).
 
-An audit of the specs is handed back with the report its script writes, as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has it written. The code audit is handed back by this section's decision. If its assignment's preparation fails, stop and tell the caller why. Save the report and its evidence at the assigned destination. Run the skill's `--check-report` under `specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`. Use the result to decide whether to return the report.
+An audit of the specs is handed back with the report its script writes, as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has it written. The code audit is handed back by this section's decision. If its assignment's preparation fails, stop and tell the caller why. Save the report and its evidence at the assigned destination. Run the skill's `--check-report` under [`specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](/specs/methodology/rule-checks/check-evidence.md#script-checks). Use the result to decide whether to return the report.
 - **Same revision?** Does the assignment still cover the revision being audited?
 - **Check passed?** Did the saved report pass the check against its assignment, regardless of findings?
 
@@ -219,8 +219,8 @@ The script writes the report from the request, case results and readers' answers
 |---|---|
 | Revision, Scope, Base Revision | the fields opening the report: the Revision the run read, as [`§ Check Evidence § Check Inventory`](#check-inventory) gives an audit its Revision, the sub-scopes the run covered and, for a targeted run alone, the Base Revision its change is read from |
 | Coverage | the request, its effective readings, the catalog and their versions, additions selected, omitted and inapplicable, and the files each sub-scope contributes. For each file distinguish what was examined, what was outside the request and what was assigned but unanswered. Evidence read only for another subject stays distinct. Name unresolved discovery or scope gaps. A coverage gap with unknown membership prevents a complete result even if the known list is empty |
-| `## Findings` | each judgment of the audit's list whose good answer is a finding, with its Basis, or `none`. A finding stands as [`§ Check Evidence § Kept Answer`](#kept-answer) has differing answers stand. Where readers differed on a finding, its entry says that they did |
-| `## Script Checks` | each finding the script's own checks report in the run's sub-scopes, or `none`. Its `### Warnings` holds each warning those checks list there, or `none` |
+| `## Findings` | one list item per judgment whose good answer is a finding, or `none`. The item holds the judgment in bold followed by the full Basis. Continuation lines belong to that item and are indented four spaces beyond the start of the item's text so a quoted fence cannot hide the next section. A finding stands as [`§ Check Evidence § Kept Answer`](#kept-answer) has differing answers stand. Where readers differed on a finding, its entry says that they did |
+| `## Script Checks` | one list item per script finding in the selected sub-scopes, or `none`. Each item gives the location, rule and full message. Indent each continuation four spaces beyond the start of the item's text, including continuations of warnings. Quoted fences, items and headings stay within the message. The separate `### Warnings` subsection lists the warnings or `none` |
 | `## Candidates Declined` | each candidate a reader declined, with its reason, or `none` |
 | `## Review Observations` | each `observation` line of a reader's answers file, held as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has an audit run's report hold a review observation. Its text is the Description, and its place is named in the Rationale |
 | `## Unanswered Judgments` | each judgment of the audit's list owed an answer as the run ends, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed. Each is named by its check, its unit and the place read with it. Its fingerprint and the reason no answer passed stand beside it. The reason is that none was written, that the script's check refused its line, or that its reader left it open, given with the reader's Basis. `none` where no judgment is owed an answer |
@@ -232,7 +232,7 @@ The script prepares the run by reading the required files and establishing the c
 
 ### Check Reference
 
-`specs/methodology/rule-checks/check-evidence.md § Check Evidence`
+[`specs/methodology/rule-checks/check-evidence.md § Check Evidence`](/specs/methodology/rule-checks/check-evidence.md#check-evidence)
 
 ### Check Inventory
 

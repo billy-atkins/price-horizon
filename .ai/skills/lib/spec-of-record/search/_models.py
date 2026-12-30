@@ -90,6 +90,11 @@ def parse_citation(written):
     return None if c is None else (c.file or None, c.path, c.key)
 
 
+def lines_naming(text, name):
+    """-> each line of a Markdown file whose code span holds the name alone."""
+    return sorted({reading.line_at(text, at).number for at, held in reading.spans(text) if held.strip() == name})
+
+
 # @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def markdown_citations(rows, headings):
     """-> [(line, host lineage, form, fenced, written, path, lineage, key)] for each reference a Markdown file holds, a

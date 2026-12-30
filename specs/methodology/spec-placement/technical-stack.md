@@ -14,7 +14,7 @@ The technical specs hold one stack document, `stack.md`, at their root. Where it
 | Framework | the framework it builds on, and the libraries that shape how its code is written. A client library for a service the part reaches is no framework |
 | Build Tool | the tools that build it, its lint tools and any tool generating files among them |
 | Test Framework | the framework its tests are written in, the executable copies of the acceptance scenarios among them ([`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)). For a user interface, that may be a browser automation framework such as Playwright or Selenium |
-| Code Roots | the directories holding its code, its tests' directories among them |
+| Code Roots | the directories holding its code, its tests' directories among them, and each file of its code standing outside them, such as a `Dockerfile` at the project root |
 | Excluded | paths and patterns for material under the code roots that the application does not own, such as vendored code and files a tool generates. Name the tool in the stack |
 
 **How exclusions match.** Prefer a project-relative pattern when the same output occurs in several places or can recur as the project grows. One pattern then covers new components without another stack edit. Use a literal path for a single exception. Keep the match narrow enough to retain the application's own files.
@@ -60,7 +60,7 @@ Give each skill one row in the whole stack. Declare `Skill` as the table's Refer
 
 Use the same terms for the same parts, technologies and tasks throughout the stack. When two tasks use the same technology, say what distinguishes the work. Give all the uses of one skill together. Several skills can apply to the same task. Describe which testing tasks each skill covers. A skill may guide both implementation and tests. Keep the procedure in the skill.
 
-When writing or revising the stack and before relying on its choices, run `--show-authoring-skills` through the design skill in use. It reports the source and intended work of each choice and checks its identity under `specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]`. Take in the report under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Correct errors in recording the project's choice. The action neither selects tasks nor runs skills.
+When writing or revising the stack and before relying on its choices, run `--show-authoring-skills` through the design skill in use. It reports the source and intended work of each choice and checks its identity under [`specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]`](/specs/methodology/rule-checks/project-authoring-skills.md#script-checks). Take in the report under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Correct errors in recording the project's choice. The action neither selects tasks nor runs skills.
 
 The specs govern the work. A skill cannot extend the approved plan. For each task, including tests in a separate part, decide how to proceed from these questions.
 - **Unresolved choice?** Is a choice affecting the task unclear, unavailable or in conflict with another instruction?
@@ -77,4 +77,4 @@ The specs govern the work. A skill cannot extend the approved plan. For each tas
 
 #### Check Reference
 
-`specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills`
+[`specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills`](/specs/methodology/rule-checks/project-authoring-skills.md#project-authoring-skills)

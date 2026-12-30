@@ -93,8 +93,8 @@ def review_text(text, stage=None):
 
 
 def review_basis(text, stage):
-    fields = ("The Problem", "Design Goals", "The Design Frame", "Out of Scope", design_vocabulary.IMPACT)
-    digest = hashlib.sha256(json.dumps([design_part_span.section(text, key) for key in fields]).encode()).hexdigest()
+    parts = design_proposal_decisions.proposal_sections(text, include_frame=True)
+    digest = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
     if stage == "steps":
         digest += ":" + hashlib.sha256((design_part_span.section(text, "Design Plan Steps") or "").encode()).hexdigest()
     else:

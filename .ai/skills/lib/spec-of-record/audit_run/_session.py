@@ -17,6 +17,13 @@ import json
 import time
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
+def report_item(message):
+    """Keep quoted list markers and headings inside this report item."""
+    # Four spaces inside the item, whose text starts after the marker and space.
+    return "- " + message.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n      ")
+
+
 class Run(Packing):
     """One run of an audit of the specs: its list, its answers and its shares, kept beside its report."""
 
@@ -265,9 +272,12 @@ class Run(Packing):
                  "candidate-equivalence" in self.packages.routes[key][2]}
         decisions = {}
         misplaced = set()
+        rejected_answers = {}
         for n, line in lines:
             try:
                 kind = line["kind"]
+                if any(key != key.lower() for key in line):
+                    raise ValueError("answer keys must be lowercase")
                 if kind == "relationship":
                     j = line["judgment"]
                     if j not in pairs or j in decisions or line["result"] not in ("same", "different", "open") or (
@@ -328,22 +338,31 @@ class Run(Packing):
                     if line.get("judgment") is not None and info.get(line["judgment"], [None])[0] != line["check"]:
                         raise ValueError("a further line names no judgment of its check in the share")
                     if line["searches"] != "all":  # each search by the names the canon gives its fields, in either case
-                        line["searches"] = [{str(k).lower(): v for k, v in dict(s).items()} for s in line["searches"]]
+                        if not isinstance(line["searches"], list) or not all(isinstance(s, dict) for s in line["searches"]):
+                            raise ValueError("a further line needs an array of searches and each search must be an object")
+                        line["searches"] = [{k.lower(): v for k, v in s.items()} for s in line["searches"]]
                         if not line["searches"] or not all(str(s.get("query", "")).strip() and s.get("kind") for s in line["searches"]):
                             raise ValueError("a further line holds a search with no Kind or no Query")
                         for request in line["searches"]:
                             audit_selection.validate_search(request)
-                        import search  # an audit reads the files as they stand, so a further search is run with that one target
+
                         if any(s.get("target", search.CURRENT_OPERATIVE) != search.CURRENT_OPERATIVE for s in line["searches"]):
                             raise ValueError("a further line holds a search of another Target than " + search.CURRENT_OPERATIVE)
                 else:
                     raise ValueError("a line of no kind the answers' form gives")
                 parsed.append((n, line))
             except (ValueError, KeyError, TypeError) as error:
+                reason = f"the script's check refused line {n}: {error}"
                 if isinstance(line, dict) and line.get("kind") in ("relationship", "answer"):
                     requested = line.get("judgment")
                     if isinstance(requested, str) and requested in pairs:
                         invalid.add(requested)
+                    elif isinstance(requested, str) and requested in ids:
+                        rejected_answers[requested] = reason
+                if isinstance(line, dict) and line.get("kind") == "satisfied":
+                    for j, (check, unit, _) in info.items():
+                        if check == line.get("check") and (self.texts.place(unit)[0] or "") == line.get("file"):
+                            rejected_answers.setdefault(j, reason)
                 if isinstance(line, dict) and line.get("kind") in ("support", "further"):
                     requested = line.get("judgment")
                     if isinstance(requested, str) and requested in ids:
@@ -410,7 +429,7 @@ class Run(Packing):
                 why = ("missing or conflicting relationship evidence" if j in pairs else
                        "the script's check refused a support or further search declaration")
             elif result is None:
-                why = "none was written"
+                why = rejected_answers.get(j, "none was written")
             elif any(self.texts.place(self.data["judgments"][k][1])[0] in open_files for k in every):
                 why = "the script's check refused it: a candidate of its file stands unanswered"
             elif result == "open":
@@ -456,7 +475,6 @@ class Run(Packing):
     @audit_selection.measured
     def owe_further(self):
         """Expand the inventory from the searches attached to eligible answers, retaining their origins."""
-        import search
         pending = [[check.split(" [", 1)[0], searches, [key]] for key in sorted(self.data["judgments"]) if self.good(key)
                    for one in self.answers(self.fp(key)) for check, searches in one.get("further", [])]
         previous = self.data.get("furthered", [])
@@ -730,7 +748,7 @@ class Run(Packing):
                       "- Excluded: " + (", ".join(selection["excluded"]) or "none"),
                       "- Files in scope: %d" % len(data["files"])]
             self.describe_coverage(lines, tree, selection)
-        lines += ["", "## Findings", ""] + (["- **%s.** %s" % f for f in findings] or ["none"])
+        lines += ["", "## Findings", ""] + ([report_item("**%s.** %s" % f) for f in findings] or ["none"])
         prior = data.get("prior")
         if prior:
             repairs = ["", "## Repair Results", "", "Earlier report: `%s` on %s" % (prior["path"], prior["revision"])]
@@ -743,16 +761,16 @@ class Run(Packing):
                 key = old["key"]
                 status = self.repair_status(old)
                 data["repairs"][identity] = status
-                repairs.append("- %s: %s. Earlier evidence at %s: %s" % (key, status, old["revision"], old["basis"]))
+                repairs.append(report_item("%s: %s. Earlier evidence at %s: %s" % (key, status, old["revision"], old["basis"])))
             for key, item in data["findings"].items():
                 if key not in (prior["findings"] or {}) or prior["findings"][key]["basis"] != item["basis"]:
                     repairs.append("- Newly observed: " + key)
-        lines += ["", "## Script Checks", ""] + (["- `%s:%s` %s: %s" % (p, n, r, m) for r, p, n, m in sorted(script)] or ["none"])
-        lines += ["", "### Warnings", ""] + (["- `%s:%s` %s" % (p, n, m) for _, p, n, m in sorted(w for w in warned if keep(w[1]))] or ["none"])
-        lines += ["", "## Candidates Declined", ""] + (["- " + d for d in data.get("declined", [])] or ["none"])
+        lines += ["", "## Script Checks", ""] + ([report_item("`%s:%s` %s: %s" % (p, n, r, m)) for r, p, n, m in sorted(script)] or ["none"])
+        lines += ["", "### Warnings", ""] + ([report_item("`%s:%s` %s" % (p, n, m)) for _, p, n, m in sorted(w for w in warned if keep(w[1]))] or ["none"])
+        lines += ["", "## Candidates Declined", ""] + ([report_item(d) for d in data.get("declined", [])] or ["none"])
         lines += ["", "## Review Observations", ""] + audit_observation_records.observation_records(data.get("observations", []))
         lines += ["", "## Unanswered Judgments", ""] + ([
-            "- **%s.** %s Fingerprint `%s`." % (k, v["why"].rstrip(".") + ".", v["fingerprint"]) for k, v in sorted(data["unanswered"].items())] or ["none"])
+            report_item("**%s.** %s Fingerprint `%s`." % (k, v["why"].rstrip(".") + ".", v["fingerprint"])) for k, v in sorted(data["unanswered"].items())] or ["none"])
         good = [k for k in data["judgments"] if self.good(k)]
         by_run = sum(self.fp(k) in self.given for k in good)
         covered = set(data["judgments"]) - set(good) - set(data["unanswered"])

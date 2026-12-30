@@ -183,6 +183,20 @@ def project(work, fixtures, placed):
 
 
 @pytest.fixture
+def terraform_naming_no_definition(monkeypatch):
+    """Read any Terraform text as its grammar reads a test file, naming no definition, so no test needs the grammar on
+    the machine. The search's own tests hold the grammar to that answer."""
+    import search
+    read = search.read_units
+
+    def read_units(text, stem, language):
+        if language != "hcl":
+            return read(text, stem, language)
+        return [(stem, "module", 1, len(text.split("\n")))], [], search.TAG_LIMIT, set()
+    monkeypatch.setattr(search, "read_units", read_units)
+
+
+@pytest.fixture
 def ferry_ranking(monkeypatch):
     """Answer the ferry request with the one ranked place the research reports record."""
     import search

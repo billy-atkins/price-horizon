@@ -26,6 +26,29 @@ def test_support_needs_the_named_part_even_when_the_section_exists(work, fixture
         audit_run.support_at(texts, GUIDE + " § Terms [Word: Ferry]")
 
 
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+@pytest.mark.action("--join-answers")
+@pytest.mark.reads("audit-run.md", "tide-clock-option")
+@pytest.mark.parametrize("name, taken", [
+    pytest.param("Dockerfile", True, marks=pytest.mark.passes),
+    pytest.param("web/Dockerfile", True, marks=pytest.mark.passes),
+    pytest.param("Makefile", False, marks=pytest.mark.reports),
+    pytest.param("Dockerfile:1-2", False, marks=pytest.mark.reports),
+    pytest.param("web/Dockerfile:1-2", False, marks=pytest.mark.reports),
+    pytest.param("web", False, marks=pytest.mark.reports),
+])
+def test_support_takes_a_root_file_as_one_in_a_folder_and_nothing_that_is_no_citation(work, fixtures, name, taken):
+    root = project(work, fixtures, {"tide-clock-option": "Dockerfile"})
+    (root / "web").mkdir()
+    (root / "web/Dockerfile").write_text(fixtures["tide-clock-option"], encoding="utf-8")
+    texts = audit_run.Texts(root)
+    if taken:
+        assert audit_run.support_at(texts, name)[0] == name
+    else:
+        with pytest.raises(ValueError, match="support needs a citation"):
+            audit_run.support_at(texts, name)
+
+
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, collision", [

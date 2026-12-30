@@ -179,7 +179,7 @@ Every worked example in the canon stands in a section of its own, whether it sit
 
 #### Check Reference
 
-`specs/methodology/rule-checks/example-introduction.md § Example Introduction`
+[`specs/methodology/rule-checks/example-introduction.md § Example Introduction`](/specs/methodology/rule-checks/example-introduction.md#example-introduction)
 
 ### Example of describing how a job orders records
 

@@ -88,26 +88,30 @@
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** audit-observations-carried \
-    **Tests:** an audit's triage names in its Reads the audit report it settles. The triage carries every review observation of that report, as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) has the triage hold them. Both are asked until the log holds the triage's entry, and until then the audit report has to stand \
+    **Tests:** an audit's triage names in its Reads the audit report it settles. The triage carries every review observation of that report, as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) has the triage hold them. Check both while that section requires the report to remain available \
     **Reads:**
       - `working-files`
 
     **Carried Out By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** audit-findings-carried \
-    **Tests:** the Audit Findings of an audit's triage name each finding of the audit report it settles, as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) has it named. They name no other finding. Both are asked until the log holds the triage's entry, and until then the audit report has to stand \
+    **Tests:** during the retention period in [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report), check that each finding in the run has exactly one corresponding Finding in the triage. Each Audit Finding identifies its source as that section requires. The triage supplies no second description or evidence for it \
     **Reads:**
       - `working-files`
 
     **Carried Out By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** settlements-justified \
     **Tests:** each Settlement of a report a check's entry names holds the Justifying Goals and the Justifying Rules its Required By names, and each goal is one the design holds, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Each Settlement`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-each-settlement) has them checked \

@@ -9,6 +9,18 @@ from design_script_set import (GUIDE_TESTS, TEST_FIXTURES, TEST_FOLDER, design_d
 FARES = "docs/fares.md"
 
 
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-linked-crossings")
+def test_each_linked_crossing_has_its_own_assignment_unit(fixtures):
+    units = dd.text_units("docs/guide.md", fixtures["island-guide-with-linked-crossings"])
+    section = "docs/guide.md § The Ferry"
+    assert units[section + " [Name: `docs/winter.md`]"][1] == {8}
+    assert units[section + " [Name: `docs/summer.md`]"][1] == {9}
+    assert units[section][1].isdisjoint({8, 9})
+
+
 def units_changed(before, after):
     """-> the units of the fares guide whose digest the change from before to after moved."""
     old, new = dd.text_units(FARES, before), dd.text_units(FARES, after)
@@ -63,6 +75,14 @@ def test_a_line_the_change_wrote_rewrites_the_unit_holding_it_and_no_other(fixtu
     [(first, last)] = dd.rewritten_units(root, {path: {at}})[path]
     held = [line for line in lines[first - 1:last] if line.strip()]
     assert len(held) == len(unit) and all(words in line for words, line in zip(unit, held))
+
+
+@pytest.mark.usefixtures("terraform_naming_no_definition")
+@pytest.mark.reads("search-corpus-code.md", "hcl-test-file")
+def test_a_line_written_in_code_holding_no_definition_rewrites_the_whole_file(fixtures, work):
+    root = project(work, fixtures, {"hcl-test-file": "fares.tftest.hcl"})
+    whole = (1, len((root / "fares.tftest.hcl").read_text(encoding="utf-8").split("\n")))
+    assert dd.rewritten_units(root, {"fares.tftest.hcl": {2}}) == {"fares.tftest.hcl": [whole]}
 
 
 # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]

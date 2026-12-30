@@ -71,16 +71,17 @@ def stamp_settled_report(value):
                    else "completed unsuccessful pass changed, restore its original report and inputs")
         return refused(design_evidence.STAMPED_REPORT_RULE, message, " " + design_evidence.rel_to(path, root))
     judgments = design_verification.round_judgments(design, entries) if kind in design_evidence.REVIEWS else None
-    unpassed, output, failure_data = [], None, None
+    unpassed, unread, output, failure_data = [], [], None, None
     failure = path.with_suffix(".failure")
     if kind == "self-review":
         output = design_show_replacements.self_review_output(root, design, text)
         if design_evidence.over_applied(entries):
             try:
                 units = design_stamped_digests.stamped_digests(root, design, text, entries, path)
+                output += "%s\n%s\n" % (design_stamped_digests.STAMPED_UNITS, json.dumps(units, sort_keys=True))
             except (ValueError, OSError) as error:
-                return refused(design_evidence.STAMPED_REPORT_RULE, str(error))
-            output += "%s\n%s\n" % (design_stamped_digests.STAMPED_UNITS, json.dumps(units, sort_keys=True))
+                # told after what the report's own checks find, so it hides none of it
+                unread = [(design_evidence.STAMPED_REPORT_RULE, str(error))]
         independent_failed = re.search(r"^exit (?!0$)\d+$", output, re.M)
         if design_stamp_problems.proving_fixes(entries) and failure.is_file():
             try:
@@ -95,6 +96,7 @@ def stamp_settled_report(value):
                 return refused(design_evidence.STAMPED_REPORT_RULE, "restore the original failure record and inputs before retrying")
     problems, rep = design_settlement.entry_report_problems(root, design, text, kind, n,
                                           judgments=judgments, script_output=output)
+    problems += unread
     failed_pass = False
     if kind == "self-review" and design_evidence.over_applied(entries) and not problems:
         findings = set(design_evidence.last_words(rep).values())

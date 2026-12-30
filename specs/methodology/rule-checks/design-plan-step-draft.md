@@ -6,7 +6,7 @@
 
 **Records:**
   - **Name:** draft-owed \
-    **Tests:** each step carries a Draft of each place [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](/specs/methodology/working-files/design-plan-step.md#when-a-draft-earns-its-place) has it owe one for. What a text Draft holds is `specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`'s to test \
+    **Tests:** each step carries a Draft of each place [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](/specs/methodology/working-files/design-plan-step.md#when-a-draft-earns-its-place) has it owe one for. What a text Draft holds is [`specs/methodology/rule-checks/design-plan-step-draft.md § Design Plan Step Draft § Semantic Checks [Name: construct-drafted-whole]`](/specs/methodology/rule-checks/design-plan-step-draft.md#semantic-checks)'s to test \
     **Reads:**
       - `working-files`
 

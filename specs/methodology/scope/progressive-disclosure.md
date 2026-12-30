@@ -27,7 +27,7 @@ At the canon instruction a worked example illustrates, write `See example` follo
 
 #### Check Reference
 
-`specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example`
+[`specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example`](/specs/methodology/rule-checks/referring-to-a-worked-example.md#referring-to-a-worked-example)
 
 ### Example of choosing a subject and topic
 

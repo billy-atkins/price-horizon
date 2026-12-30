@@ -89,6 +89,13 @@ def test_show_lines_says_a_citation_names_no_place(heron, capsys):
     assert "the question names nothing to ask of: " + search.NO_PLACE in printed and "holds no section `Egrets`" in printed
 
 
+@pytest.fixture
+def heron_entry(fixtures, work):
+    root = project(work / "heron", fixtures, HERON)
+    ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "searches/heron.md")
+    return ran, printed, root / "searches" / "heron.md"
+
+
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
@@ -131,13 +138,13 @@ def test_show_code_structure_refuses_a_structure_that_is_none(heron, capsys):
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "seven-wading-birds")
 def test_show_similar_passages_ranks_the_passages_saying_the_same(fixtures, work, capsys):
-    # a project of its own, since the shared one holds no sentence long enough to be ranked: seven sections, each one
-    # sentence about a wading bird in the reeds at dusk
     root = project(work / "birds", fixtures, {"seven-wading-birds": "specs/birds.md"})
-    assert ask(root, "--show-similar-passages", "As evening falls a wading bird waits among the reeds until the tide turns.", "--limit", "7") == 0
-    printed = capsys.readouterr().out
-    assert "7 places, ranked: places to read, never findings" in printed
-    assert len(asked_places()) == 7 and all(p.startswith("`specs/birds.md § The ") for p in asked_places())
+    query = "The stork stands in the reeds at dusk and waits for the tide to turn."
+    assert ask(root, "--show-similar-passages", query, "--limit", "7") == 0
+    assert "7 places, ranked: places to read, never findings" in capsys.readouterr().out
+    places = asked_places()
+    assert places[0] == "`specs/birds.md § The Stork` line 17"
+    assert len(places) == 7 and all(p.startswith("`specs/birds.md § The ") for p in places)
 
 
 @pytest.mark.action("--show-similar-passages")
@@ -200,10 +207,27 @@ def test_check_result_refuses_a_path_that_is_no_file(work, capsys):
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
     "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
-def test_the_entry_script_takes_a_flag_reaches_its_action_and_writes_its_whole_result_to_the_file_named(fixtures, work):
-    root = project(work / "heron", fixtures, HERON)
-    ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "searches/heron.md")
-    assert ran == 0 and f"`{SECTION}` line 5" in places_in(root / "searches" / "heron.md")
+def test_the_entry_script_exits_successfully_for_a_saved_search(heron_entry):
+    ran, _, _ = heron_entry
+    assert ran == 0
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
+def test_the_entry_script_writes_the_whole_result_to_the_named_file(heron_entry, heron):
+    _, _, saved = heron_entry
+    assert ask(heron, "--show-term-uses", "heron") == 0
+    assert places_in(saved) == asked_places()
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
+def test_the_entry_script_prints_the_destination_and_summary_without_the_hits(heron_entry):
+    _, printed, _ = heron_entry
     assert printed.splitlines()[:2] == ["searches/heron.md", "3 places, complete: places to read, never findings"] and not printed_places(printed)
 
 

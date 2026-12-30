@@ -3,6 +3,7 @@
 import constructs
 from . import _application_research_chosen as design_application_research_chosen
 from . import _canon_rule as design_canon_rule
+from . import _drafts as design_drafts
 from . import _field_of as design_field_of
 from . import _forms as design_forms
 from . import _judgments as design_judgments
@@ -21,10 +22,12 @@ from . import _step_form as design_step_form
 from . import _what_paths as design_what_paths
 import record_types
 import collections
+import hashlib
 import layout
 import re
 
 
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def form_problems(rep, ctx, types, parts):
     """-> [(rule, message)]: a report out of the form the canon gives a report: its title, its parts in their order
@@ -98,7 +101,7 @@ def form_problems(rep, ctx, types, parts):
     cond = []
     if "Settlement" in held and not reviewer:
         keys = [f["key"] for f in rep["blocks"].get("Settlement", [])]
-        if keys != [k for k in design_report_fields.SETTLEMENT_FIELDS if k in keys] or any(k not in design_report_fields.SETTLEMENT_FIELDS for k in keys):
+        if keys != [k for k in design_report_fields.SETTLEMENT_FIELDS if k in keys]:
             out.append((rule("Settlement"), constructs.block_refusal("its Settlement", keys, design_report_fields.SETTLEMENT_FIELDS, owner="its form")))
         has = dict.fromkeys(keys)
         design_require.require(cond, "its Settlement", has, "Ending", design_owes_ending.owes_ending(kind) and "Ending" not in earlier,
@@ -123,6 +126,8 @@ def form_problems(rep, ctx, types, parts):
             rows = [r for r in raw[plural] if not r or r[0][2] not in taken_up]
             got = []
             for read_as, spec in design_rows_as_written.rows_as_written(plural, rows, types[plural], earlier, ctx.get("logged")):
+                if plural == "Findings" and AUDIT_FINDING in earlier:
+                    spec = dict(spec, fields=[AUDIT_FINDINGS if k == AUDIT_FINDING else k for k in spec["fields"]])
                 spec_checks.check_records(read_as, spec, design_report_fields.REPORT_FORM, "the report", lambda i: i + 1, got, "its %s" % plural)
             found += [g for g in got if not ("Order" in earlier and plural == "Causes" and design_legacy_places.legacy_places(g[3]))]
     out += [(design_canon_rule.canon_rule(r), "line %d: %s" % (line, msg)) for r, _, line, msg in found]
@@ -132,10 +137,16 @@ def form_problems(rep, ctx, types, parts):
         where, mark = "line %d, Finding %s" % (f["_line"] + 1, f.get("Finding", "")), f.get("Verdict") in design_report_fields.MARKS
         for key in ("Decision", "Possible Fix"):
             design_require.require(cond, where, f, key, mark, "where its Verdict is a mark")
-        design_require.require(cond, where, f, "Evidence", f.get("Verdict") != "review observation", "where its Verdict is not a review observation")
+        observation = f.get("Verdict") == "review observation"
+        audit = kind in design_forms.AUDITS
+        sourced = audit and not observation and AUDIT_FINDING not in earlier
+        design_require.require(cond, where, f, "Description", not sourced, "for an observation or a finding without an audit source")
+        design_require.require(cond, where, f, "Evidence", not observation and not sourced,
+                               "for a finding without an audit source")
         design_require.require(cond, where, f, "Lies In", mark and ctx["applied"], "where its Verdict is a mark and the report lies over applied work")
         if AUDIT_FINDINGS not in earlier:
-            design_require.require(cond, where, f, AUDIT_FINDINGS, kind in design_forms.AUDITS and f.get("Verdict") != "review observation",
+            field = AUDIT_FINDINGS if AUDIT_FINDING in earlier else AUDIT_FINDING
+            design_require.require(cond, where, f, field, audit and not observation,
                     "where the report is an audit's triage and its Verdict is not a review observation")
         for fix in f.get("Possible Fix") or []:
             if isinstance(fix, dict):
@@ -271,7 +282,9 @@ def settled_problems(rep, ctx):
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
 RUN_OBSERVATIONS = "Review Observations"
-AUDIT_FINDINGS = "Audit Findings"
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
+AUDIT_FINDING = "Audit Finding"
+AUDIT_FINDINGS = "Audit Findings"  # standing reports from before source references
 
 # a finding as the report of an audit of the specs writes it: a judgment in bold, or, among its Script Checks, a place and
 # a rule, a colon within the rule's own keyed part no end of it
@@ -307,10 +320,44 @@ def triaged_report(root, rep, run):
 
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
-def audit_finding_problems(rep, audit, run, text):
-    """-> [message]: a finding of an audit run's report no Finding of its triage names among its Audit Findings, and
-    a name there that no finding of the run bears. The code audit's findings are its Check Evidence Records' alone,
-    whatever else its report writes; an audit of the specs lists its own among its Findings and its Script Checks."""
+def audit_finding_problems(rep, audit, run, text, earlier=False):
+    """Compare occurrences against the completed report, including its version in each reference."""
+    if earlier:
+        return legacy_finding_problems(rep, audit, run, text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    if audit == "code":
+        records = design_field_of.records(design_part_span.section(text, "Check Evidence Records") or "") or []
+        counts = {"a Check Evidence Record of the code audit, its Result a finding": sum(dict(r).get("Result") == "finding" for r in records)}
+    else:
+        readers = design_part_span.section(text, "Findings") or ""
+        checks = design_part_span.section(text, "Script Checks") or ""
+        counts = {"the Findings of an audit of the specs": len(re.findall(r"^- ", readers, re.M)),
+                  "the Script Checks part of an audit of the specs": len(re.findall(r"^- ", checks.split("\n### Warnings")[0], re.M))}
+    table = design_drafts.draft_decision_table("An Audit Run's Own Report", design_report_fields.REPORT_FORM, level=3)
+    expected = {}
+    for part, count in counts.items():
+        prefix = constructs.evaluate(*table, ["Prefix"], {"Held in": part})["Prefix"].strip("`")
+        for i in range(1, count + 1):
+            expected[f"{prefix}{i}@{digest}"] = None
+    out = []
+    for finding in rep["records"]["Findings"]:
+        if AUDIT_FINDING not in finding:
+            continue
+        source = finding[AUDIT_FINDING]
+        key = finding.get("Finding", "")
+        if not isinstance(source, str) or source not in expected:
+            out.append(f"Finding {key} names an Audit Finding absent from {run}: {source}")
+        elif expected[source] is not None:
+            out.append(f"Finding {key} repeats the Audit Finding of {expected[source]}: {source}")
+        else:
+            expected[source] = key
+    return out + [f"missing Audit Finding of {run}: {ref}" for ref, key in expected.items() if key is None]
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+def legacy_finding_problems(rep, audit, run, text):
+    """Identify missing and unknown names in a standing triage written before source references."""
     bare = lambda name: " ".join(name.replace("`", "").split())
     if audit == "code":
         names = [r["Judgment"] for r in map(dict, design_field_of.records(design_part_span.section(text, "Check Evidence Records") or "") or []) if r.get("Result") == "finding"]

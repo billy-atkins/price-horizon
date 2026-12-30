@@ -105,7 +105,8 @@ def text_units(path, text, logic=None, *, parsed=None):
             out[name] = (digest(own - inner), own - inner)
     elif language := (search.LANGUAGES.get(PurePosixPath(path).suffix.lower()) or languages.variant(path)):
         found, _, gap, _ = parsed if parsed is not None else search.read_units("\n".join(lines), PurePosixPath(path).stem, language)
-        if gap and (gap != search.TAG_LIMIT or not any(kind not in ("file", "module") for _, kind, _, _ in found)):
+        # TAG_LIMIT speaks of the language and not of the file: a file it names no definition in is one unit, whole
+        if gap and gap != search.TAG_LIMIT:
             raise ValueError(f"{path}: cannot verify enclosing units: {gap}")
         # a constant the search names stays in the rest of the module, which holds what no definition does
         held = [(name, first, last) for name, kind, first, last in found if kind not in ("module", "file", "constant")]

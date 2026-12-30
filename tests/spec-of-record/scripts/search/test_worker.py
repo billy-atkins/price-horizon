@@ -7,7 +7,6 @@ import pytest
 
 from search_set import unseen
 import search._launch as search_launch
-import os
 
 
 @pytest.mark.parametrize("detached", [True, False])
@@ -25,8 +24,7 @@ def test_worker_runs_directly_in_the_selected_environment_without_a_console(deta
     assert console is None
 
 
-@pytest.mark.skipif(os.name != "nt", reason="Windows console flags")
 @pytest.mark.parametrize("detached", [True, False], ids=["detached", "attached"])
 def test_a_process_the_search_starts_requests_no_visible_console(work, launches, detached):
     search_launch._start([sys.executable, "-B"], work, detached)
-    assert [unseen(flags) for flags in launches] == [True, True]
+    assert launches and all(unseen(flags) for flags in launches)
