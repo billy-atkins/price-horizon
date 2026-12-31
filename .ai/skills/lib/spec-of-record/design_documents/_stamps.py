@@ -18,9 +18,9 @@ import re
 import sys
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 def stamp_settled_report(value):
     """--stamp-settled-report REPORT: makes every check of the settled report, the research binding the design read
     together where its entry is one at which it is read, and stamps the report where none reports anything. The stamp is
@@ -77,16 +77,17 @@ def stamp_settled_report(value):
     judgments = design_verification.round_judgments(design, entries) if kind in design_evidence.REVIEWS else None
     if judgments:
         inputs.extend(judgments.reports.items())
-    unpassed, output, failure_data = [], None, None
+    unpassed, unread, output, failure_data = [], [], None, None
     failure = path.with_suffix(".failure")
     if kind == "self-review":
         output = design_show_replacements.self_review_output(root, design, text)
         if design_evidence.over_applied(entries):
             try:
                 units = design_stamped_digests.stamped_digests(root, design, text, entries, path)
+                output += "%s\n%s\n" % (design_stamped_digests.STAMPED_UNITS, json.dumps(units, sort_keys=True))
             except (ValueError, OSError) as error:
-                return refused(design_evidence.STAMPED_REPORT_RULE, str(error))
-            output += "%s\n%s\n" % (design_stamped_digests.STAMPED_UNITS, json.dumps(units, sort_keys=True))
+                # told after what the report's own checks find, so it hides none of it
+                unread = [(design_evidence.STAMPED_REPORT_RULE, str(error))]
         independent_failed = re.search(r"^exit (?!0$)\d+$", output, re.M)
         if design_stamp_problems.proving_fixes(entries) and failure.is_file():
             try:
@@ -101,6 +102,7 @@ def stamp_settled_report(value):
                 return refused(design_evidence.STAMPED_REPORT_RULE, "restore the original failure record and inputs before retrying")
     problems, rep = design_settlement.entry_report_problems(root, design, text, kind, n,
                                           judgments=judgments, script_output=output)
+    problems += unread
     input_hash = None
     failed_pass = False
     if kind == "self-review" and design_evidence.over_applied(entries) and not problems:

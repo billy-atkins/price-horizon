@@ -5,7 +5,7 @@ from . import _causes as design_causes
 from . import _coverage as design_coverage
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 def goals_searched_problems(root, design, design_text, entries, among=None, files=None):
     """-> [(rule, message)]: each goal of the design whose research was not searched for over the whole of the sweep's
     bound, both by terms and by meaning, naming the goal, the kind of search and the files left out.

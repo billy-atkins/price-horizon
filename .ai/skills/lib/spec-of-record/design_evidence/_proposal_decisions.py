@@ -11,7 +11,7 @@ import json
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def proposal_sections(text, *, include_frame):
     """Read the proposal in fingerprint order for both review and agreement."""
-    parts = [design_part_span.section(text, key) for key in ("The Problem", "Design Goals")]
+    parts = [design_part_span.section(text, key) for key in ("Purpose", "Design Goals")]
     if include_frame:
         parts.append(design_part_span.section(_research_record.expanded(text), "The Design Frame"))
     # Keep the ending Out of Scope had at the end of the file when Kept Observations follows it.
@@ -22,10 +22,18 @@ def proposal_sections(text, *, include_frame):
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
-def proposal_decisions(text):
+def proposal_decisions(text, *, agreed_account=False):
     # The agreement covers the commitments, including their stated grounds.
     frame = _research_record.frame_parts(text)
     parts = proposal_sections(text, include_frame=False)
+    purpose = parts[0]
+    if not purpose or not purpose.strip():
+        raise ValueError("missing purpose")
+    if agreed_account:
+        before, marker, explanation = purpose.rpartition("\n**Clarifications:** ")
+        if not marker or not before.strip() or not explanation.strip() or "\n" in explanation.rstrip("\n"):
+            return None
+        parts[0] = before + "\n"
     cases = design_field_of.records_read(frame.get("Scope"), "Cases")
     if not cases:
         raise ValueError("missing scope cases")

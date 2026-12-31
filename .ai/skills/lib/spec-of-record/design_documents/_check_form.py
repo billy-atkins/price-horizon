@@ -13,13 +13,14 @@ import re
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 # @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 # @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 def check_form(design):
     """-> [(file name, problem)]: one design document against its form, its header by header_problems, its
     sections by sections_owed and its goals by goals_problems, the three the showing of a design reads too."""
@@ -93,8 +94,7 @@ def check_form(design):
     held = {dict(rec).get("Name", "").strip() for rec in design_evidence.records(goals) or []}
     text = design_evidence.review_text(text)
     steps = design_evidence.section(text, "Design Plan Steps")
-    cites = re.findall(r"`§ Design Goals \[Name: ([^\]]+)\]`", (design_evidence.section(text, "The Design Frame") or "") + (steps or ""))
-    problems += ["a reference to a goal the design does not hold: " + cited for cited in sorted({c.strip() for c in cites} - held - {"…"})]
+    problems += prose_goal_problems(design_evidence.section(text, "The Design Frame") or "", steps or "", held)
     problems += design_evidence.check_steps(steps, text) if steps is not None else []
     if steps is not None and steps.strip() == design_evidence.NOT_YET_DRAFTED and values.get("Status") in ("approved", "applying", "complete"):
         problems.append(values["Status"] + ", but its steps are not yet drafted")
@@ -109,3 +109,11 @@ def check_form(design):
     base = design_evidence.as_given(design).parents[3]
     problems += design_migrations.draft_problems(design, text, base if (base / ".ai/plans").is_dir() else design_evidence.repo_root())
     return [(name, p) for p in problems]
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+def prose_goal_problems(frame, steps, held):
+    """Check the enclosing design's prose. A Draft's references belong to the text it proposes."""
+    prose = spec_text.strip_fences(frame + "\n" + steps)
+    cites = re.findall(r"`§ Design Goals \[Name: ([^\]]+)\]`", prose)
+    return ["a reference to a goal the design does not hold: " + cited for cited in sorted({c.strip() for c in cites} - held - {"…"})]

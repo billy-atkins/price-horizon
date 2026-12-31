@@ -1,0 +1,15 @@
+## When an Entry Is Appended
+
+**Rule.** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended)
+
+### Script Checks
+
+**Records:**
+  - **Name:** goals-agreed-before-checks \
+    **Tests:** no check's entry stands before a `goals-agreed` entry of its major version, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) has it \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`

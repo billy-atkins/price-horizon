@@ -21,7 +21,7 @@ These are the steps a change to the canon owes beyond the Workflow of `.ai/skill
 **Find everything applying a rule before changing it.** Within `.ai/skills/design-specs/SKILL.md § Workflow § Find the fact's existing home`, research each place a change to the rule lands, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research` has a rule's reach researched:
 - the steps of the skills citing its section;
 - the audits table and the Skipped Step records naming it in their Sections;
-- the records of the checks standing under it;
+- the records its Check Reference identifies, including those of each affected section when a rule spans several sections;
 - the rules building on it;
 - the labels in `.ai/skills/lib/spec-of-record/` naming the section.
 
@@ -72,7 +72,7 @@ Where a rule's check is recorded is decided by its answers to the questions:
 
 | In the core canon? | Checked on its own? | Its Check Is Recorded |
 |---|---|---|
-| true | true | under the rule it enforces, as `specs/methodology/checks.md § Check` has it |
+| true | true | as `specs/methodology/checks.md § Check` has it |
 | true | false | in the Sections of a record `specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Step` declares, naming the section stating the rule |
 | false | - | beside the rule in the skill, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` has it |
 

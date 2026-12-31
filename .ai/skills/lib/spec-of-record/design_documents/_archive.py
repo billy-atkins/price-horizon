@@ -126,7 +126,7 @@ def approval_stamp(text, fields):
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 CUTS_SHORT = "Cuts Short"
-DIAGNOSIS_RULE = "specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]"
+DIAGNOSIS_RULE = "specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]"
 
 # @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis
 # a diagnosis's Title fields, as its parts table gives them
@@ -195,7 +195,7 @@ def show_flaw_set(value):
 FLAW_KEY = re.compile(r"([a-z-]+)/(\d+)\.md\s*(?:§[^\[]*)?\[Finding:\s*([^\]]+?)\s*\]")
 
 
-# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+# @canon-spec specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 def diagnosis_problems(root, design, text, count, entry_fields):
     """-> problems with the diagnosis a `design-reassessment` entry whose Cause is a step back names, the entry being
     appended to the design's text as its count among its kind: one standing in the design's folder at

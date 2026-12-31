@@ -9,7 +9,7 @@ import json
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @contextmanager
 def approve_handoff(design, decision, name, text):
     import spec_text

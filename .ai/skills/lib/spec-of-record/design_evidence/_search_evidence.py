@@ -207,7 +207,7 @@ def answer_inputs(verdict, searches):
     return context, facts
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def check_answer(rep, area, verdict, ctx, frozen=False):
     """Return why proof is absent or stale. Inputs are taken only from the verified original."""
     searches = {s.get("Search"): s for s in rep["records"]["Searches"]}
@@ -250,7 +250,7 @@ def serves_no_goal(s, rep, ctx):
     return False
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def search_form_problems(s, where):
     """-> [message]: a Search written in the form out of what its fields' conditions give: its Snapshot no snapshot
     code, its Narrowed To wanting where its Target is the working files, and, where its Kind is a ranking's, its

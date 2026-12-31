@@ -9,9 +9,9 @@
 **Depends On Designs:** {design documents' Names, separated by semicolons, or none (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} \
 **Validated:** {none, until the design script writes the stamp (`specs/methodology/working-files/stamp.md § A Stamp`)}
 
-## The Problem
+## Purpose
 
-{what the code of the product module lacks, citing the specs it carries into code as the evidence (`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`)}
+{who needs which behavior, how it differs from what is available and why that matters, citing the specifications the module must satisfy (`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`)}
 
 ## Design Goals
 

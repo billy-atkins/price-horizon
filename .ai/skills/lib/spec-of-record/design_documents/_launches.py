@@ -14,7 +14,7 @@ import re
 import subprocess
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def activity_problems(design, text, *, external=True, appending=None, for_review=False):
     entries, changes = design_evidence.log_entries(text), design_evidence.steer_changes(text)
     blocked = design_review_basis.dependency_named(text)

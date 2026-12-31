@@ -11,7 +11,7 @@ from audit_set import (
 )
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -221,7 +221,7 @@ def test_a_rule_pair_follows_a_hit_on_either_end_once(work, fixtures, monkeypatc
     assert set(run.data["judgments"]) == {name, key}
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
@@ -236,7 +236,7 @@ def test_refuse_candidate_satisfied(work, fixtures):
     assert not any(GUIDE in k for k, _ in share["kept"])
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
@@ -251,7 +251,7 @@ def test_refuse_candidate_null(work, fixtures):
     assert not any(GUIDE in k for k, _ in share["kept"])
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
@@ -265,7 +265,7 @@ def test_refuse_finding_null(work, fixtures):
     assert any("line 1" in problem and "a basis" in problem for problem in run.data["refused"])
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")

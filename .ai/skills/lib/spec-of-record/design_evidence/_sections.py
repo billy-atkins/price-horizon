@@ -99,7 +99,7 @@ def check_steers(body, logged=()):
 # beneath it
 OBSERVATION_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Observation")
 TRIAGES_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Observation § Triages")
-OBSERVATION_RULE = "specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
+OBSERVATION_RULE = "specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
 
 # a triage taking a route, and the triage the user has given none
 # @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Triages
@@ -140,7 +140,7 @@ def observation_records(text):
                                        for it in items]
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 def observation_problems(design, text):
     """-> problems with a design's Kept Observations, where it holds the section: a Records field, each record its type's
     fields in order, those it requires present, its Name a slug no other record shares, its Triages each one the canon

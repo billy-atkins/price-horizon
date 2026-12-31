@@ -87,18 +87,18 @@ def design_at(value):
 
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def initial(design, data):
-    if set(data) - {"Source", "Scope", "The Problem", "Spawned By", "Depends On Designs", evidence.IMPACT}:
-        raise ValueError("only source, scope, problem, lineage and application impact belong in a new design")
+    if set(data) - {"Source", "Scope", "Purpose", "Spawned By", "Depends On Designs", evidence.IMPACT}:
+        raise ValueError("only source, scope, purpose, lineage and application impact belong in a new design")
     scope = data["Scope"]
     if scope not in (("code",) if design.parent.name == evidence.CODE_PLANS else ("canon-specs", "application-specs")):
         raise ValueError("scope does not belong to this skill")
     header = fields({"Name": design.stem, "Status": "not-started", "Source": data["Source"], "Scope": scope,
                      "Spawned By": data.get("Spawned By", "none"), "Depends On Designs": data.get("Depends On Designs", "none"),
                      "Validated": "none"})
-    problem = body(data["The Problem"])
-    if any(h.level <= 2 for h in reading.headings(problem)):
-        raise ValueError("unexpected heading in problem")
-    parts = {"The Problem": problem, "Design Goals": evidence.NOT_YET_STATED,
+    purpose = body(data["Purpose"])
+    if any(h.level <= 2 for h in reading.headings(purpose)):
+        raise ValueError("unexpected heading in purpose")
+    parts = {"Purpose": purpose, "Design Goals": evidence.NOT_YET_STATED,
              "The Design Frame": "\n\n".join("### " + title + "\n\n" + evidence.NOT_YET_STATED for title in evidence.FRAME),
              "Design Plan Steps": evidence.NOT_YET_DRAFTED}
     if scope == "canon-specs":
@@ -315,7 +315,7 @@ def revision(value, *, write):
                         or not handoff or handoff.strip() in ("none", evidence.NOT_YET_STATED)):
                     raise ValueError("no handoff in " + name)
                 inputs.append((source, raw))
-                start["The Problem"] = body(start["The Problem"]) + "\n\nHanded on by " + source.stem + "\n\n" + handoff.strip()
+                start["Purpose"] = body(start["Purpose"]) + "\n\nHanded on by " + source.stem + "\n\n" + handoff.strip()
             new = initial(design, start).encode()
             if write:
                 _publication.publish(design, design, None, new, inputs)

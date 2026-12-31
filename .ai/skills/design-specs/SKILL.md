@@ -27,7 +27,7 @@ Read the opening text of `specs/methodology/design-workflow/builders-steps.md §
 
 ### Free the design before any other act on it
 
-A cycle may carry out what canon designs handed on in their Impact on the Application Specs. Before creating that design give `--write-revision` the `handoffs` list of source design names in `start`. Verify that the new problem preserves the whole handoff under `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`.
+A cycle may carry out what canon designs handed on in their Impact on the Application Specs. Before creating that design give `--write-revision` the `handoffs` list of source design names in `start`. Verify that the new Purpose preserves the whole handoff under `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`.
 
 Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design`. For a new design, name a file in `.ai/plans/design-specs/`. `.ai/skills/design-specs/references/design-document-form-template.md` illustrates the form. The design's Scope is one `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` lets it declare.
 
@@ -388,7 +388,7 @@ A design written under the earlier dependency rules is read and brought to the f
 
 | Action | Effect | Why |
 |---|---|---|
-| `--log-entry` | Appends an entry with its count, time and the version its work read. It writes the design's Version to the header. It checks the entry under `specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks` on append. It reads only what `specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended` specifies and runs no test. | The script sets the version consistently. At the apply, no validation review will catch a faulty entry. |
+| `--log-entry` | Appends an entry with its count, time and the version its work read. It writes the design's Version to the header. It checks the entry under `specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks` on append. It reads only what `specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended` specifies and runs no test. | The script sets the version consistently. At the apply, no validation review will catch a faulty entry. |
 | `--check-handed-back` | Checks the parts a cold agent wrote, as the agent hands its report back. It writes no file. | |
 | `--take-up-report` | Makes the same checks again and takes the report up, as `specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow` has a report taken up. | |
 | `--check-settled-report` | Checks a settled report under `specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`. For an unlogged self-review only, it previews the Script Output without tests. It writes nothing. | |
@@ -410,7 +410,7 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--write-assessed-areas` | Refreshes the assessments under `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area` and reports outstanding questions. | |
 | `--show-research` | For `DESIGN GOAL PLACE` inspect the sources, changes, assignments, handoff data and gaps reconstructed under `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`, including the views available during application. For `DESIGN @brief SELECTION` print the brief under `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep § Research Brief Inputs`. | |
 
-`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § Which Action Checks a Part` says which of these actions checks which part of a report. `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks` says what each check reports.
+`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § Which Action Checks a Part` says which of these actions checks which part of a report. `specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks` says what each check reports.
 
 **Applied work.**
 

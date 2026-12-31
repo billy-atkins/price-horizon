@@ -59,7 +59,7 @@ def versions_read(root, design_text, search_commits=()):
     return texts
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 # @canon-spec specs/methodology/working-files/value-holding-places.md § A Value Holding Places
 def unresolved_places(root, design_text, places, search_commits):
     """-> a problem line for each of places, each a (place, Search), that resolves in no version its check could
@@ -113,7 +113,7 @@ def words_at(text, lineage, key):
     return " ".join(" ".join(lines[n] for n in at if n < len(lines)).split())
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Finding's Quoted Words
 def quoted_problems(root, design_text, rep):
     """-> [(rule, message)]: each item of a Finding's Quoted Words out of its double quotation marks, or standing at
@@ -162,7 +162,7 @@ def last_words(rep):
     return out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
 def report_counts(rep):
     """-> each count of a check's entry from its report, each Finding counted once, by the Verdict of the
     Settlement settling it."""
@@ -180,7 +180,7 @@ def cause_key(value, report_rel):
     return None
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def goal_judgment_problems(rep, ctx):
     """Check the report author's account. Accepted cold parts never reach this check."""
     title = rep["title"]
@@ -205,9 +205,9 @@ def goal_judgment_problems(rep, ctx):
         if ctx.get("stage") == "proposal":
             out.append((design_report_fields.FORM_RULE, "a proposal has no steps at which to stop"))
         structural_rules = {
-            ("specs/methodology/working-files/design-plan-step.md", "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-serves-its-goals"),
-            ("specs/methodology/working-files/design-plan-step.md", "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-states-an-outcome"),
-            ("specs/methodology/working-files/design-document/frame-part.md", "Frame Outcome § Semantic Checks", "Name: outcome-upheld"),
+            ("specs/methodology/rule-checks/step-objective.md", "Step Objective § Semantic Checks", "Name: objective-serves-its-goals"),
+            ("specs/methodology/rule-checks/step-objective.md", "Step Objective § Semantic Checks", "Name: objective-states-an-outcome"),
+            ("specs/methodology/rule-checks/frame-outcome.md", "Frame Outcome § Semantic Checks", "Name: outcome-upheld"),
         }
         failures = [f for f in rep["records"]["Findings"] if f.get("Verdict") in design_report_fields.MARKS]
         affected = {n for f in failures for k in ("Affected Step Objectives", "Affected Frame Outcomes")
@@ -278,7 +278,7 @@ def frame_finding_places(finding):
             for place in design_report_fields.place_list(evidence.get("Places", ""))}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def frame_judgment_problems(rep, ctx, findings, frame_known):
     """Compare the frame of the version read when available. Failures name the exact part judged."""
     out = []

@@ -447,8 +447,9 @@ def handoff(brief):
                      "to bootstrap the application specs?\n\nA: Yes \\\nB: No"),
         "name": f"bootstrap-application-specs-run-{run}",
         "brief": path,
-        "problem": ("The project has code that application specs do not yet cover. Establish the missing shared "
-                    "specifications while preserving any existing coverage. The survey's brief, "
+        "purpose": ("Engineers need to know which shared behavior the project promises. The application "
+                    "specifications should cover the shared work identified by the survey while preserving "
+                    "any existing coverage. The survey's brief, "
                     f"`{path}`, records what the code holds, the slices the specs are to be written in, "
                     "and what it leaves open."),
     }

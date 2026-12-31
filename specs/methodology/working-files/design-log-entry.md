@@ -515,130 +515,9 @@ A check's entry names its report, in the design's folder as [`specs/methodology/
 
 Each count of a check's entry is taken from its report, never given by the builder. Each finding the report holds is counted once, by the verdict of the Settlement settling it ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)). [`specs/methodology/working-files/checks-report/finding.md § Verdicts`](/specs/methodology/working-files/checks-report/finding.md#verdicts) gives each verdict its count. A finding is dropped as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has one dropped. A reviewer's own drop that the builder upholds counts in Dropped. The builder gives a finding of its own pass, self-review or handed-off judgment one of the same verdicts.
 
-### Script Checks
+### Check Reference
 
-**Records:**
-  - **Name:** counts-taken-from-the-report \
-    **Tests:** each check entry derives its counts under [`§ Design Log Entry § What a Check Counts`](#what-a-check-counts) from the same accepted reports as its version, proof and digests under [`§ Design Log Entry`](#design-log-entry) \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
-
-  - **Name:** entry-at-the-version-read \
-    **Tests:** a check's entry carries the version its report's Reading records. The log must have held that version by the time of entry. An entry with no report carries the version at append, as [`§ Design Log Entry`](#design-log-entry) has an entry stamped \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
-
-  - **Name:** sub-scopes-named \
-    **Tests:** each sub-scope an entry's Settled Sub-scopes holds, taken one at a time, is a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run given \
-    **Reads:**
-      - `core-canon`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
-
-  - **Name:** settled-sub-scopes-keep-what-changed \
-    **Tests:** each specifications request covers the sub-scopes required under [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-of-a-designs-audit) and matches the returned evidence under [`§ Design Log Entry § An Audit Attempt`](#an-audit-attempt) \
-    **Reads:**
-      - `canon-specs`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--show-audit-choice`, `--log-entry`, `--check-audits`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--show-audit-choice`, `--log-entry`, `--check-audits`
-
-  - **Name:** audits-run-or-bypassed \
-    **Tests:** each audit due under [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) for the apply has credit under [`§ Design Log Entry § Audit Credit`](#audit-credit) \
-    **Reads:**
-      - `spec-of-record`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-audits`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-audits`
-
-  - **Name:** post-apply-review-started-after-the-self-review \
-    **Tests:** a post-apply review's cold agent starts only while a reading of the applied work stands, as [`§ Design Log Entry § Readiness for Review § When a Reading of the Applied Work Stands`](#when-a-reading-of-the-applied-work-stands) has one stand \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-self-review`, `--log-entry`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-self-review`, `--log-entry`
-
-  - **Name:** commit-offered-after-the-last-reading \
-    **Tests:** the work a commit is offered for, or made of, is work a reading stands over, as [`§ Design Log Entry § Readiness for Review § When a Reading of the Applied Work Stands`](#when-a-reading-of-the-applied-work-stands) has one stand. So no change reaches the commit unread, an edit the user did not mention among them \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-self-review`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-self-review`
-
-  - **Name:** status-a-state-of-a-design \
-    **Tests:** a design's own Status is a state [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) lists. No action writes the document of a design whose Status is no state, as that section has it. The workstack lists each such design as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has it listed \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
-
-  - **Name:** entry-names-a-stamped-report \
-    **Tests:** a check's entry is appended only where its report has a current stamp, or is a completed unsuccessful pass proving the fixes with a flaw found and a verified failure receipt, as [`§ Design Log Entry § When an Entry Is Appended`](#when-an-entry-is-appended) has it. An unsuccessful pass has one entry, as [`§ Design Log Entry § Readiness for Review § What Qualifies a Launch`](#what-qualifies-a-launch) has it recorded \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
-
-  - **Name:** autopilot-entries-where-the-log-allows \
-    **Tests:** each autopilot entry is permitted from the state immediately before it under [`specs/methodology/autopilot.md § Autopilot § Enabling and Disabling § The Autopilot on a Design`](/specs/methodology/autopilot.md#the-autopilot-on-a-design) \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
-
-  - **Name:** activity-evidence-complete \
-    **Tests:** each activity meets the prerequisites in force at its position in the log on append and replay. After Reassess, the script checks the order of diagnosis and dependent actions under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-reassessment). Each decision accounts for the original inventories. Recovery verifies the accepted reports and proofs under [`§ Design Log Entry`](#design-log-entry). After Apply at a step back each reading answers the issues due under [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Issues Due at a Reading`](/specs/methodology/working-files/checks-report/settlement.md#issues-due-at-a-reading). Each entry's Activity takes the subject and value [`§ Design Log Entry § What an Activity Records`](#what-an-activity-records) gives its kind. A joint agreement on the goals and the frame, and an approval the builder offers, follow the readings [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § A Settled Round`](/specs/methodology/design-workflow/design-refactor-refine.md#a-settled-round) has them wait on. An approval the user initiates is given only where a plan stands, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval) has it. Each revision and launch is one [`§ Design Log Entry § Readiness for Review`](#readiness-for-review) allows. A self-review of a plan is stamped, and its entry appended, only while the plan is the one its last pass read. A returned review is reconciled at its original start even after an edit or a send-back. A conversion preserves the milestones [`§ Design Log Entry § What an Earlier Log Establishes`](#what-an-earlier-log-establishes) gives the earlier log. Each occurrence the surviving evidence establishes has its entry, as [`§ Design Log Entry § The Evidence a Log Is Reconciled With`](#the-evidence-a-log-is-reconciled-with) has the two reconciled. The log contains each saved validation outcome once. No entry is appended while [`§ Design Log Entry`](#design-log-entry) has a validation bar one. A successful `--check-activities` reports the state and leaves the files unchanged \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
-
-  - **Name:** audit-events-identify-one-run \
-    **Tests:** a request is admitted only as [`§ Design Log Entry § Admission of an Audit Request`](#admission-of-an-audit-request) has it. The events of each request stand only in the order [`§ Design Log Entry § An Audit Attempt`](#an-audit-attempt) gives. A response names the audit and the report its request names. A response recording a completed hand-back names a report that exists, a code audit's being complete as that section has one complete. Triage reads that exact report. While an attempt stands in a state that is not terminal, its apply ends only by the design being freed. No audit is bypassed while an attempt of it bars the bypass, as that section has it. A triage entry of an older kind is read and never appended, as [`§ Design Log Entry`](#design-log-entry) has it \
-    **Reads:**
-      - `canon-specs`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`, `--check-settled-report`, `--stamp-settled-report`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`, `--check-settled-report`, `--stamp-settled-report`
-
-  - **Name:** unfinished-audit-has-the-users-choice \
-    **Tests:** each `audit-completed` entry of an audit of the specs holds as its Unanswered the count its report names. Where that count is above zero, no `audit-triaged` entry names that `audit-completed` entry's Request and the run earns no credit, until an `audit-unfinished-call` entry naming that Request holds the Audit Choice `accept`. The choice is the user's, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § An Unfinished Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-unfinished-audit) has it \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
+[`specs/methodology/rule-checks/design-log-entry.md § Design Log Entry`](/specs/methodology/rule-checks/design-log-entry.md#design-log-entry)
 
 ### When an Entry Is Appended
 
@@ -649,26 +528,18 @@ When a design returns to in-progress, its `entered` entry closes the prior apply
 
 Each entry is appended when [`§ Design Log Entry`](#design-log-entry)'s kinds table has it appended, at the skill's step where its event ends. It is never appended in a sweep of the log after the work. The builder checks what the log then holds with `--check-activities` before it changes any further work, as [`§ Design Log Entry § Readiness for Review`](#readiness-for-review) has that action run.
 
-A check's entry is appended by the step running the check, as its settling ends with its report in hand. `--log-entry` appends it only where the report stands as [`§ Design Log Entry § The Report an Entry Names`](#the-report-an-entry-names) has it. The report must also be one that its workflow lets move to the workflow's state `entered`, as [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#the-reports-workflow) has it. So a report is stamped first, or is an unsuccessful pass with its failure receipt, whose entry grants no approval. The builder takes each refusal of an entry in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in.
+A check's entry is appended by the step running the check, as its settling ends with its report in hand. `--log-entry` appends it only where the report stands as [`§ Design Log Entry § The Report an Entry Names`](#the-report-an-entry-names) has it. The report must also be one that its workflow lets move to the workflow's state `entered`, as [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#the-reports-workflow) has it. A report needs a stamp or, for an unsuccessful pass, a failure receipt. The entry for an unsuccessful pass grants no approval. The builder takes each refusal of an entry in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in.
 
-**What the appending reads.** Appending an entry reads the design's header, log and steering decisions. It reads the design's kept observations, whatever the entry, and refuses every entry while one of them fails [`specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]`](/specs/methodology/working-files/kept-observation.md#script-checks). Of a check's report, it reads the counts, the version in the Reading, and the stamp or the failure receipt. For a review round it also selects the eligible judgments under [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round). It reads the candidate reports to identify the judgments and research. It uses the same selected contents to verify the stamp and records the corresponding keys, or `none` for an empty selection. For each other file the stamp covers, the appending reads its contents to verify the hash. The other refusals kept with the appending read only what bears on that entry. So a design whose other parts do not parse still takes an entry. Appending runs no test.
+**What the appending reads.** Appending an entry reads the design's header, log and steering decisions. It reads the design's kept observations, whatever the entry, and refuses every entry while one of them fails [`specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]`](/specs/methodology/rule-checks/kept-observation.md#script-checks). Of a check's report, it reads the counts, the version in the Reading, and the stamp or the failure receipt. For a review round it also selects the eligible judgments under [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round). It reads the candidate reports to identify the judgments and research. It verifies the stamp against the selected contents. For a nonempty selection it records the corresponding keys. For an empty selection it records `none`. For each other file the stamp covers, the appending reads its contents to verify the hash. The other refusals kept with the appending read only what bears on that entry. So a design whose other parts do not parse still takes an entry. Appending runs no test.
 
 **A check's entry and the goals.** No check's entry is appended before the `goals-agreed` entry of its major version, since no check's report stands before the agreement of the goals it is judged against ([`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version)).
 
-**A check the work moves on from.** The work can move on while a check runs or is settled, as by the user's approval, a set of steers, a send-back, the step back or a design reassessment. The builder still settles each of the check's findings in its report before the check's entry is appended. Each Settlement says what became of its findings ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)). Where the report owes the statement, its Settlement states how the check ended ([`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending)). Each returned report therefore has an entry. No stop by itself yields a check report or a check entry. Work stopped before it handed anything back shows in the log through the Running Work of the `steer` or `step-back` entry. A review stopped so has its `review-stopped` entry too. An approval given at the step back is a `plan-approval` entry after the `step-back` entry.
+**A check the work moves on from.** The work can move on while a check runs or is settled, as by the user's approval, a set of steers, a send-back, the step back or a design reassessment. On return the builder takes in the report under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). It still settles each of the check's findings in its report before the check's entry is appended. Each Settlement says what became of its findings ([`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)). Where the report owes the statement, its Settlement states how the check ended ([`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending)). Each returned report therefore has an entry. No stop by itself yields a check report or a check entry. Work stopped before it handed anything back shows in the log through the Running Work of the `steer` or `step-back` entry. A review stopped so has its `review-stopped` entry too. An approval given at the step back is a `plan-approval` entry after the `step-back` entry.
 
-**The Review Basis.** Which work a review reads is set by the decision at launch, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review) has it. The script records the Review Basis it computes for that work. A proposal's basis covers the problem, the goals, the frame with its supporting assessments, and the decisions defining its reach. A plan's basis covers the agreed proposal and the steps. For agreement, the commitments are the Problem, goals, exclusions, application impact, scope cases, Approach and Frame Outcomes, including the grounds they state. For the effect of new evidence on agreement see [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work). The first agreement takes the reviewed proposal's basis. Reaffirming an unchanged agreement consumes no new reading. The script uses the same basis through self-review, successful validation and independent review. It checks the launch when a report returns. So a later change cannot give an earlier reading credit for work it never judged.
+**The Review Basis.** Which work a review reads is set by the decision at launch, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review) has it. The script records the Review Basis it computes for that work. A proposal's basis covers the entire Purpose, the goals, the frame with its supporting assessments, and the decisions defining its reach. A plan's basis covers the agreed proposal and the steps. For agreement, the commitments are the agreed account in the Purpose, goals, exclusions, application impact, scope cases, Approach and Frame Outcomes, including the grounds they state. The script compares the contents of the agreed sections independently of their titles. It can verify an earlier decision against the unchanged account before a clarification. The builder and reviewer judge continuity under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § When the Agreement Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#when-the-agreement-stands). For the effect of new evidence on agreement see [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work). The first agreement takes the reviewed proposal's basis. Reaffirming an unchanged agreement consumes no new reading. The script uses the same basis through self-review, successful validation and independent review. It checks the launch when a report returns. So a later change cannot give an earlier reading credit for work it never judged.
 
-**Agreement and approval.** The user agrees to the goals alone before research. That agreement requires no review. When a new joint agreement on the goals and the frame, or the builder's offer of a plan's approval, goes to the user is decided by [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § A Settled Round`](/specs/methodology/design-workflow/design-refactor-refine.md#a-settled-round). An approval the user initiates follows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval). Earlier entries establish the milestones they recorded. They supply no review of a new revision.
+**Agreement and approval.** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) sets when the user first agrees to the goals and releases the sweep. When a new joint agreement on the goals and the frame, or the builder's offer of a plan's approval, goes to the user is decided by [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § A Settled Round`](/specs/methodology/design-workflow/design-refactor-refine.md#a-settled-round). An approval the user initiates follows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval). Earlier entries establish the milestones they recorded. They supply no review of a new revision.
 
-#### Script Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** goals-agreed-before-checks \
-    **Tests:** no check's entry stands before a `goals-agreed` entry of its major version, as [`§ Design Log Entry § When an Entry Is Appended`](#when-an-entry-is-appended) has it \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
+[`specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended`](/specs/methodology/rule-checks/when-an-entry-is-appended.md#when-an-entry-is-appended)

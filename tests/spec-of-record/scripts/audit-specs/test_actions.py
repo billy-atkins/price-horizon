@@ -171,7 +171,7 @@ def test_the_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(f
     assert done.stdout.strip().endswith("1 finding across 24 files")
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
+# @canon-spec specs/methodology/rule-checks/materialized-views.md § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
@@ -186,7 +186,7 @@ def test_a_skill_whose_view_of_its_checks_differs_from_its_sources_is_reported(f
     assert "the skill's view of its checks differs from its sources: run --write-checks-view" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
+# @canon-spec specs/methodology/rule-checks/materialized-views.md § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",

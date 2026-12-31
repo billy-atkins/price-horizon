@@ -89,7 +89,7 @@ def overlapping_share(work, fixtures, monkeypatch):
     return run, share, units, sample
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -101,7 +101,7 @@ def test_overlapping_judgments_fit_and_keep_each_address(work, fixtures, monkeyp
     assert sample["distinct_current_lines"] == sum(last - first + 1 for first, last in share["ranges"]["source"][GUIDE])
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--show-share")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -115,7 +115,7 @@ def test_each_piece_reuses_the_packed_lines_without_redelivery(work, fixtures, m
     assert shown.count("== %s, lines 1-6" % GUIDE) == 1
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -138,7 +138,7 @@ def test_overlapping_comparisons_deliver_earlier_lines_once(work, fixtures, monk
     assert len(sample["earlier_text"]) == sample["distinct_earlier_lines"]
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares", "--show-share")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("--show-share", "shares-cover-owed-questions")
@@ -152,7 +152,7 @@ def test_a_changed_piece_is_not_a_valid_delivery(work, fixtures):
         audit_run.read_piece(root, share["share"], 1)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--pack-shares", "--join-answers")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")
@@ -171,7 +171,7 @@ def test_lost_support_reopens_an_unchanged_question_and_uses_the_original_base(w
     assert check.data["prior"]["path"] == REPORT
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads("audit-case-evidence.md", "ferry-unlisted-obligation")
@@ -184,7 +184,7 @@ def test_a_run_declaring_no_work_cannot_replace_a_prepared_inventory(work, fixtu
     assert not audit_run.reconciled(file, invalid)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 def test_emptying_a_prepared_inventory_invalidates_its_discovery_proof(work):
@@ -201,7 +201,7 @@ def test_emptying_a_prepared_inventory_invalidates_its_discovery_proof(work):
     assert not audit_run.reconciled(file, partial)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -411,7 +411,7 @@ def test_equal_words_in_different_reading_contexts_keep_their_own_answers(work, 
     assert run.fp(KEY + RULE) != audit_run.fingerprint(run.texts, run.held, check, RULE, None)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -483,3 +483,119 @@ def test_a_script_behavior_reading_includes_the_requirement_cited_by_the_functio
     evidence = "\n".join(pieces)
     assert "def hour(time):" in evidence
     assert fixtures["tide-style"].splitlines()[-1] in evidence
+
+
+COAST = pytest.mark.reads("rule-checks.md", "coast-coverage", "coast-rules", "shoal-former", "reef-former", "shoal-current")
+
+
+def changed_shoal(work, fixtures):
+    root = tides(work, fixtures)
+    (root / CHECKS).write_text(fixtures["coast-coverage"], encoding="utf-8")
+    groups = root / "specs/methodology/rule-checks"
+    groups.mkdir(parents=True, exist_ok=True)
+    (root / "specs/AGENTS.md").write_text(fixtures["coast-rules"], encoding="utf-8")
+    (groups / "reef.md").write_text(fixtures["reef-former"], encoding="utf-8")
+    shoal = groups / "shoal.md"
+    shoal.write_text(fixtures["shoal-former"], encoding="utf-8")
+    base = committed(root)
+    shoal.write_text(fixtures["shoal-current"], encoding="utf-8")
+    return root, base
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("rule-checks.md", "shoal-repeated")
+@pytest.mark.parametrize("line", [7, 9])
+def test_editing_only_the_second_reference_selects_its_owner(fixtures, line):
+    from audit_selection import _selection
+    path = "specs/methodology/shoal.md"
+    edits = {path: ((fixtures["shoal-repeated"], {line}),)}
+    assert _selection.changed_check_owners(edits) == {path + " § Shoal"}
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@COAST
+def test_fresh_targeted_selection_keeps_only_the_affected_owner(work, fixtures):
+    from audit_selection import _selection, _texts
+    root, base = changed_shoal(work, fixtures)
+    questions = _selection.judgments(root, _texts.Texts(root), ["core-canon"], base)[0]
+    assert {unit for check, unit, place in questions.values() if check == "Skill form" and not place} == {
+        "specs/AGENTS.md § Coast § Shoal"}
+
+
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@COAST
+@pytest.mark.reads("rule-checks.md", "shoal-later")
+@pytest.mark.parametrize("name,unchanged", [("Shoal", False), ("Reef", True)])
+def test_changed_check_affects_only_the_evidence_of_its_owner(work, fixtures, name, unchanged):
+    from audit_selection import _texts
+    root, _ = changed_shoal(work, fixtures)
+    unit = "specs/AGENTS.md § Coast § " + name
+    held = {"Skill form": ([], "same method", [])}
+    before = _texts.fingerprint(_texts.Texts(root), held, "Skill form", unit, None)
+    group = root / "specs/methodology/rule-checks/shoal.md"
+    group.write_text(fixtures["shoal-later"], encoding="utf-8")
+    after = _texts.fingerprint(_texts.Texts(root), held, "Skill form", unit, None)
+    assert (before == after) is unchanged
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@COAST
+@pytest.mark.parametrize("targeted", [True, False])
+def test_a_coverage_share_prints_the_reference_and_its_own_checks(work, fixtures, targeted):
+    from audit_selection import _selection
+    root, base = changed_shoal(work, fixtures)
+    texts = audit_run.Texts(root)
+    questions = _selection.judgments(root, texts, ["core-canon"], base if targeted else None)[0]
+    unit = "specs/AGENTS.md § Coast § Shoal"
+    key = next(k for k, (check, name, place) in questions.items()
+               if check == "Skill form" and name == unit and not place)
+    record = {"share": REPORT, "judgments": {"J1": (key, "")}}
+    pieces, _, _, _ = audit_run.delivery(texts, {"judgments": questions}, record, {})
+    evidence = "\n".join(pieces)
+    assert "rule-checks/shoal.md" in evidence and "**Name:** current" in evidence
+    assert "rule-checks/reef.md" not in evidence and "**Name:** former" not in evidence
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@COAST
+@pytest.mark.reads("rule-checks.md", "shoal-siblings")
+def test_enforced_checks_support_the_method_without_becoming_its_reading_list(work, fixtures):
+    root, _ = changed_shoal(work, fixtures)
+    path = "specs/methodology/rule-checks/shoal.md"
+    file = root / path
+    file.write_text(fixtures["shoal-siblings"], encoding="utf-8")
+    texts = audit_run.Texts(root)
+    names, _, enforced = audit_selection.methods(root, texts)["Skill form"]
+    assert all("rule-checks/" not in name for name in names)
+    assert any("unrelated" in text for text in enforced)
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@COAST
+@pytest.mark.reads("rule-checks.md", "shoal-siblings")
+def test_a_named_check_in_the_package_does_not_deliver_its_siblings(work, fixtures):
+    root, _ = changed_shoal(work, fixtures)
+    path = "specs/methodology/rule-checks/shoal.md"
+    file = root / path
+    file.write_text(fixtures["shoal-siblings"], encoding="utf-8")
+    texts = audit_run.Texts(root)
+    address = path + " § Shoal § Script Checks [Name: current]"
+    held = {"Principles held": ([address], "", [])}
+    data = {"judgments": {"one": ("Principles held", HARBOR, "")}}
+    record = {"share": REPORT, "judgments": {"J1": ("one", "")}}
+    pieces, _, _, _ = audit_run.delivery(texts, data, record, held)
+    evidence = "\n".join(pieces)
+    assert "**Name:** current" in evidence and "**Rule.**" in evidence
+    assert "unrelated" not in evidence

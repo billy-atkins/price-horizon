@@ -6,7 +6,7 @@ The design script checks only what the files decide. What a record must cover be
 
 Of every report, the design script checks that:
 - it holds the form [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives;
-- it holds the layout [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks) tests;
+- it holds the layout [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks) tests;
 - each key it refers to names a record of a report of the design's current major version, or of a report its own Earlier Reports names;
 - each Lands On refers to a change as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has one referred to. The script asks this of a Finding's Lands On as the report is handed back. It asks it of a Settlement's Lands On as the report is settled;
 - each Finding is settled by one Settlement alone;
@@ -30,7 +30,7 @@ Whether the evidence supports an answer takes a reader. So does whether a reason
 
 The script compares the design's goals with the goals an earlier review read, by their Names and complete Descriptions. It compares the design's frame parts with the ones the review read in the same way, apart from the goals. Which comparison is available is decided by the questions:
 - **Same major version?** Whether the review read the design's current major version.
-- **The goals changed since?** Whether a set of steers has changed the goals since the version the review read. A change of goals can rebuild their frame, so it reaches both comparisons.
+- **The goals changed since?** Whether a set of steers since the version reviewed includes `the goals` in Changes under [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision). That decision reaches both comparisons.
 - **The frame changed since?** Whether a set of steers has changed the Scope, the Approach or the Frame Outcomes since that version.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -100,7 +100,7 @@ Of a report of research, the script also tells what the report was pointed at an
 
 ### The Research Read Together
 
-The script combines the reports that bind the design, as [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#which-reports-bind) decides. It checks the union for gaps ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)). The check asks for a place left unread or a question left unanswered, and for nothing because a file, a goal, the frame or the record of the work changed. Whenever it checks the union, it checks the searches for every goal too. It checks the union:
+The script combines the reports that bind the design, as [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#which-reports-bind) decides. It checks the union for gaps ([`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)). The check asks for a place left unread or a question left unanswered, and for nothing because a file, a goal, the frame or the record of the work changed. Whenever it checks the union, it checks the searches for every goal too. It checks the union:
 - at the builder's first check after the research is taken in, as that check's report is validated. A check handing a judgment off is not counted as the first. So a gap is found before a round reads the frame;
 - in the validation review of a design not yet approved, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Research]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it;
 - for research taken in after the plan's last approval, as the report of the round whose settling took that research in is validated.
@@ -134,8 +134,8 @@ Of a self-review, the design script checks:
 
 Of a self-review over applied work, it checks too:
 - a Delivery Record naming a place for each goal, step Objective and Frame Outcome, where [`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record) has them written;
-- its inventory and evidence against the assigned units, before any test runs, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](/specs/methodology/working-files/check-evidence.md#script-checks) has it;
-- the results of each affected case, once the semantic checks pass, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks-1) has them established and written.
+- its inventory and evidence against the assigned units, before any test runs, as [`specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](/specs/methodology/rule-checks/check-evidence.md#script-checks) has it;
+- the results of each affected case, once the semantic checks pass, as [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks) has them established and written.
 
 For Apply at a step back, the script compares answers to the issues due under [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement). Each issue needs exactly one answer naming its source and explaining the result. The script rejects unrelated or stale answers. The reviewer judges whether the evidence establishes the correction.
 

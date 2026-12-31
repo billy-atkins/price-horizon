@@ -154,8 +154,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -223,8 +223,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -252,7 +252,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -355,7 +355,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -548,7 +548,7 @@
       ```
 
   - **Fixture:** ferry-self-review-report \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation, and a Settlement naming no earlier report \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -581,8 +581,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -595,7 +595,7 @@
       ```
 
   - **Fixture:** ferry-self-review-before-approval \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, holding a Goal Judgment, three Frame Judgments, each met, and three Builder Checks, no Delivery Records, and a Settlement naming no earlier report, with the problem checked only against The Ferry, no trace and no worked case \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, holding a Goal Judgment, three Frame Judgments, each met, and three Builder Checks, no Delivery Records, and a Settlement naming no earlier report, with the purpose checked only against The Ferry, no trace and no worked case \
     **Snippet:**
 
       ```markdown
@@ -657,8 +657,8 @@
 
           **Result:** The design hands no work on.
 
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
+        - **Check:** purpose-read-against-the-guide \
+          **Kind:** purpose re-evaluation \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -760,7 +760,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -879,7 +879,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -982,7 +982,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1220,7 +1220,7 @@
           **Required Evidence:** ["code/bird.py"] \
           **Examined:** ["code/bird.py"] \
           **Result:** finding \
-          **Basis:** The bird function lies under the declared code root.
+          **Basis:** The assignment includes code/bird.py although the declared code root is src/.
 
         - **Judgment:** Terms defined \
           **Required By:** code reading \
@@ -1238,7 +1238,7 @@
       ## Findings
 
       - **Location.** `code/bird.py`
-      - **Rule.** `specs/heron.md`
+      - **Rule.** `specs/heron.md` limits the audit to src/.
       ````
 
   - **Fixture:** heron-code-report-its-finding-of-no-judgment \

@@ -17,7 +17,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The proving rule has changed.
 
@@ -178,7 +178,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The crossing still points to the west route.
 
@@ -302,7 +302,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The crossing still points to the west route.
 
@@ -423,7 +423,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The crossing still points to the west route.
 
@@ -553,7 +553,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The crossing still points to the west route.
 
@@ -657,7 +657,7 @@
       ```
 
   - **Fixture:** ferry-design-editing-facts \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's three keyed Drafts of `docs/fares.md § Facts` replacing the fact fare, adding the fact harbor and removing the fact sold at \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's three keyed Drafts of the fare facts replacing the fact fare, adding the fact harbor and removing the fact sold at \
     **Snippet:**
 
       ````markdown
@@ -672,7 +672,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The published fare facts need an updated definition.
 
@@ -799,7 +799,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The published fare facts need an updated definition.
 
@@ -912,7 +912,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -948,7 +948,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted \
-    **Holds:** the unstamped design ferry-times-in-the-guide in progress at version 1.0.1. The guide `names the ferry without saying when it runs`. Its frame covers a visitor planning a crossing and finding current times in the guide. The step stating the times in `docs/guide.md § The Ferry` links its Objective section-gives-the-first-and-last-crossing to the goal guide-says-when-the-ferry-runs and the Frame Outcome crossing-planned-from-the-guide. The log records entered, goals-agreed and plan-change. \
+    **Holds:** the unstamped design ferry-times-in-the-guide in progress at version 1.0.1. The guide `names the ferry without saying when it runs`. Its frame covers a visitor planning a crossing and finding current times in the guide. The step stating the times in the guide’s ferry section links its Objective section-gives-the-first-and-last-crossing to the goal guide-says-when-the-ferry-runs and the Frame Outcome crossing-planned-from-the-guide. The log records entered, goals-agreed and plan-change. \
     **Snippet:**
 
       ```markdown
@@ -963,7 +963,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1050,8 +1050,111 @@
       Nothing the research found is left out.
       ```
 
+  - **Fixture:** ferry-design-naming-words-too-long-for-a-file \
+    **Holds:** the design ferry-design-drafted holds, but its one step's What is a run of words longer than any file system lets a file name be \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## Purpose
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon the ferry leaves at noon` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
   - **Fixture:** ferry-design-drafted-leaving-out-its-version-its-problem-reworded \
-    **Holds:** the design ferry-times-in-the-guide in progress, its header holding no Version, its problem saying the guide gives no times \
+    **Holds:** the design ferry-times-in-the-guide in progress, its header holding no Version, its purpose saying the guide gives no times \
     **Snippet:**
 
       ```markdown
@@ -1065,7 +1168,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry and gives no times.
 
@@ -1145,7 +1248,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-leaving-out-its-version \
-    **Holds:** the design ferry-times-in-the-guide in progress, its header holding no Version, its problem saying the guide names the ferry without saying when it runs \
+    **Holds:** the design ferry-times-in-the-guide in progress, its header holding no Version, its purpose saying the guide names the ferry without saying when it runs \
     **Snippet:**
 
       ```markdown
@@ -1159,7 +1262,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1239,7 +1342,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-its-problem-reworded-at-a-later-version \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.2, its one step stating the times in `docs/guide.md § The Ferry`, its problem saying the guide gives no times \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.2, its one step stating the times in the guide’s ferry section, its purpose saying the guide gives no times \
     **Snippet:**
 
       ```markdown
@@ -1254,7 +1357,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry and gives no times.
 
@@ -1346,7 +1449,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-its-problem-reworded \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step stating the times in `docs/guide.md § The Ferry`, its problem saying the guide gives no times \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step stating the times in the guide’s ferry section, its purpose saying the guide gives no times \
     **Snippet:**
 
       ```markdown
@@ -1361,7 +1464,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry and gives no times.
 
@@ -1465,12 +1568,12 @@
       **Validated:** none
 
       ~~~text
-      ## The Problem
+      ## Purpose
       ### Assessed Areas
       ### Question Links
       ~~~
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1606,7 +1709,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1698,9 +1801,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1808,7 +1911,7 @@
       **Depends On Designs:** none \
       **Validated:** 2026-10-01T09:00:00Z STAMP
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1914,9 +2017,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:360c8b9e30e6e7ea
+      **Validated:** 2026-01-01T00:00:00Z sha256:37bf62cecc4e9b72
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2032,9 +2135,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:286807068dcfb7a8
+      **Validated:** 2026-01-01T00:00:00Z sha256:3b42177b883268f7
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2137,7 +2240,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-edited-since-its-stamp \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its log of six entries: entered, goals-agreed, a handed-off-judgment naming its first research report, plan-change, plan-approval and apply, and its Validated a stamp taken before its Problem gained the words "or from where" \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its log of six entries: entered, goals-agreed, a handed-off-judgment naming its first research report, plan-change, plan-approval and apply, and its Validated a stamp taken before its Purpose gained the words "or from where" \
     **Snippet:**
 
       ```markdown
@@ -2150,9 +2253,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:360c8b9e30e6e7ea
+      **Validated:** 2026-01-01T00:00:00Z sha256:37bf62cecc4e9b72
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs, or from where.
 
@@ -2274,7 +2377,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2362,7 +2465,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2435,7 +2538,7 @@
       ```
 
   - **Fixture:** ferry-design-citing-a-heading-standing-nowhere \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Problem referring to a section The Harbor of the guide in place of The Ferry \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Purpose referring to a section The Harbor of the guide in place of The Ferry \
     **Snippet:**
 
       ```markdown
@@ -2450,7 +2553,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Harbor` names the ferry without saying when it runs.
 
@@ -2553,7 +2656,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2641,7 +2744,7 @@
       ```
 
   - **Fixture:** ferry-design-targeting-a-working-file \
-    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its one step naming `docs/guide.md § The Ferry` and the working file .ai/follow-ups.md \
+    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its one step naming the guide’s ferry section and the working file .ai/follow-ups.md \
     **Snippet:**
 
       ```markdown
@@ -2656,7 +2759,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2827,7 +2930,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2914,6 +3017,109 @@
       Nothing the research found is left out.
       ```
 
+  - **Fixture:** code-design-changing-a-root-file \
+    **Holds:** the design code-design whose Scope is code in progress at version 1.0.1, its one Assessed Area and its one step's What each `Dockerfile`, its reports under the implementation skill's working files, and a log of three entries \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** code-design \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** code \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## Purpose
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `Dockerfile` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/implement-specs/code-design/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `Dockerfile` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
   - **Fixture:** ferry-design-of-an-older-form \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1 as an older form wrote it: no Scope field, a Depends On field naming quay-rebuilt in place of Depends On Designs, and its goals a sentence of prose with no records \
     **Snippet:**
@@ -2929,7 +3135,7 @@
       **Depends On:** quay-rebuilt \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3030,7 +3236,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3112,7 +3318,7 @@
       ```
 
   - **Fixture:** ferry-design-applying \
-    **Holds:** the design ferry-times-in-the-guide targeting `docs/guide.md § The Ferry` in the documentation scope with Frame Outcome crossing-planned-from-the-guide, applying at version 1.0.1, its Validated a stamp current with its content, and a log of five entries: entered, goals-agreed, plan-change, plan-approval and apply \
+    **Holds:** the design ferry-times-in-the-guide targeting the guide’s ferry section in the documentation scope with Frame Outcome crossing-planned-from-the-guide, applying at version 1.0.1, its Validated a stamp current with its content, and a log of five entries: entered, goals-agreed, plan-change, plan-approval and apply \
     **Snippet:**
 
       ```markdown
@@ -3125,9 +3331,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3224,7 +3430,7 @@
       ```
 
   - **Fixture:** harbor-cited-applying \
-    **Holds:** the design harbor-cited applying at version 1.0.1, its Problem referring to a section The Harbor of the guide, its Validated a stamp current with its content, and a log of five entries ending in apply \
+    **Holds:** the design harbor-cited applying at version 1.0.1, its Purpose referring to a section The Harbor of the guide, its Validated a stamp current with its content, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown
@@ -3237,9 +3443,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:54041ddddbbdc397
+      **Validated:** 2026-01-01T00:00:00Z sha256:134c3450c9a97b4a
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Harbor` names the ferry without saying when it runs.
 
@@ -3349,9 +3555,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:a1b7d6cc315d1262
+      **Validated:** 2026-01-01T00:00:00Z sha256:624bc08b836bd3bb
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3461,9 +3667,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:a1b7d6cc315d1262
+      **Validated:** 2026-01-01T00:00:00Z sha256:624bc08b836bd3bb
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3578,9 +3784,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3695,9 +3901,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3835,9 +4041,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3953,7 +4159,7 @@
       ```
 
   - **Fixture:** ferry-design-citing-the-guide-in-shorthand \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Problem referring to the section The Ferry of guide.md by the file's name alone \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Purpose referring to the section The Ferry of guide.md by the file's name alone \
     **Snippet:**
 
       ```markdown
@@ -3968,7 +4174,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4069,9 +4275,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:505e9c33ec0fd320
+      **Validated:** 2026-01-01T00:00:00Z sha256:c5456e0e88dd3b93
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4175,7 +4381,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4265,6 +4471,52 @@
       Nothing the research found is left out.
       ```
 
+  - **Fixture:** ferry-goal-with-conflicting-bindings \
+    **Holds:** a design excerpt with two names for the timetable goal at the same version \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## Name Bindings
+
+      **Records:**
+        - **Record:** timetable \
+          **Kind:** goal \
+          **From:** 1.0.1 \
+          **Name:** guide-says-when-the-ferry-runs
+
+        - **Record:** timetable \
+          **Kind:** goal \
+          **From:** 1.0.1 \
+          **Name:** new-timetable
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+      ```
+
   - **Fixture:** ferry-design-with-a-rename-in-its-bindings \
     **Holds:** the drafted ferry design whose Name Bindings rename its goal to new-timetable, the goal and each part resting on it still naming guide-says-when-the-ferry-runs \
     **Snippet:**
@@ -4281,7 +4533,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4397,7 +4649,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4516,7 +4768,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4632,7 +4884,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4748,7 +5000,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4864,7 +5116,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5180,9 +5432,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:50c3959d39ca9196
+      **Validated:** 2026-01-01T00:00:00Z sha256:267e047e4d903116
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5300,9 +5552,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:ae5b734dcff0418d
+      **Validated:** 2026-01-01T00:00:00Z sha256:213358c84e1f4d66
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5335,8 +5587,8 @@
           **Assessments:**
             - **Goal:** guide-says-when-the-ferry-runs \
               **Reports:**
-                  - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
-                  - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/2.md`
+                - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+                - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/2.md`
 
       ### Approach
 
@@ -5517,9 +5769,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7abd5c01cb0e3ef3
+      **Validated:** 2026-01-01T00:00:00Z sha256:bc1e40ccde8fb646
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5639,7 +5891,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5817,7 +6069,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5995,7 +6247,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -6143,7 +6395,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -6493,7 +6745,7 @@
 
       **Name:** ferry-times-in-the-guide
 
-      ## The Problem
+      ## Purpose
 
       See `docs/guide.md § The Ferry`.
 
@@ -6536,7 +6788,7 @@
 
       **Name:** ferry-times-in-the-guide
 
-      ## The Problem
+      ## Purpose
 
       See `docs/guide.md § Invented Harbor`.
 
@@ -6580,17 +6832,13 @@
       `````
 
   - **Fixture:** design-drafting-fixture-malformed \
-    **Holds:** a design excerpt referring to The Ferry and drafting a fixture record whose block, holding an invented heading and a reference to it, stands under a field Source, the record having no Snippet \
+    **Holds:** a design excerpt drafting a fixture record whose block, holding an invented heading and a reference to it, stands under a field Source, the record having no Snippet \
     **Snippet:**
 
       `````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide
-
-      ## The Problem
-
-      See `docs/guide.md § The Ferry`.
 
       ## Design Plan Steps
 
@@ -6631,10 +6879,6 @@
 
       **Name:** ferry-times-in-the-guide
 
-      ## The Problem
-
-      See `docs/guide.md § The Ferry`.
-
       ## Design Plan Steps
 
       **Records:**
@@ -6665,17 +6909,13 @@
       `````
 
   - **Fixture:** design-drafting-fixture-description \
-    **Holds:** a design excerpt referring to The Ferry in its prose and an invented heading in its fixture description and again inside its fixture Snippet \
+    **Holds:** a design excerpt referring to an invented heading in its fixture description and again inside its fixture Snippet \
     **Snippet:**
 
       `````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide
-
-      ## The Problem
-
-      See `docs/guide.md § The Ferry`.
 
       ## Design Plan Steps
 
@@ -6708,17 +6948,13 @@
       `````
 
   - **Fixture:** design-drafting-fixture-before-an-ordinary-reference \
-    **Holds:** a design excerpt referring to The Ferry and drafting a fixture record with an invented heading and reference inside its Snippet, followed by an ordinary Draft of The Ferry referring to that same heading \
+    **Holds:** a design excerpt drafting a fixture record with an invented heading and reference inside its Snippet, followed by an ordinary Draft of The Ferry referring to that same heading \
     **Snippet:**
 
       `````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide
-
-      ## The Problem
-
-      See `docs/guide.md § The Ferry`.
 
       ## Design Plan Steps
 
@@ -6760,17 +6996,13 @@
       `````
 
   - **Fixture:** design-drafting-fixture-without-a-language \
-    **Holds:** a design excerpt referring to The Ferry and drafting a fixture record with an invented heading and reference inside a Snippet fenced without a language \
+    **Holds:** a design excerpt drafting a fixture record with an invented heading and reference inside a Snippet fenced without a language \
     **Snippet:**
 
       `````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide
-
-      ## The Problem
-
-      See `docs/guide.md § The Ferry`.
 
       ## Design Plan Steps
 
@@ -6803,7 +7035,7 @@
       `````
 
   - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-applying \
-    **Holds:** a design approved whose one step names `docs/guide.md § The Ferry`, its Assessed Areas that section and `docs/guide.md § The Ferry § Winter Sailings` with an Impact of applies, its one Assessment for passenger-fares from the second research report \
+    **Holds:** a design approved whose one step names the guide’s ferry section, its Assessed Areas that section and its Winter Sailings subsection with an Impact of applies, its one Assessment for passenger-fares from the second research report \
     **Snippet:**
 
       ```markdown
@@ -6816,9 +7048,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:e72a3455711a2c2d
+      **Validated:** 2026-01-01T00:00:00Z sha256:df89a36d615b71fd
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -6934,7 +7166,7 @@
       ```
 
   - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-holding-the-sections-goal \
-    **Holds:** a design approved whose one step names `docs/guide.md § The Ferry`, its Assessed Areas that section and `docs/guide.md § The Ferry § Winter Sailings` with an Impact of applies, its Assessments for guide-says-when-the-ferry-runs from the first research report and for passenger-fares from the second \
+    **Holds:** a design approved whose one step names the guide’s ferry section, its Assessed Areas that section and its Winter Sailings subsection with an Impact of applies, its Assessments for guide-says-when-the-ferry-runs from the first research report and for passenger-fares from the second \
     **Snippet:**
 
       ```markdown
@@ -6947,9 +7179,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:de2870f98b5be905
+      **Validated:** 2026-01-01T00:00:00Z sha256:de8b69b5da166570
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -7068,7 +7300,7 @@
       ```
 
   - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-changing \
-    **Holds:** a design approved whose one step names `docs/guide.md § The Ferry`, its Assessed Areas that section and `docs/guide.md § The Ferry § Winter Sailings` with an Impact of changes, its one Assessment for passenger-fares from the second research report \
+    **Holds:** a design approved whose one step names the guide’s ferry section, its Assessed Areas that section and its Winter Sailings subsection with an Impact of changes, its one Assessment for passenger-fares from the second research report \
     **Snippet:**
 
       ```markdown
@@ -7081,9 +7313,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:ad52d94122b160ce
+      **Validated:** 2026-01-01T00:00:00Z sha256:c0ff5b39e2fedcfa
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -7212,9 +7444,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -7358,7 +7590,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -7479,7 +7711,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -7608,7 +7840,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -7735,7 +7967,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
 
@@ -7932,7 +8164,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
 
@@ -8057,7 +8289,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
 
@@ -8170,7 +8402,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
 
@@ -8292,7 +8524,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -8449,7 +8681,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -8562,7 +8794,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -8684,7 +8916,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -8806,7 +9038,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -8919,7 +9151,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9052,7 +9284,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9165,7 +9397,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9278,7 +9510,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9391,7 +9623,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9532,7 +9764,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9649,7 +9881,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9804,7 +10036,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -9943,7 +10175,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
 
@@ -10117,7 +10349,7 @@
       ````
 
   - **Fixture:** ferry-design-citing-a-fare-the-fares-do-not-name \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step drafting Children of the crossing, citing `docs/fares.md § Fares [Name: Infant Fare]`, a row the fares do not name \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step drafting Children of the crossing, citing Infant Fare in the fares table, a row the fares do not name \
     **Snippet:**
 
       ````markdown
@@ -10132,7 +10364,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
 
@@ -10230,7 +10462,7 @@
       ````
 
   - **Fixture:** code-design-drafting-its-means \
-    **Holds:** the design code-design in progress at version 1.0.1, its Scope code and its one step carrying a Draft of `src/ferry.py` holding only the function it writes, annotated as citing `docs/guide.md § The Ferry` \
+    **Holds:** the design code-design in progress at version 1.0.1, its Scope code and its one step carrying a Draft of `src/ferry.py` holding only the function it writes, annotated as citing the guide’s ferry section \
     **Snippet:**
 
       ````markdown
@@ -10245,7 +10477,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -10343,7 +10575,7 @@
       ````
 
   - **Fixture:** code-design-with-researched-ferry-draft \
-    **Holds:** the design code-design approved at version 1.0.1, its Scope code, its one step carrying a Draft of `src/ferry.py` annotated as citing `docs/guide.md § The Ferry`, and a log holding a handed-off judgment and a plan-approval \
+    **Holds:** the design code-design approved at version 1.0.1, its Scope code, its one step carrying a Draft of `src/ferry.py` annotated as citing the guide’s ferry section, and a log holding a handed-off judgment and a plan-approval \
     **Snippet:**
 
       ````markdown
@@ -10358,7 +10590,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -10471,7 +10703,7 @@
       ````
 
   - **Fixture:** code-design-drafting-an-annotation-citing-no-section \
-    **Holds:** the design code-design in progress at version 1.0.1, its Scope code and its one step carrying a Draft of `src/ferry.py` whose annotation cites `docs/guide.md § The Harbour`, which the guide does not hold \
+    **Holds:** the design code-design in progress at version 1.0.1, its Scope code and its one step carrying a Draft of `src/ferry.py` whose annotation cites the missing harbour section \
     **Snippet:**
 
       ````markdown
@@ -10486,7 +10718,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -10780,9 +11012,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -10917,9 +11149,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -11053,9 +11285,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -11334,7 +11566,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -11441,7 +11673,7 @@
       ```
 
   - **Fixture:** handoff-target-empty \
-    **Holds:** a design named child, its Spawned By none, its Problem the words `Awaiting work.` \
+    **Holds:** a design named child, its Spawned By none, its Purpose the words `Awaiting work.` \
     **Snippet:**
 
       ```markdown
@@ -11450,13 +11682,13 @@
       **Name:** child \
       **Spawned By:** none
 
-      ## The Problem
+      ## Purpose
 
       Awaiting work.
       ```
 
   - **Fixture:** handoff-target-first \
-    **Holds:** a design named child, its Spawned By none, its Problem the line `work-1` \
+    **Holds:** a design named child, its Spawned By none, its Purpose the line `work-1` \
     **Snippet:**
 
       ```markdown
@@ -11465,13 +11697,13 @@
       **Name:** child \
       **Spawned By:** none
 
-      ## The Problem
+      ## Purpose
 
       work-1
       ```
 
   - **Fixture:** handoff-target-both \
-    **Holds:** a design named child, its Spawned By none, its Problem the lines `work-1` and `work-2` \
+    **Holds:** a design named child, its Spawned By none, its Purpose the lines `work-1` and `work-2` \
     **Snippet:**
 
       ```markdown
@@ -11480,7 +11712,7 @@
       **Name:** child \
       **Spawned By:** none
 
-      ## The Problem
+      ## Purpose
 
       work-1
       work-2
@@ -12153,3 +12385,400 @@
       See `§ Quay`.
       ```
       ````
+
+  - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-clarification \
+    **Holds:** a design approved whose one step names the guide’s ferry section, its Assessed Areas that section and its Winter Sailings subsection with an Impact of applies, its one Assessment for passenger-fares from the second research report and the visitor explained as the same ferry traveler after the original account \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** approved \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:c784fdfcd7ab81cd
+
+      ## Purpose
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      **Clarifications:** A visitor means a traveler using this ferry. The crossing decision and the times the traveler needs are unchanged.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+        - **Name:** passenger-fares \
+          **Description:** The guide says what a crossing costs a passenger.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Report:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/guide.md § The Ferry § Winter Sailings` \
+          **Impact:**
+            - applies
+
+          **Assessments:**
+            - **Goal:** passenger-fares \
+              **Report:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/2.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** handed-off-judgment-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-new-beneficiary \
+    **Holds:** a design approved whose one step names the guide’s ferry section, its Assessed Areas that section and its Winter Sailings subsection with an Impact of applies, its one Assessment for passenger-fares from the second research report and a freight dispatcher in the account in place of the visitor \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** approved \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:bbb1b606e85f5449
+
+      ## Purpose
+
+      The guide tells a freight dispatcher how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+        - **Name:** passenger-fares \
+          **Description:** The guide says what a crossing costs a passenger.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Report:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/guide.md § The Ferry § Winter Sailings` \
+          **Impact:**
+            - applies
+
+          **Assessments:**
+            - **Goal:** passenger-fares \
+              **Report:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/2.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** handed-off-judgment-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-unsupported-clarification \
+    **Holds:** a design approved whose one step names the guide’s ferry section, its Assessed Areas that section and its Winter Sailings subsection with an Impact of applies, its one Assessment for passenger-fares from the second research report and a different beneficiary in the account followed by an explanation referring to the earlier visitor \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** approved \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:4ec621d2738c24c2
+
+      ## Purpose
+
+      The guide tells a freight dispatcher how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      **Clarifications:** A visitor means a traveler using this ferry. The crossing decision and the times the traveler needs are unchanged.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+        - **Name:** passenger-fares \
+          **Description:** The guide says what a crossing costs a passenger.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Report:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/guide.md § The Ferry § Winter Sailings` \
+          **Impact:**
+            - applies
+
+          **Assessments:**
+            - **Goal:** passenger-fares \
+              **Report:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/2.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** handed-off-judgment-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```

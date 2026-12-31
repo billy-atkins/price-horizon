@@ -29,7 +29,7 @@ def hand_back_part(text, kind, root=None, kept=()):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def cold_parts_problems(rep, kind):
     """-> [(rule, message)]: a report a cold agent wrote, taken up by the builder: a Hand-back holding a fingerprint of
     each part the cold agent wrote, each part still matching it, as unmatched_cold_parts reads them, and no part the

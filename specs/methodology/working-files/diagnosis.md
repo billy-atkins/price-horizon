@@ -42,14 +42,6 @@ A root cause is a cause a design reassessment found by reading the design's flaw
 | Description | false | true | | text | the assumption, decision or omission behind the failures, why earlier corrections and diagnoses missed it and the work that depends on it |
 | Account | false | true | | text | which decision must change, what stands and why, and the original and related cases that should demonstrate correction in the next self-review as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: diagnosis answered]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it |
 
-### Script Checks
+### Check Reference
 
-**Records:**
-  - **Name:** diagnosis-whole-and-in-form \
-    **Tests:** each `design-reassessment` entry whose Cause is a step back names a diagnosis that sits where [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder) has it sit. The diagnosis takes the form [`§ A Diagnosis`](#a-diagnosis) gives it, with a [`§ A Diagnosis § Flaw`](#flaw) record for each finding of its flaw set, read from the reports of every major version. Each Flaw record names a [`§ A Diagnosis § Root Cause`](#root-cause) record the diagnosis holds. An entry holding no Cause is read as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) has it read \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
+[`specs/methodology/rule-checks/diagnosis.md § A Diagnosis`](/specs/methodology/rule-checks/diagnosis.md#a-diagnosis)

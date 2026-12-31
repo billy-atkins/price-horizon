@@ -20,7 +20,7 @@ def naming_a_quay_with_no_state(work, fixtures):
     return workstack(work, fixtures, {DRAFTED: DESIGN, QUAY: PLANS + "/quay-rebuilt.md"})
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--check-design-names")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, shown", OWN)
@@ -33,7 +33,7 @@ def test_own_status_no_state_is_reported_beside_the_names(fixtures, work, monkey
     assert "blocked by quay-rebuilt, unfinished" in out and "\n1 problem\n" in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--check-design-names")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", DRAFTED, QUAY)
@@ -51,7 +51,7 @@ def refuses_invalid_status(fixtures, work, monkeypatch, capsys, action, key, sho
     assert "its Status is %s, which is no state of a design" % shown in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.reports
 @pytest.mark.parametrize("key, shown", OWN)
 @pytest.mark.action("--free-design")
@@ -59,7 +59,7 @@ def test_free_design_refuses_invalid_status(fixtures, work, monkeypatch, capsys,
     refuses_invalid_status(fixtures, work, monkeypatch, capsys, dd.free_design, key, shown)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.reports
 @pytest.mark.parametrize("key, shown", OWN)
 @pytest.mark.action("--stamp-design")
@@ -67,7 +67,7 @@ def test_stamp_design_refuses_invalid_status(fixtures, work, monkeypatch, capsys
     refuses_invalid_status(fixtures, work, monkeypatch, capsys, dd.stamp_design, key, shown)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("kind", ["entered", "goals-agreed", "self-review"])
@@ -77,7 +77,7 @@ def test_design_whose_status_is_no_state_takes_no_entry(fixtures, work, kind, ke
     assert len(problems) == 1 and "its Status is %s, which is no state of a design" % shown in problems[0]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", DRAFTED, QUAY)
@@ -88,7 +88,7 @@ def test_workstack_lists_a_design_whose_status_is_no_state_apart_and_its_depende
     assert any(line.startswith("  frame or wait: %s" % NAME) for line in lines[blocked + 1:])
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", DRAFTED)

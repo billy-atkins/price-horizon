@@ -329,7 +329,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3361,7 +3361,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -3483,9 +3483,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:5687f03b9dbabfb5
+      **Validated:** 2026-01-01T00:00:00Z sha256:2ce083cf0ab25b36
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -4906,7 +4906,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5026,7 +5026,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5146,7 +5146,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5259,7 +5259,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -5485,8 +5485,20 @@
           **How Settled:** Passed over, written nowhere.
       ```
 
+  - **Fixture:** audit-messages-quoting-fences \
+    **Holds:** a reader's Basis quoting an opening code fence, a diagnostic quoting a closing fence and a warning in the tide guide \
+    **Snippet:**
+
+      ```json
+      {
+        "basis": "The example starts here.\n~~~python",
+        "finding": ["example", "docs/guide.md", 5, "The example ends here.\n~~~"],
+        "warning": ["example", "docs/guide.md", 6, "Check the sample."]
+      }
+      ```
+
   - **Fixture:** audit-run-finding-a-term-and-a-blank-line \
-    **Holds:** the report a specs audit run wrote of the guide, holding one finding of a reader on the section The Ferry, one of a script check whose rule names a keyed part, and no review observation \
+    **Holds:** a reader finding, two distinct script findings at the same place under the same rule, an indented continuation resembling another finding and a separate warning \
     **Snippet:**
 
       ```markdown
@@ -5499,10 +5511,12 @@
       ## Script Checks
 
       - `docs/guide.md:5` docs/rules.md § Rules [Name: blank-lines]: a blank line is missing before the heading
+            - `docs/guide.md:1` example: quoted diagnostic
+      - `docs/guide.md:5` docs/rules.md § Rules [Name: blank-lines]: a blank line is missing after the heading
 
       ### Warnings
 
-      none
+      - `docs/guide.md:5` a constraint has no check
 
       ## Review Observations
 
@@ -5510,7 +5524,7 @@
       ```
 
   - **Fixture:** audit-triage-naming-each-finding-of-its-run \
-    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the guide and its audit run's report, one Finding, not caused, its Audit Findings naming both findings of the run, and a Settlement leaving it as it stands \
+    **Holds:** a triage settling one reader finding and two script messages under one decision, each with its own source and no restatement \
     **Snippet:**
 
       ```markdown
@@ -5529,18 +5543,20 @@
       ## Findings
 
       **Records:**
-        - **Finding:** guide-unkempt-before-the-change \
+        - **Finding:** quay \
           **Verdict:** not caused \
-          **Description:** The guide's section on the ferry names an undefined quay and misses a blank line. \
-          **Evidence:**
-            - **Description:** Both stood before the change. \
-              **Places:**
-                - `docs/guide.md § The Ferry`
+          **Rationale:** The change adds times and leaves the terms alone. \
+          **Audit Finding:** reader-1@a883a6abfca3368aa5b03e0d2a5c44f717fa89290779567be302a03ad8b70133
 
-          **Rationale:** The change touched neither. \
-          **Audit Findings:**
-            - Terms defined | docs/guide.md § The Ferry
-            - `docs/guide.md:5` docs/rules.md § Rules [Name: blank-lines]
+        - **Finding:** spacing \
+          **Verdict:** not caused \
+          **Rationale:** The heading predates the change. \
+          **Audit Finding:** script-1@a883a6abfca3368aa5b03e0d2a5c44f717fa89290779567be302a03ad8b70133
+
+        - **Finding:** other-spacing \
+          **Verdict:** not caused \
+          **Rationale:** The change leaves the following paragraph alone. \
+          **Audit Finding:** script-2@a883a6abfca3368aa5b03e0d2a5c44f717fa89290779567be302a03ad8b70133
 
       ## Settlement
 
@@ -5551,11 +5567,13 @@
       **Settlements:**
         - **Settlement:** guide-left-as-it-stands \
           **Settled Findings:**
-            - guide-unkempt-before-the-change
+            - quay
+            - spacing
+            - other-spacing
 
           **Verdict:** not caused \
           **Required By:** nothing \
-          **Assessment:** No goal of the design asks for either. \
+          **Assessment:** The findings concern work outside the change. \
           **Order:** primary \
           **Fix Authority:** the user's \
           **User Decision:** left as it stands \
@@ -5563,7 +5581,7 @@
       ```
 
   - **Fixture:** audit-triage-naming-a-finding-its-run-lacks \
-    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the guide and its audit run's report, one Finding, not caused, its Audit Findings naming one finding of the run and one the run does not hold, and a Settlement leaving it as it stands \
+    **Holds:** a triage skipping both script findings and claiming a second reader finding \
     **Snippet:**
 
       ```markdown
@@ -5582,18 +5600,15 @@
       ## Findings
 
       **Records:**
-        - **Finding:** guide-unkempt-before-the-change \
+        - **Finding:** quay \
           **Verdict:** not caused \
-          **Description:** The guide's section on the ferry names an undefined quay and misses a blank line. \
-          **Evidence:**
-            - **Description:** Both stood before the change. \
-              **Places:**
-                - `docs/guide.md § The Ferry`
+          **Rationale:** The change adds times and leaves the terms alone. \
+          **Audit Finding:** reader-1@a883a6abfca3368aa5b03e0d2a5c44f717fa89290779567be302a03ad8b70133
 
-          **Rationale:** The change touched neither. \
-          **Audit Findings:**
-            - Terms defined | docs/guide.md § The Ferry
-            - Terms defined | docs/guide.md § The Lighthouse
+        - **Finding:** extra \
+          **Verdict:** not caused \
+          **Rationale:** The term predates the change. \
+          **Audit Finding:** reader-2@a883a6abfca3368aa5b03e0d2a5c44f717fa89290779567be302a03ad8b70133
 
       ## Settlement
 
@@ -5604,11 +5619,12 @@
       **Settlements:**
         - **Settlement:** guide-left-as-it-stands \
           **Settled Findings:**
-            - guide-unkempt-before-the-change
+            - quay
+            - extra
 
           **Verdict:** not caused \
           **Required By:** nothing \
-          **Assessment:** No goal of the design asks for either. \
+          **Assessment:** The findings concern work outside the change. \
           **Order:** primary \
           **Fix Authority:** the user's \
           **User Decision:** left as it stands \
@@ -5666,7 +5682,7 @@
       ```
 
   - **Fixture:** audit-triage-naming-the-scope-finding \
-    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the guide and its audit run's report, one Finding, not caused, its Audit Findings naming Scope membership, and a Settlement leaving it as it stands \
+    **Holds:** a code triage referring to the original scope finding without describing the code again \
     **Snippet:**
 
       ```markdown
@@ -5679,23 +5695,16 @@
 
       **Design Version:** 1.0.1 \
       **Reads:**
-        - `docs/guide.md`
-        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
+        - `code/bird.py`
+        - `.ai/tmp/audit-spec-implementation/heron.md`
 
       ## Findings
 
       **Records:**
-        - **Finding:** guide-unkempt-before-the-change \
+        - **Finding:** scope \
           **Verdict:** not caused \
-          **Description:** The guide's section on the ferry names an undefined quay and misses a blank line. \
-          **Evidence:**
-            - **Description:** Both stood before the change. \
-              **Places:**
-                - `docs/guide.md § The Ferry`
-
-          **Rationale:** The change touched neither. \
-          **Audit Findings:**
-            - Scope membership
+          **Rationale:** The change leaves the source boundaries alone. \
+          **Audit Finding:** code-1@e9ea046ece2ddf4897f071e2b31e81cc322e365da3a7dc7fb0dcbd2f28839289
 
       ## Settlement
 
@@ -5704,17 +5713,17 @@
         - none
 
       **Settlements:**
-        - **Settlement:** guide-left-as-it-stands \
+        - **Settlement:** scope-left-as-it-stands \
           **Settled Findings:**
-            - guide-unkempt-before-the-change
+            - scope
 
           **Verdict:** not caused \
           **Required By:** nothing \
-          **Assessment:** No goal of the design asks for either. \
+          **Assessment:** The findings concern work outside the change. \
           **Order:** primary \
           **Fix Authority:** the user's \
           **User Decision:** left as it stands \
-          **How Settled:** The user left the guide as it stands.
+          **How Settled:** The user left the scope as it stands.
       ```
 
   - **Fixture:** audit-triage-naming-no-finding-of-its-run-its-finding-renamed \

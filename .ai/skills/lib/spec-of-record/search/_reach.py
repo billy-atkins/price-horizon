@@ -110,7 +110,7 @@ def code_reach(changes, texts):
 def skill_form_units(root, sources, files, full_run):
     """The registered skills, the shared code and the tests; the two homes of the skills' rules whole; the states a
     design's work goes through, the steps its builder takes and the roles its checks have, each by itself; and each
-    section holding a record section of checks."""
+    section identifying a separate group of checks."""
     tree = project_files.scope_tree(root)
     governed = {p for p in sources if search_identity.SKILLS in tree.sub_scopes_of(p)}
     whole = {"specs/methodology/skills/registered-skills.md", "specs/methodology/skills/authoring-a-skill.md"}
@@ -118,16 +118,23 @@ def skill_form_units(root, sources, files, full_run):
                 "specs/methodology/design-workflow/design-refactor-refine.md"}
     governed.update(p for p in whole if (full_run or p in files) and (root / p).is_file())
     candidates = {p.relative_to(root).as_posix() for p in project_files.md_files(root)} | in_parts | {
-        record_checks.SHARED_STEPS} if full_run else files
+        record_checks.SHARED_STEPS} | set(files) if full_run else files
     for path in candidates:
         if not path.endswith(".md") or not (root / path).is_file():
             continue
         text = source_text.read(root / path)
+        if path.startswith(record_checks.CHECK_DIRECTORY):
+            _, rule = record_checks.group_rule(path, text)
+            if rule:
+                governed.add(rule)
+            continue
+        governed.update(owner for owner, _, _ in record_checks.check_references(path, text))
         for title in source_text.sections(text):
-            owner, _, name = title.rpartition(" § ")
-            if name in ("Script Checks", "Semantic Checks"):
-                governed.add(path + (" § " + owner if owner else ""))
-            elif path == record_checks.SHARED_STEPS and owner:
+            # An earlier revision can still contain checks beneath their rule.
+            owner, _, kind = title.rpartition(" § ")
+            if owner and kind in record_checks.CHECK_TYPES:
+                governed.add(path + " § " + owner)
+            if path == record_checks.SHARED_STEPS and " § " in title:
                 governed.add(path + " § " + title)
         if path in in_parts:
             rows = search_models.markdown_lines(text)

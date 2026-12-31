@@ -16,7 +16,7 @@ import os
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def reconcile_attempt(design, path):
     """Under the validation turn, finish one reservation exactly once."""
     item = json.loads(spec_text.read(path))
@@ -48,7 +48,7 @@ def recover_attempts(design):
         reconcile_attempt(design, path)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def check_activities(value):
     """--check-activities DESIGN: the design's recorded history against its log's rules, each milestone of its work as
     the log gives it, and an earlier validation whose outcome no entry records; writes no file; -> 1 where it reports,
@@ -79,7 +79,7 @@ def check_activities(value):
     return design_evidence.report("check-activities", [(design.stem, p) for p in errors])
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def run_validation(design, purpose):
     """Record the outcome of each validation that ended before its entry was written, then validate the design for its
     purpose, `review` or `approval`, and record this one's outcome. -> 1 where it reports, 0 where it reports nothing."""
@@ -157,7 +157,7 @@ def check_design(value):
 def rename_part(value):
     """--rename-part DESIGN OLD NEW: once the design's Name Bindings hold the rename of a goal or a step Objective from
     OLD to NEW, writes NEW in the record's own Name and in each reference to it in the design's plan: its goals, its
-    frame, its steps and its Out of Scope. It leaves the Problem, the steers, the bindings, the log and each step's
+    frame, its steps and its Out of Scope. It leaves the Purpose, the steers, the bindings, the log and each step's
     Drafts as they stand, and prints the lines it wrote and the lines of the plan still naming OLD, for the builder to
     read. The new text replaces the design's file whole, or the file stays as it was. -> 0, 1 where the bindings hold no
     such rename, another part of the kind already holds NEW, the design stands in no plans folder or its Status is no
@@ -173,18 +173,18 @@ def rename_part(value):
     original = raw.replace("\r\n", "\n")
     text = design_evidence.expanded(original)
     plan = design_evidence.read_plan(text)
-    history = plan["name_history"]
-    for events in history.values():
-        versions = [at for at, _ in events]
-        if len(set(versions)) != len(versions) or any(name is None for _, name in events[:-1]):
-            return design_evidence.report("rename-part, not renamed", [(design.stem, "ambiguous name binding")])
-    major = design_evidence.design_version(design_evidence.log_entries(text), design_evidence.steer_changes(text))[0]
-    kinds = [kind for (at, kind, _), events in history.items()
-             if at == major and len(events) > 1 and [name for _, name in events[-2:]] == [old, new]]
+    history, major = plan["name_history"], plan["major"]
+    kinds = []
+    for (at, kind, _), events in history.items():
+        if at != major or [name for _, name in events[-2:]] != [old, new]:
+            continue
+        if any(name is None or since >= later for (since, name), (later, _) in zip(events, events[1:])):
+            return design_evidence.report("rename-part, not renamed", [(design.stem, "conflicting or retired Name Bindings for " + old)])
+        kinds.append(kind)
     if len(kinds) > 1:
         return design_evidence.report("rename-part, not renamed", [(design.stem, "ambiguous name binding")])
     if not kinds:
-        return design_evidence.report("rename-part, not renamed", [(design.stem, "its Name Bindings hold no rename of a goal or a step "
+        return design_evidence.report("rename-part, not renamed", [(design.stem, "its Name Bindings hold no rename of a unique goal or step "
                                                     "Objective of its current major version from %s to %s" % (old, new))])
     kind = kinds[0]
 
@@ -226,13 +226,13 @@ def renamed_text(design, text, kind, old, new):
     title = field = None
     naming = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(old))
     objectives = -1
-    for item in reading.lines(text):
-        n, line = item.number - 1, item.text
+    for n, source_line in enumerate(reading.lines(text)):
         title = headings.get(n, title)
-        if item.stands_in == reading.FENCED:
+        if source_line.fenced:
             continue
         if title not in ("Design Goals", "The Design Frame", "Design Plan Steps", "Out of Scope"):
             continue
+        line = source_line.text
         key = re.match(r"(\s*(?:- )?)\*\*([^*]+):\*\*", line)
         if key:
             field, deep = key[2], len(key[1])
