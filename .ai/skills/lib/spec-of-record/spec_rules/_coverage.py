@@ -9,7 +9,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+# @canon-spec: specs/methodology/glossary/writing-an-entry.md § Writing an Entry
 def glossary_findings(scope):
     """The glossary holds no reference and holds one table of bare terms, unique and sorted, each with
     its abbreviation in its own column and its definition ending with its other full names in the
@@ -52,7 +52,7 @@ def glossary_findings(scope):
     return found
 
 
-# @canon-spec specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
+# @canon-spec: specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
 def abbreviation_findings(scope):
     """An abbreviation inside the house, in the glossary's Abbreviation column or recorded in the application specs as
     "(abbreviated X)", is bare, is recorded once, and is used in no specification, documentation, file of agent
@@ -112,15 +112,15 @@ def abbreviation_findings(scope):
     return found
 
 # the rule of citing from code: a comment line naming the tag, and the form it takes in a script, a comment of its
-# own holding the tag, a space and a citation
+# own holding the tag, a colon, one space and a citation
 CITING_FROM_CODE = "sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code"
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 CANON_SPEC_TAG = "@canon-spec"
 
 # a comment naming the tag anywhere on a line, a line of code's trailing one among them; then its form
 CANON_SPEC = re.compile(r"#.*" + CANON_SPEC_TAG + r"\b")
-CANON_SPEC_FORM = re.compile(r"^\s*# " + CANON_SPEC_TAG + r" (\S.*?)\s*$")
+CANON_SPEC_FORM = re.compile(r"^\s*# " + CANON_SPEC_TAG + r": (\S.*?)\s*$")
 
 
 def canon_spec_annotations(root):
@@ -133,10 +133,11 @@ def canon_spec_annotations(root):
             if f.suffix not in record_checks.SCRIPT_SUFFIXES or "__pycache__" in f.parts:
                 continue
             rel = f.relative_to(root).as_posix()
-            out += [(name, rel, i, line) for i, line in enumerate(source_text.read(f).split("\n"), 1) if CANON_SPEC.search(line)]
+            out += [(name, rel, i, line) for i, line in project_scope.annotation_lines(source_text.read(f), rel, CANON_SPEC)]
     for f in record_checks.test_scripts(root):
         rel = f.relative_to(root).as_posix()
-        out += [(record_checks.TESTS_CODE, rel, i, line) for i, line in enumerate(source_text.read(f).split("\n"), 1) if CANON_SPEC.search(line)]
+        out += [(record_checks.TESTS_CODE, rel, i, line)
+                for i, line in project_scope.annotation_lines(source_text.read(f), rel, CANON_SPEC)]
     return out
 
 
@@ -157,8 +158,8 @@ def canon_named_findings(scope):
 CANON_NAMED = "rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]"
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 def canon_spec_findings(scope):
     """Each canon-spec annotation in a registered skill's scripts, the code the skills share or the tests' code: in its
     form, citing the specs' entry point or a methodology file, or a section of one, that exists, a part it cites
@@ -227,8 +228,8 @@ PLACEHOLDER_CITE = re.compile(r"`((?:specs|\.ai/skills)/[^`§]+?\.md) § ([^`\[]
 TEMPLATE_HEADING = re.compile(r"^#{1,6} \S")
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def _form_parts(root, path, lineage):
     """The parts a form's table of parts gives, in its order, each as a template lays it out, a heading or a field's key
     in bold, and the text of the section `lineage` of `path` holding the table -> ([part], text), or None where the

@@ -1,6 +1,7 @@
 """Take up report for design documents."""
 
 import design_evidence
+import format_directives
 from . import _actions as design_actions
 from . import _cold_parts_problems as design_cold_parts_problems
 from . import _comparisons as design_comparisons
@@ -11,7 +12,7 @@ import spec_text
 import sys
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def take_up_report(value):
     """--take-up-report REPORT: the builder takes up a review's or a handed-off judgment's report its cold agent handed
     back. The hand-back check is run again and a report of research is told what it was pointed at and did not read.
@@ -52,7 +53,7 @@ def take_up_report(value):
         except (OSError, ValueError) as exc:
             return design_evidence.report("take-up-report, not taken up " + design_evidence.rel_to(value, root), [(design_evidence.CAUSE_RULE, str(exc))])
         hand_back.append("- Research inputs = " + key)
-    Path(value).write_text(text + "\n\n" + "\n".join(hand_back) + "\n", encoding="utf-8")
+    format_directives.write_revision(Path(value), text + "\n\n" + "\n".join(hand_back) + "\n")
     return design_evidence.report("take-up-report " + design_evidence.rel_to(value, root), [])
 
 

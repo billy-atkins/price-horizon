@@ -42,6 +42,36 @@ def test_annotation_identifies_an_existing_product_section(application, work, fi
 
 # @canon-spec: specs/methodology/code.md § Citing the Specs From Code
 @pytest.mark.action("--check-annotations")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
+@pytest.mark.reads("ensure-spec-format.md", "python-citation-example")
+def test_application_annotation_inside_a_python_string_is_an_example(application, work, fixtures):
+    (application / "bird.py").write_text(fixtures["python-citation-example"], encoding="utf-8")
+    assert check_annotations(work) == []
+
+
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
+@pytest.mark.action("--check-annotations")
+@pytest.mark.reports
+@pytest.mark.parametrize("key,name,number", [
+    pytest.param(key, name, number, marks=pytest.mark.reads("ensure-spec-format.md", key))
+    for key, name, number in [
+        ("unclosed-css-annotation", "sample.css", 1),
+        ("unclosed-html-annotation", "sample.html", 1),
+        ("broken-javascript-tag", "sample.js", 4),
+    ]
+])
+def test_only_real_malformed_comments_need_annotation_repairs(work, fixtures, key, name, number):
+    from code_checks import annotations, FORM
+    path = work / name
+    path.write_text(fixtures[key], encoding="utf-8")
+    candidates = annotations(path)
+    assert [n for n, _ in candidates] == [number]
+    assert not FORM.match(candidates[0][1])
+
+
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
+@pytest.mark.action("--check-annotations")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
 @pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")

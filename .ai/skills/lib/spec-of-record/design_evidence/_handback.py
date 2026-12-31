@@ -8,6 +8,7 @@ from . import _report_fields as design_report_fields
 from . import _vocabulary as design_vocabulary
 from pathlib import Path
 import spec_text
+import format_directives
 import hashlib
 import re
 
@@ -50,7 +51,7 @@ def fingerprinted(texts):
     return {m["part"]: int(m["n"]) if m["n"] else None for m in found if m}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part
+# @canon-spec: specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part
 def cold_lines(rep, kind):
     """-> the 0-based lines of a review's or a handed-off judgment's report that its cold agent wrote, which each check
     made after the take-up passes over: each part its Hand-back holds a fingerprint of, from its heading to the next
@@ -71,7 +72,7 @@ def cold_lines(rep, kind):
     return frozenset(out)
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def unmatched_cold_parts(texts):
     """-> [(rule, message)]: each part of a report taken up that no longer matches the fingerprint its Hand-back holds
     of it, changed or removed since the take-up, a review's Searches matched over the lines its fingerprint covers, so
@@ -87,7 +88,7 @@ def unmatched_cold_parts(texts):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow
+# @canon-spec: specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow
 def cleared_report(text, kind):
     """-> a report's text holding the parts its cold agent wrote alone, every part the builder and the take-up wrote
     cleared: its Hand-back, its Script Output, its Causes, its Settlement, and the builder's Searches, those after a
@@ -101,7 +102,7 @@ def cleared_report(text, kind):
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
-# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow
+# @canon-spec: specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow
 def returned_report(root, design, kind, n, path):
     """-> [(rule, message)] where a part the cold agent wrote of a review's or a handed-off judgment's report taken up
     no longer matches the fingerprint the take-up wrote of it, changed or removed since, the report then written back
@@ -118,7 +119,7 @@ def returned_report(root, design, kind, n, path):
     refused = unmatched_cold_parts(part_texts(text))
     if not refused:
         return []
-    path.write_text(cleared_report(text, kind), encoding="utf-8")
+    format_directives.write_revision(path, cleared_report(text, kind))
     return refused + [(REPORT_WORKFLOW, "%s goes back to its cold agent, every part the builder and the take-up wrote "
                                         "cleared: the cold agent puts the refused part right and hands it back" % design_report_fields.rel_to(path, root))]
 REPORT_WORKFLOW = "specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow"

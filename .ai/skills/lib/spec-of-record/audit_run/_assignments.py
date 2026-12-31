@@ -29,7 +29,7 @@ def printed(texts, wanted):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
 @audit_selection.measured
 def share_pieces(root, share):
     """Reconstruct the descriptive index and deduplicated evidence for a share."""
@@ -59,10 +59,10 @@ def save_delivery(path, pieces, revision, record):
             "pieces": digests, "share": record["share"], "input": record["input"], "limit": record["limit"]}
     audit_selection.save(directory / "index.json", info)
     record["receipt"] = hashlib.sha256((directory / "index.json").read_bytes()).hexdigest()
-    path.with_suffix(".receipt").write_text(record["receipt"], encoding="ascii")
+    path.with_suffix(".receipt").write_text(record["receipt"], encoding="ascii", newline="\n")
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @audit_selection.measured
 def read_piece(root, share, number):
     """Seek directly to one prepared piece. Every part belongs to the same immutable delivery."""
@@ -83,7 +83,7 @@ def read_piece(root, share, number):
     return count, raw.decode("utf-8")
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
 @audit_selection.measured
 def delivery(texts, data, record, held, descriptive=False, plan=None):
     share = Path(record["share"])
@@ -353,7 +353,7 @@ def delivery(texts, data, record, held, descriptive=False, plan=None):
     return pieces, index, sum(audit_selection.tokens(s) + 1 for s in pieces) - subjects, subjects
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage
 
 @audit_selection.measured
 def script_tests(root, report, scope):

@@ -27,6 +27,7 @@ class Item:
     end: int
     values: dict
     text: str
+    body_line: int
 
 
 def revision(data):
@@ -91,6 +92,8 @@ def parse(text):
             if not lines[pos].strip():
                 pos += 1
                 continue
+            if reading.lines(text)[pos].kind == reading.INDENTED:
+                break
             match = re.fullmatch(r"\*\*([^*]+):\*\*\s*(.*)", lines[pos].strip())
             if not match:
                 break
@@ -105,10 +108,19 @@ def parse(text):
                 error(h.line, f"supply a nonempty {key.title()}")
         if values.get("status") not in STATES:
             error(h.line, "set Status to not-started or in-progress")
-        values["body"] = "".join(lines[pos:end]).strip()
-        if not values["body"]:
+        values["body"] = "".join(lines[pos:end]).rstrip("\r\n")
+        if not values["body"].strip():
             error(h.line, "describe the work in the body")
         if ".ai/tmp/" in values["body"].replace("\\", "/"):
             error(pos + 1, "replace temporary report paths with lasting context")
-        items.append(Item(h.title, priority, h.line, end, values, "".join(lines[h.line - 1:end])))
+        items.append(Item(h.title, priority, h.line, end, values, "".join(lines[h.line - 1:end]), pos + 1))
     return items, groups, errors
+
+
+# @canon-spec: specs/methodology/working-files/follow-up.md § A Follow-up
+def body_starts(text):
+    """Zero-based starts of independent bodies, including those opening with a list."""
+    if not text.startswith("# Follow-ups") or text.partition("\n")[0].rstrip() != "# Follow-ups":
+        return ()
+    items, _, _ = parse(text)
+    return tuple(item.body_line - 1 for item in items if item.values["body"])

@@ -465,6 +465,25 @@ def test_checks_in_the_same_family_keep_separate_judgments_in_one_bundle(work, f
 
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "python-citation-example")
+def test_reading_a_script_uses_only_annotations_outside_python_strings(work, fixtures):
+    root = project(work, fixtures, {"python-citation-example": CLOCK_CODE})
+    assert list(audit_selection.Texts(root).annotation_lines(CLOCK_CODE)) == [5]
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "quoted-javascript")
+def test_audit_and_search_agree_on_javascript_comment_lines(work, fixtures):
+    path = "code/clock.js"
+    root = project(work, fixtures, {"quoted-javascript": path})
+    texts = audit_selection.Texts(root)
+    assert texts.parse(path)[3] == {4}
+    assert set(texts.annotation_lines(path)) == {4}
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-pair-families", "tide-clock-citing-the-style", "tide-style", "tide-guide")
 def test_a_script_behavior_reading_includes_the_requirement_cited_by_the_function(work, fixtures):
     from types import SimpleNamespace

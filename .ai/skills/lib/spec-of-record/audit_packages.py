@@ -283,14 +283,10 @@ class Families:
         path, numbers = self.texts.place(unit, "alone")
         if not path or not path.endswith(".py"):
             return ()
-        lines = self.texts.lines(path)
+        annotations = self.texts.annotation_lines(path)
         references = {}
-        for n in sorted(numbers):
-            line = lines[n - 1]
-            marker = audit_selection.ANNOTATION.match(line)
-            if not marker:
-                continue
-            name = line[marker.end():].strip()
+        for n in sorted(annotations.keys() & numbers):
+            name = reading.ANNOTATION.match(annotations[n])[2]
             cite = reading.parse_citation(name)
             if not cite or not cite.file or "\\" in cite.file or ":" in cite.file:
                 continue

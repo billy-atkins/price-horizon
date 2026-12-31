@@ -332,7 +332,7 @@ def serve(root, owner=None, owner_started=None, began_with=None):
         threading.Thread(target=service.work, daemon=True).start()
     except BaseException as error:
         try:
-            (folder / search_processes.FAILURE).write_text(f"the process {me} failed before it was ready: {type(error).__name__}: {error}\n", encoding="utf-8")
+            (folder / search_processes.FAILURE).write_text(f"the process {me} failed before it was ready: {type(error).__name__}: {error}\n", encoding="utf-8", newline="\n")
         except OSError:
             pass
         ended(1)

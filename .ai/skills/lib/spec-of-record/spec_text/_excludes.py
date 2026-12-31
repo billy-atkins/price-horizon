@@ -32,13 +32,13 @@ def clear_run(folder, keep=()):
             except OSError:
                 writable(os.unlink, str(held), None)
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 # the file in a run's folder whose lock, the system's, is the run's turn there: freed as the run's process ends,
 # however it ends, and kept by every clean-up
 TEST_RUN_TURN = "turn.lock"
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 def take_run_turn(folder, named=False, say=print, starter=None, keep=(), project=None, clean=True):
     """Take a turn over a run's folder for as long as the run writes there -> the turn, freed by `free` or as the
     run's process ends, or None for a run whose starter has ended.
@@ -90,9 +90,9 @@ def take_run_turn(folder, named=False, say=print, starter=None, keep=(), project
         clear_run(folder, keep=(TEST_RUN_TURN, source_text.TEST_REPORT, "evidence", *keep))
     return turn
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 # the comment sign is written by its code, so the line reads as no annotation itself
-ANNOTATION = re.compile(r"\s*\x23\s*@canon-spec\s+(.+?)\s*$")
+ANNOTATION = re.compile(r"\s*\x23\s*@canon-spec: (\S.*?)\s*$")
 CHECK_NAMED = re.compile(r"\[Name: ([^\]]+)\]\s*$")
 
 

@@ -1,6 +1,7 @@
 """Stamp problems for design documents."""
 
 import design_evidence
+import format_directives
 from . import _actions as design_actions
 from . import _cold_parts_problems as design_cold_parts_problems
 from . import _report_research as design_report_research
@@ -9,15 +10,14 @@ from . import _stamped_digests as design_stamped_digests
 
 
 def write_report_stamp(path, value):
-    """Write a report's stamp into its Settlement, or clear the one it holds where value is None, its line endings
-    kept."""
+    """Write or clear the Settlement's stamp while preserving protected endings."""
     raw = path.read_bytes().decode("utf-8")
     new = design_evidence.with_report_stamp(raw.replace("\r\n", "\n"), value)
     if new != raw.replace("\r\n", "\n"):
-        path.write_bytes((new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+        path.write_bytes(format_directives.revision(raw, new))
 
 
-# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 def unsuccessful_passes(entries):
     """Recover the current run of nonconverging passes from the persisted design log."""
     count = 0
@@ -48,7 +48,7 @@ def finding_texts(value):
             yield from finding_texts(part)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
 def stamp_problems(root, design_text, kind, entries, path, judgments=None, held=None):
     """Report selection errors or a missing or stale stamp. Hash the same judgment bytes the selector read."""
     if held is None:

@@ -10,9 +10,9 @@ import time
 
 
 class Packing:
-    # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
-    # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+    # @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+    # @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
     def pack(self, *, publish=True):
         """Pack a pass. The first pass waits for the caller to verify its revision before publication."""
         limit, work, _ = audit_selection.limits(self.root)
@@ -339,7 +339,7 @@ class Packing:
             written.append(record)
         if self.data.get("afresh"):
             audit_selection.save(self.boundary_file, self.boundaries)
-            self.boundary_file.with_suffix(".receipt").write_text(audit_selection.evidence_digest(self.boundaries), encoding="ascii")
+            self.boundary_file.with_suffix(".receipt").write_text(audit_selection.evidence_digest(self.boundaries), encoding="ascii", newline="\n")
         if publish:
             audit_selection.save(self.file, self.data)
         return written

@@ -197,6 +197,18 @@ def test_check_units_are_read_by_the_place_their_annotations_cite(fixtures, work
     assert dd.check_units(bakery(work, fixtures), (BREAD,), enforced) == units
 
 
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "python-citation-example")
+def test_a_string_does_not_supply_a_check_unit(fixtures, work):
+    path = BREAD + "bread.py"
+    root = project(work, fixtures, {"python-citation-example": path})
+    real = "specs/methodology/loaves.md § Proving"
+    quoted = "specs/methodology/cakes.md § Frosting"
+    assert dd.check_units(root, (BREAD,), {real, quoted}) == {real: (path, 6)}
+
+
 @pytest.mark.parametrize("files, carried", [((BREAD,), [PROVED]), (("tools/guide.py",), [])])
 @with_bakery
 def test_script_carries_out_each_script_check_whose_record_names_a_skill_whose_scripts_are_its(fixtures, work, files, carried):

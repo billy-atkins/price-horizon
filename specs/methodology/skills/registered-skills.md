@@ -51,6 +51,11 @@ A Skill Registration registers one skill and names the homes of the rules it ser
       - [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)
       - [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)
 
+  - **Skill:** ensure-spec-format \
+    **The Rules It Serves:**
+      - [`specs/methodology/spec-style/formatting.md § Formatting`](/specs/methodology/spec-style/formatting.md#formatting)
+      - [`specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`](#running-a-registered-skill)
+
   - **Skill:** design-specs \
     **The Rules It Serves:**
       - [`specs/AGENTS.md`](/specs/AGENTS.md)
@@ -58,6 +63,7 @@ A Skill Registration registers one skill and names the homes of the rules it ser
 
   - **Skill:** manage-follow-ups \
     **The Rules It Serves:**
+      - [`specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text`](/specs/methodology/spec-style/formatting.md#delivering-formatted-text)
       - [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up)
       - [`§ Registered Skills § Running a registered skill`](#running-a-registered-skill)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback)

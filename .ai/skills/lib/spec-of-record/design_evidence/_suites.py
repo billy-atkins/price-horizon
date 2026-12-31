@@ -8,6 +8,7 @@ from . import _workstack as design_workstack
 from pathlib import Path
 import spec_text
 import re
+import project_scope
 import reading
 import record_checks
 
@@ -234,8 +235,10 @@ def check_units(root, files, enforced):
                     [design_report_fields.rel_to(q, root) for q in sorted((Path(root) / f).rglob("*.py")) if "__pycache__" not in q.parts])
                     if p.endswith(".py") and (Path(root) / p).is_file()})
     for path in paths:
-        lines = (Path(root) / path).read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
-        for n, line in enumerate(lines):
+        text = (Path(root) / path).read_text(encoding="utf-8")
+        lines = text.split("\n")
+        for number, line in project_scope.annotation_lines(text, path):
+            n = number - 1
             m = spec_text.ANNOTATION.match(line) if line.startswith("#") else None
             if not m:
                 continue

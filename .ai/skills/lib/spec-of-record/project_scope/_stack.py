@@ -8,23 +8,23 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 STACK = "specs/application/technical/stack.md"
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 STACK_FOLDER = "specs/application/technical/stack/"
 
-# @canon-spec specs/methodology/code.md § Citing the Specs From Code
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
 SPECS = ("specs/application/product/", "specs/application/technical/")
 RULE = "code.md § Citing the Specs From Code"
 STACK_RULE = "spec-placement/technical-stack.md § The Technical Stack"
 
 # a line naming the tag at all; then the form the canon sets for it
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 TAG = re.compile(r"@app-spec\b")
 
 # a plain comment line only: a documentation comment, /// or //! or /** or /*!, is never one
-FORM = re.compile(reading.COMMENT + r"@app-spec (\S.*?)" + reading.COMMENT_END)  # the comment an annotation is, the one reading's form
+FORM = reading.AnnotationForm(r"@app-spec")
 
 
 def stack_table(root):
@@ -86,7 +86,7 @@ def stack_languages(root):
     return sorted({name for _, name in language_cells(root) if name}.difference(project_scope_classification.TEST_DEFINITIONS.values()))
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 def unnamed_languages(root):
     return [("stack.md", 0, "a part's Language cell opening with no language's name: " + (cell or "blank"))
             for cell, name in language_cells(root) if name is None]
@@ -107,7 +107,7 @@ def code_roots(root):
     return (roots, [p.rstrip("/") for p in excluded]) if roots else None
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 def missing_roots(root, roots, excluded):
     return [("stack.md", 0, "names a code root that does not exist: " + r) for r in roots if not (root / r).exists()]
 

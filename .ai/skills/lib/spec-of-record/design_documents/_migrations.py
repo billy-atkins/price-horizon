@@ -9,6 +9,7 @@ from pathlib import Path
 import spec_text
 import collections
 import layout
+import project_scope
 import reading
 import sys
 
@@ -90,8 +91,7 @@ def draft_problems(design, text, root):
                         elif citation and (citation.file, citation.path) in removed_headings:
                             problems.append(f"design plan step {name}: {path}, line {line}: annotation cites a removed heading: {match.group(2)}")
         for draft in proposed_code:
-            code_drafts[draft["path"]] = [(n, line) for n, line in enumerate(draft["text"].splitlines(), 1)
-                                           if reading.ANNOTATION.match(line)]
+            code_drafts[draft["path"]] = list(project_scope.annotation_lines(draft["text"], draft["path"]))
         if spans:
             # the same checks read the files before the step and after it, a role the step first declares among them. A
             # step changing no decision convention is compared with the reading the step before it ended on

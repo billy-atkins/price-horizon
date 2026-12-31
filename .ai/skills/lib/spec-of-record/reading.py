@@ -12,9 +12,11 @@ a path, which the canon forbids and gives no reading of, a path names the first,
 Reading a file to judge it stays each check's own. What stands here is only where a line stands and what a Spec of Record address
 is."""
 import functools
+import io
 import re
+import tokenize
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 TEXT = "text"
 HEADING = "a heading"
 TABLE = "a table"
@@ -38,18 +40,66 @@ UNDERLINE = re.compile(r"^(?:=+|-+)$")  # the line making the paragraph above it
 SECTION_HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 QUOTE = re.compile(r"^(?: {0,3}>[ ]?)+")
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 PATH = r"[\w.][\w./-]*"
 CITED = re.compile(r"^(?:(" + PATH + r") )?§ (.+)$")
 WHOLE = re.compile(r"^" + PATH + r"$")
 BARE = re.compile(r"(?<![\w./-])(" + PATH + r"\.[A-Za-z]+) § ")
 KEYED = re.compile(r"^(.*?)\s+\[(.*)\]$", re.S)
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 COMMENT = r"^\s*(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))\s*"
-COMMENT_END = r"\s*(?:-->|\*/)?\s*$"
-ANNOTATION = re.compile(COMMENT + r"@(app|canon)-spec (\S.*?)" + COMMENT_END)
+
+
+class AnnotationForm:
+    """Keep a line comment's entire address. Only a block's own delimiter closes it."""
+
+    def __init__(self, tag):
+        self.pattern = re.compile(COMMENT + tag + r": (\S.*?)\s*$")
+
+    def match(self, line):
+        stripped = line.strip()
+        for opener, closer in (("<!--", "-->"), ("/*", "*/")):
+            if stripped.startswith(opener):
+                if not stripped.endswith(closer) or closer in stripped[:-len(closer)]:
+                    return None
+                line = line.rstrip()[:-len(closer)]
+                break
+        return self.pattern.match(line)
+
+
+ANNOTATION = AnnotationForm(r"@(app|canon)-spec")
+
+
+def python_comments(text):
+    """Yield actual comments, including trailing comments that may need a diagnostic."""
+    for token in tokenize.generate_tokens(io.StringIO(text).readline):
+        if token.type == tokenize.COMMENT:
+            yield token
+
+
+def annotation_candidates(text, path, tag=None):
+    """Yield numbered candidates for the language reader, including malformed tags for checks."""
+    if "-spec" not in text:
+        return
+    if str(path).lower().endswith((".py", ".pyi", ".pyw")):
+        try:
+            for token in python_comments(text):
+                n, column = token.start
+                if tag is not None:
+                    if tag.search(token.string):
+                        yield n, token.line.rstrip("\r\n")
+                elif not token.line[:column].strip() and ANNOTATION.match(token.string):
+                    yield n, token.line.rstrip("\r\n")
+        except (tokenize.TokenError, IndentationError, SyntaxError):
+            # An incomplete draft can end inside a string. Only trust comments already read.
+            return
+    else:
+        matches = tag.search if tag is not None else ANNOTATION.match
+        for n, line in enumerate(text.split("\n"), 1):
+            if matches(line):
+                yield n, line
 
 
 def squeeze(text):
@@ -275,7 +325,7 @@ def lines(text):
     return _read(text)[0]
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 def underlined_headings(text):
     """-> the numbers of the lines of each heading GFM reads from a paragraph underlined with `=` or `-`, its underline
     among them. Such a heading names no section and its lines keep the kinds `lines` gives them, so a caller wanting it
@@ -384,7 +434,7 @@ def parse_citation(written):
     return None
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def code_span(text):
     """-> a text in a code span, opened and closed with one more backtick than its longest run."""
     ticks = "`" * (max(map(len, re.findall("`+", text)), default=0) + 1)
@@ -419,6 +469,18 @@ def spans(text):
             run.append(ln)
     close()
     return out
+
+
+@functools.lru_cache(maxsize=128)
+def span_continuations(text):
+    """Zero-based lines whose first character belongs to an inline code span."""
+    inside = set()
+    if "`" in text:
+        for offset, span in spans(text):
+            if "\n" in span:
+                first = text.count("\n", 0, offset)
+                inside.update(range(first + 1, first + span.count("\n") + 1))
+    return frozenset(inside)
 
 
 def line_at(text, offset):

@@ -8,6 +8,7 @@ from . import _inputs as audit_inputs
 from . import _revisions as audit_revisions
 import constructs
 import languages
+import project_scope
 from pathlib import Path
 import search
 import spec_checks
@@ -27,6 +28,7 @@ class Texts:
         self.root, self.held, self.units, self.heads, self.places, self.before = Path(root), {}, {}, {}, {}, {}
         self.tables, self.said, self.code, self.snapshots = {}, {}, {}, {}
         self.parsed, self.alignments, self.speakers = {}, {}, {}
+        self.annotations = {}
         data = run or {}
         self.readers = data.get("fixture readers", {})
         self.stack = data.get("stack context", {})
@@ -56,7 +58,7 @@ class Texts:
         if path not in self.parsed:
             language = search.LANGUAGES.get(Path(path).suffix.lower()) or languages.variant(path)
             self.parsed[path] = (search.read_units("\n".join(self.lines(path)), Path(path).stem, language)
-                                 if language else ([], [], "", set()))
+                                 if language else ([], [], "", None))
         return self.parsed[path]
 
     # @canon-spec: specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
@@ -76,6 +78,13 @@ class Texts:
                                  if line.kind == reading.TABLE}
         return self.tables[path]
 
+    def annotation_lines(self, path):
+        """Read comments in the whole source before selecting a unit's lines."""
+        if path not in self.annotations:
+            text = "\n".join(self.lines(path) or ())
+            self.annotations[path] = dict(project_scope.annotation_lines(text, path, parsed=self.parsed.get(path)))
+        return self.annotations[path]
+
     # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
     def annotated(self, passage):
         """-> what is read with a section a line of code cites, `path:line`: the unit of code the spec annotation there
@@ -88,8 +97,8 @@ class Texts:
         lines, line = self.lines(path), int(line)
         if path not in self.code:
             units, _, _, comments = self.parse(path)
-            self.code[path] = [u for u in units if u[1] not in ("module", "file")], (comments or set()) | {
-                n for n, text in enumerate(lines, 1) if audit_inputs.ANNOTATION.match(text)}
+            self.code[path] = ([u for u in units if u[1] not in ("module", "file")],
+                               (comments or set()).union(self.annotation_lines(path)))
         units, comments = self.code[path]
         first = last = under = line
         while first - 1 in comments:
@@ -177,7 +186,7 @@ class Texts:
                 start = first
                 while start > 1 and lines[start - 2].lstrip().startswith("#"):
                     start -= 1
-                if any(audit_inputs.ANNOTATION.match(line) for line in lines[start - 1:first - 1]):
+                if any(n in self.annotation_lines(path) for n in range(start, first)):
                     numbers.update(range(start, first))
             if role == "pair" and self.records_alone(name):
                 numbers.update(*(set(value[1]) for unit, value in units.items() if unit.startswith(name + " [")))

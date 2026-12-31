@@ -8,8 +8,7 @@ from search_set import CORPUS, READS_CORPUS, every_file, line_holding, lines_of,
 pytestmark = READS_CORPUS
 FORMS = "specs/forms.md"
 TARGET = "specs/target.md § Target"
-# an annotation line of a fixture, its tag written in two parts so this file's own line reads as no annotation
-ANNOTATED = "# @canon" "-spec specs/target.md § Target"
+ANNOTATED = "# @canon-spec: specs/target.md § Target"
 SHARED_PATH = "the path `Twice` stands more than once in the file, 2 times"
 
 

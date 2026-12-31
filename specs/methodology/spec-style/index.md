@@ -10,3 +10,4 @@
 | `rules-what-and-why.md` | What a rule's what and its why are, when the what carries the why and when a why is owed, what a why holds and where it sits, and when a place citing a rule owes why the rule matters there |
 | `ordinals-and-counts.md` | When a number, a count or an ordinal belongs in the text, and how an item is referred to instead of by its position |
 | `markdown.md` | The GitHub Flavored Markdown each Markdown file in scope is written in and how the canon maps its elements, where a list item ends and what a fenced Markdown block holds, and how a blank line, a bold lead-in, emphasis and literal text are written |
+| `formatting.md` | How a script checks and corrects the form of text, preserves significant whitespace and keeps line endings consistent across machines |

@@ -2,6 +2,7 @@
 
 import design_evidence
 import library_inputs
+import project_scope
 import spec_text
 import json
 import re
@@ -31,7 +32,8 @@ def case_inputs(root, sets, rows):
     def references(name):
         if name not in links:
             data = (root / name).read_text(encoding="utf8") if digest(name) else ""
-            links[name] = set(re.findall(r"(?m)^\s*#\s*@" r"canon-spec\s+`?([\w./-]+\.md)\b", data))
+            links[name] = {m[1] for _, line in project_scope.annotation_lines(data, name)
+                           if (m := re.match(r"^\s*#\s*@" r"canon-spec: `?([\w./-]+\.md)\b", line))}
             links[name].update(re.findall(r"""['"]((?:specs|\.ai/skills)/[\w./-]+\.md)['"]""", data))
             links[name].update(imported(name, data))
         return links[name]
@@ -124,8 +126,8 @@ def pass_applies(run, record, fingerprint, identity, parsed):
     return result_matches(run, record, fingerprint, identity, parsed, "passed")
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def result_matches(run, record, fingerprint, identity, parsed, status):
     """A failed result can support an audit finding but cannot authorize reuse."""
     if record.get("status") != status or record.get("inputs") != fingerprint:

@@ -10,10 +10,10 @@ import spec_text
 import shutil
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
     """Check an audit or applied self-review against the assignment saved before reading."""
     import json
@@ -105,7 +105,7 @@ def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
                                 impact_scope=cases_scope if targeted is not None else None)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def declared_eval_cases(root, scope, manifest):
     """Preserve the association between each versioned eval task and all checks that require it."""
     assigned = manifest.get("cases")
@@ -133,4 +133,4 @@ def keep_files(root, folder, revision):
         target = folder / path
         target.parent.mkdir(parents=True, exist_ok=True)
         spec_text.audit_read(shutil.copyfile, root / path, target)
-    (folder / design_evidence.KEPT_REVISION).write_text(revision + "\n", encoding="utf-8")
+    (folder / design_evidence.KEPT_REVISION).write_text(revision + "\n", encoding="utf-8", newline="\n")

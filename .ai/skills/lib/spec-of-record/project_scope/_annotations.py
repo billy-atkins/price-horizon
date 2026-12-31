@@ -1,7 +1,29 @@
 """Annotations for code checks."""
 
+from pathlib import Path
+
+import reading
 import source_text
+from . import _classification
 from . import _stack as code_stack
+
+
+def annotation_lines(text, path, tag=None, *, parsed=None):
+    """Apply search's comment boundaries to candidates, keeping the no-grammar fallback."""
+    candidates = reading.annotation_candidates(text, path, tag)
+    suffix = Path(path).suffix.lower()
+    if suffix in (".py", ".pyi", ".pyw"):
+        yield from candidates
+        return
+    for n, line in candidates:
+        if parsed is None:
+            # Load code parsers only for files containing a candidate annotation.
+            import search
+            language = search.LANGUAGES.get(suffix) or _classification.variant(path)
+            parsed = search.read_units(text, Path(path).stem, language) if language else ((), (), "", None)
+        comments = parsed[3]
+        if comments is None or n in comments:
+            yield n, line
 
 
 def annotations(f):
@@ -10,7 +32,7 @@ def annotations(f):
         text = f.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return []
-    return [(n, line) for n, line in enumerate(text.split("\n"), 1) if code_stack.TAG.search(line)]
+    return list(annotation_lines(text, f.as_posix(), code_stack.TAG))
 
 
 def rule_of(finding):

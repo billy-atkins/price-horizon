@@ -17,7 +17,7 @@ import json
 import time
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
 def report_item(message):
     """Keep quoted list markers and headings inside this report item."""
     # Four spaces inside the item, whose text starts after the marker and space.
@@ -103,7 +103,7 @@ class Run(Packing):
             self._subjects, self._candidates = subjects, index
         return self._candidates
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
     def fp(self, key, judgment=None, parent=None):
         if key not in self.prints:
             audit_selection.count_work("fingerprints", 1)
@@ -139,7 +139,7 @@ class Run(Packing):
             self.prints[key] = value
         return self.prints[key]
 
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
     def good(self, key, judgment=None):
         """Return whether this judgment has eligible evidence."""
         if self.packages and self.packages.condition(key) != "ask":
@@ -151,14 +151,14 @@ class Run(Packing):
     def stands(self, print_):
         return bool(print_) and bool(self.answers(print_))
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
     def answers(self, print_):
         boundary = max(self.boundaries.get(print_, 0), self.data.get("since", 0))
         if self.data.get("afresh") and print_:
             self.boundaries[print_] = boundary
         return [a for a in self.all_answers(print_) if self.eligible(a, boundary)]
 
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
     def eligible(self, answer, boundary):
         if "support" not in answer or answer.get("at", 0) < boundary:
             return False
@@ -169,7 +169,7 @@ class Run(Packing):
         held = self.store.get(print_)
         return [{k: v for k, v in held.items() if k != "others"}] + held.get("others", []) if held else []
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
     def hold(self, print_, answers):
         """Keep the answers given on one text, each whole: a finding stands before a satisfied one, whoever gave it."""
         answers = sorted(answers, key=lambda one: one["result"] != "finding")
@@ -177,7 +177,7 @@ class Run(Packing):
         if answers:
             self.store[print_] = dict(answers[0], **({"others": answers[1:]} if answers[1:] else {}))
 
-    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+    # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
     @audit_selection.measured
     def owed(self):
         """Expand coverage into the inventory and return outstanding keys."""
@@ -218,7 +218,7 @@ class Run(Packing):
         file = self.root / share["answers"]
         return hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else None
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers
     def answer_locations(self, share, lines):
         """Expand only groups the reader distinguished."""
         ids = dict(share["judgments"])
@@ -244,7 +244,7 @@ class Run(Packing):
                 ids[f"{j}.{n}"] = [key, self.prints[key]]
         return ids
 
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
     @audit_selection.measured
     def take(self, share):
         """Reconcile a share's answers with its question index. Return the number of newly answered texts."""
@@ -471,7 +471,7 @@ class Run(Packing):
             self.data["readers"].append([s["share"], total - s["left"], s["left"]])
         return len(added)
 
-    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule
+    # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule
     @audit_selection.measured
     def owe_further(self):
         """Expand the inventory from the searches attached to eligible answers, retaining their origins."""
@@ -575,8 +575,8 @@ class Run(Packing):
             self.packages.distribute(listed)
         self.owe_further()  # a judgment so listed may hold a kept answer with a further line of its own
 
-    # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+    # @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
     @audit_selection.measured
     def join(self):
         """Take in what the readers wrote since the last join, in any pass, then pack the next pass or end the run -> the
@@ -652,7 +652,7 @@ class Run(Packing):
             results.setdefault(check.split(" [", 1)[0], []).append(given)
         return design_evidence.checks_without_cases(cases, results)
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
     def finding(self, key):
         """-> what the report says of a finding: each reader's Basis, the judgment a reader was given where this one only
         shares its texts, and that readers differed where another found the texts satisfied."""
@@ -696,7 +696,7 @@ class Run(Packing):
         for other in sorted(companions - set(data["files"]) - {None}):
             lines.append("- Evidence only outside the selected files: `%s`" % other)
 
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
     def repair_status(self, old):
         """A line number or a missing complaint cannot by itself establish a repair."""
         key = old["key"]
@@ -721,7 +721,7 @@ class Run(Packing):
             return "undecided (unchanged evidence)"
         return "resolved by current answer " + self.fp(key)
 
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
     @audit_selection.measured
     def write_report(self):
         """Write the run's one report from the kept answers and the readers' files: each judgment of the list once,
@@ -826,6 +826,6 @@ class Run(Packing):
                                                 if cases.is_file() else ["none recorded"])
         if design_evidence.evidence_revision(self.root) != data["revision"] or not audit_selection.inventory_stands(data):
             raise ValueError("audit inputs changed before the report was completed")
-        self.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.report.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         audit_selection.seal_report(self.report, data)
         audit_selection.save(self.file, data)

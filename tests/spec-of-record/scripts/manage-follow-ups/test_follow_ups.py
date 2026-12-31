@@ -1,9 +1,12 @@
 """Exercise list commands against isolated projects."""
+import io
 import os
+import sys
 
 import pytest
 
 import follow_ups as todos
+import format_selection
 
 ADD = ["--add-follow-up", "tides", "--priority", "Low", "--category", "charts",
        "--location", "docs/guide.md", "--body", "Check tides."]
@@ -26,6 +29,94 @@ def placed(text):
     todos.PATH.parent.mkdir()
     todos.PATH.write_text(text, encoding="utf-8")
     return todos.load()
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "protected-follow-up")
+def test_protected_follow_up_endings_survive_preview_and_publication(fixtures, monkeypatch):
+    body = fixtures["protected-follow-up"].replace("\n", "\r\n")
+    with io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\r\n") as console, monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", console)
+        assert write(*ADD[:-1], body, "--preview") == 0
+        console.flush()
+        proposed = console.buffer.getvalue()
+    assert b"-->\n\r\nFirst\r\nsecond\r\n\nThird\n\n" in proposed
+    assert write(*ADD[:-1], body) == 0
+    assert todos.load() == proposed
+    assert write("--update-follow-up", "tides", "--status", "in-progress") == 0
+    assert todos.load() == proposed.replace(b"not-started", b"in-progress")
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "indented-follow-up")
+def test_metadata_change_retains_indentation_and_exact_body_bytes(fixtures):
+    assert write(*ADD[:-1], fixtures["indented-follow-up"]) == 0
+    assert todos.load().endswith(b"\n\n    Consider this command.\n\n")
+    raw = todos.load().rstrip(b"\n") + b"\r\n"
+    todos.PATH.write_bytes(raw)
+    assert write("--update-follow-up", "tides", "--status", "in-progress") == 0
+    assert todos.load() == raw.replace(b"not-started", b"in-progress")
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "indented-follow-up")
+def test_moving_an_unterminated_body_preserves_the_following_heading(fixtures):
+    assert write(*ADD[:-1], fixtures["indented-follow-up"]) == 0
+    todos.PATH.write_bytes(todos.load().rstrip(b"\n"))
+    assert write("--update-follow-up", "tides", "--priority", "High") == 0
+    assert b"\n    Consider this command.\n\n## Low\n" in todos.load()
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "tides-continuation")
+def test_add_leaves_unrelated_entry_bytes_unchanged(fixtures):
+    todos.PATH.parent.mkdir()
+    raw = fixtures["tides-continuation"].replace("\n", "\r\n").encode()
+    todos.PATH.write_bytes(raw)
+    assert write(*BOATS) == 0
+    assert todos.load().endswith(raw[raw.index(b"## Low"):])
+    assert b"### boats\n\n" in todos.load()
+    assert b"\r" not in todos.load().split(b"## High")[1].split(b"## Low")[0]
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "tides-list")
+def test_list_body_remains_separate_from_location_through_format_and_update(capsys, fixtures):
+    body = fixtures["tides-list"]
+    assert write(*ADD[:-1], body, "--preview") == 0
+    proposed = capsys.readouterr().out
+    assert write(*ADD[:-1], body) == 0
+    assert todos.load().decode() == proposed
+    assert format_selection.main(["--fix-format", "--files", todos.PATH.as_posix()]) == 0
+    assert todos.load().decode() == proposed
+    assert write("--update-follow-up", "tides", "--status", "in-progress") == 0
+    assert todos.load().decode() == proposed.replace("not-started", "in-progress")
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up")
+@pytest.mark.passes
+@pytest.mark.reports
+def test_preview_formats_only_the_body_and_requires_the_approved_text(capsys):
+    supplied = "More details.\n- Text\n   continuation"
+    approved = "More details.\n- Text\n  continuation"
+    assert write(*ADD[:-1], supplied, "--preview") == 0
+    proposed = capsys.readouterr().out
+    assert approved in proposed and todos.load() is None
+    assert write(*ADD[:-1], supplied) == 1
+    assert todos.load() is None
+    assert write(*ADD[:-1], approved) == 0
+    assert todos.load().decode() == proposed
 
 
 # @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]

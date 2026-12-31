@@ -4,9 +4,32 @@ import design_evidence
 import constructs
 from . import _canon_tables as design_canon_tables
 import search
+import project_files
+import source_text
+import spec_format
 import spec_text
 import collections
 import sys
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text
+def formatting_findings(root, changes):
+    """Check all current formatting in changed specs, including a defect inherited from the base."""
+    tree = project_files.scope_tree(root)
+    rule = "spec-style/formatting.md § Formatting"
+    for path in sorted(changes):
+        file = root / path
+        if (source_text.SPECS not in tree.scopes_of(path) or not file.is_file() or file.is_symlink()
+                or source_text.durable_kind(path) != source_text.OPERATIVE):
+            continue
+        result = spec_format.preview(file.read_bytes(), path.lower().endswith(".md"))
+        for line, message in result.issues:
+            yield rule, path, line, message
+        seen = set()
+        for line, name in result.edits:
+            if name not in seen:
+                yield rule, path, line, f"formatting correction required: {name}"
+                seen.add(name)
 
 
 def check_work(value):
@@ -73,6 +96,8 @@ def check_work(value):
         code_candidates = [tuple(c) for c in now["code_candidates"] if c[0] in changes or (c[0], c[2]) not in before_code]
         heading = "%d finding%s new against the last commit, over " + "%d changed file%s" % (
             len(changes), "" if len(changes) == 1 else "s")
+    if changes:
+        reported.extend(formatting_findings(root, changes))
     by_rule = {}
     for rule, path, line, msg in reported:
         by_rule.setdefault(rule, []).append((path, line, msg))

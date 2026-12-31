@@ -60,7 +60,7 @@ def _write_json(path, data):
     """Write a file whole, so a reader finds either the file it replaces or this one."""
     path = Path(path)
     temporary = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
-    temporary.write_text(json.dumps(data), encoding="utf-8")
+    temporary.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     for _ in range(100):
         try:
             os.replace(temporary, path)

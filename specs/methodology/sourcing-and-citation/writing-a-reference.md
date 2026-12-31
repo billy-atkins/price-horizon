@@ -94,7 +94,7 @@ Whether a wording is a direction:
 
 Code names a spec it relies on with a spec annotation. A spec annotation is a plain comment on a line of its own, in the comment syntax of the code's language. It is never a documentation comment. It is never a language's own annotation either. A comment compiles the same in every language, and a reader needs no tool to know one.
 
-An annotation holds a tag, a space, and a citation. The citation is written as the Spec of Record address [`§ Writing a Reference`](#writing-a-reference) gives for a section in another file, a part in another file or a whole file. An annotation names a file, and a heading, that exist. It makes the link one spec makes to another, and is held to the same guarantee. Where a heading, a file or a part's key an annotation names is renamed or moved, every annotation naming it is updated in the same edit, as [`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`](/specs/methodology/sourcing-and-citation/titling-a-heading.md#titling-a-heading) has a retitled heading's references updated. The annotation is kept in the code it describes. It then moves with that code through every refactor, where a map kept in a file of its own would drift. The citation drops the backticks a Spec of Record address takes in a spec. The tag marks where the citation begins, and the line marks where it ends.
+Spec of Record annotations use `@tag: value`. A colon and one space separate the tag from its value. For a spec annotation the value is one citation. Punctuation inside the citation belongs to the address. The citation is written as the Spec of Record address [`§ Writing a Reference`](#writing-a-reference) gives for a section in another file, a part in another file or a whole file. An annotation names a file, and a heading, that exist. It makes the link one spec makes to another, and is held to the same guarantee. Where a heading, a file or a part's key an annotation names is renamed or moved, every annotation naming it is updated in the same edit, as [`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`](/specs/methodology/sourcing-and-citation/titling-a-heading.md#titling-a-heading) has a retitled heading's references updated. The annotation is kept in the code it describes. It then moves with that code through every refactor, where a map kept in a file of its own would drift. The citation drops the backticks a Spec of Record address takes in a spec. The tag marks where the citation begins, and the line marks where it ends.
 
 [`specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed`](/specs/methodology/sourcing-and-citation/which-references-are-allowed.md#which-references-are-allowed) says what each tag may cite. Each tag has a rule of its own saying what carries it:
 - `@app-spec`, in the code the application specs govern, as [`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code) has it;
@@ -136,8 +136,8 @@ In a language with block comments only, each annotation is a block comment of it
 ##### Specimen
 
 ```
-// @app-spec specs/application/technical/example-service/example.md § Parent § Child
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+// @app-spec: specs/application/technical/example-service/example.md § Parent § Child
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 ```
 
 ### A Reference's Link

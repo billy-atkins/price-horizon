@@ -1,5 +1,7 @@
 ## Authoring a Skill
 
+**Text a skill writes.** Use the shared formatter under [`specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text`](/specs/methodology/spec-style/formatting.md#delivering-formatted-text) before issuing text. A writer of exact evidence preserves the source bytes.
+
 A skill captures a procedure this project has already worked out, so the next agent does not rediscover it by repeating the mistakes that produced it. Each skill lives in its own directory under [`.ai/skills/`](/.ai/skills). A skill that is part of the methodology is registered by the test [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) states.
 
 **A skill's name.** A skill is named verb-target. Its directory carries that name. The verb states the action, and the target states what it acts on. Someone scanning the skills' directories can then tell whether a skill applies without opening it. See example [`§ Authoring a Skill § Example of naming a skill for its action`](#example-of-naming-a-skill-for-its-action). See example [`§ Authoring a Skill § Example of naming a skill for its subject alone`](#example-of-naming-a-skill-for-its-subject-alone). The name's characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. The skill has the same name everywhere else it appears.

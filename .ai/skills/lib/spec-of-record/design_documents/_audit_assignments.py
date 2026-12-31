@@ -8,7 +8,7 @@ import json
 import os
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def prepare_audit_assignment(root, report_path, base=None, full_run=None):
     """Prepare the code audit's independent assignment and starting inventory at a new report path.
     A targeted comparison takes its revision from base and any earlier full report from full_run."""
@@ -78,7 +78,7 @@ def prepare_audit_assignment(root, report_path, base=None, full_run=None):
         with tempfile.NamedTemporaryFile(dir=assignment.parent, delete=False) as file:
             temporary = Path(file.name)
         try:
-            temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
             # Publish a complete assignment once, including when two coordinators choose the same report.
             if os.name == "nt":
                 temporary.rename(assignment)

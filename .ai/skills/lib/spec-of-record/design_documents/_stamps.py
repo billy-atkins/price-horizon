@@ -1,6 +1,7 @@
 """Stamps for design documents."""
 
 import design_evidence
+import format_directives
 from . import _actions as design_actions
 from . import _cold_parts_problems as design_cold_parts_problems
 from . import _review_basis as design_review_basis
@@ -18,8 +19,8 @@ import re
 import sys
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 def stamp_settled_report(value):
     """--stamp-settled-report REPORT: makes every check of the settled report, the research binding the design read
     together where its entry is one at which it is read, and stamps the report where none reports anything. The stamp is
@@ -125,7 +126,7 @@ def stamp_settled_report(value):
                 }).encode())
     if output is not None:
         checked = rep["checked_text"]
-        path.write_bytes((checked.replace("\n", "\r\n") if b"\r\n" in path.read_bytes() else checked).encode("utf-8"))
+        format_directives.write_revision(path, checked)
     problems = [(rule, "%s: %s" % (design_evidence.rel_to(path, root), msg)) for rule, msg in unpassed] + problems
     if problems:
         design_stamp_problems.write_report_stamp(path, None)

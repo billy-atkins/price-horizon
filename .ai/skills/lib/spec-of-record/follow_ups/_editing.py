@@ -3,6 +3,7 @@
 import follow_up_items
 import re
 import reading
+import spec_format
 
 
 # @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
@@ -13,21 +14,34 @@ def select(items, name, line=None):
     return found[0]
 
 
+def _separated(text, nl):
+    """Leave existing endings intact and separate the next heading by a blank line."""
+    if not text or re.search(r"\n\r?\n\Z", text):
+        return text
+    return text + (nl if text.endswith("\n") else nl * 2)
+
+
 # @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
-def render(name, priority, values, nl):
+def render(name, priority, values, nl, *, check_body=True):
     if priority not in follow_up_items.PRIORITIES or not follow_up_items.SLUG.fullmatch(name):
         raise ValueError("supply a kebab-case name and a High, Medium or Low priority")
     if any(not isinstance(values.get(k), str) or not values[k].strip() for k in (*follow_up_items.FIELDS, "body")):
         raise ValueError("supply status, category, location and body")
     if any(len(values[k].splitlines()) != 1 for k in follow_up_items.FIELDS):
         raise ValueError("each field must fit on one line")
-    body = values["body"].replace("\r\n", "\n").strip()
+    body = values["body"]
     if follow_up_items.fence_errors(body):
         raise ValueError("close the Markdown code fence in the proposed body")
-    if reading.headings(body) or "\r" in body or re.match(r"\*\*[^*]+:\*\*", body):
+    if reading.headings(body) or re.search(r"\r(?!\n)", body) or re.match(r"\*\*[^*]+:\*\*", body):
         raise ValueError("use prose without extra headings or fields in the body")
     fields = " \\\n".join(f"**{key.title()}:** {values[key].strip()}" for key in follow_up_items.FIELDS)
-    return f"### {name}\n\n{fields}\n\n{body}\n\n".replace("\n", nl)
+    entry = f"### {name}\n\n{fields}\n\n".replace("\n", nl) + body
+    if check_body:
+        entry = _separated(entry, nl)
+        proposed = follow_up_items.HEADER + f"## {priority}\n\n" + entry
+        if spec_format.for_delivery(proposed) != proposed:
+            raise ValueError("review the formatting of the proposed follow-up in context")
+    return entry
 
 
 def insert(text, priority, entry, nl):
@@ -35,19 +49,17 @@ def insert(text, priority, entry, nl):
     lines = text.splitlines(keepends=True)
     later = follow_up_items.PRIORITIES[follow_up_items.PRIORITIES.index(priority) + 1:]
     at = min((groups[p] for p in later if p in groups), default=len(lines))
-    prefix = "".join(lines[:at])
-    if prefix and not prefix.endswith(nl):
-        prefix += nl
-    if prefix and not prefix.endswith(nl * 2):
-        prefix += nl
+    prefix = _separated("".join(lines[:at]), nl)
+    if at < len(lines):
+        entry = _separated(entry, nl)
     heading = "" if priority in groups else f"## {priority}{nl}{nl}"
     return prefix + heading + entry + "".join(lines[at:])
 
 
 # @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 def edit(text, args):
-    # A malformed fence makes the end of an entry unreliable even for a deletion.
-    nl = "\r\n" if "\r\n" in text else "\n"
+    # New lines use LF even when untouched entries still have CRLF.
+    nl = "\n"
     if args.close_fence_before is not None:
         at = args.close_fence_before
         blocks = [b for b in reading.blocks(text) if not b.closed]
@@ -93,7 +105,10 @@ def edit(text, args):
         priority = patch.get("priority", item.priority)
         name = patch.get("rename", item.name)
         updated = {k: patch.get(k, item.values.get(k)) for k in (*follow_up_items.FIELDS, "body")}
-        entry = render(name, priority, updated, nl)
+        if "body" not in patch:
+            # Keep the exact approved span, including indentation and the final line ending.
+            updated["body"] = "".join(lines[item.body_line - 1:item.end])
+        entry = render(name, priority, updated, nl, check_body="body" in patch)
         if priority != item.priority:
             additions.append((priority, entry))
             entry = ""

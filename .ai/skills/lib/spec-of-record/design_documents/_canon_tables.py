@@ -8,6 +8,7 @@ import record_types
 import spec_text
 import functools
 import re
+import project_scope
 import reading
 
 
@@ -154,10 +155,9 @@ def annotation_findings(code, files, keyed_sections=(), source_path=""):
     """Report missing files and headings cited in a code Draft, and unresolved canon-spec
     selectors in collections affected by this step or an earlier step."""
     out = []
-    for n, line in enumerate(code.split("\n")):
+    for number, line in project_scope.annotation_lines(code, source_path):
+        n = number - 1
         m = reading.ANNOTATION.match(line)
-        if not m:
-            continue
         path, _, target = (x.strip() for x in m.group(2).partition(" § "))
         target = re.sub(r"\s*\[[^\]]*\]$", "", target)
         body = design_evidence.held_text(path, files)

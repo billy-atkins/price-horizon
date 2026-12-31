@@ -99,6 +99,8 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 
 ### The Skill a Piece of Work Takes
 
+For a request confined to checking or correcting formatting, use `.ai/skills/ensure-spec-format/` under `specs/methodology/spec-style/formatting.md § Formatting`. For other work use the table below.
+
 The skill for changing or checking a file is decided by the answers to the questions:
 - **The file.** The kind of file the work is on. A check's report, for one, is another working file.
 - **Checks?** Whether the work checks the file, rather than changing or writing it.

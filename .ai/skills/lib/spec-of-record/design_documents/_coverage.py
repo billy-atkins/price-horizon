@@ -165,7 +165,7 @@ def draft_admissions(value):
     if not mapping or any(len(m) != 2 or not all(m) for m in mapping):
         sys.stderr.write("--draft-admissions takes a design and at least one OLD=NEW pair of goal names\n")
         return 2
-    raw = design.read_text(encoding="utf-8")
+    raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     plan, entries, root = design_evidence.read_plan(text), design_evidence.log_entries(text), design_evidence.repo_root()
     major = design_evidence.current_major(entries)
