@@ -6,7 +6,7 @@ import pytest
 
 from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, held, project
 
-FIRST, SECOND = REPORTS + "/adversarial-review/1.md", REPORTS + "/adversarial-review/2.md"
+FIRST, SECOND = REPORTS + "/independent-review/1.md", REPORTS + "/independent-review/2.md"
 UNDER = "review-taken-up-and-stamped-approving-its-fix-under-its-goal"
 TERTIARY = "review-taken-up-approving-its-tertiary-fix-under-its-goal"
 LANDS = "it lands on `%s § Causes [Cause: times-by-season]`" % FIRST

@@ -25,10 +25,8 @@ def history_fields(design, text):
         table = design_evidence.draft_decision_table("What an Earlier Log Establishes", design_evidence.LOG_HOME[0], level=3)
     for i, entry in enumerate(entries):
         records = design_review_basis.earlier_entry(entry, changes)
-        if records == "any other":
-            continue
         facts = {"The entry": records,
-                 "Proves what stands?": records == "an adversarial review" and design_review_basis.proves_what_stands(design, entries, i, changes)}
+                 "Proves what stands?": records == "an independent review" and design_review_basis.proves_what_stands(design, entries, i, changes)}
         row = constructs.evaluate(*table, ["Goals and Frame Agreed", "Steps Drafted"], facts)
         said = (row["Goals and Frame Agreed"], row["Steps Drafted"])
         if all(value == "as it stood" for value in said):

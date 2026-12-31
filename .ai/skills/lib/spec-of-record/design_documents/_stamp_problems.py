@@ -48,7 +48,7 @@ def finding_texts(value):
             yield from finding_texts(part)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
 def stamp_problems(root, design_text, kind, entries, path, judgments=None, held=None):
     """Report selection errors or a missing or stale stamp. Hash the same judgment bytes the selector read."""
     if held is None:

@@ -1,7 +1,9 @@
 """Entries for design documents."""
 
+import datetime
 import audit_requests
 import design_evidence
+from . import _with_entry as design_with_entry
 import constructs
 from . import _inventory as design_inventory
 from . import _review_basis as design_review_basis
@@ -109,10 +111,16 @@ def check_log(body, finished=False):
             problems.append("a log entry's Entry is not its kind and its count: " + entry)
             continue
         kind = m.group(1)
-        seen[kind] = seen.get(kind, 0) + 1
-        if int(m.group(2)) != seen[kind]:
-            problems.append("log entry %s is not counted in order, it is %s-%d" % (entry, kind, seen[kind]))
-        if not design_evidence.TIMESTAMP.match(stamp_):
+        counter = design_with_entry.review_kind(kind)
+        seen[counter] = seen.get(counter, 0) + 1
+        if int(m.group(2)) != seen[counter]:
+            problems.append("log entry %s is not counted in order, it is %s-%d" % (entry, kind, seen[counter]))
+        try:
+            datetime.datetime.strptime(stamp_, "%Y-%m-%dT%H:%M:%SZ")
+            valid_time = design_evidence.TIMESTAMP.fullmatch(stamp_)
+        except ValueError:
+            valid_time = False
+        if not valid_time:
             problems.append("log entry %s's Timestamp is not a UTC time as a stamp writes one: %s" % (entry, stamp_))
         elif stamp_ < last:
             problems.append("log entry %s's Timestamp is earlier than the one before it: %s" % (entry, stamp_))
@@ -122,7 +130,7 @@ def check_log(body, finished=False):
         rest = [(k, v.strip()) for k, v in fields[2:]]
         rest = rest[1:] if rest and rest[0][0] == design_evidence.VERSIONED else rest
         problems += ["log entry %s: %s" % (entry, p) for p in entry_problems(kind, rest, values, counts, kinds, logged=True)]
-        history.append((kind, seen[kind], dict(rest)))
+        history.append((kind, seen[counter], dict(rest)))
     try:
         audit_requests.audit_history(history, finished=finished)
     except ValueError as error:

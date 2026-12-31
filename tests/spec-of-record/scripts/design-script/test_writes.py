@@ -10,7 +10,7 @@ pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-workstack.md", "design-waiting-on-the-ferry", "pier-closed-abandoned",
                   "quay-rebuilt-in-progress", "tide-tables-printed-complete")]
 PLANS = ".ai/plans/design-specs"
-RESEARCH, REVIEW = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/adversarial-review/1.md"
+RESEARCH, REVIEW = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/independent-review/1.md"
 # a design naming the one acted on, in the plans folder and in its archive
 WAITING = {"design-waiting-on-the-ferry": PLANS + "/waits-on-it.md"}
 KEPT = {"design-waiting-on-the-ferry": PLANS + "/archive/waits-on-it.md"}
@@ -133,8 +133,9 @@ def test_a_validation_without_its_entry_is_reported_and_left_to_the_next_validat
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 @pytest.mark.action("--check-design", "--check-activities")
-@pytest.mark.passes("--check-activities", "activity-evidence-complete")
+@pytest.mark.passes("--check-activities", "activity-evidence-complete", "saved-validations-match")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 @pytest.mark.parametrize("result", ["failed", "passed", "interrupted"])
 def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, result):
@@ -154,8 +155,9 @@ def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, re
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 @pytest.mark.action("--check-activities", "--check-design")
-@pytest.mark.reports("--check-activities", "activity-evidence-complete")
+@pytest.mark.reports("--check-activities", "activity-evidence-complete", "saved-validations-match")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 def test_recorded_validation_at_odds_with_its_entry_is_reported(fixtures, work, monkeypatch, capsys):
     root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})

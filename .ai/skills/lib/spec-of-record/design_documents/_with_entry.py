@@ -11,9 +11,37 @@ def write_design(design, raw, new):
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+def review_kind(kind):
+    """Classify a round without changing its recorded assignment, report path or proof."""
+    current, _, earlier = design_evidence.REVIEWS
+    return current if kind == earlier else kind
+
+
+def review_names(kind):
+    """The recorded names sharing a sequence with kind."""
+    current, _, earlier = design_evidence.REVIEWS
+    return (current, earlier) if review_kind(kind) == current else (kind,)
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def open_review(entries, assignment):
+    """Whether the original assignment is still open, including a start before the name changed."""
+    stopped = set()
+    for kind, _, fields in reversed(entries):
+        if fields.get("Entry") == assignment:
+            return False
+        if kind == "review-stopped":
+            stopped.add(design_evidence.activity_data(fields).get("subject"))
+        if kind == "review-started" and design_evidence.activity_data(fields).get("subject") == assignment:
+            return fields.get("Entry") not in stopped
+    return False
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def next_count(text, kind):
     """-> the count an entry of kind appended to a design's text takes, among its kind from 1."""
-    return 1 + len(re.findall(r"^\s*- \*\*Entry:\*\* %s-\d+(?: \\)?\s*$" % re.escape(kind), design_evidence.section(text, design_evidence.LOG) or "", re.M))
+    names = "|".join(map(re.escape, review_names(kind)))
+    return 1 + len(re.findall(r"^\s*- \*\*Entry:\*\* (?:%s)-\d+(?: \\)?\s*$" % names, design_evidence.section(text, design_evidence.LOG) or "", re.M))
 
 
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version

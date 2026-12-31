@@ -130,7 +130,7 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 A design changing a working file's form keeps its own working files, its log among them, in the form in force until its apply, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form` has it. A design adding a form works as `specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding` has it. A design changing how the work is done is reviewed and settled as `specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding § A Design Changing the Process` has it.
 
-Hand anything the script cannot decide to a cold agent, by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Cold Agent's Report`. `§ Recall picks the direction; the file supplies the words` says which claims those are.
+Make the judgments your own checks require. Use `§ Checking claims at the source` to identify the remaining work to hand off under `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Cold Agent's Report`.
 
 ### Refactor and refine, then the reviews and the approval
 
@@ -211,7 +211,7 @@ The search is cheap and mechanical. Take the fact's distinctive nouns as Searche
 
 `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` says what to do when you find a home, and how to choose one for the first time.
 
-**Your own recent work.** A document you edited earlier in the session is searched and read like any other, by `§ Recall picks the direction; the file supplies the words`.
+**Your own recent work.** A document you edited earlier in the session is searched and read like any other, by `§ Checking claims at the source`.
 
 ## Compression distortion
 
@@ -235,7 +235,7 @@ Before proposing a new section, file, domain or notation, name the existing home
 
 Use the capability’s existing home when it fits. Apply `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` there.
 
-## Recall picks the direction; the file supplies the words
+## Checking claims at the source
 
 Recall is the right instrument for deciding where to go: which file probably holds this, what shape the change takes, which rule governs, whether the fact likely already has a home. Being wrong there costs one lookup, and the lookup corrects it.
 
@@ -247,9 +247,20 @@ When this has gone wrong, the tell is that the *direction* was right and the *te
 
 Each half has an instrument of its own.
 
-**The script's claims.** A claim that is mechanically decidable goes to the script. `.ai/skills/design-specs/scripts/design-specs.py` verifies the heading path of each Spec of Record address with `--check-cited-headings`, a design document's structure with `--check-design`, and the constructs a file holds with `--check-constructs`. They are separate checks because each kind of claim is made apart. A design can hold its form while every heading it refers to is wrong, and applied text can refer rightly while its constructs leave a case unmatched. See example `§ Recall picks the direction; the file supplies the words § Example of checking the form while missing incorrect headings`. A count goes to a script too, or to a search whose result gives it.
+**Choosing the check.** Use the commands in this skill for the claims below. A design can hold its form while a heading it cites is wrong. See example `§ Checking claims at the source § Example of checking the form while missing incorrect headings`. Obtain a count from the script or search that produces it.
 
-**The cold agent's claims.** A claim that needs judgment goes to a cold agent. Whether a section states the rule attributed to it, and whether "nothing in the project says X" is true: no script decides these. Re-reading your own work does not decide them either, for the reason `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review` gives. While drafting, that cold agent's check is a judgment the builder hands off. Over the whole design, the check is the adversarial review, then the post-apply review and an audit, each as its record in `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles` has it.
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Claim \
+**Input Values:**
+  - Claim: "heading path", "design structure", "construct in a file"
+
+| Claim | Command |
+|---|---|
+| "heading path" | `--check-cited-headings` |
+| "design structure" | `--check-design` |
+| "construct in a file" | `--check-constructs` |
+
+**Claims requiring judgment.** Apply `specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest`. For example, a reader must decide whether the cited section supports the claim. Follow `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles` for the judgment the builder hands off while drafting and for the independent review, post-apply review and audit.
 
 ### Example of checking the form while missing incorrect headings
 

@@ -1,6 +1,7 @@
 """Track open, lapsed and repeated reviews from the design log."""
 
 import design_evidence
+from . import _with_entry as design_with_entry
 import constructs
 from . import _coverage as design_coverage
 from . import _fold_verdicts as design_fold_verdicts
@@ -9,7 +10,6 @@ from . import _lineage as design_lineage
 from . import _report_research as design_report_research
 from . import _review_basis as design_review_basis
 import record_types
-import re
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -31,17 +31,23 @@ class Launches:
         subject, value = data.get("subject"), data.get("value")
         problems = []
         if kind == "review-started" and isinstance(subject, str):
-            if (subject in self.open or any(f.get("Entry") == subject for _, _, f in prior)
-                    or not re.fullmatch(r"(adversarial|post-apply)-review-[1-9]\d*", subject)):
+            review, _, number = subject.rpartition("-")
+            names = design_with_entry.review_names(review)
+            assignments = {f"{name}-{number}" for name in names}
+            expected = 1 + sum(k in names for k, _, _ in prior)
+            if (review not in design_evidence.REVIEWS or number != str(expected)
+                    or not assignments.isdisjoint(self.open) or any(f.get("Entry") in assignments for _, _, f in prior)):
                 problems.append(f"{key}: invalid or already active review assignment")
-            _, proof = design_review_basis.reading_before(prior, "self-review")
-            # Older starts recorded the assignment alone. Preserve their observed order
-            # without granting that reading a digest usable for a new dispatch.
-            phase = design_report_research.phase_start(prior, design_evidence.over_applied(prior))
-            previous = next((f for k, _, f in reversed(prior[phase:]) if k in (*design_review_basis.READINGS, "plan-change")), {})
-            legacy = (value is None and design_evidence.ACTIVITY not in previous and previous.get("Entry", "").startswith("self-review-")
-                      and previous.get("Design Version") == fields.get("Design Version"))
-            earned = (legacy or (proof and value == proof)) and not design_review_basis.step_back_due(prior, self.blocked, self.design)
+                return problems
+            if value is None:
+                phase = design_report_research.phase_start(prior, design_evidence.over_applied(prior))
+                previous = next((f for k, _, f in reversed(prior[phase:]) if k in (*design_review_basis.READINGS, "plan-change")), {})
+                matches = (design_evidence.ACTIVITY not in previous and previous.get("Entry", "").startswith("self-review-")
+                           and previous.get("Design Version") == fields.get("Design Version"))
+            else:
+                _, proof = design_review_basis.reading_before(prior, "self-review")
+                matches = proof and value == proof
+            earned = matches and not design_review_basis.step_back_due(prior, self.blocked, self.design)
             self.open[subject] = (key, bool(earned))
         elif kind == "review-stopped" and data:
             assignment = next((a for a, launch in self.open.items() if launch[0] == subject), None)
@@ -54,7 +60,7 @@ class Launches:
             if (not launch or not launch[1]) and "review-started:" + key not in self.outstanding:
                 self.lapses.add(key)
             elif launch and launch[1]:
-                self.repeat.discard(kind)
+                self.repeat.discard(design_with_entry.review_kind(kind))
         elif kind == "review-lapse-acknowledged" and data:
             if subject not in self.lapses or not isinstance(value, str):
                 problems.append(f"{key}: expected a witnessed review lapse and the user's acknowledgement")
@@ -68,7 +74,7 @@ class Launches:
             else:
                 review = self.acknowledged.pop(subject)
                 if value[1] == "repeat":
-                    self.repeat.add(review.rsplit("-", 1)[0])
+                    self.repeat.add(design_with_entry.review_kind(review.rsplit("-", 1)[0]))
         return problems
 
 

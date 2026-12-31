@@ -60,7 +60,7 @@ A design's folder is `.ai/tmp/<skill-name>/<design>/`. Every file a design's wor
 |---|---|
 | report | `reports/<check kind>/`, named `{n}.md` by the kind and the number of the log entry naming it, as `reports/self-review/3.md` for `self-review-3` ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
 | diagnosis | `diagnosis/`, named `{n}.md`, n counting the diagnoses the design's `design-reassessment` entries name, as `diagnosis/3.md` for the third, whatever the count of the entry naming it ([`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)) |
-| search | `searches/<kind>/<n>/`, holding the files the searches of one check write. It is named as the check's report `reports/<kind>/<n>.md` is, as `searches/adversarial-review/1/` beside `reports/adversarial-review/1.md`. The builder's own searches sit in `searches/builder/` |
+| search | `searches/<kind>/<n>/`, holding the files the searches of one check write. It is named as the check's report `reports/<kind>/<n>.md` is, as `searches/independent-review/1/` beside `reports/independent-review/1.md`. The builder's own searches sit in `searches/builder/` |
 | script | `scripts/` |
 | test run | the `tests` subfolder, holding what [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) has a run write |
 | backup | `backups/`: a copy of a file taken before the builder changes it, named for the file it copies and the moment it was taken |

@@ -51,7 +51,7 @@ def test_entry_of_work_past_the_frame_refused_writes_nothing(fixtures, work, mon
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("kind", ["entered", "goals-agreed", "steer", "user-edit", "passes-choice", "direct-edit", "audit-bypass", "handed-off-judgment",
-                                  "adversarial-review", "post-apply-review", "audit-completed", "audit-interrupted", "audit-failed",
+                                  "independent-review", "post-apply-review", "audit-completed", "audit-interrupted", "audit-failed",
                                   "audit-triaged", "design-reassessment"])
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")
 def test_entry_of_no_work_past_the_frame_is_held_back_from_no_blocked_design(fixtures, work, kind):

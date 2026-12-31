@@ -1,6 +1,7 @@
 """Check a design activity against the launches and evidence in its history."""
 
 import design_evidence
+from . import _with_entry as design_with_entry
 from . import _agreement_stands as design_agreement_stands
 from . import _applied_history as design_applied_history
 from . import _inventory as design_inventory
@@ -15,6 +16,7 @@ import subprocess
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 def activity_problems(design, text, *, external=True, appending=None, for_review=False):
     entries, changes = design_evidence.log_entries(text), design_evidence.steer_changes(text)
     blocked = design_review_basis.dependency_named(text)
@@ -22,6 +24,8 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
     if start is None:
         if design_review_basis.step_back_due(entries, blocked, design):
             return ["step back required: await the user's choice"]
+        if external and any(design_evidence.validation_folder(design).glob("*.recorded")):
+            return ["missing history boundary for saved validation results"]
         if any(e[0] in design_evidence.VALIDATIONS or e[0] in ("frame-agreed", "drafting-finished", "applied-reading", "frame-change", "inventory-started") for e in entries):
             return ["missing history boundary"]
         return []
@@ -50,7 +54,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
     permission, abandoned, finished = None, False, False
     accepted, pending, placements = False, set(), {}
     launches = design_review_launches.Launches(blocked, expected, design)
-    step_back = answer = chosen = None
+    step_back = answer = None
     kinds, valued = design_evidence.log_type()[2], design_evidence.valued_activities()
     for index, entry in enumerate(entries[start + 1:], start + 1):
         kind, _, fields = entry
@@ -73,7 +77,8 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
             if subject not in last.values():
                 problems.append(f"{key}: not the last {design_evidence.REQUEST} entry of an audit: {subject}")
         proposal_launch = (kind == "review-started" and agreements[0] is not True
-                           and fields.get(design_evidence.BASIS, "").startswith("proposal:") and str(subject).startswith("adversarial-review-"))
+                           and fields.get(design_evidence.BASIS, "").startswith("proposal:")
+                           and design_with_entry.review_kind(str(subject).rpartition("-")[0]) == design_evidence.REVIEWS[0])
         if kind in ("plan-approval", "review-started", "apply-authorized") and not proposal_launch and agreements[1] is not True:
             problems.append(f"{key}: current drafting completion missing or unknown")
         if kind == "branch-authorized" and (not isinstance(value, str) or not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", value)):
@@ -90,7 +95,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
             if subject != step_back:
                 problems.append(f"{key}: choice for a different step back")
             else:
-                answer, chosen = value, key
+                answer = value
         elif kind == design_evidence.DESIGN_REASSESSMENT and fields.get(design_evidence.CAUSE, "").startswith(design_evidence.STEP_BACK + ":"):
             if answer != "design reassessment":
                 problems.append(f"{key}: missing reassessment choice for {step_back}")
@@ -110,9 +115,10 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
             problems.append(f"{key}: missing applied result approval for {current}")
         if kind in ("drafting-finished", "frame-agreed") and not design_evidence.agreed_before(entries, index):
             problems.append(f"{key}: goals not agreed")
-        if kind in ("frame-agreed", "drafting-finished", "frame-invalidated") or design_evidence.starts_major(entry) or design_evidence.material(entry, changes):
+        invalidated = kind == "frame-invalidated" or design_evidence.starts_major(entry) or design_evidence.material(entry, changes)
+        if invalidated or kind in ("frame-agreed", "drafting-finished"):
             agreements = design_evidence.activity_progress(entries[:index + 1], changes)
-        if design_evidence.starts_major(entry) or design_evidence.material(entry, changes) or kind == "frame-invalidated":
+        if invalidated:
             permission = None
         if kind == "plan-approval" and design_evidence.over_applied(entries[:index]):
             problems.append(f"{key}: a plan is approved before its apply, never during it")
@@ -238,7 +244,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
                     continue
                 if work not in records.get("design-spawned", ""):
                     problems.append(f"{entry}: missing destination work")
-            elif entry.startswith("follow-up-logged-") and receipt.is_file():
+            elif entry.startswith(("follow-up-logged-", "design-spawned-")) and receipt.is_file():
                 continue
             elif occurrence not in actual:
                 problems.append(f"{entry}: missing linked destination {destination}")

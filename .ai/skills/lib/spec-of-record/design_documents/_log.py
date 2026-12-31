@@ -33,10 +33,10 @@ import sys
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 # @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
 # @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
@@ -115,9 +115,13 @@ def log_entry(value):
     raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     so_far = design_evidence.log_entries(text)
+    if kind == design_evidence.REVIEWS[2]:
+        assignment = f"{kind}-{design_with_entry.next_count(text, kind)}"
+        if not design_with_entry.open_review(so_far, assignment):
+            return design_evidence.report("log-entry, not logged", [(design.stem, "use independent-review for a new round")])
     active = any(k == design_evidence.HISTORY for k, _, _ in so_far)
-    if kind == "observation-triaged" and not active:
-        # This call can precede freeing. Publish the boundary and the triage in the same write.
+    if not active and kind in ("observation-triaged", *design_review_basis.READINGS):
+        # Preserve the earlier log. Publish the boundary and the first recorded activity in one write.
         text, _ = design_with_entry.with_entry(text, design_evidence.HISTORY, design_history_fields.history_fields(design.resolve(), text))
         so_far = design_evidence.log_entries(text)
         active = True
@@ -128,10 +132,7 @@ def log_entry(value):
     elif kind in design_evidence.VALIDATIONS or kind == "dependencies-cleared":
         return design_evidence.report("log-entry, not logged", [(design.stem, "only the originating action records " + kind)])
     elif not active and (design_evidence.ACTIVITY in kinds[kind] or kind in ("frame-agreed", "drafting-finished")):
-        if kind in (*design_review_basis.READINGS, "direct-edit") and design_evidence.ACTIVITY not in held:
-            kinds[kind] = tuple(k for k in kinds[kind] if k != design_evidence.ACTIVITY)
-        else:
-            return design_evidence.report("log-entry, not logged", [(design.stem, "start activity history first")])
+        return design_evidence.report("log-entry, not logged", [(design.stem, "start activity history first")])
     running, unrecorded = design_evidence.unrecorded_attempts(design.resolve()) if active else (False, [])
     if running or unrecorded:
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in unrecorded or [
@@ -140,7 +141,8 @@ def log_entry(value):
         return design_evidence.report("log-entry, not logged", [(design_evidence.LOG_RULE, "the script supplies the reading proof")])
     if kind in (*design_review_basis.READINGS, "plan-change", "review-started") and (active or design_review_basis.step_back_due(so_far, design_review_basis.dependency_named(text), design)):
         launch = kind == "review-started"
-        if launch and design_evidence.review_stage(text) == "drafting":
+        stage = design_evidence.review_stage(text) if launch else None
+        if stage == "drafting":
             return design_evidence.report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
         proof = design_history_fields.launch_proof(design, text, so_far, held.get("Subject")) if launch else None
         action = design_review_launches.readiness(so_far, launch, proof, design_review_basis.dependency_named(text), launch and design_review_basis.already_reported(design, held.get("Subject")), design)
@@ -172,15 +174,16 @@ def log_entry(value):
         if not str(design_evidence.activity_data(dict(fields)).get("subject")).startswith("post-apply-review-"):
             return design_evidence.report("log-entry, not logged", [(design.stem, "expected post-apply review over applied work")])
     if active and kind in ("frame-agreed", "review-started", "self-review") and not design_evidence.over_applied(so_far):
-        stage = design_evidence.review_stage(text, self_review=kind == "self-review")
         if kind == "frame-agreed":
             stage = "proposal"
-        elif stage == "drafting":
-            return design_evidence.report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
+        elif kind == "self-review":
+            stage = design_evidence.review_stage(text, self_review=True)
+            if stage == "drafting":
+                return design_evidence.report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
         if kind == "self-review" and stage == "steps" and (design_evidence.section(text, "Design Plan Steps") or "").strip() == design_evidence.NOT_YET_DRAFTED:
             return design_evidence.report("log-entry, not logged", [(design.stem, "its steps are not yet drafted")])
-        if kind == "review-started" and not str(design_evidence.activity_data(dict(fields)).get("subject")).startswith("adversarial-review-"):
-            return design_evidence.report("log-entry, not logged", [(design.stem, "expected adversarial review before the apply")])
+        if kind == "review-started" and not str(design_evidence.activity_data(dict(fields)).get("subject")).startswith(design_evidence.REVIEWS[0] + "-"):
+            return design_evidence.report("log-entry, not logged", [(design.stem, "expected independent review before the apply")])
         if kind != "frame-agreed" or design_evidence.activity_progress(so_far, design_evidence.steer_changes(text))[0] is not True:
             fields.append((design_evidence.BASIS, design_evidence.review_basis(text, stage)))
     # an autopilot entry only where the log allows it, by whether the autopilot stands enabled as it is appended
@@ -265,11 +268,13 @@ def log_entry(value):
                                                      "version the design's log never held"
                                                      % (design_evidence.rel_to(report_path, root), design_evidence.version_text(read_version)))])
         if active and kind in design_review_basis.READINGS:
-            value = design_review_basis.plan_digest(text)
-            if kind == "self-review" and design_evidence.review_stage(text, self_review=True) == "proposal":
-                value = dict(fields)[design_evidence.BASIS]
+            basis = dict(fields).get(design_evidence.BASIS, "")
             if kind == "self-review" and design_evidence.over_applied(so_far):
                 value = design_evidence.report_stamp(accepted_text) or "failed:" + receipt.decode("utf8")
+            elif kind == "self-review" and basis.startswith("proposal:"):
+                value = basis
+            else:
+                value = design_review_basis.plan_digest(text)
             fields.extend(design_questions.activity_fields(f"{kind}-{count}", value))
         if "Report Digests" in kinds[kind]:
             bodies = [accepted_text]
@@ -281,8 +286,9 @@ def log_entry(value):
             return design_evidence.report("log-entry, not logged", [(design.stem, "self-review belongs to different work")])
         # the kind's fields in their declared order, each count the report's; a field the kind does not give kept, so it
         # is refused as one out of its type
-        fields = [(k, str(taken[k])) if counts.get(k) else (k, dict(fields)[k]) for k in kinds[kind]
-                  if counts.get(k) or k in dict(fields)] + [(k, v) for k, v in fields if k not in kinds[kind]]
+        recorded = dict(fields)
+        fields = [(k, str(taken[k])) if counts.get(k) else (k, recorded[k]) for k in kinds[kind]
+                  if counts.get(k) or k in recorded] + [(k, v) for k, v in fields if k not in kinds[kind]]
     if active and kind in ("frame-change", "steer", "frame-invalidated"):
         if not any(k == "inventory-started" for k, _, _ in so_far):
             text, _ = design_with_entry.with_entry(text, "inventory-started", design_questions.activity_fields(so_far[-1][2]["Entry"]))

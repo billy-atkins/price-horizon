@@ -6,6 +6,6 @@ Another design's document may be due to use the new form. That other design name
 
 ### A Design Changing the Process
 
-A design changing how the work is done runs under the process rules it writes. Before the apply, it is reviewed and settled by those rules wherever they differ from the rules in force. They reach its adversarial review's criteria, the marks, the runs and convergence among them. The reviewer reads them from the design's steps. The form of the design's own working files waits for the apply, as [`§ A Form the Methodology Is Still Adding`](#a-form-the-methodology-is-still-adding) has it wait.
+A design changing how the work is done runs under the process rules it writes. Before the apply, it is reviewed and settled by those rules wherever they differ from the rules in force. They reach its independent review's criteria, the marks, the runs and convergence among them. The reviewer reads them from the design's steps. The form of the design's own working files waits for the apply under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form).
 
 At the apply, each rule holds once its text is written. So the post-apply review and the audit are settled by the rules the apply wrote. The rules are tried on the design that writes them before they land. A self-hosting compiler is built the same way, with the syntax it adds.

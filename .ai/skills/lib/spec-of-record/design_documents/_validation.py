@@ -23,10 +23,11 @@ def reconcile_attempt(design, path):
     outcome = item.get("outcome", "interrupted")
     raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
-    if not any(k == design_evidence.HISTORY for k, _, _ in design_evidence.log_entries(text)) or design_entries.check_log(design_evidence.section(text, design_evidence.LOG) or ""):
+    entries = design_evidence.log_entries(text)
+    if not any(k == design_evidence.HISTORY for k, _, _ in entries) or design_entries.check_log(design_evidence.section(text, design_evidence.LOG) or ""):
         raise ValueError("repair the log before recovering validation " + path.stem)
     kind = "validation-" + outcome
-    matches = [(k, design_evidence.activity_data(f).get("subject")) for k, _, f in design_evidence.log_entries(text)
+    matches = [(k, design_evidence.activity_data(f).get("subject")) for k, _, f in entries
                if k in design_evidence.VALIDATIONS and design_evidence.activity_data(f).get("value") == path.stem]
     if matches and matches != [(kind, item["purpose"])]:
         raise ValueError("conflicting outcome for " + path.stem)
@@ -49,6 +50,8 @@ def recover_attempts(design):
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-state-read-only]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 def check_activities(value):
     """--check-activities DESIGN: the design's recorded history against its log's rules, each milestone of its work as
     the log gives it, and an earlier validation whose outcome no entry records; writes no file; -> 1 where it reports,
@@ -60,7 +63,7 @@ def check_activities(value):
     if not design_evidence.is_plans_folder(design.parent):
         return design_evidence.report("check-activities", [(design.stem, design_evidence.NO_PLANS_FOLDER)])
     try:
-        _, _, _, text = design_evidence.read_design(design)
+        _, fields, _, text = design_evidence.read_design(design)
         running, errors = design_evidence.unrecorded_attempts(design)
         if running:
             print(design_evidence.VALIDATION_RUNNING)
@@ -68,7 +71,7 @@ def check_activities(value):
         status = {True: "yes", False: "no", None: "unknown"}
         agreed, drafted = design_evidence.activity_progress(design_evidence.log_entries(text), design_evidence.steer_changes(text))
         print(f"frame agreed: {status[agreed]}; drafting finished: {status[drafted]}")
-        if dict(design_evidence.opening_fields(design_evidence.header_text(text))).get("Status") not in ("complete", "abandoned"):
+        if dict(fields).get("Status") not in ("complete", "abandoned"):
             changed, untold = design_comparisons.files_changed_since(design, text)
             for became, path in changed:
                 print("%s since the research: %s" % (became, reading.code_span(path)))

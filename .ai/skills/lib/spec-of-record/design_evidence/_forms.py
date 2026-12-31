@@ -115,11 +115,12 @@ def report_fields(fields):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def log_type():
     """The Design Log Entry type, read from its declaration -> ({field: its quoted values, or () for any text}, {field:
     whether it holds a count}, {kind: its fields beside Entry and Timestamp}, problems with the declaration). A count's
-    Holds opens "the count". The kinds are those of the kinds table, in its order, then those of HISTORICAL_TRIAGES,
-    which earlier logs hold and the table does not give, their fields worked out from the current triage kind's."""
+    Holds opens "the count". The kinds are those of the kinds table, in its order, then the earlier review and triage kinds,
+    which earlier logs hold and the table does not give, with fields derived from their current counterparts."""
     rows, problems = design_vocabulary.declared_type(design_vocabulary.LOG_HOME, design_vocabulary.LOG, key="Entry")
     values = {row[0]: tuple(re.findall(r'"([^"]+)"', row[4])) for row in rows if len(row) > 5}
     counts = {row[0]: row[5].startswith("the count") for row in rows if len(row) > 5}
@@ -131,6 +132,9 @@ def log_type():
             kind = cells[0].strip("`")
             problems.extend((design_vocabulary.LOG_HOME[0], f"{kind} names an undeclared log field: {key}") for key in given if key not in values)
             kinds[kind] = tuple(given)
+    current, _, earlier = design_report_fields.REVIEWS
+    if current in kinds:
+        kinds[earlier] = kinds[current]
     # an earlier triage kind holds the check's fields of today's, and the audit's fields it was logged with
     if TRIAGE in kinds:
         check = tuple(key for key in kinds[TRIAGE] if key not in ("Audit", "Audit Report", "Request"))

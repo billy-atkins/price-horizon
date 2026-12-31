@@ -1,7 +1,7 @@
 ## A Design's Reviews
 
 A design's Scope ([`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares)) sizes its reviews and its audit, whatever files its steps name. The effort a review or an audit takes grows with the cost of the flaws it can find. Before the apply, a review can find a flaw in the design's decisions. After the apply, a review or an audit can find a flaw in the text. Each Scope gives its reviews and its audit a default effort. The user may choose another, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/methodology/design-workflow/design-refactor-refine.md#each-reviews-model-and-effort) has the effort chosen. The question the table asks beside the Scope:
-- **After the apply?** True for a review or an audit reading the applied work, and false for an adversarial round.
+- **After the apply?** True for a review or an audit reading the applied work. False for an independent review round.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Scope, After the apply? \

@@ -641,7 +641,7 @@ def test_a_rename_cut_short_leaves_the_design_as_it_stood(fixtures, work, monkey
         pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-handed-to-a-follow-up")]),
     pytest.param("ferry-scope-item-citing-its-own-steer-by-path", [], marks=[
         pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-citing-its-own-steer-by-path")]),
-    pytest.param("ferry-scope-item-citing-a-report", ["names the working file %s/adversarial-review/1.md, to which no work goes" % REPORTS],
+    pytest.param("ferry-scope-item-citing-a-report", ["names the working file %s/independent-review/1.md, to which no work goes" % REPORTS],
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-citing-a-report")]),
     pytest.param("ferry-scope-item-naming-two-designs", ["where its work goes to one"], marks=[
         pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-naming-two-designs")]),
@@ -826,10 +826,10 @@ def test_design_in_no_plans_folder_is_not_stamped_and_not_written(fixtures, work
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-taken-up.md", "review-taken-up-justified-by-a-goal-named-later")]),
 ])
 def test_settlement_names_its_goals_as_the_design_did_at_its_own_log_position(fixtures, key, refused):
-    text, _ = dd.with_entry(fixtures["ferry-design-with-renamed-timetable"], "adversarial-review", [], read_version=(1, 0, 0))
+    text, _ = dd.with_entry(fixtures["ferry-design-with-renamed-timetable"], "independent-review", [], read_version=(1, 0, 0))
     text, _ = dd.with_entry(text, "plan-change", [])
     ctx = {"rule": lambda name: name, "design_text": text, "entries": dd.log_entries(text),
-           "entry": "adversarial-review-1", "report_rel": "review.md", "kind": "adversarial-review"}
+           "entry": "independent-review-1", "report_rel": "review.md", "kind": "independent-review"}
     problems = [message for _, message in dd.justified_problems(dd.read_report(fixtures[key]), ctx)]
     assert any("Justifying Goals name" in message for message in problems) == refused
 

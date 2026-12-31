@@ -236,7 +236,7 @@ def choice_options(required, default):
     return options
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# the audit an entry's kind runs, and the kind running an audit
+# Historical triage entry kinds keyed by the audit name used in current requests.
 AUDIT_KINDS = {"specs": "audit-specs", "code": "verify-spec-implementation"}
 
 # the copy of the files under review the design script keeps in a design's folder as the design enters applying,
