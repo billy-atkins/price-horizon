@@ -79,12 +79,12 @@ def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work,
 
 
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
-@pytest.mark.passes("--log-entry")
+@pytest.mark.reports("--log-entry")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
-def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch, capsys):
+def test_self_review_entry_refuses_a_concurrent_change(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval")
     check = dd.stamp_problems
     verified = []
@@ -96,11 +96,31 @@ def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch
         path.write_text(verified[-1] + "replaced", encoding="utf8")
         return result
 
-    monkeypatch.setattr(design_documents_stamp_problems, "stamp_problems", replace_after_check)
-    assert "- **Entry:** self-review-1" in appended(root, monkeypatch, capsys)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
+    prior = (root / DESIGN).read_bytes()
+    with monkeypatch.context() as racing:
+        racing.setattr(design_documents_stamp_problems, "stamp_problems", replace_after_check)
+        assert acted(racing, root, dd.main, ["design-specs.py", "--log-entry", *ENTRY]) == 1
+    assert "changed since reading" in capsys.readouterr().err
+    assert (root / DESIGN).read_bytes() == prior
+    assert (root / SELF).read_text(encoding="utf8") == verified[-1] + "replaced"
+
+
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+def test_self_review_entry_keeps_the_stamped_digest(fixtures, work, monkeypatch, capsys):
+    root = reviewed(work, fixtures, "ferry-self-review-before-approval")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
+    verified = [(root / SELF).read_text(encoding="utf8")]
+    assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
+    assert "- **Entry:** self-review-1" in capsys.readouterr().out
     fields = dd.log_entries(spec_text.read(root / DESIGN))[-1][2]
     assert fields["Report Digests"] == dd.report_digests(verified)
-    assert fields["Report Digests"] != dd.report_digests([spec_text.read(root / SELF)])
+    assert fields["Report Digests"] != dd.report_digests([verified[-1] + "replaced"])
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
@@ -902,3 +922,15 @@ def test_apply_replays_earlier_triage_as_only_source(fixtures, work, kind, case)
     path.unlink()
     with pytest.raises(ValueError, match="missing settlement evidence"):
         due(spec_text.read(saved))
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("required", [["true"], ["true, notify", "true, notify, then log"]], ids=["unique", "collect"])
+def test_a_longer_row_cannot_stand_for_a_required_path(required):
+    trace = {"Mechanism": FERRY, "Paths": [{"Path": "true, notify, then log", "Result": "The operator logs the notice."}]}
+    report = {"records": {"Traces": [trace]}}
+    selected = [([dd.place_of(FERRY)], "Decision Table", required)]
+    problems = dd.trace_problems(report, {"trace_selection": selected, "rule": str})
+    assert problems == [("Traces", "the Trace of the Decision Table at " + FERRY + " leaves out a path: " + required[0])]

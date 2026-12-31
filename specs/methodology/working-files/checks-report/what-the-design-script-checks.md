@@ -285,9 +285,9 @@ A report written before the selection was kept may hold construct-choice Builder
 
 ### Reading a Search
 
-The design script checks a Search with its own report, and checks research again as the research binding the design is read together.
+The design script checks a Search with its own report. It checks research again as the research binding the design is read together.
 
-**A file no Search reads.** No Search reads a file within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) that lies outside Spec of Record's scope. The builder searches such a file itself, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked) has it searched.
+**Outside the search targets.** For wording in other files the builder uses the results of [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked). Take the result in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback).
 
 #### Whether a Search Is Run
 
@@ -374,18 +374,18 @@ Only a tactical fix's Search is refused for the Target it names, as [`§ What th
 
 A tactical fix's Search is of a kind giving every place, never a search by meaning. It reads the files of Spec of Record's scope its defect can stand in. The Searches a tactical fix owes are decided by its report's answers to the questions:
 - **Over applied work?** Whether the report lies over applied work. In any other report, a round's fix changes the design document alone.
-- **A step's What names a fixture?** Whether the What of a step names a fixture file, or a directory holding one.
+- **A step's What covers a fixture file?** Whether the What of a step names a fixture file, or a directory holding one.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Over applied work?, A step's What names a fixture?
+**Conditions:** Over applied work?, A step's What covers a fixture file?
 
-| Over applied work? | A step's What names a fixture? | The Search the Fix Names | A Second Search Beside It |
+| Over applied work? | A step's What covers a fixture file? | The Search the Fix Names | A Second Search Beside It |
 |---|---|---|---|
 | true | false | one of `current-operative-files`, narrowed to no path | none |
 | true | true | one of `current-operative-files`, narrowed to no path | one asking the same of `current-fixture-files`, narrowed to no path |
 | false | - | one of `working-files`, whose Narrowed To names the design document | none |
 
-A tactical fix naming a Search of any other Target is refused. The fix's Places cover each place its Searches found, so a defect is fixed at every place it stands, a fixture file's among them.
+The check refuses any other target. The fix covers each match from its recorded searches and each matching line found by [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked). Where a query cannot identify individual occurrences in an unindexed file, the builder accounts for the file in the reading. The builder judges whether it needs a change under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback).
 
 #### Coverage of Research's Matches
 

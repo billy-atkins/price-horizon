@@ -1,6 +1,7 @@
 """Stamp problems for design documents."""
 
 import design_evidence
+from . import _publication
 from . import _actions as design_actions
 from . import _cold_parts_problems as design_cold_parts_problems
 from . import _report_research as design_report_research
@@ -8,13 +9,15 @@ from . import _review_basis as design_review_basis
 from . import _stamped_digests as design_stamped_digests
 
 
-def write_report_stamp(path, value):
-    """Write a report's stamp into its Settlement, or clear the one it holds where value is None, its line endings
-    kept."""
-    raw = path.read_bytes().decode("utf-8")
-    new = design_evidence.with_report_stamp(raw.replace("\r\n", "\n"), value)
-    if new != raw.replace("\r\n", "\n"):
-        path.write_bytes((new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+def write_report_stamp(path, value, *, source=None, checked=None, inputs=(), condition=None):
+    """Publish the checked output and the final stamp together, against the exact reading."""
+    source = path.read_bytes() if source is None else source
+    raw = source.decode("utf-8")
+    new = design_evidence.with_report_stamp(raw.replace("\r\n", "\n") if checked is None else checked, value)
+    found = design_actions.report_of(str(path))
+    if not found:
+        raise design_evidence.ResearchError("report outside a design folder")
+    _publication.publish(found[0], path, source, _publication.original_lines(raw, new), inputs, condition)
 
 
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts

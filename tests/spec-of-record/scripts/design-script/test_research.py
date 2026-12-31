@@ -454,8 +454,8 @@ def test_gate_detects_scope_replaced_after_hand_back(fixtures, work, monkeypatch
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_design, "== check-design " + NAME,
                  marks=[pytest.mark.action("--check-design"), pytest.mark.reports("--check-design")]),
-    pytest.param(dd.stamp_validation, "== stamp-validation, not stamped",
-                 marks=[pytest.mark.action("--stamp-validation"), pytest.mark.reports("--stamp-validation")]),
+    pytest.param(dd.stamp_design, "== stamp-design, not stamped",
+                 marks=[pytest.mark.action("--stamp-design"), pytest.mark.reports("--stamp-design")]),
 ])
 @pytest.mark.parametrize("said, rule", UNCOVERED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -954,10 +954,19 @@ def test_areas_written_from_the_research_are_those_its_lineage_wants(work, fixtu
     root = framed(work, fixtures)
     assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
     assert "1 assessed area written" in capsys.readouterr().out
-    text = (root / DESIGN).read_text(encoding="utf-8")
+    text = design_evidence.expanded((root / DESIGN).read_text(encoding="utf-8"))
     assert ("### Assessed Areas\n\n**Records:**\n  - **Area:** %s \\\n    **Impact:**\n      - changes\n\n    **Assessments:**\n"
             "      - **Goal:** %s \\\n        **Reports:**\n          - `%s`\n\n### Approach\n" % (FERRY, GOAL, RESEARCH)) in text
     assert dd.check_form(root / DESIGN) == [] and dd.lineage_problems(root / DESIGN, text) == []
+
+
+@pytest.mark.action("--write-assessed-areas")
+@pytest.mark.passes("--write-assessed-areas")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+def test_repeating_an_area_write_preserves_the_files(work, fixtures, monkeypatch, capsys):
+    root = framed(work, fixtures)
+    assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
     before = kept(root)
     assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0 and kept(root) == before
 
@@ -996,7 +1005,7 @@ def test_area_no_verdict_keeps_is_cleared(work, fixtures, monkeypatch, capsys, d
     root = framed(work, fixtures, design, report)
     assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 1
     assert "0 assessed areas written: " + said in capsys.readouterr().out
-    text = (root / DESIGN).read_text(encoding="utf-8")
+    text = design_evidence.expanded((root / DESIGN).read_text(encoding="utf-8"))
     assert "### Assessed Areas\n\n%s\n\n### Approach\n" % dd.NOT_YET_STATED in text
     assert dd.lineage_problems(root / DESIGN, text) == []
 
@@ -1010,7 +1019,7 @@ def test_prose_beside_the_areas_is_kept(work, fixtures, monkeypatch):
     root = framed(work, fixtures, "ferry-design-agreed-researched-with-prose-beside-its-areas")
     for _ in range(2):
         assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
-        now = (root / DESIGN).read_text(encoding="utf-8")
+        now = design_evidence.expanded((root / DESIGN).read_text(encoding="utf-8"))
         assert "### Assessed Areas\n\nThe lighthouse was read too.\n\n**Records:**\n  - **Area:** " in now
         assert "`%s`\n\nThe harbor was not.\n\n### Approach\n" % RESEARCH in now
         assert dd.lineage_problems(root / DESIGN, now) == []
@@ -2322,3 +2331,52 @@ def test_verdict_for_a_goal_not_assigned_at_the_writers_own_place_goes_to_the_bu
     (root / SECOND).write_text(head + "## Read Assessments" + changed, encoding="utf-8")
     unchanged(root, monkeypatch, dd.check_handed_back, SECOND)
     assert "the goal was not assigned there, so tell the builder, who assigns it" in capsys.readouterr().out
+
+
+@pytest.mark.action("--move-research")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+def test_moving_the_frame_preserves_its_reading(work, fixtures, monkeypatch):
+    root = framed(work, fixtures)
+    path = root / DESIGN
+    before = path.read_text(encoding="utf-8")
+    assert acted(monkeypatch, root, dd.move_research, DESIGN) == 0
+    whole, source, body = design_evidence.record_of(path.read_text(encoding="utf-8"))
+    assert whole == before and source.read_text(encoding="utf-8") == body
+
+
+@pytest.mark.action("--move-research")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+def test_repeating_a_research_move_preserves_the_files(work, fixtures, monkeypatch):
+    root = framed(work, fixtures)
+    assert acted(monkeypatch, root, dd.move_research, DESIGN) == 0
+    first = kept(root)
+    assert acted(monkeypatch, root, dd.move_research, DESIGN) == 0 and kept(root) == first
+
+
+@pytest.mark.action("--move-research")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+def test_reading_the_frame_requires_its_separate_source(work, fixtures, monkeypatch):
+    root = framed(work, fixtures)
+    path = root / DESIGN
+    assert acted(monkeypatch, root, dd.move_research, DESIGN) == 0
+    whole, source, body = design_evidence.record_of(path.read_text(encoding="utf-8"))
+    source.unlink()
+    with pytest.raises(design_evidence.ResearchError, match="cannot read research"):
+        design_evidence.frame_parts(path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.action("--move-research")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched-holding-no-assessed-areas",
+                   "direct-original-ferry-verdict")
+def test_no_assessments_section_to_move(work, fixtures, monkeypatch):
+    root = framed(work, fixtures, "ferry-design-agreed-researched-holding-no-assessed-areas")
+    before = kept(root)
+    assert acted(monkeypatch, root, dd.move_research, DESIGN) == 1
+    assert kept(root) == before

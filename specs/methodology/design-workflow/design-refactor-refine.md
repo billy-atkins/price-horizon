@@ -236,7 +236,7 @@ This section states what a change does, whatever activity makes it. The activiti
 - a send-back;
 - a pass proving the fixes.
 
-The builder makes each change at the highest part the change touches. A change altering what a part decides rebuilds each part resting on that part, in the order a design is built. A patch instead leaves parts built from what the change replaced. The design script's `--show-dependents` lists the parts naming or citing a part, a case of the frame's Scope and a principle of the Approach among them. The builder works from that list. A build tool works the same way, rebuilding each target after the targets it depends on. The cost a rebuild saves is as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has it.
+The builder makes each change at the highest part the change touches. A change altering what a part decides rebuilds each part resting on that part, in the order a design is built. A patch instead leaves parts built from what the change replaced. The design script's `--show-part-references` lists the parts naming or citing a part, a case of the frame's Scope and a principle of the Approach among them. The builder takes the list in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) and judges the dependent parts it reaches. A build tool works the same way, rebuilding each target after the targets it depends on. The cost a rebuild saves is as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has it.
 
 The Out of Scope and the Impact on the Application Specs are rebuilt with the parts they rest on. An item of the Impact rests on its area's effective verdicts or on the original report it refers to. The item goes only once that ground no longer supports it. What the Impact holds beside its items is as [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) decides it.
 
@@ -279,7 +279,7 @@ A search by meaning is asked as a statement a rule might say, never as a questio
 
 A regular expression is written only to find a flaw in formatting or structure. It matches every mention of its words, so it cannot tell a reference to a section from a mention of the section's title.
 
-The builder searches the text of a file within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) that lies outside Spec of Record's scope itself, for a fix's defect and for a retired phrase, and reads each place it finds. No search the script runs reads such a file.
+The design script searches every file within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) for retired wording and for the wording of a tactical defect. It includes files outside Spec of Record's scope. The builder takes the candidates in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) and judges each one. A file the script cannot read leaves the search incomplete.
 
 #### Research
 
@@ -444,11 +444,11 @@ The builder runs `--check-design-form` and `--check-design` itself. The report's
 | "a design before its plan's approval" | - | - | `--check-design` | the validation review's checks, before the validation itself ([`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)) |
 | "a design before its plan's approval" | - | - | `--check-cited-headings` | each reference the design makes |
 | "a design before its plan's approval" | - | - | `--check-scope` | each place a step's What names, against the design's Scope |
-| "a design before its plan's approval" | true | true | `--show-reach` | the reach of the wording the design retires |
+| "a design before its plan's approval" | true | true | `--show-retired-wording` | the reach of the wording the design retires |
 | "applied work" | - | - | `--check-constructs` | each construct a changed file holds |
 | "applied work" | - | - | `--check-work` | what the steps call for |
 | "applied work" | - | - | `--check-retired-wording` | wording the design retires that still stands |
-| "applied work" | - | - | `--check-changed-files` | any file changed that is none of the design's changes ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) |
+| "applied work" | - | - | `--check-changes-outside-steps` | any file changed that is none of the design's changes ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) |
 
 ##### When the Self-Review Is Made
 
@@ -1510,7 +1510,7 @@ A rule the apply changed may find a breach in text the apply carried over. The f
 #### What a Review Reads
 
 Of the working files, the adversarial review, the post-apply review and a handed-off judgment each read only:
-- the design the reviewer is given;
+- the design the reviewer is given, including the verified research it identifies for the assigned questions under [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area);
 - the reviewer's own report;
 - each report the design's log entries name ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry § The Report an Entry Names`](/specs/methodology/working-files/design-log-entry.md#the-report-an-entry-names));
 - each diagnosis a `design-reassessment` entry names ([`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)).

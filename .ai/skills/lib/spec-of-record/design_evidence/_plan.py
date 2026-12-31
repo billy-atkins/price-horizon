@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from . import _field_of as design_field_of
 from . import _forms as design_forms
 from . import _part_span as design_part_span
+from . import _research_record
 from . import _step_form as design_step_form
 from . import _values_of as design_values_of
 from . import _vocabulary as design_vocabulary
@@ -23,9 +24,10 @@ def read_plan(text):
     [(Area, [Impact], Assessment)], "whole": whether each step and each Objective holds its type's fields, "major": the
     design's major version, "name_history": the names each goal and Objective held, "binding_problems": problems with
     its Name Bindings}."""
-    goals = [str(record_types.value_of(design_values_of.values_of(it)["Name"])).strip() for it in design_field_of.records_read(design_part_span.section(text, "Design Goals")) or []
-             if "Name" in design_values_of.values_of(it)]
-    frame = design_part_span.frame_parts(text)
+    rows = design_field_of.records_read(design_part_span.section(text, "Design Goals")) or []
+    values = map(design_values_of.values_of, rows)
+    goals = [str(record_types.value_of(row["Name"])).strip() for row in values if "Name" in row]
+    frame = _research_record.frame_parts(text)
     areas = []
     # the frame's named parts, each read by its Name with the goals it rests on: its cases, its principles and its
     # Frame Outcomes

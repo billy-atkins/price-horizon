@@ -2,7 +2,7 @@
 
 A design's log records what happened in the design's work, an entry for each check of its work and each event of its workflow, so it shows the journey. The process drives the log's entries, and the log never drives the process. When an entry is appended is as [`§ Design Log Entry § When an Entry Is Appended`](#when-an-entry-is-appended) has it. No rule places an entry before or after another so that a check can find it. The process reads earlier entries to decide which options are valid from where the work stands, as the design script's refusals, the version worked out from the log and the routing of the work read them. Entries are only appended: no entry's record of its event is edited, moved or inserted after it, and a change to the log's form reaches the log as it reaches every working file ([`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form)). Since each entry stands where its event happened, the log's order is what happened, and a rule reads it as it reads any record.
 
-This section declares the log's form, and what the design script reads from the log to launch a review, admit an audit and credit one. What an entry means to any other check or state is stated where that check or state is. An entry holds values alone. Each entry is appended through the design script of the skill writing the design, by its `--log-entry`. The script numbers entries within each kind. It stamps each entry with the UTC time of appending. It checks that the timestamps follow the log's order. It stamps each entry with the version of the design its work read ([`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version)). A check's entry takes the version its report's Reading records. The script refuses a version the log never held. An entry with no report takes the version as it is appended. So research handed off before a set of steers and handed back after it stands after the set's entry, at the version before the set. A round settled after a set stands at the version its reviewers read. A report whose Reading records no version, written before the Reading held one, is read at the version of the entry naming it.
+This section declares the log's form, and what the design script reads from the log to launch a review, admit an audit and credit one. What an entry means to any other check or state is stated where that check or state is. An entry holds values alone. The design script appends each entry. Freeing and validation record their own outcomes. The builder requests other entries through `--log-entry`. The script numbers entries within each kind. It stamps each entry with the UTC time of appending. It checks that the timestamps follow the log's order. It stamps each entry with the version of the design its work read ([`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version)). A check's entry takes the version its report's Reading records. The script refuses a version the log never held. An entry with no report takes the version as it is appended. So research handed off before a set of steers and handed back after it stands after the set's entry, at the version before the set. A round settled after a set stands at the version its reviewers read. A report whose Reading records no version, written before the Reading held one, is read at the version of the entry naming it.
 
 A design's log sits in its record section of this type, a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)):
 
@@ -20,7 +20,7 @@ A design's log sits in its record section of this type, a record type ([`specs/m
 | Design Flaws | false | where its kind gives it | | text | the count of design flaws the check found, a whole number |
 | Implementation Flaws | false | where its kind gives it | | text | the count of implementation flaws the check found, a whole number |
 | Nits | false | where its kind gives it | | text | the count of nits the check found, a whole number |
-| Report Digests | false | when accepting reports in the new form | | text | one SHA-256 digest of the exact accepted text per report in acceptance order, the check first and then each Settled Judgment in order. Use UTF-8 and LF. Record alongside the existing proof without changing its Activity value |
+| Report Digests | false | on acceptance where the entry kind lists Report Digests | | text | one SHA-256 digest of the exact accepted text per report in acceptance order, the check first and then each Settled Judgment in order. Use UTF-8 and LF. Record alongside the existing proof without changing its Activity value |
 | Dropped | false | where its kind gives it | | text | the count of findings its report holds dropped, a whole number, as [`§ Design Log Entry § What a Check Counts`](#what-a-check-counts) has them counted |
 | Led To | false | where its kind gives it | | text | the state the work went into as the check's settling ended, whatever took it there |
 | Settled Judgments | false | where its kind gives it | | text | the entry keys of the handed-off judgments settled with this review round ([`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round)), in numeric order, separated by semicolons, or `none` |
@@ -55,7 +55,7 @@ The audit skill owns the report at the requested destination. For later events t
 
 **The evidence retained at acceptance.** The script takes the counts, version, proof and Report Digests from the same report contents. Each accompanying judgment has its own key and digest. For an unsuccessful pass the logged proof must match the verified failure receipt. An incomplete attempt earns no entry.
 
-The builder keeps the accepted reports and proofs in the design's report folder. On recovery the script checks each against the evidence retained at acceptance, independently of later edits to the work. An earlier report without a recorded digest requires its original verification inputs, including accompanying judgments and applied files. Where evidence is missing, altered or insufficient, the builder reconciles the record before Apply. Unchecked contents cannot establish a historical digest.
+The builder keeps the accepted reports and proofs in the design's report folder. On recovery the script checks each against the evidence retained at acceptance, independently of later edits to the work. An earlier report without a recorded digest requires its original verification inputs, including accompanying judgments and applied files. Where evidence is missing, altered or insufficient, the builder takes the result in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). The builder reconciles the record before Apply. Unchecked contents cannot establish a historical digest.
 
 **Earlier records.** The script reads `audit-specs` and `verify-spec-implementation` as historical triages with their original fields, numbering, report folders and Reads. It appends neither kind. An audit recorded before Audit Kind was exhaustive. A specifications request for `full` keeps that meaning. A request without Selected Runs establishes one run with only the inputs its evidence proves. The script never infers an earlier choice from the current catalog.
 
@@ -142,22 +142,27 @@ The log identifies who answered each call. While the autopilot is enabled under 
 
 A `history-started` entry marks where the current form begins in a log and records what stood there. Its value gives whether the goals and frame are agreed, then whether the steps are drafted, each `yes`, `no` or `unknown`. The evidence for both answers follows, then the current revision and the identity of each linked design, follow-up and outstanding report already present. At a design's creation both answers are `no`. At the conversion of an earlier log, they are what [`§ Design Log Entry § What an Earlier Log Establishes`](#what-an-earlier-log-establishes) gives. A script reading the log later keeps this boundary ([`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form)).
 
-A validation reserves an attempt identifier and its purpose before it starts. The validator durably records the identifier, purpose and outcome before it returns, displays a result or makes a successful stamp visible. That record establishes the result. What recovery makes of a reservation no entry answers is as [`§ Design Log Entry § Recovering a Validation`](#recovering-a-validation) has it. A retry takes a fresh identifier. `--log-entry` appends no entry while a validation of the design runs, or while an ended one still has no entry of its outcome. When recording fails, the builder takes the failure in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in, and finishes the pending work before another action. Diagnostic readings outside validation do not count.
+A validation reserves an attempt identifier and its purpose before it starts. The validator durably records the identifier, purpose and outcome before it returns, displays a result or makes a successful stamp visible. That record establishes the result. What recovery makes of a reservation no entry answers is as [`§ Design Log Entry § Recovering a Validation`](#recovering-a-validation) has it. A retry takes a fresh identifier. `--log-entry` appends no entry while a validation of the design runs. It appends no entry while an ended validation lacks its outcome entry. When recording fails, the builder takes the failure in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in, and finishes the pending work before another action. Diagnostic readings outside validation do not count.
 
 ### Recovering a Validation
 
-A validation can stop between reserving its attempt and appending the attempt's entry. The next validation of the design first recovers each attempt so reserved. What recovery does with one is decided by the questions:
-- **Still running?** Whether the process that reserved the attempt is still running its validation.
-- **Outcome saved?** Whether the attempt's outcome was durably recorded.
+An attempt with validation history can stop before its entry is appended. Both actions wait until the earlier validation releases its turn. The next owner reads the reservation and determines the recovery. Recovery finishes before the new attempt starts, even when that attempt is later refused. Each reserved attempt has its own identifier.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Still running?, Outcome saved?
+**Conditions:** Conflicting entry?, Outcome saved?, Matching approval?
 
-| Still running? | Outcome saved? | Recovery |
-|---|---|---|
-| true | - | waits for that validation to end |
-| false | true | sees that the log holds the entry of that outcome once, appending it only where it is missing |
-| false | false | appends a `validation-interrupted` entry |
+| Conflicting entry? | Outcome saved? | Matching approval? | Recovery |
+|---|---|---|---|
+| true | - | - | conflict |
+| false | false | - | interruption |
+| false | true | true | saved approval |
+| false | true | false | other saved outcome |
+
+For a conflict, report the conflict. Keep the reservation. Refuse the new attempt. For an interruption, record the interruption once. For either saved outcome, ensure exactly one entry records that outcome. For a saved approval, restore its stamp. For any other saved outcome, leave the stamp alone.
+
+**Conflicting entry.** The identifier already records another purpose, another result or more than one entry.
+
+**Matching approval.** The saved successful approval supplies a stamp for the design and evidence as they still stand. A recovered review can therefore restore a pending approval from a different attempt before the review starts.
 
 ### What an Earlier Log Establishes
 
@@ -523,13 +528,13 @@ Each count of a check's entry is taken from its report, never given by the build
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** entry-at-the-version-read \
-    **Tests:** a check's entry is stamped at the version its report's Reading records, a version the log held by the time the entry is appended, and an entry with no report at the version as it is appended, as [`§ Design Log Entry`](#design-log-entry) has an entry stamped \
+    **Tests:** a check's entry carries the version its report's Reading records. The log must have held that version by the time of entry. An entry with no report carries the version at append, as [`§ Design Log Entry`](#design-log-entry) has an entry stamped \
     **Reads:**
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-validation`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-validation`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
 
   - **Name:** sub-scopes-named \
     **Tests:** each sub-scope an entry's Settled Sub-scopes holds, taken one at a time, is a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run given \
@@ -538,8 +543,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-validation`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-validation`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
 
   - **Name:** settled-sub-scopes-keep-what-changed \
     **Tests:** each specifications request covers the sub-scopes required under [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-of-a-designs-audit) and matches the returned evidence under [`§ Design Log Entry § An Audit Attempt`](#an-audit-attempt) \
@@ -586,8 +591,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-validation`, `--show-workstack`, `--check-workstack`, `--check-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-validation`, `--show-workstack`, `--check-workstack`, `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
 
   - **Name:** entry-names-a-stamped-report \
     **Tests:** a check's entry is appended only where its report has a current stamp, or is a completed unsuccessful pass proving the fixes with a flaw found and a verified failure receipt, as [`§ Design Log Entry § When an Entry Is Appended`](#when-an-entry-is-appended) has it. An unsuccessful pass has one entry, as [`§ Design Log Entry § Readiness for Review § What Qualifies a Launch`](#what-qualifies-a-launch) has it recorded \
@@ -613,8 +618,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-validation`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-validation`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
 
   - **Name:** audit-events-identify-one-run \
     **Tests:** a request is admitted only as [`§ Design Log Entry § Admission of an Audit Request`](#admission-of-an-audit-request) has it. The events of each request stand only in the order [`§ Design Log Entry § An Audit Attempt`](#an-audit-attempt) gives. A response names the audit and the report its request names. A response recording a completed hand-back names a report that exists, a code audit's being complete as that section has one complete. Triage reads that exact report. While an attempt stands in a state that is not terminal, its apply ends only by the design being freed. No audit is bypassed while an attempt of it bars the bypass, as that section has it. A triage entry of an older kind is read and never appended, as [`§ Design Log Entry`](#design-log-entry) has it \
@@ -623,8 +628,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-validation`, `--check-settled-report`, `--stamp-settled-report`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-validation`, `--check-settled-report`, `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`, `--check-settled-report`, `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`, `--check-settled-report`, `--stamp-settled-report`
 
   - **Name:** unfinished-audit-has-the-users-choice \
     **Tests:** each `audit-completed` entry of an audit of the specs holds as its Unanswered the count its report names. Where that count is above zero, no `audit-triaged` entry names that `audit-completed` entry's Request and the run earns no credit, until an `audit-unfinished-call` entry naming that Request holds the Audit Choice `accept`. The choice is the user's, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § An Unfinished Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-unfinished-audit) has it \
@@ -632,8 +637,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-validation`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-validation`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-audits`, `--check-activities`, `--check-design-form`, `--check-design`, `--stamp-design`
 
 ### When an Entry Is Appended
 
@@ -665,5 +670,5 @@ A check's entry is appended by the step running the check, as its settling ends 
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-validation`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-validation`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-design-form`, `--check-design`, `--stamp-design`

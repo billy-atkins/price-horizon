@@ -13,10 +13,10 @@ from ._canon_rule import canon_rule, report_parts, search_commits
 from ._canon_table_error import CanonTableError
 from ._carried_forward import carried_forward
 from ._changes import (
-    created_paths, git_changes, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
+    additional_files, additional_matches, created_paths, git_changes, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
     step_files, step_places, within_steps,
 )
-from ._check_changed_files import check_changed_files, check_retired_wording, scope_files, show_reach
+from ._check_changes_outside_steps import check_changes_outside_steps, check_retired_wording, scope_files, show_fix_candidates, show_retired_wording
 from ._checklist import (
     apply_origin, change_reading_checks, change_since, changed_audit_files, files_at, kept_copy, ranges,
     revision_texts, rewritten_units, rule_comparisons, start_inventory, targeted_code_readings, text_of_bytes,
@@ -67,7 +67,8 @@ from ._judgments import (
 from ._legacy_places import findings_of, legacy_places
 from ._over_applied import load_report, log_entries, over_applied
 from ._owes_ending import owes_ending
-from ._part_span import frame_parts, level_three, level_two, part_span, section
+from ._research_record import ResearchError, expanded, frame_parts, record_of, split_record
+from ._part_span import level_three, level_two, part_span, section
 from ._plan import (
     AUDIT_KIND, Attempt, Bypass, SUB_SCOPE_FIELDS, audit_destination, read_plan, reference_problems,
     report_destinations, sub_scope_problems,
@@ -168,8 +169,8 @@ from ._what_paths import COMPARISONS, named_places, what_paths
 from ._with_version import LOG_RULE, design_folder, with_version
 from ._work_checks import local_skill, show_authoring_skills
 from ._workspace import (
-    REFACTOR_AND_REFINE_PATHS, git_change_paths, is_applying, kept_changes, refactor_and_refine_lines,
-    repo_root, show_refactor_and_refine_of_existing_specs, uncommitted_changes,
+    REFACTOR_AND_REFINE_PATHS, cycle_reading, git_change_paths, is_applying, kept_changes, refactor_and_refine_lines,
+    repo_root, show_cycle_line_changes, uncommitted_changes,
 )
 from ._workstack import (
     UndeclaredScope, check_scope, check_stack, cross_file_citations, declared_scopes, design_scope_of,

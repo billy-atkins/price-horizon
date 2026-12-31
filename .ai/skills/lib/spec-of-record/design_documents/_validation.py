@@ -35,7 +35,7 @@ def reconcile_attempt(design, path):
         if outcome == "passed" and "basis" in item:
             fields.append((design_evidence.BASIS, item["basis"]))
         text, _ = design_with_entry.with_entry(text, kind, fields)
-    if item.get("stamp") and design_evidence.hash_as_stamped(text, item["stamp"].split()[-1]) == item["stamp"].split()[-1]:
+    if item.get("purpose") == "approval" and outcome == "passed" and item.get("stamp") and design_evidence.hash_as_stamped(text, item["stamp"].split()[-1]) == item["stamp"].split()[-1]:
         text = re.sub(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + item["stamp"]
                       + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
     if raw.replace("\r\n", "\n") != text:
@@ -97,11 +97,16 @@ def run_validation(design, purpose):
         receipt = folder / (os.urandom(16).hex() + ".pending")
         result = {"purpose": purpose}
         design_evidence.save_attempt(receipt, result)
+        original = design.read_bytes()
         name, fields, _, text = design_evidence.read_design(design)
+        if original.decode("utf-8").replace("\r\n", "\n") != text:
+            raise ValueError("design changed before validation")
         routes = {} if purpose == "approval" else None
         shown = []
         problems = design_questions.design_problems(design, approval=routes, for_review=purpose == "review", shown=shown)
         tell_the_builder(shown)
+        if design.read_bytes() != original:
+            raise ValueError("design changed during validation")
         stage = design_evidence.review_stage(text)
         if stage in ("proposal", "steps"):
             try:
@@ -123,10 +128,12 @@ def run_validation(design, purpose):
             if not problems:
                 design_assessments.save_routes(design, text, routes)
                 result["stamp"] = design_archive.approval_stamp(text, fields)
+        if design.read_bytes() != original:
+            raise ValueError("design changed while storing the validation result")
         result["outcome"] = "failed" if problems else "passed"
         design_evidence.save_attempt(receipt, result)
         reconcile_attempt(design, receipt)
-        heading = ("stamp-validation, not stamped" if problems else "stamp-validation") if purpose == "approval" else "check-design"
+        heading = ("stamp-design, not stamped" if problems else "stamp-design") if purpose == "approval" else "check-design"
         return design_evidence.report(heading, problems)
     except (ValueError, OSError) as error:
         return design_evidence.report("validation", [(design.stem, str(error))])
@@ -159,34 +166,70 @@ def rename_part(value):
     design = design_evidence.design_file(path)
     if design is None:
         return 2
+    raw = design.read_bytes().decode("utf-8")
     refused = design_evidence.NO_PLANS_FOLDER if design_evidence.own_names(design) is None else design_evidence.status_unread(dict(design_evidence.read_design(design)[1]).get("Status", ""))
     if refused:
         return design_evidence.report("rename-part, not renamed", [(design.stem, refused)])
-    raw = design.read_bytes().decode("utf-8")
-    text = raw.replace("\r\n", "\n")
+    original = raw.replace("\r\n", "\n")
+    text = design_evidence.expanded(original)
     plan = design_evidence.read_plan(text)
-    history = design_evidence.name_history(text, plan)[0]
+    history = plan["name_history"]
+    for events in history.values():
+        versions = [at for at, _ in events]
+        if len(set(versions)) != len(versions) or any(name is None for _, name in events[:-1]):
+            return design_evidence.report("rename-part, not renamed", [(design.stem, "ambiguous name binding")])
     major = design_evidence.design_version(design_evidence.log_entries(text), design_evidence.steer_changes(text))[0]
     kinds = [kind for (at, kind, _), events in history.items()
              if at == major and len(events) > 1 and [name for _, name in events[-2:]] == [old, new]]
+    if len(kinds) > 1:
+        return design_evidence.report("rename-part, not renamed", [(design.stem, "ambiguous name binding")])
     if not kinds:
         return design_evidence.report("rename-part, not renamed", [(design.stem, "its Name Bindings hold no rename of a goal or a step "
                                                     "Objective of its current major version from %s to %s" % (old, new))])
-    kind, lines, wrote, left = kinds[0], text.split("\n"), [], []
-    if {old, new} <= set(plan[kind + "s"]):
+    kind = kinds[0]
+
+    def part_names(parsed):
+        # A step being drafted can name its Objective before it lists goals and outcomes.
+        if kind == "goal":
+            return parsed["goals"]
+        return [ob["name"] for step in parsed["steps"] for ob in step["objectives"]]
+
+    if {old, new} <= set(part_names(plan)):
         return design_evidence.report("rename-part, not renamed", [(design.stem, "another part of its plan already holds the Name " + new)])
+    updated, wrote, left = renamed_text(design, text, kind, old, new)
+    # A pending binding can take effect at the next plan-change. Check the edited plan's
+    # current references here. Validation checks the dates against the log once recorded.
+    result = design_evidence.read_plan(updated)
+    owners = part_names(result)
+    holders = [record for (at, bound_kind, record), events in history.items()
+               if at == major and bound_kind == kind and events[-1][1] == new]
+    unresolved = design_evidence.reference_problems(updated, dict(result, binding_problems=[]))
+    if len(holders) != 1 or owners.count(new) != 1 or old in owners or unresolved:
+        return design_evidence.report("rename-part, not renamed", [(design.stem, "incomplete rename")])
+    if wrote:
+        writer = design_with_entry.write_research if original != text else design_with_entry.write_design
+        try:
+            writer(design, raw, updated)
+        except (OSError, design_evidence.ResearchError) as error:
+            return design_evidence.report("rename-part, not renamed", [(design.stem, str(error))])
+    print("== rename-part %s %s -> %s" % (design.stem, old, new))
+    print("%d line%s written%s" % (len(wrote), "" if len(wrote) == 1 else "s", ": " + ", ".join(map(str, wrote)) if wrote else ""))
+    if left:
+        print("lines of the plan still naming %s: %s" % (old, ", ".join(map(str, left))))
+    print()
+    return 0
+
+def renamed_text(design, text, kind, old, new):
+    """Keep the same owner and historical boundaries for a new binding and a resumed rename."""
+    lines, wrote, left = text.split("\n"), [], []
     headings = {n: title for title, n in design_evidence.level_two(text)}
-    title = field = fence = None
+    title = field = None
     naming = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(old))
     objectives = -1
-    for n, line in enumerate(lines):
+    for item in reading.lines(text):
+        n, line = item.number - 1, item.text
         title = headings.get(n, title)
-        mark = re.match(r"\s*(`{3,}|~{3,})", line)
-        if fence:
-            fence = None if mark and mark[1].startswith(fence) and not line.strip().strip(fence[0]) else fence
-            continue
-        if mark:
-            fence = mark[1]
+        if item.stands_in == reading.FENCED:
             continue
         if title not in ("Design Goals", "The Design Frame", "Design Plan Steps", "Out of Scope"):
             continue
@@ -200,14 +243,7 @@ def rename_part(value):
             wrote.append(n + 1)
         if naming.search(lines[n]):
             left.append(n + 1)
-    if wrote:
-        design_with_entry.write_design(design, raw, "\n".join(lines))
-    print("== rename-part %s %s -> %s" % (design.stem, old, new))
-    print("%d line%s written%s" % (len(wrote), "" if len(wrote) == 1 else "s", ": " + ", ".join(map(str, wrote)) if wrote else ""))
-    if left:
-        print("lines of the plan still naming %s: %s" % (old, ", ".join(map(str, left))))
-    print()
-    return 0
+    return "\n".join(lines), wrote, left
 
 
 def tell_the_builder(shown):

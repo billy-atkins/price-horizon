@@ -1,6 +1,7 @@
 """Traces for design documents."""
 
 import design_evidence
+from . import _publication
 from . import _actions as design_actions
 from . import _launches as design_launches
 from . import _stamp_problems as design_stamp_problems
@@ -41,7 +42,7 @@ def changed_since_stamp(root, design, design_text, entries):
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def prepare_assignment(value):
-    """--prepare-assignment REPORT: writes an applied self-review's or a pass's independent assignment beside its
+    """--prepare-assignment DESIGN-OR-REPORT: writes an applied self-review's or a pass's independent assignment beside its
     report, its Revision the digest of each of its units, its Scope the files holding them and its Judgments the units
     independent_readings gives, with the fixture comparisons owed_script_comparisons keeps of them under Skill form:
     touched_units for the first self-review over the applied work, and for each pass after it the units
@@ -50,6 +51,13 @@ def prepare_assignment(value):
     already standing, as they are; -> 0, 1 where the report is no self-review over applied work."""
     report_path = Path(value[0] if isinstance(value, (list, tuple)) else value)
     root = design_evidence.repo_root()
+    if design_evidence.is_plans_folder(report_path.parent):
+        plan = design_evidence.design_file(str(report_path))
+        if plan is None:
+            return 2
+        logged = design_evidence.log_entries(spec_text.read(plan))
+        number = 1 + max((n for kind, n, _ in logged if kind == "self-review"), default=0)
+        report_path = design_evidence.report_file(plan.resolve(), "self-review", number)
     found = design_actions.report_of(str(report_path))
     if found is None or found[1] != "self-review":
         return design_evidence.report("prepare-assignment " + str(report_path), [(str(report_path), "takes a self-review's report at its path in a design's folder")])
@@ -60,6 +68,14 @@ def prepare_assignment(value):
         return design_evidence.report("prepare-assignment " + design_evidence.rel_to(report_path, root), [(design.stem, "the design's apply has not begun: a self-review before it reads the plan")])
     assignment = report_path.with_suffix(".assignment.json")
     if assignment.is_file():
+        if not report_path.exists():
+            try:
+                saved = json.loads(assignment.read_bytes(), object_pairs_hook=design_evidence.unique_evidence_fields)
+                if set(saved) != {"revision", "scope", "judgments"}:
+                    raise ValueError("incomplete assignment")
+                design_evidence.start_inventory(report_path, saved)
+            except (KeyError, OSError, ValueError) as error:
+                return design_evidence.report("prepare-assignment", [(str(assignment), str(error))])
         print("== prepare-assignment %s\nkept as written: %s" % (design_evidence.rel_to(report_path, root), design_evidence.rel_to(assignment, root)))
         return 0
     reviews = design_stamped_digests.applied_self_reviews(design, entries)
@@ -67,10 +83,10 @@ def prepare_assignment(value):
     previous = design_stamped_digests.stamped_units_of(reviews[-1][1].read_text(encoding="utf-8")) if changed is not None else None
     owed = changed if changed is not None else {u for units in design_stamped_digests.touched_units(root, text).values() for u in units}
     revision = {}
-    for path in sorted({design_evidence.unit_file(u) for u in owed}):
+    scope = sorted({design_evidence.unit_file(u) for u in owed})
+    for path in scope:
         here = {u: d for u, (d, _) in design_evidence.units_of(root, path).items()}
         revision.update({u: here.get(u) for u in owed if design_evidence.unit_file(u) == path})
-    scope = sorted({design_evidence.unit_file(u) for u in owed})
     judgments = design_evidence.independent_readings(root, scope, set(owed), previous=previous)
     if "Skill form" in judgments:
         _, comparisons, issue = design_evidence.scoped_script_cases(root, report_path.resolve(), scope)
@@ -79,7 +95,7 @@ def prepare_assignment(value):
         judgments["Skill form"] |= design_evidence.owed_script_comparisons(comparisons, owed)
     judgments = {key: sorted(units) for key, units in judgments.items()}
     manifest = {"revision": revision, "scope": scope, "judgments": judgments}
-    assignment.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _publication.publish(design, assignment, None, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
     started = design_evidence.start_inventory(report_path, manifest)
     print("== prepare-assignment %s\nwrote %s: %d units in %d files" % (design_evidence.rel_to(report_path, root), design_evidence.rel_to(assignment, root), len(owed), len(scope)))
     print("wrote them into the report as its Check Inventory" if started else "left the report as it stands")
