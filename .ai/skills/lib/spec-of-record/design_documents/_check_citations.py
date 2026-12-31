@@ -9,7 +9,7 @@ import layout
 import reading
 
 
-# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
+# @canon-spec: specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
 def check_citations(proposal, root, kept=(), extra=""):
     """-> [(ok, path, target, note)] for each cross-file reference, in order, of the proposal and of extra, the file it
     names found and read by citation_file, or, for a reference a step's Draft makes, as draft_readings reads it."""
@@ -55,8 +55,8 @@ def check_citations(proposal, root, kept=(), extra=""):
     return results
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def draft_readings(text, root, head=None):
     """-> a reading for each place a step's Draft refers from, {"start", "end", "files", "own", "skip"}, its offsets in
     the design's text: its Place, read in the files as the steps before it leave them, "own" the place its Draft

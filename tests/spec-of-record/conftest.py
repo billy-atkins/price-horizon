@@ -1,4 +1,4 @@
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 """What every test of Spec of Record's scripts is given.
 
 Standalone runs share the project turn with runs in design folders. Each child writes in the

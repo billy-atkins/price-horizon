@@ -89,7 +89,7 @@ def overlapping_share(work, fixtures, monkeypatch):
     return run, share, units, sample
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -101,7 +101,7 @@ def test_overlapping_judgments_fit_and_keep_each_address(work, fixtures, monkeyp
     assert sample["distinct_current_lines"] == sum(last - first + 1 for first, last in share["ranges"]["source"][GUIDE])
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--show-share")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -115,7 +115,7 @@ def test_each_piece_reuses_the_packed_lines_without_redelivery(work, fixtures, m
     assert shown.count("== %s, lines 1-6" % GUIDE) == 1
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -138,7 +138,7 @@ def test_overlapping_comparisons_deliver_earlier_lines_once(work, fixtures, monk
     assert len(sample["earlier_text"]) == sample["distinct_earlier_lines"]
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares", "--show-share")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("--show-share", "shares-cover-owed-questions")
@@ -152,7 +152,7 @@ def test_a_changed_piece_is_not_a_valid_delivery(work, fixtures):
         audit_run.read_piece(root, share["share"], 1)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--pack-shares", "--join-answers")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")
@@ -171,7 +171,7 @@ def test_lost_support_reopens_an_unchanged_question_and_uses_the_original_base(w
     assert check.data["prior"]["path"] == REPORT
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads("audit-case-evidence.md", "ferry-unlisted-obligation")
@@ -184,7 +184,7 @@ def test_a_run_declaring_no_work_cannot_replace_a_prepared_inventory(work, fixtu
     assert not audit_run.reconciled(file, invalid)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 def test_emptying_a_prepared_inventory_invalidates_its_discovery_proof(work):
@@ -201,7 +201,7 @@ def test_emptying_a_prepared_inventory_invalidates_its_discovery_proof(work):
     assert not audit_run.reconciled(file, partial)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -411,7 +411,7 @@ def test_equal_words_in_different_reading_contexts_keep_their_own_answers(work, 
     assert run.fp(KEY + RULE) != audit_run.fingerprint(run.texts, run.held, check, RULE, None)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -525,7 +525,7 @@ def test_fresh_targeted_selection_keeps_only_the_affected_owner(work, fixtures):
         "specs/AGENTS.md § Coast § Shoal"}
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)

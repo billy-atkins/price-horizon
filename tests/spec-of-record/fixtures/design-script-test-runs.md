@@ -160,8 +160,8 @@
 
 
       # the quay, as the guide names it
-      # @canon-spec specs/methodology/loaves.md § Proving
-      # @canon-spec specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
+      # @canon-spec: specs/methodology/loaves.md § Proving
+      # @canon-spec: specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
       @pytest.mark.action("--show-guide")
       @pytest.mark.passes
       def test_the_quay_is_named(check):

@@ -837,24 +837,24 @@
     **Snippet:**
 
       ```python
-      # @canon-spec docs/style.md § Tide Style
+      # @canon-spec: docs/style.md § Tide Style
       """The harbor's clock."""
 
       HOURS = 24
 
-      # @canon-spec docs/style.md § Tide Style
+      # @canon-spec: docs/style.md § Tide Style
       OFFSETS = {
           "spring": 1}
       UNSET = None
 
 
-      # @canon-spec docs/style.md § Tide Style
+      # @canon-spec: docs/style.md § Tide Style
       def hour(time):
           return time.hour
 
 
       class Clock:
-          # @canon-spec docs/style.md § Tide Style
+          # @canon-spec: docs/style.md § Tide Style
           @property
           def now(self):
               return hour(self.time)
@@ -1134,24 +1134,24 @@
     **Snippet:**
 
       ```python
-      # @canon-spec docs/style.md § Tide Style
+      # @canon-spec: docs/style.md § Tide Style
       """The harbor's clock."""
 
       HOURS = 24
 
-      # @canon-spec docs/style.md § Tide Style
+      # @canon-spec: docs/style.md § Tide Style
       OFFSETS = {
           "spring": 1}
       UNSET = None
 
 
-      # @canon-spec docs/style.md § Tide Style
+      # @canon-spec: docs/style.md § Tide Style
       def hour(time):
           return time.hour + 1
 
 
       class Clock:
-          # @canon-spec docs/style.md § Tide Style
+          # @canon-spec: docs/style.md § Tide Style
           @property
           def now(self):
               return hour(self.time)

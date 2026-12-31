@@ -12,7 +12,7 @@ SCRIPT = ".ai/skills/bake-bread/scripts/bake-bread.py"
 LONG_NAME = "bake-a-loaf-of-bread-for-the-whole-harbor-town-on-each-market-morning"
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-skill-form.md", "bread-skill-in-its-form", "registry-of-a-bread-skill")
@@ -21,7 +21,7 @@ def test_a_skill_in_its_form_passes(fixtures):
     assert spec_checks.skill_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-skill-form.md", "registry-of-a-bread-skill")
@@ -43,7 +43,7 @@ def test_a_skill_out_of_its_form_is_reported(fixtures, skill, script_at, found):
     assert [(f[1], f[3]) for f in spec_checks.skill_findings(scope(fixtures, placed))] == found
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-skill-form.md", "bread-skill-of-a-long-name", "registry-of-a-bread-skill-of-a-long-name")
@@ -55,7 +55,7 @@ def test_a_skills_name_past_its_limit_is_reported(fixtures):
         (f"{folder}/SKILL.md", "front matter name is longer than 64 characters")]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-skill-form.md", "bread-skill-in-its-form", "registry-of-a-bread-skill", "skill-fields-giving-no-limit-of-a-description")

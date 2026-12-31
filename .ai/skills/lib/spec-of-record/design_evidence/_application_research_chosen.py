@@ -19,7 +19,7 @@ import spec_text
 CAUSE_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]"
 RESEARCH_COVERS_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]"
 
-# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict
+# @canon-spec: specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict
 # the field a Goal Verdict names the cause of assessing an area again in
 ASSESSED_AGAIN_FOR = "Assessed Again For"
 
@@ -56,7 +56,7 @@ def assessment_verdicts(assessment):
     return [dict(assessment, Goal=goals[0])] if len(goals) == 1 else []
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 def kept_verdicts(rep):
     """-> [(area, verdict)] of a report's Read Assessments, in its order, each verdict the research is read with. A
     verdict of a report taken up, its Hand-back holding the fingerprints of its parts, that holds a Context or a Search
@@ -75,7 +75,7 @@ def kept_verdicts(rep):
     return out
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 def researched_areas(design, entries, among):
     """-> the Area of each verdict the research is read with, of the handed-off judgments' reports among the entries
     given by their indexes, in their order. A verdict kept_verdicts passes over gives no Area, so a place only such a
@@ -84,8 +84,8 @@ def researched_areas(design, entries, among):
             for area, _ in kept_verdicts(design_over_applied.load_report(design, k, m)) if area]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § The Research Read Together
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § The Research Read Together
 def coverage_due(design, kind, entries):
     """Whether the entry of a check of this kind, appended after these, sits where the binding research is read
     together: the builder's first check after research is taken in, other than a handed-off judgment's, a round whose
@@ -108,8 +108,8 @@ GOALS_SEARCHED_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md
 APPLICATION_SCOPES = (spec_text.APPLICATION_SPECS, spec_text.CODE)
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def application_research_chosen(design_text):
     """-> (chosen, [message]): whether the user chose to research the application, a canon design's Impact on the
     Application Specs naming a steer it holds whose Changes holds `application research`, and each steer the record's

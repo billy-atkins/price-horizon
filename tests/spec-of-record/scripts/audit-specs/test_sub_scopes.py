@@ -16,12 +16,12 @@ def tree():
     return spec_text.scope_tree(ROOT)
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_the_tree_reads_the_scopes_the_script_holds_and_places_with_no_problem(tree):
     assert [(s, tree.parent.get(s)) for s in tree.names] == list(spec_text.SCOPES) and tree.problems == []
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_the_leaves_are_the_scopes_no_scope_lies_beneath(tree):
     assert tree.leaves() == ["core-canon", "skills", "application-specs", "code", "documentation", "working-files", "other"]
 
@@ -32,14 +32,14 @@ def tracked_files():
     return sorted(spec_text.tracked(ROOT))
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_the_audits_sub_scope_filter_places_every_tracked_file_as_the_tree_places_it_for_a_run(tree, tracked_files):
     given = {s: entry_script().in_sub_scopes(ROOT, [s]) for s in spec_text.run_sub_scopes()}
     assert [(p, s) for p in tracked_files for s, lies_in in given.items()
             if lies_in(p) != (s in tree.sub_scopes_of(p))] == []
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_every_tracked_file_a_scope_names_lies_in_a_sub_scope_for_a_run_and_under_each_scope_a_design_declares(tree, tracked_files):
     declared = ["canon-specs", "application-specs", "code", "documentation", "other"]
     assert [p for p in tracked_files if tree.scope_naming(p) and not tree.sub_scopes_of(p)] == []
@@ -47,12 +47,12 @@ def test_every_tracked_file_a_scope_names_lies_in_a_sub_scope_for_a_run_and_unde
             if not tree.sub_scopes_of(p, s) or not set(tree.sub_scopes_of(p, s)) <= set(tree.leaves())] == []
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def test_the_shared_codes_copy_of_the_working_files_places_every_tracked_file_as_the_tree_does(tree, tracked_files):
     assert [p for p in tracked_files if spec_text.is_working_file(p) != tree.is_working_file(p)] == []
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_no_script_tests_a_file_against_a_path_the_tree_names_on_a_sub_scope(tree):
     """A test of whether a path starts with a path the tree names on a sub-scope places a file in that sub-scope, so
     each script asks the tree, or reads the sub-scope's folder from it, and writes no such path in its code."""
@@ -68,13 +68,13 @@ def test_no_script_tests_a_file_against_a_path_the_tree_names_on_a_sub_scope(tre
     assert held == []
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.parametrize("scope, folder", [("core-canon", "specs/methodology/"), ("application-specs", "specs/application/")])
 def test_a_sub_scopes_folder_is_read_from_the_tree(scope, folder):
     assert spec_text.scope_folder(scope) == folder
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.parametrize("path, named, sub_scopes", [
     ("specs/methodology/checks.md", "core-canon", ["core-canon"]),
     (".ai/skills/lib/spec-of-record/spec_text/__init__.py", "skills", ["skills"]),
@@ -88,7 +88,7 @@ def test_a_file_a_leaf_names_lies_in_that_leaf(tree, path, named, sub_scopes):
     assert tree.scope_naming(path) == named and tree.sub_scopes_of(path) == sub_scopes
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.parametrize("design_scope, sub_scopes", [
     ("canon-specs", ["core-canon"]),
     ("application-specs", ["application-specs"]),
@@ -100,12 +100,12 @@ def test_an_overview_of_the_specs_serves_the_sub_scopes_the_table_places_it_in(t
     assert tree.sub_scopes_of("specs/index.md", design_scope) == sub_scopes
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_a_file_outside_the_scope_lies_in_other_for_a_designs_change(tree):
     assert tree.sub_scopes_of("notes/harbor.txt", "canon-specs") == ["other"]
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_a_reader_naming_the_fixture_files_reads_a_fixture_file_alone(tree):
     assert tree.read_by("tests/spec-of-record/fixtures/index.md") == {"fixture-files"}
 

@@ -11,9 +11,9 @@ import hashlib
 import json
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Admission of an Audit Request
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § Admission of an Audit Request
 def spec_selection(root, design, text, previous, fields):
     """Bind all positions to the approved inputs at admission, before any reader starts."""
     kind = fields.get(design_evidence.AUDIT_KIND)
@@ -80,7 +80,7 @@ def spec_selection(root, design, text, previous, fields):
     fields["Audit Inputs"] = json.dumps({k: v for k, v in item.items() if k != "reading"}, separators=(",", ":"))
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def recover_selection(run, current, fields):
     """Reconstruct the choice and retry semantics from the event history alone."""
     record = json.loads(fields["Selected Runs"])
@@ -108,7 +108,7 @@ def recover_selection(run, current, fields):
         raise ValueError("request does not match the recorded audit selection")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def fresh_boundary(root, attempt):
     """Recover a position's exclusion from its completed fresh request, even if the shared cache is gone."""
     if not attempt.fresh_reference:
@@ -122,7 +122,7 @@ def fresh_boundary(root, attempt):
     return evidence["since"]
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def requested_boundary(root, path, fresh):
     owner = design_audit_owner.audit_owner(root, path)
     if owner is None:
@@ -134,7 +134,7 @@ def requested_boundary(root, path, fresh):
     return fresh_boundary(root, attempt)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def matching_run(root, path, attempt):
     """Compare the returned evidence with the exact request, separately from whole-change credit."""
     if not attempt.selection:
@@ -167,9 +167,9 @@ def matching_run(root, path, attempt):
     return []
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Admission of an Audit Request
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § Admission of an Audit Request
 def admit_request(entry, fields, current, applying, closed, occupied, dispatch):
     """Reconstruct one request. Only a new dispatch has a live design and destination to check."""
     audit, path = fields["Audit"], fields.get("Audit Report", "")
@@ -232,8 +232,8 @@ def log_decision(title, level, output, facts):
         raise ValueError(f"{design_evidence.LOG_HOME[0]} § {title}: missing or ambiguous decision for {facts}") from error
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def audit_history(entries, *, finished=False, dispatch=None):
     """Replay the log alone. Keep every decision by entry and the current apply's latest one per type."""
     attempts, latest, occupied = {}, {}, set()

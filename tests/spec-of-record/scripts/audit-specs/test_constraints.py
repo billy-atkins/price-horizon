@@ -13,7 +13,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-constraints.md", "allotment-rules")
@@ -21,7 +21,7 @@ def test_rules_holding_always_and_after_an_algorithm_each_enforced_pass(fixtures
     assert findings(fixtures, "allotment-rules") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -36,7 +36,7 @@ def test_a_rule_out_of_its_form_is_reported(fixtures, key, found):
     assert findings(fixtures, key) == found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-constraints.md", "plot-requests", "request-rules")

@@ -7,7 +7,7 @@ import re
 
 # ---------------------------------------------------------------- Algorithm
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # a step's forms, as the section writes them: a run's head, a loop over a list and its orders, and an End followed by
 # words, a result named in the End rather than set
 RUN_HEAD = re.compile(r'Run (?P<cite>`[^`]+`)(?P<rest>.*)')
@@ -19,7 +19,7 @@ END_WITH = re.compile(r'(?:^|[,.;] )' + constructs_fields.END_WORD + r'\s+\w')
 CONTINUE_WORD = "continue"
 PART = re.compile(r'(?P<fact>[^.]+?)(?:\.(?P<path>.+))?')
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 # the rounding modes, as DMN's rounding functions name them
 ROUNDING_MODES = ("half even", "half up", "half down", "up", "down", "ceiling", "floor")
 
@@ -33,7 +33,7 @@ def _names_in(text, declared=()):
     return list(dict.fromkeys(seen))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _set(body, names=None):
     """A computation -> (its fact, the part's path or None, its expression), split at the ` to ` whose sides read as
     a fact or its part and a FEEL expression; None for no computation in its form."""
@@ -71,7 +71,7 @@ def _run(raw):
     return m["cite"], withs, gives
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _bind(item, names, argument):
     """A run's `with` item, `{input} as {expression}`, or what it gives, `{output}` or `{output} as {fact}` ->
     (the construct's name, the expression or the fact), split at the ` as ` whose left side is a name the construct
@@ -89,7 +89,7 @@ def _bind(item, names, argument):
     return None if argument or not constructs_fields._is_name(item) else (item, item)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _for_each(text, names=None):
     """A loop over a list -> {item, list, order, fact, into, n, m}, split at the ` of ` whose left side is a name and
     whose list is FEEL, preferring, where the names known are given, the cut whose list reads with no name unknown;
@@ -120,7 +120,7 @@ def _for_each(text, names=None):
     return None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _expression(rule, r, ln, text, known, found, bound=None):
     """A FEEL expression a step writes, judged with the facts the step may name in scope -> its kind."""
     names = dict(known)
@@ -217,7 +217,7 @@ def _step_sets(form, done, bind, names=None):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _unset_at_ends(steps, loops, wanted, bind, known):
     """-> [(line, step, the facts of `wanted` a path to an End of that step sets nowhere)]. What each step is surely
     reached with is what every way to it sets; a loop's body may take no pass, so what only it sets is never sure
@@ -260,7 +260,7 @@ def _unset_at_ends(steps, loops, wanted, bind, known):
     return [left[step] for step in sorted(left)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _action(rule, r, ln, step, body, raw, known, bind, found):
     """A branch's or a step's action: a computation, a run, work in words, or nothing; a value written to a fact, a
     part or an Input of the kind it holds."""

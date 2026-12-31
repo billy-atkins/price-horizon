@@ -11,7 +11,7 @@ SKILLS_TEMPLATE = ".ai/skills/bake-bread/references/loaf-card-form-template.md"
 BAKERY = {"index-of-the-loaf-card": "specs/index.md", "loaf-card-form": "specs/loaf-card.md"}
 
 
-# @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-form-templates.md", "index-of-the-loaf-card", "loaf-card-form", "loaf-card-template-in-its-form")
@@ -20,7 +20,7 @@ def test_a_template_in_its_form_passes(fixtures):
     assert spec_checks.form_template_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-form-templates.md", "index-of-the-loaf-card", "loaf-card-form")
@@ -39,7 +39,7 @@ def test_a_template_out_of_its_form_is_reported(fixtures, key, line, message):
     assert [(path, n, m) for _, path, n, m in found] == [(TEMPLATE, line, message)]
 
 
-# @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reads("audit-skill-form.md", "bread-skill-holding-a-card-form", "registry-of-a-bread-skill")
 @pytest.mark.parametrize("key, expected", [
@@ -55,7 +55,7 @@ def test_a_skills_template_is_held_to_the_form_its_skill_gives(fixtures, key, ex
     assert [f[1:] for f in spec_checks.form_template_findings(scope(fixtures, placed))] == expected
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 @pytest.mark.reads("audit-form-templates.md", "index-of-the-loaf-card", "loaf-card-form", "loaf-card-form-under-a-table-of-ovens")
 def test_a_forms_parts_are_read_from_the_table_keyed_by_part_wherever_its_columns_stand(fixtures):
     held = scope(fixtures, BAKERY | {"loaf-card-form-under-a-table-of-ovens": "specs/oven-card.md"})
@@ -63,7 +63,7 @@ def test_a_forms_parts_are_read_from_the_table_keyed_by_part_wherever_its_column
     assert parts == ["# Loaf Card", "## Loaves"]
 
 
-# @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reads("audit-form-templates.md", "index-of-the-loaf-card")
 @pytest.mark.parametrize("form, template, expected", [

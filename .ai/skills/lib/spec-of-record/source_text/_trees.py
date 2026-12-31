@@ -157,7 +157,7 @@ class CommitTree:
         return set(self.store.get("tracked", self.store["files"]))
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
 def audit_read(operation, *args, **kwargs):
     """Retry a busy file at the operation that needs it. Never substitute an empty or cached input."""
     import errno

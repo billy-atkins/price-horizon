@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def report_parts():
     """-> [(part, heading, required, the rules its Holds cites)] from the table of parts the canon gives a check's
     report, in order."""
@@ -25,7 +25,7 @@ def report_parts():
     return out
 
 
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 def canon_rule(rule, root=None):
     """-> a rule the shared readers name by its file's name alone, cited with its path: a document laid out as a folder
     named by its bare file name resolves to the file of its folder holding the section named. The folder is read from the root given, or from the canon of the files the script's own code stands in."""

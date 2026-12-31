@@ -12,7 +12,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
+# @canon-spec: specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def declared_scopes():
     """-> the scopes a design may declare, each Scope the table of its home gives, in its order, read from the canon
     beside the script."""
@@ -27,7 +27,7 @@ class UndeclaredScope(ValueError):
     """A design's Scope holds a value the table of its home does not give, so nothing can be worked out from it."""
 
 
-# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
+# @canon-spec: specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def design_scope_of(design_text):
     """-> the Scope a design's header declares, or None where it declares none; raises UndeclaredScope, naming the
     value, where it is no Scope a design may declare."""
@@ -37,7 +37,7 @@ def design_scope_of(design_text):
     return value or None
 
 
-# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
+# @canon-spec: specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def within_bound(tree, path, scope):
     """Whether a path a design's step names lies within the bound of the design's Scope, read from the Scope alone: a
     file of the Scope, or one a scope above it names, an overview of `specs` for a design of either kind of specs;
@@ -54,7 +54,7 @@ def is_working_file(path):
     return spec_text.is_working_file(path)
 
 
-# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
+# @canon-spec: specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def check_scope(design, root):
     """-> [(file name, problem)]: a design's Scope where its header gives none or none the canon declares, and each place
     its steps' What names that is a working file or lies outside the bound of that Scope."""
@@ -76,10 +76,10 @@ def check_scope(design, root):
     return problems
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/kept-observation.md § Kept Observation
 def check_stack(folder):
     """-> (report lines, [(file name, problem)]) for the designs of the plans folders.
 

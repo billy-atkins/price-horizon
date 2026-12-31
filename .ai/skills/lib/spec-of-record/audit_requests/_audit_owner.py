@@ -7,7 +7,7 @@ import json
 import re
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def script_assignment_gaps(collected, assigned):
     """Preserve every link to a governing check, including several checks sharing one test."""
     if not isinstance(assigned, dict):
@@ -28,7 +28,7 @@ def script_assignment_gaps(collected, assigned):
     return gaps
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
 def audit_owner(root, report):
     """-> the applying design whose log requests the audit whose report stands at this path, or None for a standalone
     audit. An audit's report stands in its own skill's folder, never in a design's. Raises ValueError for a path anywhere
@@ -56,7 +56,7 @@ def audit_owner(root, report):
     return owners[0] if owners else None
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 def audit_proof_matches(root, path, identity, row, inputs, state, run, parsed):
     name = row.get("verification")
     if not isinstance(name, str) or not re.fullmatch("[a-f0-9]{64}\\.proof\\.json", name):

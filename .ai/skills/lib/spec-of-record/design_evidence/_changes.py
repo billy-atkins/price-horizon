@@ -21,8 +21,8 @@ def retired_phrases(text):
     return out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def places(value):
     """-> [(path, section or None)] for a Places or a Stays Right value: places separated by semicolons, each a path,
     its section after it, written as the path in backticks then a section sign and the section, as a reference to the
@@ -36,7 +36,7 @@ def places(value):
     return out
 
 
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def phrase_places(root, phrases, committed=False, fixtures=None):
     """-> [(path, line number, line, phrase, replacement)] for each line of an operative file holding a retired phrase
     in whatever form it takes, a plural and an identifier among them, outside the places it stays right: found by the
@@ -78,8 +78,8 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
     return sorted(out)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On
 def step_places(design_text):
     """-> the paths a design's steps' What names, read from its text, every reader of where a design may change and
     create taking this one reading: each standing file holding a place a step's What names, and each directory a
@@ -131,7 +131,7 @@ def created_paths(changes=None):
     return {path for status, path in changes if status == "??" or any(code in status for code in "ARC")}
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
 def within_steps(path, places, created):
     """-> whether path lies within the steps' bound, places the paths step_places reads: a standing file a step's What
     names, or a file created under a directory it names, a path ending in a slash, `./` naming the project's root,

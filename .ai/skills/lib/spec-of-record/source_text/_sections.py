@@ -6,7 +6,7 @@ import reading
 import reference_text
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def read(path):
     """-> a file's text with each reference's link stripped, so every check reads the reference as written."""
     path = path if isinstance(path, spec_trees.CommitTree) else Path(path)
@@ -65,13 +65,13 @@ def resolve(cite, host):
     return path, target
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def lineages(text):
     """-> {the path of a section below the file's title, its headings joined by the section sign}, one to each
     section."""
     return {" § ".join(lineage) for lineage in reading.sections(text)}
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 # the home of the tree of scopes: scope_tree reads its Scopes records and the table placing a file that serves several
 # sub-scopes, so a scope's paths are read from there
 SCOPE_HOME = "scope/what-spec-of-record-governs.md § What Spec of Record Governs"
@@ -79,7 +79,7 @@ SCOPE_TREE_HOME = "specs/methodology/scope/what-spec-of-record-governs.md"
 SCOPES_TITLE = "What Spec of Record Governs"
 SCOPES_SECTION = SCOPES_TITLE + " § Scopes"
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 # the script's copy of the tree's scopes, each with its parent, in the records' order, held to the Scopes records by the
 # audit's check so a difference is reported for the user to review; the names the scripts take a scope by
 SCOPES = (("spec-of-record", None), ("specs", "spec-of-record"), ("canon-specs", "specs"), ("core-canon", "canon-specs"),
@@ -89,18 +89,18 @@ SPEC_OF_RECORD, SPECS, CANON_SPECS, APPLICATION_SPECS = "spec-of-record", "specs
 CORE_CANON, SKILLS = "core-canon", "skills"
 CODE, DOCUMENTATION, WORKING_FILES, OTHER = "code", "documentation", "working-files", "other"
 
-# @canon-spec specs/methodology/checks.md § Check
+# @canon-spec: specs/methodology/checks.md § Check
 # the value a reader names the fixture files by, which no scope's name takes in
 FIXTURE_FILES = "fixture-files"
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 READING_CHECKS = "specs/methodology/semantic-check-methods/specification-reading-checks.md"
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 CODE_READING_CHECKS = "specs/methodology/code-reading-checks.md"
 
 # Each skill is responsible only for its own methodology table.
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 OWNED_CHECK_TABLES = {
     "audit-specs": ("specs/methodology/audit-script-checks.md", "Audit Script Checks"),
     "audit-spec-implementation": (CODE_READING_CHECKS, "Code Reading Checks"),

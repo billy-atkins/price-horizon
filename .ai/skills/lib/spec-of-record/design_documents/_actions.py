@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
 def show_test_coverage(value):
     """--show-test-coverage: for every script of the skills, a registered skill's entry script and each script holding a
     set of tests, what no test holds where it passes, or none where it reports: each action the script states, each
@@ -108,8 +108,8 @@ def with_script_output(raw, output):
                                           "\n".join(after).strip("\n")) if block) + "\n"
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Plans
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Plans
 def report_of(value):
     """-> (design, kind, count) of a report at its path in a design's folder,
     `.ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md`, its design `.ai/plans/<skill-name>/<design>.md`; or None."""
@@ -130,7 +130,7 @@ def folder_files(root, folder):
     return sorted(p for p in listed if p.startswith(folder.rstrip("/") + "/"))
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
 def left_unread(root, rep, design_rel, kept=()):
     """-> [line]: what a report of research was pointed at and did not read, told as it is handed back and as it is
     taken up, and no problem of the report. Each file beneath a folder its Assignments hold that has no verdict for a

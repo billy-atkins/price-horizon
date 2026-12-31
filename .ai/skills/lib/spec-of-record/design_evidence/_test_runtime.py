@@ -36,7 +36,7 @@ def model_threads_env(threads):
     return {spec_text.MODEL_THREADS_NAMED: str(threads)} if threads else {}
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 def run_size(memory, processors, each=None):
     """How many processes of tests a run has at once, and how many threads the search's model works on in each: as
     many processes as keep their memory under half the machine's, each counted at the most a process holding the
@@ -66,7 +66,7 @@ def collect_test_links(root, run):
     return list(design_suites.addressed_tests(root, rows, records)), None
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 def runner_identity(node):
     """Use pytest's JUnit identity, preserving parameter text including dots and slashes."""
     path, opening, parameters = node.partition("[")
@@ -134,7 +134,7 @@ def test_decision(title, output, facts, expected):
     raise TestDecisionError(f"{title} gave an unknown outcome for {facts}: {answer}")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline
 def selection_source(root, paths=False, audit=False, copy=None):
     return test_decision("Test Selection Baseline", "Source", {
         "Paths supplied?": bool(paths), "Audit assigned?": bool(audit),
@@ -162,7 +162,7 @@ def previous_declaration(root, path, design):
         return {}
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 def lost_coverage(root, changed, sets, design):
     """Find surviving implementations independently of today's test directories."""
     held = [one["files"] for one in sets if one["files"]]

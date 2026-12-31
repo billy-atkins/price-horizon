@@ -12,9 +12,9 @@ LAST = "a backslash ending a line of a block of fields that no line opening a fi
 LIST = "a field's list whose items stand other than two spaces beyond its key: Fillings"
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-block-fields.md", "block-fields-in-form")
@@ -22,9 +22,9 @@ def test_blocks_of_fields_in_form_pass(fixtures):
     assert spec_checks.block_field_findings("specs/bakery.md", fixtures["block-fields-in-form"]) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports("--check-scope", 'specs/methodology/modeling-constructs.md § Fields', 'specs/methodology/spec-style/markdown.md § Markdown')
 @pytest.mark.parametrize("key, found", [

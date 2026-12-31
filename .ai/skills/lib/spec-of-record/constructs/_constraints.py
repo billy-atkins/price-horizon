@@ -10,7 +10,7 @@ import expressions
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
 def constraint_findings(text_of, found, warned, sections, strip_fences, citation, resolve):
     """Each Constraint checked once, across files, its references resolved: each Reads item in its form; each rule a
     FEEL boolean judged with the facts in scope; an Applies To in one of its forms, referring to an operation whole; and an

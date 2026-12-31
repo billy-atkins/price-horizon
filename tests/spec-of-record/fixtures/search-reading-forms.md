@@ -181,25 +181,25 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/tides.md § Tides
+      # @canon-spec: specs/tides.md § Tides
       import harbor
 
 
-      # @canon-spec specs/tides.md § Tides
+      # @canon-spec: specs/tides.md § Tides
       def tide():
-          # @canon-spec specs/tides.md § Tides
+          # @canon-spec: specs/tides.md § Tides
           return harbor.depth()
 
 
       DEPTHS = {
-          # @canon-spec specs/tides.md § Tides
+          # @canon-spec: specs/tides.md § Tides
           "spring": 9,
       }
 
-      # @canon-spec specs/tides.md § Tides
+      # @canon-spec: specs/tides.md § Tides
       WALL = 4
 
-      # @canon-spec specs/tides.md § Tides
+      # @canon-spec: specs/tides.md § Tides
       harbor.open()
 
 

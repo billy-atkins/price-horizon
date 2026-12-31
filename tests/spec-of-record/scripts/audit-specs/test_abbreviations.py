@@ -12,7 +12,7 @@ BAKERY = {"bakery-glossary": "specs/methodology/glossary/glossary.md", "proving-
           "ovens-recording-dko": OVENS}
 
 
-# @canon-spec specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
+# @canon-spec: specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-abbreviations.md", "ovens-recording-dko", "proving-leaflet-spelled-out")
@@ -20,7 +20,7 @@ def test_abbreviations_recorded_once_and_spelled_out_elsewhere_pass(fixtures):
     assert spec_checks.abbreviation_findings(scope(fixtures, BAKERY)) == []
 
 
-# @canon-spec specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
+# @canon-spec: specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("added, found", [
@@ -42,7 +42,7 @@ def test_an_abbreviation_used_or_recorded_out_of_its_place_is_reported(fixtures,
     assert [f[1:] for f in spec_checks.abbreviation_findings(scope(fixtures, dict(placed, **added)))] == found
 
 
-# @canon-spec specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
+# @canon-spec: specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-abbreviations.md", "ovens-recording-a-spaced-abbreviation", "proving-leaflet-spelled-out")

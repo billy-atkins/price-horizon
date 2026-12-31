@@ -6,7 +6,7 @@ import pytest
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, path", [
@@ -22,7 +22,7 @@ def test_a_working_file_named_where_it_may_be_passes(fixtures, key, path):
     assert spec_checks.working_file_named_findings(path, fixtures[key]) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [

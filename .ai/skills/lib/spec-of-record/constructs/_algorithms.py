@@ -38,7 +38,7 @@ def _known_names(values, steps, facts, bind):
     return known
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _algorithm(rule, r, line, values, table, steps, facts, bind, found):
     """An Algorithm's own checks, its runs bound by `bind` (a run as written -> its target and bindings, or None)
     -> ({step: whether it goes back}, the unit giving a step the names in scope there with their kinds)."""
@@ -160,7 +160,7 @@ def _algorithm(rule, r, line, values, table, steps, facts, bind, found):
     return back_at, scope_at
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve):
     """Each Algorithm checked whole, once, across files: its own forms, by `_algorithm`; a
     Runs When referring to each construct that runs it, and no other; work running no construct; a run citing an Algorithm

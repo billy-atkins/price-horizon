@@ -7,7 +7,7 @@ from . import _vocabulary as design_vocabulary
 import spec_text
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
 def valued_activities():
     """-> {kind: whether its Activity holds a value}, from the canon's table of what each kind's Activity records."""
     header, rows = design_sections.canon_table((design_vocabulary.LOG_HOME[0], "Design Log Entry § What an Activity Records"), "Entry Kind", "Value")
@@ -15,7 +15,7 @@ def valued_activities():
     return {row[0].strip("`"): row[at] != "none" for row in rows}
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def destination_records(design, destination):
     """Read only the named record, using the source design's naming convention."""
     parent = design.parent

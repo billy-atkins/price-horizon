@@ -53,7 +53,7 @@ def gate(root, monkeypatch, capsys, *due):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -105,7 +105,7 @@ def specs_run_started(work, fixtures, monkeypatch):
     return root, audit_run.Run(root, root / SPECS_RUN)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -118,7 +118,7 @@ def test_a_specs_audits_completion_is_refused_while_its_run_goes_on(fixtures, wo
     assert "the audit's run has not ended" in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -151,7 +151,7 @@ def triage_stamped(work, fixtures, monkeypatch, root):
         pytest.fail("cannot stamp the triage's report")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -162,7 +162,7 @@ def test_completed_audits_entry_counts_the_judgments_left_unanswered(fixtures, w
     assert "**Unanswered:** 1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -177,7 +177,7 @@ def test_triage_of_an_unfinished_audit_the_user_has_not_accepted_is_refused(fixt
     assert "with no audit-unfinished-call entry holding the Audit Choice accept" in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--log-entry", "unfinished-audit-has-the-users-choice")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -191,7 +191,7 @@ def test_triage_of_an_unfinished_audit_the_user_accepted_is_logged(fixtures, wor
     assert "**Entry:** audit-triaged-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -206,7 +206,7 @@ def test_unfinished_audit_awaits_the_users_choice_and_then_its_triage(fixtures, 
     assert SPECS_RUN + ": " + awaited in gate(root, monkeypatch, capsys, "specs")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -231,7 +231,7 @@ def both_ended(work, fixtures, monkeypatch, outcome):
     return root
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -241,7 +241,7 @@ def test_audit_ended_without_a_report_awaits_a_retry_decision(fixtures, work, mo
     assert CODE_RUN + ": " + outcome + ", awaiting a retry decision" in pending
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -252,7 +252,7 @@ def test_bypass_of_one_audit_leaves_its_peers_retry_decision_due(fixtures, work,
     assert SPECS_RUN + ": audit-failed, awaiting a retry decision" in gate(root, monkeypatch, capsys, "specs")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -263,7 +263,7 @@ def test_bypass_of_each_audit_answers_its_retry_decision(fixtures, work, monkeyp
     assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -279,7 +279,7 @@ def test_standalone_report_supplies_no_credit_and_answers_no_request(fixtures, w
     assert said in gate(root, monkeypatch, capsys, "specs")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -299,7 +299,7 @@ def code_failed_after_specs(work, fixtures, monkeypatch):
     return root
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -310,7 +310,7 @@ def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, mon
     assert "audit-completed, awaiting triage" in pending and "audit-failed, awaiting a retry decision" in pending
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -343,7 +343,7 @@ def full_code_audit_triaged(work, fixtures, monkeypatch):
     return root
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -355,7 +355,7 @@ def test_full_code_audit_triaged_gives_no_credit_for_the_targeted_audit(fixtures
     assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "code")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -388,7 +388,7 @@ def code_retry_failed(work, fixtures, monkeypatch, *entries):
     return root
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", SETTLED)
@@ -400,7 +400,7 @@ def test_failed_retry_stands_in_place_of_the_failure_it_answers(fixtures, work, 
     assert NEXT_CODE + ": audit-failed" in retry and CODE_RUN not in retry
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", SETTLED)
@@ -415,7 +415,7 @@ def test_specs_audit_keeps_its_credit_through_a_correction_of_code(fixtures, wor
     assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", SETTLED)

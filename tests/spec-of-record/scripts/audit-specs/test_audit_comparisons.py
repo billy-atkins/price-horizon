@@ -29,7 +29,7 @@ def test_a_cited_section_holding_only_its_records_is_read_with_them(work, fixtur
     assert run.texts.text(unit, audit_run.role_of(place)).strip() == fixtures["tide-guide-of-boats"].strip()
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")
@@ -121,7 +121,7 @@ def test_a_comparisons_reader_names_the_pairs_to_judge(work, fixtures):
     assert "Changed source (" not in (root / second["share"]).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
@@ -131,7 +131,7 @@ def test_a_comparisons_fingerprint_stands_whatever_its_revision_is_named(work, f
     assert audit_run.fingerprint(run.texts, run.held, HOME, CITED, renamed) == run.fp(comparison)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")
@@ -149,7 +149,7 @@ def test_a_comparisons_fingerprint_changes_with_the_earlier_text(work, fixtures)
     assert audit_run.fingerprint(OtherEarlierText(), run.held, HOME, CITED, renamed) != run.fp(comparison)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
@@ -226,7 +226,7 @@ def test_a_reading_against_the_text_replaced_holds_a_fingerprint_of_its_own(work
     assert run.fp(KEY + NEAP) != run.fp(replaced)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--join-answers", "audit-report-accounts-for-every-judgment")
 @pytest.mark.reads(*READS)

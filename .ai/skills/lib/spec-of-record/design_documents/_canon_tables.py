@@ -11,7 +11,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture References in a Draft
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture References in a Draft
 @functools.lru_cache(maxsize=1)
 def fixture_citation_policy():
     """Read the reference classification once from the canon that ships with the checker."""
@@ -97,7 +97,7 @@ def fixture_examples(path, text, files, source, selected=None):
             yield n, n + 1, literals
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def specimen_blocks(body):
     """A worked Markdown file owns its own heading tree inside its fence."""
     titles = list(spec_text.sections(body).items())
@@ -108,7 +108,7 @@ def specimen_blocks(body):
             and any(h < block.opens - 1 < end for h, end in cases)]
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def heading_findings(files, root):
     """-> a finding (rule, path, 1-based line, message) for each reference in the Markdown files given that names a file or
     a heading they do not hold, and for each keyed reference to a fixture file, or in one or in a worked example, that
@@ -149,7 +149,7 @@ def heading_findings(files, root):
 DRAFT_RULE = "working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft"
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def annotation_findings(code, files, keyed_sections=(), source_path=""):
     """Report missing files and headings cited in a code Draft, and unresolved canon-spec
     selectors in collections affected by this step or an earlier step."""
@@ -229,8 +229,8 @@ def draft_targets(path, body, section):
             for key in items}
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Wider Draft Review
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Wider Draft Review
 def unnecessary_draft(draft, before, after):
     """Compare with the input of this step without preventing validation of the projected files."""
     path, section = draft["path"], draft["lineage"]
@@ -265,7 +265,7 @@ def unnecessary_draft(draft, before, after):
     return draft["place"] + ": " + " / ".join(reports) if reports else None
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration
 def prior_decisions(source):
     """Use the prior checker's defaults for a role first declared during application."""
     if isinstance(source, spec_text.CommitTree):

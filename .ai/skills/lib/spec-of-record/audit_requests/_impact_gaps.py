@@ -5,8 +5,8 @@ import spec_text
 import json
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def impact_gaps(root, inventory, comparisons, scope):
     """Reproduce the coverage claimed for each obligation, leaving the reason for its boundary to the reader.
     An earlier run retains its own revision and completed reading, never replayed on today's files."""
@@ -62,8 +62,8 @@ def impact_gaps(root, inventory, comparisons, scope):
     return gaps
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations § Offline Eval Case
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations § Offline Eval Case
 def eval_case_checks(root, scope):
     """Return the declared eval identities and their checks for the requested sub-scopes."""
     cases, gaps = {}, []

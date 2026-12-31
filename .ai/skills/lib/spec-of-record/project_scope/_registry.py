@@ -19,8 +19,8 @@ def section_records(text, lineage):
     return [({k: v for k, v, _ in rec}, rec[0][2] + 1) for rec in records]
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/skills/registered-skills.md § Registered Skills
 def registry(root):
     """-> (skill names, problems): the skills the skills registry registers, read from its registrations.
 

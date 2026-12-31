@@ -6,7 +6,7 @@ import reading
 
 # ---------------------------------------------------------------- Constraint
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 # a Spec of Record address of a section, for the checks to search a text by, its span and its form read by the one reading
 class _Citations:
     """A Spec of Record address of a section in its code span, the span and the address's form each as the one reading reads
@@ -56,15 +56,15 @@ class _Citations:
         return self._Match(m) if self._cites(m) else None
 CITATION = _Citations()
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
 # an Enforced By whose value is that nothing keeps the rule, `nothing:` and words; the one copy of the form
 NOTHING_ENFORCES = re.compile(r'nothing: \S')
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
 # when a rule holds, as its Applies To writes it: `always`, or `after` or `before` a reference to an operation; the
 # one copy of the form
 APPLIES_TO = re.compile(r'always|(?P<when>after|before) (?P<cite>`[^`]+`)')
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 # a record section, which states no operation: its records under **Records:**
 RECORDS_FIELD = "**Records:**"

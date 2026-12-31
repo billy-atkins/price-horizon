@@ -175,7 +175,7 @@ def check_workstack(value):
     return folder if not isinstance(folder, Path) else design_evidence.report("check-workstack", design_evidence.check_stack(folder)[1])
 
 
-# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check § What Another Design Decides
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check § What Another Design Decides
 def show_design(value):
     """--show-design DESIGN: shows the header and the goals of one design standing in a plans folder, and nothing else
     of it, so a builder learns what a design it links to decides without opening it. DESIGN is the design's file, or
@@ -221,7 +221,7 @@ def show_design(value):
     return 1 if problems else 0
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
 def check_design_names(value):
     """--check-design-names DESIGN: reads each name in the design's Depends On Designs from the plans folders as they
     stand, writing no file, so a misspelled name is seen before --free-design writes anything. It reports each named
@@ -257,20 +257,20 @@ def check_design_names(value):
     print("%d problem%s\n" % (len(problems), "" if len(problems) == 1 else "s"))
     return 1 if problems else 0
 
-# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
+# @canon-spec: specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
 # the state each of these entries records the design moving into
 STATUS_ENTERED = {"entered": "in-progress", "plan-approval": "approved", "apply": "applying"}
 
 
-# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
+# @canon-spec: specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
 def with_status(text, status):
     """-> this design's text, its header's Status written as this state."""
     return re.sub(r"^(\*\*Status:\*\*[ \t]*)[\w-]+", lambda m: m.group(1) + status, text, count=1, flags=re.M)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def free_design(value):
     """--free-design DESIGN: release the named design from finished or gone dependencies.
     Apply the status and log changes specified by Freeing a Design to that design alone.

@@ -16,7 +16,7 @@ def _reach_from(graph, start):
 
 # ---------------------------------------------------------------- DAG
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 # a dependency waited for however it ended, `{task} ended`; the one copy of the form, which a task's name never ends in
 ENDED = " ended"
 
@@ -42,7 +42,7 @@ def _leaves(work):
     return {f.strip() for f in m.group(1).split(",") if f.strip()} if m else None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 def _dag(r, line, name, fields, tables, found, facts=None):
     """A DAG, what one file decides: the names, the dependencies, the cycles, the guards, the timeouts and
     the tolerated cells; the works, what the tasks give and read, and the Runs When are dag_findings', across files."""

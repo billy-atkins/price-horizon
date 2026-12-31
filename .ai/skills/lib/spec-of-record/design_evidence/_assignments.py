@@ -13,8 +13,8 @@ import posixpath
 import re
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def owed_obligations(obligations, owed, placed=frozenset(), wholes=frozenset(), spans=None):
     """-> the obligations an applied self-review or a pass owes of an audit's: each whole-file obligation becoming the
     owed units its file holds; a section, a keyed part or a state kept where it is an owed unit or holds one, or is a
@@ -73,7 +73,7 @@ def owed_obligations(obligations, owed, placed=frozenset(), wholes=frozenset(), 
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def owed_script_comparisons(comparisons, owed):
     """-> the fixture-to-test comparisons, each `FIXTURE-FILE [Fixture: KEY] -> TEST-ID`, an applied self-review or a
     pass owes: those whose fixture is an owed unit, its keyed part, or whose test is, the test's code unit
@@ -90,8 +90,8 @@ def owed_script_comparisons(comparisons, owed):
     return kept
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def impact_matches(queries, files, ctx):
     """Replay unrestricted searches once per run. Match identifiers use the search's place addresses."""
     targets, due = set(), set()
@@ -111,7 +111,7 @@ def impact_matches(queries, files, ctx):
     return due
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation
 def checks_without_cases(cases, results):
     """-> a line for each check holding no test case, with what its prescribed reading gave. `cases` maps a check to its
     cases' identities, and `results` a check to the result of each of its judgments, None where one has none."""
@@ -134,8 +134,8 @@ def code_checks_without_cases(report_path):
         return []
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Case Result
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Case Result
 def collected_script_cases(root, report_path, reading_scope=None):
     """Collect the script case associations and the fixture-to-reader comparisons on this revision."""
     import external_references
@@ -168,7 +168,7 @@ def collected_script_cases(root, report_path, reading_scope=None):
     return cases, comparisons, None
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
 def covers_the_tests(root, scope):
     """Whether a run's sub-scopes cover the tests: one of them a sub-scope the tree places a set of tests in."""
     return bool(set(scope).intersection(spec_text.scope_tree(root).tests_sub_scopes()))
@@ -187,7 +187,7 @@ def scoped_script_cases(root, report_path, scope):
         return {}, set(), None
     return collected_script_cases(root, report_path, None if full else scope)
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against
 # the folder beside a code run's report holding the files its Revision is taken over, and the file in such a
 # folder naming that Revision, by which a later run tells which files still stand as that run read them
 KEPT, KEPT_REVISION = ".files", ".revision"

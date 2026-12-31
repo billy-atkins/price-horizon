@@ -9,7 +9,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 def diagram_findings(r, body, text_of, known, lineage, found):
     """Each diagram's form, its Caption and Sources a block of fields read through the
     one reader, and its sources referring to it back."""
@@ -101,7 +101,7 @@ def layer_of(rel):
     return "project" if rel == "AGENTS.md" else None
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 def direction(src_layer, path, rel, line, found, section=True):
     """A reference never points down a layer except from the agents layer: the specs' entry point and
     their architecture file; application and methodology never refer to each other in either direction, but for a Construct
@@ -123,7 +123,7 @@ def direction(src_layer, path, rel, line, found, section=True):
                       rel, line, f"{src_layer} refers to {dst_layer}: {path}"))
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 def mapping_rule_findings(scope):
     """The script's copy of the kinds of a departure's reason, held to the mapping's Departs For row; and each sentence
     of a methodology file naming a departure from a registered standard, in running text or in a table's cell, cites

@@ -67,7 +67,7 @@ def stamped(monkeypatch, root, skill="design-specs"):
     return code, (root / report_at).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("skill", ["design-specs", "implement-specs"])
@@ -85,7 +85,7 @@ def test_report_is_stamped_where_the_tests_pass_their_output_and_the_works_in_it
     assert text.index("$ --check-changed-files") < text.index("$ --check-tests") < text.index("## Settlement")
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -102,7 +102,7 @@ def test_report_stamped_again_reuses_each_pass_of_the_run_before(fixtures, work,
     assert not (root / TEST_RUN / "report.xml").exists()
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -120,7 +120,7 @@ def test_report_is_not_stamped_where_a_test_fails_the_tests_result_in_it(fixture
     assert (root / DESIGN).read_bytes() == before
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -134,7 +134,7 @@ def test_report_is_not_stamped_where_a_check_made_with_the_run_reports(fixtures,
     assert SELF + ": the action --show-guide of guide is held by no test where it reports" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -204,7 +204,7 @@ def test_report_checked_apart_runs_no_test_and_writes_nothing(fixtures, work, mo
     assert {p: b for p, b in held(root).items() if not p.startswith(SEARCH_INDEX)} == before
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")

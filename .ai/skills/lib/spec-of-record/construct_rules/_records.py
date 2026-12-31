@@ -4,8 +4,8 @@ import modeling
 from . import _conventions as constructs_conventions
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _record_type(r, line, fields, tables, found):
     """A record type's tables, a table of its section fields where it declares any, then
     its table of record fields, each row a field named once, its Default Value empty where it is required,
@@ -84,9 +84,9 @@ def extends(fields):
     return values.get("Extends", "none") != "none"
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 def _paragraphs(r, lines, line, fields, found):
     """A field whose value is a list holds its key on a line of its own and its items beneath, an Algorithm's Inputs or
     Output alone writing `none` on the key's line; and a Default Output written as a list holds two items or more."""
@@ -101,12 +101,12 @@ def _paragraphs(r, lines, line, fields, found):
             found.append((modeling.RULE + " § Decision Table", r, ln, "a Default Output written beneath its key with fewer than two items"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 def _fields(r, line, name, fields, found):
     allowed = modeling.OWN_FIELDS.get(name, ())
     keys = [k for _, k, _ in fields]

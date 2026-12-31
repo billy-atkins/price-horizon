@@ -11,7 +11,7 @@ import re
 import tempfile
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 def receipt_outcomes(receipt, revision):
     """-> {case: its outcome} as a runner's XML result or an eval's graded trial gives it, or {} where the file cannot be
     read in its form or names another revision than the one given."""
@@ -32,8 +32,8 @@ def receipt_outcomes(receipt, revision):
             and grade.get("status") in ("passed", "failed")}
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=(), root=None):
     """-> the gaps in an audit report's Case Results: each assigned case needs a completed result borne out by its
     evidence. An outcome of the audited revision is borne out by a result naming that revision. A pass reused from an
@@ -107,7 +107,7 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
     return gaps
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def audit_run(root, design, run):
     """Resolve the settled report from the entry's own sequence and directory."""
     triage = design_evidence.report_file(design, run.kind, run.triage)
@@ -122,7 +122,7 @@ def audit_run(root, design, run):
         return None, [str(error)]
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def assignment_scope_problems(path, requested, targeted=False):
     """At hand-back compare the recorded scope, leaving evidence completeness and currency to the gate."""
     assignment = path.with_suffix(".assignment.json")
@@ -142,7 +142,7 @@ def assignment_scope_problems(path, requested, targeted=False):
     return []
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def incomplete_code_report(path):
     """-> what a code audit's report lacks of a completed audit's: one of its parts, or a Check Evidence Record of a
     judgment its inventory owes. The report prepared with the assignment holds its starting inventory alone. Whether
@@ -161,7 +161,7 @@ def incomplete_code_report(path):
     return ["the code audit's report is not complete: it holds no Check Evidence Record of " + ", ".join(unanswered)] if unanswered else []
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def audit_types(root, text):
     tree = spec_text.scope_tree(root)
     changed = {s for p in design_evidence.design_changes(root, text) if not design_evidence.is_working_file(p)

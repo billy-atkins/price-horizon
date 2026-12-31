@@ -11,7 +11,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def form_template_findings(scope):
     """Each form template, the core canon's and the skills', a file whose name ends
     `-form-template`, cites in its first placeholder a section holding a table of its form's parts; each heading it lays
@@ -80,7 +80,7 @@ def form_template_findings(scope):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
     """Each Script Check record standing in the specs, a record in a fenced block aside, cited by a canon-spec
     annotation in the scripts of a skill its Carried Out By names, or in the code the skills share."""
@@ -111,7 +111,7 @@ def script_check_carried_out_findings(scope):
     return out
 
 
-# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
+# @canon-spec: specs/methodology/skills/registered-skills.md § Registered Skills
 def registry_findings(scope):
     """The skills registry: it names each skill it registers, and each registered skill has its skill file; a missing
     or empty registry is a finding, never an empty scope."""
@@ -120,7 +120,7 @@ def registry_findings(scope):
                     for n in names if not (scope.root / ".ai/skills" / n / "SKILL.md").exists()]
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_findings(scope):
     """The scopes of the Scopes records, each with its parent, are the ones the script holds, and so are the working
     files the table of working files names, the working-files scope's paths, so a difference is reported for the
@@ -151,7 +151,7 @@ def scope_findings(scope):
     return found
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
 def scope_tree_findings(scope):
     """The scope's tree names exactly the methodology's files and folders, each folder alone, and every path it names
     exists."""
@@ -195,7 +195,7 @@ def scope_tree_findings(scope):
 AUTHORING_HOME, AUTHORING_SECTION = record_checks.AUTHORING.split(" § ")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def front_matter_limits():
     """-> ({a front matter field: the most characters it may hold}, a finding for each field given no number), read
     from the canon beside the script's own code."""

@@ -63,7 +63,7 @@ def symbolic(cell):
     return any(t[0] in ("sym", "eqv") for t in cell[1])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 def matches(cell, x, absent=False):
     """-> whether a value, or an absent one, meets a cell. `absent` says whether the column's values hold an absent one,
     which `-` then meets. A test against a fact whose value is not given is no hit, so a check reading what a cell
@@ -117,18 +117,18 @@ def _points(*cells):
     return sorted(words) + ["\x00a value no cell names"] + tail
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def overlap(a, b):
     """Whether one case can match both cells; a cell testing against a fact is set aside, never overlapping."""
     if symbolic(a) or symbolic(b):
         return False
     return any(matches(a, x) and matches(b, x) for x in _points(a, b))
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 FORM_OPENING = re.compile(r'not\(|[<>=!\[\]\("@{]|-$|(?:date and time|date|time|duration)\(')
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 def outside(cell, dom):
     """Whether a cell names a value its column's Input Values do not hold, one of another kind among them, or matches none
     they hold."""
@@ -194,7 +194,7 @@ def construct_named(value):
         return value.strip(), ""
     return c.lineage[1], c.file or None
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 # the fields opening a table, in their order: its name, its key, its required columns and the root's Why last among
 # them, so a Why line keeps what the lines before it opened
 TABLE_OPENERS = ("Table Name", "Reference Key", "Required", "Why")

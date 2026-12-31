@@ -14,14 +14,14 @@ import reading
 import subprocess
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def revision_paths(root):
     """-> the files a Revision is taken over: the operative and fixture files."""
     import search
     return sorted(set(search.listed(root, root)) | set(search.listed(root, root, spec_text.FIXTURE)))
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def evidence_revision(root):
     """Identify the files under review, including the fixture files an audit can select."""
     return revision_digest(root, revision_paths(root))
@@ -62,8 +62,8 @@ def revision_digest(root, paths):
         raise OSError("cannot read the required revision files:\n" + "\n".join(failures))
     return digest.hexdigest()
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
-# @canon-spec specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+# @canon-spec: specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks
 # the column of the reading audits' table naming the scopes each reads
 READS = "Reads"
 
@@ -85,7 +85,7 @@ def covered_scopes(tree, scope):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
 def prescribed_readings(root, scope, require_catalog=False):
     """The methodology supplies the applicable check names independently of a reader's results: each reading audit
     whose Reads names a scope the run or the selection covers, the code's where it covers code."""
@@ -139,7 +139,7 @@ def resting_on_nothing(text):
     return out
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def scoped_evidence_sources(root, scope, citation_sources=None):
     """The routed file universe and caller comparisons, from the project search over the audited tree."""
     import search
@@ -216,8 +216,8 @@ def unique_evidence_fields(pairs):
     return fields
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def instructions_reached(root, items):
     """-> the units and pairs a check reads, the project's root instructions giving way to each unit of the part Spec of
     Record adds to them, and a passage of theirs kept only where it stands in that part."""
@@ -237,9 +237,9 @@ def instructions_reached(root, items):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def independent_readings(root, scope, owed=None, *, selection=None, previous=None):
     """Scope membership and reference comparisons never come from a submitted report. With `owed` given, for an
     applied self-review or a pass, every reading owes of its audit's obligations those owed_obligations keeps for
@@ -255,7 +255,7 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
     import search
     tree = spec_text.scope_tree(root)
     full_run = bool(set(scope).intersection(tree.leaves()))
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
     shared_code = library_inputs.SHARED_CODE
     of_skills = tuple(".ai/skills/%s/" % name for name in spec_text.skill_dirs(root) if name != library_inputs.DIRECTORY)
     is_text = lambda p: p.endswith(".md") and not p.startswith(spec_text.TESTS + "/")

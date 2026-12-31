@@ -25,7 +25,7 @@ def scope_files(root):
                   and (not p.startswith("specs/") or p in walked))
 
 
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def show_reach(value):
     """--show-reach DESIGN: each line of an operative file holding a retired phrase in whatever form it takes, those
     outside the steps' bound marked, and each such line of a fixture file within that bound, found by the search the skills
@@ -52,7 +52,7 @@ def show_reach(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def check_retired_wording(value):
     """--check-retired-wording DESIGN: each line of the operative files within the steps' bound, the operative files
     created under a directory a step's What names among them, and of each fixture file within that bound, holding a
@@ -78,7 +78,7 @@ def check_retired_wording(value):
     return design_citation_file.report("check-retired-wording " + design.stem, problems)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
 def check_changed_files(value):
     """--check-changed-files DESIGN: each file changed against the last commit, a new untracked one among them,
     outside the working files and the steps' bound, a file created under a directory a step's What names within it, a

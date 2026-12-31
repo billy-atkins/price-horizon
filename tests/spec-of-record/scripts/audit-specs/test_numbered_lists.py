@@ -5,7 +5,7 @@ import pytest
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts
+# @canon-spec: specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-numbered-lists.md", "lists-without-numbers")
@@ -13,7 +13,7 @@ def test_lists_without_numbers_pass(fixtures):
     assert spec_checks.numbered_findings("specs/bakery.md", fixtures["lists-without-numbers"]) == []
 
 
-# @canon-spec specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts
+# @canon-spec: specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [

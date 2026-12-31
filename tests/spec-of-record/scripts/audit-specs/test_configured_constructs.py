@@ -13,7 +13,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-held-in.md", "bed-waterings-held-as-data")
@@ -21,7 +21,7 @@ def test_a_held_in_naming_a_list_of_the_tables_rows_passes(fixtures):
     assert findings(fixtures, "bed-waterings-held-as-data") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [

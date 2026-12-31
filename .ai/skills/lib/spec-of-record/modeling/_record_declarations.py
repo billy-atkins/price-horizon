@@ -25,9 +25,9 @@ _TEXT_OF = {}
 SET_UP_FROM = [None]
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 def form_field_keys():
     """Map each field key to its block kind using modeling_declarations.FIELD_TABLE so drafts can rebuild the map."""
     return {"Kind": "environment",
@@ -37,7 +37,7 @@ FIELD_KEYS = form_field_keys()
 # the keys the forms give before any record type is read, which each reading of the declared types starts again from
 FORM_FIELD_KEYS = dict(FIELD_KEYS)
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # a Spec of Record address's `Key: value`, its key a field label, the construct module's one copy of the form, or a column headed in
 # backticks, or a table's name and its key's, joined by a dot, where its construct has more than one keyed table
 _LEVEL = rf'(?:{modeling_fields.LABEL}(?: {modeling_fields.LABEL})*|`[^`.]+`)'
@@ -49,7 +49,7 @@ def block_path(r, start):
     return f"{r}#L{start + 1}"
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates
+# @canon-spec: specs/methodology/scope/form-templates.md § Form Templates
 def is_form_template(r):
     """Whether file `r` is a form template, a skill's or the core canon's, told by its name ending `-form-template`
     wherever it sits."""
@@ -94,7 +94,7 @@ def _raw_type(r, line, fields, tables, lineage, reach):
             "abstract": values.get("Modifier", "none").strip() == "Abstract"}
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _resolve_types(raw, out, report=True, resolved=()):
     """Each type's chain of bases read once, its fields and its Reference Key its own or its base's, and each field
     holding records resolved to the type it cites; -> {plural: spec}, the problems appended to out where reported.
@@ -160,7 +160,7 @@ def _resolve_types(raw, out, report=True, resolved=()):
     return done
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _self_holding_findings(types):
     """A type holding itself through fields whose Required is true,
     its own or through other types' in turn, each citing a record type's definition, since no record could end its

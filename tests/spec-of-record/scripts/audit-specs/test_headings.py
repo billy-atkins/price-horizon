@@ -5,7 +5,7 @@ import pytest
 from audit_set import messages, spec_checks
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
+# @canon-spec: specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-headings.md", "headings-titled-plainly")
@@ -13,7 +13,7 @@ def test_headings_titled_plainly_pass(fixtures):
     assert spec_checks.heading_findings("specs/harbor.md", fixtures["headings-titled-plainly"]) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
+# @canon-spec: specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [

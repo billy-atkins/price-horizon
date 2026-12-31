@@ -13,7 +13,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-part-identifiers.md", "watering-need-named-and-cited")
@@ -21,7 +21,7 @@ def test_a_name_column_a_citation_names_a_row_by_passes(fixtures):
     assert findings(fixtures, "watering-need-named-and-cited") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [

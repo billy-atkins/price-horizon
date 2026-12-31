@@ -68,7 +68,7 @@ def test_one_checks_judgments_over_a_file_stay_in_one_share_where_it_holds_them(
     assert [keys([share]) for share in shares] == [[KEY + RULE], [KEY + NEAP, KEY + SPRING]]
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS, "tide-guide-neaps-changed")
@@ -139,7 +139,7 @@ def test_a_share_no_reader_answered_stays_in_its_pass(work, fixtures):
     assert run.join() == [] and run.data["ended"] and run.data["unanswered"] == {}
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -151,7 +151,7 @@ def test_an_answer_is_kept_and_a_later_run_owes_nothing_while_its_text_stands(wo
     assert shares == [] and later.owed() == []
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--pack-shares", "--join-answers")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")
@@ -164,7 +164,7 @@ def test_a_run_started_again_takes_no_kept_answer_as_good(work, fixtures):
     assert keys(shares) == sorted(afresh.data["judgments"])
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads(*READS)
@@ -185,7 +185,7 @@ def test_an_answer_is_good_no_longer_once_its_unit_its_method_or_its_enforced_ru
     assert keys(shares) == sorted(KEY + unit for unit in owed)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -199,7 +199,7 @@ def test_a_search_given_as_pairs_leaves_its_check_unanswered(work, fixtures):
     assert any("each search must be an object" in reason for reason in run.data["refused"])
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -214,7 +214,7 @@ def test_a_satisfied_line_with_an_uppercase_key_credits_no_judgment(work, fixtur
     assert any("keys must be lowercase" in reason for reason in run.data["refused"])
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -230,7 +230,7 @@ def test_a_line_outside_the_answers_form_is_refused_and_its_judgment_left_owed(w
     assert "refused line 4" in run.data["unanswered"][rejected]["why"]
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "reader-answers-in-their-form")
 @pytest.mark.reads(*READS)
@@ -248,7 +248,7 @@ def test_a_report_counts_the_answers_refused(work, fixtures):
         assert f"line {n}: " in reason and reason.split(": ", 1)[1] and reason in report
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--join-answers", "audit-report-accounts-for-every-judgment")
 @pytest.mark.reads(*READS)
@@ -273,7 +273,7 @@ def test_quoted_fences_do_not_move_findings_between_sections(work, fixtures, mon
     assert "observation-1" in design_evidence.section(report, "Review Observations")
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--join-answers", "audit-report-accounts-for-every-judgment")
 @pytest.mark.reads(*READS)
@@ -290,7 +290,7 @@ def test_a_report_holds_each_finding_and_each_observation_as_a_record(work, fixt
     assert "  - **Finding:** observation-1 \\\n    **Verdict:** review observation \\\n    **Description:** The guide never names the harbor. \\\n" in observed
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads("audit-run.md", "tide-reading-checks", "tide-style-method", "tide-limits", "tide-style", "tide-guide")
@@ -308,7 +308,7 @@ def test_no_answer_over_a_file_is_kept_while_a_candidate_of_it_stands_unanswered
     assert all("a candidate of its file stands unanswered" in left["why"] for left in run.data["unanswered"].values())
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks", "tide-style-method", "tide-limits", "tide-style", "tide-guide")
@@ -323,7 +323,7 @@ def test_a_candidate_declined_with_its_reason_is_answered_and_the_report_holds_i
     assert text in declined and "The count restates no list." in declined
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "audit-report-accounts-for-every-judgment")
 @pytest.mark.reads(*READS)

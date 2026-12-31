@@ -24,7 +24,7 @@ def refactor_and_refine_lines(text):
             if ln.text.strip() and ln.number not in fences and not re.fullmatch(r"[|:\- ]+", ln.text.strip())]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def show_refactor_and_refine_of_existing_specs(baseline):
     """What a Refactor and Refine cycle changed since its baseline commit, for a reader to trace:
     every line of six words or more now repeated more often than at the baseline, every line now

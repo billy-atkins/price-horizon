@@ -11,16 +11,16 @@ import design_evidence
 import search
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 # what a comparison's unit is read with: a changed source's earlier text, and the text a unit's own change replaced
 EARLIER, REPLACED = "its text at the revision ", "the text its change replaced, at the revision "
 DEPENDING = ", for the passages depending on it"  # closes the place of the comparison of a section referred to, apart from a rule's
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 READERS = "the tests reading it"  # what a fixture is read with: every test reading it, in the one judgment
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def companion_kind(place):
     """Only a source companion names a current passage directly."""
     if not place:
@@ -197,7 +197,7 @@ def select_script(texts, unit, passages, revision):
     return ScriptReading(*selected, tuple(sorted(entries)))
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
 def fixture_lines(rows):
     """Keep each source address and give repeated lines a key at their first occurrence."""
     if any("⟦" in line for _, line in rows):
@@ -219,7 +219,7 @@ def fixture_lines(rows):
     return result
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Script References
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Script References
 def script_reading(texts, unit, place):
     if not place or place == READERS:
         return None
@@ -239,7 +239,7 @@ def script_reading(texts, unit, place):
     return texts.script_readings[key]
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
 def comparison(texts, check, unit, place, revision, role):
     """Select change evidence once per comparison, independently of its placement in a share."""
     identity = check, unit, place
@@ -272,7 +272,7 @@ KEY_TITLE = "Repeated citations in this file, with their exact wording and desti
 CITATION = re.compile(r"\[`([^`\n]+)`\]\([^()\n]+\)")
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
 def citation_key(lines):
     """Keep the heading in place and give each repeated full citation once in its source file."""
     if any("⟦" in line or "⟧" in line for line in lines):

@@ -9,7 +9,7 @@ pytestmark = [pytest.mark.reads("audit-scope-tree.md", "index-of-a-bakery-method
 BAKERY = {"index-of-a-bakery-methodology": "specs/methodology/index.md", "bakery-loaves": "specs/methodology/loaves.md"}
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-scope-tree.md", "bakery-loaves", "bakery-scope-drawn-whole")
@@ -18,7 +18,7 @@ def test_a_tree_drawing_the_methodology_as_it_stands_passes(fixtures):
     assert spec_checks.scope_tree_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("tree, left_out, message", [

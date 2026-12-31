@@ -42,7 +42,7 @@ def part_names(texts, path):
     return out
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def stack_context(root, edits):
     """Keep current stack passages and earlier definitions, including tasks defined by a different choice."""
     current = search.stack_sources(root)
@@ -62,12 +62,12 @@ def stack_context(root, edits):
     return {"passages": sorted(passages), "missing": missing, "lost": lost}, list(passages.values()) != list(earlier.values())
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 class Selection:
     """Classify by the citing passage for a citation, by the subject for every other judgment."""
 
     def __init__(self, root, depth=None, include=(), all_options=False, targeted=False):
-        # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+        # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
         file = spec_text.own_files() / audit_inputs.READING_UNITS
         body = spec_text.audit_read(file.read_text, encoding="utf-8")
         tables = [({key: value for _, key, value in fields}, table)
@@ -78,7 +78,7 @@ class Selection:
         values, table = tables[0]
         conditions = [name.strip() for name in values["Conditions"].split(",")]
         rows = [dict(zip(table["header"], cells)) for _, cells in table["rows"]]
-        # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+        # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
         self.table = {}
         for check in (audit_inputs.RULE_LIVES, audit_inputs.HOME_HOLDS, audit_inputs.SKILL_FORM, audit_inputs.SUMMARIES, audit_inputs.INDEX_DESCRIPTIONS, "another"):
             choices = {}
@@ -131,7 +131,7 @@ class Selection:
                 "excluded": self.excluded}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
 def changed_check_owners(edits):
     """Select coverage on a group or reference edit without declaring the owner's own text rewritten."""
     affected = set()
@@ -150,7 +150,7 @@ def changed_check_owners(edits):
     return affected
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 @audit_inputs.measured
 def judgments(root, texts, scope, base=None, comparisons=(), selection=None, support=(), repairs=()):
     """-> ({key: (check, unit, place)}, the revision the list is taken over, the scope, {a section's comparison:
@@ -231,7 +231,7 @@ def judgments(root, texts, scope, base=None, comparisons=(), selection=None, sup
             return wrote_row(file)
         return hit(side)
 
-    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
+    # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
     @lru_cache(maxsize=None)
     def file_reading(added_file, complete, whole_effect, companion):
         table = design_evidence.draft_decision_table("What a Targeted Audit of the Specs Lists", design_evidence.UNIT_HOME, 6)

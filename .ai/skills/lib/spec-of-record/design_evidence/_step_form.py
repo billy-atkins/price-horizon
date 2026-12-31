@@ -16,7 +16,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
+# @canon-spec: specs/methodology/working-files/design-goal.md § Design Goal
 def check_goals(body):
     """-> problems with a Design Goals section: `Not yet stated.`, or a Records field and each record its type's
     fields in order, its Name a slug, no two sharing a Name."""
@@ -98,7 +98,7 @@ def read_steps(text):
     return steps
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def step_drafts(values, at):
     """-> each record a step's Drafts field holds, read through the one reader, {"place", "path", "lineage", "selector",
     "operation", "info", "text", "line", "lines", "place_line"}: its Place's one Spec of Record address, the file it names, the
@@ -122,7 +122,7 @@ def step_drafts(values, at):
     return out
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
 def objective_constructs(objective, text):
     """-> the 1-based lines of the design opening each construct or table a step Objective holds, which it holds none
     of: a **Construct:** field, or a table's first line."""
@@ -134,8 +134,8 @@ def objective_constructs(objective, text):
             if (key(n) and key(n)["key"] == "Construct") or (table(n) and (k == 0 or not table(own[k - 1])))]
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def check_steps(body, text=None):
     """-> problems with a Design Plan Steps section: `Not yet drafted.`, or a Records field and each record its type's
     fields in order, each it requires among them, Objectives a list of Step Objective records and the last field, its
@@ -209,7 +209,7 @@ def check_steps(body, text=None):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def draft_record_problems(name, field):
     """-> problems with a step's Drafts field: a list of Design Plan Step Draft records, each its type's fields in
     order, each it requires among them, its Place one Spec of Record address used once among its step's Drafts, and its Snippet one
@@ -260,7 +260,7 @@ def binding_type():
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), kinds, problems
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding
 def name_history(text, plan):
     """Read each record's succession of names. Check ownership at every change of name."""
     history = collections.defaultdict(list)

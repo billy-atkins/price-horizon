@@ -8,7 +8,7 @@ from audit_set import scope, spec_checks
 GLOSSARY = "specs/methodology/glossary/glossary.md"
 
 
-# @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+# @canon-spec: specs/methodology/glossary/writing-an-entry.md § Writing an Entry
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-glossary.md", "bakery-glossary")
@@ -16,7 +16,7 @@ def test_a_glossary_in_its_form_passes(fixtures):
     assert spec_checks.glossary_findings(scope(fixtures, {"bakery-glossary": GLOSSARY})) == []
 
 
-# @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+# @canon-spec: specs/methodology/glossary/writing-an-entry.md § Writing an Entry
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -49,7 +49,7 @@ def test_a_glossary_out_of_its_form_is_reported(fixtures, key, found):
     assert [(f[2], f[3]) for f in spec_checks.glossary_findings(scope(fixtures, placed))] == found
 
 
-# @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+# @canon-spec: specs/methodology/glossary/writing-an-entry.md § Writing an Entry
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-glossary.md", "bakery-glossary-with-a-slash-in-a-code-span")

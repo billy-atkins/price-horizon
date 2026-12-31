@@ -15,7 +15,7 @@ def openings(fixtures, key, path):
     return [(line, message) for rule, at, line, message in found if rule == spec_checks.EXAMPLE_OPENING and at == path]
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
+# @canon-spec: specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-worked-examples.md", "loaves-naming-the-sourdough-examples", "methodology-index-of-loaves", "sourdough-starter-example")
@@ -24,7 +24,7 @@ def test_examples_named_and_standing_pass(fixtures):
     assert spec_checks.example_pointer_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
+# @canon-spec: specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("added, reported", [
@@ -46,8 +46,8 @@ def test_an_example_named_and_not_standing_or_standing_and_not_named_is_reported
     assert [(path, line, message) for _, path, line, message in found] == reported
 
 
-# @canon-spec specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
-# @canon-spec specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
+# @canon-spec: specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
+# @canon-spec: specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -64,7 +64,7 @@ def test_introduced_case_stays_citable(fixtures, key, path):
     assert found == []
 
 
-# @canon-spec specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
+# @canon-spec: specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, reported", [
@@ -85,7 +85,7 @@ def test_faulty_case_opening_is_reported(fixtures, key, reported):
     assert openings(fixtures, key, "specs/AGENTS.md") == reported
 
 
-# @canon-spec specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
+# @canon-spec: specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, cited", [
@@ -102,7 +102,7 @@ def test_a_citation_reaching_no_dedicated_case_section_is_reported(fixtures, key
         ("specs/AGENTS.md", 5, "example reference does not reach a dedicated case section: " + cited)]
 
 
-# @canon-spec specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
+# @canon-spec: specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, reported", [
@@ -121,7 +121,7 @@ def test_standalone_opening_is_checked_without_a_caller(fixtures, key, reported)
     assert openings(fixtures, key, STARTER) == [reported]
 
 
-# @canon-spec specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
+# @canon-spec: specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-worked-examples.md", "starter-nested-instead-of-specimen")

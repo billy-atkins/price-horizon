@@ -4,7 +4,7 @@ import design_evidence
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def not_stated(body):
     """-> whether a frame part reads `Not yet stated.`."""
     if body is None:
@@ -13,7 +13,7 @@ def not_stated(body):
     return b == design_evidence.NOT_YET_STATED or scope_holding_sub_scopes_alone(b)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def scope_holding_sub_scopes_alone(b):
     """-> whether a frame's Scope written before research searched every operative file reads `Not yet stated.` with its
     Search Sub-scopes field alone after it, which is read as not yet stated."""

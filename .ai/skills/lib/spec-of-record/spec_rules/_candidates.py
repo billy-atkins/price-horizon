@@ -11,7 +11,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def skill_findings(scope):
     """Each registered skill's form: its skill file's front matter, its Workflow section, and its entry-point script."""
     root = scope.root
@@ -63,7 +63,7 @@ DIRECTION = re.compile(
     re.I)
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
+# @canon-spec: specs/methodology/spec-style/markdown.md § Literal Text
 def _span_fits(match):
     """Only backticks in selected key values can widen a Spec of Record address's delimiter."""
     held = match.group(1)
@@ -80,7 +80,7 @@ def _span_fits(match):
     return bool(runs) and delimiter == max(runs) + 1
 
 
-# @canon-spec specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]
+# @canon-spec: specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]
 def added_section_findings(scope):
     """The project's root instructions, in a project holding the specs' entry point, hold the section Spec of Record adds."""
     text = scope.text_of.get(source_text.ROOT_INSTRUCTIONS)

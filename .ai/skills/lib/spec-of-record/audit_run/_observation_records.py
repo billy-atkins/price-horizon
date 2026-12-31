@@ -1,7 +1,7 @@
 """Observation records for audit run."""
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
 def observation_records(observations):
     """-> the lines of a report's Review Observations part: each observation a record in a Finding's form, keyed by its
     place in the run, or `none`."""

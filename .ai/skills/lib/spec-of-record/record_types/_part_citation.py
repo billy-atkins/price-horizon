@@ -7,8 +7,8 @@ import source_text
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def part_citation(sel, path, target, text_of, r, line, found):
     """A part's reference names one identifier
     of the construct its section declares, and a part of that construct holds it."""
@@ -53,8 +53,8 @@ def part_citation(sel, path, target, text_of, r, line, found):
         modeling.NAME_CITED.add((path, target))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def record_citation(sel, path, target, text_of, r, line, found):
     """A reference to a keyed part matches exactly one part. In a record section it names every identifying field of
     the section's type, in order, and matches one of the section's own items. In a file of the tests' fixtures it names

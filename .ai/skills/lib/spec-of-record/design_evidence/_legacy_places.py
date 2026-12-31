@@ -9,7 +9,7 @@ def findings_of(rep, s):
     return [f for f in rep["records"]["Findings"] if f.get("Finding") in keys]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def legacy_places(message):
     """-> whether a record check's message is one a Proposed Change's Places draws where written as a list of paths,
     as a report settled before a Changed Place was a record writes it."""

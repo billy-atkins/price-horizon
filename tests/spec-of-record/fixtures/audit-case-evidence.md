@@ -115,13 +115,13 @@
 
       ```python
       class TestArrival:
-          # @canon-spec specs/methodology/ferry.md § Script Checks [Name: arrival-time]
+          # @canon-spec: specs/methodology/ferry.md § Script Checks [Name: arrival-time]
           def test_time(self):
               pass
 
 
       class TestDeparture:
-          # @canon-spec specs/methodology/ferry.md § Script Checks [Name: departure-time]
+          # @canon-spec: specs/methodology/ferry.md § Script Checks [Name: departure-time]
           def test_time(self):
               pass
       ```

@@ -113,8 +113,8 @@ def test_a_required_input_must_be_read_even_with_a_saved_prepass(work, fixtures,
         audit_run.report_checks(root, [])
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reports

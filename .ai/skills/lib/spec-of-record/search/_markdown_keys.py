@@ -12,7 +12,7 @@ import functools
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def section_parts(rows):
     """-> (items, table rows) of a section's lines, [(line, text)], read once for every keyed part asked of it: each
     list item opening with a field, as (its place among the rows, its indentation, the field's key, its value), and
@@ -42,15 +42,15 @@ def section_parts(rows):
     return items, tabled
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def key_columns(value):
     """-> the columns a Reference Key field names."""
     return [search_models.squeeze(c) for c in re.split(r"[;,]", value) if search_models.squeeze(c)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def find_part(rows, key, parts=None):
     """-> (first line, last line) of the keyed part a key names within a section's lines, [(line, text)]: a record, by
     its identifying fields, or a table's row, by the columns its key names. Match each value as written with
@@ -92,7 +92,7 @@ def find_part(rows, key, parts=None):
     return None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 @functools.lru_cache(maxsize=1)
 def constructs_keys():
     """-> {construct: {key: its table's index, or None for every table}}, the Reference Key each construct's
@@ -105,7 +105,7 @@ def constructs_keys():
     return held
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def construct_tables(texts, fenced):
     """-> {line of a table's header: (the key its construct declares for it, its column's place) or None} for each
     table of each construct a file's live text declares, None where the table holds no column of a declared key."""
@@ -120,9 +120,9 @@ def construct_tables(texts, fenced):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def markdown_parts(texts, fenced, headings):
     """-> [(lineage, key, first line, last line)] for each keyed part a file's sections hold, as a Spec of Record address of the part
     writes its key: a record, by the field its item opens with, a row of a Basic Table declaring a Reference Key, by
@@ -185,7 +185,7 @@ def comment_annotations(lines):
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 def unit_covered(units, comments, lines, line):
     """-> the name of the unit an annotation on `line` covers: the function, method or class starting under it, comments,
     blank lines and the unit's own decorators passed over; or else the narrowest one it stands in; or else the file's own

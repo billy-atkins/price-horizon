@@ -32,7 +32,7 @@ import spec_checks  # noqa: E402
 from spec_text import canon_texts, skill_dirs, md_files, run_sub_scopes, scope_tree  # noqa: E402
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
 def in_sub_scopes(root, given):
     """-> a test of a path: whether it lies in one of the sub-scopes a run is given, as the tree of scopes places it for
     a run, the tree read once."""
@@ -40,7 +40,7 @@ def in_sub_scopes(root, given):
     return lambda path: any(s in tree.sub_scopes_of(path) for s in given)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def script_line_threshold():
     """Read the advisory threshold from the canon beside the script."""
     tables = record_types.basic_tables(canon_texts().get(AUTHORING_HOME, ""))
@@ -172,7 +172,7 @@ def told(run, shares):
     return int(bool(run.data["unanswered"]))
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Reader's Brief
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Reader's Brief
 def stream_guard(root, share):
     """Pin a single share to the checked runtime, code and delivery for this reader."""
     import runtime
@@ -255,7 +255,7 @@ def main(argv):
     parser.add_argument("--base", metavar="REVISION",
                         help="with --pack-shares, a targeted run, reading the change since REVISION, the revision the "
                              "design's change runs from")
-    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What an Audit Is Given
+    # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What an Audit Is Given
     parser.add_argument("--depth", choices=("standard", "deep"), help="current readings, standard by default")
     parser.add_argument("--include", nargs="+", action="extend", default=[],
                         help="Deep additions: architecture, citation-support, index-descriptions, repeated-rules, skill-scripts, tests-and-fixtures")

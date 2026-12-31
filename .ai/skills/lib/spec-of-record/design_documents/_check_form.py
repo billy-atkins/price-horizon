@@ -12,15 +12,15 @@ import layout
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
-# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
-# @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+# @canon-spec: specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/designs-version.md § The Design's Version
+# @canon-spec: specs/methodology/working-files/design-goal.md § Design Goal
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def check_form(design):
     """-> [(file name, problem)]: one design document against its form, its header by header_problems, its
     sections by sections_owed and its goals by goals_problems, the three the showing of a design reads too."""
@@ -101,7 +101,7 @@ def check_form(design):
     return [(name, p) for p in problems]
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def prose_goal_problems(frame, steps, held):
     """Check the enclosing design's prose. A Draft's references belong to the text it proposes."""
     prose = spec_text.strip_fences(frame + "\n" + steps)

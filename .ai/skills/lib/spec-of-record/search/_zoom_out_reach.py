@@ -15,8 +15,8 @@ from . import _tokens as search_tokens
 import re
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
-# @canon-spec specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec: specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording
 def zoom_out_reach(root, places, code=False, replaced=()):
     """-> {path: 1-based lines} the zoom-out reaches from `places`, {path: the 1-based lines a change wrote}.
     In Markdown it reaches:
@@ -192,7 +192,7 @@ def around_and_up(text, line):
     return lines, names
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 def citing_places(root):
     """-> [(the file a reference stands in, its 1-based line, the file it names, the heading path it names or "")] for
     each reference the operative files as they stand hold, found by the search the skills share, its search for every

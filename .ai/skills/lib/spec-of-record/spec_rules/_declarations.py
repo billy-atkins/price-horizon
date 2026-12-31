@@ -8,7 +8,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
+# @canon-spec: specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
 def example_pointer_findings(scope):
     """Each directory of the worked examples a section names exists, and each topic's directory, a subject's
     subdirectory, is named by a section of the canon outside the examples."""
@@ -35,7 +35,7 @@ EXAMPLE_OPENING = "spec-style/clear-prose.md § Clear Prose § Example Introduct
 EXAMPLE_REFERENCE = "scope/progressive-disclosure.md § Progressive Disclosure § Referring to a Worked Example"
 
 
-# @canon-spec specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
+# @canon-spec: specs/methodology/rule-checks/example-introduction.md § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 def example_openings(path, body, headings):
     """Return the addressable case sections and the findings at their openings."""
     found, cases = [], set()
@@ -94,7 +94,7 @@ def example_openings(path, body, headings):
     return cases, found
 
 
-# @canon-spec specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
+# @canon-spec: specs/methodology/rule-checks/referring-to-a-worked-example.md § Referring to a Worked Example § Script Checks [Name: example-citation-reaches-case]
 def example_citation_findings(scope):
     """Check case openings independently of references, then resolve each explicit example reference."""
     cases, references, found = {}, [], []

@@ -13,8 +13,8 @@ def under(base, root):
             yield path
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 def listed(tree, root, kind=source_text.OPERATIVE, *, explore=False):
     """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's:
     read from the paths the tree of scopes gives that kind, and, for the operative files, from the stack's code roots

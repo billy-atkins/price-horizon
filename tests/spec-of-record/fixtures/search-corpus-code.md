@@ -6,7 +6,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/target.md § Table
+      # @canon-spec: specs/target.md § Table
       LIMIT = 3
 
 
@@ -14,8 +14,8 @@
           pass
 
 
-      # @app-spec specs/target.md § Target
-      # @app-spec specs/target.md § Target § Child
+      # @app-spec: specs/target.md § Target
+      # @app-spec: specs/target.md § Target § Child
       class Ledger(Base):
           def post(self, entry):
               text = "Fake() and calls_in_a_string()"  # calls_in_a_comment()
@@ -43,7 +43,7 @@
 
       class Base {}
 
-      // @app-spec specs/target.md § Target
+      // @app-spec: specs/target.md § Target
       export class Ledger extends Base implements Auditable {
         post(entry: Entry): Receipt {
           const text = "new Fake() and callsInAString()"; // callsInAComment()
@@ -70,7 +70,7 @@
 
       class Base {}
 
-      // @app-spec specs/target.md § Target
+      // @app-spec: specs/target.md § Target
       export class Ledger extends Base implements Auditable {
         post(entry: Entry): Receipt {
           const text = "new Fake() and callsInAString()"; // callsInAComment()
@@ -95,7 +95,7 @@
 
       public class Base { }
 
-      // @app-spec specs/target.md § Target § Child
+      // @app-spec: specs/target.md § Target § Child
       public class Ledger : Base, IAuditable
       {
           public Receipt Post(Entry entry)
@@ -117,7 +117,7 @@
     **Snippet:**
 
       ```sql
-      -- @app-spec specs/target.md § Table
+      -- @app-spec: specs/target.md § Table
       create table ledger_entry (id integer primary key);
       ```
 
@@ -126,7 +126,7 @@
     **Snippet:**
 
       ```yaml
-      # @app-spec specs/target.md § Target
+      # @app-spec: specs/target.md § Target
       ledger:
         retries: 3
       ```
@@ -136,7 +136,7 @@
     **Snippet:**
 
       ```python
-      # @app-spec specs/application/product/bird.md § Target
+      # @app-spec: specs/application/product/bird.md § Target
       def bird():
           return "heron"
       ```
@@ -146,7 +146,7 @@
     **Snippet:**
 
       ```python
-      # @app-spec specs/application/product/bird.md § Target § Nest
+      # @app-spec: specs/application/product/bird.md § Target § Nest
       def nest():
           return "reeds"
       ```

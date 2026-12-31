@@ -21,7 +21,7 @@ def blank_line_findings(path, text, scope):
     return layout.findings(text, scope.blank_lines)
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 def names_a_place(citation):
     """-> whether a code span read as a Spec of Record address is one by its own form: it names a section, a Markdown file or a
     folder. Any other text holding a slash, as `read/write`, may be a Spec of Record address of a file or none."""
@@ -47,7 +47,7 @@ def technical_list(text):
     return out
 
 
-# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+# @canon-spec: specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def technical_specs_findings(path, text, scope):
     """A technical-specs list in a file's front matter stands only in a product spec, names only technical files that
     exist, and is sorted in plain character order."""
@@ -111,7 +111,7 @@ def construct_findings(scope):
     return list(scope.construct_found)
 
 
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 def index_findings(scope):
     """Every directory of the specifications has an index, naming each file and directory beside it and nothing
     that is not there."""
@@ -136,7 +136,7 @@ def citation_link_findings(scope):
     return [(checks_records.LINK_RULE, path, line, problem) for path, line, problem in citation_links.problems(scope)]
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 def image_findings(path, text):
     """No spec embeds an image: a diagram is checked in as source."""
     if not path.startswith("specs/"):
@@ -174,11 +174,11 @@ def workflow_citations(root):
                     cited.add((citation.file, target))
     return cited | shared_step_citations(root, {target for path, target in cited if path == SHARED_STEPS})
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills
 SHARED_STEPS = "specs/methodology/design-workflow/builders-steps.md"
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def shared_step_citations(root, due):
     """-> {(path, section)} the shared steps due cite, and those of each shared step they refer to in turn. A section's
     own text alone is its step, so citing the whole home takes none of the steps under it."""

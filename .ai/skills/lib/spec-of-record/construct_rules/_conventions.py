@@ -6,12 +6,12 @@ import source_text
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 DRAFT_CHECK = "working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Drafts]"
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def draft_conventions(home):
     """Read only the Role table owned by Fields in the projected definitions."""
     bindings, errors = {}, []
@@ -38,9 +38,9 @@ def draft_conventions(home):
     return bindings, errors
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 def field_role(path, owner, field):
     """Only these two declarations give a binary decision its Values and default."""
     if path == modeling.HOME:
@@ -50,12 +50,12 @@ def field_role(path, owner, field):
             return "Fact.May Be Absent"
     return None
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence
 OPENING_WORDS_HOME = ("specs/methodology/working-files/design-document/design-documents-checks.md",
                       "A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence")
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence
 def opening_words():
     """The words that open a condition for presence under a changed convention, the canon's own table read once; none
     where its section holds no such table, which run_checks reports."""
@@ -67,8 +67,8 @@ def opening_words():
 opening_words.held = set()
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def opening_word_findings():
     """Report a missing table at the same location used to read it."""
     if modeling.answers("Field.Required") == modeling.INSTALLED["Field.Required"] or opening_words():
@@ -78,8 +78,8 @@ def opening_word_findings():
     return [(DRAFT_CHECK, home, 1, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def valid_presence(marker):
     """Ordinary conditions use prose. Only a changed presence convention limits their openings, to the words the canon's
     table gives."""
@@ -98,8 +98,8 @@ def presence_error(marker):
     return f"invalid Required marker: {marker}, expected {pair} or a condition"
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def check_decisions(path, body, found):
     """Check the presence column of declarations, distinct from a table's Required list."""
     live = source_text.strip_fences(body)

@@ -9,7 +9,7 @@ import os
 import re
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
 def reached(root, found, at):
     """-> of what the scripts found in the files, each a tuple holding a path at the index given and its line next, those
     standing where the methodology's rules reach."""
@@ -17,7 +17,7 @@ def reached(root, found, at):
     lines = source_text.lines_reached(source_text.ROOT_INSTRUCTIONS, source_text.read(home)) if home.is_file() else range(0)
     return [one for one in found if one[at] != source_text.ROOT_INSTRUCTIONS or one[at + 1] in lines]
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § A File Serving Several Sub-scopes
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § A File Serving Several Sub-scopes
 # the conditions of the table placing a file serving several sub-scopes, and their values, a copy of the names the
 # table gives, compared with them as it is read
 THE_FILE, READ_FOR, DESIGN_SCOPE = "The file", "Read for", "The design's Scope"
@@ -25,12 +25,12 @@ OVERVIEW, TEST_SET_FILE, FIXTURE_FILE, TESTS_FILE = "an overview", "a test set's
 DESIGNS_CHANGE, A_RUN = "a design's change", "a run"
 SERVING_VALUES = {THE_FILE: (OVERVIEW, TEST_SET_FILE, FIXTURE_FILE, TESTS_FILE), READ_FOR: (DESIGNS_CHANGE, A_RUN)}
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 # where the sets of tests stand, each a folder of them holding its declaring file, which names its script's files by
 # these names; the marker naming the fixture files a test reads
 TEST_SETS, TEST_DECLARES, SET_FILE_NAMES, READS_MARKER = source_text.TESTS + "/scripts", "conftest.py", ("SCRIPT_FILES", "FORM_FILES"), "reads"
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 # the table of the working files the working-files scope names, by its column
 WORKING_FILES_HOME, WORKING_FILES_SECTION, WORKING_FILES_COLUMN = "specs/methodology/working-files/kinds-of-working-file.md", "Kinds of Working File", "File"
 
@@ -70,7 +70,7 @@ def canon_scope_home():
 canon_scope_home.held = {}
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_folder(scope):
     """-> the one folder the canon's Scopes records name on a scope, written with its closing slash, read from the tree's
     home beside the script, so a check reading whether a file lies in that folder holds no scope's path; a scope the
@@ -89,22 +89,22 @@ def canon_leaves():
     return [s for s, _, _ in scopes if s not in parents]
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
 def run_sub_scopes():
     """-> the sub-scopes an audit of the specs is given: the tree's leaves but `code`, the code audit's, and
     `working-files`, which no audit is given."""
     return [s for s in canon_leaves() if s not in (source_text.CODE, source_text.WORKING_FILES)]
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 # the script's copy of the working files the table of their home names, a directory's ending in a slash, held to that
 # table by the audit's check so a difference is reported for the user to review; the paths every skill writes to
 SCRATCH_SPACE = ".ai/tmp/"
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 WORKING_FILE_PATHS = (".ai/plans/", ".ai/follow-ups.md", SCRATCH_SPACE)
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def working_files_table(text):
     """-> the paths the table of working files names in the text of its home, a directory's ending in a slash, or
     None where the home holds no such table."""
@@ -168,7 +168,7 @@ def exclusion_patterns(entries):
     return re.compile("(?:" + "|".join(patterns) + ")(?:/|$)") if patterns else None
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 def excluded_path(path, entries):
     """A file and the descendants of an excluded directory have the same status, independent of file access."""
     pattern = exclusion_patterns(tuple(entries))

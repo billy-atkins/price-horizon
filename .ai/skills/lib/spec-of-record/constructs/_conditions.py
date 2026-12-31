@@ -8,7 +8,7 @@ import expressions
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def effect_findings(text_of, found, sections, strip_fences, citation, resolve):
     """An Effect cell cites the Algorithm or the Decision Table its transition runs, or
     is `none`. `citation` and `resolve` are the reference check's own."""
@@ -32,7 +32,7 @@ def effect_findings(text_of, found, sections, strip_fences, citation, resolve):
                     found.append((f"{modeling.RULE} § State Machine", r, ln, f"an Effect cell citing no Algorithm or Decision Table: {cell}"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def guard_value_findings(text_of, found, sections, strip_fences):
     """A guard testing a fact for a word, by `=`, `!=` or `in`, wherever FEEL's grammar puts
     it, tests one of the fact's Values, a quoted list or a closed set its Values cite; the fact is the one the machine's
@@ -54,7 +54,7 @@ def guard_value_findings(text_of, found, sections, strip_fences):
                         found.append((f"{modeling.RULE} § State Machine", r, ln, f"a guard testing {fact} for a value outside its Values: {word}"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def guard_fact_findings(text_of, found, sections, strip_fences):
     """Each fact an exclusive choice's guard names is one its machine's file declares or its Reads cites, or `exit`, and
     two facts it compares, in a test the checks read, are of one kind. A machine extending another names its base's facts
@@ -97,7 +97,7 @@ def guard_fact_findings(text_of, found, sections, strip_fences):
                                 found.append((f"{modeling.RULE} § State Machine", r, ln, f"a guard comparing a {kinds[fact]} fact with a {kinds[f]} one: {f}"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def recorded_in_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A Recorded In field names the fact the entity records its state in, a fact's name,
     a colon and the citation of the Facts record declaring it, whose Values, a quoted list or a closed set's citation

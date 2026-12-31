@@ -45,7 +45,7 @@ STARTED_BY = {"review": "--check-design", "approval": "--stamp-validation"}  # e
 VALIDATION_RUNNING = "a validation of this design is running"
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def unrecorded_attempts(design):
     """-> (whether another process is validating the design now, [what to say of each action that started a validation
     which ended before its entry was written]). A validation holds the turn while it runs, so an attempt standing while
@@ -66,7 +66,7 @@ def unrecorded_attempts(design):
     return False, [UNRECORDED_ATTEMPT % action for action in sorted({STARTED_BY.get(p, STARTED_BY["review"]) for p in purposes})]
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
 def plan_parts(text):
     """-> the design's parts in the order the canon gives a change to them, as [(label, kind, Name, [0-based
     lines])]: its goals; its frame, each case of its

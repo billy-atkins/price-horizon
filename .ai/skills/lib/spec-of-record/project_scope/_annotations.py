@@ -19,7 +19,7 @@ def rule_of(finding):
     return code_stack.STACK_RULE if finding[0] == "stack.md" else code_stack.RULE
 
 
-# @canon-spec specs/methodology/code.md § Citing the Specs From Code
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
 def check_annotations(root):
     stack = code_stack.code_roots(root)
     if stack is None:

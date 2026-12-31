@@ -5,14 +5,14 @@ from . import _tokens as expressions_tokens
 from . import _vocabulary as expressions_vocabulary
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 class _Parser:
     """A recursive descent over FEEL's tokens, giving each expression its kind: a name's its fact's, None where it
     cannot be told; each problem it can decide appended to `problems`."""
@@ -647,7 +647,7 @@ class _Parser:
         return None
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
 def check(text, facts, known=None, used=None):
     """A FEEL expression, and each fact it may name with its kind or None -> (its kind or None, [problem]); `known`,
     where given, tells whether a name no fact is named is one the caller knows."""
@@ -674,7 +674,7 @@ def called(text, facts):
         return set()
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 def check_tests(text, facts, value=None, known=None):
     """A cell's unary tests, the value they test of kind `value` -> [problem]."""
     try:

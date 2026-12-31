@@ -11,7 +11,7 @@ import spec_text
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def entry_fields(kind, fields, kinds, logged):
     """Return fields owed in schema order, taking the recorded form into account on replay."""
     held, keys = dict(fields), [k for k, _ in fields]
@@ -48,8 +48,8 @@ def entry_fields(kind, fields, kinds, logged):
     return [key for key in kinds[kind] if key not in left]
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def entry_problems(kind, fields, values, counts, kinds, logged=False):
     """-> problems with one log entry's kind and its fields beside Entry and Timestamp, [(field, value)]: a kind the
     table does not give, fields other than those entry_fields has it owe, in their order, and a value outside its
@@ -83,9 +83,9 @@ def entry_problems(kind, fields, values, counts, kinds, logged=False):
     return problems
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def check_log(body, finished=False):
     """-> problems with a Design Log Entries section: a Records field, and each entry its kind's fields, its Entry
     its kind and its count among its kind from 1 in the order the entries stand, and its Timestamp a UTC time no
@@ -130,8 +130,8 @@ def check_log(body, finished=False):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def check_retired(body):
     """-> problems with a Retired Phrases section: a Records field, and each record its type's fields in order, those
     it requires present, no two sharing a Phrase."""
@@ -164,7 +164,7 @@ def steer_table_problems():
         + [p for plural in design_evidence.PLAN_TYPES for p in design_evidence.plan_type(plural)[2]] + design_evidence.impact_members()[1]
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def reliance_problems(scope, depends_on, own):
     """-> the problem of a design whose Scope holds a Reliances field, which its form does not take, a design naming
     the designs it depends on in its Depends On Designs alone: it names each design a Reliance names that depends_on,
@@ -181,11 +181,11 @@ def reliance_problems(scope, depends_on, own):
                                               % "; ".join(missing) if missing else "")]
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
-# @canon-spec specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code
-# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
-# @canon-spec specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec: specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code
+# @canon-spec: specs/methodology/working-files/design-document/designs-version.md § The Design's Version
+# @canon-spec: specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def header_problems(design, fields, text):
     """-> problems with the header of the design at this path, its fields [(key, value)] as read_design gives them and
     text its text, each naming the field it is a problem of: a field its form does not take, one it requires left
@@ -233,7 +233,7 @@ def header_problems(design, fields, text):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def sections_owed(sections, values):
     """-> the sections the form gives a design holding these level-two headings and these header values, in the
     form's order: each it holds, and each it requires that it does not, the goals required but in a design complete or
@@ -243,8 +243,8 @@ def sections_owed(sections, values):
             and (s != design_evidence.IMPACT or values.get(design_evidence.DESIGN_SCOPE) == spec_text.CANON_SPECS)]
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-# @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-goal.md § Design Goal
 def goals_problems(goals, values):
     """-> problems with a design's Design Goals section, goals its body, or None where the design holds none, and
     values its header's: the problems check_goals gives of its records, and goals not yet stated in a design approved
@@ -257,7 +257,7 @@ def goals_problems(goals, values):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def definitions_in(files):
     """projected_definitions over each file of `files` holding a table of fields, the constructs' and the diagrams'."""
     return {**design_evidence.projected_definitions(files.get(constructs.HOME, "")),

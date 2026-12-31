@@ -4,7 +4,7 @@ from . import _forms as constructs_forms
 from . import _read_declarations as constructs_read_declarations
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 def declarations(body, sections, problems=None):
     """-> [(line, construct, fields, tables, lineage)] for each **Construct:** field in live text, at the margin or
     opening a construct nested beneath a field, the declaration, the fields it sets and the Table Name opening each of

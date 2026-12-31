@@ -20,7 +20,7 @@ def read_fact(host, cite, name):
     return None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def closed_set_findings(text_of, sections=source_text.sections, strip_fences=source_text.strip_fences):
     """A closed set's records sit in the one record section a Values
     cites, a fact's or a field's; another section of its type holding records where they may sit is reported, and so is

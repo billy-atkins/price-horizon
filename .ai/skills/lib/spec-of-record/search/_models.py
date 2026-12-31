@@ -95,7 +95,7 @@ def lines_naming(text, name):
     return sorted({reading.line_at(text, at).number for at, held in reading.spans(text) if held.strip() == name})
 
 
-# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+# @canon-spec: specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def markdown_citations(rows, headings):
     """-> [(line, host lineage, form, fenced, written, path, lineage, key)] for each reference a Markdown file holds, a
     code span in a Spec of Record address's form, one broken across lines among them, or an annotation's line in a

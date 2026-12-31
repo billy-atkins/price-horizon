@@ -17,7 +17,7 @@ HARBOUR = {"index-of-specs-holding-a-methodology": "specs/index.md", "index-of-a
            "harbor-code-checks": CODE_CHECKS, "harbor-code-section": CODE}
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @HARBOR_RULES
 @HARBOR_INDEX
 @pytest.mark.action("--check-scope")
@@ -35,7 +35,7 @@ def with_shared_steps(fixtures, skill):
         **placed, skill: HARBOUR["mooring-skill"], "harbor-shared-steps": spec_checks.SHARED_STEPS})))
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @HARBOR_RULES
 @HARBOR_INDEX
 @pytest.mark.action("--check-scope")
@@ -46,7 +46,7 @@ def test_what_a_shared_step_reaches_counts_as_the_skills_own(fixtures):
     assert with_shared_steps(fixtures, "mooring-skill-citing-a-shared-step") == []
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @HARBOR_RULES
 @HARBOR_INDEX
 @pytest.mark.action("--check-scope")
@@ -58,7 +58,7 @@ def test_the_shared_steps_cited_whole_give_no_step_of_theirs(fixtures):
             in with_shared_steps(fixtures, "mooring-skill-citing-the-shared-steps-whole"))
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @HARBOR_RULES
 @HARBOR_INDEX
 @pytest.mark.action("--check-scope")
@@ -98,7 +98,7 @@ GROUP = "specs/methodology/rule-checks/shoal.md"
 OWNER = SHOAL + " § Shoal"
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key,group", [
@@ -114,7 +114,7 @@ def test_only_the_direct_owner_is_covered(fixtures, key, group):
     assert not problems
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("reference,group", [
@@ -141,7 +141,7 @@ def test_ownership_errors_are_reported(fixtures, reference, group):
     assert problems
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("rule-checks.md", "coast-single")

@@ -7,7 +7,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/working-files/follow-up.md § A Follow-up
+# @canon-spec: specs/methodology/working-files/follow-up.md § A Follow-up
 PATH = Path(".ai/follow-ups.md")
 PRIORITIES = ("High", "Medium", "Low")
 STATES = ("not-started", "in-progress")
@@ -33,7 +33,7 @@ def revision(data):
     return "missing" if data is None else hashlib.sha256(data).hexdigest()
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 def fence_errors(text):
     return [f"{PATH}:{block.opens}: close the Markdown code fence before the next entry"
             for block in reading.blocks(text) if not block.closed]
@@ -44,7 +44,7 @@ def read_items(path):
     return parse(path.read_bytes().decode("utf-8"))[0]
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 def parse(text):
     """Keep the original source spans so an edit never rewrites a neighboring item."""
     lines = text.splitlines(keepends=True)

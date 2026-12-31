@@ -16,7 +16,7 @@ from . import _vocabulary as design_vocabulary
 import record_types
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 def audit_observation_problems(rep, run, text):
     """-> [message]: an audit run's report holding no Review Observations part, or one out of its form, and a review
     observation of it that its triage holds as no Finding under its key."""
@@ -64,7 +64,7 @@ def own_places(s):
     return [p for p in (s.get("Places") if isinstance(s.get("Places"), list) else []) if isinstance(p, dict)]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
 def users_call(s, rep, report_rel, kind):
     """-> why the report or its entry shows Whose Fix It Is giving the user the call on a Settlement's findings, else
     None. A dropped finding has no fix, so no one is given a call on it. For any other Verdict the user has the call
@@ -102,7 +102,7 @@ def settlement_line(s):
     return "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 def justified_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding Justifying Goals or Justifying Rules other than its Required By names,
     or naming in its Justifying Goals a goal the design does not hold."""
@@ -123,8 +123,8 @@ def justified_problems(rep, ctx):
     return out + [(rule, c) for c in cond]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
-# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+# @canon-spec: specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
 def authority_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding its Fix Authority the builder's where the report shows the call the
     user's, or a Fix Authority where its findings take no fix; one holding a User Decision where its Fix Authority is
@@ -163,11 +163,11 @@ def authority_problems(rep, ctx):
                         "so it is %s" % (where, design_report_fields.FIX_APPROVED, design_report_fields.UNDER_ITS_GOAL)))
     return out + [(rule, c) for c in cond]
 
-# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
+# @canon-spec: specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
 SIFTS = ("kept", "passed over")
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
 def sift_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement of a review observation holding no Sift, any other holding one, a kept Sift
     holding no Kept As, any other holding one, and a kept Sift whose Kept As kept_as_problems refuses. A report settled
@@ -182,7 +182,7 @@ def sift_problems(rep, ctx):
     return out + [(rule, c) for c in cond]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
 def kept_as_problems(s, rep, ctx, where):
     """-> [message]: a kept Sift naming in its Kept As no record of the design's Kept Observations, or, for a Finding it
     settles, no record whose Source names that Finding by the report and its key."""
@@ -198,8 +198,8 @@ def kept_as_problems(s, rep, ctx, where):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
 def departure_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement departing from a finding it settles, in Verdict, in Lies In or in Lands On,
     holding no Departure Reason, a departure in Verdict from a writer's design flaw to the verdict its Confirmed By's
@@ -279,7 +279,7 @@ def is_change(place):
     return bool(place) and (place[1], (place[2] or "").split(": ", 1)[0]) in (("Causes", "Cause"), ("Settlement", "Settlement"))
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 def place_order_problems(value, settles, where, rule, known_findings=None):
     """-> [(rule, message)]: a change's Changed Place stating an order other than its lineage gives, primary where it
     names in Settles the findings its change settles, and one deeper than the place of its own change it Follows."""
@@ -309,7 +309,7 @@ def place_order_problems(value, settles, where, rule, known_findings=None):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 def order_problems(rep, ctx, named):
     """-> [(rule, message)]: a Settlement or a Changed Place stating an order other than its lineage gives, as the
     canon has the design script work it out: a Settlement's from its own Lands On and from the Lands On of each finding

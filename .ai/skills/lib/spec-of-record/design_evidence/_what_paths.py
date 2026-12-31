@@ -39,5 +39,5 @@ def what_paths(text, root=None):
             out.append(path)
     return out
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
 COMPARISONS = "Change Comparisons"

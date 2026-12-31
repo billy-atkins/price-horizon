@@ -9,7 +9,7 @@ from . import _record_fields as record_fields_module
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # a part of a construct is named by its construct's section and its key, the column its construct's definition
 # declares in a Reference Key field, read from the canon before any reference: {construct: {key, ...}}
 CONSTRUCT_KEYS = {}
@@ -19,7 +19,7 @@ CONSTRUCTS_HOME = "specs/methodology/modeling-constructs.md"
 NAME_CITED = set()
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def declared_construct_keys(canon):
     """Each construct's Reference Key, read from its definition's section, one
     column or a list's items, one to a keyed table in the order its tables come, each the table and its column joined by a
@@ -60,8 +60,8 @@ def construct_keys(text_of):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def table_holding(body, column=None):
     """-> (header, rows of cells) of the live table of a text whose Reference Key is the column given, else of the first
     whose header holds it, or of the first table where no column is given; or None. The key's columns come first,
@@ -89,7 +89,7 @@ def table_holding(body, column=None):
     return [header[k] for k in order], rows
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def cited_value_findings(sel, r, line, found):
     """A key value a Spec of Record address names holds no section sign, semicolon or
     bracket, whatever it names, a row, a record or a construct's part."""
@@ -100,8 +100,8 @@ def cited_value_findings(sel, r, line, found):
                           f"a key value a Spec of Record address names holding a section sign, a semicolon or a bracket: [{sel}]"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def row_citation(sel, target, table, r, line, found):
     """A Basic Table's row is named by the columns its Reference Key
     names, in their order, and matches exactly one row."""

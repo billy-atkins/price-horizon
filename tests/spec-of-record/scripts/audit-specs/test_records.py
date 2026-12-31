@@ -17,8 +17,8 @@ def harbor(fixtures, key):
     return scope(fixtures, {"index-of-a-harbor-dues-guide": "specs/index.md", key: DUES})
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/spec-placement/open-question.md § Open Question
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-records.md", "dues-with-open-questions-last")
@@ -28,8 +28,8 @@ def test_a_record_section_of_its_type_in_its_place_passes(fixtures):
     assert spec_checks.record_form_findings(DUES, held.text_of[DUES], held) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/spec-placement/open-question.md § Open Question
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("key, rule, line, message", [
     pytest.param(key, rule, line, message, id=key, marks=[pytest.mark.reads("audit-records.md", key),
@@ -48,8 +48,8 @@ def test_a_record_section_out_of_its_type_is_reported(fixtures, key, rule, line,
         (rule.removeprefix("specs/methodology/"), line, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-records.md", "dues-with-open-questions-last")
@@ -59,7 +59,7 @@ def test_fields_each_in_their_place_pass(fixtures):
     assert spec_checks.field_place_findings(DUES, held.text_of[DUES], held) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
@@ -77,7 +77,7 @@ def test_a_field_out_of_its_place_is_reported(fixtures, key, message):
         ("modeling-constructs.md § Fields", 7, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("key, expected", [
     pytest.param("quay-height", [], marks=[pytest.mark.passes, pytest.mark.reads("audit-records.md", "quay-height")]),
@@ -90,8 +90,8 @@ def test_fact_record_requires_its_type(fixtures, key, expected):
     assert messages(spec_checks.record_form_findings(DUES, held.text_of[DUES], held)) == expected
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-records.md", "mooring-field-defaults")
@@ -107,7 +107,7 @@ def test_default_corrections_match_each_fields_requirement(fixtures):
     ]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("key, expected", [
     pytest.param("harbor-chart-standard", [], marks=[pytest.mark.passes, pytest.mark.reads("audit-records.md", "harbor-chart-standard")]),
@@ -120,7 +120,7 @@ def test_external_reference_record_requires_its_title(fixtures, key, expected):
     assert messages(spec_checks.record_form_findings(DUES, held.text_of[DUES], held)) == expected
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide", "mooring-type-titled-with-the")
@@ -129,8 +129,8 @@ def test_a_record_types_section_titled_with_an_article_is_reported(fixtures):
         (DUES, 5, "a record type's section titled other than with the type's name, bare: The Mooring")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide", "guest-mooring-in-a-block-without-its-berth")
@@ -140,8 +140,8 @@ def test_a_blocks_type_holds_the_fields_of_the_type_it_extends(fixtures):
         (29, "a record without the field its type requires: Berth")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 @pytest.mark.action("--check-scope")
 @pytest.mark.reads("audit-records.md", "mooring-type-with-records-in-a-block")
 @pytest.mark.parametrize("path, indexes, expected", [

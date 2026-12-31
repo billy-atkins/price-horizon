@@ -18,7 +18,7 @@ def bakery(fixtures, key):
     return scope(fixtures, {"bakery-ovens": "docs/ovens.md", "index-of-a-bakery-guide": "specs/index.md", key: BAKERY})
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-citations.md", "bakery-citing-its-ovens", "bakery-ovens", "index-of-a-bakery-guide")
@@ -27,7 +27,7 @@ def test_citations_reaching_their_sections_and_records_pass(fixtures):
     assert spec_checks.citation_findings(BAKERY, held.text_of[BAKERY], held) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
@@ -46,8 +46,8 @@ def test_a_citation_reaching_no_section_it_may_cite_is_reported(fixtures, key, m
     assert messages(spec_checks.citation_findings(BAKERY, held.text_of[BAKERY], held)) == [message]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-citations.md", "bake-bread-citing-its-reference", "bake-bread-proving-reference", "read-tides-skill",
@@ -57,8 +57,8 @@ def test_a_skill_citing_its_own_files_passes(fixtures):
     assert spec_checks.skill_citation_findings(SKILL, held.text_of[SKILL], held) == []
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-citations.md", "bake-bread-citing-read-tides", "bake-bread-proving-reference", "read-tides-skill",
@@ -69,7 +69,7 @@ def test_a_skill_citing_another_skills_file_is_reported(fixtures):
         "refers to another skill's file: .ai/skills/read-tides/SKILL.md"]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-whole-project.md", "project-specs-index")
@@ -86,8 +86,8 @@ def test_wrapped_citations_resolve_at_the_opening_line(fixtures, key, line, mess
     assert spec_checks.citation_findings(path, held.text_of[path], held) == [(spec_checks.WRITING_A_REFERENCE, line, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-citations.md", "bakery-citing-a-column-headed-in-backticks", "bakery-ovens", "index-of-a-bakery-guide")

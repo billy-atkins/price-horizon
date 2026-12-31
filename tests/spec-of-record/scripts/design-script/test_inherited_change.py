@@ -32,7 +32,7 @@ def lineage(fixtures, monkeypatch, key, winter):
     return dd.verdict_lineage(None, text, dd.read_plan(text), [])
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, winter", [reading(SOURCED, "none"), reading(APPLYING, "applies")])
@@ -40,7 +40,7 @@ def test_change_a_place_inherits_asks_no_entry_of_it(fixtures, monkeypatch, key,
     assert lineage(fixtures, monkeypatch, key, winter) == []
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", HOLDING)
@@ -49,7 +49,7 @@ def test_entry_holding_an_inherited_verdict_is_reported(fixtures, monkeypatch):
         "Assessments must identify every contributing goal and original report for `%s`" % WINTER]
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, said", [
@@ -70,7 +70,7 @@ def answered_twice(fixtures, monkeypatch, key):
     return dd.verdict_lineage(None, text, dd.read_plan(text), [])
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", TWICE_SOURCED)
@@ -78,7 +78,7 @@ def test_assessment_citing_each_report_that_answers_it_has_no_problem(fixtures, 
     assert answered_twice(fixtures, monkeypatch, TWICE_SOURCED) == []
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", SOURCED)
@@ -87,7 +87,7 @@ def test_assessment_leaving_out_a_report_that_answers_it_is_reported(fixtures, m
         "Assessments must identify every contributing goal and original report for `%s`" % FERRY]
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [reading("areas-citing-one-report"), reading("areas-listing-one-report"), reading("areas-listing-two-reports")])
@@ -95,7 +95,7 @@ def test_source_holding_its_reports_passes_its_form(fixtures, key):
     assert dd.check_frame_records(dd.AREAS, fixtures[key]) == []
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [reading("areas-citing-no-report"), reading("areas-listing-a-report-in-prose"),

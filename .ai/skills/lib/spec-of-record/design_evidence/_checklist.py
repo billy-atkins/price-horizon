@@ -138,7 +138,7 @@ def change_since(root, base, edits=None):
     return lines, replaced
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
 def rewritten_units(root, changes):
     """-> {path: [(first, last) 1-based lines of each run of lines of a unit the change rewrote]}: each unit
     text_units gives that holds a line the change wrote."""
@@ -162,7 +162,7 @@ def ranges(numbers):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule
 def rule_comparisons(root, edits, prescribed, code):
     """Pair each assigned check with its changed sources on either side of this run's diff."""
     import spec_checks
@@ -241,9 +241,9 @@ def rule_comparisons(root, edits, prescribed, code):
 
 
 
-# @canon-spec specs/methodology/code-reading-checks.md § Code Reading Checks
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/code-reading-checks.md § Code Reading Checks
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def change_reading_checks(root, code):
     """-> the reading checks that read a change against what it replaced: those whose row holds `true` in the Reads
     Changes column, of the code's checks or of the reading units. A commit made before the column is read by what it
@@ -261,7 +261,7 @@ def change_reading_checks(root, code):
     return {row[0] for row in rows if dict(zip(header, row)).get("Reads Changes") == "true"}
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def start_inventory(report_path, assignment):
     """Write a report's starting Check Inventory, the assignment's revision, scope and judgments, where the report does
     not stand yet. A report already standing is left as it is, with whatever its coordinator added -> whether it
@@ -275,7 +275,7 @@ def start_inventory(report_path, assignment):
     return True
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 def targeted_code_readings(root, base, judged=None):
     """Return changed code paths, required sub-scopes and judgments for a targeted code audit.
     Zoom out from changes since `base` except where the apply's full code audit already judged the file.

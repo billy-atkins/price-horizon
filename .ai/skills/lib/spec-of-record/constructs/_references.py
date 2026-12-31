@@ -8,8 +8,8 @@ import reading
 
 # ---------------------------------------------------------------- a Name column, present where it is referred to
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
 def held_in_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A Held In, a list, gives an item for each table its construct's form
     gives, in that order, each a fact's name, a colon and the citation of the Facts record declaring it, whose Type
@@ -80,7 +80,7 @@ def _split_entries(text):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
 def name_column_findings(text_of, cited, found, sections, strip_fences):
     """A table opens with a Name column exactly where a part
     of it is referred to from outside its construct's section. `cited` holds the (path, lineage) pairs a
@@ -94,7 +94,7 @@ def name_column_findings(text_of, cited, found, sections, strip_fences):
 
 # ---------------------------------------------------------------- candidates for the reading audit
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs
 # a construct's tables known by their leading columns, so one written in an earlier form is found too
 LEADS = (("State", "Description"), ("From", "To"), ("Task", "Work"), ("Step", "Action"), ("Constraint", "Applies To"))
 
@@ -117,7 +117,7 @@ def _against_a_fact(fields, table):
     return any(modeling.symbolic(modeling.feel(row[k])) for _, row in table["rows"] for k in idx)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 def _kinds_named_only_here(fields, table, facts):
     """Each condition whose values are words named only in its table, in its Input Values item or, with none, in its
     cells alone: no question, no fact a Facts record declares, no closed set cited, no number, date or range. Whether
@@ -172,9 +172,9 @@ def _settled(fields, table, facts=None):
 COLUMN_SECTIONS = {name: f"Constructs § {name}" for name in [*modeling.FORMS, "Construct", "Record Form", "Tabular Construct"]}
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 def column_table_findings(text, sections):
     """Each tabular construct's Column | Holds tables, in its own section's text, against this script's copy of its
     columns, the form, the optional columns and a Name column where it may open one, each column's header in backticks,

@@ -15,7 +15,7 @@ def placed_declarations(body, sections):
             for line, name, fields, tables, lineage in modeling.declarations(body, sections)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def nested_places(text_of, sections, strip_fences):
     """Each construct nested beneath a field, by the place placed_declarations gives it -> {(path, place): (its section,
     its line, the (key, value) pairs of the record holding it, none where no record does)}."""
@@ -35,15 +35,15 @@ def nested_places(text_of, sections, strip_fences):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
 def construct_findings(r, body, found, sections):
     """Each declared construct checked for what its form lets a script decide. `body` is the file's live text, its fences stripped."""
     beneath = []

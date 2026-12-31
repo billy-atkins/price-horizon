@@ -18,7 +18,7 @@ import reading
 # ---------------------------------------------------------------------------------------------------------------------
 # The index and the searches
 
-# @canon-spec specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives
+# @canon-spec: specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives
 def rule_comparison_units(root, sources, changed=None):
     """Each passage can state a rule whose other home is outside the reader's assigned file: in Markdown, each
     paragraph and each table; in code, each run of its comments and docstrings, an annotation aside."""
@@ -55,7 +55,7 @@ def language_family(path):
     return CALLS_INTO.get(language, language)
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
 def definitions_and_calls(path, text):
     """-> ([(name, first line, last line)] of the definitions a file holds, [(the name called, its line)]), or None
     where no parser reads the file's units."""
@@ -69,7 +69,7 @@ def definitions_and_calls(path, text):
     return held, [(name, line) for structure, name, _, line in structures if structure in ("calls", "constructs")]
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 def code_reach(changes, texts):
     """-> {path: 1-based lines} of the reach in code from `changes`, {path: the 1-based lines a change wrote}: the unit
     holding each change, the units it calls and the units calling it among `texts`, {path: text}, the files of its
@@ -106,7 +106,7 @@ def code_reach(changes, texts):
     return reach
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def skill_form_units(root, sources, files, full_run):
     """The registered skills, the shared code and the tests; the two homes of the skills' rules whole; the states a
     design's work goes through, the steps its builder takes and the roles its checks have, each by itself; and each
@@ -144,7 +144,7 @@ def skill_form_units(root, sources, files, full_run):
     return governed
 
 
-# @canon-spec specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency
+# @canon-spec: specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency
 def counterpart_reading_units(root, sources):
     """Follow declared product pairings and references back from the technical side, including unpaired files."""
     product, technical = code_checks.SPECS

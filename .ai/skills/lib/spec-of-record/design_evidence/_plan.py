@@ -59,7 +59,7 @@ def read_plan(text):
     return plan
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def reference_problems(text, plan):
     """-> problems with the references within a design, the References check a design's record is held to: its Name
     Bindings; no Name taken by two kinds of part; the Goals of each case, principle, Frame Outcome and step Objective,
@@ -114,16 +114,16 @@ def reference_problems(text, plan):
                  for n in steps for d in depends.get(n, []) if d != n and order.get(d, -1) > order[n]]
     return problems
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the fields holding sub-scopes, each a list of Sub-scopes
 SUB_SCOPE_FIELDS = ("Settled Sub-scopes",)
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the field naming the kind of the audit an audit's entry settles
 AUDIT_KIND = "Audit Kind"
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 def sub_scope_problems(an, kind, field, value):
     """-> problems with a field holding sub-scopes: each of its semicolon-separated items a sub-scope an audit of the
     specs is given, taken one at a time."""
@@ -132,7 +132,7 @@ def sub_scope_problems(an, kind, field, value):
             for item in (s.strip() for s in value.split(";")) if item not in given]
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @dataclass
 class Attempt:
     entry: str
@@ -169,8 +169,8 @@ class Attempt:
     def kind(self):
         return design_forms.TRIAGE if self.path else self.entry.rsplit("-", 1)[0]
 
-    # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-    # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+    # @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+    # @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
     def answer(self, kind, number, audit, path, choice=None, unanswered=0):
         entry = f"{kind}-{number}"
         if (audit, path) != (self.audit, self.path):
@@ -198,7 +198,7 @@ class Bypass:
     audit: str
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def report_destinations(skill, path):
     """The report and its companion, in the folder of the audit's own skill, checked without consulting the filesystem
     during replay."""
@@ -211,7 +211,7 @@ def report_destinations(skill, path):
     return report_path, report_path.with_suffix(".assignment.json")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def audit_destination(root, skill, path, fresh=False):
     """Verify the live destination at dispatch, hand-back or use. An alias cannot redirect either file."""
     root = Path(root).resolve()

@@ -36,7 +36,7 @@ sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "spec-of-record"))
 import reading  # noqa: E402  the one reading of a text's fenced blocks and headings, standard library only
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
 DEFAULT_OUT_DIR = Path(".ai/tmp/author-mermaid-diagram")
 PATH_SEP = "_"      # between folder segments; slug() never produces it
 SEP = "--"          # between the path and each heading; slug() never produces it
@@ -167,7 +167,7 @@ def list_diagrams(file) -> int:
     return 0
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def render_diagrams(file, block, out_dir) -> int:
     mmdc = shutil.which("mmdc") or shutil.which("mmdc.cmd")
     if not mmdc:

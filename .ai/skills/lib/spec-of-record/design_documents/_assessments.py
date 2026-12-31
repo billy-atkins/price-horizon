@@ -10,7 +10,7 @@ import spec_text
 import re
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def save_routes(design, text, results):
     if results:
         if design_evidence.SAVED_RESEARCH in results:
@@ -26,8 +26,8 @@ def save_routes(design, text, results):
         design_evidence.save_attempt(path, results)
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def linked_research(design, text, plan, links, *, details=None, ctx=None):
     """Resolve each link from original reports. A derived view is never an input."""
     root, entries = design_evidence.repo_root(), design_evidence.log_entries(text)

@@ -6,7 +6,7 @@ from . import _records as record_records
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def parse_records(body, lineage, section_keys=()):
     """A record section's records, read through the one reader.
 

@@ -142,7 +142,7 @@ FLAGS = (
 )
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § What a Run Exits With
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § What a Run Exits With
 def main(argv, plans=design_evidence.PLANS):
 
     design_evidence.PLANS = plans

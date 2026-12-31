@@ -5,7 +5,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 def select(items, name, line=None):
     found = [item for item in items if item.name == name and (line is None or item.line == line)]
     if len(found) != 1:
@@ -13,7 +13,7 @@ def select(items, name, line=None):
     return found[0]
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 def render(name, priority, values, nl):
     if priority not in follow_up_items.PRIORITIES or not follow_up_items.SLUG.fullmatch(name):
         raise ValueError("supply a kebab-case name and a High, Medium or Low priority")
@@ -44,7 +44,7 @@ def insert(text, priority, entry, nl):
     return prefix + heading + entry + "".join(lines[at:])
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 def edit(text, args):
     # A malformed fence makes the end of an entry unreliable even for a deletion.
     nl = "\r\n" if "\r\n" in text else "\n"

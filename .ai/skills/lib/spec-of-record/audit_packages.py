@@ -13,7 +13,7 @@ import spec_checks
 import search
 import reading
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
 MATCH = "candidate-equivalence"
 OWNER = "rule-ownership"
 ADDITION = "citation-addition"
@@ -21,7 +21,7 @@ SUPPORT = "Supporting documentation"
 
 # Only questions the existing discovery methods actually establish. The larger
 # inventory also describes questions for which discovery supplies no target yet.
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
 LOCAL = {
     "Ordinals and counts": ("count-usage", "directional-reference"),
     "Markup": ("literal-markup", "italic-stress", "lead-in-case"),
@@ -54,7 +54,7 @@ def citations(record, *fields):
             yield match.group(1)
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
 class Connections:
     """Index references by source and destination before expanding annotations. Uncertainty retains the work."""
 
@@ -156,7 +156,7 @@ def supporting(path, body):
                               r"#+\s+(?:Workflow|Semantic Checks|Script Checks|Fixtures)\b)", body))
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
 class Families:
     def __init__(self, run, body, selected=None, references=None):
         self.run = run
@@ -195,7 +195,7 @@ class Families:
                 label = self.run.data["judgments"][key][0]
                 self.run.held[label] = self.run.held[route[3]]
 
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
     def applicable(self, method, unit, place):
         if place and place.startswith((audit_selection.REPLACED, audit_selection.EARLIER)):
             if method == "Principles held" and place.startswith(audit_selection.REPLACED):
@@ -274,7 +274,7 @@ class Families:
                 self.parents[job] = key
         self.bind()
 
-    # @canon-spec specs/methodology/semantic-check-methods/skill-form.md § Skill Form § Script Behavior
+    # @canon-spec: specs/methodology/semantic-check-methods/skill-form.md § Skill Form § Script Behavior
     def annotations(self, key):
         """Return the governing sections cited by this script unit in source order."""
         if "script-follows-the-canon" not in self.routes[key][2]:
@@ -373,7 +373,7 @@ class Families:
         return lines
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
 def allocate(plan, keys, render, within_limit):
     """Compare compatible assignments by the costs of their final rendered shares."""
     def target(key):

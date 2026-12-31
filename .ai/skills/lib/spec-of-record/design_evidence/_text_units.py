@@ -11,7 +11,7 @@ import re
 import subprocess
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
 def logic_constructs():
     """-> the names of the logic constructs, read from the canon's Logic Constructs table, so a touched part of one
     stands for its whole construct."""
@@ -24,7 +24,7 @@ def logic_constructs():
     return names
 UNIT_HOME = "specs/methodology/design-workflow/design-refactor-refine.md"
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
 # where a change lies, as the table's input values name it, and the unit text_units gives it
 UNITS_CARRIED_OUT = {"a part of a collection of entries": "that part alone",
                      "a part of a logic construct": "the whole construct",
@@ -34,7 +34,7 @@ UNITS_CARRIED_OUT = {"a part of a collection of entries": "that part alone",
                      "any other file": "the whole file"}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
 @functools.lru_cache(maxsize=None)
 def unit_table_held(body=None):
     """A Unit's table, read in place from the canon or from the section text given, run for each place a change can
@@ -61,9 +61,9 @@ def unit_table_held(body=None):
     raise design_canon_table_error.CanonTableError(f"{UNIT_HOME} § A Unit: missing Decision Table")
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def text_units(path, text, logic=None, *, parsed=None):
     """-> {unit: (digest, lines)} for each unit of a file's text, a unit as the scope a check runs over has one: in
     Markdown, each keyed part of a collection of entries alone, a section's own text outside its parts, a section

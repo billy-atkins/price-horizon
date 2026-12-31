@@ -16,7 +16,7 @@ def receipt_paths(text):
             yield design_workspace.repo_root() / ".ai/tmp" / skill / name / "research" / (version + ".json")
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link
 def question_links(body):
     return [{key: str(record_types.value_of(field)).strip() for key, field in design_values_of.values_of(item).items()}
             for item in design_field_of.records_read(body, "Links") or []]

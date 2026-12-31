@@ -69,7 +69,7 @@ def _blank_span(match):
     return re.sub(r"[^\n]", " ", match.group(0))
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
+# @canon-spec: specs/methodology/spec-style/markdown.md § Literal Text
 def literal_text_findings(path, text):
     """Report a wide backtick run unless a correctly delimited Spec of Record address owns it."""
     if "``" not in text:
@@ -89,10 +89,10 @@ def _prose(line):
     return constructs.CODE_SPAN.sub(lambda m: "x" * len(m.group(0)), line)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
-# @canon-spec specs/methodology/spec-style/markdown.md § Bold Lead-ins
-# @canon-spec specs/methodology/spec-style/markdown.md § Emphasis
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/spec-style/markdown.md § Bold Lead-ins
+# @canon-spec: specs/methodology/spec-style/markdown.md § Emphasis
 def bold_span_findings(path, text):
     """Every bold span opens a line and closes on a colon, a field in its form, or on a period or a question mark, a
     bold lead-in; bold italic and underscore bold are reported wherever they stand, and so is a dash serving as
@@ -114,14 +114,14 @@ def bold_span_findings(path, text):
     return found
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Emphasis
+# @canon-spec: specs/methodology/spec-style/markdown.md § Emphasis
 def italic_opening_findings(path, text):
     """No line opens with italic, after any list marker, quote marker and indentation."""
     return [(record_checks.EMPHASIS, i, "a line opens with italic")
             for i, line in enumerate(source_text.strip_fences(text).split("\n"), 1) if record_checks.ITALIC_OPENING.match(_prose(line))]
 
 
-# @canon-spec specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts
+# @canon-spec: specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts
 def numbered_findings(path, text):
     """No bold lead-in and no list item carries a number."""
     found = []
@@ -133,7 +133,7 @@ def numbered_findings(path, text):
     return found
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 def working_file_named_findings(path, text):
     """No file of the specifications but a file of the working files' own document, and the specifications' agent
     instructions, names a working file."""
@@ -143,7 +143,7 @@ def working_file_named_findings(path, text):
             for i, line in enumerate(source_text.strip_fences(text).split("\n"), 1) for m in record_checks.WORKING_FILE.finditer(line)]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def loose_section_findings(path, text):
     """Report each physical line with a section sign outside its inline span."""
     if "§" not in text:
@@ -154,7 +154,7 @@ def loose_section_findings(path, text):
             if "§" in line]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
+# @canon-spec: specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
 def heading_findings(path, text):
     """A heading carries no ordinal, no section sign and no bracket, and is unique among its siblings."""
     found, seen, stack = [], set(), []
@@ -173,7 +173,7 @@ def heading_findings(path, text):
     return found
 
 
-# @canon-spec specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
+# @canon-spec: specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
 def scenario_findings(path, text):
     """A Test Scenarios section sits one level below its capability, and a file holding one holds a gherkin block;
     and every gherkin block's scenarios each carry a Given, a When and a Then."""
@@ -199,7 +199,7 @@ def scenario_findings(path, text):
     return found
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 def mermaid_flowchart_findings(path, text):
     """Every fenced mermaid block of the specifications declares a flowchart, read across the whole fence, since a
     diagram opens with a block of its configuration."""
@@ -209,7 +209,7 @@ def mermaid_flowchart_findings(path, text):
             for b in reading.blocks(text) if b.word == "mermaid" and b.closed and not re.search(r'^\s*flowchart\b', b.content, re.M)]
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 def diagram_source_findings(path, text):
     """Every mermaid diagram of the specifications names its layout engine in its front matter, and a classDef stands
     before each class statement naming its class."""

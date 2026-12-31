@@ -11,7 +11,7 @@ import re
 
 # ---------------------------------------------------------------- State Machine
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def _machine(r, line, name, fields, tables, found, facts=None):
     rule = f"{constructs_declarations.RULE} § {name}"
     states, transitions = tables
@@ -90,7 +90,7 @@ def _reach(start, edges):
     return seen
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def _forks_and_joins(r, rule, forks, joins, edges, found):
     """Every fork is closed by one join from states its branches reach, and a join closes one fork:
     a pairing of forks and joins sought whole, so an outer fork never takes an inner fork's join."""
@@ -118,7 +118,7 @@ def _forks_and_joins(r, rule, forks, joins, edges, found):
         if j not in closer:
             found.append((rule, r, ln, "a join no fork opens"))
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # a guard's test of one fact, as a conjunct of its guard: a comparison, `in`, `between`, or a question alone or within
 # `not(…)`; a value a literal FEEL writes, which the cell it becomes tests as itself
 CONJUNCT = (
@@ -189,7 +189,7 @@ def _conjunct(part):
     return None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def guard(text):
     """An exclusive choice's guard, a FEEL boolean expression -> {fact: cell} where it is a conjunction of tests of
     facts, each fact tested once, {GENERAL: a test set aside} for any other FEEL boolean, or None for one in no form
@@ -230,7 +230,7 @@ def _disjunctive(text):
     return False
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def kept_word_facts(text):
     """The facts a guard's conjuncts test whose names hold a word FEEL keeps."""
     out = []
@@ -262,7 +262,7 @@ def _choice_groups(transitions, off):
     return groups
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def _choices(r, rule, transitions, off, found):
     """An exclusive choice: two or more transitions from one state on one trigger, or on none,
     whose guards, read as a Unique Decision Table over their facts where each is a conjunction of tests of facts,
@@ -303,7 +303,7 @@ def _choices(r, rule, transitions, off, found):
                     found.append((rule, r, lb, f"two guards from {frm} on {trig} that can both hold"))
 SUBMACHINE = "modeling-constructs.md § Constructs § State Machine § A Submachine State"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
 # the words naming a state's governing machine, then its citations; and the guard naming the terminal state reached
 GOVERNED = re.compile(r"governed by((?: *`[^`]+`(?:,? (?:and )?)?)*)", re.I)
 EXIT = re.compile(r'exit = "([^"]+)"')

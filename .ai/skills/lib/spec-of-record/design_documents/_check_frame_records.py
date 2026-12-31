@@ -6,11 +6,11 @@ from . import _scope_holding_sub_scopes_alone as design_scope_holding_sub_scopes
 import record_types
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
-# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Approach Principle
-# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Outcome
-# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Part
-# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Scope Case
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/frame-part.md § Approach Principle
+# @canon-spec: specs/methodology/working-files/design-document/frame-part.md § Frame Outcome
+# @canon-spec: specs/methodology/working-files/design-document/frame-part.md § Frame Part
+# @canon-spec: specs/methodology/working-files/design-document/frame-part.md § Scope Case
 def check_frame_records(plural, body, field="Records", label=None):
     """-> problems with the frame's Assessed Areas or Frame Outcomes, or with the Cases of the frame's Scope or the
     Approach's Principles, each read by field against its own kind's type, its base's fields first, under its label:

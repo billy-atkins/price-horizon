@@ -16,7 +16,7 @@ import shutil
 import sys
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived
 def archive_design(value):
     """--archive-design DESIGN: archives a finished design, deleting its folder of working files,
     `.ai/tmp/<skill-name>/<design>/`, whole, then moving its design document to the `archive/` beneath its plans
@@ -64,7 +64,7 @@ def archive_design(value):
     return 0
 
 
-# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles
 def show_index_rows(value):
     """--show-index-rows DESIGN: each index file with a row the design's changes reach, and each file and subdirectory of
     its directory the design added, changed or removed, a subdirectory by its own index file; writes no file; -> 0, and
@@ -87,7 +87,7 @@ def show_index_rows(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record
 def show_phase(value):
     """--show-phase DESIGN: the reports of the record of the design's current phase, with the Misses each holds and
     their number, and, over applied work, how many passes in a row over the current fixes each found a flaw; writes no
@@ -124,17 +124,17 @@ def approval_stamp(text, fields):
     """Keep the original approval time when a successful recheck covers the same content."""
     return dict(fields)["Validated"] if design_evidence.validation(text, fields)[0] == "validated" else design_evidence.stamp(text)
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 CUTS_SHORT = "Cuts Short"
 DIAGNOSIS_RULE = "specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]"
 
-# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis
+# @canon-spec: specs/methodology/working-files/diagnosis.md § A Diagnosis
 # a diagnosis's Title fields, as its parts table gives them
 DIAGNOSIS_FIELDS = ("Design", "Design Reassessment", "Flaw Set", "Earlier Diagnoses")
 DIAGNOSIS_HOME = "specs/methodology/working-files/diagnosis.md"
 
 
-# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 def fact_values(name):
     """-> the quoted Values of a Fact the design's work states declare, a form, read from the canon of the files the
     script's own code stands in and from no file of the project it is run over."""
@@ -174,7 +174,7 @@ def flaw_set(design, entries):
             for f, verdict in design_evidence.last_words(design_evidence.load_report(design, k, n)).items() if verdict in design_evidence.FLAWS}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment
 def show_flaw_set(value):
     """--show-flaw-set DESIGN: the design's flaw set, each finding as the reference a diagnosis's Flaw is keyed by, with
     the verdict it was settled at, in the order the log holds the reports; writes no file; -> 0, and 2 where the design
@@ -195,7 +195,7 @@ def show_flaw_set(value):
 FLAW_KEY = re.compile(r"([a-z-]+)/(\d+)\.md\s*(?:§[^\[]*)?\[Finding:\s*([^\]]+?)\s*\]")
 
 
-# @canon-spec specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+# @canon-spec: specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 def diagnosis_problems(root, design, text, count, entry_fields):
     """-> problems with the diagnosis a `design-reassessment` entry whose Cause is a step back names, the entry being
     appended to the design's text as its count among its kind: one standing in the design's folder at

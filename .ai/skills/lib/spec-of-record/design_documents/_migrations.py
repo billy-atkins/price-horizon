@@ -13,7 +13,7 @@ import reading
 import sys
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def draft_problems(design, text, root):
     """-> the problems of each step, read in the files its Drafts would leave. A step answers for each finding on a line
     of a Draft's Snippet, a file's, a section's or a keyed item's, and for each finding its change newly causes anywhere in those files, a

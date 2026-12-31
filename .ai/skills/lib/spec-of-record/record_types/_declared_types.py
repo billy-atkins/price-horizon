@@ -9,7 +9,7 @@ import layout
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def declared_types(text_of):
     """Each record type a Record Form declares in a file read_for_records reads, by its Plural Name, a type extending
     another holding its base's fields first; each added to TYPES and its fields' keys to FIELD_KEYS, and the closed-set

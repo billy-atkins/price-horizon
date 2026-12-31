@@ -13,7 +13,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -23,7 +23,7 @@ def test_a_governed_state_left_by_its_machines_one_end_passes(fixtures, key):
     assert findings(fixtures, key) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -44,7 +44,7 @@ def test_a_governed_state_out_of_step_with_its_machine_is_reported(fixtures, key
     assert findings(fixtures, key) == found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-submachines.md", "bread-order-protocol-baked-in-one-batch")

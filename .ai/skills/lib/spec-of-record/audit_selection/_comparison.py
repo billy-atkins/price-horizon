@@ -28,8 +28,8 @@ def asked_of(texts, passage):
     return 'The rule determines the answer to “%s”.' % said if search.is_question(said) else said
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Reuse of a Pair Search
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Reuse of a Pair Search
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 class RuleComparisons:
     """An audit's completed comparison endpoints, including a passage that gave no pair.
     The search keeps no ranking. No comparison counts as a reader answer. A different
@@ -112,7 +112,7 @@ def checker_reading():
                             search.SCHEMA, search.MODEL, spec_text.canon_texts()])
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @audit_inputs.measured
 def same_saying(root, texts, passages):
     """-> {(unit, place)} for Where a rule lives: each passage, `path:first-last`, asked of the search by meaning by
@@ -182,7 +182,7 @@ def same_saying(root, texts, passages):
     return pairs
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @audit_inputs.measured
 def cited_parts(root, texts, pairs):
     """Retain the script address for structural selection. Rank other sources by the claim."""
@@ -218,7 +218,7 @@ def cited_parts(root, texts, pairs):
     return out
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @audit_inputs.measured
 def fixture_readers(texts, comparisons):
     """-> {a fixture's unit: [the unit of each test reading it, once whatever its cases]}, from the comparisons the
@@ -235,7 +235,7 @@ def fixture_readers(texts, comparisons):
     return {unit: sorted(tests) for unit, tests in sorted(out.items())}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 @audit_inputs.measured
 def script_callers(texts, base, edits, touched):
     """Find surviving direct references to changed script definitions in the requested population.

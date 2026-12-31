@@ -5,7 +5,7 @@ from . import _vocabulary as expressions_vocabulary
 import re
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions
 # a type as FEEL names it, a Facts record's Type among them
 SIMPLE_TYPES = {n: {"Any": None, "Null": None, "context": ("ctx", ()), "list": ("list", None),
                     "range": ("range", None)}.get(n, n) for n in expressions_vocabulary.TYPE_NAMES}

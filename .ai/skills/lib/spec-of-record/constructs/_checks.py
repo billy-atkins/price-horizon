@@ -17,7 +17,7 @@ import expressions
 from functools import cache
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def run_checks(text_of, definitions=None, citations=False, draft=False, decisions=None):
     """The construct checks whole, over the specs' texts by their paths, references' links stripped ->
     (findings, warnings, candidates). The setup they read runs fresh first: the record types, facts and closed sets

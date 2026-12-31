@@ -8,7 +8,7 @@ def settlement_block(rep):
     return {f["key"]: record_types.value_of(f) for f in rep["blocks"].get("Settlement", [])}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/check-ending.md § Check Ending
+# @canon-spec: specs/methodology/working-files/checks-report/check-ending.md § Check Ending
 def report_ending(rep):
     """-> the ending a report's Settlement states, `its own settling`, `decided` or `cut short`; None where it states
     none, or one out of the field's form."""

@@ -22,7 +22,7 @@ MODIFIERS = f"{DEFINING} § Modifiers"
 INTERFACES = f"{DEFINING} § Interfaces and Members"
 REFERENCES = f"{DEFINING} § References and Names"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs
 # each construct's definition as this script reads it, in its order: its Modifier, the definitions it extends and the
 # interfaces it implements; definition_findings holds the copy to the definitions
 DEFINITIONS = {
@@ -45,20 +45,20 @@ DEFINITIONS = {
 # among them, declaring a record type
 NAMES = tuple(n for n, (modifier, _, implements) in DEFINITIONS.items() if modifier is None and "Declared Construct" in implements)
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
 # each table of the fields a definition, a construct or an interface's members declare, by the section defining it, copied here as this script reads it,
 # in its order: each field's Required, Default Value and Values cells, and an interface's member's Specified By in SPECIFIED_BY;
 # field_table_findings holds each copy to its table
 DECLARED = "Constructs § Declared Construct"
 FIELD_TABLES = {
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
     # the root's own field, which every construct's instance may declare
     "Constructs § Construct": (
         ("Why", "false", "none", "text"),
@@ -95,7 +95,7 @@ FIELD_TABLES = {
         ("Precision", "false", "34", "text"),
         ("Rounding Mode", "false", "half even", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
     "Constructs § DAG": (
         ("Runs When", "true", "", "text"),
         ("Reads", "false", "none", "text"),
@@ -105,21 +105,21 @@ FIELD_TABLES = {
         ("Recorded In", "false", "none", "text"),
         ("Reads", "false", "none", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
     "Constructs § Constraint": (
         ("Reads", "false", "none", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
     "Constructs § Record Form": (
         ("Plural Name", "true", "", "text"),
         ("Modifier", "false", "none", '"Abstract"'),
         ("Reference Key", "where it extends no type", "", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
     "Constructs § Tabular Construct": (
         ("Table Name", "where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table", "", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
     "Constructs § Basic Table": (
         ("Required", "false", "none", "text"),
     ),
@@ -132,17 +132,17 @@ FIELD_TABLES = {
         ("Diagrams", "false", "none", "text"),
         ("Records", "true", "", "text"),
     ),
-    # @canon-spec specs/methodology/diagrams.md § Diagrams
+    # @canon-spec: specs/methodology/diagrams.md § Diagrams
     "Diagrams": (
         ("Caption", "true", "", "text"),
         ("Sources", "true", "", "text"),
     ),
 }
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
 # who gives each interface's members, in its table's order: Definition, Instance, or Definition Or Instance
 SPECIFIED_BY = {
     "Constructs § Declared Construct": ("Instance", "Instance"),
@@ -151,7 +151,7 @@ SPECIFIED_BY = {
     "Constructs § Keyed Construct": ("Definition Or Instance", "Definition"),
 }
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 INSTALLED = {
     "Field.Required": ("true", "false"), "Record.Unique": ("true", "false"),
     "State.Initial": ("true", "false"), "State.Terminal": ("true", "false"),

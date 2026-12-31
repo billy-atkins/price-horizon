@@ -16,7 +16,7 @@ import os
 import re
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def reconcile_attempt(design, path):
     """Under the validation turn, finish one reservation exactly once."""
     item = json.loads(spec_text.read(path))
@@ -48,7 +48,7 @@ def recover_attempts(design):
         reconcile_attempt(design, path)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def check_activities(value):
     """--check-activities DESIGN: the design's recorded history against its log's rules, each milestone of its work as
     the log gives it, and an earlier validation whose outcome no entry records; writes no file; -> 1 where it reports,
@@ -79,7 +79,7 @@ def check_activities(value):
     return design_evidence.report("check-activities", [(design.stem, p) for p in errors])
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def run_validation(design, purpose):
     """Record the outcome of each validation that ended before its entry was written, then validate the design for its
     purpose, `review` or `approval`, and record this one's outcome. -> 1 where it reports, 0 where it reports nothing."""
@@ -146,7 +146,7 @@ def check_design(value):
     return design_evidence.report("check-design " + design.stem, problems)
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding
 def rename_part(value):
     """--rename-part DESIGN OLD NEW: once the design's Name Bindings hold the rename of a goal or a step Objective from
     OLD to NEW, writes NEW in the record's own Name and in each reference to it in the design's plan: its goals, its

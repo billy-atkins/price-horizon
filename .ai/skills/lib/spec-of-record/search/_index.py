@@ -629,7 +629,7 @@ class Search:
 
     # -- where a term is used
 
-    # @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+    # @canon-spec: specs/methodology/glossary/writing-an-entry.md § Writing an Entry
     def other_names(self, term):
         """-> the other names the glossary gives a term: its abbreviation and each name its entry is also called."""
         rows = self.db.execute("select l.text from known f join lines l on l.sha=f.sha where f.path='specs/methodology/glossary/glossary.md' and l.text like '|%'").fetchall()

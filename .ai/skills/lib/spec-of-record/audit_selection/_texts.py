@@ -45,7 +45,7 @@ class Texts:
                                if full.is_file() else None)
         return self.held[path]
 
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
     def reached(self, path):
         """-> the 1-based lines of a file an audit reads: of the project's root instructions, those Spec of Record adds."""
         return spec_text.lines_reached(path, "\n".join(self.lines(path) or []))
@@ -59,7 +59,7 @@ class Texts:
                                  if language else ([], [], "", set()))
         return self.parsed[path]
 
-    # @canon-spec specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
+    # @canon-spec: specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
     def units_of(self, path):
         if path not in self.units:
             lines = self.lines(path)
@@ -76,7 +76,7 @@ class Texts:
                                  if line.kind == reading.TABLE}
         return self.tables[path]
 
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
     def annotated(self, passage):
         """-> what is read with a section a line of code cites, `path:line`: the unit of code the spec annotation there
         covers, `path:first-last`, from the first comment line above it. The unit is the function, method or class
@@ -125,7 +125,7 @@ class Texts:
         at = re.compile(r"^\|\s*\[?`" + re.escape(label) + "`")
         return {n for n, line in self.table_lines(index).items() if at.match(line)}
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
     def script_reading(self, check, unit, place):
         if check == audit_inputs.HOME_HOLDS and unit.endswith(".py"):
             return audit_evidence.script_reading(self, unit, place)
@@ -220,7 +220,7 @@ class Texts:
         lines = [line.strip() for line in self.text(name, "alone").split("\n") if line.strip()]
         return " § " in name and self.place(name, "alone")[0] is not None and lines[1:] == [audit_inputs.RECORDS_LABEL]
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § The Text Read With a Unit
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § The Text Read With a Unit
     def earlier(self, base, unit, role):
         """Return precisely the source lines that delivery supplies for this comparison."""
         _, lines = self.earlier_lines(base, unit, role)
@@ -302,8 +302,8 @@ class Texts:
         return path, {n: lines[n - 1] for n in sorted(numbers) if 0 < n <= len(lines)}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def check_sources(texts, cited):
     """Include each enforced section's check sources in its evidence, including those of descendants."""
     sources = set()
@@ -321,7 +321,7 @@ def check_sources(texts, cited):
     return sorted(sources)
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 def methods(root, texts):
     """-> {check: (where its method is found, the method's text, the text of the sections its row cites in Enforces)}:
     a check's method its row of the reading checks' table, its subsection there and the file that subsection names;
@@ -346,7 +346,7 @@ def methods(root, texts):
     return out
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
 def fingerprint(texts, held, check, unit, place):
     """Identify a reading by its role, locations, evidence and governing rules. Frame each list separately."""
     _, method, enforced = held[check]

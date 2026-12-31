@@ -8,7 +8,7 @@ from . import _forms as constructs_forms
 import reading
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 def _read_declarations(body, sections, problems):
     body_lines = body.split("\n")
     secs = sorted(sections.items(), key=lambda x: x[1][0])
@@ -93,7 +93,7 @@ def paths(name, fields, tables):
     return []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def cited_records_constructs(cite, place, nested):
     """-> the place of each construct nested beneath the record a reference names, `place` the file and the section it
     resolves to and `nested` as nested_places gives it; none where it names no such record."""
@@ -102,17 +102,17 @@ def cited_records_constructs(cite, place, nested):
     return {k for k, (home, _, pairs) in nested.items()
             if part and (k[0], home) == place and all((names[-1], v) in pairs for names, v in part)}
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # what a step or a transition runs
 RUN_KINDS = ("Algorithm", "Decision Table")
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 # what does a task's work
 WORK_KINDS = (*RUN_KINDS, "DAG")
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def named_whole(cite, r, kinds, decls, nested, resolve):
     """-> the place a reference in the file `r` names whole: the section it refers to, or the construct nested beneath the
     record it refers to, one of `kinds` before another; None where it names another part, which runs nothing."""
@@ -123,8 +123,8 @@ def named_whole(cite, r, kinds, decls, nested, resolve):
     return held[0] if held else None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 def runs_when_findings(key, line, value, runners, decls, nested, citation, resolve, unread=()):
     """A Runs When names each construct that runs its construct, `runners`, whole, and no other, one nested beneath a
     record's field referred to by its record -> [(line, message)]. A reference naming no construct is the reference

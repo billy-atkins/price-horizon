@@ -14,7 +14,7 @@ def round_settled(work, fixtures, design, report, **more):
     return project(work, fixtures, {"island-guide": "docs/guide.md", design: DESIGN, report: REVIEW, **more})
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("design, report", [
@@ -52,7 +52,7 @@ def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_s
     assert "- **Entry:** adversarial-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_settled_report, "== check-settled-report", marks=pytest.mark.action("--check-settled-report")),
@@ -88,7 +88,7 @@ def test_check_cut_short_by_a_freeing_is_logged_at_the_version_its_report_read(f
     assert "**Version:** 2.0.0 \\" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form", "--log-entry", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")

@@ -251,8 +251,8 @@ def reads_markers(text):
     return out
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 def indexed(root, folder="specs"):
     """The files the index tables name, walked from `folder`'s index down -> [path]: each index, then each file
     its rows name in their order, a row naming a subdirectory, its name ending `/`, walked in turn. A row naming what is

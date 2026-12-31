@@ -10,8 +10,8 @@ from . import _with_entry as design_with_entry
 import spec_text
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
 def history_fields(design, text):
     """-> the fields of the `history-started` entry a design's log takes: whether its goals and frame are agreed and
     whether its steps are drafted, each worked out entry by entry by the canon's table of what an earlier log
@@ -40,7 +40,7 @@ def history_fields(design, text):
     return design_questions.activity_fields(previous, [agreed, drafted, proof, "revision:" + baseline, *sorted(design_review_basis.linked_activities(design))])
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def launch_proof(design, text, entries, subject):
     applied = design_evidence.over_applied(entries)
     kind = design_evidence.REVIEWS[int(applied)]

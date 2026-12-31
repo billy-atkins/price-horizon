@@ -13,7 +13,7 @@ BAKERY = {"records-of-every-scope": SCOPES_HOME, "bakery-agent-instructions": "A
 WITHOUT_CODE = [pair for pair in spec_text.SCOPES if pair[0] != "code"]
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("left_out", [pytest.param(None, marks=pytest.mark.reads("audit-scope-table.md", "records-of-every-scope")),
@@ -24,7 +24,7 @@ def test_records_of_every_scope_naming_what_stands_pass(fixtures, left_out):
     assert spec_checks.scope_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("left_out, added, message", [
@@ -43,7 +43,7 @@ def test_records_out_of_step_with_the_scopes_or_the_files_are_reported(fixtures,
     assert [(path, line, m) for _, path, line, m in found] == [(SCOPES_HOME, 0, message)]
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-scope-table.md", "records-of-every-scope", "bakery-readme")
@@ -55,7 +55,7 @@ def test_working_files_other_than_the_script_s_are_reported(fixtures):
         "'.bakery/oven-log.md'], not the ones the script reads, %s" % list(spec_text.WORKING_FILE_PATHS))]
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-scope-table.md", "scope-section-without-records", "bakery-readme")

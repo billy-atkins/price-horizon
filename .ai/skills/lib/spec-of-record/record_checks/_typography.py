@@ -7,7 +7,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 # a word in a proper noun's own casing, a capital after a lowercase letter within the word, which a header keeps
 OWN_CASING = re.compile(r"^[A-Za-z0-9]*[a-z][A-Z][A-Za-z0-9]*$")
 
@@ -29,7 +29,7 @@ def _headed_tables(body, nested=False):
             and not (i > 0 and lines[i - 1].startswith("|")) and i + 1 not in in_construct]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 def header_findings(r, body, found):
     """Each header of a Basic Table, wherever the table stands, is a field label, but a header in backticks and a word
     in a proper noun's own casing."""
@@ -48,7 +48,7 @@ def _is_mapping(header, standards):
     return bool(header) and header[0] in standards and "Treatment" in header
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 def _mapping_formed(t):
     """Whether a mapping's opening fields and columns are those of its one form."""
     std = t["header"][0]
@@ -56,7 +56,7 @@ def _mapping_formed(t):
             and t["required"] == ["Section", "Treatment"] and t["name"] == f"{std} Elements")
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 def mapping_table_findings(path, text, scope):
     """Each mapping onto a registered standard is in its one form, opened by its fields, with a Departs For and a Why
     on each row that departs and on no other."""
@@ -88,9 +88,9 @@ def mapping_table_findings(path, text, scope):
     return found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def field_findings(r, body, found):
     """Each field's key is one a form declares, and it sits where that form places it,
     a record's fields, a nested record's among them, placed by the one reader through the type its field cites, and the
@@ -149,9 +149,9 @@ def field_findings(r, body, found):
             found.append((checks_records.FIELDS, r, i + 1, f"the {key} field outside the place its form gives it"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 def basic_findings(r, body, found, standards):
     """What a table's opening fields get wrong. Of a Basic Table: a Reference Key naming no column of its header, or a
     key value blank or held by two rows; a Required naming no column, or one of the key; and a blank cell under a

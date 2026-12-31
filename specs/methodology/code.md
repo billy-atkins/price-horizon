@@ -39,9 +39,9 @@ Governed code names each spec it carries out or checks with app-spec annotations
 #### Specimen
 
 ```
-// @app-spec specs/application/product/example-domain/example.md § Example Capability
-// @app-spec specs/application/technical/example-data-model.md
-// @app-spec specs/application/technical/example-service/example.md § Parent § Child
+// @app-spec: specs/application/product/example-domain/example.md § Example Capability
+// @app-spec: specs/application/technical/example-data-model.md
+// @app-spec: specs/application/technical/example-service/example.md § Parent § Child
 ```
 
 ### Example of citing a complete data model

@@ -5,7 +5,7 @@ import pytest
 from audit_set import messages, spec_checks
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, path", [
@@ -19,7 +19,7 @@ def test_a_flowchart_or_a_diagram_outside_the_specs_passes(fixtures, key, path):
     assert spec_checks.mermaid_flowchart_findings(path, fixtures[key]) == []
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-mermaid-flowcharts.md", "mermaid-sequence-diagram")
@@ -28,7 +28,7 @@ def test_a_mermaid_block_declaring_no_flowchart_is_reported(fixtures):
         "a mermaid block that does not declare flowchart"]
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("key, found", [
     pytest.param("mermaid-flowchart-styled-after-its-layout", [], marks=[pytest.mark.passes,
@@ -40,7 +40,7 @@ def test_a_diagram_names_its_layout_engine(fixtures, key, found):
     assert [f[1:] for f in spec_checks.diagram_source_findings("specs/harbor.md", fixtures[key])] == found
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("key, found", [
     pytest.param("mermaid-flowchart-styled-after-its-layout", [], marks=[pytest.mark.passes,

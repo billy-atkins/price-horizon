@@ -12,10 +12,10 @@ import json
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 STEER_CITED = re.compile(r"§ Steering Decisions \[Name: ([^\]]+)\]")
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 HISTORY = "history-started"
 ACTIVITY = "Activity"
 VALIDATIONS = ("validation-passed", "validation-failed", "validation-interrupted")
@@ -28,7 +28,7 @@ APPLY_ACTIVITY = {"result-reviewed", "feedback-received", "commit-authorized", "
                   "review-requested", "applied-without-commit"}
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def activity_data(fields):
     """-> an entry's Activity, {} where it holds none or one out of its form: a `subject`, and a `value` of one
     string or a list of them where its kind gives it one."""
@@ -67,7 +67,7 @@ def activity_progress(entries, changes):
             drafted = True
     return agreed, drafted
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 BASIS = "Review Basis"
 
 
@@ -92,8 +92,8 @@ def review_text(text, stage=None):
     return text
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def review_basis(text, stage):
     parts = design_proposal_decisions.proposal_sections(text, include_frame=True)
     digest = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
@@ -104,13 +104,13 @@ def review_basis(text, stage):
     return stage + ":" + digest
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def withdraws_reading(kind, fields):
     """Both validation and launch lose their reading when this revision changes."""
     return kind in ("frame-invalidated", "plan-change") or bool(fields.get("Diagnosis"))
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def review_evidence(design, entries, changes):
     """Replay each launch against its own reading. A late settlement cannot revive superseded work."""
     checked = validated = settled = agreement = None

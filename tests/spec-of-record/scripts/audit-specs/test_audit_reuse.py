@@ -269,7 +269,7 @@ def findings(root, report=REPORT):
     return (root / report).read_text(encoding="utf-8").split("## Findings")[1].split("## ")[0]
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -281,7 +281,7 @@ def test_judgments_on_the_same_texts_are_asked_once(work, fixtures):
     assert "unit: `%s`" % RULE in line and "J1.1" in line and "J1.2 `%s`" % COPY in line
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes("--join-answers")
 @pytest.mark.reads(*READS)
@@ -313,7 +313,7 @@ def test_an_answer_counts_for_each_judgment_on_its_texts_and_the_reports_counts_
             "  - covered by the answers on their parts: 0\n  - unanswered: 2\n") in report
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.reports("--join-answers", "audit-report-accounts-for-every-judgment")
 @pytest.mark.reads(*READS)

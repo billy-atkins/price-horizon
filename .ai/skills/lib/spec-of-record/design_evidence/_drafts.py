@@ -10,7 +10,7 @@ import layout
 import reading
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def projected_definitions(home):
     """Read complete tables after standing the step, including individual row changes."""
     lines = spec_text.strip_fences(home).split("\n")
@@ -28,7 +28,7 @@ def projected_definitions(home):
     return drafted
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def draft_place_problems(step, what, drafts, source, root):
     """-> {id(draft): problem} for each Draft of a step whose Place lies within no place its step's What names: within
     one is that place or a section beneath it, or, under a directory the What names, a file not yet standing at that
@@ -59,13 +59,13 @@ def snippet_lines(text):
     return lines[lead:end], lead
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def own_text_alone(lines):
     """Whether a Snippet standing for a section holds its own text alone: one heading, its first line, and no other."""
     return [h.line for h in reading.headings("\n".join(lines))] == [1]
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
 def keyed_edit(files, draft, bounds, tables):
     """Locate one source interval and verify the complete replacement against the declared key."""
     path, section = draft["path"], draft["lineage"]
@@ -156,7 +156,7 @@ def keyed_edit(files, draft, bounds, tables):
     raise ValueError(f"unsupported Keyed Item Operations result: {result}")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
 def require_fixture_file(body):
     """Reject edits through a malformed container or to an incomplete result."""
     records, errors = spec_text.fixtures_of(body)
@@ -165,7 +165,7 @@ def require_fixture_file(body):
         raise ValueError("line %d: %s" % (line, reason))
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def stand_whole_places(files, drafts):
     """-> (files with a step's Drafts of text standing in them, {id(draft): (path, first, last, lead) 0-based in those
     files, or a reason it stands nowhere}): each Draft's place found in `files`, the files as the earlier steps' Drafts
@@ -242,7 +242,7 @@ def held_text(path, files):
     return files[path] if path in files else spec_text.canon_texts().get(path)
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 @functools.lru_cache(maxsize=None)  # one entry to each table the script runs, each read from the canon beside it
 def draft_decision_table(title, home="specs/methodology/working-files/design-plan-step.md", level=5):
     text = spec_text.canon_texts()[home]

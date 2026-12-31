@@ -25,15 +25,15 @@ def sections_enforced(text, title, home):
     return {(path.strip(), target.strip()) for path, target in cited if target}
 
 
-# @canon-spec specs/methodology/checks.md § Check
+# @canon-spec: specs/methodology/checks.md § Check
 CHECK_DIRECTORY = "specs/methodology/rule-checks/"
-# @canon-spec specs/methodology/checks.md § Check
+# @canon-spec: specs/methodology/checks.md § Check
 CHECK_REFERENCE = "Check Reference"
-# @canon-spec specs/methodology/checks.md § Check
+# @canon-spec: specs/methodology/checks.md § Check
 CHECK_TYPES = {"Script Checks", "Semantic Checks"}
 
 
-# @canon-spec specs/methodology/checks.md § Check
+# @canon-spec: specs/methodology/checks.md § Check
 def _address(body, path):
     """Read one whole-section citation, linked or plain."""
     match = re.fullmatch(r"(?:\[(`[^`\n]+`)\]\([^)]+\)|(`[^`\n]+`))", body)
@@ -44,7 +44,7 @@ def _address(body, path):
     return None
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def check_references(path, text):
     """Yield (owner, group, heading) for each direct reference, keeping malformed and repeated claims."""
     if CHECK_REFERENCE not in text:
@@ -58,7 +58,7 @@ def check_references(path, text):
             yield path + " § " + parent, group, h
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def group_rule(path, text, *, headings=None):
     """Return the single group's address and its return reference."""
     titles = [h for h in (reading.headings(text) if headings is None else headings) if h.level == 2]
@@ -69,7 +69,7 @@ def group_rule(path, text, *, headings=None):
     return path + " § " + h.title, _address(body.removeprefix("**Rule.** "), path) if body.startswith("**Rule.** ") else None
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def check_owners(files, found):
     """Validate both directions before applying exemptions for readings or operating rules."""
     claims, groups, owners, valid = {}, {}, {}, set()
@@ -125,7 +125,7 @@ def check_owners(files, found):
     return valid
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def coverage_findings(scope):
     """Every section stating a rule, of the specs' entry point and of the methodology's files, is covered: named, itself
     or through a section it sits under, by the table of the audit reading it or by a Skipped Step, or citing its own
@@ -185,7 +185,7 @@ def ignored_findings(scope):
     return ignore_rules(scope.root)
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def ignore_rules(root):
     """Run Git on the supplied ignore rules, including when the file checks can be reused."""
     wf = checks_citations.in_place(root, checks_records.WORKING_FILES)
@@ -248,10 +248,10 @@ SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z*`(\"])")
 # own rules, and paths written as examples, are no candidates.
 APPLICATION_PATH = re.compile(r"specs/application/[\w./-]+\.md")
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
-# @canon-spec specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail
-# @canon-spec specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail
+# @canon-spec: specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 GENERIC_APPLICATION_FILES = {"specs/application/index.md", "specs/application/product/index.md",
                              "specs/application/product/architecture.md", "specs/application/technical/index.md",
                              "specs/application/technical/architecture.md", "specs/application/technical/stack.md",
@@ -309,7 +309,7 @@ QUOTED = re.compile(r'"[^"\n]*"')
 
 # The tables' names are a copy, since a table renamed would leave its words unread; --check-scope
 # reports a name the section no longer holds.
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
 VOICE_TABLES = ("Emphasis Words", "Generic Terms")
 
 # The script's own search terms for the constructions Clear Prose names, no copy of a list the canon
@@ -338,7 +338,7 @@ def clear_prose(root):
     return (source_text.section_at_level(source_text.read(f), "Clear Prose") or "") if f.exists() else ""
 
 
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
 def voice_table_findings(scope):
     """-> a finding for each table VOICE_TABLES names that the Clear Prose section does not hold."""
     root = scope.root
@@ -349,13 +349,13 @@ def voice_table_findings(scope):
              f"no table named {t}, which the script reads its words from") for t in VOICE_TABLES if t not in held]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 def voice_tables(root):
     """-> {name: table} of the tables VOICE_TABLES names that the Clear Prose section holds."""
     return {t["name"]: t for tables in modeling.basic_tables(clear_prose(root)).values() for t in tables if t["name"] in VOICE_TABLES}
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def voice_terms(root):
     """-> a pattern of the terms the tables VOICE_TABLES name in the Clear Prose section, a term matched with a plain
     ending, or None."""
@@ -435,7 +435,7 @@ VENDOR_NAMES = re.compile(r"\b(Claude|Anthropic|OpenAI|Codex|GPT|Copilot|Cursor|
 OTHER_NAMES = re.compile(r'(?:\s*Also called ([^.]+)\.)?\s*$')
 BARE_TERM = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ,'-]*$")
 
-# @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+# @canon-spec: specs/methodology/glossary/writing-an-entry.md § Writing an Entry
 BARE_ABBREVIATION = re.compile(r"[A-Za-z0-9]+")
 TABLE_RULE = re.compile(r'^\|[\s|:-]+\|$', re.M)
 

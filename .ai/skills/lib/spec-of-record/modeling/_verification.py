@@ -11,10 +11,10 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
 def definition_findings(text, sections):
     """Each construct's definition, its Modifier, Extends and Implements read from its own
     section, against DEFINITIONS, this script's copy of them; each Extends citing a definition before it, one alone but an
@@ -158,22 +158,22 @@ def definition_findings(text, sections):
     return out
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
 def field_table_findings(text, sections, path=constructs_declarations.HOME):
     """FIELD_TABLES, this script's copy of each table of the fields a construct or a diagram declares, for each
     table the canon's file at `path` holds, against that table in `text`, the file as it stands, whose sections are
@@ -242,7 +242,7 @@ def _column_rows(lines, i):
     return rows
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def field_table_of(text):
     """The rows of the first table of fields a definition's text holds, each as (Field, Required, Default Value,
     Values), as FIELD_TABLES holds a definition's rows, read as field_table_findings reads a definition as the specs
@@ -252,7 +252,7 @@ def field_table_of(text):
     return tuple(row for _, row in _field_rows(lines, heads[0])[0]) if heads else ()
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def column_tables_of(text):
     """The columns of each Column | Holds table a definition's text holds, in order, read as column_table_findings
     reads a definition's tables as the specs stand."""
@@ -261,7 +261,7 @@ def column_tables_of(text):
             if l.startswith("|") and constructs_fields._cells(l) == ["Column", "Holds"] and not (i and lines[i - 1].startswith("|"))]
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @contextlib.contextmanager
 def drafted_copy(drafted, conventions=None):
     """The script's copy of the definitions as a design's Drafts leave them, restored on leaving.

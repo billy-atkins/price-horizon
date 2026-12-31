@@ -24,7 +24,7 @@ def scope_paths(root, kind=source_text.OPERATIVE):
     return tree.top_paths([s for s in tree.names if s not in (source_text.CODE, source_text.WORKING_FILES)])
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_tree(root):
     """Reads the Scopes records and the table placing a file that serves several sub-scopes from the canon beside
     the script, and from the project at root its registered skills, its code roots and each test set's

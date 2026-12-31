@@ -21,7 +21,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
+      # @canon-spec: specs/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
       def proving_findings(loaves):
           return [loaf for loaf in loaves if loaf.hours != 1]
       ```

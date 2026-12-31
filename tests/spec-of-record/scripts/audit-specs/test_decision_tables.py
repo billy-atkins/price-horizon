@@ -18,7 +18,7 @@ def checked(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found], candidates
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need")
@@ -26,7 +26,7 @@ def test_a_table_deciding_each_case_once_passes(fixtures):
     assert checked(fixtures, "watering-need")[0] == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [
@@ -43,7 +43,7 @@ def test_a_table_out_of_its_checks_is_reported(fixtures, key, line, message):
     assert checked(fixtures, key)[0] == [(RULE, line, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "garden-tasks-collected-with-a-why")
@@ -51,7 +51,7 @@ def test_a_table_of_another_hit_policy_stating_its_why_passes(fixtures):
     assert checked(fixtures, "garden-tasks-collected-with-a-why")[0] == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "garden-tasks-collected-without-a-why")
@@ -67,7 +67,7 @@ def test_conditions_asked_as_questions_are_not_listed_for_reading(fixtures):
     assert [c for c in candidates if c[2] == KINDS] == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-questions")
@@ -104,7 +104,7 @@ def outcome_of(decided, outputs):
     return [read(r) for r in decided] if isinstance(decided, list) else read(decided)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, given, expected", [
@@ -130,7 +130,7 @@ def test_a_table_decides_as_written(fixtures, key, given, expected):
     assert outcome_of(constructs.evaluate(values, rows, conditions, outputs, given), outputs) == expected
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-priority")
@@ -140,7 +140,7 @@ def test_priority_selects_the_higher_ranked_output_from_overlapping_rows(fixture
     assert constructs.evaluate(fields, rows, conditions, ["water"], given)["water"] == "light"
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, expected", [
@@ -152,7 +152,7 @@ def test_a_collect_table_aggregates_the_outcomes_of_the_rows_matched(fixtures, k
     assert constructs.evaluate(values, rows, conditions, ["litres"], {"soil": "clay", "season": "winter"}) == expected
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "bed-tasks")
@@ -163,7 +163,7 @@ def test_an_absent_fact_meets_any_only_where_its_values_hold_null(fixtures, null
     assert outcome_of(decided, ["task"]) == expected
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need-two-rows-for-clay-in-summer")
@@ -173,7 +173,7 @@ def test_a_case_two_unique_rows_match_is_reported_not_settled_by_order(fixtures)
         constructs.evaluate(values, rows, conditions, ["water"], {"soil": "clay", "season": "summer"})
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "conflicting-tasks")
@@ -183,7 +183,7 @@ def test_two_rows_giving_different_outcomes_under_any_are_reported(fixtures):
         constructs.evaluate(values, rows, conditions, ["task"], {"soil": "clay", "season": "winter"})
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-unique")
@@ -193,7 +193,7 @@ def test_a_case_no_row_decides_under_a_single_hit_policy_is_reported(fixtures):
         constructs.evaluate(values, rows, conditions, ["water"], {"soil": "clay", "season": "summer"})
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "blank-lines-leaving-a-heading-above-a-paragraph")
@@ -204,7 +204,7 @@ def test_a_case_a_table_run_at_run_time_leaves_undecided_is_reported(fixtures):
         "spec-style/markdown.md § Blank Lines", 5, "a case the table of blank lines decides no outcome for: a heading above a paragraph")
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, reported", [
@@ -228,7 +228,7 @@ def test_a_table_whose_default_output_is_none_is_listed_for_its_coverage(fixture
     assert [line for _, line, pattern, _ in candidates if pattern == "coverage the cells do not settle"] == [5]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-ranked-by-two-columns")
@@ -236,7 +236,7 @@ def test_a_table_ranked_by_two_outcome_columns_passes(fixtures):
     assert checked(fixtures, "watering-ranked-by-two-columns")[0] == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-ranked-by-two-columns")
@@ -245,7 +245,7 @@ def test_rows_rank_by_their_outcome_columns_from_left_to_right(fixtures):
     assert constructs.evaluate(values, rows, conditions, ["water", "shade"], {"frost?": True})["water"] == "heavy"
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "rainfall-against-need")
@@ -258,7 +258,7 @@ def test_a_cell_ending_at_an_absent_fact_gives_what_feel_gives(fixtures, rainfal
     assert constructs.evaluate(values, rows, conditions, ["bed"], given)["bed"] == bed
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "rainfall-in-one-expression")
@@ -266,8 +266,8 @@ def test_a_cell_that_is_one_expression_opening_with_not_passes(fixtures):
     assert checked(fixtures, "rainfall-in-one-expression")[0] == []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [
@@ -277,7 +277,7 @@ def test_a_negation_among_several_tests_is_reported(fixtures, key):
     assert any(line == 10 and "a not given a string, not a boolean" in message for _, line, message in checked(fixtures, key)[0])
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need-a-number-against-words")
@@ -285,7 +285,7 @@ def test_a_cell_of_another_kind_than_its_columns_values_is_reported(fixtures):
     assert checked(fixtures, "watering-need-a-number-against-words")[0] == [(RULE, 14, "a cell outside its column's values: soil")]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-a-depth-other-than-five")
@@ -296,8 +296,8 @@ def test_a_negated_cell_is_not_met_by_a_value_of_another_kind(fixtures):
         constructs.evaluate(values, rows, conditions, ["water"], {"depth": "deep"})
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-an-instant-with-no-offset")

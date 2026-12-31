@@ -8,7 +8,7 @@ from . import _scope_tree as spec_scope_tree
 import re
 
 
-# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
+# @canon-spec: specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
 # the worked examples, which keep a tree of their own
 EXAMPLES = "specs/methodology/examples/"
 
@@ -41,8 +41,8 @@ def spec_texts(root):
     root = root if isinstance(root, source_text.CommitTree) else Path(root)
     return {f.relative_to(root).as_posix(): source_text.read(f) for f in md_files(root)}
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
 # the form of a fixture file: its one field opening the fixtures, each fixture's three fields in their order, and the
 # name of the index of the fixtures' folder
 FIXTURE_RECORDS, FIXTURE_FIELDS, FIXTURES_INDEX = "**Records:**", ("Fixture", "Holds", "Snippet"), "index.md"
@@ -50,8 +50,8 @@ FIXTURE_INDENT = 6  # the spaces a fixture's fenced block stands in from, as a r
 FIXTURE_KEY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
 def fixtures_of(text):
     """-> ([{key, holds, language, snippet, line, body_lines}], [(1-based line, problem)]) for a fixture file's text: each fixture
     it holds, its snippet as the tests read it, the fenced block's own indent taken off and each line ending in a line
@@ -145,7 +145,7 @@ def fixtures_of(text):
     return found, problems
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
 def fixture_spans(text):
     """Map reference keys to inclusive source lines only when the entire collection is sound."""
     records, problems = fixtures_of(text)
@@ -160,7 +160,7 @@ MODEL_THREADS_NAMED = "SPEC_OF_RECORD_MODEL_THREADS"
 BELOW_NORMAL_PRIORITY, NICER_BY = 0x00004000, 10
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 def machine():
     """-> (the machine's memory, in bytes, and its processors), read as a run starts: the physical memory by
     GlobalMemoryStatusEx on Windows and by os.sysconf elsewhere, and the processors by os.cpu_count."""

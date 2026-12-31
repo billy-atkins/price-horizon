@@ -10,7 +10,7 @@ import re
 import tokenize
 
 
-# @canon-spec specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
+# @canon-spec: specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
 def list_candidates(root):
     root = search_targets.candidate_tree(root)
     stack = project_scope.code_roots(root)
