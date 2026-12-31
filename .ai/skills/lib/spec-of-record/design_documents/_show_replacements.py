@@ -26,7 +26,7 @@ import sys
 
 
 def self_review_output(root, design, design_text):
-    """Collect the checks owed at this review stage, using the declared scope without a commit."""
+    """Collect the checks owed at this review stage, using the declared scope where nothing kept the earlier files."""
     unlisted = False
     value = str(design)
     entries = design_evidence.log_entries(design_text)
@@ -39,17 +39,15 @@ def self_review_output(root, design, design_text):
         if design_evidence.review_stage(design_text) != "proposal" and design_evidence.retired_phrases(design_text):
             runs.append(("--show-retired-wording", design_evidence.show_retired_wording, value))
     else:
-        commit = design_evidence.last_commit(root)
+        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # the applied checks run the same over a last commit and over the copy standing in for one
+        earlier = design_evidence.before(root, Path(design).resolve())
+        changes = design_evidence.changed_files(root, design_text, Path(design).resolve())
         text_of = spec_text.spec_texts(root)
-        if commit:
-            changes = design_evidence.work_changes(root, commit)[0]
-        else:
-            scope = design_evidence.declared_design_changes(design_text)
-            changes = [p for p in text_of if p in scope or any(p.startswith(d + "/") for d in scope)]
         runs = [("--check-constructs", design_evidence.check_constructs, str(root / p)) for p in sorted(changes)
                 if p in text_of and any(constructs.declarations(spec_text.strip_fences(text_of[p]), spec_text.sections(text_of[p])))]
         runs += [("--check-work", design_check_work.check_work, value), ("--check-retired-wording", design_evidence.check_retired_wording, value)]
-        unlisted = design_evidence.git_changes() is None
+        unlisted = earlier is None
         if not unlisted:
             runs.append(("--check-changes-outside-steps", design_evidence.check_changes_outside_steps, value))
     out = io.StringIO()
@@ -61,7 +59,7 @@ def self_review_output(root, design, design_text):
             print("$ %s %s" % (flag, design_evidence.rel_to(arg, root)))
             print("exit %d\n" % run(arg))
         if unlisted:
-            print("--check-changes-outside-steps not run: no version control lists the files changed\n")
+            print("--check-changes-outside-steps not run: nothing kept the files before the design's changes\n")
     return out.getvalue()
 
 

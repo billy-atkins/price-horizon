@@ -101,9 +101,12 @@ def show_decision_evidence(value):
                         issues.append("missing State in " + str(objective["name"]))
                     items.append({"name": objective["name"], "state": state})
                 objectives[step["name"]] = items
-            changes = evidence.git_changes()
+            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+            # without a last commit, the changes are told from the copy
+            earlier = evidence.before(evidence.repo_root(), design.resolve())
+            changes = earlier.changes() if earlier else None
             if changes is None:
-                issues.append("no comparison with a commit")
+                issues.append("nothing kept the files before the design's changes, neither a last commit nor a copy")
             result = {"design": design.stem, "status": dict(fields).get("Status"), "version": dict(fields).get("Version"),
                       "validation": evidence.validation(text, fields)[0],
                       "history": [fields for _, _, fields in entries[evidence.major_start(entries):]],

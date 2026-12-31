@@ -46,7 +46,7 @@ A Search of a report logged before this form stood is read as [`specs/methodolog
 
 ### Search Targets
 
-Each target a search answers over, held by a Search:
+A Search holds the target it answers over. [`§ Search § Which Target a Search Asks`](#which-target-a-search-asks) decides which one a search asks. Where a project has no last commit, the files a commit would hold are the ones the copy [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) describes holds. The targets:
 
 **Reference Key:** Search Target \
 **Required:** Files
@@ -54,9 +54,9 @@ Each target a search answers over, held by a Search:
 | Search Target | Files |
 |---|---|
 | current-operative-files | the operative files as they stand |
-| committed-operative-files | the operative files as a commit holds them |
+| committed-operative-files | the operative files as a commit holds them, or as the copy does |
 | current-fixture-files | the fixture files as they stand |
-| committed-fixture-files | the fixture files as a commit holds them |
+| committed-fixture-files | the fixture files as a commit holds them, or as the copy does |
 | working-files | the working files the search is narrowed to |
 
 ### Earlier Names of a Target
@@ -76,27 +76,33 @@ The design script reads a target's earlier names from the canon, so no code hold
 A search naming no target reads the operative files. Choose the fixture target under [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs). A search of the working files asks for the working files by name.
 
 Which target a search of the operative files or the fixture files asks, made in a design's work, is decided by its answers to the questions:
+- **Earlier files held?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files before the design's work.
+- **A last commit?** Whether the project has version control and a last commit.
 - **Kept changes in the project?** Whether kept changes stand in the project, whichever design's they are, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has them read.
 - **Asked for.** Which files the search is for: the files the design works from, the files before the design's work, or the files of one commit.
 - **Files.** Whether it asks for the operative files or the fixture files.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Kept changes in the project?, Asked for, Files \
+**Conditions:** Asked for, Earlier files held?, Kept changes in the project?, A last commit?, Files \
 **Annotations:** Why \
 **Input Values:**
   - Asked for: "the files the design works from", "the files before the design's work", "the files of one commit"
   - Files: "the operative files", "the fixture files"
 
-| Kept changes in the project? | Asked for | Files | Target | Names a commit? | Why |
-|---|---|---|---|---|---|
-| true | "the files the design works from" | "the operative files" | committed-operative-files | false | the files as they stand hold an apply's unfinished writing |
-| true | "the files the design works from" | "the fixture files" | committed-fixture-files | false | the files as they stand hold an apply's unfinished writing |
-| false | "the files the design works from" | "the operative files" | current-operative-files | false | |
-| false | "the files the design works from" | "the fixture files" | current-fixture-files | false | |
-| - | "the files before the design's work" | "the operative files" | committed-operative-files | false | |
-| - | "the files before the design's work" | "the fixture files" | committed-fixture-files | false | |
-| - | "the files of one commit" | "the operative files" | committed-operative-files | true | |
-| - | "the files of one commit" | "the fixture files" | committed-fixture-files | true | |
+| Asked for | Earlier files held? | Kept changes in the project? | A last commit? | Files | Target | Names a commit? | Why |
+|---|---|---|---|---|---|---|---|
+| "the files the design works from" | true | true | - | "the operative files" | committed-operative-files | false | the files as they stand hold an apply's unfinished writing |
+| "the files the design works from" | true | true | - | "the fixture files" | committed-fixture-files | false | the files as they stand hold an apply's unfinished writing |
+| "the files the design works from" | true | false | - | "the operative files" | current-operative-files | false | |
+| "the files the design works from" | true | false | - | "the fixture files" | current-fixture-files | false | |
+| "the files the design works from" | false | - | - | "the operative files" | current-operative-files | false | |
+| "the files the design works from" | false | - | - | "the fixture files" | current-fixture-files | false | |
+| "the files before the design's work" | true | - | - | "the operative files" | committed-operative-files | false | |
+| "the files before the design's work" | true | - | - | "the fixture files" | committed-fixture-files | false | |
+| "the files before the design's work" | false | - | - | - | none | false | nothing kept them |
+| "the files of one commit" | - | - | true | "the operative files" | committed-operative-files | true | |
+| "the files of one commit" | - | - | true | "the fixture files" | committed-fixture-files | true | |
+| "the files of one commit" | - | - | false | - | none | false | the project has no commit |
 
 No check confirms that a search asked the target this table gives. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Files a Run Reads`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#the-files-a-run-reads) says what a check reads of the target a Search names.
 

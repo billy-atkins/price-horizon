@@ -2,8 +2,11 @@
 
 from ._indexes import index_entries, navigation_index
 
+from ._apply_copy import (
+    APPLYING_COPY, KEPT_REVISION, copied_files, copy_folders, copy_tree, is_kept, others_folder, standing_copy,
+)
 from ._canon_texts import canon_texts
-from ._file_tree import FileTree
+from ._file_tree import FileTree, project_paths
 from ._fixtures import (
     BELOW_NORMAL_PRIORITY, EXAMPLES, FIXTURES_INDEX, FIXTURE_FIELDS, FIXTURE_INDENT, FIXTURE_KEY,
     FIXTURE_RECORDS, MODEL_THREADS_NAMED, NICER_BY, fixture_spans, fixtures_of, machine, md_files,

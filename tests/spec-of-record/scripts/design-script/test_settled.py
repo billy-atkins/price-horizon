@@ -1364,6 +1364,17 @@ def test_place_citing_a_step_s_draft_resolves_in_the_design(fixtures, work):
     assert dd.unresolved_places(root, fixtures["ferry-design-applying"], [(place, None)], {}) == []
 
 
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+def test_place_in_another_design_that_stands_nowhere_is_reported(fixtures, work):
+    root = work / "project"
+    root.mkdir(parents=True, exist_ok=True)
+    place = (".ai/plans/design-specs/no-such-design.md", "Design Plan Steps", None)
+    assert len(dd.unresolved_places(root, fixtures["ferry-design-applying"], [(place, None)], {})) == 1
+
+
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes

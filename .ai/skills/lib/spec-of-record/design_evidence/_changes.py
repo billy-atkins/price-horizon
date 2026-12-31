@@ -1,14 +1,15 @@
 """Changes for design documents."""
 
+from . import _earlier as design_earlier
 from . import _field_of as design_field_of
 from . import _part_span as design_part_span
 from . import _plan as design_plan
 from . import _vocabulary as design_vocabulary
 from . import _what_paths as design_what_paths
+from . import _workspace as design_workspace
 from pathlib import Path
 import record_types
 import spec_text
-import subprocess
 
 
 def retired_phrases(text):
@@ -42,7 +43,10 @@ def additional_files(root, paths, committed=False):
     root = Path(root).resolve()
     indexed = set(search.operative_files(root, committed)) | set(search.fixture_files(root, committed))
     tree = search.committed_tree(root)[1] if committed else root
-    deleted = {p for status, p in git_changes(root) or [] if "D" in status}
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, a file is told as deleted from the copy
+    earlier = design_earlier.before(root)
+    deleted = {p for status, p in earlier.changes() if "D" in status} if earlier else set()
     for path in sorted(set(paths)):
         if (root / path).resolve() != root / path or not (root / path).resolve().is_relative_to(root):
             raise ValueError("indirect path in steps: " + path)
@@ -98,7 +102,9 @@ def phrase_places(root, phrases, committed=False, fixtures=None, paths=()):
                         continue
                     if path not in texts:
                         if committed and found.last_commit not in trees:
-                            trees[found.last_commit] = spec_text.CommitTree(root, found.last_commit, run_git=search.asked)
+                            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+                            # a search of a project with no last commit read the copy, and its lines are read there too
+                            trees[found.last_commit] = search.committed_tree(root, found.last_commit)[1]
                         data = (trees[found.last_commit] / path).read_bytes() if committed else (Path(root) / path).read_bytes()
                         texts[path] = data.decode("utf-8").replace("\r\n", "\n").split("\n")
                     for n in range(place.first, place.last + 1):
@@ -130,39 +136,14 @@ def holds_fixture_file(places):
                or spec_text.durable_kind(p.rstrip("/")) == spec_text.FIXTURE for p in places)
 
 
-def git_changes(root=None):
-    """-> [(status, path)] for each file git reports changed against the last commit, a new untracked one among
-    them, both ends of a rename and the destination of a copy. Return None without version control."""
-    try:
-        found = subprocess.run(["git", "status", "--porcelain=v1", "-uall", "-z"], cwd=root,
-                               capture_output=True, text=True, encoding="utf-8", **spec_text.NO_WINDOW)
-    except FileNotFoundError:
-        return None
-    if found.returncode:
-        return None
-    return _status_paths(found.stdout)
-
-
-def _status_paths(output):
-    """Git -z places the destination first, then the source without a status."""
-    records = iter(output.split("\0"))
-    changes = []
-    for entry in records:
-        if len(entry) <= 3:
-            continue
-        status = entry[:2]
-        changes.append((status, entry[3:]))
-        if "R" in status or "C" in status:
-            source = next(records, None)
-            if source and "R" in status:
-                changes.append(("D " if status[0] == "R" else " D", source))
-    return changes
-
-
 def created_paths(changes=None):
-    """Paths new at their destination, whether staged, unstaged or untracked."""
+    """Paths new at their destination, whether staged, unstaged or untracked, or not in the copy that stands in for a
+    last commit."""
     if changes is None:
-        changes = git_changes() or []
+        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # without a last commit, a file is new where the copy does not hold it
+        earlier = design_earlier.before(design_workspace.repo_root())
+        changes = earlier.changes() if earlier else []
     return {path for status, path in changes if status == "??" or any(code in status for code in "ARC")}
 
 

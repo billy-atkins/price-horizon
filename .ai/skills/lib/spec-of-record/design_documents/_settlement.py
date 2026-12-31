@@ -192,7 +192,9 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
     kept = [] if applied else design_evidence.kept_changes(root, design_text)
     fields = dict(design_evidence.read_design(design)[1])
     path = design_evidence.report_file(design, kind, n)
-    commit = design_evidence.last_commit(root) if applied and kind == "self-review" and not reviewer else None
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the lines the work changed are told from the copy
+    earlier = design_evidence.before(root, design.resolve()) if applied and kind == "self-review" and not reviewer else None
     rules = {p: ", ".join(r) or design_evidence.FORM_RULE for p, _, _, r in design_evidence.report_parts()}
     # the report's own entry, where the log holds it already, or the entry it is to be appended as, after the rest
     own = next((i for i, (k, m, _) in enumerate(entries) if k == kind and m == n), len(entries))
@@ -218,7 +220,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "ended": kind == design_evidence.REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
                 design_text, kind, n, design_evidence.report_version(design_evidence.read_report(spec_text.read(path))) if path.is_file() else None)),
             "root": root, "kind": kind, "entry": "%s-%d" % (kind, n), "design": fields.get("Name", design.stem),
-            "design_scope": fields.get(design_evidence.DESIGN_SCOPE, "").strip(), "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": design_evidence.rel_to(design, root),
+            "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": design_evidence.rel_to(design, root),
             "design_text": design_text, "steps": design_evidence.step_lines(design_text), "report_rel": design_evidence.rel_to(path, root),
             "folder": design_evidence.rel_to(path.parents[1], root) + "/",
             "trace_outcome": kind == "self-review" and not applied and not approvals,
@@ -233,8 +235,8 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "counted": counted_reports(root, design, entries[:own]) | {design_evidence.rel_to(path, root)},
             "rounds": design_report_research.rounds_since_the_last_reading(design, entries, root) if kind == "self-review" else [],
             "follows_change": kind == "self-review" and design_report_research.follows_a_rounds_change(design, entries, applied),
-            "changes": design_evidence.work_changes(root, commit)[0] if commit else {},
-            "trace_baseline": commit,
+            "changes": design_evidence.work_changes(root, earlier)[0] if earlier else {},
+            "trace_baseline": earlier,
             "taken_up": frozenset(),
             "rule": lambda part: rules.get(part, design_evidence.FORM_RULE)}
 

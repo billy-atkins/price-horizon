@@ -5,6 +5,7 @@ import json
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, kept, project
+import design_evidence
 
 pytestmark = [pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
 REVIEW, RESEARCH, SELF = REPORTS + "/independent-review/1.md", REPORTS + "/handed-off-judgment/1.md", REPORTS + "/self-review/1.md"
@@ -51,6 +52,25 @@ def test_reach_asks_for_exact_and_lists_no_line_holding_a_retired_phrase_s_words
     assert acted(monkeypatch, root, dd.show_retired_wording, DESIGN) == 0
     out = capsys.readouterr().out
     assert "== show-retired-wording " + NAME in out and "1 line" in out and "docs/guide.md:5  " + QUAY in out and "docs/notes.md" not in out
+
+
+@pytest.mark.action("--show-retired-wording")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes", "notes-citing-nothing")
+@pytest.mark.reads("design-script-searched.md", "ferry-design-drafted-retiring-the-north-quay")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_reach_reads_the_files_before_kept_changes_alike_from_a_commit_and_from_the_copy(fixtures, work, monkeypatch, capsys, kept_by):
+    root = searched(work, fixtures, "ferry-design-drafted-retiring-the-north-quay")
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    # the kept change took the phrase out of the notes, and the reach still lists it, with the line as it stood
+    (root / "docs/notes.md").write_text(fixtures["notes-citing-nothing"], encoding="utf-8", newline="\n")
+    assert acted(monkeypatch, root, dd.show_retired_wording, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "2 lines" in out and "A walker's notes: the north quay is slippery after rain." in out
 
 
 @pytest.mark.action("--show-retired-wording")
@@ -151,6 +171,18 @@ def test_retired_wording_reads_the_standing_file_and_the_file_created_under_a_di
     out = capsys.readouterr().out
     assert "docs/guide.md\n  line 5 holds north quay" in out and "docs/tides/spring.md\n  line 3 holds" in out
     assert "docs/notes.md" not in out and "2 problems" in out
+
+
+@tides_reads
+@pytest.mark.action("--check-retired-wording")
+@pytest.mark.reports
+def test_retired_wording_with_no_earlier_files_kept_reads_each_file_under_a_directory_a_step_names(fixtures, work, monkeypatch, capsys):
+    root = searched(work, fixtures, TIDES)
+    project(work, fixtures, {"walkers-notes": "docs/tides/spring.md"})
+    assert dd.before(root, root / DESIGN) is None
+    assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "docs/guide.md\n  line 5 holds" in out and "docs/tides/spring.md\n  line 3 holds" in out and "docs/notes.md" not in out
 
 
 @tides_reads
@@ -413,6 +445,45 @@ def test_reach_shows_assignments_and_directions(work, fixtures, monkeypatch, cap
     result = json.loads(capsys.readouterr().out)
     assert not result["limits"] and FERRY in result["directions"]
     assert any(r["Place"] == FERRY and GOAL in r["Goals"] for r in result["Assignments"])
+
+
+@pytest.mark.action("--show-proposed-reach")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes", "notes-citing-nothing")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_proposed_reach_reads_the_files_before_kept_changes(work, fixtures, monkeypatch, capsys, kept_by):
+    root = searched(work, fixtures, "ferry-design-drafted")
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    # the kept change took the phrase out of the notes, and the reach still leads to them
+    (root / "docs/notes.md").write_text(fixtures["notes-citing-nothing"], encoding="utf-8", newline="\n")
+    request = work / "proposal.json"
+    request.write_text(json.dumps({"places": [FERRY], "wording": ["north quay"], "meaning": ["The ferry leaves from the north quay."]}), encoding="utf-8")
+    assert acted(monkeypatch, root, dd.show_proposed_reach, [DESIGN, request]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert any("docs/notes.md" in place and "wording" in why for place, why in result["directions"].items())
+    assert (result["baseline"] == "the copy kept as the design first applied") == (kept_by == "copy")
+
+
+@pytest.mark.action("--check-retired-wording")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_a_file_a_step_removed_is_passed_over_alike_by_a_commit_and_by_the_copy(work, fixtures, monkeypatch, kept_by):
+    root = searched(work, fixtures, "ferry-design-drafted")
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    monkeypatch.chdir(root)
+    (root / "docs/notes.md").unlink()
+    assert list(design_evidence.additional_files(root, ["docs/notes.md"])) == []
 
 
 @pytest.mark.action("--show-proposed-reach")

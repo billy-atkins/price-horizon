@@ -84,7 +84,7 @@ A word this glossary defines is read by where it stands. In a sentence, a term u
 | Reasoning effort |  | A setting of the model an agent runs on: how far it reasons before it answers. Not how far a review reaches, nor how many reviewers run it. |
 | Record |  | An entry of a record type, written in the Record Form: an entry written repeatedly, or a member of a closed set a spec defines. Not data the product stores and changes while it runs. |
 | Record section |  | A section holding the records of one record type. |
-| Refactor and Refine cycle | RR | The Refactor and Refine of Design, Refactor, Refine, run over specifications that have landed, their state at a baseline commit standing as the design: a change to their structure and wording that leaves what they state. Not the Refactor and Refine within a design still in flight. |
+| Refactor and Refine cycle | RR | The Refactor and Refine of Design, Refactor, Refine, run over specifications that have landed, their state as the cycle begins standing as the design: a change to their structure and wording that leaves what they state. Not the Refactor and Refine within a design still in flight. |
 | Reference |  | A pointer to a thing by its Spec of Record address, whatever the thing is for. Not a mention giving no Spec of Record address, nor a pointer by direction, as above or below. Not a bibliographic reference. Not the reference to a question of a Change Comparison, which gives a report's entry and two keys. |
 | Research |  | Reading and searching by a cold agent to establish what a design changes or must follow for each assigned goal. |
 | Review finding |  | An issue a review or an audit finds by the criteria it was asked to evaluate the work against. Not a review observation. |

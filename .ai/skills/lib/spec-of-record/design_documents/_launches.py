@@ -267,6 +267,8 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
         if status == "abandoned" and not abandoned:
             problems.append("missing abandonment")
         if status == "complete":
+            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+            # without version control a design ends without a commit, by its own entry
             owed = "committed" if design_evidence.last_commit(design_evidence.repo_root()) else "applied-without-commit"
             if finished != owed:
                 problems.append("missing " + owed)

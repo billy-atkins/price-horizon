@@ -20,4 +20,4 @@
 | `design-changing-code.md` | How a design changing code carries out the specs of one product module and which of the user's steers call for a design changing the specs. |
 | `applying-and-committing.md` | What the builder applies and commits, and which files a design changed. |
 | `changes-after-approval.md` | How findings after approval are settled, and how a tactical fix is made after the apply. |
-| `uncommitted-changes.md` | What becomes of each uncommitted change at a send-back, on entering applying, at the writing, at the commit and at an abandonment. |
+| `uncommitted-changes.md` | What becomes of each uncommitted change at a send-back, on entering applying, at the writing, at the commit, at an end without a commit and at an abandonment. |

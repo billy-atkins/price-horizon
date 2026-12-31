@@ -46,8 +46,11 @@ def around(text, place):
 def operative_problems(path, text, citations):
     """Resolve current destinations with the same draft and baseline rules as the heading check."""
     root = Path.cwd()
-    kept = evidence.git_change_paths(root) if evidence.is_applying(text) else evidence.kept_changes(root, text)
-    head = spec_text.CommitTree(root) if kept else None
+    kept = evidence.uncommitted_changes(root) if evidence.is_applying(text) else evidence.kept_changes(root, text)
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, a destination the kept changes removed resolves in the copy
+    earlier = evidence.before(root) if kept else None
+    head = earlier.tree if earlier else None
     drafts = _check_citations.draft_readings(text, root, head)
     offsets = [0]
     for line in text.split("\n"):
@@ -148,12 +151,15 @@ def open_work(design, proposed, problems):
 def reach(design, data):
     text = design.read_text(encoding="utf-8")
     kept = evidence.kept_changes(Path.cwd(), text) if not evidence.is_applying(text) else []
-    baseline = evidence.last_commit(Path.cwd()) if kept else None
-    if kept and not baseline:
-        raise ValueError("no committed reading for kept work")
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # kept changes stand in the files, so the reach is read before them, from the last commit or the copy
+    earlier = evidence.before(Path.cwd(), design) if kept else None
+    if kept and not earlier:
+        raise ValueError("nothing kept the files before the kept work, neither a last commit nor a copy")
+    baseline = earlier.commit if earlier else None
     if data.get("baseline", baseline) != baseline:
         raise ValueError("requested commit differs from the design's reading")
-    target = search.COMMITTED_OPERATIVE if baseline else search.CURRENT_OPERATIVE
+    target = search.COMMITTED_OPERATIVE if earlier else search.CURRENT_OPERATIVE
     if not isinstance(data.get("places"), list) or not data["places"]:
         raise ValueError("expected proposed places")
     proposed = [evidence.place_of(reading.code_span(p.strip(chr(96)))) for p in data["places"]]
@@ -162,7 +168,7 @@ def reach(design, data):
     problems, found, code = [], {}, {}
     overlaps, refs = open_work(design, proposed, problems)
     root = Path.cwd()
-    tree = spec_text.CommitTree(root, baseline, run_git=search.asked) if baseline else root
+    tree = earlier.tree if earlier else root
 
     def read(p):
         if not p or not (root / p).resolve().is_relative_to(root):
@@ -211,11 +217,11 @@ def reach(design, data):
         for meaning in data.get("meaning", []):
             across(engine.meaning(meaning, [], start=1, limit=20), "ranked meaning", "ranked")
         if code:
-            if baseline:
+            if earlier:
                 scripts = {p: read(p) for p in tree.tracked() if p.endswith(".py") and not evidence.is_working_file(p)}
                 related = search.script_reach(root, code, scripts)
                 if any(not p.endswith(".py") for p in code):
-                    problems.append(["committed non-Python callers require separate reading"])
+                    problems.append(["earlier non-Python callers require separate reading"])
             else:
                 related = search.zoom_out_reach(root, code, code=str(evidence.PLANS).endswith("/implement-specs"))
             for path in sorted(related):
@@ -230,7 +236,7 @@ def reach(design, data):
     goals = data.get("goals", names)
     if not isinstance(goals, list) or not goals or any(g not in names for g in goals):
         raise ValueError("expected applicable goals of this design")
-    result = {"baseline": baseline or "current operative files", "open designs": overlaps, "unresolved": refs,
+    result = {"baseline": baseline or (earlier.name if earlier else "current operative files"), "open designs": overlaps, "unresolved": refs,
               "Assignments": [{"Place": p, "Goals": goals} for p in sorted(found)],
               "directions": {p: sorted(v) for p, v in found.items()}, "limits": problems}
     return result

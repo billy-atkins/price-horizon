@@ -273,6 +273,40 @@ def test_design_beside_one_sent_back_reads_the_last_commit_while_its_changes_are
     assert "1 reference, 0 broken" in capsys.readouterr().out
 
 
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
+@pytest.mark.reads("design-script-workstack.md", "quay-rebuilt-sent-back")
+def test_without_a_commit_a_design_beside_one_sent_back_reads_that_designs_copy(fixtures, work, monkeypatch, capsys):
+    quay = ".ai/plans/implement-specs/quay-rebuilt.md"
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-drafted": DESIGN, "quay-rebuilt-sent-back": quay})
+    dd.keep_earlier(root, dd.design_folder(root / quay) / dd.APPLYING_COPY)
+    project(work, fixtures, {"guide-ferry-retitled-beside-a-harbor": "docs/guide.md"})
+    assert dd.searches_earlier(root, dd.kept_changes(root, fixtures["ferry-design-drafted"]))
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
+    assert "1 reference, 0 broken" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_a_heading_of_an_edited_file_outside_the_scope_resolves(fixtures, work, monkeypatch, capsys, kept_by):
+    root = project(work, fixtures, {"island-guide": "data/guide.md"})
+    (root / DESIGN).parent.mkdir(parents=True)
+    (root / DESIGN).write_text(fixtures["ferry-design-applying"].replace("docs/guide.md", "data/guide.md"), encoding="utf-8", newline="\n")
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    (root / "data/guide.md").write_text(fixtures["island-guide"] + "\nA later line.\n", encoding="utf-8", newline="\n")
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
+    assert ", 0 broken" in capsys.readouterr().out
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--check-cited-headings")
@@ -533,6 +567,22 @@ def test_search_ground_takes_in_the_files_created_under_a_directory_a_step_names
     text = (root / DESIGN).read_text(encoding="utf-8")
     ground = dd.search_ground(root, DESIGN, text, sorted(dd.step_places(text)), [])()
     assert {"docs/guide.md", "docs/tides/spring.md", DESIGN} <= set(ground)
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_search_ground_holds_a_file_the_kept_changes_removed(fixtures, work, kept_by):
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "notes-citing-nothing": "docs/notes.md", "ferry-design-applying": DESIGN})
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    (root / "docs/notes.md").unlink()
+    text = fixtures["ferry-design-applying"]
+    ground = dd.search_ground(root, DESIGN, text, sorted(dd.step_places(text)), dd.uncommitted_changes(root))()
+    assert ground["docs/notes.md"] == fixtures["notes-citing-nothing"]
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -1836,14 +1886,32 @@ def test_candidate_settlements_keep_report_order():
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-def test_decision_summary_lists_step_objectives(work, fixtures, monkeypatch, capsys):
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_decision_summary_lists_step_objectives(work, fixtures, monkeypatch, capsys, kept_by):
     root = a_design(work, fixtures, "ferry-design-drafted")
-    assert acted(monkeypatch, committed(root), dd.show_decision_evidence, [DESIGN]) == 0
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    (root / "docs/guide.md").write_text(fixtures["island-guide"] + "\nA later line.\n", encoding="utf-8", newline="\n")
+    assert acted(monkeypatch, root, dd.show_decision_evidence, [DESIGN]) == 0
     summary = json.loads(capsys.readouterr().out)
+    assert summary["changes"] == [[" M", "docs/guide.md"]]
     assert summary["objectives"]["ferry-times-stated"] == [{
         "name": "section-gives-the-first-and-last-crossing",
         "state": "The section naming the ferry gives the time of the first crossing and of the last.",
     }]
+
+
+@pytest.mark.action("--show-decision-evidence")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+def test_decision_summary_tells_that_nothing_kept_the_earlier_files(work, fixtures, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafted")
+    assert acted(monkeypatch, root, dd.show_decision_evidence, [DESIGN]) == 1
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["changes"] is None and any("nothing kept the files" in why for why in summary["unavailable"])
 
 
 @pytest.mark.action("--show-decision-evidence")

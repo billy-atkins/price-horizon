@@ -32,6 +32,9 @@ def admitted_research(design, text, plan):
     sources, eligible, judged_names = design_current_support.earlier_research(design, text, plan, entries, root)
     frozen = dict(design_evidence.read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
     kept = [] if frozen else design_evidence.kept_changes(root, text)
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # kept changes are set aside alike by a last commit and by the copy
+    searched = design_evidence.searches_earlier(root, kept)
     keys = set()
     renewed = {}
     for group, plural in (("Searches", "Search Admissions"), ("Verdicts", "Verdict Admissions")):
@@ -73,7 +76,7 @@ def admitted_research(design, text, plan):
                                   if s.get("Search") == row.get("Rerun Search")), None) if rerun else None
                     parameters = ("Kind", "Query", "Exact")
                     old_target, old_commit, old_paths = design_evidence.search_target(asked)
-                    expected_targets = design_evidence.rerun_targets(old_target, kept, frozen, design_evidence.search_target(found)[0] if found else None)
+                    expected_targets = design_evidence.rerun_targets(old_target, searched, frozen, design_evidence.search_target(found)[0] if found else None)
                     # Ranking Part records returned positions. A changed result count is expected on new ground.
                     old_part = design_evidence.unquoted(asked.get("Ranking Part", "none"))
                     new_part = design_evidence.unquoted(found.get("Ranking Part", "none")) if found else "none"
@@ -91,7 +94,7 @@ def admitted_research(design, text, plan):
                 if not frozen:
                     try:
                         import search as search_api
-                        ground = {design_evidence.CURRENT_FILES: design_evidence.COMMITTED_FILES, design_evidence.CURRENT_FIXTURES: design_evidence.COMMITTED_FIXTURES}.get(target, target) if kept else target
+                        ground = {design_evidence.CURRENT_FILES: design_evidence.COMMITTED_FILES, design_evidence.CURRENT_FIXTURES: design_evidence.COMMITTED_FIXTURES}.get(target, target) if searched else target
                         snapshot = search_api.snapshot(root, target=ground, commit=commit, paths=narrowed, verify_contents=True)
                     except Exception as exc:
                         problems.append("cannot verify search %s: %s" % (key, exc))

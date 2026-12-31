@@ -5,7 +5,7 @@ import hashlib
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, applied_evidence, design_documents as dd, held, project, stamped_as_earlier
-import design_evidence._historical_checks as design_documents_historical_checks
+import design_evidence._earlier as design_documents_earlier
 import design_documents._show_replacements as design_documents_show_replacements
 import design_documents._stamp_problems as design_documents_stamp_problems
 import design_documents._tests_run as design_documents_tests_run
@@ -407,7 +407,7 @@ def trace_context(*, proving=False):
 def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_earlier, "last_commit", lambda root: None)
     monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: ("", []))
     assert acted(monkeypatch, root, action, SELF) == 1
     out = capsys.readouterr().out
@@ -460,7 +460,7 @@ def appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output):
     change against, its run of the tests giving the output."""
     root = reviewed(work, fixtures, "applied-ferry-review-tracing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_earlier, "last_commit", lambda root: None)
     applied_evidence(root, SELF, fixtures["ferry-season-assignment"])
     # Isolate the trace and append contract from unrelated project checks.
     monkeypatch.setattr(design_documents_show_replacements, "self_review_output", lambda *args: "exit 0\n")

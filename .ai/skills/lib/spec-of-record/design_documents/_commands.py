@@ -15,11 +15,11 @@ check's entry is appended only once its report, in the design's folder, holds th
 and its records cover what the canon has the design script check of them, its counts taken from it; a reviewer's part of
 a review's report, and a handed-off judgment's report, is checked by the same units before it is taken in.
 
-A design document must hold the form the canon sets for it, and the workstack its lineage draws must hold
-together. Its actions are flags, as a skill's script takes them.
+The workstack the designs' lineage draws must hold together too. The actions are flags, as a skill's script takes them.
 
-Standard library only, git aside, which the actions reading a design's changes against the last commit read through, and run by
-no agent directly: each skill writing design documents calls main from its own entry script with its own plans
+Standard library only, and git where the project has a last commit, which a design's changes are then read against. A
+project without one is read against the copy the script keeps. No
+agent runs it directly: each skill writing design documents calls main from its own entry script with its own plans
 folder, as a skill's shared code is called.
 """
 
@@ -39,6 +39,7 @@ from . import _dependencies as design_dependencies
 from . import _log as design_log
 from . import _questions as design_questions
 from . import _refresh_links as design_refresh_links
+from . import _restore_files as design_restore_files
 from . import _show_audit_choice as design_show_audit_choice
 from . import _show_replacements as design_show_replacements
 from . import _stamp_design as design_stamp_design
@@ -51,7 +52,6 @@ import argparse
 import sys
 
 
-# Actions are flags, as a skill's script takes them.
 FLAGS = (
     ("--show-authoring-skills", "ROOT", design_evidence.show_authoring_skills,
      "list the work each independent project skill covers and check its identity, from the current root by default"),
@@ -136,11 +136,13 @@ FLAGS = (
     ("--show-fix-candidates", "DESIGN WORDING", design_evidence.show_fix_candidates,
      "list exact wording candidates across the steps and operative files for judgment. No writes. Unreadable files return 2"),
     ("--show-retired-wording", "DESIGN", design_evidence.show_retired_wording,
-     "list each line in the operative files and every other file within the steps holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the steps' bound, found by the search the skills share, at the last commit while a design's uncommitted changes are kept; the builder runs it at drafting"),
+     "list each line in the operative files and every other file within the steps holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the steps' bound, found by the search the skills share, over the files before a design's uncommitted changes while those are kept, the last commit's or, in a project without one, the copy's, and as they stand otherwise; the builder runs it at drafting"),
     ("--check-retired-wording", "DESIGN", design_evidence.check_retired_wording,
      "report each line of all files within the steps' bound holding a retired phrase in whatever form it takes outside its Stays Right, with its replacement, found by the search the skills share; the builder runs it at its self-review before the post-apply review"),
     ("--check-changes-outside-steps", "DESIGN", design_evidence.check_changes_outside_steps,
-     "list each file changed against the last commit outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
+     "list each file changed against the files before the design's changes, those of the last commit or of the copy kept as the design first applied, outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
+    ("--restore-files", "DESIGN FILE ...", design_restore_files.restore_files,
+     "in a project with no last commit, revert each file named from the design's copy: put it back as the copy holds it, or remove it where the copy lacks it, printing what became of each; refuses, writing nothing, where the project has a last commit, where the design keeps no copy, and where a file has not changed or a user-edit entry names it; the builder runs it where a rule has the design's changes reverted"),
     ("--check-audits", "DESIGN", design_check_audits.check_audits,
      "refuse a design until each audit owed since its last apply has its credit or an explicit user bypass: the audit of the specs where each judgment a targeted audit lists for the design's whole change, over its required sub-scopes, holds a good kept answer, whichever run gave it, at every depth, or stands unanswered in a report the user accepted; the code audit where each targeted run's evidence is complete for the Revision it read, the last run's current, and the runs' changes joined from where the design's change starts to the revision committed, with no gap or overlap between them, a run leaving judgments to a full code audit settled in this apply counted with that audit; the specs audit owed where it changed a file of a sub-scope an audit of the specs is given and the code audit where it changed code, its changes read as working-files/design-document/applying-and-committing.md § Applying and Committing has them read; keeps the list of the specs' judgments in the design's folder and writes no other file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
     ("--prepare-assignment", "DESIGN-OR-REPORT", design_traces.prepare_assignment,
@@ -150,7 +152,7 @@ FLAGS = (
     ("--check-self-review", "DESIGN", design_traces.check_self_review,
      "refuse to let a post-apply review start, or the commit be offered or made, where the design's log, after its last apply entry, holds no self-review entry, or where the applied work holds a unit no reading has read as it stands, naming each, as rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] and [Name: commit-offered-after-the-last-reading] have it; writes no file; the builder runs it before each post-apply review starts, as awaiting the commit is entered and as it acts on the user's approval of the commit"),
     ("--check-work", "DESIGN", design_check_work.check_work,
-     "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places referring to it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
+     "run the specs' and the code's script checks over the design's work, the files changed against the files before the design's changes, those of the last commit or of the copy kept as the design first applied, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places referring to it found by the search the skills share; where nothing kept those files, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-tests", "[FILE ...]", design_check_tests.check_tests,
      "select and run script tests and check their placement and coverage. Verify eligible passes against their original JUnit output. A fresh run or a later attempt can require a rerun. Combine selected results in report.xml and list the scripts and changes they cover. With no files, use the audit assignment when SPEC_OF_RECORD_AUDIT_REPORT is set, otherwise changes since the last commit, or the saved apply copy without a commit, or all files without either. Exclude working files and include deletions. Refuse an explicit working file or unknown path. Fail on a failed case, unavailable suite or check problem. Applied self-review stamping runs this check over the design's changes"),
     ("--show-test-coverage", "", design_actions.show_test_coverage,
@@ -162,7 +164,7 @@ FLAGS = (
     ("--check-constructs", "FILE", design_evidence.check_constructs,
      "run the construct checks on a file in scope, the file's constructs as the audit checks them, the specs alone, since a design's Drafts are checked by --check-design; candidates are listed apart; the builder runs it on the applied files at its self-review at the apply"),
     ("--show-cycle-line-changes", "DESIGN [MOVES]", design_evidence.cycle_reading,
-     "show what a Refactor and Refine cycle over existing specs changed since the commit recorded in Scope, with optional JSON pairs of old and new addresses for sources and references: lines now repeated, lost and new, each with the files holding it; decides nothing; run from the repository's root on a tree with the cycle's changes applied"),
+     "show what a Refactor and Refine cycle over existing specs changed since the commit recorded in Scope, or since its copy was kept in a project with no last commit, with optional JSON pairs of old and new addresses for sources and references: lines now repeated, lost and new, each with the files holding it; decides nothing; run from the project's root on a tree with the cycle's changes applied"),
 )
 
 
@@ -179,7 +181,7 @@ def main(argv, plans=design_evidence.PLANS):
             parser.add_argument(flag, metavar=metavar, nargs="?", const="", action="append", help=help_text)
         elif flag in ("--refresh-links", "--show-authoring-skills"):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
-        elif flag in ("--show-cycle-line-changes", "--show-decision-evidence", "--log-entry", "--show-audit-choice", "--draft-admissions"):
+        elif flag in ("--show-cycle-line-changes", "--show-decision-evidence", "--log-entry", "--show-audit-choice", "--draft-admissions", "--restore-files"):
             parser.add_argument(flag, metavar="ARG", nargs="+", action="append", help=metavar + ": " + help_text)
         elif flag == "--check-tests":
             parser.add_argument(flag, metavar="FILE", nargs="*", action="append", help=help_text)

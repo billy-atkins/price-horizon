@@ -4,7 +4,7 @@ the milestones it proves, the choices it waits for and the stop a run of flaws o
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
-import design_evidence._historical_checks as design_documents_historical_checks
+import design_evidence._earlier as design_documents_earlier
 import spec_text
 
 DIAGNOSIS = ".ai/tmp/design-specs/%s/diagnosis/1.md" % NAME
@@ -170,13 +170,30 @@ def test_entry_recording_a_move_writes_the_designs_status(work, fixtures, monkey
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 def test_refused_apply_leaves_the_copy_the_apply_under_way_kept(work, fixtures, monkeypatch):
     root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
-    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_earlier, "last_commit", lambda root: None)
     for entry in (["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
         assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
     kept = dd.design_folder(root / DESIGN) / dd.APPLYING_COPY / dd.KEPT_REVISION
     kept.write_text("as the apply began", encoding="utf-8")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "apply"]) == 1
     assert kept.read_text(encoding="utf-8") == "as the apply began"
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+def test_a_reapply_keeps_the_first_copy(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN, "island-guide": "docs/guide.md"})
+    copy = dd.design_folder(root / DESIGN) / dd.APPLYING_COPY / "docs/guide.md"
+    for entry in (["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
+    assert copy.read_text(encoding="utf-8") == fixtures["island-guide"]
+    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md"})
+    for entry in (["entered", "Reason=sent back"], ["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0, entry
+    assert copy.read_text(encoding="utf-8") == fixtures["island-guide"]
 
 
 @pytest.mark.action("--log-entry")

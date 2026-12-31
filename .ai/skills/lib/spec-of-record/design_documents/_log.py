@@ -28,6 +28,18 @@ import subprocess
 import sys
 
 
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+def keep_earlier(root, folder):
+    """Keep the copy at a design's first apply entry, and leave a copy already standing as it is: each file of the
+    project but the working files and what the stack excludes. The file naming the Revision is written last, so a copy
+    cut short is never read as one."""
+    if design_evidence.is_kept(folder):
+        return
+    design_evidence.drop(folder)
+    design_evidence.keep_others(root, folder)
+    audit_requests.keep_files(root, folder, design_evidence.evidence_revision(root))
+
+
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -58,9 +70,9 @@ def log_entry(value):
     decisions, for an entry naming sub-scopes the canon's table of them, and for a refusal guarding the workflow what
     that refusal reads. It checks a check's report no further and runs no test. An `entered`, `plan-approval` or
     `apply` entry moves the design's Status to the state it records, in the same write, and a finished design keeps
-    its Status. Appending the `apply` entry in a project with no version control, it keeps in the design's folder a
-    copy of the files under review, which a targeted run reads its change against; -> 0, 1 where it is refused, 2 for
-    a usage error."""
+    its Status. Appending a design's first `apply` entry in a project with no last commit, it keeps in the design's
+    folder the copy of the project's files every check of the work reads its change against; -> 0, 1 where it is
+    refused, 2 for a usage error."""
     import audit_run
     if len(value) < 2:
         sys.stderr.write("--log-entry takes a design document, a kind and the kind's fields as FIELD=VALUE\n")
@@ -367,28 +379,30 @@ def log_entry(value):
             return design_evidence.report("log-entry, not logged", [(design.stem, "no matching destination write for " + decision)])
         receipt = design_evidence.design_folder(design.resolve()) / "scratch" / "placements" / (decision + ".json")
         design_evidence.save_attempt(receipt, [f"{kind}-{count}", work, execution["value"]])
-    # entering applying, where the project has no version control, the design script keeps a copy of the files
-    # under review in the design's folder, which a targeted run reads its change against and which goes as the design
-    # finishes. A refused entry leaves the copy that stands.
+    # at a design's first apply, where the project has no last commit, the design script keeps a copy of the project's
+    # files in the design's folder, which every check of the work reads its change against and which goes as the design
+    # is archived. A reapply after a send-back leaves it, and so does a refused entry.
     if kind == "apply" and design_evidence.last_commit(design_evidence.repo_root()) is None:
         root, copy = design_evidence.repo_root(), design_evidence.design_folder(design) / design_evidence.APPLYING_COPY
         copy.parent.mkdir(parents=True, exist_ok=True)
         if copy.resolve() != copy.absolute() or (copy.exists() and not copy.is_dir()):
             raise design_evidence.ResearchError("invalid baseline " + str(copy))
         with tempfile.TemporaryDirectory(dir=copy.parent) as folder:
-            staged, previous = Path(folder) / "next", Path(folder) / "previous"
-            audit_requests.keep_files(root, staged, design_evidence.evidence_revision(root))
+            staged = None
+            if not design_evidence.is_kept(copy):
+                staged = Path(folder) / copy.name
+                keep_earlier(root, staged)
             with _publication.publication_turn(design):
-                if copy.exists():
-                    copy.rename(previous)
                 try:
-                    staged.rename(copy)
+                    if staged:
+                        # a copy cut short is replaced whole; the folder naming its Revision goes in last
+                        design_evidence.drop(copy)
+                        for new_folder, place in reversed(list(zip(design_evidence.copy_folders(staged), design_evidence.copy_folders(copy)))):
+                            new_folder.rename(place)
                     _publication._publish(design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, None)
                 except BaseException:
-                    if copy.exists():
-                        copy.rename(staged)
-                    if previous.exists():
-                        previous.rename(copy)
+                    if staged:
+                        design_evidence.drop(copy)
                     raise
     else:
         design_with_entry.write_design(design, raw, new, inputs=inputs)

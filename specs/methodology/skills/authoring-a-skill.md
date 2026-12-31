@@ -361,14 +361,14 @@ For a design the script compares each case with its last verified inputs. It als
 A path given to `--check-tests` is taken or refused by its answers to the questions:
 - **A working file?** Whether the path names a working file, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) makes a file one.
 - **A file of the project?** Whether the path names a file of the project as it stands.
-- **A change against the last commit?** Whether the path names a file the change adds, edits or deletes against the last commit.
+- **A change of the work?** Whether the path names a file the work adds, edits or deletes, against the last commit or, without one, the copy kept for the design whose changes stand in the files ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes)).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Hit Policy:** First \
-**Conditions:** A working file?, A file of the project?, A change against the last commit? \
+**Conditions:** A working file?, A file of the project?, A change of the work? \
 **Why:** The script asks first whether a path is a working file, since a working file is a file of the project and may be changed. No working file holds a script's file. It asks next whether the path names anything a script's file could be, a file as it stands or a change. A path is refused for the first reason alone, as [`specs/methodology/modeling-constructs.md § Constructs § Decision Table § A Request Turned Away`](/specs/methodology/modeling-constructs.md#a-request-turned-away) has the rows stand in the order the system checks.
 
-| A working file? | A file of the project? | A change against the last commit? | The Path |
+| A working file? | A file of the project? | A change of the work? | The Path |
 |---|---|---|---|
 | true | - | - | refused as a working file |
 | - | false | false | refused as naming neither a file nor a change |
@@ -379,8 +379,8 @@ A path given to `--check-tests` is taken or refused by its answers to the questi
 The source says which cases or changed files the design script starts from:
 - `paths` is the files whose paths it is given.
 - `assignment` is the case inventory for the audit identified by `SPEC_OF_RECORD_AUDIT_REPORT`.
-- `commit` is the files changed since the last commit, working files aside.
-- `copy` is the files changed since the apply copy was saved.
+- `commit` is the files changed since the last commit, working files aside. The last commit is used before the apply copy, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) has it.
+- `copy` is the files changed since the copy that section describes was kept.
 - `all` is every file of the project.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -409,7 +409,7 @@ The source says which cases or changed files the design script starts from:
 
 | Value | Includes |
 |---|---|
-| `tracked paths` | the sorted paths under version control |
+| `tracked paths` | the sorted paths under version control. Without version control, every path of the project but the working files |
 | `skill scripts` | the paths and contents of Python files in the registered skills and their shared code |
 | `test placement` | each suite declaration and the test sources that name fixture reads, since both determine which scopes contain a test |
 

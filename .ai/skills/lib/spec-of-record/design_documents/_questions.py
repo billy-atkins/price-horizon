@@ -67,7 +67,7 @@ def standing_sent_back(text):
 def check_cited_headings(proposal):
     """--check-cited-headings: each heading a proposal refers to resolved against the files as they stood before its
     apply. Those are the files as they stand, or, while the design is applying or a send-back's changes stand kept in
-    the project, its own or another design's, the files at the last commit. A design sent back has each Area its
+    the project, its own or another design's, the files before the design's changes. A design sent back has each Area its
     current major version's research assessed read among its references; -> 1 where one is broken, 2 where none is
     referred to."""
     root, kept, extra = Path.cwd(), (), ""

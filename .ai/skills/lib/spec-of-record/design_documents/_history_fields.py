@@ -34,6 +34,8 @@ def history_fields(design, text):
         agreed, drafted = (stood if value == "as it stood" else value.strip("`") for stood, value in zip((agreed, drafted), said))
         proof = f"{entry[0]}-{entry[1]}"
     previous = entries[-1][2]["Entry"] if entries else "none"
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # a project with no last commit has none to name, and its log says so
     baseline = design_evidence.last_commit(design_evidence.repo_root()) or "none"
     return design_questions.activity_fields(previous, [agreed, drafted, proof, "revision:" + baseline, *sorted(design_review_basis.linked_activities(design))])
 

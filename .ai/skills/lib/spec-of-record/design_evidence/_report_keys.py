@@ -3,13 +3,13 @@
 from . import _application_research_chosen as design_application_research_chosen
 from . import _canon_table_error as design_canon_table_error
 from . import _changes as design_changes_module
+from . import _earlier as design_earlier
 from . import _findings as design_findings
 from . import _judgments as design_judgments
 from . import _over_applied as design_over_applied
 from . import _read_report as design_read_report
 from . import _report_fields as design_report_fields
 from . import _step_form as design_step_form
-from . import _workspace as design_workspace
 from . import _workstack as design_workstack
 from pathlib import Path
 import spec_text
@@ -105,15 +105,25 @@ def line_places(path, text, steps=None):
 
 
 # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed
-def design_changes(root, design_text):
-    """-> the paths of a design's changes, read the one way: with version control, the files changed against the last
-    commit, a file added, edited or removed, the untracked files among them; with none, the files and directories its
-    steps' What names, a directory read in place of the files created under it, and the places its direct-edit and
-    user-edit entries log."""
-    changed = design_workspace.git_change_paths(root)
-    if changed is not None:
-        return set(changed)
+def design_changes(root, design_text, design=None):
+    """-> the paths of a design's changes, read the one way: each file added, edited or removed against the files before
+    them; where nothing kept those, the files and directories its steps' What names, a directory read in place of the
+    files created under it, and the places its direct-edit and user-edit entries log."""
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # the same reading with and without version control: the last commit, or the copy standing in for it
+    earlier = design_earlier.before(root, design)
+    if earlier is not None:
+        return {path for _, path in earlier.changes()}
     return declared_design_changes(design_text)
+
+
+def changed_files(root, design_text, design=None):
+    """-> the paths of the files among a design's changes, a directory design_changes gives read as the operative and
+    fixture files standing under it, and a working file left out."""
+    paths = design_changes(root, design_text, design)
+    folders = [p for p in paths if (root / p).is_dir()]
+    under = {q for q in design_earlier.revision_paths(root) if any(p == "." or q.startswith(p + "/") for p in folders)}
+    return {p for p in paths.difference(folders) | under if not design_workstack.is_working_file(p)}
 
 
 def declared_design_changes(design_text):
@@ -238,10 +248,6 @@ def choice_options(required, default):
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # Historical triage entry kinds keyed by the audit name used in current requests.
 AUDIT_KINDS = {"specs": "audit-specs", "code": "verify-spec-implementation"}
-
-# the copy of the files under review the design script keeps in a design's folder as the design enters applying,
-# where the project has no version control
-APPLYING_COPY = "applying.files"
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]

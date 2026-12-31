@@ -66,6 +66,7 @@ import citation_links  # noqa: E402
 import code_checks  # noqa: E402
 import constructs  # noqa: E402
 import layout  # noqa: E402
+import project_files  # noqa: E402
 import record_types  # noqa: E402
 import spec_checks  # noqa: E402
 import spec_text  # noqa: E402
