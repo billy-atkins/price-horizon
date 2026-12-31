@@ -1,7 +1,6 @@
 """Check a design activity against the launches and evidence in its history."""
 
 import design_evidence
-from . import _with_entry as design_with_entry
 from . import _agreement_stands as design_agreement_stands
 from . import _applied_history as design_applied_history
 from . import _inventory as design_inventory
@@ -78,7 +77,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
                 problems.append(f"{key}: not the last {design_evidence.REQUEST} entry of an audit: {subject}")
         proposal_launch = (kind == "review-started" and agreements[0] is not True
                            and fields.get(design_evidence.BASIS, "").startswith("proposal:")
-                           and design_with_entry.review_kind(str(subject).rpartition("-")[0]) == design_evidence.REVIEWS[0])
+                           and str(subject).rpartition("-")[0] == design_evidence.REVIEWS[0])
         if kind in ("plan-approval", "review-started", "apply-authorized") and not proposal_launch and agreements[1] is not True:
             problems.append(f"{key}: current drafting completion missing or unknown")
         if kind == "branch-authorized" and (not isinstance(value, str) or not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", value)):

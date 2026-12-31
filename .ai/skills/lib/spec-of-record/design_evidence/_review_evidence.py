@@ -162,7 +162,7 @@ def review_evidence(design, entries, changes):
             settled = None
         if kind == "review-stopped":
             launches = {k: v for k, v in launches.items() if v[0] != activity_data(fields).get("subject")}
-        if kind in (design_report_fields.REVIEWS[0], design_report_fields.REVIEWS[2]) and key in launches:
+        if kind == design_report_fields.REVIEWS[0] and key in launches:
             _, launch = launches.pop(key)
             rep = design_over_applied.load_report(design, kind, n)
             if (not launch or design_report_fields.GOAL_COMPARISON not in rep["title"]

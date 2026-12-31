@@ -46,9 +46,6 @@ def research_findings(design, text, root, entries, named=None):
             sources[rel] = kind, named[rel] if named is not None and rel in named else design_evidence.load_report(design, kind, n)
     kind = design_evidence.REVIEWS[int(design_evidence.over_applied(entries))]
     number = design_with_entry.next_count(text, kind)
-    earlier = design_evidence.REVIEWS[2]
-    if kind == design_evidence.REVIEWS[0] and design_with_entry.open_review(entries, f"{earlier}-{number}"):
-        kind = earlier
     path = design_evidence.report_file(design, kind, number)
     if path.is_file():
         report = design_evidence.read_report(spec_text.read(path))

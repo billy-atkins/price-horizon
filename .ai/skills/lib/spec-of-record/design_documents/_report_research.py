@@ -1,7 +1,6 @@
 """Report research for design documents."""
 
 import design_evidence
-from . import _with_entry as design_with_entry
 import constructs
 import record_types
 import bisect
@@ -343,7 +342,7 @@ def named_reports(design, entries, root):
 def follows_a_rounds_change(design, entries, applied):
     """Whether the next self-review follows a change in this phase."""
     phase = entries[phase_start(entries, applied):]
-    last = max((i for i, e in enumerate(phase) if design_with_entry.review_kind(e[0]) == design_evidence.REVIEWS[int(applied)]), default=None)
+    last = max((i for i, e in enumerate(phase) if e[0] == design_evidence.REVIEWS[int(applied)]), default=None)
     causes = [] if last is None else design_evidence.load_report(design, *phase[last][:2])["records"]["Causes"]
     facts = {"Latest review proposed a change?": any(c.get("Proposed Change") for c in causes),
              "Intervening self-review?": last is not None and any(e[0] == "self-review" for e in phase[last + 1:])}

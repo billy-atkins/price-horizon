@@ -236,9 +236,7 @@ def test_search_out_of_its_form_is_reported(fixtures, work, monkeypatch, capsys,
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_report_laid_out_otherwise_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
-    # The earlier reports must still fail for the same layout errors at their original paths.
-    earlier = REPORTS + "/adversarial-review/1.md"
-    assert said in refused(work, fixtures, monkeypatch, capsys, action, heading.replace(REVIEW, earlier), report, at=earlier)
+    assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
 @pytest.mark.reports

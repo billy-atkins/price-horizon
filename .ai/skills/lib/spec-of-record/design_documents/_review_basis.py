@@ -53,7 +53,7 @@ def earlier_entry(entry, changes):
     if kind == "entered" and fields.get("Reason") in design_evidence.SENT_BACK:
         return "a send-back"
     return {design_with_entry.AUTOPILOT_ENABLED: "an enabling of the autopilot", "plan-approval": "a plan's approval", "apply": "an apply",
-            design_evidence.REVIEWS[0]: "an independent review"}.get(design_with_entry.review_kind(kind), "any other")
+            design_evidence.REVIEWS[0]: "an independent review"}.get(kind, "any other")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
@@ -214,7 +214,7 @@ def step_back_due(entries, blocked=False, design=None):
             approval = False
         elif kind == "plan-approval":
             approval = active
-        elif design_with_entry.review_kind(kind) == design_evidence.REVIEWS[0]:
+        elif kind == design_evidence.REVIEWS[0]:
             if limits is None:
                 limits = [run_limit("design flaw"), run_limit("implementation flaw")]
             for j, key in enumerate(("Design Flaws", "Implementation Flaws")):
@@ -240,5 +240,4 @@ def dependency_named(text):
 def already_reported(design, subject):
     """Whether the report the assignment a launch names would write already exists."""
     kind, _, n = str(subject or "").rpartition("-")
-    return kind in design_evidence.REVIEWS and n.isdigit() and any(
-        design_evidence.report_file(design, name, int(n)).exists() for name in design_with_entry.review_names(kind))
+    return kind in design_evidence.REVIEWS and n.isdigit() and design_evidence.report_file(design, kind, int(n)).exists()

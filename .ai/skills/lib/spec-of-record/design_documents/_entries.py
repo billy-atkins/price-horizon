@@ -3,7 +3,6 @@
 import datetime
 import audit_requests
 import design_evidence
-from . import _with_entry as design_with_entry
 import constructs
 from . import _inventory as design_inventory
 from . import _review_basis as design_review_basis
@@ -111,10 +110,9 @@ def check_log(body, finished=False):
             problems.append("a log entry's Entry is not its kind and its count: " + entry)
             continue
         kind = m.group(1)
-        counter = design_with_entry.review_kind(kind)
-        seen[counter] = seen.get(counter, 0) + 1
-        if int(m.group(2)) != seen[counter]:
-            problems.append("log entry %s is not counted in order, it is %s-%d" % (entry, kind, seen[counter]))
+        seen[kind] = seen.get(kind, 0) + 1
+        if int(m.group(2)) != seen[kind]:
+            problems.append("log entry %s is not counted in order, it is %s-%d" % (entry, kind, seen[kind]))
         try:
             datetime.datetime.strptime(stamp_, "%Y-%m-%dT%H:%M:%SZ")
             valid_time = design_evidence.TIMESTAMP.fullmatch(stamp_)
@@ -130,7 +128,7 @@ def check_log(body, finished=False):
         rest = [(k, v.strip()) for k, v in fields[2:]]
         rest = rest[1:] if rest and rest[0][0] == design_evidence.VERSIONED else rest
         problems += ["log entry %s: %s" % (entry, p) for p in entry_problems(kind, rest, values, counts, kinds, logged=True)]
-        history.append((kind, seen[counter], dict(rest)))
+        history.append((kind, seen[kind], dict(rest)))
     try:
         audit_requests.audit_history(history, finished=finished)
     except ValueError as error:

@@ -35,13 +35,13 @@ def test_entry_takes_its_count_and_the_version_the_log_then_gives(fixtures):
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-def test_independent_reviews_continue_the_earlier_sequence(fixtures):
+def test_independent_and_post_apply_reviews_have_separate_counts(fixtures):
     text = fixtures["ferry-design-agreed-undrafted"]
     assert dd.next_count(text, "independent-review") == 1
-    for kind in ("adversarial-review", "post-apply-review", "independent-review"):
+    for kind in ("independent-review", "post-apply-review", "independent-review"):
         text, _ = dd.with_entry(text, kind, [])
     assert [fields["Entry"] for _, _, fields in dd.log_entries(text)[-3:]] == [
-        "adversarial-review-1", "post-apply-review-1", "independent-review-2"]
+        "independent-review-1", "post-apply-review-1", "independent-review-2"]
     assert dd.next_count(text, "post-apply-review") == 2
     assert dd.next_count(text, "independent-review") == 3
 
@@ -59,9 +59,8 @@ def test_a_replayed_start_cannot_skip_the_next_round():
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.parametrize("kind", ["adversarial-review", "independent-review"])
-def test_an_entry_alone_does_not_establish_a_complete_draft(work, kind):
-    entry = (kind, 1, {"Entry": kind + "-1"})
+def test_an_entry_alone_does_not_establish_a_complete_draft(work):
+    entry = ("independent-review", 1, {"Entry": "independent-review-1"})
     assert not dd.proves_what_stands(work / DESIGN, [entry], 0, {})
 
 
@@ -776,7 +775,7 @@ def test_launch_after_the_user_decided_the_lapse_is_recorded():
 @pytest.mark.passes
 def test_an_earlier_repeat_needs_an_earned_independent_review():
     launches = dd.Launches()
-    launches.acknowledged["review-lapse-acknowledged-1"] = "adversarial-review-1"
+    launches.acknowledged["review-lapse-acknowledged-1"] = "independent-review-1"
     decision = dict(dd.activity_fields("review-lapse-acknowledged-1", ["Repeat", "repeat"]))
     assert not launches.read([], ("review-lapse-decided", 1, decision))
     assert launches.repeat == {"independent-review"}
@@ -790,7 +789,7 @@ def test_an_earlier_repeat_needs_an_earned_independent_review():
 @pytest.mark.parametrize("stopped", [pytest.param(False, marks=pytest.mark.reports), pytest.param(True, marks=pytest.mark.passes)])
 def test_an_earlier_launch_reserves_the_round_until_stopped(stopped):
     launches = dd.Launches()
-    prior = [("review-started", 1, {"Entry": "review-started-1", **dict(dd.activity_fields("adversarial-review-1", None))})]
+    prior = [("review-started", 1, {"Entry": "review-started-1", **dict(dd.activity_fields("independent-review-1", None))})]
     if stopped:
         prior.append(("review-stopped", 1, {"Entry": "review-stopped-1", **dict(dd.activity_fields("review-started-1", None))}))
     for i, event in enumerate(prior):
@@ -798,7 +797,7 @@ def test_an_earlier_launch_reserves_the_round_until_stopped(stopped):
     fields = {"Entry": "review-started-2", **dict(dd.activity_fields("independent-review-1", None))}
     problems = launches.read(prior, ("review-started", 2, fields))
     assert problems == ([] if stopped else ["review-started-2: invalid or already active review assignment"])
-    assert set(launches.open) == ({"independent-review-1"} if stopped else {"adversarial-review-1"})
+    assert launches.open["independent-review-1"][0] == ("review-started-2" if stopped else "review-started-1")
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -808,7 +807,7 @@ def test_an_earlier_launch_reserves_the_round_until_stopped(stopped):
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back-a-field-line-unbroken")
 def test_an_earlier_report_still_prevents_another_launch(work, fixtures):
     root = project(work, fixtures, {"ferry-design-drafted": DESIGN,
-                                    "review-handed-back-a-field-line-unbroken": REPORTS + "/adversarial-review/1.md"})
+                                    "review-handed-back-a-field-line-unbroken": REPORTS + "/independent-review/1.md"})
     assert dd.already_reported(root / DESIGN, "independent-review-1")
 
 

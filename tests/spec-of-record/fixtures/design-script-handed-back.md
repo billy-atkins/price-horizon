@@ -2595,14 +2595,14 @@
       ```
 
   - **Fixture:** review-handed-back-a-field-line-unbroken \
-    **Holds:** an independent review of ferry-times-in-the-guide under its earlier entry name, its Finding's Verdict line ending with no backslash before the field after it \
+    **Holds:** an independent review of ferry-times-in-the-guide with no backslash after its Finding's Verdict line \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1 \
+      **Entry:** independent-review-1 \
       **Goal Comparison:** compared with reviewed goals \
       **Frame Comparison:** compared with reviewed frame
 
@@ -2670,14 +2670,14 @@
       ```
 
   - **Fixture:** review-handed-back-no-blank-line-after-a-list \
-    **Holds:** an independent review of ferry-times-in-the-guide under its earlier entry name, no blank line after its Finding's Affected Goals list, before its Description \
+    **Holds:** an independent review of ferry-times-in-the-guide with no blank line between its Finding's Affected Goals list and its Description \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1 \
+      **Entry:** independent-review-1 \
       **Goal Comparison:** compared with reviewed goals \
       **Frame Comparison:** compared with reviewed frame
 

@@ -1,7 +1,6 @@
 """Track open, lapsed and repeated reviews from the design log."""
 
 import design_evidence
-from . import _with_entry as design_with_entry
 import constructs
 from . import _coverage as design_coverage
 from . import _fold_verdicts as design_fold_verdicts
@@ -32,11 +31,9 @@ class Launches:
         problems = []
         if kind == "review-started" and isinstance(subject, str):
             review, _, number = subject.rpartition("-")
-            names = design_with_entry.review_names(review)
-            assignments = {f"{name}-{number}" for name in names}
-            expected = 1 + sum(k in names for k, _, _ in prior)
+            expected = 1 + sum(k == review for k, _, _ in prior)
             if (review not in design_evidence.REVIEWS or number != str(expected)
-                    or not assignments.isdisjoint(self.open) or any(f.get("Entry") in assignments for _, _, f in prior)):
+                    or subject in self.open or any(f.get("Entry") == subject for _, _, f in prior)):
                 problems.append(f"{key}: invalid or already active review assignment")
                 return problems
             if value is None:
@@ -60,7 +57,7 @@ class Launches:
             if (not launch or not launch[1]) and "review-started:" + key not in self.outstanding:
                 self.lapses.add(key)
             elif launch and launch[1]:
-                self.repeat.discard(design_with_entry.review_kind(kind))
+                self.repeat.discard(kind)
         elif kind == "review-lapse-acknowledged" and data:
             if subject not in self.lapses or not isinstance(value, str):
                 problems.append(f"{key}: expected a witnessed review lapse and the user's acknowledgement")
@@ -74,7 +71,7 @@ class Launches:
             else:
                 review = self.acknowledged.pop(subject)
                 if value[1] == "repeat":
-                    self.repeat.add(design_with_entry.review_kind(review.rsplit("-", 1)[0]))
+                    self.repeat.add(review.rsplit("-", 1)[0])
         return problems
 
 

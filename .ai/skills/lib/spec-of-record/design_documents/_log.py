@@ -118,10 +118,6 @@ def log_entry(value):
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in refused])
     text = raw.replace("\r\n", "\n")
     so_far = design_evidence.log_entries(text)
-    if kind == design_evidence.REVIEWS[2]:
-        assignment = f"{kind}-{design_with_entry.next_count(text, kind)}"
-        if not design_with_entry.open_review(so_far, assignment):
-            return design_evidence.report("log-entry, not logged", [(design.stem, "use independent-review for a new round")])
     active = any(k == design_evidence.HISTORY for k, _, _ in so_far)
     if not active and kind in ("observation-triaged", *design_review_basis.READINGS):
         # Preserve the earlier log. Publish the boundary and the first recorded activity in one write.

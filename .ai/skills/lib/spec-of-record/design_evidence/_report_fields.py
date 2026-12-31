@@ -43,8 +43,8 @@ FRAME_COMPARISON, FRAME_JUDGMENTS = "Frame Comparison", "Frame Judgments"
 COMPARED_FRAME = "compared with reviewed frame"
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# Current plan and post-apply reviews come first. The third name identifies earlier plan reviews.
-REVIEWS = ("independent-review", "post-apply-review", "adversarial-review")
+# Review kinds in phase order.
+REVIEWS = ("independent-review", "post-apply-review")
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 JUDGMENT = "handed-off-judgment"
 

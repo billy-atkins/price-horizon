@@ -2,7 +2,6 @@
 
 import audit_requests
 import design_evidence
-from . import _with_entry as design_with_entry
 from . import _actions as design_actions
 from . import _causes as design_causes
 from . import _cold_parts_problems as design_cold_parts_problems
@@ -197,8 +196,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
     rules = {p: ", ".join(r) or design_evidence.FORM_RULE for p, _, _, r in design_evidence.report_parts()}
     # the report's own entry, where the log holds it already, or the entry it is to be appended as, after the rest
     own = next((i for i, (k, m, _) in enumerate(entries) if k == kind and m == n), len(entries))
-    review = design_with_entry.review_kind(kind)
-    stage = design_questions.launch_stage(entries, f"{kind}-{n}") if review == design_evidence.REVIEWS[0] else None
+    stage = design_questions.launch_stage(entries, f"{kind}-{n}") if kind == design_evidence.REVIEWS[0] else None
     stage = stage or design_evidence.review_stage(design_text)
     if not applied and own == len(entries):
         design_text = design_evidence.review_text(design_text, stage)
@@ -217,9 +215,9 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             # whether the user ended the round: True of an independent review round whose phase holds the approval before its
             # entry, and of one a set of steers changing the goals or the frame ended while it ran or was settled; None
             # where a logged round's steer leaves it undecided, the round then held to neither rule of Causes
-            "ended": review == design_evidence.REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
+            "ended": kind == design_evidence.REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
                 design_text, kind, n, design_evidence.report_version(design_evidence.read_report(spec_text.read(path))) if path.is_file() else None)),
-            "root": root, "kind": review, "entry": "%s-%d" % (kind, n), "design": fields.get("Name", design.stem),
+            "root": root, "kind": kind, "entry": "%s-%d" % (kind, n), "design": fields.get("Name", design.stem),
             "design_scope": fields.get(design_evidence.DESIGN_SCOPE, "").strip(), "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": design_evidence.rel_to(design, root),
             "design_text": design_text, "steps": design_evidence.step_lines(design_text), "report_rel": design_evidence.rel_to(path, root),
             "folder": design_evidence.rel_to(path.parents[1], root) + "/",
@@ -305,8 +303,8 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     earlier = ctx["written_before"] = written_before(rep, kind, full[own][2] if own is not None else None, ctx["standing"])
     if design_evidence.SETTLED_JUDGMENTS in earlier:
         # Earlier rounds recorded only the review and its judgments.
-        reviews = design_with_entry.review_names(design_evidence.REVIEWS[int(ctx["applied"])])
-        settled_over = tuple(design_evidence.report_file(design, k, 1).parent for k in (*reviews, design_evidence.JUDGMENT))
+        review = design_evidence.REVIEWS[int(ctx["applied"])]
+        settled_over = tuple(design_evidence.report_file(design, k, 1).parent for k in (review, design_evidence.JUDGMENT))
         ctx["record"] = [(p, r) for p, r in ctx["record"] if (Path(root) / p).parent in settled_over]
     problems = design_evidence.form_problems(rep, ctx, design_evidence.report_types(), design_evidence.report_parts())
     if judgments is not None:

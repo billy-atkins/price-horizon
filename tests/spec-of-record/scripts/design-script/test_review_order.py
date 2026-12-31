@@ -653,7 +653,7 @@ def test_launch_records_settings_before_a_report_exists(work, fixtures, monkeypa
 def test_new_review_needs_the_current_assignment_name(work, fixtures, monkeypatch):
     root = before_launch(work, fixtures, monkeypatch)
     before = held(root)
-    assert acted(monkeypatch, root, dd.log_entry, LAUNCH[:-1] + ["Subject=adversarial-review-1"]) == 1
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH[:-1] + ["Subject=unknown-review-1"]) == 1
     assert held(root) == before
 
 

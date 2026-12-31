@@ -65,13 +65,13 @@ def diagnoses_due(entries, own, complete):
             data = design_evidence.activity_data(fields)
             subject, proof = data.get("subject", ""), data.get("value")
             basis = fields.get(design_evidence.BASIS) or ""
-            if (design_with_entry.review_kind(subject.rpartition("-")[0]) == design_evidence.REVIEWS[0] and basis.startswith("steps:")
+            if (subject.rpartition("-")[0] == design_evidence.REVIEWS[0] and basis.startswith("steps:")
                     and isinstance(proof, list) and proof and reading == (proof[0], basis)):
                 launches[subject] = fields["Entry"]
         elif kind == "review-stopped":
             stopped = design_evidence.activity_data(fields)["subject"]
             launches = {k: v for k, v in launches.items() if v != stopped}
-        elif design_with_entry.review_kind(kind) == design_evidence.REVIEWS[0]:
+        elif kind == design_evidence.REVIEWS[0]:
             launch = launches.pop(fields.get("Entry"), None)
             if launch and complete(entry):
                 pending.clear()
