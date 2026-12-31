@@ -681,20 +681,20 @@ def steps_read_in_full(work, fixtures, monkeypatch):
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--log-entry", "--stamp-validation", "--take-up-report", "--stamp-settled-report", "--check-design")
-@pytest.mark.passes("--stamp-validation", "activity-evidence-complete")
+@pytest.mark.action("--log-entry", "--stamp-design", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.passes("--stamp-design", "activity-evidence-complete")
 @reading_steps
 @pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
 @pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing-after-a-plan-pass")
 @pytest.mark.reads("design-script-self-reviewed.md", "second-self-review-holding-no-re-evaluation")
 def test_steps_read_in_full_support_validation(work, fixtures, monkeypatch):
     root = steps_read_in_full(work, fixtures, monkeypatch)
-    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    assert acted(monkeypatch, root, dd.stamp_design, DESIGN) == 0
     assert "**Validated:** " in spec_text.read(root / DESIGN)
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--log-entry", "--stamp-validation", "--take-up-report", "--stamp-settled-report", "--check-design")
+@pytest.mark.action("--log-entry", "--stamp-design", "--take-up-report", "--stamp-settled-report", "--check-design")
 @pytest.mark.passes("--log-entry", "activity-evidence-complete")
 @reading_steps
 @pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
@@ -702,7 +702,7 @@ def test_steps_read_in_full_support_validation(work, fixtures, monkeypatch):
 @pytest.mark.reads("design-script-self-reviewed.md", "second-self-review-holding-no-re-evaluation")
 def test_steps_read_in_full_support_approval(work, fixtures, monkeypatch):
     root = steps_read_in_full(work, fixtures, monkeypatch)
-    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    assert acted(monkeypatch, root, dd.stamp_design, DESIGN) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
     assert "- **Entry:** plan-approval-1" in (root / DESIGN).read_text(encoding="utf-8")
 
@@ -733,9 +733,9 @@ def test_withdrawal_preserves_a_returning_step_review(work, fixtures, monkeypatc
     pytest.param(dd.log_entry, [DESIGN, "frame-agreed"], "current proposal needs completed independent review", id="frame-agreed",
                  marks=[pytest.mark.action("--log-entry", "--stamp-settled-report", "--check-design"),
                         pytest.mark.reports("--log-entry", "activity-evidence-complete")]),
-    pytest.param(dd.stamp_validation, DESIGN, "approval needs completed independent review of the current steps", id="stamp-validation",
-                 marks=[pytest.mark.action("--stamp-validation", "--log-entry", "--stamp-settled-report", "--check-design"),
-                        pytest.mark.reports("--stamp-validation", "activity-evidence-complete")]),
+    pytest.param(dd.stamp_design, DESIGN, "approval needs completed independent review of the current steps", id="stamp-design",
+                 marks=[pytest.mark.action("--stamp-design", "--log-entry", "--stamp-settled-report", "--check-design"),
+                        pytest.mark.reports("--stamp-design", "activity-evidence-complete")]),
 ])
 @reading_steps
 @pytest.mark.reads("design-script-handed-back.md", "goals-structure")

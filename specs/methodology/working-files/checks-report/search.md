@@ -128,7 +128,7 @@ Whether a search by terms asks for exact is decided by what it is for:
 **Conditions:** Search \
 **Annotations:** Why \
 **Input Values:**
-  - Search: "research's", "the builder's, a reviewer's or another cold agent's own, for its check", "a reader's search by wording for replaced wording", "a round's tactical fix's", "a tactical fix's made outside a round's Causes", "`--check-retired-wording`", "`--show-reach`"
+  - Search: "research's", "the builder's, a reviewer's or another cold agent's own, for its check", "a reader's search by wording for replaced wording", "a round's tactical fix's", "a tactical fix's made outside a round's Causes", "`--check-retired-wording`", "`--show-retired-wording`"
 
 | Search | Asks for exact | Why |
 |---|---|---|
@@ -138,6 +138,6 @@ Whether a search by terms asks for exact is decided by what it is for:
 | "a round's tactical fix's" | true | the fix starts from a known defect in wording, and its Searches prove it reached every place the defect's exact wording stands. A sentence holding the words apart is other wording that may still use the term, as "the operative and fixture files" uses "operative files". The builder reads such a use for the defect itself, and the Searches hold only the exact wording |
 | "a tactical fix's made outside a round's Causes" | false | the fix names no Search and no check holds it to one. So a search the builder makes for it is its own, and finds every place the wording stands, together and apart |
 | "`--check-retired-wording`" | true | asked in the design script's code, it proves a retired phrase's exact wording no longer stands. Words standing apart are other wording, which a reader's search by wording reads for the old fact |
-| "`--show-reach`" | true | asked in the design script's code, it lists the lines a change must rewrite because they hold the exact wording of the phrase it retires. A line holding the words apart is other wording, which a reader's search by wording reads for the old fact |
+| "`--show-retired-wording`" | true | asked in the design script's code, it lists the lines a change must rewrite because they hold the exact wording of the phrase it retires. A line holding the words apart is other wording, which a reader's search by wording reads for the old fact |
 
 A tactical fix made outside a round's Causes reaches every place its defect stands, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) has it. So the builder fixes each place the exact wording stands, and reads each place marked `words apart` for the defect itself.

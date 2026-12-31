@@ -2,7 +2,7 @@
 
 Each log entry records a check or a workflow event. Append it when the event occurs under [`§ Design Log Entry § When an Entry Is Appended`](#when-an-entry-is-appended). Keep every entry in its original position and form. The script uses the entries in that order to determine the design's version and the choices still open to the team. A change to the form applies under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form`](/specs/methodology/working-files/kinds-of-working-file.md#when-a-working-file-takes-a-changed-form).
 
-This section declares the log's form. It also defines the evidence for launching a review, admitting an audit and crediting its results. Each other check or state defines how it reads the log. Each entry holds values alone. The script refuses new entries while a validation is running. The builder uses `--log-entry` in the design script of the skill writing the design. The script numbers entries within each kind. It records the UTC time of appending. It checks that timestamps stay in chronological order.
+This section declares the log's form. It also defines the evidence for launching a review, admitting an audit and crediting its results. Each other check or state defines how it reads the log. Each entry holds values alone. The script refuses new entries while a validation is running. Freeing and validation record their own outcomes. The builder requests other entries through `--log-entry` in the design script of the skill writing the design. The script numbers entries within each kind. It records the UTC time of appending. It checks that timestamps stay in chronological order.
 
 For the version each entry records, see [`§ Design Log Entry § The Version an Entry Records`](#the-version-an-entry-records).
 
@@ -22,7 +22,7 @@ A design's log sits in its record section of this type, a record type ([`specs/m
 | Design Flaws | false | where its kind gives it | | text | the count of design flaws the check found, a whole number |
 | Implementation Flaws | false | where its kind gives it | | text | the count of implementation flaws the check found, a whole number |
 | Nits | false | where its kind gives it | | text | the count of nits the check found, a whole number |
-| Report Digests | false | when accepting reports in the new form | | text | one SHA-256 digest of the exact accepted text per report in acceptance order, the check first and then each Settled Judgment in order. Use UTF-8 and LF. Record alongside the existing proof without changing its Activity value |
+| Report Digests | false | on acceptance where the entry kind lists Report Digests | | text | one SHA-256 digest of the exact accepted text per report in acceptance order, the check first and then each Settled Judgment in order. Use UTF-8 and LF. Record alongside the existing proof without changing its Activity value |
 | Dropped | false | where its kind gives it | | text | the count of findings its report holds dropped, a whole number, as [`§ Design Log Entry § What a Check Counts`](#what-a-check-counts) has them counted |
 | Led To | false | where its kind gives it | | text | the state the work went into as the check's settling ended, whatever took it there |
 | Settled Judgments | false | where its kind gives it | | text | the entry keys of the handed-off judgments settled with this review round ([`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round)), in numeric order, separated by semicolons, or `none` |
@@ -57,7 +57,7 @@ The audit skill owns the report at the requested destination. For later events t
 
 **The evidence retained at acceptance.** The script takes the counts, version, proof and Report Digests from the same report contents. Each accompanying judgment has its own key and digest. For an unsuccessful pass the logged proof must match the verified failure receipt. An incomplete attempt earns no entry.
 
-The builder keeps the accepted reports and proofs in the design's report folder. On recovery the script checks each against the evidence retained at acceptance, independently of later edits to the work. An earlier report without a recorded digest requires its original verification inputs, including accompanying judgments and applied files. If the script reports missing, altered or insufficient evidence, the builder follows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). The builder reconciles the record before Apply. Unchecked contents cannot establish a historical digest.
+The builder keeps the accepted reports and proofs in the design's report folder. On recovery the script checks each against the evidence retained at acceptance, independently of later edits to the work. An earlier report without a recorded digest requires its original verification inputs, including accompanying judgments and applied files. Where evidence is missing, altered or insufficient, the builder takes the result in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). The builder reconciles the record before Apply. Unchecked contents cannot establish a historical digest.
 
 **Earlier records.** An independent review recorded as `adversarial-review` keeps its original entry, launch, report path and evidence. A round already started keeps its recorded assignment through settlement. New rounds use `independent-review`. The count continues across both names. Post-apply reviews keep their own count. The script reads `audit-specs` and `verify-spec-implementation` as historical triages with their original fields, numbering, report folders and Reads. It appends neither kind. An audit recorded before Audit Kind was exhaustive. A specifications request for `full` keeps that meaning. A request without Selected Runs establishes one run with only the inputs its evidence proves. The script never infers an earlier choice from the current catalog.
 
@@ -161,18 +161,23 @@ The script stamps each entry with the version of the design its work read ([`spe
 
 ### Recovering a Validation
 
-A validation can stop between reserving its attempt and appending the attempt's entry. The next validation of the design first recovers each attempt so reserved. What recovery does with one is decided by the questions:
-- **Still running?** Whether the process that reserved the attempt is still running its validation.
-- **Outcome saved?** Whether the attempt's outcome was durably recorded.
+An attempt with validation history can stop before its entry is appended. Both actions wait until the earlier validation releases its turn. The next owner reads the reservation and determines the recovery. Recovery finishes before the new attempt starts, even when that attempt is later refused. Each reserved attempt has its own identifier.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Still running?, Outcome saved?
+**Conditions:** Conflicting entry?, Outcome saved?, Matching approval?
 
-| Still running? | Outcome saved? | Recovery |
-|---|---|---|
-| true | - | waits for that validation to end |
-| false | true | sees that the log holds the entry of that outcome once, appending it only where it is missing |
-| false | false | appends a `validation-interrupted` entry |
+| Conflicting entry? | Outcome saved? | Matching approval? | Recovery |
+|---|---|---|---|
+| true | - | - | conflict |
+| false | false | - | interruption |
+| false | true | true | saved approval |
+| false | true | false | other saved outcome |
+
+For a conflict, report the conflict. Keep the reservation. Refuse the new attempt. For an interruption, record the interruption once. For either saved outcome, ensure exactly one entry records that outcome. For a saved approval, restore its stamp. For any other saved outcome, leave the stamp alone.
+
+**Conflicting entry.** The identifier already records another purpose, another result or more than one entry.
+
+**Matching approval.** The saved successful approval supplies a stamp for the design and evidence as they still stand. A recovered review can therefore restore a pending approval from a different attempt before the review starts.
 
 ### What an Earlier Log Establishes
 

@@ -68,11 +68,7 @@ def settling_read_problems(rep, ctx):
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 def tactical_fix_problems(rep, ctx):
-    """-> [(rule, message)]: a tactical fix naming a Search by meaning, or one of files its defect cannot stand in: over
-    applied work a Search of the operative files narrowed to no path, and before it a Search of the working files with
-    the design document among its paths. Over applied work whose steps name a fixture file, a tactical fix with no
-    Search of the current fixture files asking the same beside it is reported too. A place either Search found that the
-    fix's Places leave out is reported. A Search logged before its record held a Kind is held to its Places alone."""
+    """Check search scope, coverage of hits and readings of unindexed candidates."""
     out, searches = [], {s.get("Search"): s for s in rep["records"]["Searches"]}
     for c in rep["records"]["Causes"]:
         for change in c.get("Proposed Change") or []:
@@ -83,23 +79,40 @@ def tactical_fix_problems(rep, ctx):
                     if design_evidence.unquoted(s.get("Kind", "")) == design_evidence.MEANING:
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, a search by meaning, which gives a part of a ranking and "
                                                            "never every place its defect stands in" % (where, s.get("Search"))))
-                    elif ctx["applied"] and (target != design_evidence.CURRENT_FILES or narrowed):
+                    elif not ctx["applied"]:
+                        if target != design_evidence.WORKING_FILES_TARGET or ctx["design_rel"] not in narrowed:
+                            out.append((ctx["rule"]("Causes"), "%s names Search %s, which before the apply is to name %s with the design "
+                                                               "document among the paths it is narrowed to" % (where, s.get("Search"), design_evidence.WORKING_FILES_TARGET)))
+                    elif (target != design_evidence.CURRENT_FILES or narrowed):
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, which over applied work is to name %s and be narrowed "
                                                            "to no path, so it reads every operative file" % (where, s.get("Search"), design_evidence.CURRENT_FILES)))
-                    elif ctx["applied"] and design_evidence.holds_fixture_file(design_evidence.step_places(ctx["design_text"])):
-                        # the Search of the fixture files standing beside it: one asking the same of them, narrowed to no path
-                        beside = [b for b in searches.values() if not design_evidence.logged_form(b) and design_evidence.search_target(b)[0] == design_evidence.CURRENT_FIXTURES and not design_evidence.search_target(b)[2]
-                                  and design_evidence.unquoted(b.get("Kind", "")) == design_evidence.unquoted(s.get("Kind", "")) and design_evidence.unquoted(b.get("Query", "")) == design_evidence.unquoted(s.get("Query", ""))]
-                        if not beside:
-                            out.append((ctx["rule"]("Causes"), "%s names Search %s of the operative files with no Search of %s asking the same "
-                                                               "beside it, though a step's What names a fixture file or a directory holding one" % (where, s.get("Search"), design_evidence.CURRENT_FIXTURES)))
-                        also += [p for b in beside for p in design_evidence.place_list(b.get("Places", ""))]
-                    elif not ctx["applied"] and (target != design_evidence.WORKING_FILES_TARGET or ctx["design_rel"] not in narrowed):
-                        out.append((ctx["rule"]("Causes"), "%s names Search %s, which before the apply is to name %s with the design "
-                                                           "document among the paths it is narrowed to" % (where, s.get("Search"), design_evidence.WORKING_FILES_TARGET)))
+                    else:
+                        if design_evidence.holds_fixture_file(design_evidence.step_places(ctx["design_text"])):
+                            # the Search of the fixture files standing beside it: one asking the same of them, narrowed to no path
+                            beside = [b for b in searches.values() if not design_evidence.logged_form(b) and design_evidence.search_target(b)[0] == design_evidence.CURRENT_FIXTURES and not design_evidence.search_target(b)[2]
+                                      and design_evidence.unquoted(b.get("Kind", "")) == design_evidence.unquoted(s.get("Kind", "")) and design_evidence.unquoted(b.get("Query", "")) == design_evidence.unquoted(s.get("Query", ""))]
+                            if not beside:
+                                out.append((ctx["rule"]("Causes"), "%s names Search %s of the operative files with no Search of %s asking the same "
+                                                                   "beside it, though a step's What names a fixture file or a directory holding one" % (where, s.get("Search"), design_evidence.CURRENT_FIXTURES)))
+                            also += [p for b in beside for p in design_evidence.place_list(b.get("Places", ""))]
+                        root = ctx["root"]
+                        paths = design_evidence.step_files(design_evidence.step_places(ctx["design_text"]),
+                                                          design_evidence.created_paths())
+                        try:
+                            if design_evidence.unquoted(s.get("Kind", "")) == "terms":
+                                query = design_evidence.unquoted(s["Query"])
+                                also += [(p, None, None) for p, *_ in design_evidence.additional_matches(root, paths, [(query, "", [])])]
+                            else:
+                                # Without the query's index, the whole file remains a candidate for judgment.
+                                reviewed = design_verification.own_reads(rep) + list(design_evidence.change_places(change))
+                                for p, _ in design_evidence.additional_files(root, paths):
+                                    if not design_evidence.covered(reviewed, (p, None, None)):
+                                        out.append((ctx["rule"]("Causes"), "%s needs a reading of unindexed %s" % (where, p)))
+                        except (OSError, ValueError, KeyError) as error:
+                            out.append((ctx["rule"]("Causes"), "%s cannot establish coverage: %s" % (where, error)))
                 wrote = design_evidence.change_places(change)
                 out += [(ctx["rule"]("Causes"), "%s leaves out %s, a place its Search found" % (where, design_evidence.cite(p)))
-                        for p in design_evidence.place_list(s.get("Places", "")) + also if not design_evidence.covered(wrote, p)]
+                        for p in design_evidence.place_list(s.get("Places", "")) + list(dict.fromkeys(also)) if not design_evidence.covered(wrote, p)]
     return out
 
 
@@ -126,9 +139,9 @@ def cover_problems(rep, ctx):
              else (earlier_report_problems, settling_read_problems, tactical_fix_problems))
     problems = [p for unit in units for p in unit(rep, ctx)]
     if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged"):
-        changed = {p for p in design_evidence.design_changes(ctx["root"], ctx["design_text"]) if not design_evidence.is_working_file(p)}
-        if ctx["proving"]:
-            changed = {path for path, _, _ in design_verification.own_reads(rep) if not design_evidence.is_working_file(path)}
+        paths = ([path for path, _, _ in design_verification.own_reads(rep)] if ctx["proving"]
+                 else design_evidence.design_changes(ctx["root"], ctx["design_text"]))
+        changed = {p for p in paths if not design_evidence.is_working_file(p)}
         problems.extend((ctx["rule"]("Check Evidence Records"), gap)
                         for gap in audit_requests.assigned_evidence(ctx["root"], ctx["root"] / ctx["report_rel"], rep["text"], changed))
         if not ctx["proving"]:

@@ -67,6 +67,7 @@ def research_findings(design, text, root, entries, named=None):
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_design_text(text):
     """Keep the author's decisions wherever they stand. Recording research must not change its own inputs."""
+    text = design_evidence.expanded(text)
     lines = text.split("\n")
     headings = list(reading.headings(text))
     header_end = next((h.line - 1 for h in headings if h.level == 2), len(lines))

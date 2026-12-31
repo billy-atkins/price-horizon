@@ -36,42 +36,75 @@ def places(value):
     return out
 
 
+def additional_files(root, paths, committed=False):
+    """Read the rest of the bound at the same revision as the search. Deletions have no current lines."""
+    import search
+    root = Path(root).resolve()
+    indexed = set(search.operative_files(root, committed)) | set(search.fixture_files(root, committed))
+    tree = search.committed_tree(root)[1] if committed else root
+    deleted = {p for status, p in git_changes(root) or [] if "D" in status}
+    for path in sorted(set(paths)):
+        if (root / path).resolve() != root / path or not (root / path).resolve().is_relative_to(root):
+            raise ValueError("indirect path in steps: " + path)
+        source = tree / path
+        if not source.is_file() and (path in deleted and not committed or committed and path in created_paths()):
+            continue
+        data = source.read_bytes().decode("utf-8")
+        if "\0" in data:
+            raise ValueError("cannot search binary file " + path)
+        if path not in indexed:
+            yield path, data
+
+
+def additional_matches(root, paths, phrases, committed=False):
+    """Use the search tokenizer for exact occurrences in files omitted from the search targets."""
+    import search
+    queries = [(search.stems(term), term, replacement, stays) for term, replacement, stays in phrases]
+    for path, data in additional_files(root, paths, committed):
+        sections = spec_text.sections(data) if path.endswith(".md") else {}
+        for n, line in enumerate(data.splitlines()):
+            words = search.stems(line)
+            for wanted, term, replacement, stays in queries:
+                if not wanted or not search.together_in(words, wanted):
+                    continue
+                lineage = next((s for s, (a, b) in sections.items() if a <= n < b), "")
+                if not any(p == path and (s is None or lineage == s or lineage.startswith(s + " § ")) for p, s in stays):
+                    yield path, n + 1, line.strip(), term, replacement
+
+
 # @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
-def phrase_places(root, phrases, committed=False, fixtures=None):
-    """-> [(path, line number, line, phrase, replacement)] for each line of an operative file holding a retired phrase
-    in whatever form it takes, a plural and an identifier among them, outside the places it stays right: found by the
-    search the skills share as it finds a term asked for exact, its words together, over the operative files as they stand or, committed, as the last
-    commit held them. fixtures, where given, says of a fixture file's path whether it lies within a design's steps'
-    bound: the fixture files are then searched too, each by a search of its own target, and a line of one within that
-    bound is given. A fixture file within no design's steps' bound is read for no design's wording, and a file outside Spec of Record's scope
-    is not read."""
+def phrase_places(root, phrases, committed=False, fixtures=None, paths=()):
+    """Return (path, line number, line, phrase, replacement) matches at the requested revision.
+    Search operative files, fixtures selected by the caller and unindexed files in paths.
+    Match adjacent terms with the shared tokenizer and honor each phrase exemption."""
     import search
     asked = [(search.COMMITTED_OPERATIVE if committed else search.CURRENT_OPERATIVE, lambda path: True)]
     if fixtures is not None:
         asked.append((search.COMMITTED_FIXTURE if committed else search.CURRENT_FIXTURE, fixtures))
-    out, texts, trees = [], {}, {}
+    out, texts, trees = list(additional_matches(root, paths, phrases, committed)) if paths else [], {}, {}
+    seen = {(p, n, phrase) for p, n, _, phrase, _ in out}
     for target, read_of in asked:
         engine = search.search_of(root, target=target)
         try:
             for phrase, replacement, stays in phrases:
-                # asked for exact, as the canon's table of who asks has --show-reach and --check-retired-wording ask:
+                # asked for exact, as the canon's table of who asks has --show-retired-wording and --check-retired-wording ask:
                 # each judges a retired phrase's exact wording, and words standing apart are other wording
                 found = engine.terms(phrase, exact=True)
+                if found.completeness != "complete":
+                    raise ValueError("incomplete search for " + phrase)
                 for place in found.places:
                     path, lineage = place.path, place.lineage or ""
                     if not read_of(path) or any(p == path and (s is None or lineage == s or lineage.startswith(s + " § ")) for p, s in stays):
                         continue
                     if path not in texts:
-                        try:
-                            if committed and found.last_commit not in trees:
-                                trees[found.last_commit] = spec_text.CommitTree(root, found.last_commit, run_git=search.asked)
-                            data = (trees[found.last_commit] / path).read_bytes() if committed else (Path(root) / path).read_bytes()
-                            texts[path] = data.decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
-                        except (OSError, ValueError, KeyError):
-                            texts[path] = []
+                        if committed and found.last_commit not in trees:
+                            trees[found.last_commit] = spec_text.CommitTree(root, found.last_commit, run_git=search.asked)
+                        data = (trees[found.last_commit] / path).read_bytes() if committed else (Path(root) / path).read_bytes()
+                        texts[path] = data.decode("utf-8").replace("\r\n", "\n").split("\n")
                     for n in range(place.first, place.last + 1):
                         line = texts[path][n - 1].strip() if n <= len(texts[path]) else ""
-                        if (path, n, phrase) not in {(a, b, c) for a, b, _, c, _ in out}:
+                        if (path, n, phrase) not in seen:
+                            seen.add((path, n, phrase))
                             out.append((path, n, line, phrase, replacement))
         finally:
             engine.close()
@@ -92,7 +125,9 @@ def step_places(design_text):
 def holds_fixture_file(places):
     """Whether the paths a design's steps' What names hold a fixture file: one it names, or the fixtures' folder or a
     folder holding it."""
-    return any(spec_text.durable_kind(p.rstrip("/")) == spec_text.FIXTURE or spec_text.FIXTURES.startswith(p.rstrip("/") + "/") for p in places)
+    fixtures = Path(spec_text.FIXTURES)
+    return any(Path(p) == fixtures or Path(p) in fixtures.parents
+               or spec_text.durable_kind(p.rstrip("/")) == spec_text.FIXTURE for p in places)
 
 
 def git_changes(root=None):

@@ -107,6 +107,7 @@ def readiness(entries, launch, proof, blocked=False, reported=False, design=None
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 def proposal_with_prior_sources(text, evidence):
     """Restore only the assessment lists. Leave each area, its combined impact and all decisions byte-for-byte intact."""
+    text = design_evidence.expanded(text)
     body = design_evidence.frame_parts(text).get(design_evidence.AREAS)
     records = design_evidence.records_read(body)
     if not records or text.count(body) != 1:

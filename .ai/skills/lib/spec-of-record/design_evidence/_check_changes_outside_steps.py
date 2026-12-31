@@ -1,4 +1,4 @@
-"""Check changed files for design documents."""
+"""Detect changes beyond the steps of a design."""
 
 from . import _changes as design_changes_module
 from . import _citation_file as design_citation_file
@@ -14,9 +14,9 @@ import sys
 def scope_files(root):
     """-> the operative files in Spec of Record's scope, tracked or new, the working files aside."""
     scope = spec_text.scope_paths(root)
-    found = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--"] + scope,
+    found = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--"] + scope,
                            capture_output=True, text=True, encoding="utf-8", cwd=root, **spec_text.NO_WINDOW)
-    paths = found.stdout.split("\n") if found.returncode == 0 else \
+    paths = found.stdout.split("\0") if found.returncode == 0 else \
         [s for s in scope if (root / s).is_file()] + \
         [p.relative_to(root).as_posix() for s in scope if (root / s).is_dir() for p in (root / s).rglob("*") if p.is_file()]
     # the specifications' files as the index walk finds them, so a file no index names is the index check's to report
@@ -26,25 +26,40 @@ def scope_files(root):
 
 
 # @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
-def show_reach(value):
-    """--show-reach DESIGN: each line of an operative file holding a retired phrase in whatever form it takes, those
-    outside the steps' bound marked, and each such line of a fixture file within that bound, found by the search the skills
+def show_retired_wording(value):
+    """--show-retired-wording DESIGN: each line of an operative file holding a retired phrase in whatever form it takes, those
+    outside the steps' bound marked, and each such line of any other file within that bound, found by the search the skills
     share over the files as they stand, and as the last commit held them while a design's uncommitted changes are
     kept; -> 0, and 2 where the search cannot be run."""
+    return _show_phrases(value, None)
+
+
+def show_fix_candidates(value):
+    design, phrase = value
+    if not phrase.strip():
+        print("expected the defect's wording", file=sys.stderr)
+        return 2
+    return _show_phrases(design, phrase)
+
+
+def _show_phrases(value, query):
+    action = "show-fix-candidates" if query else "show-retired-wording"
     design = design_citation_file.design_file(value)
     if design is None:
         return 2
     _, fields, _, text = design_forms.read_design(design)
-    phrases, places = design_changes_module.retired_phrases(text), design_changes_module.step_places(text)
+    phrases = [(query, "", [])] if query else design_changes_module.retired_phrases(text)
+    places = design_changes_module.step_places(text)
     created, root = design_changes_module.created_paths(), design_workspace.repo_root()
     kept = [] if design_over_applied.over_applied(design_over_applied.log_entries(text)) else design_workspace.kept_changes(root, text)
     held = (lambda path: design_changes_module.within_steps(path, places, created)) if design_changes_module.holds_fixture_file(places) else None
     try:
-        found = design_changes_module.phrase_places(root, phrases, committed=bool(kept), fixtures=held) if phrases else []
+        found = design_changes_module.phrase_places(root, phrases, committed=bool(kept), fixtures=held,
+                                                    paths=design_changes_module.step_files(places, created)) if phrases else []
     except Exception as exc:  # the search's own account of what it requires and lacks
-        sys.stderr.write("--show-reach finds a retired phrase by the search the skills share, which cannot be run: %s\n" % exc)
+        print(action, "incomplete search:", exc, file=sys.stderr)
         return 2
-    print("== show-reach " + design.stem)
+    print("== " + action + " " + design.stem)
     for path, i, line, phrase, _ in found:
         inside = design_changes_module.within_steps(path, places, created)
         print("%s:%d%s  [%s]  %s" % (path, i, "" if inside else "  (outside the steps' bound)", phrase, line[:160]))
@@ -54,11 +69,9 @@ def show_reach(value):
 
 # @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def check_retired_wording(value):
-    """--check-retired-wording DESIGN: each line of the operative files within the steps' bound, the operative files
-    created under a directory a step's What names among them, and of each fixture file within that bound, holding a
-    retired phrase in whatever form it takes, with its replacement, found by the search the skills share over those
-    files as they stand; any other file within that bound outside Spec of Record's scope is not read; -> 1 where any
-    stands, and 2 where the search cannot be run."""
+    """--check-retired-wording DESIGN: list wording and replacements within the steps, including
+    operative files, fixtures and unindexed files. Return 1 for matches, 2 for an incomplete search
+    and 0 for a complete search without matches."""
     design = design_citation_file.design_file(value)
     if design is None:
         return 2
@@ -69,7 +82,7 @@ def check_retired_wording(value):
     read_ = set(design_changes_module.step_files(places, created))
     held = (lambda path: design_changes_module.within_steps(path, places, created)) if design_changes_module.holds_fixture_file(places) else None
     try:
-        found = design_changes_module.phrase_places(design_workspace.repo_root(), phrases, fixtures=held) if phrases else []
+        found = design_changes_module.phrase_places(design_workspace.repo_root(), phrases, fixtures=held, paths=read_) if phrases else []
     except Exception as exc:  # the search's own account of what it requires and lacks
         sys.stderr.write("--check-retired-wording finds a retired phrase by the search the skills share, which cannot be run: %s\n" % exc)
         return 2
@@ -79,8 +92,8 @@ def check_retired_wording(value):
 
 
 # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
-def check_changed_files(value):
-    """--check-changed-files DESIGN: each file changed against the last commit, a new untracked one among them,
+def check_changes_outside_steps(value):
+    """--check-changes-outside-steps DESIGN: each file changed against the last commit, a new untracked one among them,
     outside the working files and the steps' bound, a file created under a directory a step's What names within it, a
     user's edit or a direct edit the log names marked; -> 1 where one stands that no entry names, and 2 where the design
     is not found or the files changed cannot be listed, the project having no version control."""
@@ -90,7 +103,7 @@ def check_changed_files(value):
     _, fields, _, text = design_forms.read_design(design)
     changes = design_changes_module.git_changes()
     if changes is None:
-        sys.stderr.write("--check-changed-files %s: no version control, so the files changed cannot be listed\n" % design.stem)
+        sys.stderr.write("--check-changes-outside-steps %s: no version control, so the files changed cannot be listed\n" % design.stem)
         return 2
     created = design_changes_module.created_paths(changes)
     places = design_changes_module.step_places(text)
@@ -107,4 +120,4 @@ def check_changed_files(value):
             problems.append((path, "changed outside the steps' bound, and no entry of the log names it"))
     for path, note in marked:
         print("%s\n  %s" % (path, note))
-    return design_citation_file.report("check-changed-files " + design.stem, problems)
+    return design_citation_file.report("check-changes-outside-steps " + design.stem, problems)
