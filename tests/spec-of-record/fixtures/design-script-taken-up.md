@@ -17,7 +17,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -120,7 +120,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -208,14 +208,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-goal-renamed-by-the-builder \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its Finding naming the goal guide-says-when-the-ferry-runs, and the builder's Settlement giving as its Justifying Goal guide-gives-each-seasons-hours \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its Finding naming the goal guide-says-when-the-ferry-runs, and the builder's Settlement giving as its Justifying Goal guide-gives-each-seasons-hours \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -254,7 +254,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -306,14 +306,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-finding-naming-an-objective \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its Finding naming the design's goal and its step Objective section-gives-the-first-and-last-crossing, and the builder's Causes and Settlement \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its Finding naming the design's goal and its step Objective section-gives-the-first-and-last-crossing, and the builder's Causes and Settlement \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -355,7 +355,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 9fcbe9e52c7a8cbba8a38766029747c31b92ec3d298a4f7773e52f3e66ef5709
 
@@ -407,14 +407,14 @@
       ```
 
   - **Fixture:** review-taken-up-settling-another-finding \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its one Finding reviewer-1-last-crossing-in-winter, and the builder's Settlement settling reviewer-1-another-finding in its place \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its one Finding reviewer-1-last-crossing-in-winter, and the builder's Settlement settling reviewer-1-another-finding in its place \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -453,7 +453,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -505,14 +505,14 @@
       ```
 
   - **Fixture:** review-taken-up-justified-by-a-goal-named-later \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its one Finding reviewer-1-last-crossing-in-winter naming the goal guide-says-when-the-ferry-runs, and the builder's Settlement settling it, its Justifying Goal new-timetable \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its one Finding reviewer-1-last-crossing-in-winter naming the goal guide-says-when-the-ferry-runs, and the builder's Settlement settling it, its Justifying Goal new-timetable \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -551,7 +551,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -618,7 +618,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -711,14 +711,14 @@
       ```
 
   - **Fixture:** review-taken-up-cut-short-by-a-freeing \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide read at version 1.0.1, handed back before the design was freed and taken up after, its Hand-back part holding each cold part's fingerprint, its Settlement ended cut short by a design reassessment for a changed foundation, its finding's Fix Authority the user's, taken by a changed foundation \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide read at version 1.0.1, handed back before the design was freed and taken up after, its Hand-back part holding each cold part's fingerprint, its Settlement ended cut short by a design reassessment for a changed foundation, its finding's Fix Authority the user's, taken by a changed foundation \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -757,7 +757,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -788,14 +788,14 @@
       ```
 
   - **Fixture:** review-taken-up-cut-short-reading-a-section-the-guide-lacks \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Settlement ended cut short by a design reassessment for a changed foundation, its Settling Reads naming the guide's section The Ferry and a section The Winter Timetable \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Settlement ended cut short by a design reassessment for a changed foundation, its Settling Reads naming the guide's section The Ferry and a section The Winter Timetable \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -834,7 +834,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 

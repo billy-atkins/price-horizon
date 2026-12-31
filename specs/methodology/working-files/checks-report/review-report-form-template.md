@@ -1,7 +1,7 @@
 # Check's Report
 
 **Design:** {the design's Name ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report))} \
-**Entry:** {the log entry naming the report, its kind, a hyphen and its count, as `adversarial-review-1` ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry))} \
+**Entry:** {the log entry naming the report, its kind, a hyphen and its count, as `independent-review-1` ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry))} \
 **Stopped At:** {kept where the review of the steps stopped at the structure: `the structure` ([`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals))} \
 **Goal Comparison:** {kept where the review owes it: how the goals were compared, `compared with reviewed goals` or `reviewer's account only` ([`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals))} \
 **Frame Comparison:** {kept where the review owes it: how the frame parts were compared, `compared with reviewed frame` or `reviewer's account only` ([`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals))}
@@ -24,24 +24,24 @@
 
 ## Goal Judgments
 
-{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the goals, and left out with its heading otherwise. This note is removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the goals. Otherwise omit the section and its heading. This note is removed with its braces once the part is written}
 
 **Records:**
-  - **Goal:** {the Name of the goal judged ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))} \
-    **Wording:** {the full Description judged ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))} \
+  - **Goal:** {use a script to insert the Name of the goal judged ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))} \
+    **Wording:** {use a script to insert the full Description judged ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))} \
     **Outcome Only:** {whether the goal states an outcome: `met`, or the key of the design flaw upheld on that question ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))} \
     **Genuine Change:** {whether the goal states a change: `met`, or the key of the design flaw upheld on that question ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))} \
-    **Reason:** {the reason for the Outcome Only answer ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))}
+    **Reason:** {how the Name and Description earn the Outcome Only answer, what the goal contributes and whether the goals together fulfill the Purpose ([`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment))}
 
 ## Frame Judgments
 
-{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the frame parts, and left out with its heading otherwise. This note is removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). Kept where [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) requires judgments of the frame parts. Otherwise omit the section and its heading. This note is removed with its braces once the part is written}
 
 **Records:**
-  - **Part:** {the Name of the case, principle or Frame Outcome judged ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))} \
-    **Wording:** {the full Description judged ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))} \
+  - **Part:** {use a script to insert the Name of the case, principle or Frame Outcome judged ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))} \
+    **Wording:** {use a script to insert the full Description judged ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))} \
     **Direction:** {whether the part leaves the means to the steps: `met`, or the key of the design flaw upheld on that part ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))} \
-    **Reason:** {the reason for that answer, how the part addresses the problem and rests on the research and, where the steps are reviewed, how they deliver the part ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))}
+    **Reason:** {the reason for that answer, how the Name and Description leave the means open, how the part serves the Purpose through the goals and what research supports it and, where the steps are reviewed, how they deliver the part ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment))}
 
 ## Findings
 

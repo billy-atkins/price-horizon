@@ -7,8 +7,8 @@ from design_script_set import (DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, 
                                git, held, plans_linked, project, returned_audit, stamped_as_earlier)
 import spec_text
 
-REVIEW, SECOND, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/adversarial-review/2.md", REPORTS + "/handed-off-judgment/1.md"
-ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
+REVIEW, SECOND, RESEARCH = REPORTS + "/independent-review/1.md", REPORTS + "/independent-review/2.md", REPORTS + "/handed-off-judgment/1.md"
+ENTRY = [DESIGN, "independent-review", "Model=a model", "Effort=medium", "Led To=validating"]
 FINDING, KEPT, FERRY = "reviewer-1-last-crossing-in-winter", "Settlement times-by-season-kept", "`docs/guide.md § The Ferry`"
 # each way a settled report a check reports is met: checked, or refused its stamp, writing nothing
 MET = [
@@ -33,16 +33,16 @@ def refused(work, fixtures, monkeypatch, capsys, action, heading, report):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -55,8 +55,8 @@ def test_round_settled_in_its_form_passes(fixtures, work, monkeypatch, capsys):
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--log-entry", "departures-reasoned", "counts-taken-from-the-report")
 @pytest.mark.parametrize("report, counts", [
@@ -73,7 +73,7 @@ def test_entry_of_a_round_takes_its_counts_from_its_report(fixtures, work, monke
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
     out = capsys.readouterr().out
-    assert "- **Entry:** adversarial-review-1" in out and "**Design Version:** 1.0.1 \\\n    **Model:** a model \\\n    **Effort:** medium \\\n    " + counts in out
+    assert "- **Entry:** independent-review-1" in out and "**Design Version:** 1.0.1 \\\n    **Model:** a model \\\n    **Effort:** medium \\\n    " + counts in out
 
 
 @pytest.mark.passes
@@ -89,7 +89,7 @@ def test_report_and_design_pass_once_the_rounds_entry_stands(fixtures, work, mon
     assert heading + "\n0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--log-entry", "counts-taken-from-the-report")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -104,7 +104,7 @@ def test_count_given_an_entry_is_refused(fixtures, work, monkeypatch, capsys):
     assert "== log-entry, not logged" in out and "a count given, which is taken from the check's report alone: Nits" in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said, kept", [
@@ -126,7 +126,7 @@ def test_cold_part_changed_since_the_take_up_sends_the_report_back(fixtures, wor
     assert not any(h in now for h in BUILDERS_PARTS) and kept in now
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -141,7 +141,7 @@ def test_report_sent_back_is_cleared_of_a_searches_part_the_builder_added(fixtur
     assert now.startswith("# Check's Report") and "## Findings" in now and "A visitor in winter is left on the quay." in now
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -152,7 +152,7 @@ def test_cold_agents_report_never_taken_up_is_reported(fixtures, work, monkeypat
     assert "it holds no Hand-back part: a report a cold agent wrote is taken up by --take-up-report" in out and "[Name: cold-parts-kept]" in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -165,7 +165,7 @@ def test_searches_part_added_to_research_handing_none_back_is_reported(fixtures,
     assert "a part its cold agent writes, added after the builder took the report up: Searches" in out and "[Name: cold-parts-kept]" in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -176,7 +176,7 @@ def test_finding_settled_twice_is_reported(fixtures, work, monkeypatch, capsys, 
     assert "Finding %s is settled by 2 Settlements, not exactly one" % FINDING in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -194,7 +194,7 @@ def test_key_naming_no_record_is_reported(fixtures, work, monkeypatch, capsys, a
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -212,7 +212,7 @@ def test_settlement_unjustified_is_reported(fixtures, work, monkeypatch, capsys,
     assert all(s in out for s in said)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -229,7 +229,7 @@ def test_settlement_against_its_authority_is_reported(fixtures, work, monkeypatc
     assert all(s in out for s in said)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -246,7 +246,7 @@ def test_order_other_than_its_lineage_gives_is_reported(fixtures, work, monkeypa
     assert said in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -265,8 +265,8 @@ def researched(work, fixtures, report):
         "research-taken-up-searching-both-ways": RESEARCH})
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-settled.md", "review-taken-up-settling-a-design-flaw-as-the-research-confirmed")
@@ -281,7 +281,7 @@ def test_design_flaw_settled_as_the_research_confirmed_passes(fixtures, work, mo
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-settled.md", "review-taken-up-settling-a-design-flaw-unconfirmed")
@@ -300,7 +300,7 @@ def test_design_flaw_settled_otherwise_with_no_research_confirming_it_is_reporte
     assert held(root, "docs") == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("verdict, owed", [
     pytest.param("nit", True, marks=pytest.mark.reports),
@@ -315,7 +315,7 @@ def test_a_design_flaw_the_user_settles_as_a_lesser_verdict_still_owes_its_resea
     assert ["names in no Confirmed By" in p for p in problems] == [True] * owed
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -326,7 +326,7 @@ def test_settling_reads_leaving_out_the_evidence_are_reported(fixtures, work, mo
     assert "its Settling Reads leave out %s, a place the Evidence of a marked Finding names" % FERRY in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -337,7 +337,7 @@ def test_file_beneath_a_named_folder_that_nobody_judged_is_reported(fixtures, wo
     assert "its Settling Reads leave out `docs/guide.md`, a file beneath `docs`, a folder the Evidence of a marked Finding names" in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -350,7 +350,7 @@ def test_named_folder_is_covered_by_its_readable_files(fixtures, work, monkeypat
     assert "0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -368,8 +368,8 @@ def test_builders_part_out_of_its_form_is_reported(fixtures, work, monkeypatch, 
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
     pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", "--stamp-settled-report", rule),
@@ -393,9 +393,9 @@ def second_round(work, fixtures, report):
     return settled(work, fixtures, "review-taken-up-and-stamped", design="ferry-design-drafted-after-its-first-round", **{report: SECOND})
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -407,9 +407,9 @@ def test_second_round_naming_the_first_and_landing_deeper_passes(fixtures, work,
     assert "== check-settled-report %s\n0 problems" % SECOND in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -431,12 +431,12 @@ def test_second_rounds_entry_is_appended_once_stamped(fixtures, work, monkeypatc
     if acted(monkeypatch, root, dd.stamp_settled_report, SECOND):
         pytest.fail("could not prepare the stamped second round")
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
-    assert "- **Entry:** adversarial-review-2" in capsys.readouterr().out
-    assert "- **Entry:** adversarial-review-2" in (root / DESIGN).read_text(encoding="utf-8")
+    assert "- **Entry:** independent-review-2" in capsys.readouterr().out
+    assert "- **Entry:** independent-review-2" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("report, said", [
     pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", rule), pytest.mark.reads("design-script-settled.md", report)])
@@ -455,7 +455,7 @@ def test_second_round_leaving_the_first_out_or_stating_its_order_is_reported(fix
     assert "== check-settled-report " + SECOND in out and said in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("report, said", [
     pytest.param("second-review-taken-up-landing-on-the-first", None, marks=[pytest.mark.passes, pytest.mark.reads(
@@ -468,26 +468,26 @@ def test_second_round_leaving_the_first_out_or_stating_its_order_is_reported(fix
 def test_key_of_a_report_no_entry_of_the_major_version_names_is_read_where_earlier_reports_names_it(fixtures, work, report, said):
     root = second_round(work, fixtures, report)
     text = spec_text.read(root / DESIGN)
-    ctx = dd.report_context(root, root / DESIGN, text, "adversarial-review", 2, dd.log_entries(text))
+    ctx = dd.report_context(root, root / DESIGN, text, "independent-review", 2, dd.log_entries(text))
     problems = [p for _, p in dd.key_problems(dd.read_report(spec_text.read(root / SECOND)), ctx, {})]
     assert problems == [] if said is None else problems and all(said in p for p in problems)
 
 
 # a round of each kind, its report, the design it is of, the judgment its Cause owns and the file that report's fixture
 # stands in
-ADVERSARIAL = ("adversarial-review", "ferry-design-drafted", "review-taken-up-and-settled")
+INDEPENDENT = ("independent-review", "ferry-design-drafted", "review-taken-up-and-settled")
 POST_APPLY = ("post-apply-review", "ferry-design-applying-to-the-guide-and-the-notes", "post-apply-review-taken-up-searching-the-operative-files-alone")
-READS_ADVERSARIAL = (pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
+READS_INDEPENDENT = (pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
                      pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled"))
 READS_POST_APPLY = (pytest.mark.reads("design-script-searched.md", *POST_APPLY[1:]),)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("kind, design, report", [
-    pytest.param("adversarial-review", "adversarial-round-before-independent-judgment", ADVERSARIAL[2], id="adversarial-review",
-                 marks=pytest.mark.reads("design-script-settled.md", "adversarial-round-before-independent-judgment", ADVERSARIAL[2])),
+    pytest.param("independent-review", "independent-review-round-before-independent-judgment", INDEPENDENT[2], id="independent-review",
+                 marks=pytest.mark.reads("design-script-settled.md", "independent-review-round-before-independent-judgment", INDEPENDENT[2])),
     pytest.param("post-apply-review", "post-apply-round-before-independent-judgment", POST_APPLY[2], id="post-apply-review",
                  marks=[pytest.mark.reads("design-script-settled.md", "post-apply-round-before-independent-judgment"),
                         pytest.mark.reads("design-script-searched.md", POST_APPLY[2])]),
@@ -503,16 +503,16 @@ def test_recheck_of_a_round_recording_no_judgments_reads_none(fixtures, work, mo
 
 
 ROUND_JUDGMENTS = pytest.mark.parametrize("kind, design, report, owned, recorded", [
-    pytest.param(*ADVERSARIAL, {}, "none", id="adversarial-review-owning-none", marks=READS_ADVERSARIAL),
+    pytest.param(*INDEPENDENT, {}, "none", id="independent-review-owning-none", marks=READS_INDEPENDENT),
     pytest.param(*POST_APPLY, {}, "none", id="post-apply-review-owning-none", marks=READS_POST_APPLY),
-    pytest.param(*ADVERSARIAL, {"winter-judgment-adversarial-cause": RESEARCH}, "handed-off-judgment-1", id="adversarial-review-owning-one",
-                 marks=[*READS_ADVERSARIAL, pytest.mark.reads("design-script-settled.md", "winter-judgment-adversarial-cause")]),
+    pytest.param(*INDEPENDENT, {"winter-judgment-independent-cause": RESEARCH}, "handed-off-judgment-1", id="independent-review-owning-one",
+                 marks=[*READS_INDEPENDENT, pytest.mark.reads("design-script-settled.md", "winter-judgment-independent-cause")]),
     pytest.param(*POST_APPLY, {"winter-judgment-post-apply-cause": RESEARCH}, "handed-off-judgment-1", id="post-apply-review-owning-one",
                  marks=[*READS_POST_APPLY, pytest.mark.reads("design-script-settled.md", "winter-judgment-post-apply-cause")]),
 ])
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--log-entry", "recorded-judgments-name-eligible-reports")
 @ROUND_JUDGMENTS
@@ -527,7 +527,7 @@ def test_a_round_records_its_own_judgments_and_flaw_count(fixtures, work, monkey
     assert entry["Settled Judgments"] == recorded and entry["Implementation Flaws"] == "1"
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--check-settled-report", "recorded-judgments-name-eligible-reports")
 @ROUND_JUDGMENTS
@@ -544,8 +544,8 @@ def test_recheck_uses_only_the_judgments_recorded_by_its_round(fixtures, work, m
     assert "0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("said", [
     pytest.param(said, id=rule, marks=pytest.mark.reports("--check-settled-report", rule))
@@ -570,16 +570,18 @@ def test_judgment_citing_no_cause_of_its_round_is_reported(fixtures, work, monke
     assert said in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+def entered_judgment_error(fixtures, work, monkeypatch, capsys, bad):
+    root = settled(work, fixtures, "review-settling-the-winter-judgment", **{"winter-judgment-independent-cause": RESEARCH})
+    assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
+    assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
+    project(work, fixtures, {bad: RESEARCH})
+    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
+    return capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
-@pytest.mark.parametrize("said", [
-    pytest.param(said, id=rule, marks=pytest.mark.reports("--check-settled-report", rule))
-    for said, rule in [
-        ("Settlement winter-hours, settled with the round, names no Cause", "report-in-its-form"),
-        ("names winter-crossing in its Settles, a finding its change does not settle", "orders-follow-their-lineage"),
-    ]
-])
+@pytest.mark.reports("--check-settled-report", "report-in-its-form")
 @pytest.mark.parametrize("bad", [
     pytest.param(bad, marks=pytest.mark.reads("design-script-settled.md", bad))
     for bad in [
@@ -589,17 +591,31 @@ def test_judgment_citing_no_cause_of_its_round_is_reported(fixtures, work, monke
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-settled.md", "review-settling-the-winter-judgment", "winter-judgment-adversarial-cause")
-def test_entered_rounds_judgment_citing_no_cause_of_its_round_is_reported(fixtures, work, monkeypatch, capsys, bad, said):
-    root = settled(work, fixtures, "review-settling-the-winter-judgment", **{"winter-judgment-adversarial-cause": RESEARCH})
-    assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
-    assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
-    project(work, fixtures, {bad: RESEARCH})
-    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
-    assert said in capsys.readouterr().out
+@pytest.mark.reads("design-script-settled.md", "review-settling-the-winter-judgment", "winter-judgment-independent-cause")
+def test_logged_judgment_reports_a_missing_cause(fixtures, work, monkeypatch, capsys, bad):
+    out = entered_judgment_error(fixtures, work, monkeypatch, capsys, bad)
+    assert "Settlement winter-hours, settled with the round, names no Cause" in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+@pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
+@pytest.mark.reports("--check-settled-report", "orders-follow-their-lineage")
+@pytest.mark.parametrize("bad", [
+    pytest.param(bad, marks=pytest.mark.reads("design-script-settled.md", bad))
+    for bad in [
+        "winter-judgment-no-cause",
+        "winter-judgment-another-rounds-cause",
+    ]
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "review-settling-the-winter-judgment", "winter-judgment-independent-cause")
+def test_logged_judgment_reports_an_unsettled_finding(fixtures, work, monkeypatch, capsys, bad):
+    out = entered_judgment_error(fixtures, work, monkeypatch, capsys, bad)
+    assert "names winter-crossing in its Settles, a finding its change does not settle" in out
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -611,18 +627,18 @@ def test_judgment_alone_makes_its_round_owe_causes(fixtures, work, monkeypatch, 
     assert "it holds no Causes part" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.reports("--log-entry", "entry-names-a-stamped-report")
 @pytest.mark.parametrize("stamped, now", [
-    pytest.param(None, "winter-judgment-adversarial-cause", id="appears"),
-    pytest.param("winter-judgment-adversarial-cause", None, id="disappears"),
-    pytest.param("winter-judgment-adversarial-cause", "winter-judgment-no-cause", id="contents",
+    pytest.param(None, "winter-judgment-independent-cause", id="appears"),
+    pytest.param("winter-judgment-independent-cause", None, id="disappears"),
+    pytest.param("winter-judgment-independent-cause", "winter-judgment-no-cause", id="contents",
                  marks=pytest.mark.reads("design-script-settled.md", "winter-judgment-no-cause")),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled", "winter-judgment-adversarial-cause")
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled", "winter-judgment-independent-cause")
 def test_round_entry_refuses_a_judgment_changed_since_the_stamp(fixtures, work, monkeypatch, capsys, stamped, now):
     root = settled(work, fixtures, "review-taken-up-and-settled", **({stamped: RESEARCH} if stamped else {}))
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
@@ -638,9 +654,9 @@ def test_round_entry_refuses_a_judgment_changed_since_the_stamp(fixtures, work, 
 @pytest.mark.reports("--log-entry")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled", "winter-judgment-adversarial-cause")
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled", "winter-judgment-independent-cause")
 def test_round_entry_refuses_judgments_its_caller_gives(fixtures, work, monkeypatch, capsys):
-    root = settled(work, fixtures, "review-taken-up-and-settled", **{"winter-judgment-adversarial-cause": RESEARCH})
+    root = settled(work, fixtures, "review-taken-up-and-settled", **{"winter-judgment-independent-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     before = held(root)
     assert acted(monkeypatch, root, dd.log_entry, ENTRY + ["Settled Judgments=none"]) == 1
@@ -650,7 +666,7 @@ def test_round_entry_refuses_judgments_its_caller_gives(fixtures, work, monkeypa
 FIRST_JUDGMENT, NEXT_JUDGMENT = "handed-off-judgment-1", "handed-off-judgment-2"
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("value, earlier, problem", [
@@ -661,15 +677,15 @@ FIRST_JUDGMENT, NEXT_JUDGMENT = "handed-off-judgment-1", "handed-off-judgment-2"
     pytest.param(FIRST_JUDGMENT, [(dd.REVIEWS[0], 1, {"Settled Judgments": FIRST_JUDGMENT})], "already settled", id="claimed-by-round"),
     pytest.param(NEXT_JUDGMENT + "; " + FIRST_JUDGMENT, [], "out of numeric order", id="reversed"),
 ])
-@pytest.mark.reads("design-script-settled.md", "winter-judgment-adversarial-cause", "winter-judgment-later-no-cause")
+@pytest.mark.reads("design-script-settled.md", "winter-judgment-independent-cause", "winter-judgment-later-no-cause")
 def test_recorded_judgment_reference_diagnostics(fixtures, work, value, earlier, problem):
-    root = project(work, fixtures, {"winter-judgment-adversarial-cause": RESEARCH,
+    root = project(work, fixtures, {"winter-judgment-independent-cause": RESEARCH,
                                     "winter-judgment-later-no-cause": REPORTS + "/handed-off-judgment/2.md"})
     selected = dd.round_judgments(root / DESIGN, earlier, {"Settled Judgments": value})
     assert len(selected.problems) == 1 and problem in selected.problems[0]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("recorded", [
     pytest.param(False, id="pending", marks=pytest.mark.passes),
@@ -683,7 +699,7 @@ def test_research_settles_on_its_own(fixtures, work, recorded):
     assert selected.problems == (["judgment reference " + FIRST_JUDGMENT + " names research settled on its own"] if recorded else [])
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("logged", [pytest.param(True, marks=[pytest.mark.passes, pytest.mark.reads("design-script-settled.md",
     "ferry-design-drafted-after-its-first-round")]), pytest.param(False, marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md",
@@ -697,15 +713,15 @@ def test_misses_that_only_an_unrecorded_judgment_explains(fixtures, work, monkey
     assert ("0 problems" if logged else "Cause night-crossing holds a Misses") in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
 @pytest.mark.reports("--check-settled-report", "orders-follow-their-lineage")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-settled.md", "review-changing-the-guide-for-the-judgment-alone", "winter-judgment-adversarial-cause",
+@pytest.mark.reads("design-script-settled.md", "review-changing-the-guide-for-the-judgment-alone", "winter-judgment-independent-cause",
     "winter-judgment-no-cause")
 def test_entered_round_checks_a_primary_place_justified_only_by_its_judgment(fixtures, work, monkeypatch, capsys):
-    root = settled(work, fixtures, "review-changing-the-guide-for-the-judgment-alone", **{"winter-judgment-adversarial-cause": RESEARCH})
+    root = settled(work, fixtures, "review-changing-the-guide-for-the-judgment-alone", **{"winter-judgment-independent-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
@@ -714,14 +730,14 @@ def test_entered_round_checks_a_primary_place_justified_only_by_its_judgment(fix
     assert "names winter-crossing in its Settles, a finding its change does not settle" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
 @pytest.mark.reports("--check-settled-report", "recorded-judgments-name-eligible-reports")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled", "winter-judgment-adversarial-cause")
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled", "winter-judgment-independent-cause")
 def test_recorded_judgment_must_still_identify_the_report(fixtures, work, monkeypatch, capsys):
-    root = settled(work, fixtures, "review-taken-up-and-settled", **{"winter-judgment-adversarial-cause": RESEARCH})
+    root = settled(work, fixtures, "review-taken-up-and-settled", **{"winter-judgment-independent-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
     project(work, fixtures, {"island-guide": RESEARCH})
@@ -729,7 +745,7 @@ def test_recorded_judgment_must_still_identify_the_report(fixtures, work, monkey
     assert "handed-off-judgment-1 does not identify this design and judgment" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes("--check-settled-report", "report-in-its-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -742,7 +758,7 @@ def test_cut_short_round_owning_a_judgment_without_a_cause_is_checked(fixtures, 
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes("--stamp-settled-report", "report-in-its-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -756,7 +772,7 @@ def test_cut_short_round_owning_a_judgment_without_a_cause_is_stamped(fixtures, 
     assert dd.report_stamp(spec_text.read(root / REVIEW)) is not None
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--log-entry", "report-in-its-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -772,7 +788,7 @@ def test_cut_short_round_owning_a_judgment_without_a_cause_is_entered(fixtures, 
     assert dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][2]["Settled Judgments"] == "handed-off-judgment-1"
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--check-settled-report", "report-in-its-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -789,7 +805,7 @@ def test_cut_short_round_owning_a_judgment_without_a_cause_is_rechecked(fixtures
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes("--check-settled-report", "places-in-their-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -804,7 +820,7 @@ def test_cut_short_round_citing_a_missing_section_is_checked(fixtures, work, mon
     assert "The Winter Timetable" not in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes("--stamp-settled-report", "places-in-their-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -820,7 +836,7 @@ def test_cut_short_round_citing_a_missing_section_is_stamped(fixtures, work, mon
     assert "The Winter Timetable" not in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes("--log-entry", "places-in-their-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -834,11 +850,11 @@ def test_cut_short_round_citing_a_missing_section_is_entered(fixtures, work, mon
     if acted(monkeypatch, root, dd.stamp_settled_report, REVIEW):
         pytest.fail("could not prepare the stamped round")
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
-    assert dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][0] == "adversarial-review"
+    assert dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][0] == "independent-review"
     assert "The Winter Timetable" not in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports("--check-settled-report", "report-in-its-form")
 @pytest.mark.parametrize("logged", [
@@ -847,7 +863,7 @@ def test_cut_short_round_citing_a_missing_section_is_entered(fixtures, work, mon
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
-@pytest.mark.reads("design-script-settled.md", "winter-judgment-adversarial-cause", "winter-judgment-no-cause")
+@pytest.mark.reads("design-script-settled.md", "winter-judgment-independent-cause", "winter-judgment-no-cause")
 @pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing")
 def test_round_with_no_causes_refuses_a_judgments_citation(fixtures, work, monkeypatch, capsys, logged):
     root = settled(work, fixtures, "review-taken-up-cut-short-by-a-freeing", design="ferry-design-freed-of-a-complete-design",
@@ -855,26 +871,26 @@ def test_round_with_no_causes_refuses_a_judgments_citation(fixtures, work, monke
     if logged:
         assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
         assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
-    project(work, fixtures, {"winter-judgment-adversarial-cause": RESEARCH})
+    project(work, fixtures, {"winter-judgment-independent-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
     assert "Settlement winter-hours, settled with the round, names a Cause although the round holds no Causes" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("judgment_present", [pytest.param(True, marks=pytest.mark.reads("design-script-settled.md",
-    "winter-judgment-adversarial-cause")), False])
+    "winter-judgment-independent-cause")), False])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-settling-the-winter-judgment")
 def test_earlier_round_lacks_evidence_to_disprove_an_external_finding(fixtures, work, monkeypatch, judgment_present):
     root = settled(work, fixtures, "review-settling-the-winter-judgment", design="ferry-design-drafted-after-its-first-round")
     if judgment_present:
-        project(work, fixtures, {"winter-judgment-adversarial-cause": RESEARCH})
+        project(work, fixtures, {"winter-judgment-independent-cause": RESEARCH})
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -897,7 +913,7 @@ FORMED = [
 ]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("design, report", [
@@ -914,8 +930,8 @@ def test_review_observation_sifted_in_its_form_passes(fixtures, work, monkeypatc
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
     pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", "--stamp-settled-report", rule),
@@ -939,7 +955,7 @@ def test_review_observation_sifted_out_of_its_form_is_reported(fixtures, work, m
     assert heading in out and all(s in out for s in said) and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -963,7 +979,7 @@ def test_observations_kept_in_their_form_stand_last_once_an_entry_is_appended(fi
     assert "## Kept Observations" in tail and tail == suffix
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 @pytest.mark.action("--log-entry", "--check-design-form")
 @pytest.mark.passes("--check-design-form", "kept-observations-in-their-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -974,7 +990,7 @@ def test_design_form_accepts_observations_after_the_new_entry(fixtures, work, mo
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -986,7 +1002,7 @@ def test_observations_of_a_design_read_through_a_linked_plans_folder_find_their_
     assert "== check-design-form ferry-times-in-the-guide\n0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, value, headings", FORMED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -1005,7 +1021,7 @@ def test_observations_out_of_their_form_are_reported(fixtures, work, monkeypatch
         "kept observation gull-warning's Source names neither a Finding of a report standing in the design's folder"])
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -1016,7 +1032,7 @@ def test_observations_under_their_former_names_pass(fixtures, work, monkeypatch,
     assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -1027,7 +1043,7 @@ def test_design_keeping_observations_under_their_former_names_takes_an_entry(fix
     assert "- **Entry:** plan-change-2" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, value, headings", FORMED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -1050,7 +1066,7 @@ def test_observations_are_left_out_of_the_designs_stamp(fixtures, design):
     assert dd.content_hash(fixtures[design]) == dd.content_hash(fixtures["ferry-design-drafted"])
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 @pytest.mark.action("--check-settled-report", "--log-entry")
 @pytest.mark.passes("--check-settled-report", "audit-observations-carried")
 @pytest.mark.parametrize("triage, run", [
@@ -1069,7 +1085,7 @@ def test_audit_triage_holding_each_of_its_runs_observations_passes(fixtures, wor
     assert "== check-settled-report %s\n0 problems" % TRIAGE in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 @pytest.mark.action("--check-settled-report", "--log-entry")
 @pytest.mark.reports("--check-settled-report", "audit-observations-carried")
 @pytest.mark.parametrize("triage, run, said", [
@@ -1099,7 +1115,73 @@ def test_audit_triage_leaving_out_its_runs_observations_is_reported(fixtures, wo
     assert said in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--stamp-settled-report", "audit-findings-carried")
+@pytest.mark.parametrize("changed", [
+    pytest.param(False, marks=pytest.mark.passes("--log-entry", "audit-findings-carried")),
+    pytest.param(True, marks=[pytest.mark.reports("--log-entry"),
+                              pytest.mark.reads("design-script-settled.md", "audit-run-finding-a-term-and-a-blank-line")]),
+])
+@pytest.mark.parametrize("triage, run", [
+    pytest.param("audit-triage-holding-the-runs-observation", "audit-run-noticing-the-cafe-hours",
+        marks=pytest.mark.reads("design-script-settled.md", "audit-triage-holding-the-runs-observation", "audit-run-noticing-the-cafe-hours")),
+    pytest.param("audit-report-finding-nothing", "audit-run-noticing-nothing",
+        marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
+               pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")]),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_first_finding_after_stamp_requires_triage(fixtures, work, monkeypatch, capsys, triage, run, changed):
+    root = returned_audit(work, fixtures, monkeypatch, triage, run)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    if changed:
+        project(work, fixtures, {"audit-run-finding-a-term-and-a-blank-line": SPECS_RUN})
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == int(changed)
+    assert ("missing Audit Finding" in capsys.readouterr().out) == changed
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--stamp-settled-report", "audit-findings-carried")
+@pytest.mark.reports("--log-entry", "audit-findings-carried")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-finding-a-term-and-a-blank-line", "audit-triage-naming-each-finding-of-its-run", "audit-run-noticing-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_changed_run_prevents_logging_the_stamped_triage(fixtures, work, monkeypatch, capsys):
+    root = returned_audit(work, fixtures, monkeypatch, "audit-triage-naming-each-finding-of-its-run", "audit-run-finding-a-term-and-a-blank-line")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    project(work, fixtures, {"audit-run-noticing-nothing": SPECS_RUN})
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 1
+    assert f"Audit Finding absent from {SPECS_RUN}: reader-1@" in capsys.readouterr().out
+    assert "**Entry:** audit-triaged-1" not in spec_text.read(root / DESIGN)
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.parametrize("changed", [
+    pytest.param(False, marks=pytest.mark.passes("--log-entry", "audit-observations-carried")),
+    pytest.param(True, marks=[pytest.mark.reports("--log-entry", "audit-observations-carried"),
+                              pytest.mark.reads("design-script-settled.md", "audit-run-noticing-the-cafe-hours")]),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_a_new_observation_after_stamping_prevents_logging(fixtures, work, monkeypatch, capsys, changed):
+    root = returned_audit(work, fixtures, monkeypatch, "audit-report-finding-nothing", "audit-run-noticing-nothing")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    if changed:
+        project(work, fixtures, {"audit-run-noticing-the-cafe-hours": SPECS_RUN})
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == int(changed)
+    assert ("leaves out review observation cafe-hours-stale" in capsys.readouterr().out) == changed
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 @pytest.mark.action("--check-settled-report", "--log-entry")
 @pytest.mark.passes("--check-settled-report", "audit-findings-carried")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1112,17 +1194,19 @@ def test_audit_triage_naming_each_finding_of_its_run_passes(fixtures, work, monk
     assert "== check-settled-report %s\n0 problems" % TRIAGE in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 @pytest.mark.action("--check-settled-report", "--log-entry")
 @pytest.mark.reports("--check-settled-report", "audit-findings-carried")
 @pytest.mark.parametrize("triage, said", [
     pytest.param(triage, said, marks=pytest.mark.reads("design-script-settled.md", triage)) for triage, said in [
         ("audit-triage-naming-a-finding-its-run-lacks", [
-            "the triage names in no Finding's Audit Findings the finding `docs/guide.md:5` docs/rules.md § Rules [Name: blank-lines] of " + SPECS_RUN,
-            "Finding guide-unkempt-before-the-change names in its Audit Findings a finding %s does not hold: Terms defined | docs/guide.md § The Lighthouse" % SPECS_RUN]),
+            "missing Audit Finding of %s: script-1@" % SPECS_RUN,
+            "missing Audit Finding of %s: script-2@" % SPECS_RUN,
+            "Finding extra names an Audit Finding absent from %s: reader-2@" % SPECS_RUN]),
         ("audit-triage-naming-no-finding-of-its-run", [
-            "the triage names in no Finding's Audit Findings the finding Terms defined | docs/guide.md § The Ferry of " + SPECS_RUN,
-            "Finding guide-unkempt-before-the-change holds no Audit Findings, which its form requires where the report is an audit's triage"]),
+            "missing Audit Finding of %s: reader-1@" % SPECS_RUN,
+            "Finding guide-unkempt-before-the-change holds no Audit Finding, which its form requires where the report is an audit's triage",
+            "holds a Description", "holds a Evidence"]),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1135,9 +1219,10 @@ def test_audit_triage_leaving_out_a_finding_of_its_run_is_reported(fixtures, wor
     assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == 1
     out = capsys.readouterr().out
     assert all(s in out for s in said) and held(root) == before
+    assert "script-3@" not in out  # neither the indented diagnostic nor the warning is a source
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 @pytest.mark.parametrize("run, triage, unnamed", [
     pytest.param(run, triage, unnamed, marks=[
         pytest.mark.reports if unnamed else pytest.mark.passes,
@@ -1148,12 +1233,12 @@ def test_audit_triage_leaving_out_a_finding_of_its_run_is_reported(fixtures, wor
         ("heron-code-report-its-finding-of-scope-membership", "audit-triage-naming-the-scope-finding", False),
     ]
 ])
-def test_code_audits_finding_is_named_by_its_judgment(fixtures, run, triage, unnamed):
-    assert dd.audit_finding_problems(dd.read_report(fixtures[triage]), "code", "run.md", fixtures[run]) == [
-        "the triage names in no Finding's Audit Findings the finding Scope membership of run.md"][:unnamed]
+def test_code_audits_only_require_sources_for_finding_records(fixtures, run, triage, unnamed):
+    problems = dd.audit_finding_problems(dd.read_report(fixtures[triage]), "code", "run.md", fixtures[run])
+    assert [p.split("@")[0] for p in problems] == ["missing Audit Finding of run.md: code-1"][:unnamed]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-finding-a-term-and-a-blank-line", "audit-triage-naming-no-finding-of-its-run")
@@ -1171,7 +1256,7 @@ def test_triage_stamped_before_its_findings_named_the_runs_is_read_as_it_was_wri
         project(work, fixtures, {"audit-triage-naming-no-finding-of-its-run-its-finding-renamed": TRIAGE})
         dd.write_report_stamp(root / TRIAGE, stamp)
     assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == int(edited)
-    assert ("Audit Findings" in capsys.readouterr().out) == edited
+    assert ("Audit Finding" in capsys.readouterr().out) == edited
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1198,7 +1283,7 @@ def test_a_legacy_triage_can_be_logged_only_while_unchanged(fixtures, work, monk
         assert "**Entry:** audit-triaged-1" in spec_text.read(root / DESIGN)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -1210,7 +1295,7 @@ def test_settlement_citing_a_section_no_version_holds_is_reported(fixtures, work
             "The Winter Timetable") in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.reads("design-script-ferry.md", "island-guide", "ferry-diagnosis", "island-guide-with-backticked-crossing")
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("place, said", [
@@ -1242,7 +1327,7 @@ def test_place_resolves_where_its_file_its_section_and_its_part_stand(fixtures, 
     assert dd.unresolved_places(root, "", [(place, None)], {}) == ([] if said is None else ["%s %s" % (dd.cite(place), said)])
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -1252,7 +1337,7 @@ def test_place_the_last_commit_holds_resolves_once_removed(fixtures, work):
     assert dd.unresolved_places(root, "", [(("docs/guide.md", "The Lighthouse", None), None)], {}) == []
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.parametrize("names_its_commit, said", [
@@ -1268,7 +1353,7 @@ def test_search_s_place_resolves_at_the_commit_it_names(fixtures, work, names_it
     assert dd.unresolved_places(root, "", [(("docs/guide.md", "The Ferry", None), "reviewer-1-ferry")], commits) == said
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1279,7 +1364,7 @@ def test_place_citing_a_step_s_draft_resolves_in_the_design(fixtures, work):
     assert dd.unresolved_places(root, fixtures["ferry-design-applying"], [(place, None)], {}) == []
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1290,7 +1375,7 @@ def test_place_in_another_design_that_stands_nowhere_is_reported(fixtures, work)
     assert len(dd.unresolved_places(root, fixtures["ferry-design-applying"], [(place, None)], {})) == 1
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 def test_differential_checks_cover_only_the_owned_shared_script(work):
@@ -1301,19 +1386,19 @@ def test_differential_checks_cover_only_the_owned_shared_script(work):
 
 
 POST_APPLY_ROUND = REPORTS + "/post-apply-review/1.md"
-# a post-apply round and a further adversarial one, each after the first self-review
-SINCE_THE_FIRST = [("self-review", 1, {}), ("post-apply-review", 1, {}), ("adversarial-review", 2, {})]
+# a post-apply round and a further independent review round, each after the first self-review
+SINCE_THE_FIRST = [("self-review", 1, {}), ("post-apply-review", 1, {}), ("independent-review", 2, {})]
 
 
 def two_rounds(work, fixtures):
     """-> the root of a project holding the reports of both rounds."""
-    return project(work, fixtures, {"post-apply-review-revising-a-step": POST_APPLY_ROUND, "second-adversarial-review-making-a-tactical-fix": SECOND})
+    return project(work, fixtures, {"post-apply-review-revising-a-step": POST_APPLY_ROUND, "second-independent-review-making-a-tactical-fix": SECOND})
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-adversarial-review-making-a-tactical-fix")
+@pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-independent-review-making-a-tactical-fix")
 def test_worked_cases_follow_each_changed_cause_and_settled_flaw(fixtures, work):
     root = two_rounds(work, fixtures)
     ctx = {"entry": "self-review-2", "entries": SINCE_THE_FIRST, "record": [], "applied": False,
@@ -1323,10 +1408,10 @@ def test_worked_cases_follow_each_changed_cause_and_settled_flaw(fixtures, work)
         (SECOND, "Causes", "Cause: spelling")]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-adversarial-review-making-a-tactical-fix")
+@pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-independent-review-making-a-tactical-fix")
 def test_rounds_a_self_review_already_followed_ask_no_more_worked_cases(fixtures, work):
     root = two_rounds(work, fixtures)
     assert dd.rounds_since_the_last_reading(root / DESIGN, SINCE_THE_FIRST + [("self-review", 2, {})], root) == []
@@ -1335,10 +1420,10 @@ def test_rounds_a_self_review_already_followed_ask_no_more_worked_cases(fixtures
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("since, follows", [
-    ([], True), ([("self-review", 2, {})], False), ([("adversarial-review", 3, {})], False),
+    ([], True), ([("self-review", 2, {})], False), ([("independent-review", 3, {})], False),
     ([("entered", 1, {"Reason": "sent back"})], False),
 ], ids=["at-once", "after-another-self-review", "after-a-round-changing-nothing", "in-a-later-phase"])
-@pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-adversarial-review-making-a-tactical-fix")
+@pytest.mark.reads("design-script-settled.md", "post-apply-review-revising-a-step", "second-independent-review-making-a-tactical-fix")
 def test_a_self_review_follows_only_the_last_rounds_change_of_its_phase(fixtures, work, since, follows):
     root = two_rounds(work, fixtures)
     assert dd.follows_a_rounds_change(root / DESIGN, SINCE_THE_FIRST + since, False) is follows
@@ -1348,7 +1433,7 @@ def test_a_self_review_follows_only_the_last_rounds_change_of_its_phase(fixtures
 @pytest.mark.passes
 def test_a_phases_record_holds_every_report_of_the_phase_that_binds(work):
     log = [("self-review", 1, {}), ("entered", 1, {"Reason": "sent back"}), ("self-review", 2, {}), ("handed-off-judgment", 1, {}),
-           ("plan-change", 1, {}), ("adversarial-review", 1, {})]
+           ("plan-change", 1, {}), ("independent-review", 1, {})]
     record = dd.phase_record(work / DESIGN, log, False, work)
     assert [path for path, _ in record] == [REPORTS + "/self-review/2.md", REPORTS + "/handed-off-judgment/1.md",
-                                            REPORTS + "/adversarial-review/1.md"]
+                                            REPORTS + "/independent-review/1.md"]

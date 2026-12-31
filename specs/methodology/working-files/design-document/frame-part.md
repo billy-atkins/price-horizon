@@ -11,26 +11,14 @@ Each kind of part is a record type of its own, extending this one with the Descr
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | true | true | | text | the part's slug, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), by which a field names it |
+| Name | true | true | | text | a slug naming the situation, constraint or required property without choosing a means, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), by which a field names it |
 | Goals | false | true | | text | the goals it rests on, a list, one goal's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name a goal |
 
 A frame part leaves to the steps every way of delivering the result within the user's constraints. When two ways differ, ask what the user would lose by choosing either. Where both deliver the promised result, the operational choice belongs in the steps. Where one loses a required result or constraint, the frame identifies that difference.
 
-### Semantic Checks
+### Check Reference
 
-**Records:**
-  - **Name:** frame-part-leaves-the-means-to-the-steps \
-    **Tests:** each frame part describes a situation, a constraint or a property whose meaning survives a different way of meeting the user's need. A means prescribed in the part is justified by the result or constraint that replacing it would lose, as this section has the frame leave each means to the steps \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Frame the change
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Write the design
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-
-    **Unit:** per frame part
+[`specs/methodology/rule-checks/frame-part.md § Frame Part`](/specs/methodology/rule-checks/frame-part.md#frame-part)
 
 ## Scope Case
 
@@ -70,18 +58,6 @@ A design's Frame Outcomes sit in its frame's record section of this type ([`spec
 |---|---|---|---|---|---|
 | Description | false | true | | text | the observable property the applied work must have and how a reader can judge it |
 
-### Semantic Checks
+### Check Reference
 
-**Records:**
-  - **Name:** outcome-upheld \
-    **Tests:** a Frame Outcome's Description identifies an observable property of successful applied work and how the property is judged. The step Objectives naming the outcome in their Upholds Frame Outcomes together achieve the property, judged as the Description says. Before the apply this is tested of the steps. After the apply it is tested of the applied work, as this section has a Frame Outcome judged \
-    **Reads:**
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Check what you wrote, then the post-apply review, the audit and the commit
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Check what you wrote, then the post-apply review, the audit and the commit
-
-    **Unit:** per Frame Outcome
+[`specs/methodology/rule-checks/frame-outcome.md § Frame Outcome`](/specs/methodology/rule-checks/frame-outcome.md#frame-outcome)

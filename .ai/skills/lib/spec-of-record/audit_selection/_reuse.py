@@ -51,7 +51,7 @@ def limits(root):
         raise ValueError(audit_inputs.LIMITS_HOME + " § The Limits of a Share gives no figure for W, k or N")
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 # @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
 def validate_search(asked):
     if not isinstance(asked["query"], str) or not asked["query"].strip():
@@ -81,7 +81,7 @@ def search_result(engine, asked):
     return getattr(engine, kind)(query)
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 def support_at(texts, name):
     cited = reading.parse_citation(name.strip("`"))
     if not cited and texts.lines(name.strip("` ")) is None:  # a file at the root is named by its bare name
@@ -97,8 +97,8 @@ def support_at(texts, name):
     return [name, hashlib.sha256(texts.text(name, "rule").encode()).hexdigest()]
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 def valid_support(texts, item):
     try:
         return support_at(texts, item[0]) == item

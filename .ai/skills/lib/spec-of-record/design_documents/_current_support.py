@@ -92,7 +92,7 @@ def discovery_routes(reports, area, question, ctx, frozen):
     return routes
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def current_support(plan, reports, ctx, details, *, frozen=False):
     """Detail the effective answer for each place and question of reports that saved no inputs, with what has changed
     since it was given. Each stands. A verdict kept_verdicts passes over is no answer and is left out."""

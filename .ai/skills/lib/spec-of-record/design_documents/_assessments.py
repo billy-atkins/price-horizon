@@ -10,7 +10,7 @@ import spec_text
 import re
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def save_routes(design, text, results):
     if results:
         if design_evidence.SAVED_RESEARCH in results:

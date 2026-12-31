@@ -12,7 +12,7 @@ HANDOFF_INPUTS = pytest.mark.reads("design-script-designs.md", PARENT, "handoff-
 FIRST_WRITE = pytest.mark.reads("design-script-designs.md", "handoff-target-first")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", PARENT, "child-of-ferry")
@@ -32,7 +32,7 @@ def place_handoff(root, monkeypatch, number, destination="child"):
     return acted(monkeypatch, root, dd.log_entry, event)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @HANDOFF_INPUTS
@@ -47,7 +47,7 @@ def test_handoff_rejects_unwitnessed_destination(work, fixtures, monkeypatch, ca
     assert reason in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.reports("--check-activities", "activity-evidence-complete")
 @HANDOFF_INPUTS
@@ -70,7 +70,7 @@ def repeated_handoffs(work, fixtures, monkeypatch):
     return root, previous
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @HANDOFF_INPUTS
@@ -81,7 +81,7 @@ def test_handoff_accepts_distinct_writes_to_same_destination(work, fixtures, mon
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.reports("--check-activities", "activity-evidence-complete")
 @HANDOFF_INPUTS
@@ -114,7 +114,7 @@ def handed_on_again(todos, monkeypatch, root):
     return place_handoff(root, monkeypatch, 2)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", PARENT)
@@ -139,7 +139,7 @@ NAME_TAKEN = ["--add-follow-up", "child", "--priority", "Low", "--category", "gu
 DELETED = ["--delete-follow-up", "renamed"]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @pytest.mark.reads("design-script-designs.md", PARENT)
@@ -169,7 +169,7 @@ def handed_to_an_earlier_follow_up(work, fixtures, monkeypatch, body):
                              "--handoff", DESIGN, "handoff-chosen-1", "--body", body])
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", PARENT)
@@ -180,7 +180,7 @@ def test_follow_up_can_predate_its_first_design(work, fixtures, monkeypatch):
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", PARENT)
@@ -191,7 +191,7 @@ def test_follow_up_whose_text_does_not_name_the_work_takes_no_handoff(work, fixt
     assert status == 1 and place_handoff(root, monkeypatch, 1) == 1
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", PARENT)
@@ -211,7 +211,7 @@ def test_two_follow_up_decisions_need_distinct_writes(work, fixtures, monkeypatc
     assert place_handoff(root, monkeypatch, 2) == 1
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", PARENT)

@@ -13,6 +13,8 @@ from . import _coverage as design_coverage
 from . import _current_support as design_current_support
 from . import _fold_verdicts as design_fold_verdicts
 from . import _history as design_history
+from . import _history_fields as design_history_fields
+from . import _with_entry as design_with_entry
 from . import _questions as design_questions
 from . import _report_research as design_report_research
 from . import _settlement as design_settlement
@@ -24,18 +26,18 @@ import sys
 
 
 def self_review_output(root, design, design_text):
-    """-> the output of the design script's checks the self-review runs for its phase, under a Review Basis line while the
-    proposal or the steps are reviewed. Before the apply they are --check-cited-headings, --check-scope and, once the
-    steps are drafted and the design records Retired Phrases, --show-reach. At the apply they are --check-constructs on
-    each changed file holding a construct, --check-work, --check-retired-wording and, where the files before the
-    design's changes were kept, --check-changed-files, a line saying so where they were not. Stamping an applied self-review adds the
-    output of tests_run."""
+    """Collect the checks owed at this review stage, using the declared scope where nothing kept the earlier files."""
     unlisted = False
     value = str(design)
-    if not design_evidence.over_applied(design_evidence.log_entries(design_text)):
+    entries = design_evidence.log_entries(design_text)
+    if not design_evidence.over_applied(entries):
+        # Preview the same history boundary that logging the reading will publish.
+        if not any(kind == design_evidence.HISTORY for kind, _, _ in entries):
+            fields = design_history_fields.history_fields(design.resolve(), design_text)
+            design_text, _ = design_with_entry.with_entry(design_text, design_evidence.HISTORY, fields)
         runs = [("--check-cited-headings", design_questions.check_cited_headings, value), ("--check-scope", design_questions.check_scope_of_steps, value)]
         if design_evidence.review_stage(design_text) != "proposal" and design_evidence.retired_phrases(design_text):
-            runs.append(("--show-reach", design_evidence.show_reach, value))
+            runs.append(("--show-retired-wording", design_evidence.show_retired_wording, value))
     else:
         # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
         # the applied checks run the same over a last commit and over the copy standing in for one
@@ -47,7 +49,7 @@ def self_review_output(root, design, design_text):
         runs += [("--check-work", design_check_work.check_work, value), ("--check-retired-wording", design_evidence.check_retired_wording, value)]
         unlisted = earlier is None
         if not unlisted:
-            runs.append(("--check-changed-files", design_evidence.check_changed_files, value))
+            runs.append(("--check-changes-outside-steps", design_evidence.check_changes_outside_steps, value))
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         stage = design_evidence.review_stage(design_text, self_review=True)
@@ -57,7 +59,7 @@ def self_review_output(root, design, design_text):
             print("$ %s %s" % (flag, design_evidence.rel_to(arg, root)))
             print("exit %d\n" % run(arg))
         if unlisted:
-            print("--check-changed-files not run: nothing kept the files before the design's changes\n")
+            print("--check-changes-outside-steps not run: nothing kept the files before the design's changes\n")
     return out.getvalue()
 
 
@@ -135,8 +137,8 @@ def show_replacements(design, text, candidate, path):
             print("%s loses %s" % (design_evidence.cite(area), ", ".join(sorted(old - new))))
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def handed_back_problems(root, design, kind, n, value):
     """-> [(rule, message)]: a review's or a handed-off judgment's report as its cold agent hands it back or the
     builder takes it up, its parts held to their form, its Searches run, and no part held that the builder or the

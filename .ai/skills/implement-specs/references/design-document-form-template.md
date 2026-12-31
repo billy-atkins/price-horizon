@@ -9,9 +9,9 @@
 **Depends On Designs:** {design documents' Names, separated by semicolons, or none (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} \
 **Validated:** {none, until the design script writes the stamp (`specs/methodology/working-files/stamp.md § A Stamp`)}
 
-## The Problem
+## Purpose
 
-{what the code of the product module lacks, citing the specs it carries into code as the evidence (`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`)}
+{who needs which behavior, how it differs from what is available and why that matters, citing the specifications the module must satisfy (`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`)}
 
 ## Design Goals
 
@@ -46,26 +46,7 @@
 
 ### Assessed Areas
 
-**Records:**
-  - **Area:** {the Spec of Record address of a place (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`)} \
-    **Impact:**
-      - {an impact, one to an item (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`)}
-
-    **Assessments:**
-      - **Goal:** {current contributing goal (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Assessment Source`)} \
-        **Reports:**
-          - {the Spec of Record address of an original report (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Assessment Source`)}
-
-### Question Links
-
-{Omit unless earlier questions carry into the agreed goals. (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)}
-
-**Links:**
-  - **Link:** {unique key (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
-    **Earlier Major:** {original major version (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
-    **Original Goal:** {goal at the original reading (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
-    **Goal:** {current goal (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)} \
-    **Basis:** {which question remains, why and what it depends on (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward § Question Link`)}
+Not yet stated.
 
 ### Approach
 

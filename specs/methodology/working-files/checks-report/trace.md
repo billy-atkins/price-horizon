@@ -44,18 +44,19 @@ A Trace Path is one path through a traced mechanism, with what it does. The reco
 
 ### How a Path Is Named
 
-Where a path's name is made of cells, commas separate them. The name is decided by the mechanism the path runs through:
+Where a path's name is made of cells, commas separate them. For a Decision Table, compare the row's condition cells with those of the other rows. Identical conditions need the action to distinguish the rows.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The mechanism \
+**Conditions:** The mechanism, Another row has the same conditions? \
 **Input Values:**
   - The mechanism: "a Decision Table", "a State Machine", "any other"
 
-| The mechanism | Named by |
-|---|---|
-| "a Decision Table" | the condition cells of its row |
-| "a State Machine" | every cell of its transition's row |
-| "any other" | the route it takes |
+| The mechanism | Another row has the same conditions? | Named by |
+|---|---|---|
+| "a Decision Table" | false | the condition cells of its row |
+| "a Decision Table" | true | every cell of its row |
+| "a State Machine" | - | every cell of its transition |
+| "any other" | - | the route it takes |
 
 ## Mechanism Outcomes
 

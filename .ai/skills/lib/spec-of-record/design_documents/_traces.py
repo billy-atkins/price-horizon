@@ -1,6 +1,7 @@
 """Traces for design documents."""
 
 import design_evidence
+from . import _publication
 from . import _actions as design_actions
 from . import _launches as design_launches
 from . import _stamp_problems as design_stamp_problems
@@ -10,8 +11,8 @@ import spec_text
 import json
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 def changed_since_stamp(root, design, design_text, entries):
     """-> the units no reading has read as they stand, or None where no self-review after the last apply keeps its
     units' digests: each unit of the design's changes, and of the files the last stamp took in, whose digest differs
@@ -39,9 +40,9 @@ def changed_since_stamp(root, design, design_text, entries):
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def prepare_assignment(value):
-    """--prepare-assignment REPORT: writes an applied self-review's or a pass's independent assignment beside its
+    """--prepare-assignment DESIGN-OR-REPORT: writes an applied self-review's or a pass's independent assignment beside its
     report, its Revision the digest of each of its units, its Scope the files holding them and its Judgments the units
     independent_readings gives, with the fixture comparisons owed_script_comparisons keeps of them under Skill form:
     touched_units for the first self-review over the applied work, and for each pass after it the units
@@ -50,6 +51,13 @@ def prepare_assignment(value):
     already standing, as they are; -> 0, 1 where the report is no self-review over applied work."""
     report_path = Path(value[0] if isinstance(value, (list, tuple)) else value)
     root = design_evidence.repo_root()
+    if design_evidence.is_plans_folder(report_path.parent):
+        plan = design_evidence.design_file(str(report_path))
+        if plan is None:
+            return 2
+        logged = design_evidence.log_entries(spec_text.read(plan))
+        number = 1 + max((n for kind, n, _ in logged if kind == "self-review"), default=0)
+        report_path = design_evidence.report_file(plan.resolve(), "self-review", number)
     found = design_actions.report_of(str(report_path))
     if found is None or found[1] != "self-review":
         return design_evidence.report("prepare-assignment " + str(report_path), [(str(report_path), "takes a self-review's report at its path in a design's folder")])
@@ -60,6 +68,14 @@ def prepare_assignment(value):
         return design_evidence.report("prepare-assignment " + design_evidence.rel_to(report_path, root), [(design.stem, "the design's apply has not begun: a self-review before it reads the plan")])
     assignment = report_path.with_suffix(".assignment.json")
     if assignment.is_file():
+        if not report_path.exists():
+            try:
+                saved = json.loads(assignment.read_bytes(), object_pairs_hook=design_evidence.unique_evidence_fields)
+                if set(saved) != {"revision", "scope", "judgments"}:
+                    raise ValueError("incomplete assignment")
+                design_evidence.start_inventory(report_path, saved)
+            except (KeyError, OSError, ValueError) as error:
+                return design_evidence.report("prepare-assignment", [(str(assignment), str(error))])
         print("== prepare-assignment %s\nkept as written: %s" % (design_evidence.rel_to(report_path, root), design_evidence.rel_to(assignment, root)))
         return 0
     reviews = design_stamped_digests.applied_self_reviews(design, entries)
@@ -78,15 +94,15 @@ def prepare_assignment(value):
         judgments["Skill form"] |= design_evidence.owed_script_comparisons(comparisons, owed)
     judgments = {key: sorted(units) for key, units in judgments.items()}
     manifest = {"revision": revision, "scope": scope, "judgments": judgments}
-    assignment.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _publication.publish(design, assignment, None, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
     started = design_evidence.start_inventory(report_path, manifest)
     print("== prepare-assignment %s\nwrote %s: %d units in %d files" % (design_evidence.rel_to(report_path, root), design_evidence.rel_to(assignment, root), len(owed), len(scope)))
     print("wrote them into the report as its Check Inventory" if started else "left the report as it stands")
     return 0
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 def check_self_review(value):
     """--check-self-review DESIGN: run before a post-apply review starts, as awaiting the commit is entered and as the
     user's approval of the commit is acted on; refuses where the design's log, after its last apply entry, holds no
@@ -105,8 +121,8 @@ def check_self_review(value):
     return design_evidence.report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (p, rules)) for p in problems])
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 def applied_reading_problems(design, text, entries):
     root = design_evidence.repo_root()
     applies = [i for i, e in enumerate(entries) if e[0] == "apply"]

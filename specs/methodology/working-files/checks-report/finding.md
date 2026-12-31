@@ -10,7 +10,7 @@ A Finding is what a check reports of the work, whatever its verdict. [`specs/met
 
 **A finding on a steer.** A Finding names no steer. A review judges the design, so a finding pressing on a steer names the part of the design carrying the steer's choice. [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) has the builder settle such a finding.
 
-**An audit's triage.** One Finding of a triage may stand for every finding of the audit run that one decision settles. [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § What a Check Counts`](/specs/methodology/working-files/design-log-entry.md#what-a-check-counts) counts it as one.
+**An audit's triage.** The Rationale explains the builder's judgment of the source claim and evidence against the change.
 
 The records sit in a report's Findings:
 
@@ -27,12 +27,12 @@ The records sit in a report's Findings:
 | Affected Frame Outcomes | false | false | none | text | the Frame Outcomes of the design it bears on, a list, one Frame Outcome's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name one |
 | Affected Step Objectives | false | false | none | text | the step Objectives of the design it bears on, a list, one step Objective's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name one |
 | Broken Rules | false | false | none | text | the rules of the canon that the work breaks and the finding shows broken, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
-| Description | false | true | | text | the finding, or the observation |
-| Evidence | false | where its Verdict is not a review observation | | a list of [`§ Report Evidence`](#report-evidence) | its evidence |
+| Description | false | where the report is not an audit's triage or the Verdict is a review observation | | text | the finding or observation in its author's words |
+| Evidence | false | where the report is not an audit's triage and its Verdict is not a review observation | | a list of [`§ Report Evidence`](#report-evidence) | its evidence |
 | Rationale | false | true | | text | what goes wrong in the work if it is left, or why it was dropped, set aside, set apart or found not caused |
 | Possible Fix | false | where its Verdict is a mark | | [`§ Possible Fix`](#possible-fix) | its possible fix |
 | Lies In | false | where its Verdict is a mark and the report lies over applied work | | [`§ Where a Finding Lies`](#where-a-finding-lies) | where it lies, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding |
-| Audit Findings | false | where the report is an audit's triage and its Verdict is not a review observation | | text | the findings of the audit run's report it stands for, a list, each named as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) has a run's finding named |
+| Audit Finding | true | where the report is an audit's triage and its Verdict is not a review observation | | text | the source of the finding, as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) identifies it |
 | Lands On | false | false | none | text | the earlier change of the design's current major version it lands on, as its writer traces it, referred to as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has a Lands On refer to one |
 
 ## Report Evidence

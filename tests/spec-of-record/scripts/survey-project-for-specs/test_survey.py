@@ -341,7 +341,7 @@ def test_question_and_handoff_share_the_brief_path_and_run(survey, work, fixture
                                   "to bootstrap the application specs?\n\nA: Yes \\\nB: No")
     assert result["name"] == "bootstrap-application-specs-run-1"
     assert result["brief"] == path
-    assert f"`{path}`" in result["problem"] and "preserving any existing coverage" in result["problem"]
+    assert f"`{path}`" in result["purpose"] and "preserving any existing coverage" in result["purpose"]
 
 
 @pytest.mark.action("--show-handoff")

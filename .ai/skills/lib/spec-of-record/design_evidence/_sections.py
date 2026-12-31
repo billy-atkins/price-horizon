@@ -8,6 +8,7 @@ from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
 from . import _read_report as design_read_report
 from . import _report_fields as design_report_fields
+from . import _research_record
 from . import _require as design_require
 from . import _vocabulary as design_vocabulary
 import record_types
@@ -20,7 +21,10 @@ import re
 def hash_as_stamped(text, stamped):
     """-> a design's content hash as it stands, taken the way its stamped hash was: the stamped hash itself where the
     text matches it by the way stamps were once made, else the hash the form in force gives."""
-    return stamped if stamped == design_content_hash.content_hash(text, labelled_results=True) else design_content_hash.content_hash(text)
+    original = _research_record.expanded(text)
+    if original != text and stamped == design_content_hash.content_hash(original):
+        return stamped
+    return stamped if stamped == design_content_hash.content_hash(original, labelled_results=True) else design_content_hash.content_hash(text)
 
 
 def stamp(text):
@@ -95,9 +99,10 @@ def check_steers(body, logged=()):
 # beneath it
 OBSERVATION_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Observation")
 TRIAGES_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Observation § Triages")
-OBSERVATION_RULE = "specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
+OBSERVATION_RULE = "specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
 
 # a triage taking a route, and the triage the user has given none
+# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Triages
 ROUTED, OPEN_TRIAGE = ("folded in", "handed on"), "open"
 
 
@@ -135,7 +140,7 @@ def observation_records(text):
                                        for it in items]
 
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 def observation_problems(design, text):
     """-> problems with a design's Kept Observations, where it holds the section: a Records field, each record its type's
     fields in order, those it requires present, its Name a slug no other record shares, its Triages each one the canon

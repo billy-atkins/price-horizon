@@ -10,6 +10,7 @@ import collections
 import json
 import re
 import reading
+import record_checks
 import subprocess
 
 
@@ -208,6 +209,20 @@ def rule_comparisons(root, edits, prescribed, code):
             sources = {f"specs/methodology/semantic-check-methods/{method_file}.md"}
             if "Enforces" in header:
                 sources.update(m.group(1) for m in spec_checks.CITATION.finditer(row[header.index("Enforces")]))
+            # Read each side's ownership, including an old group that moved or disappeared.
+            for enforced in tuple(sources):
+                enforced_file = enforced.partition(" § ")[0]
+                if enforced_file in edits:
+                    body = edits[enforced_file][side][0]
+                elif (root / enforced_file).is_file():
+                    body = spec_text.read(root / enforced_file)
+                else:
+                    continue
+                for owner, group, _ in record_checks.check_references(enforced_file, body):
+                    if owner == enforced or owner.startswith(enforced + " § "):
+                        if not group or not group.startswith(record_checks.CHECK_DIRECTORY):
+                            raise ValueError(f"invalid check reference for {owner}")
+                        sources.add(group)
             for source in sources:
                 file, _, heading = source.partition(" § ")
                 if file not in edits:

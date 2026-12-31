@@ -46,7 +46,7 @@ def with_bakery(test):
     return test
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @with_bakery
@@ -55,7 +55,7 @@ def test_script_whose_every_action_check_and_section_a_test_holds_both_ways_pass
     assert dd.coverage_problems(root, BREAD_SET, EACH_HELD, dd.script_check_records(root)) == []
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("rows, said", [
@@ -79,7 +79,7 @@ def test_name_no_test_holds_both_ways_or_a_test_names_beyond_its_script_is_repor
     assert dd.coverage_problems(root, BREAD_SET, rows, dd.script_check_records(root)) == [(dd.TEST_HELD_RULE, s) for s in said]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("rows, said", [
     pytest.param(EACH_HELD, [], marks=pytest.mark.passes),
@@ -97,7 +97,7 @@ def test_section_of_a_keyed_part_a_table_enforces_is_held_by_tests_citing_the_se
     assert dd.coverage_problems(root, BREAD_SET, rows, dd.script_check_records(root)) == [(dd.TEST_HELD_RULE, s) for s in said]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("audit-canon-spec-annotations.md", "bread-script-annotated-in-form", "loaves-spec-of-a-script-check")
@@ -113,7 +113,7 @@ def test_script_stating_no_actions_in_the_form_is_reported(fixtures, work):
                                                          "or the file it names, %sbake-bread.py, holds no tuple named FLAGS" % (TEST_FOLDER, BREAD))
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("names, rows, unheld", [
     pytest.param(["--show-guide"], [row("a"), row("b", ways=("reports",))], [], marks=pytest.mark.passes),
@@ -168,7 +168,7 @@ def test_methodology_tables_supply_only_the_owning_scripts_checks(fixtures, work
     assert dd.table_enforced(root, [f".ai/skills/{owner}/scripts/{owner}.py"]) == {expected}
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-three-skills")
@@ -185,7 +185,7 @@ def test_missing_audit_table_reports_even_when_the_script_action_is_covered(fixt
     assert (dd.TEST_HELD_RULE, "specs/methodology/audit-script-checks.md has no populated Audit Script Checks table") in problems
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.parametrize("enforced, units", [
@@ -222,11 +222,11 @@ def test_runner_reads_the_checks_a_test_cites_from_the_annotations_above_it(fixt
 QUAY_READ = [row("test_the_quay_is_named", reads=(("guide.md", "quay-line"),), folder=GUIDE_SET)]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
+# @canon-spec specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
@@ -236,7 +236,7 @@ def test_tests_folder_in_order_passes(fixtures, work):
     assert dd.tests_folder_problems(make_test_set(work, fixtures), QUAY_READ) == []
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 def test_a_declared_fixture_is_missing_when_the_folder_is_absent(work):
@@ -245,10 +245,10 @@ def test_a_declared_fixture_is_missing_when_the_folder_is_absent(work):
                       "scripts/guide/test_x.py::test_the_quay_is_named names the fixture quay-line of guide.md, which does not stand")]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
 @pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("placed, left_out, rows, record, evidence", [
     pytest.param({"notes-citing-nothing": GUIDE_SET + "/AGENTS.md"}, (), QUAY_READ, "no-instructions-file-under-the-tests",
@@ -309,7 +309,7 @@ def test_tests_folder_out_of_order_is_reported(fixtures, work, placed, left_out,
         assert re.search(missing_entry if on_disk else missing_file, matching[0], re.I), found
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, line", [
@@ -322,7 +322,7 @@ def test_fixture_file_in_its_form_gives_each_fixture_its_snippet(fixtures, key, 
     assert (found[0]["line"], found[0]["body_lines"]) == (line, (line + 4, line + 5))
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, location, reason", [
@@ -363,7 +363,7 @@ def test_a_citation_requires_a_sound_collection_even_for_a_well_formed_record(fi
         [] if resolves else [f"a record reference matches 0 records: § Test Fixtures [Fixture: {selector}]"])
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-fixture-sections.md", "nested-protected")
@@ -375,7 +375,7 @@ def test_protected_section_keeps_nested_text_and_the_next_record(fixtures):
     assert headed[1]["snippet"] == "Pier closed.\n"
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("text, problem", [
@@ -394,8 +394,8 @@ def test_fixture_file_out_of_its_form_is_reported_on_its_line(fixtures, text, pr
     assert problem in spec_text.fixtures_of(fixtures[text])[1]
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
 @pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("tests, placed, changed, record, said", [
     pytest.param("guide-set-tests-holding-no-test-where-it-reports", {}, "docs/guide.md", "each-script-check-and-action-held-by-a-test",
@@ -467,3 +467,35 @@ def test_a_shared_fixture_key_selects_the_named_files_snippet(fixtures):
     key = "registry-of-two-skills"
     assert "read-tides" in fixtures["audit-citations.md", key]
     assert "ice-cakes" in fixtures["audit-skill-registry.md", key]
+
+
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+@pytest.mark.parametrize("group", [
+    pytest.param("bread", marks=pytest.mark.reads("rule-checks.md", "test-bread")),
+    pytest.param("rolls", marks=pytest.mark.reads("rule-checks.md", "test-rolls")),
+])
+def test_credit_follows_the_record_address_even_with_a_shared_name(work, fixtures, group):
+    from design_evidence import _suites
+    addresses = ["specs/methodology/rule-checks/" + name + ".md § Proving § Script Checks [Name: " + PROVED + "]"
+                 for name in ("bread", "rolls")]
+    claimed = next(a for a in addresses if "/" + group + ".md" in a)
+    test = work / "test_loaves.py"
+    test.write_text(fixtures["test-" + group], encoding="utf-8")
+    result = {"file": test.name, "test": "test_loaves.py::test_time", "script_checks": [PROVED],
+              "actions": [], "ways": {"passes": [PROVED], "reports": []}}
+    row = next(_suites.addressed_tests(work, [result], addresses))
+    assert row["script_checks"] == [claimed]
+    assert row["ways"] == {"passes": [claimed], "reports": []}
+
+
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+def test_only_the_addressed_record_gets_credit():
+    from design_evidence import _suites
+    claimed, other = ("specs/methodology/rule-checks/" + name + ".md § Proving § Script Checks [Name: " + PROVED + "]"
+                      for name in ("bread", "rolls"))
+    row = {"script_checks": [claimed], "actions": [], "ways": {"passes": [claimed], "reports": []}}
+    assert _suites.held_both_ways([claimed, other], [row]) == [(other, way) for way in _suites.TEST_WAYS]

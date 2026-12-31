@@ -65,7 +65,7 @@ IMPACT = "Impact on the Application Specs"  # a canon design's, and no other des
 RETIRED = "Retired Phrases"
 
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-SECTIONS = ("The Problem", "Design Goals", "Name Bindings", "The Design Frame", "Steering Decisions", "Design Plan Steps", RETIRED, IMPACT, LOG, "Out of Scope", OBSERVATIONS)
+SECTIONS = ("Purpose", "Design Goals", "Name Bindings", "The Design Frame", "Steering Decisions", "Design Plan Steps", RETIRED, IMPACT, LOG, "Out of Scope", OBSERVATIONS)
 
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # the log is required once its first entry is appended, so a design with none holds no section; the Kept Observations once
@@ -262,7 +262,7 @@ def material(entry, changes):
     return entry[0] == "steer" and any(p in MATERIAL for n in set_names(entry) for p in changes_parts(changes.get(n)))
 
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
-VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+VERSION = re.compile(r"^" + r"\.".join([r"(0|[1-9][0-9]*)"] * 3) + r"$")
 
 # The header omits the initial version. Agreement to the goals ends initial development.
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
@@ -271,6 +271,7 @@ FIRST_VERSION = (0, 1, 0)
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 AGREED_VERSION = (1, 0, 0)
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the entry the user's agreement to the goals appends
 GOALS_AGREED = "goals-agreed"
 
@@ -293,9 +294,13 @@ DESIGN_REASSESSMENT, OLD_REASSESSMENT = "design-reassessment", "reassessment"
 # of each design the design was freed from, what brings a design to the step back, and the fields the entry holds
 # only where its Cause is a step back
 CAUSE = "Cause"
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 CHANGED_FOUNDATION, STEP_BACK = "changed foundation", "step back"
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 FINISHED_NAME, GONE_NAME = "finished", "gone"
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 STEP_BACK_CAUSES = ("a run of flaws", "a run of send-backs", "passes that did not converge", "the user's word")
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 STEP_BACK_FIELDS = ("Decision", "Diagnosis", "Reach")
 
 

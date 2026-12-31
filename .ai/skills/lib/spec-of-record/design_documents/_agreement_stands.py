@@ -4,12 +4,14 @@ import design_evidence
 from . import _review_launches as design_review_launches
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def agreement_stands(design, text, entries, changes, recorded):
     # Use only after replay has cleared material changes and invalidations.
     prior, separator, decision = recorded.partition("+")
     if separator:
-        return decision == design_evidence.proposal_decisions(text)
+        if decision == design_evidence.proposal_decisions(text):
+            return True
+        return decision == design_evidence.proposal_decisions(text, agreed_account=True)
     # Compare the historic full digest, without the new decision suffix.
     if prior == design_evidence.review_basis(text, "proposal").partition("+")[0]:
         return True

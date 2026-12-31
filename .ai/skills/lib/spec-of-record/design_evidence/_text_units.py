@@ -62,8 +62,8 @@ def unit_table_held(body=None):
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def text_units(path, text, logic=None, *, parsed=None):
     """-> {unit: (digest, lines)} for each unit of a file's text, a unit as the scope a check runs over has one: in
     Markdown, each keyed part of a collection of entries alone, a section's own text outside its parts, a section

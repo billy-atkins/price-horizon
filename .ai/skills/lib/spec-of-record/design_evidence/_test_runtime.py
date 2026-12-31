@@ -60,7 +60,8 @@ def collect_test_links(root, run):
     if found.returncode not in (0, 5) or rows is None:
         said = (found.stdout + found.stderr).decode("utf-8", "replace").replace("\r\n", "\n").strip().split("\n")
         return None, "the runner could not find the tests, exit %d: %s" % (found.returncode, " | ".join(l for l in said[-6:] if l.strip()))
-    return rows, None
+    records = design_suites.script_check_records(root)
+    return list(design_suites.addressed_tests(root, rows, records)), None
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
@@ -156,7 +157,7 @@ def previous_declaration(root, path, design):
         return {}
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 def lost_coverage(root, changed, sets, design):
     """Find surviving implementations independently of today's test directories."""
     held = [one["files"] for one in sets if one["files"]]

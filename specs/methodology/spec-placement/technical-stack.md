@@ -60,7 +60,7 @@ Give each skill one row in the whole stack. Declare `Skill` as the table's Refer
 
 Use the same terms for the same parts, technologies and tasks throughout the stack. When two tasks use the same technology, say what distinguishes the work. Give all the uses of one skill together. Several skills can apply to the same task. Describe which testing tasks each skill covers. A skill may guide both implementation and tests. Keep the procedure in the skill.
 
-When writing or revising the stack and before relying on its choices, run `--show-authoring-skills` through the design skill in use. It reports the source and intended work of each choice and checks its identity under [`§ The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]`](#script-checks). Take in the report under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Correct errors in recording the project's choice. The action neither selects tasks nor runs skills.
+When writing or revising the stack and before relying on its choices, run `--show-authoring-skills` through the design skill in use. It reports the source and intended work of each choice and checks its identity under [`specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]`](/specs/methodology/rule-checks/project-authoring-skills.md#script-checks). Take in the report under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Correct errors in recording the project's choice. The action neither selects tasks nor runs skills.
 
 The specs govern the work. A skill cannot extend the approved plan. For each task, including tests in a separate part, decide how to proceed from these questions.
 - **Unresolved choice?** Is a choice affecting the task unclear, unavailable or in conflict with another instruction?
@@ -75,15 +75,6 @@ The specs govern the work. A skill cannot extend the approved plan. For each tas
 | false | true | The planner and writer read and follow every matching skill |
 | false | false | Proceed as usual |
 
-#### Script Checks
+#### Check Reference
 
-**Records:**
-  - **Name:** independent-authoring-skill \
-    **Tests:** Each entry under [`§ The Technical Stack § Project authoring skills`](#project-authoring-skills) has a nonempty `Use When` value. Its `Skill` is unique across the stack and identifies one direct child of [`.ai/skills/`](/.ai/skills) with readable instructions and no registration in the current registry. \
-    **Reads:**
-      - `application-specs`
-      - `core-canon`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--show-authoring-skills`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--show-authoring-skills`
+[`specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills`](/specs/methodology/rule-checks/project-authoring-skills.md#project-authoring-skills)

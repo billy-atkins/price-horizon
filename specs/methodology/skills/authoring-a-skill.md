@@ -299,18 +299,9 @@ A run taking the turn moves through its states:
     **Type:** boolean \
     **Means:** whether a child run holds its mark in any folder of the project, those inside designs' folders included
 
-##### Script Checks
+##### Check Reference
 
-**Records:**
-  - **Name:** test-results-read-from-the-report \
-    **Tests:** each result is traceable to the original complete JUnit evidence for that case. A missing, inconsistent or malformed report cannot establish a pass. The design script reports any required execution that could not produce a valid report \
-    **Reads:**
-      - `canon-specs`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
+[`specs/methodology/rule-checks/run.md § A Run`](/specs/methodology/rule-checks/run.md#a-run)
 
 #### When Script Tests Run
 
@@ -320,7 +311,7 @@ A run taking the turn moves through its states:
 
 **Path validation.** `--check-tests` is given the paths of changed files, never a design. It decides every path before it runs a test, as [`§ Authoring a Skill § Script Tests § When Script Tests Run § A Path Given to the Tests`](#a-path-given-to-the-tests) has each decided. It reports each refused path with its reason. Any refusal prevents execution. This keeps an invalid request from appearing to pass. The output of `--check-tests` names each script whose tests it ran.
 
-**Coverage checks.** The design script identifies the affected implementations on both sides of the change, including those reached only through removed or renamed tests, declarations or directories. For each surviving implementation it applies [`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks-1), even when it reuses every result. It derives the obligations from the implementation independently of the remaining test sets. It reports every gap even if collection finds no case or the last set disappeared. For a changed script with no coverage obligation, the script reports an absence of tests for information. Its `--show-test-coverage` gives the same account for every script, including those without tests, and fails nothing.
+**Coverage checks.** The design script identifies the affected implementations on both sides of the change, including those reached only through removed or renamed tests, declarations or directories. For each surviving implementation it applies [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks), even when it reuses every result. It derives the obligations from the implementation independently of the remaining test sets. It reports every gap even if collection finds no case or the last set disappeared. For a changed script with no coverage obligation, the script reports an absence of tests for information. Its `--show-test-coverage` gives the same account for every script, including those without tests, and fails nothing.
 
 A checking action reports when it finds what it checks for. An action that shows information passes when it displays the requested state or result. It reports when it displays the alternative or refuses the input. A search passes when it finds a match. It reports when it finds none.
 
@@ -338,11 +329,11 @@ A checking action reports when it finds what it checks for. An action that shows
 | false | false | false |
 
 The folder checks are:
-- [`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks-1)
-- [`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks-1)
-- [`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks-1)
-- [`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks-1)
-- [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#script-checks)
+- [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks)
+- [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks)
+- [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks)
+- [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks)
+- [`specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/rule-checks/citing-from-code.md#script-checks)
 
 **In a design and outside one.** The builder completes the semantic checks and the report checks independent of test results before starting script tests in each applied self-review pass, including passes proving fixes. The builder takes in those results under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). A flaw or harmful nit ends the pass before script tests because the fix would require another run. Any change to reviewed work reopens the affected checks. `--stamp-settled-report` verifies the required cases before stamping. [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) says what prevents a stamp. Outside a design, a direct edit of one of a script's files has its tests run before the user approves the edit, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits) has a direct edit made. A change to a script changes its tests in the same change.
 
@@ -490,7 +481,7 @@ When an actual run exposes a failure, take it in as [`specs/methodology/design-w
 
 #### Audit Coverage Reconciliation
 
-A script reconciles what a final audit owes with the evidence collected on the audited revision, since the files alone decide it. [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) does it for a code audit by its `--check-report`. [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) does it for an audit of the specs by its `--join-answers`. The records of [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks`](/specs/methodology/working-files/check-evidence.md#script-checks) say what each holds to. What the evidence means stays the reader's to judge. A passing case settles nothing about the relationship between two passages.
+A script reconciles what a final audit owes with the evidence collected on the audited revision, since the files alone decide it. [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) does it for a code audit by its `--check-report`. [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) does it for an audit of the specs by its `--join-answers`. The records of [`specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks`](/specs/methodology/rule-checks/check-evidence.md#script-checks) say what each holds to. What the evidence means stays the reader's to judge. A passing case settles nothing about the relationship between two passages.
 
 Each scoped check lists its associated case identities, including an empty list when it has none. Each obligation identifies a case or reading unit and the checks requiring it. Each result carries its identity and status on the audited revision. For a reading, use the judgment and unit together as its identity. In the code audit, each unit listed in Examined takes its status from the record's Result. In an audit of the specs, each judgment takes its status from the Result of its good kept answer, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has an answer good. A judgment owed an answer has no completed result, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed. Where several good kept answers cover one judgment between them, its result is complete once each of them is. A finding is reported once against its judgment. A skip, an interruption, failed collection or an unavailable grader leaves the affected obligation without a completed result.
 
@@ -516,75 +507,9 @@ Each scoped check lists its associated case identities, including an empty list 
 | 5 | Report failures and gaps against their associated checks. |
 | 6 | Report checks without cases as having no test case, alongside their prescribed reading results. End |
 
-### Script Checks
+### Check Reference
 
-**Records:**
-  - **Name:** script-check-carried-out \
-    **Tests:** each Script Check record standing in the specs is cited by a canon-spec annotation, as a unit carrying out a check cites its record. The annotation stands in the scripts of a skill the record's Carried Out By names, or in the code the skills share. A record in a fenced block is left out \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
-
-  - **Name:** tests-pass-at-the-self-review \
-    **Tests:** each required case has a current pass, on inputs that still match, both as `--check-tests` runs and as the report of an applied self-review or of a pass proving fixes is stamped. At a stamping, the report's semantic checks and its checks independent of the tests passed before any script test ran, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has them ordered. The report's Script Output records the executions, the verified prior results and the outstanding cases \
-    **Reads:**
-      - `canon-specs`
-      - `fixture-files`
-      - `other`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`, `--stamp-settled-report`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`, `--stamp-settled-report`
-
-  - **Name:** each-script-check-and-action-held-by-a-test \
-    **Tests:** each check a unit of a script carries out is held by tests where it passes and where it reports. The check is read from the unit's canon-spec annotation, which names the check's record, or the section its table entry enforces where the check has no record. The tests cite the same place, and stand in the sets [`§ Authoring a Skill § Script Tests`](#script-tests) has a check's tests stand in. Each action the script states is held the same two ways by tests marked with the action. The script states its actions in the form that section gives. No test names a check, a section or an action its script does not hold. No test's citation counts as a unit's, as that section has it \
-    **Reads:**
-      - `canon-specs`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
-
-  - **Name:** no-instructions-file-under-the-tests \
-    **Tests:** no file kept under the tests' folder carries the name of an agent instructions file, `AGENTS.md`, as [`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references) gives it \
-    **Reads:**
-      - `canon-specs`
-      - `fixture-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
-
-  - **Name:** fixtures-index-lists-its-folder \
-    **Tests:** the fixture index lists each fixture file in the folder exactly once. Each listed file stands there. Each entry has a description cell \
-    **Reads:**
-      - `fixture-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
-
-  - **Name:** fixture-file-holds-fixtures-in-their-form \
-    **Tests:** each file standing in the tests' fixtures folder is the folder's index or a Markdown file of fixtures. A file of fixtures holds one records list under exactly one opening `## Test Fixtures` heading, and no other text, as [`§ Authoring a Skill § Script Tests § Fixture`](#fixture) has it. Each fixture gives the fields [`§ Authoring a Skill § Test Fixture`](#test-fixture) declares, its snippet in a fenced block naming its language \
-    **Reads:**
-      - `fixture-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
-
-  - **Name:** each-fixture-read-by-a-test \
-    **Tests:** each fixture standing in the tests' fixtures folder is read by a test of some set. Each fixture a test names stands there. The registered runner gives which test takes which fixture \
-    **Reads:**
-      - `canon-specs`
-      - `fixture-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
+[`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/rule-checks/authoring-a-skill.md#authoring-a-skill)
 
 ### Example of naming a skill for its action
 

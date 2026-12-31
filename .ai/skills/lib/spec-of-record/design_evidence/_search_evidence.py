@@ -2,7 +2,7 @@
 
 import constructs
 from . import _application_research_chosen as design_application_research_chosen
-from . import _check_changed_files as design_check_changed_files
+from . import _check_changes_outside_steps as design_check_changes_outside_steps
 from . import _citation_file as design_citation_file
 from . import _drafts as design_drafts
 from . import _earlier as design_earlier
@@ -56,8 +56,8 @@ def search_ground(root, design_rel, design_text, target, kept):
             held_scopes = {s for p in target for s in scopes(p)} - {spec_text.FIXTURE_FILES} | ({spec_text.CANON_SPECS} if design_scope == spec_text.CANON_SPECS else set())
             field = design_field_of.field_of(design_part_span.frame_parts(design_text).get("Scope"), SEARCH_SUB_SCOPES)
             settled = set(design_step_form.names_of(field) or []) if spec_text.CANON_SPECS in held_scopes and field is not None else set()
-            scope = set(design_check_changed_files.scope_files(root)) if settled else set()
-            for path in sorted({*(spec_text.tracked(root, others=True) or design_check_changed_files.scope_files(root)), *(kept or ())}):
+            scope = set(design_check_changes_outside_steps.scope_files(root)) if settled else set()
+            for path in sorted({*(spec_text.tracked(root, others=True) or design_check_changes_outside_steps.scope_files(root)), *(kept or ())}):
                 k = scopes(path)
                 if k & held_scopes or (path in scope and settled.intersection(tree.sub_scopes_of(path))) \
                         or (spec_text.APPLICATION_SPECS in held_scopes and spec_text.CODE in k):
@@ -74,10 +74,11 @@ LOGGED_SEARCH_FIELDS = ("Search", "For", "Pattern", "Places", "Goals")
 
 # @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
 # the kind of search giving a part of a ranking, every other giving every place
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search
 MEANING = "meaning"
-
 # @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 CURRENT_FILES, COMMITTED_FILES, WORKING_FILES_TARGET = "current-operative-files", "committed-operative-files", "working-files"
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search
 CURRENT_FIXTURES, COMMITTED_FIXTURES = "current-fixture-files", "committed-fixture-files"
 
 
@@ -208,7 +209,7 @@ def answer_inputs(verdict, searches):
     return context, facts
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def check_answer(rep, area, verdict, ctx, frozen=False):
     """Return why proof is absent or stale. Inputs are taken only from the verified original."""
     searches = {s.get("Search"): s for s in rep["records"]["Searches"]}
@@ -251,7 +252,7 @@ def serves_no_goal(s, rep, ctx):
     return False
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def search_form_problems(s, where):
     """-> [message]: a Search written in the form out of what its fields' conditions give: its Snapshot no snapshot
     code, its Narrowed To wanting where its Target is the working files, and, where its Kind is a ranking's, its
@@ -307,11 +308,25 @@ def run_search(s, ctx):
     except ImportError as exc:
         held[asked] = (None, None, "the search the skills share cannot be loaded: %s" % exc, False)
         return held[asked]
-    # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Files a Run Reads
-    # without a last commit, the committed target reads the copy, so a kept change is no ground of a search there either
-    earlier = design_earlier.searches_earlier(ctx["root"], ctx.get("kept"))
-    reads = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(target, target) if earlier else target
     try:
+        table = design_drafts.draft_decision_table("The Files a Run Reads",
+            "specs/methodology/working-files/checks-report/what-the-design-script-checks.md", level=4)
+        files = {CURRENT_FILES: "the files as they stand", CURRENT_FIXTURES: "the files as they stand",
+                 COMMITTED_FILES: "a commit's files", COMMITTED_FIXTURES: "a commit's files",
+                 WORKING_FILES_TARGET: "the working files"}
+        outcome = constructs.evaluate(*table, ["The run reads"], {
+            "The Target's files": files.get(target, target), "Names a commit?": bool(commit),
+            # without a last commit, the copy holds the files before the design's changes
+            "Earlier files held?": design_earlier.before(ctx["root"]) is not None,
+            "Kept changes in the project?": bool(ctx.get("kept"))})["The run reads"]
+        fixture = target in (CURRENT_FIXTURES, COMMITTED_FIXTURES)
+        committed = COMMITTED_FIXTURES if fixture else COMMITTED_FILES
+        reads = {"the files as they stand": CURRENT_FIXTURES if fixture else CURRENT_FILES,
+                 "the files before the design's changes": committed,
+                 "the files as that commit holds them": committed,
+                 "the working files the Search names, as they stand": WORKING_FILES_TARGET}[outcome]
+        if outcome != "the files as that commit holds them":
+            commit = None
         # asked through the search's SDK, as every searcher asks: a search of the project's own files is answered by
         # the project's serving process, and one of a copy's files in this process under that folder's search lock
         engine = search_api.search_of(ctx["root"], target=reads, commit=commit, paths=narrowed if reads == WORKING_FILES_TARGET else None)
@@ -320,7 +335,7 @@ def run_search(s, ctx):
         elif kind == "cited sections":
             result = engine.cited_sections(narrowed)
         elif kind == "lines":
-            result = engine.lines(query)
+            result = engine.lines(query, narrowed)
         elif kind == "terms":
             result = engine.terms(query, narrowed, exact=exact)
         elif kind == "code structure":
@@ -345,6 +360,8 @@ def run_search(s, ctx):
         places = [p for p in (search_place(x) for x in result.places) if p]
         if len(places) != len(result.places):
             raise ValueError("unreadable result place")
+        if "capture" in ctx:
+            ctx["capture"].append(result)
         held[asked] = (places if kind == MEANING else list(dict.fromkeys(places)), list(result.names_nothing), None, False)
     except search_api.NotServed as exc:
         held[asked] = (None, None, "the search cannot be run, since no process serving the project could answer it: %s" % exc, False)

@@ -125,8 +125,8 @@ def pass_applies(run, record, fingerprint, identity, parsed):
     return result_matches(run, record, fingerprint, identity, parsed, "passed")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def result_matches(run, record, fingerprint, identity, parsed, status):
     """A failed result can support an audit finding but cannot authorize reuse."""
     if record.get("status") != status or record.get("inputs") != fingerprint:

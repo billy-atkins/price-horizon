@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** ferry-diagnosis-holding-no-scope \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, and no Scope part \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an independent review's report and one Root Cause, and no Scope part \
     **Snippet:**
 
       ```markdown
@@ -10,13 +10,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
@@ -30,7 +30,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-scope-holding-no-answer \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, and a Scope holding its Question alone \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an independent review's report and one Root Cause, and a Scope holding its Question alone \
     **Snippet:**
 
       ```markdown
@@ -38,13 +38,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
@@ -62,7 +62,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-naming-the-fourth-reassessment \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide whose Design Reassessment is design-reassessment-4, one Flaw referring to a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide whose Design Reassessment is design-reassessment-4, one Flaw referring to a finding of an independent review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -70,13 +70,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-4 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
@@ -95,7 +95,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-naming-another-root-cause \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, one-season-assumed, the Flaw naming the Root Cause another-cause, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an independent review's report and one Root Cause, one-season-assumed, the Flaw naming the Root Cause another-cause, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -103,13 +103,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Root Cause:** another-cause
 
@@ -128,7 +128,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-perhaps-still-applying \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies perhaps, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an independent review's report and one Root Cause, the Flaw's Still Applies perhaps, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -136,13 +136,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** perhaps \
           **Root Cause:** one-season-assumed
 
@@ -161,7 +161,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-resolved \
-    **Holds:** the first diagnosis referring to the logged adversarial review, the winter finding resolved with a reason \
+    **Holds:** the first diagnosis referring to the logged independent review, the winter finding resolved with a reason \
     **Snippet:**
 
       ```markdown
@@ -169,13 +169,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** false \
           **Why Not:** The guide now includes winter crossings. \
           **Root Cause:** one-season-assumed
@@ -195,7 +195,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-contradictory-reason \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies true and a Why Not, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an independent review's report and one Root Cause, the Flaw's Still Applies true and a Why Not, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -203,13 +203,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Why Not:** The guide now includes winter crossings. \
           **Root Cause:** one-season-assumed
@@ -229,7 +229,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-no-longer-applying \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies false and no Why Not, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an independent review's report and one Root Cause, the Flaw's Still Applies false and no Why Not, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -237,13 +237,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** false \
           **Root Cause:** one-season-assumed
 
@@ -262,7 +262,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-root-cause-holding-no-account \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an adversarial review's report and one Root Cause, the Root Cause holding its Question and Description and no Account, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw referring to a finding of an independent review's report and one Root Cause, the Root Cause holding its Question and Description and no Account, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -270,13 +270,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
@@ -320,7 +320,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-its-flaw-citing-another-finding \
-    **Holds:** the first diagnosis referring to the logged adversarial review, another finding substituted for the retained winter finding \
+    **Holds:** the first diagnosis referring to the logged independent review, another finding substituted for the retained winter finding \
     **Snippet:**
 
       ```markdown
@@ -328,13 +328,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-another-finding]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-another-finding]` \
           **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
@@ -353,7 +353,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-its-review-logged \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, naming no other design, and a log of four entries: entered, goals-agreed, plan-change and an adversarial-review at version 1.0.1 of no flaws \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, naming no other design, and a log of four entries: entered, goals-agreed, plan-change and an independent-review at version 1.0.1 of no flaws \
     **Snippet:**
 
       ```markdown
@@ -368,7 +368,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -450,7 +450,7 @@
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 1.0.1 \
           **Model:** a model \
@@ -482,7 +482,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -582,7 +582,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -729,6 +729,17 @@
           **Cause:** changed foundation: quay-rebuilt finished; pier-closed gone
       ```
 
+  - **Fixture:** log-of-an-impossible-date \
+    **Holds:** a design's first entry with a Timestamp in the required format on a day outside the month \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-02-29T00:00:00Z \
+          **Reason:** taken up
+      ```
+
   - **Fixture:** log-of-a-reassessment-holding-no-cause \
     **Holds:** the Records of a design's Design Log Entries section, holding the entries entered and goals-agreed, then a design-reassessment holding no Cause, its Decision and its Diagnosis alone \
     **Snippet:**
@@ -852,7 +863,7 @@
       ```
 
   - **Fixture:** log-review-settled-after-a-send-back \
-    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, plan-approval, apply, an `entered` entry sent back, then an adversarial-review entry of the version the design held before the send-back, with no start logged for it \
+    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, plan-approval, apply, an `entered` entry sent back, then an independent-review entry of the version the design held before the send-back, with no start logged for it \
     **Snippet:**
 
       ```markdown
@@ -877,7 +888,7 @@
           **Design Version:** 1.0.0 \
           **Reason:** sent back
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:04Z \
           **Design Version:** 1.0.0 \
           **Model:** a model \
@@ -890,7 +901,7 @@
       ```
 
   - **Fixture:** log-review-settled-after-a-reassessment \
-    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, a design-reassessment for a changed foundation, then an adversarial-review entry of the major version before the reassessment, with no start logged for it \
+    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, a design-reassessment for a changed foundation, then an independent-review entry of the major version before the reassessment, with no start logged for it \
     **Snippet:**
 
       ```markdown
@@ -906,7 +917,7 @@
           **Design Version:** 2.0.0 \
           **Cause:** changed foundation: quay-rebuilt gone
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.0 \
           **Model:** a model \
@@ -919,7 +930,7 @@
       ```
 
   - **Fixture:** log-review-settled-after-a-steer-to-the-frame \
-    **Holds:** a Steering Decisions section holding one steer whose Changes names the Scope, and a Design Log Entries section with no history boundary: goals-agreed, a `steer` entry naming that steer, then an adversarial-review entry of the version before the steer, with no start logged for it \
+    **Holds:** a Steering Decisions section holding one steer whose Changes names the Scope, and a Design Log Entries section with no history boundary: goals-agreed, a `steer` entry naming that steer, then an independent-review entry of the version before the steer, with no start logged for it \
     **Snippet:**
 
       ```markdown
@@ -945,7 +956,7 @@
           **Design Version:** 1.1.0 \
           **Steering Decision:** guide-covers-winter
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.0 \
           **Model:** a model \
@@ -958,7 +969,7 @@
       ```
 
   - **Fixture:** log-review-of-a-later-version-than-the-steer \
-    **Holds:** a Steering Decisions section holding one steer whose Changes names the Scope, and a Design Log Entries section with no history boundary: goals-agreed, a `steer` entry naming that steer, then an adversarial-review entry of the version the steer raised, with no start logged for it \
+    **Holds:** a Steering Decisions section holding one steer whose Changes names the Scope, and a Design Log Entries section with no history boundary: goals-agreed, a `steer` entry naming that steer, then an independent-review entry of the version the steer raised, with no start logged for it \
     **Snippet:**
 
       ```markdown
@@ -984,7 +995,7 @@
           **Design Version:** 1.1.0 \
           **Steering Decision:** guide-covers-winter
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.1.0 \
           **Model:** a model \
@@ -1028,11 +1039,11 @@
           **Design Version:** 1.0.0 \
           **Model:** a model \
           **Effort:** medium \
-          **Activity:** {"subject":"adversarial-review-1"}
+          **Activity:** {"subject":"independent-review-1"}
       ```
 
   - **Fixture:** log-review-started-after-a-send-back \
-    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, apply, an `entered` entry sent back, a review-started naming the review, then that adversarial-review entry, all of one version \
+    **Holds:** a Design Log Entries section with no history boundary: goals-agreed, apply, an `entered` entry sent back, a review-started naming the review, then that independent-review entry, all of one version \
     **Snippet:**
 
       ```markdown
@@ -1057,9 +1068,9 @@
           **Design Version:** 1.0.0 \
           **Model:** a model \
           **Effort:** medium \
-          **Activity:** {"subject":"adversarial-review-1"}
+          **Activity:** {"subject":"independent-review-1"}
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:04Z \
           **Design Version:** 1.0.0 \
           **Model:** a model \
@@ -1854,7 +1865,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -1944,7 +1955,7 @@
       **Depends On Designs:** quay-rebuilt \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2063,7 +2074,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2163,7 +2174,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2236,7 +2247,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2333,9 +2344,9 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+      **Validated:** 2026-01-01T00:00:00Z sha256:0b758aaf64036b2f
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2709,7 +2720,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis-logged \
-    **Holds:** the first diagnosis naming the logged adversarial review and its retained winter finding linked to one-season-assumed \
+    **Holds:** the first diagnosis naming the logged independent review and its retained winter finding linked to one-season-assumed \
     **Snippet:**
 
       ```markdown
@@ -2717,13 +2728,13 @@
 
       **Design:** ferry-times-in-the-guide \
       **Design Reassessment:** design-reassessment-1 \
-      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` \
+      **Flaw Set:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` \
       **Earlier Diagnoses:** none
 
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
@@ -2757,7 +2768,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2840,8 +2851,8 @@
       Nothing the research found is left out.
       ```
 
-  - **Fixture:** ferry-design-with-a-lapsed-adversarial-review \
-    **Holds:** the ferry design at 1.0.0 with both agreements recorded, its drafting finished and autopilot enabled, its log ending with an adversarial-review no review-started entry precedes \
+  - **Fixture:** ferry-design-with-a-lapsed-independent-review \
+    **Holds:** the ferry design at 1.0.0 with both agreements recorded, its drafting finished and autopilot enabled, its log ending with an independent-review no review-started entry precedes \
     **Snippet:**
 
       ```markdown
@@ -2856,7 +2867,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
@@ -2938,7 +2949,7 @@
           **Design Version:** 1.0.0 \
           **Words:** enable autopilot
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:04Z \
           **Design Version:** 1.0.0 \
           **Model:** agent managed \
@@ -2971,7 +2982,7 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
+      ## Purpose
 
       The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 

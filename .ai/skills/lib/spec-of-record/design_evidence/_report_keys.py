@@ -16,7 +16,7 @@ import spec_text
 import re
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 def key_problems(rep, ctx, named, handed_back=False):
     """-> [(rule, message)]: each key the report refers to that names no record.
 
@@ -246,11 +246,11 @@ def choice_options(required, default):
     return options
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# the audit an entry's kind runs, and the kind running an audit
+# Historical triage entry kinds keyed by the audit name used in current requests.
 AUDIT_KINDS = {"specs": "audit-specs", "code": "verify-spec-implementation"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def required_sub_scopes(root, design_text, tree=None):
     """-> the sub-scopes a design's audit requires: the design's sub-scopes an audit of the specs is given, `code`,
     the code audit's, aside."""

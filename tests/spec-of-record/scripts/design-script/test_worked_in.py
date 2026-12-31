@@ -7,6 +7,7 @@ import pytest
 
 from design_script_set import (DESIGN, NAME, REPORTS, TRIAGE, acted, audit_response, committed, design_documents as dd, git, held, project,
                                reader_run)
+import design_evidence
 import design_evidence._earlier as design_documents_earlier
 import design_documents._stamped_digests as design_documents_stamped_digests
 import design_evidence._test_runtime as design_documents_test_runtime
@@ -47,7 +48,7 @@ STACK = "specs/application/technical/stack"
 STATION = ".ai/skills/station-readings/SKILL.md"
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+# @canon-spec specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]
 @pytest.mark.action("--show-authoring-skills")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-station-stack")
@@ -57,7 +58,7 @@ def test_authoring_skills_are_optional(work, fixtures, monkeypatch, capsys):
     assert "No project authoring skills" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+# @canon-spec specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]
 @pytest.mark.action("--show-authoring-skills")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-station-registry", "tide-station-instructions")
@@ -81,7 +82,7 @@ def test_authoring_skills_list_each_matching_source_without_running_it(work, fix
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+# @canon-spec specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]
 @pytest.mark.action("--show-authoring-skills")
 @pytest.mark.reports
 @pytest.mark.reads("audit-run.md", "tide-station-bad-choices", "tide-station-registry", "tide-station-instructions")
@@ -95,7 +96,7 @@ def test_authoring_skills_report_each_unusable_choice(work, fixtures, monkeypatc
     assert "Testing Stations" in shown and "invalid Skill or Use When: | `station-readings` | |" in shown
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills § Script Checks [Name: independent-authoring-skill]
+# @canon-spec specs/methodology/rule-checks/project-authoring-skills.md § Project authoring skills § Script Checks [Name: independent-authoring-skill]
 @pytest.mark.action("--show-authoring-skills")
 @pytest.mark.reports
 @pytest.mark.reads("audit-run.md", "tide-station-authoring-skills")
@@ -154,7 +155,7 @@ def test_applying_design_citing_a_heading_its_apply_wrote_is_reported(fixtures, 
     assert "BROKEN" in out and "§ The Harbor" in out and "1 broken" in out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.passes
 @pytest.mark.parametrize("design, beside, marked", [
     pytest.param("ferry-design-applying-to-the-guide-and-the-tides", {}, None, marks=pytest.mark.reads("design-script-designs.md",
@@ -170,12 +171,12 @@ def test_applying_design_citing_a_heading_its_apply_wrote_is_reported(fixtures, 
 def test_files_changed_within_the_steps_bound_or_named_by_the_log_pass(fixtures, work, monkeypatch, capsys, design, beside, marked):
     root = committed(project(work, fixtures, {**GUIDE, design: DESIGN}))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md", **beside})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "== check-changed-files %s\n0 problems" % NAME in out and (marked is None or marked in out)
+    assert "== check-changes-outside-steps %s\n0 problems" % NAME in out and (marked is None or marked in out)
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -183,11 +184,11 @@ def test_files_changed_within_the_steps_bound_or_named_by_the_log_pass(fixtures,
 def test_file_changed_outside_the_steps_bound_that_no_entry_names_is_reported(fixtures, work, monkeypatch, capsys):
     root = committed(project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN}))
     project(work, fixtures, {"notes-citing-nothing": "docs/notes.md"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
     assert "docs/notes.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -197,24 +198,24 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
     root = committed(project(work, fixtures, {**GUIDE, "spring-tides-page": "docs/tides/spring.md",
                                               "ferry-design-applying-to-the-guide-and-the-tides": DESIGN}))
     project(work, fixtures, {"notes-citing-nothing": "docs/tides/spring.md"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
     assert "docs/tides/spring.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.passes
 def test_places_after_an_address_holding_a_backtick_are_read():
     what = "`docs/guide.md § The Ferry`, `` docs/tides.md § Tides [Value: `high`] ``, `docs/notes.md`, `docs/new/`"
     assert dd.what_paths(what) == ["docs/guide.md", "docs/tides.md", "docs/notes.md", "docs/new/"]
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_changed_files_that_cannot_be_listed_fail_the_run(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 2
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 2
     assert "neither a last commit nor a copy, so the files changed cannot be listed" in capsys.readouterr().err
 
 
@@ -227,8 +228,8 @@ def test_a_self_review_with_no_earlier_files_kept_checks_the_files_the_steps_nam
     monkeypatch.chdir(root)
     output = dd.self_review_output(root, root / DESIGN, fixtures["ferry-design-applying-to-the-guide-and-the-tides"])
     assert "$ --check-constructs docs/guide.md" in output and "$ --check-work" in output
-    assert "$ --check-changed-files" not in output
-    assert "--check-changed-files not run: nothing kept the files before the design's changes" in output
+    assert "$ --check-changes-outside-steps" not in output
+    assert "--check-changes-outside-steps not run: nothing kept the files before the design's changes" in output
 
 
 @pytest.mark.action("--stamp-settled-report")
@@ -244,7 +245,7 @@ def test_a_stamp_with_no_earlier_files_kept_covers_the_designs_changes_alone(fix
     assert {"docs/guide.md", "docs/tides/spring.md"} <= set(files) and "docs/notes.md" not in files
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -263,7 +264,7 @@ def test_files_added_changed_and_removed_are_told_alike_by_a_commit_and_by_the_c
     (root / "docs/notes.md").unlink()
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "notes-citing-the-ferry": "docs/new.md"})
     project(work, fixtures, {"notes-citing-nothing": "data/tides.txt"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
     said = capsys.readouterr().out
     named = {path for path in ("docs/notes.md", "docs/new.md", "data/tides.txt", "data/still.txt", "docs/guide.md")
              if path + "\n  changed outside the steps' bound, and no entry of the log names it" in said}
@@ -278,7 +279,7 @@ def steps_naming_two_files_of_a_folder(work, fixtures):
     return project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "notes-citing-nothing": "docs/notes.md"})
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -287,11 +288,11 @@ def steps_naming_two_files_of_a_folder(work, fixtures):
 @pytest.mark.reads("design-script-fares.md", "fares-fares")
 def test_each_file_of_a_folder_the_steps_name_is_within_their_bound(fixtures, work, monkeypatch, capsys):
     root = steps_naming_two_files_of_a_folder(work, fixtures)
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
-    assert "== check-changed-files %s\n0 problems" % NAME in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 0
+    assert "== check-changes-outside-steps %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -301,13 +302,13 @@ def test_each_file_of_a_folder_the_steps_name_is_within_their_bound(fixtures, wo
 def test_a_file_beside_those_the_steps_name_is_outside_their_bound(fixtures, work, monkeypatch, capsys):
     root = steps_naming_two_files_of_a_folder(work, fixtures)
     project(work, fixtures, {"fares-crossing": "docs/fares.md"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
     out = capsys.readouterr().out
     assert "docs/fares.md\n  changed outside the steps' bound, and no entry of the log names it" in out
     assert "docs/guide.md" not in out and "docs/notes.md" not in out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-bypassed")
@@ -344,7 +345,7 @@ def specs_problems(root, monkeypatch, capsys):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
 @pytest.mark.parametrize("ending", [None, pytest.param(b"\r", id="cr"), pytest.param(b"\r\n", id="crlf")])
@@ -358,7 +359,7 @@ def test_a_full_run_whose_answers_are_good_accounts_for_the_change(fixtures, wor
     assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "heron-spec")
@@ -369,7 +370,7 @@ def test_a_full_runs_answers_account_for_a_text_no_longer_once_it_changes(fixtur
     assert all("no good answer as the files stand: " in line and "docs/guide.md" in line for line in problems)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 def test_a_judgment_a_full_run_left_unanswered_is_owed_at_the_commit(fixtures, work, monkeypatch, capsys):
@@ -385,7 +386,7 @@ for case in (test_a_full_run_whose_answers_are_good_accounts_for_the_change,
         mark(case)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
 @pytest.mark.parametrize("revision, expected", [
@@ -412,7 +413,7 @@ def test_a_report_in_a_designs_folder_is_no_audits(fixtures, work):
         dd.audit_owner(root, root / (".ai/tmp/design-specs/%s/audit-specs/run.md" % NAME))
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.parametrize("assigned, expected", [
     pytest.param({"arrival": ["ferry"], "departure": ["ferry"]}, [], marks=pytest.mark.passes),
@@ -423,7 +424,7 @@ def test_each_check_receives_the_script_case_that_exercises_it(assigned, expecte
     assert dd.script_assignment_gaps({"ferry": {"arrival", "departure"}}, assigned) == expected
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("audit-case-evidence.md", "quay-passing-grade", "quay-assignment-pytest", "quay-results-pytest-json")
@@ -436,7 +437,7 @@ def test_a_collected_script_case_requires_the_pytest_result(work, fixtures):
         "missing JUnit result for collected script case: " + case]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
@@ -450,7 +451,7 @@ def test_declared_eval_requires_its_grade_even_when_a_runner_case_has_the_same_n
         "missing graded trial for declared eval case: " + case]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.parametrize("units, gaps", [
     pytest.param(set(), [], id="none", marks=pytest.mark.passes),
@@ -521,7 +522,7 @@ def test_skill_form_includes_each_role_at_the_workflow_home(work, fixtures, full
         section + " [Check: shaping]", section + " [Check: proving]"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.parametrize("design", [
@@ -537,7 +538,7 @@ def test_audit_owed_since_the_last_apply_is_reported(fixtures, work, monkeypatch
     assert "neither run nor bypassed since the last apply entry: the specs audit" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-bypassed")
@@ -556,7 +557,7 @@ def test_specs_bypass_leaves_the_code_audit_due(fixtures, work, monkeypatch, cap
     assert "the specs audit" not in output
 
 
-@pytest.mark.action("--show-refactor-and-refine-of-existing-specs")
+@pytest.mark.action("--show-cycle-line-changes")
 @pytest.mark.passes
 @pytest.mark.parametrize("then, now, counted, lines", [
     pytest.param("birds-spec", "birds-spec-repeating-the-heron", "1 repeated, 1 lost, 1 new",
@@ -584,24 +585,57 @@ def test_refactor_and_refine_shows_each_line_repeated_lost_and_new(fixtures, wor
         dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
     if now:
         project(work, fixtures, {now: "specs/birds.md"})
-    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, DESIGN) == 0
+    baseline = "HEAD" if kept_by == "commit" else dd.before(root).name
+    tree = None if kept_by == "commit" else dd.before(root).tree
+    monkeypatch.chdir(root)
+    assert dd.show_cycle_line_changes(baseline, tree=tree) == 0
     out = capsys.readouterr().out
-    since = {"commit": "the last commit", "copy": "the copy kept as the design first applied"}[kept_by]
-    assert "== show-refactor-and-refine-of-existing-specs %s, since %s" % (NAME, since) in out and counted in out
+    assert "== show-cycle-line-changes since " + baseline in out and counted in out
     assert all(line in out for line in lines) and "](/specs/birds.md" not in out
 
 
-@pytest.mark.action("--show-refactor-and-refine-of-existing-specs")
+@pytest.mark.action("--show-cycle-line-changes")
 @pytest.mark.reports
-@pytest.mark.parametrize("design, said", [
-    ("no-such-design", "no design document: no-such-design"),
-    (DESIGN, "nothing kept the files before the design's changes"),
+@pytest.mark.parametrize("versioned, baseline, said", [
+    (True, "no-such-commit", "no such commit: no-such-commit"),
+    (False, "HEAD", "run it from the repository's root"),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_refactor_and_refine_refuses_what_it_cannot_read(fixtures, work, monkeypatch, capsys, versioned, baseline, said):
+    root = project(work, fixtures, GUIDE)
+    if versioned:
+        committed(root)
+    assert acted(monkeypatch, root, dd.show_cycle_line_changes, baseline) == 2
+    assert said in capsys.readouterr().err
+
+
+@pytest.mark.action("--show-cycle-line-changes")
+@pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-def test_refactor_and_refine_refuses_what_it_cannot_read(fixtures, work, monkeypatch, capsys, design, said):
+@pytest.mark.reads("design-script-pages.md", "birds-spec")
+@pytest.mark.reads("design-script-pages-changed.md", "birds-spec-repeating-the-heron")
+def test_a_cycle_with_no_last_commit_is_read_against_its_copy(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"birds-spec": "specs/birds.md", "ferry-design-applying": DESIGN})
+    dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    project(work, fixtures, {"birds-spec-repeating-the-heron": "specs/birds.md"})
+    moves = root / "moves.json"
+    moves.write_text('[["specs/birds.md § The Heron", "specs/birds.md § The Heron"]]', encoding="utf-8")
+    assert acted(monkeypatch, root, design_evidence.cycle_reading, [DESIGN, str(moves)]) == 0
+    out = capsys.readouterr().out
+    assert "since the copy kept as the design first applied" in out and "1 repeated, 1 lost, 1 new" in out
+    assert "Baseline source specs/birds.md § The Heron" in out
+
+
+@pytest.mark.action("--show-cycle-line-changes")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.parametrize("versioned, said", [(True, "expected one full Cycle baseline"), (False, "nothing kept the files before")])
+def test_a_cycle_with_no_baseline_is_refused(fixtures, work, monkeypatch, capsys, versioned, said):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying": DESIGN})
-    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, design) == 2
+    if versioned:
+        committed(root)
+    assert acted(monkeypatch, root, design_evidence.cycle_reading, [DESIGN]) == 2
     assert said in capsys.readouterr().err
 
 
@@ -780,7 +814,7 @@ def test_placement_adds_the_index_for_applied_reviews(work, fixtures, options, e
     assert search.placement_reading_units(root, {"specs/fees/nightly.md"}, **options) == expected
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes("--prepare-assignment", "applied-assignment-owes-its-units")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -914,7 +948,7 @@ def changed_guide(root, fixtures, key):
     (root / "docs/guide.md").write_text(fixtures[key], encoding="utf-8", newline="\n")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-targeted-and-exhaustive-audit-runs")
@@ -930,7 +964,7 @@ def test_commit_rests_on_the_answers_a_targeted_audit_gave(fixtures, work, monke
     assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-two-targeted-audit-runs")
@@ -951,7 +985,7 @@ def test_the_answers_of_two_targeted_runs_of_the_whole_change_account_for_it_at_
     assert {p: d for p, d in held(root).items() if p != kept} == before
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-two-targeted-audit-runs")
@@ -973,7 +1007,7 @@ def test_a_judgment_of_the_change_no_answer_accounts_for_is_refused(fixtures, wo
     assert "the specs audit, .ai/skills/audit-specs/: " + said in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-exhaustive-audit-run")
@@ -993,7 +1027,7 @@ def test_a_change_the_logs_historical_audit_left_unanswered_is_owed_by_each_judg
     assert "targeted audit neither run nor bypassed" not in out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-exhaustive-audit-run")
@@ -1045,7 +1079,7 @@ def test_the_triage_of_a_targeted_run_is_entered(fixtures, work, monkeypatch):
     assert "- **Entry:** audit-triaged-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -1057,3 +1091,20 @@ def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(f
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
+
+
+@pytest.mark.action("--show-cycle-line-changes")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-pages.md", "birds-spec-carrying-links")
+def test_move_lists_ignored_plan_callers_without_counting_their_lines(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"birds-spec-carrying-links": "specs/birds.md"}))
+    (root / ".gitignore").write_text(".ai/plans/\n", encoding="utf-8")
+    path = root / DESIGN
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("See the old rule `specs/birds.md § The Heron`.\n", encoding="utf-8")
+    moves = [("specs/birds.md § The Heron", "specs/birds.md § The Egret")]
+    monkeypatch.chdir(root)
+    assert dd.show_cycle_line_changes("HEAD", moves) == 0
+    out = capsys.readouterr().out
+    assert "current " + DESIGN + ":1" in out
+    assert "0 repeated, 0 lost, 0 new" in out

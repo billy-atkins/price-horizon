@@ -14,7 +14,7 @@ import re
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def owed_obligations(obligations, owed, placed=frozenset(), wholes=frozenset(), spans=None):
     """-> the obligations an applied self-review or a pass owes of an audit's: each whole-file obligation becoming the
     owed units its file holds; a section, a keyed part or a state kept where it is an owed unit or holds one, or is a
@@ -73,7 +73,7 @@ def owed_obligations(obligations, owed, placed=frozenset(), wholes=frozenset(), 
     return out
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def owed_script_comparisons(comparisons, owed):
     """-> the fixture-to-test comparisons, each `FIXTURE-FILE [Fixture: KEY] -> TEST-ID`, an applied self-review or a
     pass owes: those whose fixture is an owed unit, its keyed part, or whose test is, the test's code unit
@@ -90,8 +90,8 @@ def owed_script_comparisons(comparisons, owed):
     return kept
 
 
+# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 def impact_matches(queries, files, ctx):
     """Replay unrestricted searches once per run. Match identifiers use the search's place addresses."""
     targets, due = set(), set()

@@ -17,7 +17,7 @@ REPORT_FORM = "specs/methodology/working-files/checks-report/parts-of-a-checks-r
 # where a report's form is declared: its parts are read from that declaration and its record types through the one
 # reader of the record types the specs declare
 REPORT_HOME = (REPORT_FORM, "Parts of a Check's Report")
-FORM_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report"
+FORM_RULE = " § ".join(REPORT_HOME)
 COUNT_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § What a Check Counts"
 FIELDS_RULE = "specs/methodology/modeling-constructs.md § Fields"
 BLANK_LINES_RULE = "specs/methodology/spec-style/markdown.md § Blank Lines"
@@ -25,44 +25,55 @@ BLANK_LINES_RULE = "specs/methodology/spec-style/markdown.md § Blank Lines"
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 REPORT_TITLE = "# Check's Report"
 
-# the title's fields, and the one an adversarial review's report whose round stopped at the structure holds, with its
+# the title's fields, and the one an independent review's report whose round stopped at the structure holds, with its
 # one value
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 TITLE_FIELDS = ("Design", "Entry")
+# @canon-spec specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals
 STOPPED_AT, THE_STRUCTURE = "Stopped At", "the structure"
 
 # @canon-spec specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment
 GOAL_COMPARISON, GOAL_JUDGMENTS = "Goal Comparison", "Goal Judgments"
+# @canon-spec specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment
 COMPARED_GOALS, REVIEWER_ACCOUNT = "compared with reviewed goals", "reviewer's account only"
+# @canon-spec specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment
+# @canon-spec specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment
 FRAME_COMPARISON, FRAME_JUDGMENTS = "Frame Comparison", "Frame Judgments"
+# @canon-spec specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment
 COMPARED_FRAME = "compared with reviewed frame"
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# the entry kinds of the two reviews, the plan's first, and of a judgment handed to a cold agent
-REVIEWS = ("adversarial-review", "post-apply-review")
+# Review kinds in phase order.
+REVIEWS = ("independent-review", "post-apply-review")
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 JUDGMENT = "handed-off-judgment"
 
 # @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields
-# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields
 # of the Reading's fields, the version of the design the check read, first, written by whoever writes the Reading, then a
 # review's field or every other report's, a research report's further fields aside; and the Settlement's fields, in
 # their order
 READ_VERSION = "Design Version"
+# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields
 REVIEW_READING, OWN_READING = "Reviewer Readings", "Reads"
+# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields
 SETTLEMENT_FIELDS = ("Validated", "Ending", "Earlier Reports", "Settling Reads", "Settlements")
 
 # @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 # the Settlement's field holding the report's stamp, which the stamp leaves out
 REPORT_STAMPED = ("Validated",)
-STAMPED_REPORT_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]"
-RECORDED_JUDGMENTS_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]"
+STAMPED_REPORT_RULE = "specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]"
+RECORDED_JUDGMENTS_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]"
 
 # @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement
 # the endings a report's Settlement states, the first held alone and each other followed by a comma and what ended it
 OWN_SETTLING, DECIDED, CUT_SHORT = "its own settling", "decided", "cut short"
 
 # the one part of a review's report both hands write: its reviewer's Searches, and the builder's after them
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 SEARCHES_PART = "Searches"
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 BUILDER_PARTS = ("Hand-back", "Script Output", "Causes", "Settlement")
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 HAND_BACK = "Hand-back"
 
 # a Hand-back line: a part's name and the fingerprint of its text, and, for a review's Searches, the lines it covers
@@ -71,6 +82,7 @@ FINGERPRINT = re.compile(r"^- (?P<part>[A-Z][A-Za-z -]*?): (?P<sha>[0-9a-f]{64})
 # @canon-spec specs/methodology/working-files/checks-report/finding.md § Finding
 # a Finding's fields naming the parts of the design it bears on, by their Names, and the one citing the rules it breaks
 ANCHORS = {"Affected Goals": "goals", "Affected Frame Outcomes": "outcomes", "Affected Step Objectives": "objectives"}
+# @canon-spec specs/methodology/working-files/checks-report/finding.md § Finding
 BROKEN_RULES = "Broken Rules"
 
 # @canon-spec specs/methodology/working-files/checks-report/finding.md § Verdicts
@@ -120,6 +132,9 @@ ASSESSED = ("Justifying Goals", "Justifying Rules", "Assessment", "Order", "Plac
 # @canon-spec specs/methodology/working-files/checks-report/finding.md § Verdicts
 # each count of a check's entry, by the last word in its report it counts
 COUNTED = {"Design Flaws": "design flaw", "Implementation Flaws": "implementation flaw", "Nits": "nit", "Dropped": "dropped"}
+# @canon-spec specs/methodology/working-files/checks-report/finding.md § Finding
+# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement
+# @canon-spec specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading
 NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settlement", "Settling Reads"),
              ("Reviewer Readings", "Collecting Reads"),
              ("Reviewer Readings", "Earlier Reports"), ("Reviewer Readings", "Weighing Reads"), ("Searches", "Places"),
@@ -128,16 +143,22 @@ NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settleme
 # @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the checks every self-review requires, and those it requires for each item its phase gives
 EVERY_SELF_REVIEW = ("steers against the user's messages", "linked work")
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 USER_EDIT, WORKED_CASE, MISS_QUESTION, DIFFERENTIAL = "user edit", "worked case", "miss's question", "differential test"
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 CARRIED = "carried finding"
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 DIAGNOSIS_ANSWERED = "diagnosis answered"
 
-# the check the first self-review of a major version requires, for each place the design's Problem names
-PROBLEM_RE_EVALUATION = "problem re-evaluation"
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
+# the check the first self-review of a major version requires, for each place the design's Purpose names
+PURPOSE_RE_EVALUATION = "purpose re-evaluation"
 
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the check no self-review now requires, read for the mechanisms it identifies in a report that holds one
 CONSTRUCT_CHOICE = "construct choice"
 
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the field naming the construct such a check gives the sections it names
 CONSTRUCT = "Construct"
 

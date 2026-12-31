@@ -18,7 +18,7 @@ def recorded_judgments(entry):
 JUDGMENT_KEY = re.compile(design_evidence.JUDGMENT + r"-[1-9][0-9]*")
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 def judgment_key_problems(keys):
     """Validate canonical positive judgment numbers without converting unbounded input to integers."""
     problems, seen, previous = [], set(), ""
@@ -33,7 +33,7 @@ def judgment_key_problems(keys):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 def round_judgments(design, entries, recorded=None):
     """Select once at settlement; on recheck resolve only the round's recorded keys. Keep the exact report
     bytes whose Settlements were read so the stamp and the log writer can use the same evidence."""
@@ -82,7 +82,14 @@ def constructs_in(path, text, lines1=None):
             continue
         h, end = secs[lineage]
         if lines1 is None or any(h <= n - 1 < end for n in lines1):
-            out.append(((path, lineage, None), name, constructs.paths(name, fields, tables)))
+            paths = constructs.paths(name, fields, tables)
+            if name == "Decision Table" and paths:
+                # Collect can give several actions the same condition cells. A judgment
+                # of one such row must never stand for a different action.
+                counts = collections.Counter(map(path_name, paths))
+                paths = [", ".join(cells) if counts[path_name(key)] > 1 else key
+                         for key, (_, cells) in zip(paths, tables[0]["rows"], strict=True)]
+            out.append(((path, lineage, None), name, paths))
     return out
 
 
@@ -167,7 +174,7 @@ def current_trace_requirements(rep, ctx):
     return required
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
 def recorded_trace_requirements(rep, ctx):
     """Read only the leading record in this report's own output, never a quoted command transcript."""
     lines = rep["lines"]
@@ -203,7 +210,7 @@ def recorded_trace_requirements(rep, ctx):
     return selected, errors[:1]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
 def trace_problems(rep, ctx):
     """-> [(rule, message)]: a construct a self-review's phase traces with no Trace, or a Trace leaving out a path."""
     out, rule = [], ctx["rule"]
@@ -219,9 +226,15 @@ def trace_problems(rep, ctx):
             out.append((rule("Traces"), "no Trace of the %s at %s" % (name, design_evidence.cite(mechanisms[-1]))))
             continue
         done = {path_name(p.get("Path", "")) for t in traced for p in t.get("Paths") or [] if isinstance(p, dict)}
-        # a row named by all its cells names its condition cells first
+        if not ctx.get("logged"):
+            for trace in traced:
+                if ctx.get("trace_outcome") and not str(trace.get("Outcome") or "").strip():
+                    out.append((rule("Traces"), "missing outcome for " + design_evidence.cite(mechanisms[-1])))
+                for answer in trace.get("Paths") or []:
+                    if isinstance(answer, dict) and not str(answer.get("Result") or "").strip():
+                        out.append((rule("Traces"), "missing judgment for " + str(answer.get("Path"))))
         out += [(rule("Traces"), "the Trace of the %s at %s leaves out a path: %s" % (name, design_evidence.cite(mechanisms[-1]), p))
-                for p in paths if not any(d == path_name(p) or d.startswith(path_name(p) + ", ") for d in done)]
+                for p in paths if path_name(p) not in done]
     return out
 
 

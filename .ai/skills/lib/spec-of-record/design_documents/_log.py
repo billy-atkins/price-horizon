@@ -14,11 +14,16 @@ from . import _launches as design_launches
 from . import _review_launches as design_review_launches
 from . import _questions as design_questions
 from . import _review_basis as design_review_basis
+from . import _settlement as design_settlement
 from . import _stamp_problems as design_stamp_problems
+from . import _triaged_run as design_triaged_run
 from . import _verification as design_verification
 from . import _with_entry as design_with_entry
 import spec_text
 import json
+from pathlib import Path
+import tempfile
+from . import _publication
 import subprocess
 import sys
 
@@ -37,21 +42,21 @@ def keep_earlier(root, folder):
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 def log_entry(value):
     """--log-entry DESIGN KIND [FIELD=VALUE ...]: appends an entry to the design's log, its count among its kind and
     the UTC time it is appended. It refuses an entry out of its type; an entry the freeing of a design alone appends;
@@ -118,15 +123,16 @@ def log_entry(value):
         return design_evidence.report("log-entry, not logged", [(design_evidence.BLOCKS_RULE, "an entry of a design freed for a changed foundation, which "
                                                  "--free-design alone appends, as it removes each name of a finished or "
                                                  "gone design from the design's Depends On Designs")])
+    raw = design.read_bytes().decode("utf-8")
+    inputs = []
     refused = design_evidence.held_back(design, kind)
     if refused:
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in refused])
-    raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     so_far = design_evidence.log_entries(text)
     active = any(k == design_evidence.HISTORY for k, _, _ in so_far)
-    if kind == "observation-triaged" and not active:
-        # This call can precede freeing. Publish the boundary and the triage in the same write.
+    if not active and kind in ("observation-triaged", *design_review_basis.READINGS):
+        # Preserve the earlier log. Publish the boundary and the first recorded activity in one write.
         text, _ = design_with_entry.with_entry(text, design_evidence.HISTORY, design_history_fields.history_fields(design.resolve(), text))
         so_far = design_evidence.log_entries(text)
         active = True
@@ -137,10 +143,7 @@ def log_entry(value):
     elif kind in design_evidence.VALIDATIONS or kind == "dependencies-cleared":
         return design_evidence.report("log-entry, not logged", [(design.stem, "only the originating action records " + kind)])
     elif not active and (design_evidence.ACTIVITY in kinds[kind] or kind in ("frame-agreed", "drafting-finished")):
-        if kind in (*design_review_basis.READINGS, "direct-edit") and design_evidence.ACTIVITY not in held:
-            kinds[kind] = tuple(k for k in kinds[kind] if k != design_evidence.ACTIVITY)
-        else:
-            return design_evidence.report("log-entry, not logged", [(design.stem, "start activity history first")])
+        return design_evidence.report("log-entry, not logged", [(design.stem, "start activity history first")])
     running, unrecorded = design_evidence.unrecorded_attempts(design.resolve()) if active else (False, [])
     if running or unrecorded:
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in unrecorded or [
@@ -149,7 +152,8 @@ def log_entry(value):
         return design_evidence.report("log-entry, not logged", [(design_evidence.LOG_RULE, "the script supplies the reading proof")])
     if kind in (*design_review_basis.READINGS, "plan-change", "review-started") and (active or design_review_basis.step_back_due(so_far, design_review_basis.dependency_named(text), design)):
         launch = kind == "review-started"
-        if launch and design_evidence.review_stage(text) == "drafting":
+        stage = design_evidence.review_stage(text) if launch else None
+        if stage == "drafting":
             return design_evidence.report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
         proof = design_history_fields.launch_proof(design, text, so_far, held.get("Subject")) if launch else None
         action = design_review_launches.readiness(so_far, launch, proof, design_review_basis.dependency_named(text), launch and design_review_basis.already_reported(design, held.get("Subject")), design)
@@ -181,15 +185,16 @@ def log_entry(value):
         if not str(design_evidence.activity_data(dict(fields)).get("subject")).startswith("post-apply-review-"):
             return design_evidence.report("log-entry, not logged", [(design.stem, "expected post-apply review over applied work")])
     if active and kind in ("frame-agreed", "review-started", "self-review") and not design_evidence.over_applied(so_far):
-        stage = design_evidence.review_stage(text, self_review=kind == "self-review")
         if kind == "frame-agreed":
             stage = "proposal"
-        elif stage == "drafting":
-            return design_evidence.report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
+        elif kind == "self-review":
+            stage = design_evidence.review_stage(text, self_review=True)
+            if stage == "drafting":
+                return design_evidence.report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
         if kind == "self-review" and stage == "steps" and (design_evidence.section(text, "Design Plan Steps") or "").strip() == design_evidence.NOT_YET_DRAFTED:
             return design_evidence.report("log-entry, not logged", [(design.stem, "its steps are not yet drafted")])
-        if kind == "review-started" and not str(design_evidence.activity_data(dict(fields)).get("subject")).startswith("adversarial-review-"):
-            return design_evidence.report("log-entry, not logged", [(design.stem, "expected adversarial review before the apply")])
+        if kind == "review-started" and not str(design_evidence.activity_data(dict(fields)).get("subject")).startswith(design_evidence.REVIEWS[0] + "-"):
+            return design_evidence.report("log-entry, not logged", [(design.stem, "expected independent review before the apply")])
         if kind != "frame-agreed" or design_evidence.activity_progress(so_far, design_evidence.steer_changes(text))[0] is not True:
             fields.append((design_evidence.BASIS, design_evidence.review_basis(text, stage)))
     # an autopilot entry only where the log allows it, by whether the autopilot stands enabled as it is appended
@@ -201,7 +206,8 @@ def log_entry(value):
     if kept:
         return design_evidence.report("log-entry, not logged", [(design_evidence.OBSERVATION_RULE, p) for p in kept])
     count = design_with_entry.next_count(text, kind)
-    if kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL):
+    audit_event = kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL)
+    if audit_event:
         if kind != design_evidence.REQUEST and not design_evidence.is_applying(text):
             return design_evidence.report("log-entry, not logged", [(design_evidence.LOG_RULE, f"{kind} stands outside an apply")])
         if len(held) != len(fields) or any("\n" in v or "\r" in v for _, v in fields):
@@ -222,7 +228,7 @@ def log_entry(value):
     try:
         dispatch = (design, text) if kind == design_evidence.REQUEST else None
         _, current = audit_requests.audit_history(so_far + [(kind, count, held)], dispatch=dispatch)
-        if kind in design_evidence.AUDIT_OUTCOMES + (design_evidence.REQUEST, design_evidence.TRIAGE, design_evidence.BYPASS, design_evidence.UNFINISHED_CALL):
+        if audit_event:
             fields = [(k, held[k]) for k in kinds[kind] if k in held] + [(k, v) for k, v in fields if k not in kinds[kind]]
         if kind == "audit-completed":
             run = current[held["Audit"]]
@@ -244,7 +250,9 @@ def log_entry(value):
                                                           "the design's folder: " + design_evidence.rel_to(report_path, root))])
         # no check's entry before the agreement of its major version's goals, the major version its report's Reading
         # records, or, where the Reading records none, the design's current one
-        accepted_text = report_path.read_text(encoding="utf8")
+        report_bytes = report_path.read_bytes()
+        inputs.append((report_path, report_bytes))
+        accepted_text = report_bytes.decode("utf8").replace("\r\n", "\n")
         found = design_evidence.read_report(accepted_text)
         if not design_evidence.agreed_before(so_far + [(kind, count, {})], len(so_far), design_evidence.report_version(found)):
             return design_evidence.report("log-entry, not logged", [(design_evidence.GOALS_AGREED_RULE, "a check's entry with no goals-agreed entry "
@@ -273,24 +281,28 @@ def log_entry(value):
                                                      "version the design's log never held"
                                                      % (design_evidence.rel_to(report_path, root), design_evidence.version_text(read_version)))])
         if active and kind in design_review_basis.READINGS:
-            value = design_review_basis.plan_digest(text)
-            if kind == "self-review" and design_evidence.review_stage(text, self_review=True) == "proposal":
-                value = dict(fields)[design_evidence.BASIS]
+            basis = dict(fields).get(design_evidence.BASIS, "")
             if kind == "self-review" and design_evidence.over_applied(so_far):
                 value = design_evidence.report_stamp(accepted_text) or "failed:" + receipt.decode("utf8")
+            elif kind == "self-review" and basis.startswith("proposal:"):
+                value = basis
+            else:
+                value = design_review_basis.plan_digest(text)
             fields.extend(design_questions.activity_fields(f"{kind}-{count}", value))
         if "Report Digests" in kinds[kind]:
             bodies = [accepted_text]
             if judgments is not None:
+                inputs.extend(judgments.reports.items())
                 bodies.extend(data.decode("utf8") for data in judgments.reports.values())
             fields.append(("Report Digests", design_issues.report_digests(bodies)))
         taken = design_evidence.report_counts(found)
-        if design_evidence.BASIS in dict(fields) and ("Review Basis: " + dict(fields)[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
+        supplied = dict(fields)
+        if design_evidence.BASIS in supplied and ("Review Basis: " + supplied[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
             return design_evidence.report("log-entry, not logged", [(design.stem, "self-review belongs to different work")])
         # the kind's fields in their declared order, each count the report's; a field the kind does not give kept, so it
         # is refused as one out of its type
-        fields = [(k, str(taken[k])) if counts.get(k) else (k, dict(fields)[k]) for k in kinds[kind]
-                  if counts.get(k) or k in dict(fields)] + [(k, v) for k, v in fields if k not in kinds[kind]]
+        fields = [(k, str(taken[k])) if counts.get(k) else (k, supplied[k]) for k in kinds[kind]
+                  if counts.get(k) or k in supplied] + [(k, v) for k, v in fields if k not in kinds[kind]]
     if active and kind in ("frame-change", "steer", "frame-invalidated"):
         if not any(k == "inventory-started" for k, _, _ in so_far):
             text, _ = design_with_entry.with_entry(text, "inventory-started", design_questions.activity_fields(so_far[-1][2]["Entry"]))
@@ -319,7 +331,10 @@ def log_entry(value):
     if kind == design_evidence.TRIAGE and not problems:
         run = current[held["Audit"]]
         try:
-            design_evidence.triaged_report(root, found, run)
+            # The stamp covers the triage. A late answer can still change the run it settles.
+            source = design_evidence.triaged_report(root, found, run)
+            earlier = design_settlement.written_before(found, kind, None, standing=True)
+            problems.extend(design_triaged_run.run_coverage_problems(found, run.audit, run.path, spec_text.read(source), earlier))
         except (ValueError, OSError, RuntimeError) as error:
             problems.append(str(error))
     if problems:
@@ -369,7 +384,27 @@ def log_entry(value):
     # is archived. A reapply after a send-back leaves it, and so does a refused entry.
     if kind == "apply" and design_evidence.last_commit(design_evidence.repo_root()) is None:
         root, copy = design_evidence.repo_root(), design_evidence.design_folder(design) / design_evidence.APPLYING_COPY
-        keep_earlier(root, copy)
-    design_with_entry.write_design(design, raw, new)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        if copy.resolve() != copy.absolute() or (copy.exists() and not copy.is_dir()):
+            raise design_evidence.ResearchError("invalid baseline " + str(copy))
+        with tempfile.TemporaryDirectory(dir=copy.parent) as folder:
+            staged = None
+            if not design_evidence.is_kept(copy):
+                staged = Path(folder) / copy.name
+                keep_earlier(root, staged)
+            with _publication.publication_turn(design):
+                try:
+                    if staged:
+                        # a copy cut short is replaced whole; the folder naming its Revision goes in last
+                        design_evidence.drop(copy)
+                        for new_folder, place in reversed(list(zip(design_evidence.copy_folders(staged), design_evidence.copy_folders(copy)))):
+                            new_folder.rename(place)
+                    _publication._publish(design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, None)
+                except BaseException:
+                    if staged:
+                        design_evidence.drop(copy)
+                    raise
+    else:
+        design_with_entry.write_design(design, raw, new, inputs=inputs)
     print("== log-entry\n" + block + "\n")
     return 0

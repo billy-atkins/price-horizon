@@ -7,7 +7,7 @@ import pytest
 from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, held, project
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
-REVIEW, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/handed-off-judgment/1.md"
+REVIEW, RESEARCH = REPORTS + "/independent-review/1.md", REPORTS + "/handed-off-judgment/1.md"
 FINDING = "reviewer-1-last-crossing-in-winter"
 # each way a report out of its form is met: checked as it is handed back, or refused its take-up, writing nothing
 MET = [
@@ -22,22 +22,22 @@ def handed_back(work, fixtures, report, at=REVIEW, design="ferry-design-drafted"
     return project(work, fixtures, {"island-guide": "docs/guide.md", design: DESIGN, report: at})
 
 
-def refused(work, fixtures, monkeypatch, capsys, action, heading, report, design="ferry-design-drafted"):
+def refused(work, fixtures, monkeypatch, capsys, action, heading, report, design="ferry-design-drafted", at=REVIEW):
     """-> what an action printed of a report it reports, having held that it exits 1 and writes nothing."""
-    root = handed_back(work, fixtures, report, design=design)
+    root = handed_back(work, fixtures, report, at=at, design=design)
     before = held(root)
-    assert acted(monkeypatch, root, action, REVIEW) == 1
+    assert acted(monkeypatch, root, action, at) == 1
     out = capsys.readouterr().out
     assert heading in out and held(root) == before
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes("--check-handed-back", "places-in-their-form", "report-in-its-form", "report-keys-name-records",
                     "report-laid-out", "searches-cover-their-matches")
@@ -59,7 +59,7 @@ def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, repor
     assert after == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
 @pytest.mark.passes
 @pytest.mark.parametrize("action", [pytest.param(p.values[0], marks=p.marks) for p in MET])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -72,7 +72,7 @@ def test_words_quoted_as_their_places_hold_them_pass(fixtures, work, monkeypatch
     assert "%s\n0 problems" % REVIEW in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -84,7 +84,7 @@ def test_words_quoted_that_no_place_of_theirs_holds_are_reported(fixtures, work,
     assert "Finding %s holds a Quoted Words item outside double quotation marks: The ferry leaves" % FINDING in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back-quoting-the-guide")
 @pytest.mark.parametrize("design, asked", [
     pytest.param("ferry-design-drafted-its-problem-reworded", True, marks=[
@@ -98,7 +98,7 @@ def test_words_quoted_from_a_design_are_asked_at_the_version_the_report_read(fix
     assert bool(problems) == asked
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back-reading-a-first-version")
 @pytest.mark.parametrize("design, wrong", [
     pytest.param("ferry-design-drafted-leaving-out-its-version-its-problem-reworded", True, marks=[
@@ -112,7 +112,7 @@ def test_words_quoted_from_a_design_whose_header_leaves_out_its_first_version_ar
     assert bool(dd.quoted_problems(root, fixtures[design], report)) == wrong
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.parametrize("review, said", [
     pytest.param("review-handed-back-quoting-beside-a-directory", True, marks=[
@@ -126,13 +126,13 @@ def test_words_quoted_beside_a_directory_are_sent_to_their_file(fixtures, work, 
     assert bool(problems) == said and all("`docs` is a directory, which holds no words, so its Places must name the file" in p for p in problems)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
     pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
     for report, said in [
-        ("review-handed-back-titled-for-another-entry", "its title's Entry is adversarial-review-7, not adversarial-review-1"),
+        ("review-handed-back-titled-for-another-entry", "its title's Entry is independent-review-7, not independent-review-1"),
         ("review-handed-back-titled-for-another-design", "its title's Design is another-design, not ferry-times-in-the-guide"),
         ("review-handed-back-holding-no-reading", "it holds no Reading part, which its form requires of it"),
         ("review-handed-back-its-parts-out-of-order", "the report gives its parts out of order: its form gives them as Reading, Goal Judgments, Frame Judgments, Findings, Searches"),
@@ -147,7 +147,7 @@ def test_cold_part_out_of_its_form_is_reported(fixtures, work, monkeypatch, caps
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -157,7 +157,7 @@ def test_cold_part_holding_a_part_the_builder_writes_is_reported(fixtures, work,
     assert "[Name: cold-parts-kept]" in out and "a part its cold agent does not write, the builder's or the design script's: Settlement" in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -173,7 +173,7 @@ def test_finding_anchored_in_nothing_the_design_holds_is_reported(fixtures, work
     assert "checks-report/finding.md § Finding" in out and said in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -183,7 +183,7 @@ def test_read_that_is_no_citation_is_reported(fixtures, work, monkeypatch, capsy
     assert "Collecting Reads holds an item that is no Spec of Record address of a place with its path: the guide" in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -194,7 +194,7 @@ def test_place_naming_a_section_no_version_holds_is_reported(fixtures, work, mon
             "The Winter Timetable") in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -209,7 +209,7 @@ def test_key_naming_no_record_of_a_cited_report_is_reported(fixtures, work, monk
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -224,7 +224,7 @@ def test_search_out_of_its_form_is_reported(fixtures, work, monkeypatch, capsys,
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -254,7 +254,7 @@ def test_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys,
     assert "takes a review's or a handed-off judgment's report at its path" in capsys.readouterr().err and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--take-up-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("report, at, parts", [
@@ -277,7 +277,7 @@ def test_take_up_writes_each_cold_parts_fingerprint(fixtures, work, monkeypatch,
     assert tuple(m[0] for m in marks) == parts and [bool(m[1]) for m in marks] == [at == REVIEW and m[0] == "Searches" for m in marks]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
 @pytest.mark.parametrize("report, design", [
@@ -305,7 +305,7 @@ def test_accounts_for_the_goals_read(fixtures, work, monkeypatch, capsys, report
     assert "0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -334,7 +334,7 @@ def test_incomplete_goal_evidence_is_refused(fixtures, work, monkeypatch, capsys
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
@@ -344,7 +344,7 @@ def test_historical_review_cannot_claim_independent_comparison(fixtures, work, m
     assert "Goal Comparison must read reviewer's account only" in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, outcome", [
@@ -360,7 +360,7 @@ def test_historical_finding_identifies_only_its_reviewed_outcome(fixtures, work,
     assert "Affected Frame Outcomes names " + outcome in out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-log.md", "ferry-proposal")
@@ -371,7 +371,7 @@ def test_reading_of_a_proposal_judging_its_whole_frame_and_no_step_passes(fixtur
     assert "0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-log.md", "ferry-proposal")

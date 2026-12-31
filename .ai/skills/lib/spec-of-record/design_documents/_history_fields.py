@@ -10,7 +10,7 @@ from . import _with_entry as design_with_entry
 import spec_text
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
 def history_fields(design, text):
     """-> the fields of the `history-started` entry a design's log takes: whether its goals and frame are agreed and
@@ -25,10 +25,8 @@ def history_fields(design, text):
         table = design_evidence.draft_decision_table("What an Earlier Log Establishes", design_evidence.LOG_HOME[0], level=3)
     for i, entry in enumerate(entries):
         records = design_review_basis.earlier_entry(entry, changes)
-        if records == "any other":
-            continue
         facts = {"The entry": records,
-                 "Proves what stands?": records == "an adversarial review" and design_review_basis.proves_what_stands(design, entries, i, changes)}
+                 "Proves what stands?": records == "an independent review" and design_review_basis.proves_what_stands(design, entries, i, changes)}
         row = constructs.evaluate(*table, ["Goals and Frame Agreed", "Steps Drafted"], facts)
         said = (row["Goals and Frame Agreed"], row["Steps Drafted"])
         if all(value == "as it stood" for value in said):
@@ -42,7 +40,7 @@ def history_fields(design, text):
     return design_questions.activity_fields(previous, [agreed, drafted, proof, "revision:" + baseline, *sorted(design_review_basis.linked_activities(design))])
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def launch_proof(design, text, entries, subject):
     applied = design_evidence.over_applied(entries)
     kind = design_evidence.REVIEWS[int(applied)]

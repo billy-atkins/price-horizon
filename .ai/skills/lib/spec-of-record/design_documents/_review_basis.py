@@ -46,36 +46,35 @@ def linked_activities(design):
 def earlier_entry(entry, changes):
     """-> what a log entry records, in the words the canon's table of what an earlier log establishes gives it."""
     kind, _, fields = entry
-    if design_evidence.starts_major(entry):
+    if kind == design_evidence.DESIGN_REASSESSMENT or design_evidence.starts_major(entry):
         return "a design reassessment"
     if design_evidence.material(entry, changes):
         return "a set of steers changing the goals or the frame"
     if kind == "entered" and fields.get("Reason") in design_evidence.SENT_BACK:
         return "a send-back"
     return {design_with_entry.AUTOPILOT_ENABLED: "an enabling of the autopilot", "plan-approval": "a plan's approval", "apply": "an apply",
-            design_evidence.REVIEWS[0]: "an adversarial review"}.get(kind, "any other")
+            design_evidence.REVIEWS[0]: "an independent review"}.get(kind, "any other")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
 def proves_what_stands(design, entries, i, changes):
-    """Whether the log shows that the adversarial review whose entry stands at index i read a complete draft and began
-    after every earlier entry withdrawing what was agreed: a design reassessment, a send-back or a set of steers
-    changing the goals or the frame. Its start shows it, where a `review-started` entry names it. With no start, the
-    version its work read shows it: a version the design first held at or after the last withdrawing entry. Where the
-    review's report stands and gives no version, its entry's version is the one it was appended at, which shows
-    nothing. A review with no withdrawing entry before it began after each of them. A review of a proposal read no
-    complete draft."""
+    """Check the earlier review at index i using its recorded launch or version evidence."""
     kind, n, fields = entries[i]
     start = next((j for j in range(i - 1, -1, -1) if entries[j][0] == "review-started"
                   and design_evidence.activity_data(entries[j][2]).get("subject") == f"{kind}-{n}"), None)
-    if start is not None and entries[start][2].get(design_evidence.BASIS, "").startswith("proposal:"):
+    withdrawn = [j for j, e in enumerate(entries[:i]) if earlier_entry(e, changes) in (
+        "a design reassessment", "a set of steers changing the goals or the frame", "a send-back")]
+    boundary = withdrawn[-1] + 1 if withdrawn else 0
+    reading = entries[start][2] if start is not None else fields
+    basis = reading.get(design_evidence.BASIS, "")
+    complete = basis.startswith("steps:") if basis else any(
+        k in ("drafting-finished", "plan-approval", "apply") for k, _, _ in entries[boundary:start if start is not None else i])
+    if not complete:
         return False
-    withdrawn = [j for j, e in enumerate(entries[:i]) if design_evidence.starts_major(e) or design_evidence.material(e, changes)
-                 or (e[0] == "entered" and e[2].get("Reason") in design_evidence.SENT_BACK)]
+    if start is not None:
+        return start >= boundary
     if not withdrawn:
         return True
-    if start is not None:
-        return start > withdrawn[-1]
     if design_evidence.report_file(design, kind, n).is_file() and design_evidence.report_version(design_evidence.load_report(design, kind, n)) is None:
         return False
     held = design_evidence.versions(entries, changes)
@@ -103,7 +102,7 @@ def plan_digest(text):
     return design_evidence.content_hash("\n".join(kept), leave_out=(), leave_out_sections=())
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def reading_before(entries, wanted):
     """Use only the latest reading of the current revision in this phase."""
     applied = design_evidence.over_applied(entries)
@@ -191,7 +190,7 @@ def step_back_due(entries, blocked=False, design=None):
         if design_evidence.starts_major(entry) or kind == "step-back":
             if from_send_backs and kind == "step-back":
                 sent_back = 0
-            else:
+            elif kind != "step-back" or due:
                 counts = [0, 0]
                 due = False
             from_send_backs = False
@@ -222,7 +221,10 @@ def step_back_due(entries, blocked=False, design=None):
                 counts[j] = counts[j] + 1 if fields.get(key, "0") != "0" else 0
             if any(n >= limit for n, limit in zip(counts, limits)):
                 table = design_evidence.draft_decision_table("A Run at Its Length", "specs/methodology/design-workflow/design-refactor-refine.md")
-                facts = {"The run": "a run of flaws", "Blocked?": blocked, "Approval ended the round?": approval}
+                # Replay the state recorded at settlement. The current dependency is the fallback for old rounds.
+                result = fields.get("Led To")
+                then_blocked = result == "waiting" if result in ("waiting", "stepping back") else blocked
+                facts = {"The run": "a run of flaws", "Blocked?": then_blocked, "Approval ended the round?": approval}
                 due |= constructs.evaluate(*table, ["Follows"], facts)["Follows"] == "the step back"
             approval = active = False
     return due or from_send_backs or waiting is not None

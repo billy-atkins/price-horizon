@@ -1,5 +1,6 @@
 """Entries for design documents."""
 
+import datetime
 import audit_requests
 import design_evidence
 import constructs
@@ -83,9 +84,9 @@ def entry_problems(kind, fields, values, counts, kinds, logged=False):
     return problems
 
 
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def check_log(body, finished=False):
     """-> problems with a Design Log Entries section: a Records field, and each entry its kind's fields, its Entry
     its kind and its count among its kind from 1 in the order the entries stand, and its Timestamp a UTC time no
@@ -112,7 +113,12 @@ def check_log(body, finished=False):
         seen[kind] = seen.get(kind, 0) + 1
         if int(m.group(2)) != seen[kind]:
             problems.append("log entry %s is not counted in order, it is %s-%d" % (entry, kind, seen[kind]))
-        if not design_evidence.TIMESTAMP.match(stamp_):
+        try:
+            datetime.datetime.strptime(stamp_, "%Y-%m-%dT%H:%M:%SZ")
+            valid_time = design_evidence.TIMESTAMP.fullmatch(stamp_)
+        except ValueError:
+            valid_time = False
+        if not valid_time:
             problems.append("log entry %s's Timestamp is not a UTC time as a stamp writes one: %s" % (entry, stamp_))
         elif stamp_ < last:
             problems.append("log entry %s's Timestamp is earlier than the one before it: %s" % (entry, stamp_))
@@ -181,11 +187,11 @@ def reliance_problems(scope, depends_on, own):
                                               % "; ".join(missing) if missing else "")]
 
 
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 # @canon-spec specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 # @canon-spec specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 def header_problems(design, fields, text):
     """-> problems with the header of the design at this path, its fields [(key, value)] as read_design gives them and
     text its text, each naming the field it is a problem of: a field its form does not take, one it requires left

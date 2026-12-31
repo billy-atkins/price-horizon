@@ -1,13 +1,28 @@
 """With entry for design documents."""
 
 import design_evidence
+from . import _publication
 import datetime
 import re
 
 
-def write_design(design, raw, new):
-    """Write a design's new text, keeping the line endings its file had."""
-    design_evidence.atomic_result(design, (new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+def write_design(design, raw, new, *, inputs=(), condition=None):
+    """Publish the selected revision only while all of its sources still stand."""
+    _publication.publish(design, design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, condition)
+
+
+def write_research(design, raw, whole, inputs=()):
+    """Publish immutable evidence first. Until the design changes the prior reading still stands."""
+    compact, path, body = design_evidence.split_record(whole)
+    if design_evidence.own_names(design) is None or path.parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+        raise design_evidence.ResearchError("the research must belong to the design being worked")
+    data = body.encode("utf-8")
+    old = path.read_bytes() if path.exists() else None
+    if old is not None and old != data:
+        raise design_evidence.ResearchError("different evidence already stands at " + str(path))
+    _publication.publish(design, path, old, data, [(design, raw.encode("utf-8")), *inputs])
+    write_design(design, raw, compact, inputs=[(path, data), *inputs])
+    return path
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
@@ -52,11 +67,11 @@ def with_entry(text, kind, fields, read_version=None):
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the entries enabling the autopilot, disabling it and stopping it at a call
 AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, AUTOPILOT_USER_ANSWER = "autopilot-enabled", "autopilot-disabled", "autopilot-user-answer"
-AUTOPILOT_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
+AUTOPILOT_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks "
                   "[Name: autopilot-entries-where-the-log-allows]")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
 def autopilot_enabled(entries):
     for entry in reversed(entries):
         if entry[0] == AUTOPILOT_DISABLED or design_evidence.starts_major(entry):
@@ -66,7 +81,7 @@ def autopilot_enabled(entries):
     return False
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
 def autopilot_problems(entries, kind, changes=None):
     """Return refusal reasons for appending kind to this history, using the recorded steering changes."""
     enabled = autopilot_enabled(entries)

@@ -13,13 +13,10 @@ from ._canon_rule import canon_rule, report_parts, search_commits
 from ._canon_table_error import CanonTableError
 from ._carried_forward import carried_forward
 from ._changes import (
-    created_paths, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
+    additional_files, additional_matches, created_paths, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
     step_files, step_places, within_steps,
 )
-from ._check_changed_files import (
-    REFACTOR_AND_REFINE_PATHS, check_changed_files, check_retired_wording, scope_files, show_reach,
-    refactor_and_refine_lines, show_refactor_and_refine_of_existing_specs,
-)
+from ._check_changes_outside_steps import check_changes_outside_steps, check_retired_wording, scope_files, show_fix_candidates, show_retired_wording
 from ._checklist import (
     apply_origin, change_reading_checks, change_since, changed_audit_files, files_at, kept_copy, ranges,
     revision_texts, rewritten_units, rule_comparisons, start_inventory, targeted_code_readings, text_of_bytes,
@@ -32,7 +29,7 @@ from ._citation_file import (
 from ._content_hash import binding, content_hash, read_entries, stamped_entry_lines
 from ._destination_records import destination_records, valued_activities
 from ._earlier import (
-    APPLYING_COPY, KEPT_REVISION, Earlier, before, drop, git_changes, is_kept, keep_others, last_commit,
+    APPLYING_COPY, KEPT_REVISION, Earlier, before, copy_folders, drop, git_changes, is_kept, keep_others, last_commit,
     revision_paths, searches_earlier,
 )
 from ._drafts import (
@@ -74,7 +71,8 @@ from ._judgments import (
 from ._legacy_places import findings_of, legacy_places
 from ._over_applied import load_report, log_entries, over_applied
 from ._owes_ending import owes_ending
-from ._part_span import frame_parts, level_three, level_two, part_span, section
+from ._research_record import ResearchError, expanded, frame_parts, record_of, split_record
+from ._part_span import level_three, level_two, part_span, section
 from ._plan import (
     AUDIT_KIND, Attempt, Bypass, SUB_SCOPE_FIELDS, audit_destination, read_plan, reference_problems,
     report_destinations, sub_scope_problems,
@@ -95,7 +93,7 @@ from ._report_fields import (
     DEPARTURE_REASON, DIAGNOSIS_ANSWERED, DIFFERENTIAL, EVERY_SELF_REVIEW, FIELDS_RULE, FINGERPRINT,
     FIXES_OF_THE_PLAN, FIX_APPROVED, FLAWS, FORM_RULE, FRAME_COMPARISON, FRAME_JUDGMENTS, GOAL_COMPARISON,
     GOAL_JUDGMENTS, HAND_BACK, INDICATORS, JUDGMENT, LANDS_ON, LEAD_IN_PLACE, MARKS, MISS_QUESTION,
-    NONE_HELD, ORDERS, OWN_READING, OWN_SETTLING, PROBLEM_RE_EVALUATION, READ_VERSION,
+    NONE_HELD, ORDERS, OWN_READING, OWN_SETTLING, PURPOSE_RE_EVALUATION, READ_VERSION,
     RECORDED_JUDGMENTS_RULE, REPORT_FORM, REPORT_HOME, REPORT_STAMPED, REPORT_TITLE, REQUIRED_BY,
     REVIEWER_ACCOUNT, REVIEWS, REVIEW_READING, SCRIPTS, SEARCHES_PART, SETTLEMENT_FIELDS,
     STAMPED_REPORT_RULE, STOPPED_AT, THE_STRUCTURE, TITLE_FIELDS, TRACED_CONSTRUCTS, UNDER_ITS_GOAL, UNFIXED,
@@ -175,7 +173,8 @@ from ._what_paths import COMPARISONS, named_places, what_paths
 from ._with_version import LOG_RULE, design_folder, with_version
 from ._work_checks import local_skill, show_authoring_skills
 from ._workspace import (
-    is_applying, kept_changes, repo_root, uncommitted_changes,
+    REFACTOR_AND_REFINE_PATHS, cycle_reading, is_applying, kept_changes, refactor_and_refine_lines,
+    repo_root, show_cycle_line_changes, uncommitted_changes,
 )
 from ._workstack import (
     UndeclaredScope, check_scope, check_stack, cross_file_citations, declared_scopes, design_scope_of,

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from . import _field_of as design_field_of
 from . import _forms as design_forms
 from . import _part_span as design_part_span
+from . import _research_record
 from . import _step_form as design_step_form
 from . import _values_of as design_values_of
 from . import _vocabulary as design_vocabulary
@@ -23,9 +24,10 @@ def read_plan(text):
     [(Area, [Impact], Assessment)], "whole": whether each step and each Objective holds its type's fields, "major": the
     design's major version, "name_history": the names each goal and Objective held, "binding_problems": problems with
     its Name Bindings}."""
-    goals = [str(record_types.value_of(design_values_of.values_of(it)["Name"])).strip() for it in design_field_of.records_read(design_part_span.section(text, "Design Goals")) or []
-             if "Name" in design_values_of.values_of(it)]
-    frame = design_part_span.frame_parts(text)
+    rows = design_field_of.records_read(design_part_span.section(text, "Design Goals")) or []
+    values = map(design_values_of.values_of, rows)
+    goals = [str(record_types.value_of(row["Name"])).strip() for row in values if "Name" in row]
+    frame = _research_record.frame_parts(text)
     areas = []
     # the frame's named parts, each read by its Name with the goals it rests on: its cases, its principles and its
     # Frame Outcomes
@@ -123,7 +125,7 @@ SUB_SCOPE_FIELDS = ("Settled Sub-scopes",)
 AUDIT_KIND = "Audit Kind"
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 def sub_scope_problems(an, kind, field, value):
     """-> problems with a field holding sub-scopes: each of its semicolon-separated items a sub-scope an audit of the
     specs is given, taken one at a time."""
@@ -132,7 +134,7 @@ def sub_scope_problems(an, kind, field, value):
             for item in (s.strip() for s in value.split(";")) if item not in given]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @dataclass
 class Attempt:
     entry: str
@@ -169,8 +171,8 @@ class Attempt:
     def kind(self):
         return design_forms.TRIAGE if self.path else self.entry.rsplit("-", 1)[0]
 
-    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+    # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+    # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
     def answer(self, kind, number, audit, path, choice=None, unanswered=0):
         entry = f"{kind}-{number}"
         if (audit, path) != (self.audit, self.path):
@@ -198,7 +200,7 @@ class Bypass:
     audit: str
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def report_destinations(skill, path):
     """The report and its companion, in the folder of the audit's own skill, checked without consulting the filesystem
     during replay."""
@@ -211,7 +213,7 @@ def report_destinations(skill, path):
     return report_path, report_path.with_suffix(".assignment.json")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def audit_destination(root, skill, path, fresh=False):
     """Verify the live destination at dispatch, hand-back or use. An alias cannot redirect either file."""
     root = Path(root).resolve()

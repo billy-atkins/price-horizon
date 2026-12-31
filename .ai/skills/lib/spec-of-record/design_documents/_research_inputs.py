@@ -31,19 +31,20 @@ def research_requests(reports):
     return requests
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def research_findings(design, text, root, entries, named=None):
     """Index current checks and the protected return of a review still being settled."""
     sources = {}
+    kinds = design_evidence.log_type()[2]
     for i in design_evidence.of_current_major(entries):
         kind, n, _ = entries[i]
-        if not design_evidence.report_fields(design_evidence.log_type()[2].get(kind, ())):
+        if not design_evidence.report_fields(kinds.get(kind, ())):
             continue
         path = design_evidence.report_file(design, kind, n)
         if path.is_file():
             rel = design_evidence.rel_to(path, root)
             sources[rel] = kind, named[rel] if named is not None and rel in named else design_evidence.load_report(design, kind, n)
-    kind = "post-apply-review" if design_evidence.over_applied(entries) else "adversarial-review"
+    kind = design_evidence.REVIEWS[int(design_evidence.over_applied(entries))]
     number = design_with_entry.next_count(text, kind)
     path = design_evidence.report_file(design, kind, number)
     if path.is_file():
@@ -60,9 +61,10 @@ def research_findings(design, text, root, entries, named=None):
             (row.get("Verdict") == "design flaw" or kind in design_evidence.REVIEWS and row.get("Verdict") in design_evidence.MARKS)}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_design_text(text):
     """Keep the author's decisions wherever they stand. Recording research must not change its own inputs."""
+    text = design_evidence.expanded(text)
     lines = text.split("\n")
     headings = list(reading.headings(text))
     header_end = next((h.line - 1 for h in headings if h.level == 2), len(lines))
@@ -78,7 +80,7 @@ def research_design_text(text):
     return "\n".join(lines)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_inputs(design, text, reports, ctx):
     """One inventory and set of file bodies shared by all the questions in this reading.
 
@@ -174,7 +176,7 @@ def prior_scope(basis, other):
     return dict(basis, files=files, searches={k: basis["searches"].get(k) for k in other["searches"]})
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
 def search_facts_hold(answer, basis):
     """Verify the answer's own observations, even when the saved and current requests are identical."""
@@ -197,7 +199,7 @@ def search_facts_hold(answer, basis):
     return True
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
 def only_route_changed(answer, before, after):
     """Prove independence of the changed routes from the text and the observations used."""

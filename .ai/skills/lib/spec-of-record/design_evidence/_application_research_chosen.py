@@ -16,8 +16,8 @@ import spec_text
 
 
 # the script checks of research the design script carries out, by the rules naming them
-CAUSE_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]"
-RESEARCH_COVERS_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]"
+CAUSE_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]"
+RESEARCH_COVERS_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]"
 
 # @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict
 # the field a Goal Verdict names the cause of assessing an area again in
@@ -84,7 +84,7 @@ def researched_areas(design, entries, among):
             for area, _ in kept_verdicts(design_over_applied.load_report(design, k, m)) if area]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § The Research Read Together
 def coverage_due(design, kind, entries):
     """Whether the entry of a check of this kind, appended after these, sits where the binding research is read
@@ -101,14 +101,14 @@ def coverage_due(design, kind, entries):
 def modern_research(rep):
     """Assignments identify the research form even in a search-only share with no hits."""
     return any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", []))
-GOALS_SEARCHED_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
+GOALS_SEARCHED_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
 
 # the scopes a canon design's sweep leaves out unless the user chose to research the application: the application's
 # specs, and its code, whose roots hold its tests
 APPLICATION_SCOPES = (spec_text.APPLICATION_SPECS, spec_text.CODE)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def application_research_chosen(design_text):
     """-> (chosen, [message]): whether the user chose to research the application, a canon design's Impact on the

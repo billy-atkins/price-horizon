@@ -56,20 +56,20 @@ Where a check accounts for the judgments it owes is decided by which check it is
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The check \
 **Input Values:**
-  - The check: "an audit of the specs", "the code audit", "an applied self-review", "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review", "the builder's triage of an audit", "a check only the builder makes"
+  - The check: "an audit of the specs", "the code audit", "an applied self-review", "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the independent review", "a post-apply review", "the builder's triage of an audit", "a check only the builder makes"
 
 | The check | Accounts In |
 |---|---|
 | "an audit of the specs" | the answers it keeps, as [`§ Check Evidence § Kept Answer`](#kept-answer) has them |
 | "the code audit", "an applied self-review" | a Check Evidence Record for each required judgment, for the revision and scope its report names |
-| "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review", "the builder's triage of an audit" | the evidence its report's form asks of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
+| "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the independent review", "a post-apply review", "the builder's triage of an audit" | the evidence its report's form asks of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
 | "a check only the builder makes" | a record of [`specs/methodology/working-files/checks-report/builder-check.md § Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#builder-check) |
 
 ### Audit Hand-Back
 
 An audit's report goes to the caller's exact repository-relative report path. For a standalone run without a supplied path, choose a fresh Markdown file in the skill's scratch space. Preserve earlier reports and assignments under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space`](/specs/methodology/working-files/kinds-of-working-file.md#a-skills-scratch-space).
 
-An audit of the specs is handed back with the report its script writes, as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has it written. The code audit is handed back by this section's decision. If its assignment's preparation fails, stop and tell the caller why. Save the report and its evidence at the assigned destination. Run the skill's `--check-report` under [`§ Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](#script-checks). Use the result to decide whether to return the report.
+An audit of the specs is handed back with the report its script writes, as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has it written. The code audit is handed back by this section's decision. If its assignment's preparation fails, stop and tell the caller why. Save the report and its evidence at the assigned destination. Run the skill's `--check-report` under [`specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](/specs/methodology/rule-checks/check-evidence.md#script-checks). Use the result to decide whether to return the report.
 - **Same revision?** Does the assignment still cover the revision being audited?
 - **Check passed?** Did the saved report pass the check against its assignment, regardless of findings?
 
@@ -219,8 +219,8 @@ The script writes the report from the request, case results and readers' answers
 |---|---|
 | Revision, Scope, Base Revision | the fields opening the report: the Revision the run read, as [`§ Check Evidence § Check Inventory`](#check-inventory) gives an audit its Revision, the sub-scopes the run covered and, for a targeted run alone, the Base Revision its change is read from |
 | Coverage | the request, its effective readings, the catalog and their versions, additions selected, omitted and inapplicable, and the files each sub-scope contributes. For each file distinguish what was examined, what was outside the request and what was assigned but unanswered. Evidence read only for another subject stays distinct. Name unresolved discovery or scope gaps. A coverage gap with unknown membership prevents a complete result even if the known list is empty |
-| `## Findings` | each judgment of the audit's list whose good answer is a finding, with its Basis, or `none`. A finding stands as [`§ Check Evidence § Kept Answer`](#kept-answer) has differing answers stand. Where readers differed on a finding, its entry says that they did |
-| `## Script Checks` | each finding the script's own checks report in the run's sub-scopes, or `none`. Its `### Warnings` holds each warning those checks list there, or `none` |
+| `## Findings` | one list item per judgment whose good answer is a finding, or `none`. The item holds the judgment in bold followed by the full Basis. Continuation lines belong to that item and are indented four spaces beyond the start of the item's text so a quoted fence cannot hide the next section. A finding stands as [`§ Check Evidence § Kept Answer`](#kept-answer) has differing answers stand. Where readers differed on a finding, its entry says that they did |
+| `## Script Checks` | one list item per script finding in the selected sub-scopes, or `none`. Each item gives the location, rule and full message. Indent each continuation four spaces beyond the start of the item's text, including continuations of warnings. Quoted fences, items and headings stay within the message. The separate `### Warnings` subsection lists the warnings or `none` |
 | `## Candidates Declined` | each candidate a reader declined, with its reason, or `none` |
 | `## Review Observations` | each `observation` line of a reader's answers file, held as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has an audit run's report hold a review observation. Its text is the Description, and its place is named in the Rationale |
 | `## Unanswered Judgments` | each judgment of the audit's list owed an answer as the run ends, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed. Each is named by its check, its unit and the place read with it. Its fingerprint and the reason no answer passed stand beside it. The reason is that none was written, that the script's check refused its line, or that its reader left it open, given with the reader's Basis. `none` where no judgment is owed an answer |
@@ -230,79 +230,9 @@ The script writes the report from the request, case results and readers' answers
 
 The script prepares the run by reading the required files and establishing the complete list of judgments. It retries temporary access failures briefly. If preparation remains incomplete, the script keeps the known evidence in place. It reports the failed operation, affected paths and reasons. The dispatcher takes in the failure under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). The dispatcher starts no reader for that attempt. The attempt cannot support a completed hand-back. Once access returns, the dispatcher starts a new attempt with the agreed inputs. For a complete list with unanswered judgments [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § An Unfinished Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-unfinished-audit) governs what the user can accept. Acceptance preserves every named gap.
 
-### Script Checks
+### Check Reference
 
-**Records:**
-  - **Name:** audit-report-matches-assignment \
-    **Tests:** the code audit's saved report supplies the required evidence for its independent assignment at the selected scope and revision, including the declared Examined identifiers for each judgment \
-    **Reads:**
-      - `spec-of-record`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) `--check-report`
-
-  - **Name:** applied-evidence-holds-its-units \
-    **Tests:** the evidence in an applied self-review's or a pass's report answers each judgment its independent assignment gives the units it owes. The stamped report keeps for each unit the digest the unit had as the reading read it, as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has it \
-    **Reads:**
-      - `spec-of-record`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`, `--stamp-settled-report`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`, `--stamp-settled-report`
-
-  - **Name:** applied-assignment-owes-its-units \
-    **Tests:** the independent assignment of an applied self-review or a pass owes the judgments and comparisons of each unit [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) gives the reading, and of no other unit \
-    **Reads:**
-      - `spec-of-record`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--prepare-assignment`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--prepare-assignment`
-
-  - **Name:** kept-answer-good-only-on-its-text \
-    **Tests:** a kept finding or satisfied answer counts only under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § When a Kept Answer Is Good`](/specs/methodology/working-files/check-evidence.md#when-a-kept-answer-is-good). \
-    **Reads:**
-      - `spec-of-record`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--pack-shares`, `--join-answers`
-
-  - **Name:** audit-report-accounts-for-every-judgment \
-    **Tests:** the report accounts for the verified list of judgments exactly once across reader answers, reused answers, coverage by other judgments and unanswered entries, with all findings, gaps and repair dispositions documented under [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) \
-    **Reads:**
-      - `spec-of-record`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--join-answers`
-
-  - **Name:** reader-answers-in-their-form \
-    **Tests:** the script accepts only lines in the form for their kind and share under [`§ Check Evidence § Audit Hand-Back § A Reader's Answers`](#a-readers-answers), reports the reason for each refusal and credits only judgments answered under [`§ Check Evidence § Audit Hand-Back § A Reader's Answers § An Unanswered Judgment`](#an-unanswered-judgment) \
-    **Reads:**
-      - `spec-of-record`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--join-answers`
-
-  - **Name:** shares-cover-owed-questions \
-    **Tests:** each outstanding judgment that fits has exactly one assignment per pass with its evidence from the assigned revision under [`specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share`](/specs/methodology/design-workflow/audit-assignment.md#a-share) \
-    **Reads:**
-      - `spec-of-record`
-      - `fixture-files`
-      - `working-files`
-
-    **Carried Out By:**
-      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--pack-shares`, `--show-share`, `--join-answers`
+[`specs/methodology/rule-checks/check-evidence.md § Check Evidence`](/specs/methodology/rule-checks/check-evidence.md#check-evidence)
 
 ### Check Inventory
 
