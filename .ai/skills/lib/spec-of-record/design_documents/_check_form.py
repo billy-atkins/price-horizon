@@ -25,6 +25,14 @@ def check_form(design):
     """-> [(file name, problem)]: one design document against its form, its header by header_problems, its
     sections by sections_owed and its goals by goals_problems, the three the showing of a design reads too."""
     name, fields, sections, text = design_evidence.read_design(design)
+    try:
+        record = design_evidence.record_of(text)
+        if record and record[1].parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+            return [(name, "research belongs to a different design")]
+        if record:
+            text = record[0]
+    except design_evidence.ResearchError as error:
+        return [(name, str(error))]
     values = dict(fields)
     problems = ["it does not open with the heading Design Document"] if not text.startswith("# Design Document\n") else []
     problems += design_entries.header_problems(design, fields, text)
@@ -51,7 +59,9 @@ def check_form(design):
     log = design_evidence.section(text, design_evidence.LOG)
     if log is not None:
         problems += design_entries.check_log(log, finished=values.get("Status") in design_evidence.FINISHED)
-    problems += design_entries.check_retired(design_evidence.section(text, design_evidence.RETIRED)) if design_evidence.section(text, design_evidence.RETIRED) is not None else []
+    retired = design_evidence.section(text, design_evidence.RETIRED)
+    if retired is not None:
+        problems += design_entries.check_retired(retired)
     want = design_entries.sections_owed(sections, values)
     if sections != want:
         problems.append(constructs.block_refusal("the design", sections, [s for s in design_evidence.SECTIONS if s != design_evidence.IMPACT or values.get(design_evidence.DESIGN_SCOPE) == spec_text.CANON_SPECS],

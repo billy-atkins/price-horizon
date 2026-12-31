@@ -21,7 +21,9 @@ from . import _verification as design_verification
 from . import _with_entry as design_with_entry
 import spec_text
 import json
-import shutil
+from pathlib import Path
+import tempfile
+from . import _publication
 import subprocess
 import sys
 
@@ -109,10 +111,11 @@ def log_entry(value):
         return design_evidence.report("log-entry, not logged", [(design_evidence.BLOCKS_RULE, "an entry of a design freed for a changed foundation, which "
                                                  "--free-design alone appends, as it removes each name of a finished or "
                                                  "gone design from the design's Depends On Designs")])
+    raw = design.read_bytes().decode("utf-8")
+    inputs = []
     refused = design_evidence.held_back(design, kind)
     if refused:
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in refused])
-    raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     so_far = design_evidence.log_entries(text)
     active = any(k == design_evidence.HISTORY for k, _, _ in so_far)
@@ -236,7 +239,9 @@ def log_entry(value):
                                                           "the design's folder: " + design_evidence.rel_to(report_path, root))])
         # no check's entry before the agreement of its major version's goals, the major version its report's Reading
         # records, or, where the Reading records none, the design's current one
-        accepted_text = report_path.read_text(encoding="utf8")
+        report_bytes = report_path.read_bytes()
+        inputs.append((report_path, report_bytes))
+        accepted_text = report_bytes.decode("utf8").replace("\r\n", "\n")
         found = design_evidence.read_report(accepted_text)
         if not design_evidence.agreed_before(so_far + [(kind, count, {})], len(so_far), design_evidence.report_version(found)):
             return design_evidence.report("log-entry, not logged", [(design_evidence.GOALS_AGREED_RULE, "a check's entry with no goals-agreed entry "
@@ -274,15 +279,17 @@ def log_entry(value):
         if "Report Digests" in kinds[kind]:
             bodies = [accepted_text]
             if judgments is not None:
+                inputs.extend(judgments.reports.items())
                 bodies.extend(data.decode("utf8") for data in judgments.reports.values())
             fields.append(("Report Digests", design_issues.report_digests(bodies)))
         taken = design_evidence.report_counts(found)
-        if design_evidence.BASIS in dict(fields) and ("Review Basis: " + dict(fields)[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
+        supplied = dict(fields)
+        if design_evidence.BASIS in supplied and ("Review Basis: " + supplied[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
             return design_evidence.report("log-entry, not logged", [(design.stem, "self-review belongs to different work")])
         # the kind's fields in their declared order, each count the report's; a field the kind does not give kept, so it
         # is refused as one out of its type
-        fields = [(k, str(taken[k])) if counts.get(k) else (k, dict(fields)[k]) for k in kinds[kind]
-                  if counts.get(k) or k in dict(fields)] + [(k, v) for k, v in fields if k not in kinds[kind]]
+        fields = [(k, str(taken[k])) if counts.get(k) else (k, supplied[k]) for k in kinds[kind]
+                  if counts.get(k) or k in supplied] + [(k, v) for k, v in fields if k not in kinds[kind]]
     if active and kind in ("frame-change", "steer", "frame-invalidated"):
         if not any(k == "inventory-started" for k, _, _ in so_far):
             text, _ = design_with_entry.with_entry(text, "inventory-started", design_questions.activity_fields(so_far[-1][2]["Entry"]))
@@ -364,8 +371,25 @@ def log_entry(value):
     # finishes. A refused entry leaves the copy that stands.
     if kind == "apply" and design_evidence.last_commit(design_evidence.repo_root()) is None:
         root, copy = design_evidence.repo_root(), design_evidence.design_folder(design) / design_evidence.APPLYING_COPY
-        shutil.rmtree(copy, ignore_errors=True)
-        audit_requests.keep_files(root, copy, design_evidence.evidence_revision(root))
-    design_with_entry.write_design(design, raw, new)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        if copy.resolve() != copy.absolute() or (copy.exists() and not copy.is_dir()):
+            raise design_evidence.ResearchError("invalid baseline " + str(copy))
+        with tempfile.TemporaryDirectory(dir=copy.parent) as folder:
+            staged, previous = Path(folder) / "next", Path(folder) / "previous"
+            audit_requests.keep_files(root, staged, design_evidence.evidence_revision(root))
+            with _publication.publication_turn(design):
+                if copy.exists():
+                    copy.rename(previous)
+                try:
+                    staged.rename(copy)
+                    _publication._publish(design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, None)
+                except BaseException:
+                    if copy.exists():
+                        copy.rename(staged)
+                    if previous.exists():
+                        previous.rename(copy)
+                    raise
+    else:
+        design_with_entry.write_design(design, raw, new, inputs=inputs)
     print("== log-entry\n" + block + "\n")
     return 0

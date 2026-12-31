@@ -41,7 +41,8 @@ def validation_turn(design):
 # what an action other than a validation says of a validation that ended before its entry was written, naming the
 # action that started it, and of one another process is running
 UNRECORDED_ATTEMPT = "an earlier validation has no entry of its outcome: run %s, which records it before validating again"
-STARTED_BY = {"review": "--check-design", "approval": "--stamp-validation"}  # each purpose of a validation, its action
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
+STARTED_BY = {"review": "--check-design", "approval": "--stamp-design"}  # each purpose of a validation, its action
 VALIDATION_RUNNING = "a validation of this design is running"
 
 

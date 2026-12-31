@@ -748,8 +748,8 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
     **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart § The User's Own Edit`](/specs/methodology/working-files/steering-decision.md#the-users-own-edit) \
     **Leaves:** a file changed outside the steps' bound that no entry names, or a self-review's report leaving a user's edit unchecked \
     **Caught By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-changed-files`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-changed-files`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-changes-outside-steps`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-changes-outside-steps`
       - [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)
       - the user
 
@@ -1114,8 +1114,8 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
     **Leaves:** a change outside the steps' bound that no entry names \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-changed-files`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-changed-files`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-changes-outside-steps`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-changes-outside-steps`
 
   - **Failure:** a design sent back for an accepted tactical fix it owns \
     **Sections:**

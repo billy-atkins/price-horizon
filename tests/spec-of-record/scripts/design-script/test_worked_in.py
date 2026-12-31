@@ -154,7 +154,7 @@ def test_applying_design_citing_a_heading_its_apply_wrote_is_reported(fixtures, 
     assert "BROKEN" in out and "§ The Harbor" in out and "1 broken" in out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.passes
 @pytest.mark.parametrize("design, beside, marked", [
     pytest.param("ferry-design-applying-to-the-guide-and-the-tides", {}, None, marks=pytest.mark.reads("design-script-designs.md",
@@ -170,12 +170,12 @@ def test_applying_design_citing_a_heading_its_apply_wrote_is_reported(fixtures, 
 def test_files_changed_within_the_steps_bound_or_named_by_the_log_pass(fixtures, work, monkeypatch, capsys, design, beside, marked):
     root = committed(project(work, fixtures, {**GUIDE, design: DESIGN}))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md", **beside})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "== check-changed-files %s\n0 problems" % NAME in out and (marked is None or marked in out)
+    assert "== check-changes-outside-steps %s\n0 problems" % NAME in out and (marked is None or marked in out)
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -183,11 +183,11 @@ def test_files_changed_within_the_steps_bound_or_named_by_the_log_pass(fixtures,
 def test_file_changed_outside_the_steps_bound_that_no_entry_names_is_reported(fixtures, work, monkeypatch, capsys):
     root = committed(project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN}))
     project(work, fixtures, {"notes-citing-nothing": "docs/notes.md"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
     assert "docs/notes.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -197,23 +197,21 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
     root = committed(project(work, fixtures, {**GUIDE, "spring-tides-page": "docs/tides/spring.md",
                                               "ferry-design-applying-to-the-guide-and-the-tides": DESIGN}))
     project(work, fixtures, {"notes-citing-nothing": "docs/tides/spring.md"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
     assert "docs/tides/spring.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_changed_files_that_cannot_be_listed_fail_the_run(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
     monkeypatch.setattr(design_documents_changes, "git_changes", lambda: None)
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 2
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 2
     assert "no version control, so the files changed cannot be listed" in capsys.readouterr().err
 
 
-@pytest.mark.action("--check-changed-files")
-@pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_a_self_review_with_no_version_control_leaves_the_changed_files_check_out(fixtures, work, monkeypatch):
@@ -221,8 +219,8 @@ def test_a_self_review_with_no_version_control_leaves_the_changed_files_check_ou
     monkeypatch.chdir(root)
     monkeypatch.setattr(design_documents_changes, "git_changes", lambda: None)
     output = dd.self_review_output(root, root / DESIGN, fixtures["ferry-design-applying-to-the-guide-and-the-tides"])
-    assert "$ --check-work" in output and "$ --check-changed-files" not in output
-    assert "--check-changed-files not run: no version control" in output
+    assert "$ --check-work" in output and "$ --check-changes-outside-steps" not in output
+    assert "--check-changes-outside-steps not run: no version control" in output
 
 
 def steps_naming_two_files_of_a_folder(work, fixtures):
@@ -233,7 +231,7 @@ def steps_naming_two_files_of_a_folder(work, fixtures):
     return project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "notes-citing-nothing": "docs/notes.md"})
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -242,11 +240,11 @@ def steps_naming_two_files_of_a_folder(work, fixtures):
 @pytest.mark.reads("design-script-fares.md", "fares-fares")
 def test_each_file_of_a_folder_the_steps_name_is_within_their_bound(fixtures, work, monkeypatch, capsys):
     root = steps_naming_two_files_of_a_folder(work, fixtures)
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
-    assert "== check-changed-files %s\n0 problems" % NAME in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 0
+    assert "== check-changes-outside-steps %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--check-changes-outside-steps")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -256,7 +254,7 @@ def test_each_file_of_a_folder_the_steps_name_is_within_their_bound(fixtures, wo
 def test_a_file_beside_those_the_steps_name_is_outside_their_bound(fixtures, work, monkeypatch, capsys):
     root = steps_naming_two_files_of_a_folder(work, fixtures)
     project(work, fixtures, {"fares-crossing": "docs/fares.md"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
     out = capsys.readouterr().out
     assert "docs/fares.md\n  changed outside the steps' bound, and no entry of the log names it" in out
     assert "docs/guide.md" not in out and "docs/notes.md" not in out
@@ -511,7 +509,7 @@ def test_specs_bypass_leaves_the_code_audit_due(fixtures, work, monkeypatch, cap
     assert "the specs audit" not in output
 
 
-@pytest.mark.action("--show-refactor-and-refine-of-existing-specs")
+@pytest.mark.action("--show-cycle-line-changes")
 @pytest.mark.passes
 @pytest.mark.parametrize("then, now, counted, lines", [
     pytest.param("birds-spec", "birds-spec-repeating-the-heron", "1 repeated, 1 lost, 1 new",
@@ -533,13 +531,13 @@ def test_refactor_and_refine_shows_each_line_repeated_lost_and_new(fixtures, wor
     root = committed(project(work, fixtures, {then: "specs/birds.md"}))
     if now:
         project(work, fixtures, {now: "specs/birds.md"})
-    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, "HEAD") == 0
+    assert acted(monkeypatch, root, dd.show_cycle_line_changes, "HEAD") == 0
     out = capsys.readouterr().out
-    assert "== show-refactor-and-refine-of-existing-specs since HEAD" in out and counted in out
+    assert "== show-cycle-line-changes since HEAD" in out and counted in out
     assert all(line in out for line in lines) and "](/specs/birds.md" not in out
 
 
-@pytest.mark.action("--show-refactor-and-refine-of-existing-specs")
+@pytest.mark.action("--show-cycle-line-changes")
 @pytest.mark.reports
 @pytest.mark.parametrize("versioned, baseline, said", [
     (True, "no-such-commit", "no such commit: no-such-commit"),
@@ -550,7 +548,7 @@ def test_refactor_and_refine_refuses_what_it_cannot_read(fixtures, work, monkeyp
     root = project(work, fixtures, GUIDE)
     if versioned:
         committed(root)
-    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, baseline) == 2
+    assert acted(monkeypatch, root, dd.show_cycle_line_changes, baseline) == 2
     assert said in capsys.readouterr().err
 
 
@@ -992,3 +990,20 @@ def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(f
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
+
+
+@pytest.mark.action("--show-cycle-line-changes")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-pages.md", "birds-spec-carrying-links")
+def test_move_lists_ignored_plan_callers_without_counting_their_lines(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"birds-spec-carrying-links": "specs/birds.md"}))
+    (root / ".gitignore").write_text(".ai/plans/\n", encoding="utf-8")
+    path = root / DESIGN
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("See the old rule `specs/birds.md § The Heron`.\n", encoding="utf-8")
+    moves = [("specs/birds.md § The Heron", "specs/birds.md § The Egret")]
+    monkeypatch.chdir(root)
+    assert dd.show_cycle_line_changes("HEAD", moves) == 0
+    out = capsys.readouterr().out
+    assert "current " + DESIGN + ":1" in out
+    assert "0 repeated, 0 lost, 0 new" in out

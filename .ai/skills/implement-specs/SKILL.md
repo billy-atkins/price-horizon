@@ -39,7 +39,7 @@ A change to what governed code must do that no spec yet states goes to the specs
 
 ### Free the design before any other act on it
 
-Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design`. For a new design, copy `.ai/skills/implement-specs/references/design-document-form-template.md` into `.ai/plans/implement-specs/`. Its Scope is `code`, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. Freeing it first has the code designed against the specs it will carry out, not the specs it was first drafted from.
+Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design`. For a new design, name a file in `.ai/plans/implement-specs/`. `.ai/skills/implement-specs/references/design-document-form-template.md` illustrates the form. The design's Scope is `code`, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. Freeing it first has the code designed against the specs it will carry out, not the specs it was first drafted from.
 
 ### Record the work as it happens
 

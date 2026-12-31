@@ -5,13 +5,13 @@
 
 | File | Description |
 |---|---|
-| `parts-of-a-design-document.md` | The parts of a design document, their order, when each is required and what it holds. How the design names its records, how earlier reports identify a goal or step Objective after a name changes hands, and which files the design's references read. |
+| `parts-of-a-design-document.md` | The parts of a design document, their order, when each is required and what it holds. What the design keeps when its research folder is gone, how earlier reports identify a goal or step Objective after a rename, retirement or reuse of its name, and which files the design's references read. |
 | `standing-objective.md` | The Objective the canon keeps for every step of every design. |
 | `designs-version.md` | How the design script works out a design's version from its log, what raises each counter and where the design departs from Semantic Versioning. |
 | `scope-a-design-declares.md` | The scopes a design may declare, and what the one it declares bounds. |
 | `states-a-design-moves-through.md` | A design's states, what moves it between them, and what a send-back keeps, unresolved findings among it. |
 | `frame-part.md` | What a design frame's Scope Cases, Approach Principles and Frame Outcomes state, how each names its goals and what each leaves to the steps. How a reviewer judges a Frame Outcome before and after the apply. |
-| `assessed-area.md` | How the design script derives the frame's Assessed Areas from research verdicts by goal, and what evidence a step needs. Which searches and answers a Question Link carries across major versions and what remains to research. |
+| `assessed-area.md` | How the design identifies its research file. How the design script derives the frame's Assessed Areas from research verdicts by goal, and what evidence a step needs. Which searches and answers a Question Link carries across major versions and what remains to research. |
 | `design-documents-checks.md` | What the validation review checks of a frame and of a drafted plan, which research it reads, how it reads a changed decision convention, and the stamp it leaves. |
 | `spawning-a-change-of-its-own.md` | Which problems a design did not cause stand on its path, which route the builder recommends and how the user decides whether to take the work in, spawn a design or log a follow-up. What becomes of a problem left unfixed. |
 | `what-blocks-what.md` | What blocks a design, how far its work may go while blocked, how it is freed and when it is reassessed. When a finished design is archived, when the user is asked about archiving a brief and how a design written under the earlier dependency rules is read. |
