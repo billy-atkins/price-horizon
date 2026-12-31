@@ -4,6 +4,8 @@ import design_evidence
 from audit_set import audit_run, project, spec_text
 import audit_selection
 import design_documents
+import project_files
+import source_text
 from audit_set import (
     HOME, KEY, NEAP, PAIRS, READS, REPORT, RULE, SPRING, SUMMARY, answer, changed_since_a_commit, committed,
     keys, neaps_changed, started, tides,
@@ -90,6 +92,17 @@ def test_station_patterns_keep_excluded_files_out_of_snapshots(work, fixtures):
     root, _, kept, omitted = station_files(work, fixtures)
     assert not omitted.intersection(spec_text.FileTree.of_folder(root).store["files"])
     assert kept <= set(spec_text.FileTree.of_folder(root).store["files"])
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+@pytest.mark.reads(*STATION_READS)
+@pytest.mark.parametrize("tracked", [True, False], ids=["version-control", "none"])
+def test_a_file_the_stack_excludes_is_served_and_is_no_file_of_the_project(work, fixtures, monkeypatch, tracked):
+    root, _, kept, omitted = station_files(work, fixtures)
+    if not tracked:
+        monkeypatch.setattr(source_text, "file_inventory", lambda root: (None, None))
+    served, listed = project_files.project_paths(root)
+    assert omitted <= served and kept <= served & listed and not omitted & listed
 
 
 @pytest.mark.action("--pack-shares")

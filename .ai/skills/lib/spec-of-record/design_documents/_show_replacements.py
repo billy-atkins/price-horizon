@@ -27,8 +27,8 @@ def self_review_output(root, design, design_text):
     """-> the output of the design script's checks the self-review runs for its phase, under a Review Basis line while the
     proposal or the steps are reviewed. Before the apply they are --check-cited-headings, --check-scope and, once the
     steps are drafted and the design records Retired Phrases, --show-reach. At the apply they are --check-constructs on
-    each changed file holding a construct, --check-work, --check-retired-wording and, where version control lists the
-    files changed, --check-changed-files, a line saying so where none does. Stamping an applied self-review adds the
+    each changed file holding a construct, --check-work, --check-retired-wording and, where the files before the
+    design's changes were kept, --check-changed-files, a line saying so where they were not. Stamping an applied self-review adds the
     output of tests_run."""
     unlisted = False
     value = str(design)
@@ -37,13 +37,15 @@ def self_review_output(root, design, design_text):
         if design_evidence.review_stage(design_text) != "proposal" and design_evidence.retired_phrases(design_text):
             runs.append(("--show-reach", design_evidence.show_reach, value))
     else:
-        commit = design_evidence.last_commit(root)
-        changes = design_evidence.work_changes(root, commit)[0] if commit else {}
+        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # the applied checks run the same over a last commit and over the copy standing in for one
+        earlier = design_evidence.before(root, Path(design).resolve())
+        changes = design_evidence.changed_files(root, design_text, Path(design).resolve())
         text_of = spec_text.spec_texts(root)
         runs = [("--check-constructs", design_evidence.check_constructs, str(root / p)) for p in sorted(changes)
                 if p in text_of and any(constructs.declarations(spec_text.strip_fences(text_of[p]), spec_text.sections(text_of[p])))]
         runs += [("--check-work", design_check_work.check_work, value), ("--check-retired-wording", design_evidence.check_retired_wording, value)]
-        unlisted = design_evidence.git_changes() is None
+        unlisted = earlier is None
         if not unlisted:
             runs.append(("--check-changed-files", design_evidence.check_changed_files, value))
     out = io.StringIO()
@@ -55,7 +57,7 @@ def self_review_output(root, design, design_text):
             print("$ %s %s" % (flag, design_evidence.rel_to(arg, root)))
             print("exit %d\n" % run(arg))
         if unlisted:
-            print("--check-changed-files not run: no version control lists the files changed\n")
+            print("--check-changed-files not run: nothing kept the files before the design's changes\n")
     return out.getvalue()
 
 

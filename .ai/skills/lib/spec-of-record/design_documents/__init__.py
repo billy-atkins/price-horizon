@@ -28,7 +28,8 @@ from design_evidence import (
     citation_file, citation_miss, design_file, directly_assigned, evidence_fingerprint, input_folder,
     input_key, input_mark, keep_input, reaches, recovered, report, research_reports, search_reaches_area,
     standing_places, binding, content_hash, read_entries, stamped_entry_lines, destination_records,
-    valued_activities, draft_decision_table, draft_place_problems, held_text, keyed_edit, own_text_alone,
+    valued_activities, Earlier, before, drop, is_kept, keep_others, searches_earlier,
+    draft_decision_table, draft_place_problems, held_text, keyed_edit, own_text_alone,
     projected_definitions, require_fixture_file, snippet_lines, stand_whole_places, READS, covered_scopes,
     evidence_revision, independent_readings, instructions_reached, prescribed_readings, resting_on_nothing,
     revision_digest, revision_paths, scoped_evidence_sources, snapshot_revision, unique_evidence_fields,
@@ -105,7 +106,7 @@ from design_evidence import (
     declared_type, design_version, entry_version, major_start, major_starts, material, parse_version, raised,
     read_cause, set_names, starts_major, steer_changes, steer_type, version_text, versions, COMPARISONS,
     named_places, what_paths, LOG_RULE, design_folder, with_version, local_skill, show_authoring_skills,
-    REFACTOR_AND_REFINE_PATHS, git_change_paths, is_applying, kept_changes, refactor_and_refine_lines,
+    REFACTOR_AND_REFINE_PATHS, is_applying, kept_changes, refactor_and_refine_lines,
     repo_root, show_refactor_and_refine_of_existing_specs, uncommitted_changes, UndeclaredScope, check_scope,
     check_stack, cross_file_citations, declared_scopes, design_scope_of, folder_file, is_working_file,
     resolve, scope_list, within_bound,
@@ -172,7 +173,7 @@ from ._issues import (
 )
 from ._launches import activity_problems
 from ._lineage import lineage_problems
-from ._log import log_entry
+from ._log import keep_earlier, log_entry
 from ._migrations import draft_problems
 from ._questions import (
     activity_fields, check_cited_headings, check_design_form, check_scope_of_steps, design_problems,
@@ -195,6 +196,7 @@ from ._review_basis import (
 from ._review_launches import (
     Launches, corroborates_agreement, lapse_undecided, proposal_with_prior_sources, readiness,
 )
+from ._restore_files import restore_files
 from ._scope_holding_sub_scopes_alone import not_stated, scope_holding_sub_scopes_alone
 from ._settlement import (
     counted_reports, cover_problems, delivery_problems, earlier_report_problems, entry_report_problems,

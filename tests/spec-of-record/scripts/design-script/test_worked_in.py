@@ -7,7 +7,7 @@ import pytest
 
 from design_script_set import (DESIGN, NAME, REPORTS, TRIAGE, acted, audit_response, committed, design_documents as dd, git, held, project,
                                reader_run)
-import design_evidence._changes as design_documents_changes
+import design_evidence._earlier as design_documents_earlier
 import design_documents._stamped_digests as design_documents_stamped_digests
 import design_evidence._test_runtime as design_documents_test_runtime
 import spec_text
@@ -22,7 +22,7 @@ STATUS_COLUMNS = pytest.mark.parametrize("status", ["A ", " A", "R ", " R", "C "
 def test_both_status_columns_distinguish_renames_from_copies(status):
     new = "lib/new name.py"
     source = "lib/old name.py\0" if status.strip() in ("R", "C") else ""
-    changes = design_documents_changes._status_paths(f"{status} {new}\0{source} M lib/standing.py\0")
+    changes = design_documents_earlier._status_paths(f"{status} {new}\0{source} M lib/standing.py\0")
     expected = [(status, new)]
     if "R" in status:
         expected.append((status.replace("R", "D"), "lib/old name.py"))
@@ -202,27 +202,72 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
 
 
 @pytest.mark.action("--check-changed-files")
+@pytest.mark.passes
+def test_places_after_an_address_holding_a_backtick_are_read():
+    what = "`docs/guide.md § The Ferry`, `` docs/tides.md § Tides [Value: `high`] ``, `docs/notes.md`, `docs/new/`"
+    assert dd.what_paths(what) == ["docs/guide.md", "docs/tides.md", "docs/notes.md", "docs/new/"]
+
+
+@pytest.mark.action("--check-changed-files")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_changed_files_that_cannot_be_listed_fail_the_run(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
-    monkeypatch.setattr(design_documents_changes, "git_changes", lambda: None)
     assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 2
-    assert "no version control, so the files changed cannot be listed" in capsys.readouterr().err
+    assert "neither a last commit nor a copy, so the files changed cannot be listed" in capsys.readouterr().err
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+def test_a_self_review_with_no_earlier_files_kept_checks_the_files_the_steps_name(fixtures, work, monkeypatch):
+    root = project(work, fixtures, {"guide-holding-the-hours-table": "docs/guide.md", "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
+    monkeypatch.chdir(root)
+    output = dd.self_review_output(root, root / DESIGN, fixtures["ferry-design-applying-to-the-guide-and-the-tides"])
+    assert "$ --check-constructs docs/guide.md" in output and "$ --check-work" in output
+    assert "$ --check-changed-files" not in output
+    assert "--check-changed-files not run: nothing kept the files before the design's changes" in output
+
+
+@pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_a_self_review_with_no_version_control_leaves_the_changed_files_check_out(fixtures, work, monkeypatch):
-    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN})
-    monkeypatch.chdir(root)
-    monkeypatch.setattr(design_documents_changes, "git_changes", lambda: None)
-    output = dd.self_review_output(root, root / DESIGN, fixtures["ferry-design-applying-to-the-guide-and-the-tides"])
-    assert "$ --check-work" in output and "$ --check-changed-files" not in output
-    assert "--check-changed-files not run: no version control" in output
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page", "notes-citing-nothing")
+def test_a_stamp_with_no_earlier_files_kept_covers_the_designs_changes_alone(fixtures, work):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN,
+                                    "spring-tides-page": "docs/tides/spring.md", "notes-citing-nothing": "docs/notes.md"})
+    text = fixtures["ferry-design-applying-to-the-guide-and-the-tides"]
+    files = dd.report_stamp_files(root, text, "self-review", dd.log_entries(text), root / DESIGN)
+    assert {"docs/guide.md", "docs/tides/spring.md"} <= set(files) and "docs/notes.md" not in files
+
+
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page", "notes-citing-nothing", "notes-citing-the-ferry")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_files_added_changed_and_removed_are_told_alike_by_a_commit_and_by_the_copy(fixtures, work, monkeypatch, capsys, kept_by):
+    # data/ is outside the rules' scope, whose files the copy holds beside those in it
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN,
+                                    "notes-citing-nothing": "docs/notes.md", "spring-tides-page": "data/tides.txt"})
+    project(work, fixtures, {"notes-citing-nothing": "data/still.txt"})
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    (root / "docs/notes.md").unlink()
+    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "notes-citing-the-ferry": "docs/new.md"})
+    project(work, fixtures, {"notes-citing-nothing": "data/tides.txt"})
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    said = capsys.readouterr().out
+    named = {path for path in ("docs/notes.md", "docs/new.md", "data/tides.txt", "data/still.txt", "docs/guide.md")
+             if path + "\n  changed outside the steps' bound, and no entry of the log names it" in said}
+    assert named == {"docs/notes.md", "docs/new.md", "data/tides.txt"}
 
 
 def steps_naming_two_files_of_a_folder(work, fixtures):
@@ -529,28 +574,34 @@ def test_specs_bypass_leaves_the_code_audit_due(fixtures, work, monkeypatch, cap
          marks=[pytest.mark.reads("design-script-pages-changed.md", "birds-spec-carrying-links-its-egret-at-dusk"),
          pytest.mark.reads("design-script-pages.md", "birds-spec-carrying-links")]),
 ])
-def test_refactor_and_refine_shows_each_line_repeated_lost_and_new(fixtures, work, monkeypatch, capsys, then, now, counted, lines):
-    root = committed(project(work, fixtures, {then: "specs/birds.md"}))
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+def test_refactor_and_refine_shows_each_line_repeated_lost_and_new(fixtures, work, monkeypatch, capsys, then, now, counted, lines, kept_by):
+    root = project(work, fixtures, {then: "specs/birds.md", "ferry-design-applying": DESIGN})
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
     if now:
         project(work, fixtures, {now: "specs/birds.md"})
-    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, "HEAD") == 0
+    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "== show-refactor-and-refine-of-existing-specs since HEAD" in out and counted in out
+    since = {"commit": "the last commit", "copy": "the copy kept as the design first applied"}[kept_by]
+    assert "== show-refactor-and-refine-of-existing-specs %s, since %s" % (NAME, since) in out and counted in out
     assert all(line in out for line in lines) and "](/specs/birds.md" not in out
 
 
 @pytest.mark.action("--show-refactor-and-refine-of-existing-specs")
 @pytest.mark.reports
-@pytest.mark.parametrize("versioned, baseline, said", [
-    (True, "no-such-commit", "no such commit: no-such-commit"),
-    (False, "HEAD", "run it from the repository's root"),
+@pytest.mark.parametrize("design, said", [
+    ("no-such-design", "no design document: no-such-design"),
+    (DESIGN, "nothing kept the files before the design's changes"),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_refactor_and_refine_refuses_what_it_cannot_read(fixtures, work, monkeypatch, capsys, versioned, baseline, said):
-    root = project(work, fixtures, GUIDE)
-    if versioned:
-        committed(root)
-    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, baseline) == 2
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+def test_refactor_and_refine_refuses_what_it_cannot_read(fixtures, work, monkeypatch, capsys, design, said):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying": DESIGN})
+    assert acted(monkeypatch, root, dd.show_refactor_and_refine_of_existing_specs, design) == 2
     assert said in capsys.readouterr().err
 
 
@@ -563,6 +614,20 @@ def test_link_a_citation_lacks_is_written(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
     assert "1 files changed" in capsys.readouterr().out
     assert "[`docs/guide.md § The Ferry`](/docs/guide.md#the-ferry)" in (root / "docs/notes.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.action("--refresh-links")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-the-ferry")
+def test_without_version_control_a_citation_of_a_working_file_is_given_no_link(fixtures, work, monkeypatch):
+    working = ".ai/plans/briefs/guide.md"
+    root = project(work, fixtures, {"island-guide": working})
+    notes = fixtures["notes-citing-the-ferry"].replace("docs/guide.md", working)
+    assert working in notes
+    (root / "notes.md").write_text(notes, encoding="utf-8", newline="\n")
+    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
+    assert (root / "notes.md").read_text(encoding="utf-8") == notes
 
 
 def linking_under_version_control(work, fixtures, *tracked):

@@ -73,20 +73,22 @@ Each reference in a design names a heading its reader finds in the files the ref
 
 Every reading of a design's references reads the files this section gives, the design script's check of the headings a design refers to among them. None reports a heading that the design's own apply removed or retitled. Which files a reference reads is decided by its answers to the questions:
 - **The reference stands in.** The part of the design holding the reference.
-- **Refers to a working file?** Whether the file referred to is a working file, which no commit holds ([`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)).
+- **Refers to a working file?** Whether the file referred to is a working file. A working file is never committed ([`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)), and the kept copy leaves it out ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes)).
 - **An apply's writing stands?** Whether the design is applying, or changes a send-back kept stand in the project ([`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back)).
+- **Earlier files kept?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files to read.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The reference stands in, Refers to a working file?, An apply's writing stands? \
+**Conditions:** The reference stands in, Refers to a working file?, An apply's writing stands?, Earlier files kept? \
 **Input Values:**
   - The reference stands in: "a Draft's Place", "a Draft's Snippet", "any other part"
 
-| The reference stands in | Refers to a working file? | An apply's writing stands? | Reads |
-|---|---|---|---|
-| "a Draft's Place", "a Draft's Snippet" | - | - | the files [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`](/specs/methodology/working-files/design-plan-step.md#design-plan-step-draft) names for it |
-| "any other part" | true | - | the file as it stands |
-| "any other part" | false | false | the files as they stand |
-| "any other part" | false | true | the files as the last commit held them |
+| The reference stands in | Refers to a working file? | An apply's writing stands? | Earlier files kept? | Reads |
+|---|---|---|---|---|
+| "a Draft's Place", "a Draft's Snippet" | - | - | - | the files [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`](/specs/methodology/working-files/design-plan-step.md#design-plan-step-draft) names for it |
+| "any other part" | true | - | - | the file as it stands |
+| "any other part" | false | false | - | the files as they stand |
+| "any other part" | false | true | true | the files before the design's changes |
+| "any other part" | false | true | false | the files as they stand |
 
 ### Semantic Checks
 

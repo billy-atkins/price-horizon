@@ -16,7 +16,11 @@ def check_tests(value):
     A deleted file counts as changed. Return 1 on refusal, a failed check or an unpassed case, else 0."""
     root = design_evidence.repo_root()
     try:
-        source = design_evidence.selection_source(root, value, os.environ.get("SPEC_OF_RECORD_AUDIT_REPORT"))
+        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # without a last commit, the tests are selected by what changed since the copy
+        earlier = design_evidence.before(root)
+        source = design_evidence.selection_source(root, value, os.environ.get("SPEC_OF_RECORD_AUDIT_REPORT"),
+                                                  copy=earlier and earlier.folder and earlier.folder / design_evidence.KEPT_REVISION)
     except design_evidence.TestDecisionError as error:
         return design_evidence.report("check-tests, not run", [(design_stamped_digests.TEST_RUN_RULE, str(error))])
     if source == "assignment":
@@ -27,22 +31,20 @@ def check_tests(value):
         changed = set(design_evidence.revision_paths(root))
     else:
         changed = {p for p in design_evidence.uncommitted_changes(root) if not design_evidence.is_working_file(p)}
-    # each path given is decided before any test runs, a refused one named with its reason and no test run, so a run
-    # asked about what it cannot test never reads as a pass; a path the change deleted is a change
+    # each path given is decided before any test runs, so a run asked about what it cannot test never reads as a pass
     if value:
         changes, top = set(design_evidence.uncommitted_changes(root)), Path(root).resolve()
-        # a file of the project is a regular file standing under its root: a folder, or a file outside the project,
-        # names none, and a path the change deleted names a change
+        # a folder, or a file outside the project's root, names no file of the project
         in_project = lambda p: not Path(p).is_absolute() and (top / p).resolve().is_relative_to(top) and (top / p).is_file()
         refused = []
         reasons = {"refused as a working file": "it is a working file, which holds no script's file",
                    "refused as naming neither a file nor a change":
-                       "it names neither a file of the project nor a change against the last commit"}
+                       "it names neither a file of the project nor a change of the work"}
         for p in sorted(changed):
             try:
                 decision = design_evidence.test_decision("A Path Given to the Tests", "The Path", {
                     "A working file?": design_evidence.is_working_file(p), "A file of the project?": in_project(p),
-                    "A change against the last commit?": p in changes
+                    "A change of the work?": p in changes
                 }, (*reasons, "taken as a changed file"))
             except design_evidence.TestDecisionError as error:
                 return design_evidence.report("check-tests, not run", [(design_stamped_digests.TEST_RUN_RULE, str(error))])

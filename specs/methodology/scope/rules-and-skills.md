@@ -1432,7 +1432,7 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
     **Caught By:**
       - the user
 
-  - **Failure:** a sent-back design's kept changes read as the last commit \
+  - **Failure:** a sent-back design's kept changes read as the files before its changes \
     **Sections:**
       - [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back)
 

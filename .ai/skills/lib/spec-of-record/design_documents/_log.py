@@ -19,9 +19,20 @@ from . import _verification as design_verification
 from . import _with_entry as design_with_entry
 import spec_text
 import json
-import shutil
 import subprocess
 import sys
+
+
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+def keep_earlier(root, folder):
+    """Keep the copy at a design's first apply entry, and leave a copy already standing as it is: each file of the
+    project but the working files and what the stack excludes. The file naming the Revision is written last, so a copy
+    cut short is never read as one."""
+    if design_evidence.is_kept(folder):
+        return
+    design_evidence.drop(folder)
+    design_evidence.keep_others(root, folder)
+    audit_requests.keep_files(root, folder, design_evidence.evidence_revision(root))
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against
@@ -54,9 +65,9 @@ def log_entry(value):
     decisions, for an entry naming sub-scopes the canon's table of them, and for a refusal guarding the workflow what
     that refusal reads. It checks a check's report no further and runs no test. An `entered`, `plan-approval` or
     `apply` entry moves the design's Status to the state it records, in the same write, and a finished design keeps
-    its Status. Appending the `apply` entry in a project with no version control, it keeps in the design's folder a
-    copy of the files under review, which a targeted run reads its change against; -> 0, 1 where it is refused, 2 for
-    a usage error."""
+    its Status. Appending a design's first `apply` entry in a project with no last commit, it keeps in the design's
+    folder the copy of the project's files every check of the work reads its change against; -> 0, 1 where it is
+    refused, 2 for a usage error."""
     import audit_run
     if len(value) < 2:
         sys.stderr.write("--log-entry takes a design document, a kind and the kind's fields as FIELD=VALUE\n")
@@ -353,13 +364,12 @@ def log_entry(value):
             return design_evidence.report("log-entry, not logged", [(design.stem, "no matching destination write for " + decision)])
         receipt = design_evidence.design_folder(design.resolve()) / "scratch" / "placements" / (decision + ".json")
         design_evidence.save_attempt(receipt, [f"{kind}-{count}", work, execution["value"]])
-    # entering applying, where the project has no version control, the design script keeps a copy of the files
-    # under review in the design's folder, which a targeted run reads its change against and which goes as the design
-    # finishes. A refused entry leaves the copy that stands.
+    # at a design's first apply, where the project has no last commit, the design script keeps a copy of the project's
+    # files in the design's folder, which every check of the work reads its change against and which goes as the design
+    # is archived. A reapply after a send-back leaves it, and so does a refused entry.
     if kind == "apply" and design_evidence.last_commit(design_evidence.repo_root()) is None:
         root, copy = design_evidence.repo_root(), design_evidence.design_folder(design) / design_evidence.APPLYING_COPY
-        shutil.rmtree(copy, ignore_errors=True)
-        audit_requests.keep_files(root, copy, design_evidence.evidence_revision(root))
+        keep_earlier(root, copy)
     design_with_entry.write_design(design, raw, new)
     print("== log-entry\n" + block + "\n")
     return 0

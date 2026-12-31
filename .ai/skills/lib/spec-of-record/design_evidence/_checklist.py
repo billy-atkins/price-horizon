@@ -1,7 +1,7 @@
 """Checklist for design documents."""
 
 import constructs
-from . import _assignments as design_assignments
+from . import _earlier as design_earlier
 from . import _evidence as design_evidence
 from . import _text_units as design_text_units
 from . import _workstack as design_workstack
@@ -17,7 +17,9 @@ def kept_copy(root, revision):
     """-> the folder of the copy a code run, or the design script entering applying, kept of the files at
     `revision`, found under the working files' folder of reports; None where none is kept."""
     tmp = root / spec_text.SCRATCH_SPACE
-    for marker in sorted(tmp.rglob(design_assignments.KEPT_REVISION)) if tmp.is_dir() else []:
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # a design's copy, kept where the project has no last commit, is found as a code run's is
+    for marker in sorted(tmp.rglob(design_earlier.KEPT_REVISION)) if tmp.is_dir() else []:
         try:
             if marker.read_text(encoding="utf-8").strip() == revision:
                 return marker.parent
@@ -85,7 +87,7 @@ def changed_audit_files(root, commit, now):
 
 def revision_texts(root):
     """The current side of the comparison contains only material in the current revision."""
-    return {p: text_of_bytes(spec_text.audit_read((root / p).read_bytes)) for p in design_evidence.revision_paths(root)}
+    return {p: text_of_bytes(spec_text.audit_read((root / p).read_bytes)) for p in design_earlier.revision_paths(root)}
 
 
 def files_at(root, base, *, now=None):
@@ -97,7 +99,7 @@ def files_at(root, base, *, now=None):
         if design_evidence.snapshot_revision(kept) != base:
             raise ValueError("the saved comparison files changed")
         old = {f.relative_to(kept).as_posix(): text_of_bytes(spec_text.audit_read(f.read_bytes)) for f in kept.rglob("*")
-               if f.is_file() and f.name != design_assignments.KEPT_REVISION}
+               if f.is_file() and f.name != design_earlier.KEPT_REVISION}
         return {p: old.get(p) for p in sorted(set(old) | set(now)) if old.get(p) != now.get(p)}
     try:
         found = subprocess.run(["git", "rev-parse", "--verify", "-q", base + "^{commit}"], capture_output=True, text=True,

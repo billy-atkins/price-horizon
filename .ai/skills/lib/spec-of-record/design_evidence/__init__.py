@@ -6,17 +6,20 @@ from ._application_research_chosen import (
     modern_research, research_indexes, research_report, researched_areas,
 )
 from ._assignments import (
-    KEPT, KEPT_REVISION, checks_without_cases, code_checks_without_cases, collected_script_cases,
+    KEPT, checks_without_cases, code_checks_without_cases, collected_script_cases,
     covers_the_tests, impact_matches, owed_obligations, owed_script_comparisons, scoped_script_cases,
 )
 from ._canon_rule import canon_rule, report_parts, search_commits
 from ._canon_table_error import CanonTableError
 from ._carried_forward import carried_forward
 from ._changes import (
-    created_paths, git_changes, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
+    created_paths, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
     step_files, step_places, within_steps,
 )
-from ._check_changed_files import check_changed_files, check_retired_wording, scope_files, show_reach
+from ._check_changed_files import (
+    REFACTOR_AND_REFINE_PATHS, check_changed_files, check_retired_wording, scope_files, show_reach,
+    refactor_and_refine_lines, show_refactor_and_refine_of_existing_specs,
+)
 from ._checklist import (
     apply_origin, change_reading_checks, change_since, changed_audit_files, files_at, kept_copy, ranges,
     revision_texts, rewritten_units, rule_comparisons, start_inventory, targeted_code_readings, text_of_bytes,
@@ -28,13 +31,17 @@ from ._citation_file import (
 )
 from ._content_hash import binding, content_hash, read_entries, stamped_entry_lines
 from ._destination_records import destination_records, valued_activities
+from ._earlier import (
+    APPLYING_COPY, KEPT_REVISION, Earlier, before, drop, git_changes, is_kept, keep_others, last_commit,
+    revision_paths, searches_earlier,
+)
 from ._drafts import (
     draft_decision_table, draft_place_problems, held_text, keyed_edit, own_text_alone, projected_definitions,
     require_fixture_file, snippet_lines, stand_whole_places,
 )
 from ._evidence import (
     READS, covered_scopes, evidence_revision, independent_readings, instructions_reached,
-    prescribed_readings, resting_on_nothing, revision_digest, revision_paths, scoped_evidence_sources,
+    prescribed_readings, resting_on_nothing, revision_digest, scoped_evidence_sources,
     snapshot_revision, unique_evidence_fields,
 )
 from ._field_of import VERSIONED, field_of, records, records_read
@@ -58,7 +65,7 @@ from ._handback import (
     unmatched_cold_parts, with_report_stamp,
 )
 from ._historical_checks import (
-    WORK_MODULES, WORK_RUN, check_constructs, checks_over, last_commit, work_changes,
+    WORK_MODULES, WORK_RUN, check_constructs, checks_over, work_changes,
 )
 from ._judgments import (
     a_design, cause_key, frame_finding_places, frame_judgment_problems, goal_judgment_problems, holds_part,
@@ -100,7 +107,7 @@ from ._report_form import (
     layout_problems, settled_problems, triage_read, triaged_report,
 )
 from ._report_keys import (
-    APPLYING_COPY, AUDIT_CHOICE_HOME, AUDIT_KINDS, apply_begun, audit_choice, audit_choice_table,
+    AUDIT_CHOICE_HOME, AUDIT_KINDS, apply_begun, audit_choice, audit_choice_table, changed_files,
     choice_options, declared_design_changes, design_changes, design_files, design_sub_scopes, key_problems,
     left_out, line_places, required_sub_scopes, settled_list, step_lines,
 )
@@ -168,8 +175,7 @@ from ._what_paths import COMPARISONS, named_places, what_paths
 from ._with_version import LOG_RULE, design_folder, with_version
 from ._work_checks import local_skill, show_authoring_skills
 from ._workspace import (
-    REFACTOR_AND_REFINE_PATHS, git_change_paths, is_applying, kept_changes, refactor_and_refine_lines,
-    repo_root, show_refactor_and_refine_of_existing_specs, uncommitted_changes,
+    is_applying, kept_changes, repo_root, uncommitted_changes,
 )
 from ._workstack import (
     UndeclaredScope, check_scope, check_stack, cross_file_citations, declared_scopes, design_scope_of,

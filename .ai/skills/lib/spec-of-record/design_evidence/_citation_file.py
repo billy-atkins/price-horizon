@@ -23,9 +23,9 @@ import sys
 
 def citation_file(path, root, target, head, kept):
     """-> (file, note): the file a reference names, found in the files as they stand; while a send-back's or a
-    design reassessment's kept changes stand, head the last commit's tree and kept the paths they change, found in the files
-    at the last commit, a file they moved or removed among them, and a working file, which no commit holds, alone found
-    as it stands."""
+    design reassessment's kept changes stand, head the tree before the design's changes and kept the paths they change,
+    found in that tree, a file they moved or removed among them, and a working file, which the tree never holds, alone
+    found as it stands."""
     if head is None:
         return design_workstack.resolve(path, root, target)
     found, note = design_workstack.resolve(path, head, target)
@@ -34,7 +34,7 @@ def citation_file(path, root, target, head, kept):
     here, _ = design_workstack.resolve(path, root, target)
     if here is not None and here.relative_to(root).as_posix() not in kept:
         return here, ""
-    return None, "no such file at the last commit"
+    return None, "no such file before the design's changes"
 
 
 def citation_miss(target, found):

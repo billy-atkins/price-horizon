@@ -53,6 +53,25 @@ def test_reach_asks_for_exact_and_lists_no_line_holding_a_retired_phrase_s_words
 
 
 @pytest.mark.action("--show-reach")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes", "notes-citing-nothing")
+@pytest.mark.reads("design-script-searched.md", "ferry-design-drafted-retiring-the-north-quay")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_reach_reads_the_files_before_kept_changes_alike_from_a_commit_and_from_the_copy(fixtures, work, monkeypatch, capsys, kept_by):
+    root = searched(work, fixtures, "ferry-design-drafted-retiring-the-north-quay")
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    # the kept change took the phrase out of the notes, and the reach still lists it, with the line as it stood
+    (root / "docs/notes.md").write_text(fixtures["notes-citing-nothing"], encoding="utf-8", newline="\n")
+    assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "2 lines" in out and "A walker's notes: the north quay is slippery after rain." in out
+
+
+@pytest.mark.action("--show-reach")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
@@ -150,6 +169,18 @@ def test_retired_wording_reads_the_standing_file_and_the_file_created_under_a_di
     out = capsys.readouterr().out
     assert "docs/guide.md\n  line 5 holds north quay" in out and "docs/tides/spring.md\n  line 3 holds" in out
     assert "docs/notes.md" not in out and "2 problems" in out
+
+
+@tides_reads
+@pytest.mark.action("--check-retired-wording")
+@pytest.mark.reports
+def test_retired_wording_with_no_earlier_files_kept_reads_each_file_under_a_directory_a_step_names(fixtures, work, monkeypatch, capsys):
+    root = searched(work, fixtures, TIDES)
+    project(work, fixtures, {"walkers-notes": "docs/tides/spring.md"})
+    assert dd.before(root, root / DESIGN) is None
+    assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "docs/guide.md\n  line 5 holds" in out and "docs/tides/spring.md\n  line 3 holds" in out and "docs/notes.md" not in out
 
 
 @tides_reads

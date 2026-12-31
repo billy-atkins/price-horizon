@@ -29,7 +29,7 @@ def changed_since_stamp(root, design, design_text, entries):
     accepted = any(kind == "passes-choice" and fields.get("Choice") == "good enough" for kind, _, fields in entries[index + 1:])
     if accepted and not design_stamp_problems.stamp_problems(root, design_text, "self-review", entries[:index], path):
         return set()
-    files = {p for p in design_evidence.design_changes(root, design_text) if not design_evidence.is_working_file(p)} | {design_evidence.unit_file(u) for u in stamped}
+    files = {p for p in design_evidence.design_changes(root, design_text, design.resolve()) if not design_evidence.is_working_file(p)} | {design_evidence.unit_file(u) for u in stamped}
     current = {}
     for file in files:
         current.update({u: d for u, (d, _) in design_evidence.units_of(root, file).items()})
@@ -65,12 +65,11 @@ def prepare_assignment(value):
     reviews = design_stamped_digests.applied_self_reviews(design, entries)
     changed = changed_since_stamp(root, design, text, entries) if reviews else None
     previous = design_stamped_digests.stamped_units_of(reviews[-1][1].read_text(encoding="utf-8")) if changed is not None else None
-    owed = changed if changed is not None else {u for units in design_stamped_digests.touched_units(root, text).values() for u in units}
-    revision = {}
-    for path in sorted({design_evidence.unit_file(u) for u in owed}):
+    owed = changed if changed is not None else {u for units in design_stamped_digests.touched_units(root, text, design.resolve()).values() for u in units}
+    revision, scope = {}, sorted({design_evidence.unit_file(u) for u in owed})
+    for path in scope:
         here = {u: d for u, (d, _) in design_evidence.units_of(root, path).items()}
         revision.update({u: here.get(u) for u in owed if design_evidence.unit_file(u) == path})
-    scope = sorted({design_evidence.unit_file(u) for u in owed})
     judgments = design_evidence.independent_readings(root, scope, set(owed), previous=previous)
     if "Skill form" in judgments:
         _, comparisons, issue = design_evidence.scoped_script_cases(root, report_path.resolve(), scope)

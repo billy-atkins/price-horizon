@@ -17,7 +17,10 @@ def check_citations(proposal, root, kept=(), extra=""):
     if design_evidence.is_design(Path(proposal)):
         text = design_evidence.review_text(text)
     text += "\n" + extra
-    head = spec_text.CommitTree(root) if kept else None
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, a heading the kept changes removed resolves in the copy
+    earlier = design_evidence.before(root) if kept else None
+    head = earlier.tree if earlier else None
     seen, results = set(), []
     readings = draft_readings(text, root, head) if design_evidence.is_design(Path(proposal)) else []
     # a record reference's [...] selector names a record; only its section resolves here. A reference is read once for

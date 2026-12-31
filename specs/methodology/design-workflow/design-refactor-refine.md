@@ -52,7 +52,7 @@ No one working a design, the builder, a researcher or a reviewer, reads the comm
 - the log of commits to a file or a word;
 - what any such commit changed.
 
-Reading the design's own work, its changes against the last commit and its own reports, is open to every check that reads that work. Reading the files as one commit held them is no reading of the history, and is open to anyone. Reading the history is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches.
+Reading the design's own work, its changes against the files before them ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes)) and its own reports, is open to every check that reads that work. Reading the files as one commit held them is no reading of the history, and is open to anyone. Reading the history is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches.
 
 ### The Goals and the Frame
 
@@ -297,19 +297,34 @@ The builder chooses the places it knows to read by the reach of its zoom-out ([`
 
 The builder hands the research to a cold agent, as [`§ Design, Refactor, Refine § A Handed-off Judgment`](#a-handed-off-judgment) has a judgment handed off. It hands off only the questions the design's standing research leaves missing or uncertain. The cold agent is started with the research brief alone, as [`specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief`](/specs/methodology/design-workflow/cold-agent-briefs.md#a-research-brief) has its blanks filled.
 
-The script supplies the directly assigned places and goals in the handoff for the report's Reading. The cold agent runs the Searches. For each question, it follows [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research). Where the builder asked for a comparison, it records the effect of the change in a [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison). A question one of its comparisons raises at a place of its own share is the cold agent's to answer, in the same report. One at another share's place is left to that share. A question no comparison raised, for a goal its share was not assigned at that place, is told to the builder, who assigns it. For each first or fresh reading it gives a Read Assessment with the supporting passages and search facts under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
+The script supplies the directly assigned places and goals in the handoff for the report's Reading. The cold agent runs the Searches. For each question, it follows [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts § What a Change Reaches in the Research`](#what-a-change-reaches-in-the-research). Where the builder asked for a comparison, it records the effect of the change in a [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#change-comparison). [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Research § Who Answers a Question the Research Raises`](#who-answers-a-question-the-research-raises) says who answers a question the run raises. For each first or fresh reading it gives a Read Assessment with the supporting passages and search facts under [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict).
 
 The builder may point the cold agent at anything in the project: a folder, a file, a section, or a part a keyed instance holds. The cold agent reads files, and each of its verdicts is given on a file or a section it read. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) says which text a verdict is given on for each thing pointed at. So the cold agent reads a folder file by file and writes a Read Assessment for each file, never one for the folder, and it reads and judges an `index.md` as the file it is.
 
 Some of what the cold agent was pointed at may hold no text to read, as a folder or a file that is not there. Such a place owes no verdict of its own. A file or a section that can be read owes its verdicts, and a report lacking one is refused as it is handed back. As the report is handed back and as it is taken up, the design script also tells of each place pointed at that was not read, and of each file of a folder with no verdict, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-report-holding-read-assessments) has it told. So whoever relies on the research knows what it left unread.
 
-The cold agent uses only the search to locate text. It records each lookup as a Search in the report. A check can then run the lookup again or read it. A lookup made outside the search is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches. A file read whole is reading, not a lookup. The cold agent reads no working file its brief does not name.
+The cold agent uses only the search to locate text. It records each lookup as a Search in the report. A check can then run the lookup again or read it. A lookup made outside the search is a failure [`specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`](/specs/methodology/scope/rules-and-skills.md#skipped-steps) names, one the user catches. A file read whole is reading, not a lookup. The cold agent reads no working file its brief does not name, but for the copy [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) describes.
 
 The builder takes in a research report, and the design script's refusal of its research, as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The builder designs from the assessments, stating a step's Objectives from them. So the builder's context holds what bears on the design, and none of the text that does not.
 
 Each search is asked as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](#how-a-search-is-asked) has it.
 
 Whatever else the builder reads, the canon it applies, a review's report or a finding's evidence, is its own reading. It sets nothing.
+
+##### Who Answers a Question the Research Raises
+
+A question can arise while a cold agent makes its share of the research. Who answers it is decided by the answers to the questions:
+- **Raised by a comparison?** Whether one of the report's own comparisons raised it.
+- **At a place of the agent's share?** Whether the place it bears on lies in the cold agent's own share.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Raised by a comparison?, At a place of the agent's share?
+
+| Raised by a comparison? | At a place of the agent's share? | Who Answers |
+|---|---|---|
+| true | true | the cold agent, in the same report |
+| true | false | the cold agent of the share holding the place |
+| false | - | whom the builder assigns it to, once told of it |
 
 ##### The Search a Question Takes
 
@@ -427,28 +442,29 @@ The builder runs `--check-design-form` and `--check-design` itself. The report's
 - **The Work Read.** The work the self-review reads: the design's proposal or steps before its plan's approval, or applied work.
 - **Retired Phrases recorded?** Whether the design records Retired Phrases ([`specs/methodology/working-files/retired-phrase.md § Retired Phrase`](/specs/methodology/working-files/retired-phrase.md#retired-phrase)).
 - **Steps judged?** Whether the self-review judges the design's steps.
+- **Earlier files kept?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files to compare the applied work with. Without them no script can tell which files changed.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Order:** any \
 **Hit Policy:** Collect \
-**Conditions:** The Work Read, Retired Phrases recorded?, Steps judged? \
+**Conditions:** The Work Read, Retired Phrases recorded?, Steps judged?, Earlier files kept? \
 **Annotations:** Run For \
 **Input Values:**
   - The Work Read: "a design before its plan's approval", "applied work"
 
 **Why:** One self-review runs several checks. Written Unique, each row would list every check in one cell.
 
-| The Work Read | Retired Phrases recorded? | Steps judged? | The Check | Run For |
-|---|---|---|---|---|
-| "a design before its plan's approval" | - | - | `--check-design-form` | the form of each part of the design |
-| "a design before its plan's approval" | - | - | `--check-design` | the validation review's checks, before the validation itself ([`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)) |
-| "a design before its plan's approval" | - | - | `--check-cited-headings` | each reference the design makes |
-| "a design before its plan's approval" | - | - | `--check-scope` | each place a step's What names, against the design's Scope |
-| "a design before its plan's approval" | true | true | `--show-reach` | the reach of the wording the design retires |
-| "applied work" | - | - | `--check-constructs` | each construct a changed file holds |
-| "applied work" | - | - | `--check-work` | what the steps call for |
-| "applied work" | - | - | `--check-retired-wording` | wording the design retires that still stands |
-| "applied work" | - | - | `--check-changed-files` | any file changed that is none of the design's changes ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) |
+| The Work Read | Retired Phrases recorded? | Steps judged? | Earlier files kept? | The Check | Run For |
+|---|---|---|---|---|---|
+| "a design before its plan's approval" | - | - | - | `--check-design-form` | the form of each part of the design |
+| "a design before its plan's approval" | - | - | - | `--check-design` | the validation review's checks, before the validation itself ([`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)) |
+| "a design before its plan's approval" | - | - | - | `--check-cited-headings` | each reference the design makes |
+| "a design before its plan's approval" | - | - | - | `--check-scope` | each place a step's What names, against the design's Scope |
+| "a design before its plan's approval" | true | true | - | `--show-reach` | the reach of the wording the design retires |
+| "applied work" | - | - | - | `--check-constructs` | each construct a changed file holds |
+| "applied work" | - | - | - | `--check-work` | what the steps call for |
+| "applied work" | - | - | - | `--check-retired-wording` | wording the design retires that still stands |
+| "applied work" | - | - | true | `--check-changed-files` | any file changed that is none of the design's changes ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) |
 
 ##### When the Self-Review Is Made
 
@@ -678,7 +694,7 @@ During an apply the default specifications audit is Targeted. An independent spe
 
 What a run lists from its change is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has it. A check comparing a unit with the text it replaced reads that text from the change itself, so the run is given no design.
 
-Classify a breach in a targeted audit against the work being checked. During an apply that work includes every change since the last commit or the start of an unversioned apply, including fixes across runs. A unit the apply rewrote is any unit changed in that interval under [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](#a-unit). For independent verification use the changes since the identified base. The table asks these questions.
+Classify a breach in a targeted audit against the work being checked. During an apply that work includes every change since the files before the design's changes, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives them, including fixes across runs. A unit the apply rewrote is any unit changed in that interval under [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](#a-unit). For independent verification use the changes since the identified base. The table asks these questions.
 - **An audit of the specs?** Whether the run examines specifications.
 - **Caused by the work?** Whether the work caused the breach, wherever it stands.
 - **In a rewritten unit?** Whether the breach stands in a unit the work rewrote.
@@ -736,30 +752,27 @@ A change includes every intervening edit and repair since its base. A targeted a
 - **In an apply?** Whether the comparison belongs to a design's apply.
 - **An audit of the specs?** Whether the run examines the specifications.
 - **First targeted run?** Whether the run is the design's first targeted run of its audit.
-- **Under version control?** Whether the project's files are kept under version control.
 - **Snapshot available?** Whether the earlier audit preserved the state needed for comparison.
 - **Equivalent available?** Whether a known equivalent can supply the missing material.
 - **Recovery.** The user's choice when neither source establishes that state.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** In an apply?, An audit of the specs?, First targeted run?, Under version control?, Snapshot available?, Equivalent available?, Recovery \
+**Conditions:** In an apply?, An audit of the specs?, First targeted run?, Snapshot available?, Equivalent available?, Recovery \
 **Input Values:**
   - Recovery: "another known base", "current files", null
 
 **Why:** Each targeted specifications run lists the design's entire change. Readers receive only the judgments that still need answers. The commit check uses the same list. Code audits retain no answers by judgment. Each targeted code run therefore starts where the previous targeted run ended so that their intervals join without gaps or overlap.
 
-| In an apply? | An audit of the specs? | First targeted run? | Under version control? | Snapshot available? | Equivalent available? | Recovery | Change read against | Original comparison |
-|---|---|---|---|---|---|---|---|---|
-| true | true | - | true | - | - | - | the last commit | apply comparison |
-| true | true | - | false | - | - | - | the copy of the files under review the design script keeps as the design enters applying | apply comparison |
-| true | false | true | true | - | - | - | the last commit | apply comparison |
-| true | false | true | false | - | - | - | the copy of the files under review the design script keeps as the design enters applying | apply comparison |
-| true | false | false | - | - | - | - | the copy of the files the design's last targeted run of the code audit read, which that run kept beside its evidence | apply comparison |
-| false | - | - | - | true | - | - | the preserved snapshot | available |
-| false | - | - | - | false | true | - | the equivalent state | available |
-| false | - | - | - | false | false | "another known base" | the selected base | unresolved in the report |
-| false | - | - | - | false | false | "current files" | none, read current files | unresolved in the report |
-| false | - | - | - | false | false | null | none, await the user's choice | unresolved |
+| In an apply? | An audit of the specs? | First targeted run? | Snapshot available? | Equivalent available? | Recovery | Change read against | Original comparison |
+|---|---|---|---|---|---|---|---|
+| true | true | - | - | - | - | the files [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives | apply comparison |
+| true | false | true | - | - | - | the files [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives | apply comparison |
+| true | false | false | - | - | - | the copy of the files the design's last targeted run of the code audit read, which that run kept beside its evidence | apply comparison |
+| false | - | - | true | - | - | the preserved snapshot | available |
+| false | - | - | false | true | - | the equivalent state | available |
+| false | - | - | false | false | "another known base" | the selected base | unresolved in the report |
+| false | - | - | false | false | "current files" | none, read current files | unresolved in the report |
+| false | - | - | false | false | null | none, await the user's choice | unresolved |
 
 #### Audit Outcome
 
@@ -1075,26 +1088,30 @@ An apply can make an edit outside the steps' bound, in a file a step's What coul
 How an edit is made is decided by its answers to the questions:
 - **A fix of the applied work?** Whether the edit answers a finding over a design's applied work or the user's feedback on it, or puts right a passage the apply leaves false.
 - **Writes what the steps decide?** Whether the edit writes what the steps of an applying design decide, within the steps' bound. An edit unrelated to a design that happens to be applying answers false here, and to whether it is a fix of the applied work.
+- **Has to wait?** Whether the project has no version control, and the edit is unrelated to a design whose changes stand in the project's files.
 - **Of governed code?** Whether the edit changes governed code ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 - **A tactical fix?** Whether the edit is a tactical fix ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 - **Small and low in risk?** Whether the edit is small, narrow in scope and low in risk.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** A fix of the applied work?, Writes what the steps decide?, Of governed code?, A tactical fix?, Small and low in risk?
+**Conditions:** A fix of the applied work?, Writes what the steps decide?, Has to wait?, Of governed code?, A tactical fix?, Small and low in risk?
 
-| A fix of the applied work? | Writes what the steps decide? | Of governed code? | A tactical fix? | Small and low in risk? | The Edit |
-|---|---|---|---|---|---|
-| false | true | - | - | - | is made under the plan's approval, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has it |
-| false | false | true | - | - | takes the route [`specs/methodology/code.md § Changing Code § The Route of a Change`](/specs/methodology/code.md#the-route-of-a-change) gives it |
-| false | false | false | true | true | may be applied directly, once the user approves it, as [`§ Design, Refactor, Refine § Who Decides`](#who-decides) has the call made |
-| false | false | false | true | false | goes through this process |
-| false | false | false | false | - | goes through this process |
-| true | - | - | true | - | is made and approved as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it |
-| true | - | - | false | - | is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it. Where the edit answers the user's feedback, that feedback is a steer, by [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart) |
+| A fix of the applied work? | Writes what the steps decide? | Has to wait? | Of governed code? | A tactical fix? | Small and low in risk? | The Edit |
+|---|---|---|---|---|---|---|
+| false | true | - | - | - | - | is made under the plan's approval, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has it |
+| false | false | true | - | - | - | waits for that design's end, as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) has it |
+| false | false | false | true | - | - | takes the route [`specs/methodology/code.md § Changing Code § The Route of a Change`](/specs/methodology/code.md#the-route-of-a-change) gives it |
+| false | false | false | false | true | true | may be applied directly, once the user approves it, as [`§ Design, Refactor, Refine § Who Decides`](#who-decides) has the call made |
+| false | false | false | false | true | false | goes through this process |
+| false | false | false | false | false | - | goes through this process |
+| true | - | - | - | true | - | is made and approved as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it |
+| true | - | - | - | false | - | is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it. Where the edit answers the user's feedback, that feedback is a steer, by [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart) |
 
 ### A New Branch
 
 The builder proposes a new branch's name and what the branch starts from. The branch is created only once the user approves it. The user settles how work is split across branches. The split decides how the work is reviewed and merged.
+
+A project without version control has no branches, since only version control can hold a second line of work apart. The builder proposes none there, and each design applies in the project's own files.
 
 ### Who Decides
 
@@ -1299,22 +1316,22 @@ The scope a check runs over a design's work is decided by its answer to the ques
 
 | A script check? | Reads |
 |---|---|
-| true | the whole scope, as it stands and as it stood at the last commit |
+| true | the whole scope, as it stands and as it stood before the design's changes ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes)) |
 | false | the reach [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`](#the-zoom-out) gives from the check's work |
 
 ##### What a Reading's Work Is
 
 The work a semantic check over a design's work owes a reading of is decided by its answers to the questions:
 - **A pass?** Whether it is a pass of the builder's self-review, as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](#the-self-review) has a pass made, rather than the first self-review over the applied work, the post-apply review or another semantic check over the work.
-- **Version control?** Whether the project has version control, so a last commit stands to find what the apply wrote.
+- **Earlier files kept?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files to find what the apply wrote.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** A pass?, Version control?
+**Conditions:** A pass?, Earlier files kept?
 
-| A pass? | Version control? | Its Work |
+| A pass? | Earlier files kept? | Its Work |
 |---|---|---|
-| false | true | what the apply wrote, against the last commit |
-| false | false | the places the design's changes name, read as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) reads them with no version control |
+| false | true | what the apply wrote, against the files before the design's changes |
+| false | false | the places the design's changes name, read as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) reads them with no earlier files kept |
 | true | - | each unit changed since the last self-review read it, whoever changed it, as that reading's stamped report keeps what it read ([`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp)) |
 
 ##### A Unit
@@ -1490,17 +1507,17 @@ In an audit of the specs, each comparison is a judgment of its own: the changed 
 
 #### Whose a Finding Is
 
-A finding over applied work is the work's, the audit's or the user's. One test settles which, for a script check's finding and a semantic check's alike. A semantic check answers the test by reading its finding against the diff. The last commit holds the files as they stood before the apply. Where the project has no version control, the test reads the files the design changed as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has them read. It reads them against the builder's own account of what each held before the apply.
+A finding over applied work is the work's, the audit's or the user's. One test settles which, for a script check's finding and a semantic check's alike. A semantic check answers the test by reading its finding against the diff from the files before the design's changes, which [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives. Where that section gives none, the test reads the files the design changed as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has them read. It reads them against the builder's own account of what each held before the apply.
 
 A rule the apply changed may find a breach in text the apply carried over. The frame settles that breach, as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it settled. No Objective is a finding where an edit of the user's, kept by the user, leaves it unmet. What the test's questions ask:
 - **On a change of the user's?** Whether the breach lies in a change a `user-edit` entry logs ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)), a change of the user's own, rather than anywhere in that entry's places.
-- **Held by the last commit?** Whether the last commit, read by the rules as they stood in it, held the finding. It did not where the diff wrote a breach into new text, made text false that was true, or changed a rule that carried-over text now breaks.
+- **Held before the apply?** Whether the files before the design's changes, read by the rules as they stood in them, held the finding. It did not where the diff wrote a breach into new text, made text false that was true, or changed a rule that carried-over text now breaks.
 - **Rewritten by the apply?** Whether the breach stands in a unit the apply rewrote, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) tells such a unit. The apply then kept the breach there. The answer is the same whichever check, or whichever kind of audit, reports the breach.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** On a change of the user's?, Held by the last commit?, Rewritten by the apply?
+**Conditions:** On a change of the user's?, Held before the apply?, Rewritten by the apply?
 
-| On a change of the user's? | Held by the last commit? | Rewritten by the apply? | The Finding Is |
+| On a change of the user's? | Held before the apply? | Rewritten by the apply? | The Finding Is |
 |---|---|---|---|
 | true | - | - | the user's |
 | false | false | - | the work's |
@@ -1513,6 +1530,7 @@ Of the working files, the adversarial review, the post-apply review and a handed
 - the design the reviewer is given;
 - the reviewer's own report;
 - each report the design's log entries name ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry § The Report an Entry Names`](/specs/methodology/working-files/design-log-entry.md#the-report-an-entry-names));
+- the copy [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) describes, where it stands in for a last commit;
 - each diagnosis a `design-reassessment` entry names ([`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)).
 
 So another design document and the file of follow-ups ([`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up)) lie outside a review's reading. Keeping a design in sync with them is the builder's, checked by its self-review as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: linked work]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has it.

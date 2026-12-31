@@ -4,7 +4,7 @@ an audit's sub-scopes, and the research binding a design read together, each act
 fixtures."""
 import pytest
 
-from design_script_set import (CODE_RUN, DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, audit_response, design_documents as dd,
+from design_script_set import (CODE_RUN, DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, audit_response, committed, design_documents as dd,
                                ended_run, held, kept, project, request_audit)
 from dataclasses import replace
 import design_evidence
@@ -1204,6 +1204,55 @@ def design_input(root, target):
     report = {"records": {"Searches": searches, "Read Assessments": [{"Area": FERRY, "Verdicts": [verdict]}]}}
     basis, bodies = dd.research_inputs(design, design.read_text(encoding="utf-8"), [(RESEARCH, report)], {"root": root})
     return bodies[basis["files"][target][DESIGN]]
+
+
+@pytest.mark.action("--show-research")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched")
+@pytest.mark.parametrize("kept_by", ["commit", "copy"])
+def test_a_listed_file_that_is_no_text_is_no_input_while_changes_are_kept(fixtures, work, monkeypatch, kept_by):
+    root = researched(work, fixtures, "ferry-design-agreed-researched")
+    (root / "docs/pier.png").write_bytes(b"\x89PNG\xff\xfe")
+    if kept_by == "commit":
+        committed(root)
+    else:
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    (root / "docs/guide.md").write_text(fixtures["island-guide"] + "\nA later line.\n", encoding="utf-8", newline="\n")
+    monkeypatch.chdir(root)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    kept_ = dd.kept_changes(root, text)
+    assert kept_ == ["docs/guide.md"]
+    report = {"records": {"Searches": [{"Search": "ferry", "Kind": "terms", "Query": "ferry", "Places": "none"}], "Read Assessments": []}}
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([], None, None, False))
+    basis, _ = dd.research_inputs(root / DESIGN, text, [(RESEARCH, report)], {"root": root, "kept": True, "kept_paths": kept_})
+    assert "docs/guide.md" in basis["files"][dd.CURRENT_FILES] and "docs/pier.png" not in basis["files"][dd.CURRENT_FILES]
+
+
+@pytest.mark.action("--show-research")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched")
+@pytest.mark.parametrize("kept_by", ["commit", "copy", "none"])
+def test_a_search_of_the_committed_files_takes_its_inputs_from_a_commit_or_the_copy(fixtures, work, monkeypatch, kept_by):
+    root = researched(work, fixtures, "ferry-design-agreed-researched")
+    if kept_by == "commit":
+        committed(root)
+    elif kept_by == "copy":
+        dd.keep_earlier(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY)
+    (root / "docs/guide.md").write_text(fixtures["island-guide"] + "\nA later line.\n", encoding="utf-8", newline="\n")
+    monkeypatch.chdir(root)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    search = {"Search": "ferry", "Kind": "terms", "Query": "ferry", "Target": dd.COMMITTED_FILES, "Places": "none"}
+    report = {"records": {"Searches": [search], "Read Assessments": []}}
+    monkeypatch.setattr(design_evidence, "run_search", lambda s, ctx: ([], None, None, False))
+    if kept_by == "none":
+        with pytest.raises(ValueError, match="no last commit and no kept copy"):
+            dd.research_inputs(root / DESIGN, text, [(RESEARCH, report)], {"root": root})
+        return
+    basis, bodies = dd.research_inputs(root / DESIGN, text, [(RESEARCH, report)], {"root": root})
+    assert bodies[basis["files"][dd.COMMITTED_FILES + "@HEAD"]["docs/guide.md"]] == fixtures["island-guide"]
+    assert "A later line." in bodies[basis["files"][dd.CURRENT_FILES]["docs/guide.md"]]
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]

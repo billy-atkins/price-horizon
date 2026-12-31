@@ -325,6 +325,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --show-reach <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --check-retired-wording <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --check-changed-files <design-document>
+    python .ai/skills/design-specs/scripts/design-specs.py --restore-files <design-document> <file> ...
     python .ai/skills/design-specs/scripts/design-specs.py --check-work <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --check-tests [changed-file ...]
     python .ai/skills/design-specs/scripts/design-specs.py --show-test-coverage
@@ -336,7 +337,7 @@ The checks of `.ai/skills/design-specs/scripts/design-specs.py` are flags, as `s
     python .ai/skills/design-specs/scripts/design-specs.py --check-self-review <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --check-audits <design-document>
     python .ai/skills/design-specs/scripts/design-specs.py --refresh-links [root]
-    python .ai/skills/design-specs/scripts/design-specs.py --show-refactor-and-refine-of-existing-specs <baseline-commit>
+    python .ai/skills/design-specs/scripts/design-specs.py --show-refactor-and-refine-of-existing-specs <design-document>
 
 The script's `--help` lists its actions. It calls the shared package through `.ai/skills/lib/spec-of-record/design_documents/__init__.py`. `.ai/skills/implement-specs/` runs that code through its own entry script too. The script cannot tell you a design is right. It tells you the design holds together and refers to what is there, which is a cheaper thing to be wrong about.
 
@@ -400,7 +401,8 @@ A design written under the earlier dependency rules is read and brought to the f
 |---|---|---|
 | `--show-reach` | Lists each line holding a Phrase of the design's Retired Phrases, found and read as `specs/methodology/working-files/retired-phrase.md § Retired Phrase` has it, and marks each line outside the steps' bound. | |
 | `--check-retired-wording` | Lists each line within the steps' bound still holding a Phrase outside its Stays Right, with its Replacement, and fails where any stands. | |
-| `--check-changed-files` | Lists each changed file outside the steps' bound, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed` reads them. A `user-edit` entry marks a file as the user's edit. A `direct-edit` entry marks a file as a direct edit. Without version control it says it cannot list them. | |
+| `--check-changed-files` | Lists each changed file outside the steps' bound, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed` reads them. A `user-edit` entry marks a file as the user's edit. A `direct-edit` entry marks a file as a direct edit. Where `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes` gives no earlier files, it says it cannot list them. | |
+| `--restore-files` | In a project with no last commit, reverts each file named from the design's copy, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § Files Restored From the Copy` decides. | |
 | `--check-constructs` | Runs the construct checks on one Markdown file in scope as it stands, and never on a design, whose Drafts `--check-design` checks. It lists apart, as candidates, each construct whose completeness it cannot decide. | |
 | `--check-work` | Runs the script checks over the design's work, and reports them as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews` has it. For a canon change that excludes application research, it lists apart the findings `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration` has kept apart. | |
 | `--check-tests` | Runs tests selected by the named paths. With no paths, an audit assignment selects only its assigned cases. Otherwise `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline` selects the files. Read `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` before you write, change or run a test. For direct edits see `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`. | |
@@ -412,7 +414,7 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--show-audit-choice` | Shows the change base, the specifications readings and sub-scopes, and the earlier code report where available. Follow `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits` to settle and record the choice. | |
 | `--check-audits` | Reports outstanding requests, returns and obligations under `specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit`. | |
 | `--refresh-links` | Writes the link each reference carries in every file a person reads on GitHub, under the repository's root unless given another, as `specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link` has it. | |
-| `--show-refactor-and-refine-of-existing-specs` | Shows what a Refactor and Refine cycle changed since its baseline commit. Run it from the repository's root, with the cycle's changes applied. It lists each line of six words or more now repeated more often, each line held fewer times and each held more times, with the files holding it. It sets aside each reference's link, a heading's level and bare markup. | Shorter lines often repeat because they label the same fields. A reader judges what each loss or gain traces to. |
+| `--show-refactor-and-refine-of-existing-specs` | Shows what a Refactor and Refine cycle changed since it began, against the files `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes` gives. Run it with the cycle's changes applied. It lists each line of six words or more now repeated more often, each line held fewer times and each held more times, with the files holding it. It sets aside each reference's link, a heading's level and bare markup. | Shorter lines often repeat because they label the same fields. A reader judges what each loss or gain traces to. |
 
 **The checks `--check-design` makes.** The Decided By column says what the action reads for each check:
 
@@ -448,15 +450,7 @@ A design written under the earlier dependency rules is read and brought to the f
 
 ### Checks Run When Stamping a Self-Review
 
-The builder runs `--check-design-form` and `--check-design` separately under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks`. The stamping action supplies the following Script Output.
-
-**Reference Key:** Work \
-**Required:** Checks
-
-| Work | Checks |
-|---|---|
-| Proposal and steps | `--check-cited-headings` and `--check-scope`. When reviewing steps with Retired Phrases, also `--show-reach`. |
-| Applied work | `--check-constructs` for changed specs holding constructs, `--check-work` and `--check-retired-wording`. Include `--check-changed-files` where version control lists changes. Once the other checks pass, run the selected tests under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`. |
+`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review § The Self-Review's Script Checks` gives the checks the work read owes. The builder runs `--check-design-form` and `--check-design` itself. The stamping action runs the others and writes the Script Output. Once they pass over applied work, it runs the selected tests under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`.
 
 ### Citation Resolution
 

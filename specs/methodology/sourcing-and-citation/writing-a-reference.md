@@ -164,7 +164,7 @@ What [`§ Writing a Reference`](#writing-a-reference) has as no Spec of Record a
 
 Whether a reference carries a link, and what the link reaches, is decided by the facts:
 - **Do links belong here?** `true` in `README.md`, in the files under [`docs/`](/docs) and in every spec but [`specs/AGENTS.md`](/specs/AGENTS.md), outside a fenced block, outside front matter and outside a heading.
-- **Does version control track the target?** `true` for a file GitHub serves.
+- **Does GitHub serve the target?** `true` for a file version control tracks. In a project without version control, `true` for every file but a working file ([`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)), since a working file would be kept out of version control.
 - **The reference.** What it is, as the values list it.
 
 What each value of the reference is:
@@ -174,12 +174,12 @@ What each value of the reference is:
 - "a whole file or a directory", for a whole file, named by its path from the project root, or a directory that is no document, as a skill's folder is.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Do links belong here?, Does version control track the target?, The reference \
+**Conditions:** Do links belong here?, Does GitHub serve the target?, The reference \
 **Annotations:** Why \
 **Input Values:**
   - The reference: "a section in another file", "a section in the same file", "a part", "a whole file or a directory", "a field's value"
 
-| Do links belong here? | Does version control track the target? | The reference | Link Target | Why |
+| Do links belong here? | Does GitHub serve the target? | The reference | Link Target | Why |
 |---|---|---|---|---|
 | false | - | - | no link | agents read the skills and each `AGENTS.md` |
 | true | false | - | no link | GitHub serves only a file version control tracks |

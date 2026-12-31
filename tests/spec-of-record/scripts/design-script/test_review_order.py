@@ -301,6 +301,23 @@ def test_a_unit_edited_during_a_pass_keeps_its_earlier_digest(fixtures, work, mo
     assert kept[lighthouse] == before[lighthouse] != now(root)[lighthouse]
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--prepare-assignment", "--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--prepare-assignment", "--stamp-settled-report", "applied-evidence-holds-its-units")
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+def test_a_unit_deleted_during_a_pass_keeps_its_earlier_digest(fixtures, work, monkeypatch):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    lighthouse, before = guide_unit(root, "The Lighthouse"), now(root)
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    assert acted(monkeypatch, root, dd.prepare_assignment, [PASS]) == 0
+    standing = (root / GUIDE).read_text(encoding="utf-8")
+    (root / GUIDE).write_text(standing[:standing.index("## The Lighthouse")], encoding="utf-8", newline="\n")
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    kept = dd.stamped_digests(root, root / DESIGN, text, dd.log_entries(text), root / PASS)
+    assert lighthouse not in now(root) and kept[lighthouse] == before[lighthouse]
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 @pytest.mark.action("--check-self-review", "--stamp-settled-report", "--log-entry")

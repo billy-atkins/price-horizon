@@ -1,8 +1,8 @@
 """Suites for design documents."""
 
 import constructs
+from . import _earlier as design_earlier
 from . import _application_research_chosen as design_application_research_chosen
-from . import _historical_checks as design_historical_checks
 from . import _report_fields as design_report_fields
 from . import _workstack as design_workstack
 from pathlib import Path
@@ -46,11 +46,13 @@ def sweep_includes(root, design_text):
 
 
 def covering_files(root):
-    """-> the operative files a design's research is asked to have searched: those the last commit holds, or those
-    standing where the project is under no version control or holds no commit yet. No search is run and no index
-    opened."""
+    """-> the operative files a design's research is asked to have searched: those the last commit holds, those the
+    copy holds where a project with no last commit keeps one, or those standing where neither is held. No search is run
+    and no index opened."""
     import search
-    return search.operative_files(root, committed=design_historical_checks.last_commit(root) is not None)
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the copy says which files stood before the apply
+    return search.operative_files(root, committed=design_earlier.before(root) is not None)
 AUTHORING_HOME = "specs/methodology/skills/authoring-a-skill.md"
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
