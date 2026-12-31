@@ -1,5 +1,6 @@
 """Entries for design documents."""
 
+import datetime
 import audit_requests
 import design_evidence
 import constructs
@@ -112,7 +113,12 @@ def check_log(body, finished=False):
         seen[kind] = seen.get(kind, 0) + 1
         if int(m.group(2)) != seen[kind]:
             problems.append("log entry %s is not counted in order, it is %s-%d" % (entry, kind, seen[kind]))
-        if not design_evidence.TIMESTAMP.match(stamp_):
+        try:
+            datetime.datetime.strptime(stamp_, "%Y-%m-%dT%H:%M:%SZ")
+            valid_time = design_evidence.TIMESTAMP.fullmatch(stamp_)
+        except ValueError:
+            valid_time = False
+        if not valid_time:
             problems.append("log entry %s's Timestamp is not a UTC time as a stamp writes one: %s" % (entry, stamp_))
         elif stamp_ < last:
             problems.append("log entry %s's Timestamp is earlier than the one before it: %s" % (entry, stamp_))

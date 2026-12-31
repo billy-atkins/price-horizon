@@ -2281,7 +2281,7 @@
       ```
 
   - **Fixture:** ferry-design-reviewed-while-naming-an-unfinished-design \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps drafted, its Depends On Designs naming quay-rebuilt, and a log of four entries: entered, goals-agreed, plan-change and an adversarial-review \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps drafted, its Depends On Designs naming quay-rebuilt, and a log of four entries: entered, goals-agreed, plan-change and an independent-review \
     **Snippet:**
 
       ```markdown
@@ -2378,7 +2378,7 @@
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 1.0.1 \
           **Model:** a model \

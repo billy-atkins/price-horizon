@@ -12,7 +12,7 @@ import design_documents._tests_run as design_documents_tests_run
 import spec_text
 
 SELF, SECOND = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
-ROUND = REPORTS + "/adversarial-review/1.md"
+ROUND = REPORTS + "/independent-review/1.md"
 REGISTRY = "specs/methodology/skills/registered-skills.md"
 ENTRY = [DESIGN, "self-review", "Model=a model", "Effort=medium"]
 FERRY, LIGHTHOUSE = "`docs/guide.md § The Ferry`", "`docs/guide.md § The Lighthouse`"
@@ -119,6 +119,8 @@ def test_self_review_entry_keeps_the_stamped_digest(fixtures, work, monkeypatch,
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
     assert "- **Entry:** self-review-1" in capsys.readouterr().out
     fields = dd.log_entries(spec_text.read(root / DESIGN))[-1][2]
+    assert dd.activity_data(fields)["subject"] == "self-review-1"
+    assert "Review Basis: " + fields[dd.BASIS] in verified[-1].splitlines()
     assert fields["Report Digests"] == dd.report_digests(verified)
     assert fields["Report Digests"] != dd.report_digests([verified[-1] + "replaced"])
 
@@ -578,11 +580,11 @@ def test_absent_steps_cannot_stop_a_proposal_at_structure(fixtures, work, monkey
 
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.parametrize("case", ["post", "stale", "proposal", "incomplete", "complete"])
+@pytest.mark.parametrize("case", ["post", "stale", "proposal", "incomplete", "complete", "later reading"])
 def test_local_diagnosis_still_needs_an_answer(case):
     local = (dd.DESIGN_REASSESSMENT, 1, {"Reach": "within agreement", "Diagnosis": "first.md"})
     def round_entries(n, stage):
-        name = "adversarial-review-" + str(n)
+        name = "independent-review-" + str(n)
         launch = dict(dd.activity_fields(name, ["self-review-" + str(n), "digest"]))
         launch.update({"Entry": "review-started-" + str(n), dd.BASIS: stage + ":digest"})
         return [("review-started", n, launch), (dd.REVIEWS[0], n, {"Entry": name, "Led To": "changing"})]
@@ -597,8 +599,9 @@ def test_local_diagnosis_still_needs_an_answer(case):
                                      Entry="self-review-2", **{dd.BASIS: "steps:digest"}))
     steps = proposal + [reading] + round_entries(2, "steps")
     entries = {"post": [local] + history, "stale": stale, "proposal": proposal,
-               "incomplete": steps, "complete": steps}[case]
-    expected = [] if case == "complete" else ["first.md"]
+               "incomplete": steps, "complete": steps,
+               "later reading": steps[:-1] + [("self-review", 3, {"Entry": "self-review-3"})] + steps[-1:]}[case]
+    expected = [] if case in ("complete", "later reading") else ["first.md"]
     assert dd.diagnoses_due(entries, len(entries), lambda e: case != "incomplete") == expected
 
 
@@ -614,7 +617,7 @@ def test_diagnosis_withdraws_the_prior_reading():
 def test_answer_identifies_its_source(mislinked):
     first, second = ("first.md", "warning"), ("second.md", "warning")
     design = ".ai/plans/design-specs/ferry-times-in-the-guide.md"
-    sources = [("adversarial-review-1", [first]), ("adversarial-review-2", [second])]
+    sources = [("independent-review-1", [first]), ("independent-review-2", [second])]
     def check(entry, result):
         return {"Kind": "applied issue", "Check": entry + "--1", "Result": result,
                 "Places Checked": dd.cite((design, "Design Log Entries", "Entry: " + entry))}
@@ -694,12 +697,10 @@ def test_apply_state_is_a_whole_value(logged, state, reason):
 @pytest.mark.parametrize("sequence, error", [
     ("sae", None), ("sea", None), ("ase", "missing applied issue"),
     ("ae", "unmatched reading"), ("sare", "unmatched reading"),
-    ("ac", "unresolved applied issues"), ("ca", None),
 ])
 def test_pass_boundary_is_its_logged_start(sequence, error):
     events = {"s": ("applied-reading", "applied-reading-1", "self-review-4", []),
-              "c": ("approval", "result-reviewed-1", None, []),
-              "a": ("settlement", ("adversarial-review-2", [("r.md", "warning")]), None, []),
+              "a": ("settlement", ("independent-review-2", [("r.md", "warning")]), None, []),
               "r": ("applied-reading", "applied-reading-2", "self-review-4", []),
               "e": ("self-review", ("self-review-4", []), "applied-reading-1", [])}
     history = [events[k] for k in sequence]
@@ -708,6 +709,15 @@ def test_pass_boundary_is_its_logged_start(sequence, error):
             dd.replay_apply(set(), "apply", history, DESIGN, [])
     else:
         assert dd.replay_apply(set(), "apply", history, DESIGN, []) == {("r.md", "warning")}
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def test_approval_requires_earlier_issues_to_be_resolved():
+    issue = ("settlement", ("independent-review-2", [("r.md", "warning")]), None, [])
+    approval = ("approval", "result-reviewed-1", None, [])
+    with pytest.raises(ValueError, match="unresolved applied issues"):
+        dd.replay_apply(set(), "apply", [issue, approval], DESIGN, [])
+    assert dd.replay_apply(set(), "apply", [approval, issue], DESIGN, []) == {("r.md", "warning")}
 
 
 # The expected bytes use LF regardless of the line endings supplied.

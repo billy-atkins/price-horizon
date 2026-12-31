@@ -123,19 +123,26 @@ def test_index_rows_shown_are_those_the_designs_changes_reach(fixtures, work, mo
 
 
 @pytest.mark.action("--show-phase")
+@pytest.mark.reports
+def test_show_phase_reports_a_missing_design(work, monkeypatch, capsys):
+    assert acted(monkeypatch, work, dd.show_phase, DESIGN) == 2
+    assert "no design document: " + DESIGN in capsys.readouterr().err
+
+
+@pytest.mark.action("--show-phase")
 @pytest.mark.parametrize("design, said", [
     pytest.param("ferry-design-drafted", ("0 Misses in the phase's record",), marks=[pytest.mark.passes,
                  pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]),
     pytest.param("ferry-design-drafted-after-its-first-round",
-                 (REPORTS + "/adversarial-review/1.md: 2 Misses", "2 Misses in the phase's record"), marks=[pytest.mark.reports,
+                 (REPORTS + "/independent-review/1.md: 2 Misses", "2 Misses in the phase's record"), marks=[pytest.mark.passes,
                  pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round")]),
 ])
 @pytest.mark.reads("design-script-settled.md", "review-holding-misses-for-the-judgments-cause")
 def test_misses_of_the_phases_record_are_counted(fixtures, work, monkeypatch, capsys, design, said):
-    root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/adversarial-review/1.md"})
+    root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/independent-review/1.md"})
     assert acted(monkeypatch, root, dd.show_phase, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "the adversarial-review's phase" in out and all(line in out for line in said) and "passes in a row" not in out
+    assert "the independent-review's phase" in out and all(line in out for line in said) and "passes in a row" not in out
 
 
 @pytest.mark.action("--show-open-questions")

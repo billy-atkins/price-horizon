@@ -1715,7 +1715,7 @@
       ```
 
   - **Fixture:** self-review-working-the-rounds-case \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season and its Finding \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first independent review's Cause times-by-season and its Finding \
     **Snippet:**
 
       ```markdown
@@ -1787,8 +1787,8 @@
         - **Check:** round-worked \
           **Kind:** worked case \
           **Places Checked:**
-            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
-            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]`
+            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]`
+            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]`
 
           **Result:** A single last crossing put winter visitors on a cancelled sailing. The guide now gives the first and last sailing for each season. At the winter cutoff the visitor takes the earlier boat, while the summer visitor still sees the later one.
 
@@ -1799,7 +1799,7 @@
       ```
 
   - **Fixture:** self-review-working-the-rounds-case-reading-no-guide \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design alone, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season and its Finding \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design alone, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first independent review's Cause times-by-season and its Finding \
     **Snippet:**
 
       ```markdown
@@ -1870,8 +1870,8 @@
         - **Check:** round-worked \
           **Kind:** worked case \
           **Places Checked:**
-            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
-            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]`
+            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]`
+            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]`
 
           **Result:** The seasonal rule already sets winter at 16:05 and summer at 18:00. I corrected the transposed winter time of 16:50. The summer departure stays at 18:00.
 
@@ -1882,7 +1882,7 @@
       ```
 
   - **Fixture:** self-review-working-the-rounds-cause-alone \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first adversarial review's Cause times-by-season alone \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and four Builder Checks: of steers against the user's messages, of linked work and of the purpose's re-evaluation, and a worked case of the first independent review's Cause times-by-season alone \
     **Snippet:**
 
       ```markdown
@@ -1954,7 +1954,7 @@
         - **Check:** round-worked \
           **Kind:** worked case \
           **Places Checked:**
-            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
+            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]`
 
           **Result:** Moving the last boat to 16:05 all year fixes the winter example but hides the summer sailing at 18:00. A single cutoff still gives the wrong answer for one season.
 

@@ -685,7 +685,7 @@ def test_a_rename_cut_short_leaves_the_design_as_it_stood(fixtures, work, monkey
         pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-handed-to-a-follow-up")]),
     pytest.param("ferry-scope-item-citing-its-own-steer-by-path", [], marks=[
         pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-citing-its-own-steer-by-path")]),
-    pytest.param("ferry-scope-item-citing-a-report", ["names the working file %s/adversarial-review/1.md, to which no work goes" % REPORTS],
+    pytest.param("ferry-scope-item-citing-a-report", ["names the working file %s/independent-review/1.md, to which no work goes" % REPORTS],
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-citing-a-report")]),
     pytest.param("ferry-scope-item-naming-two-designs", ["where its work goes to one"], marks=[
         pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-naming-two-designs")]),
@@ -870,10 +870,10 @@ def test_design_in_no_plans_folder_is_not_stamped_and_not_written(fixtures, work
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-taken-up.md", "review-taken-up-justified-by-a-goal-named-later")]),
 ])
 def test_settlement_names_its_goals_as_the_design_did_at_its_own_log_position(fixtures, key, refused):
-    text, _ = dd.with_entry(fixtures["ferry-design-with-renamed-timetable"], "adversarial-review", [], read_version=(1, 0, 0))
+    text, _ = dd.with_entry(fixtures["ferry-design-with-renamed-timetable"], "independent-review", [], read_version=(1, 0, 0))
     text, _ = dd.with_entry(text, "plan-change", [])
     ctx = {"rule": lambda name: name, "design_text": text, "entries": dd.log_entries(text),
-           "entry": "adversarial-review-1", "report_rel": "review.md", "kind": "adversarial-review"}
+           "entry": "independent-review-1", "report_rel": "review.md", "kind": "independent-review"}
     problems = [message for _, message in dd.justified_problems(dd.read_report(fixtures[key]), ctx)]
     assert any("Justifying Goals name" in message for message in problems) == refused
 
@@ -1644,7 +1644,7 @@ def test_revision_uses_the_initial_bytes(work, fixtures, monkeypatch, capsys):
 @pytest.mark.reports
 def test_new_report_refuses_a_changed_assigning_design(work, fixtures, monkeypatch, capsys):
     root = a_design(work, fixtures, "ferry-design-drafted")
-    target = REPORTS + "/adversarial-review/1.md"
+    target = REPORTS + "/independent-review/1.md"
     request = root / "review.json"
     parts = {"Title": {"Stopped At": "the structure"}, "Reading": {"Reviewer Readings": "none"}}
     assert acted(monkeypatch, root, dd.show_report_inputs, target) == 0
@@ -1662,7 +1662,7 @@ def test_new_report_refuses_a_changed_assigning_design(work, fixtures, monkeypat
 @pytest.mark.passes
 def test_new_report_preserves_the_reviewers_reading(work, fixtures, monkeypatch, capsys):
     root = a_design(work, fixtures, "ferry-design-drafted")
-    target = REPORTS + "/adversarial-review/1.md"
+    target = REPORTS + "/independent-review/1.md"
     request = root / "review.json"
     parts = {"Title": {"Stopped At": "the structure"}, "Reading": {"Reviewer Readings": "none"}}
     assert acted(monkeypatch, root, dd.show_report_inputs, target) == 0
@@ -1671,7 +1671,7 @@ def test_new_report_preserves_the_reviewers_reading(work, fixtures, monkeypatch,
     assert acted(monkeypatch, root, dd.write_revision, [DESIGN, request]) == 0
     raw = (root / target).read_bytes()
     text = raw.decode("utf-8")
-    assert "**Entry:** adversarial-review-1" in text and "**Stopped At:** the structure" in text
+    assert "**Entry:** independent-review-1" in text and "**Stopped At:** the structure" in text
     assert text.index("## Reading") < text.index("**Design Version:** 1.0.1")
     assert "**Reviewer Readings:** none" in text
 
@@ -1682,7 +1682,7 @@ def test_new_report_preserves_the_reviewers_reading(work, fixtures, monkeypatch,
 @pytest.mark.reports
 def test_settlement_cannot_replace_a_protected_report_part(work, fixtures, monkeypatch, capsys):
     root = a_design(work, fixtures, "ferry-design-drafted")
-    target = REPORTS + "/adversarial-review/1.md"
+    target = REPORTS + "/independent-review/1.md"
     request = root / "review.json"
     parts = {"Title": {"Stopped At": "the structure"}, "Reading": {"Reviewer Readings": "none"}}
     assert acted(monkeypatch, root, dd.show_report_inputs, target) == 0
@@ -1704,10 +1704,10 @@ def test_settlement_cannot_replace_a_protected_report_part(work, fixtures, monke
 @pytest.mark.passes
 def test_report_inputs_identify_the_assigning_design(work, fixtures, monkeypatch, capsys):
     root = a_design(work, fixtures, "ferry-design-drafted")
-    path = REPORTS + "/adversarial-review/99.md"
+    path = REPORTS + "/independent-review/99.md"
     assert acted(monkeypatch, root, dd.show_report_inputs, path) == 0
     result = json.loads(capsys.readouterr().out)
-    assert result["Design"] == NAME and result["Entry"] == "adversarial-review-99"
+    assert result["Design"] == NAME and result["Entry"] == "independent-review-99"
     assert "Earlier Reports" not in result
 
 

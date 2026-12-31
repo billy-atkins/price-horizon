@@ -2,14 +2,14 @@
 
 **Records:**
   - **Fixture:** review-taken-up-and-settled \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -63,7 +63,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
@@ -116,14 +116,14 @@
       ```
 
   - **Fixture:** review-taken-up-and-settled-reading-a-section-the-guide-lacks \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled, its Settling Reads naming the guide's section The Ferry and a section The Winter Timetable \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up and settled, its Settling Reads naming the guide's section The Ferry and a section The Winter Timetable \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -162,7 +162,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -215,14 +215,14 @@
       ```
 
   - **Fixture:** review-taken-up-and-stamped \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, its one Miss winter-hours-not-read at the guide's section The Ferry, and a Settlement keeping the finding on the builder's authority, its Settlement's Validated a stamp current with its text \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, its one Miss winter-hours-not-read at the guide's section The Ferry, and a Settlement keeping the finding on the builder's authority, its Settlement's Validated a stamp current with its text \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -261,7 +261,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -314,7 +314,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-after-its-first-round \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of four entries: entered, goals-agreed, plan-change and an adversarial-review counting one implementation flaw and holding no Settled Judgments \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of four entries: entered, goals-agreed, plan-change and an independent-review counting one implementation flaw and holding no Settled Judgments \
     **Snippet:**
 
       ```markdown
@@ -411,7 +411,7 @@
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-11-25T21:41:45Z \
           **Design Version:** 1.0.1 \
           **Model:** a model \
@@ -428,14 +428,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-finding-dropped \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Causes section, and a Settlement dropping the finding, giving its reason and naming no Cause \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Causes section, and a Settlement dropping the finding, giving its reason and naming no Cause \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -474,7 +474,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -504,14 +504,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-rationale-changed \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; the Rationale of its Finding changed since the take-up to say a visitor in winter is left on the quay \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; the Rationale of its Finding changed since the take-up to say a visitor in winter is left on the quay \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -550,7 +550,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
 
@@ -602,14 +602,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-searches-removed \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Searches part removed since the take-up \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Searches part removed since the take-up \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -648,7 +648,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
@@ -701,14 +701,14 @@
       ```
 
   - **Fixture:** review-taken-up-settling-its-finding-twice \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; a second Settlement, times-by-season-again, settling the same finding \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; a second Settlement, times-by-season-again, settling the same finding \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -747,7 +747,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -814,14 +814,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-settlement-naming-a-cause-not-held \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement naming the Cause times-by-tide, which the report does not hold \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement naming the Cause times-by-tide, which the report does not hold \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -860,7 +860,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -912,14 +912,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-settlement-carried-by-a-step-not-held \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement carried by no-such-step, a step the design does not hold \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement carried by no-such-step, a step the design does not hold \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -958,7 +958,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1011,14 +1011,14 @@
       ```
 
   - **Fixture:** review-taken-up-justified-by-a-goal-not-held \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Justifying Goals naming guide-says-what-the-ferry-costs, no goal of the design \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Justifying Goals naming guide-says-what-the-ferry-costs, no goal of the design \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1057,7 +1057,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1109,14 +1109,14 @@
       ```
 
   - **Fixture:** review-taken-up-required-by-the-rules-justified-by-goals \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Required By the rules, holding Justifying Goals and no Justifying Rules \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Required By the rules, holding Justifying Goals and no Justifying Rules \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1155,7 +1155,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1207,14 +1207,14 @@
       ```
 
   - **Fixture:** review-taken-up-on-the-users-authority-with-no-decision \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the user's authority, holding no User Decision \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the user's authority, holding no User Decision \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1253,7 +1253,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1305,14 +1305,14 @@
       ```
 
   - **Fixture:** review-taken-up-keeping-a-design-flaw-on-the-builders-authority \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Verdict design flaw \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Verdict design flaw \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1351,7 +1351,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1403,14 +1403,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-settlement-stating-order-secondary \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement stating Order secondary, its finding landing on no earlier change \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement stating Order secondary, its finding landing on no earlier change \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1449,7 +1449,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1501,14 +1501,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-changed-place-stating-order-tertiary \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; the place its Cause's change changes stating Order tertiary \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; the place its Cause's change changes stating Order tertiary \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1547,7 +1547,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1599,14 +1599,14 @@
       ```
 
   - **Fixture:** review-taken-up-departing-from-its-verdict-unreasoned \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Verdict nit, departing from the Finding's with no Departure Reason \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement's Verdict nit, departing from the Finding's with no Departure Reason \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1645,7 +1645,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1690,14 +1690,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-settling-reads-leaving-out-the-evidence \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settling Reads the guide's section The Lighthouse alone, leaving out The Ferry its Finding's Evidence names \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settling Reads the guide's section The Lighthouse alone, leaving out The Ferry its Finding's Evidence names \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1736,7 +1736,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1788,14 +1788,14 @@
       ```
 
   - **Fixture:** review-taken-up-naming-a-folder-its-file-unjudged \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Finding's Evidence names the folder holding the guide, and its Settling Reads name that folder alone \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Finding's Evidence names the folder holding the guide, and its Settling Reads name that folder alone \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1834,7 +1834,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: da462594922dbe696b167ea179df1a418b7af528fbfd1c5979b859fa9a197eb8
 
@@ -1886,14 +1886,14 @@
       ```
 
   - **Fixture:** review-taken-up-naming-a-folder-its-file-read \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Finding's Evidence names the folder holding the guide, and its Settling Reads name the guide, a file beneath that folder \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Finding's Evidence names the folder holding the guide, and its Settling Reads name the guide, a file beneath that folder \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1932,7 +1932,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: da462594922dbe696b167ea179df1a418b7af528fbfd1c5979b859fa9a197eb8
 
@@ -1984,14 +1984,14 @@
       ```
 
   - **Fixture:** review-taken-up-holding-no-causes \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Causes part, and a Settlement naming no Cause keeping the finding on the builder's authority \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Causes part, and a Settlement naming no Cause keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2030,7 +2030,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -2060,14 +2060,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-settlement-stating-no-ending \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement stating no Ending \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Settlement stating no Ending \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2106,7 +2106,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -2157,14 +2157,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-cause-holding-no-misses \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Cause holding no Misses \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Cause holding no Misses \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2203,7 +2203,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -2248,14 +2248,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-revision-rewriting-no-decision \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Cause's revision naming no Decision Rewritten \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; its Cause's revision naming no Decision Rewritten \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2294,7 +2294,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -2345,14 +2345,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-naming-a-search-by-meaning \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause whose change is a tactical fix naming each-season-named, a Search by meaning standing alone in a Searches part the builder added, and a Settlement keeping the finding on the builder's authority \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, one Cause whose change is a tactical fix naming each-season-named, a Search by meaning standing alone in a Searches part the builder added, and a Settlement keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2406,7 +2406,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -2459,14 +2459,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-citing-a-search-not-held \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Searches part, one Cause whose change is a tactical fix naming no-such-search, and a Settlement keeping the finding on the builder's authority \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, no Searches part, one Cause whose change is a tactical fix naming no-such-search, and a Settlement keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2505,7 +2505,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -2558,14 +2558,14 @@
       ```
 
   - **Fixture:** second-review-taken-up-landing-on-the-first \
-    **Holds:** the second adversarial review's report on the design ferry-times-in-the-guide taken up, its reviewer reviewer-2, its Earlier Reports naming the first round's report, its one Finding landing on that round's Cause times-by-season, and its Settlement stating Order secondary \
+    **Holds:** the second independent review's report on the design ferry-times-in-the-guide taken up, its reviewer reviewer-2, its Earlier Reports naming the first round's report, its one Finding landing on that round's Cause times-by-season, and its Settlement stating Order secondary \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-2
+      **Entry:** independent-review-2
 
       ## Reading
 
@@ -2577,7 +2577,7 @@
             - `docs/guide.md`
 
           **Earlier Reports:**
-            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md`
+            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md`
 
           **Weighing Reads:**
             - `docs/guide.md § The Ferry`
@@ -2602,13 +2602,13 @@
             - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
-          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
+          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]`
 
       ## Hand-back
 
-      - Title: b029c728a2c79129051116cc17b29052d3a7fca766c1d99923cba2af931ea448
-      - Reading: 7c5eede6bc1b565fcafc36abc47c93ace5979e65fbc402ea95bbc235c6a36b3d
-      - Findings: 9880d224de4c1dc3d45b33b78cdb203273abdee2379a7609b171a21065e4a1f2
+      - Title: 1f495ecdae9fdc4d07461aaf73a5db94e8834145d02583a1fedf35b26f3d2c0c
+      - Reading: f0cb2f0c72cd097e6e7816d1a8a0d43c76b71511440f75a577c0a641a4f57f51
+      - Findings: bd569370e94ccc9ca9a46f89e93ebd69adc3c100b7604e3df506d3c80a9543f7
 
       ## Causes
 
@@ -2635,7 +2635,7 @@
 
       **Ending:** its own settling \
       **Earlier Reports:**
-        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md`
+        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md`
 
       **Settling Reads:**
         - `docs/guide.md § The Ferry`
@@ -2654,19 +2654,19 @@
           **Order:** secondary \
           **Fix Authority:** the builder's \
           **Cause:** times-by-season-again \
-          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]` \
+          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]` \
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
   - **Fixture:** second-review-taken-up-listing-no-earlier-report \
-    **Holds:** the second adversarial review's report on the design ferry-times-in-the-guide taken up, its reviewer reviewer-2, its Earlier Reports none, its one Finding landing on the first round's Cause times-by-season, and its Settlement stating Order secondary \
+    **Holds:** the second independent review's report on the design ferry-times-in-the-guide taken up, its reviewer reviewer-2, its Earlier Reports none, its one Finding landing on the first round's Cause times-by-season, and its Settlement stating Order secondary \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-2
+      **Entry:** independent-review-2
 
       ## Reading
 
@@ -2703,13 +2703,13 @@
             - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
-          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
+          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]`
 
       ## Hand-back
 
-      - Title: b029c728a2c79129051116cc17b29052d3a7fca766c1d99923cba2af931ea448
+      - Title: 1f495ecdae9fdc4d07461aaf73a5db94e8834145d02583a1fedf35b26f3d2c0c
       - Reading: dc12480570b1cac2e9ef315b189f996f3b6c29f225304d565ce805d96db4769d
-      - Findings: 9880d224de4c1dc3d45b33b78cdb203273abdee2379a7609b171a21065e4a1f2
+      - Findings: bd569370e94ccc9ca9a46f89e93ebd69adc3c100b7604e3df506d3c80a9543f7
 
       ## Causes
 
@@ -2755,19 +2755,19 @@
           **Order:** secondary \
           **Fix Authority:** the builder's \
           **Cause:** times-by-season-again \
-          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]` \
+          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]` \
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
   - **Fixture:** second-review-taken-up-stating-primary \
-    **Holds:** the second adversarial review's report on the design ferry-times-in-the-guide taken up, its reviewer reviewer-2, its Earlier Reports naming the first round's report, its one Finding landing on that round's Cause times-by-season, and its Settlement stating Order primary \
+    **Holds:** the second independent review's report on the design ferry-times-in-the-guide taken up, its reviewer reviewer-2, its Earlier Reports naming the first round's report, its one Finding landing on that round's Cause times-by-season, and its Settlement stating Order primary \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-2
+      **Entry:** independent-review-2
 
       ## Reading
 
@@ -2779,7 +2779,7 @@
             - `docs/guide.md`
 
           **Earlier Reports:**
-            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md`
+            - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md`
 
           **Weighing Reads:**
             - `docs/guide.md § The Ferry`
@@ -2804,13 +2804,13 @@
             - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
-          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
+          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]`
 
       ## Hand-back
 
-      - Title: b029c728a2c79129051116cc17b29052d3a7fca766c1d99923cba2af931ea448
-      - Reading: 7c5eede6bc1b565fcafc36abc47c93ace5979e65fbc402ea95bbc235c6a36b3d
-      - Findings: 9880d224de4c1dc3d45b33b78cdb203273abdee2379a7609b171a21065e4a1f2
+      - Title: 1f495ecdae9fdc4d07461aaf73a5db94e8834145d02583a1fedf35b26f3d2c0c
+      - Reading: f0cb2f0c72cd097e6e7816d1a8a0d43c76b71511440f75a577c0a641a4f57f51
+      - Findings: bd569370e94ccc9ca9a46f89e93ebd69adc3c100b7604e3df506d3c80a9543f7
 
       ## Causes
 
@@ -2837,7 +2837,7 @@
 
       **Ending:** its own settling \
       **Earlier Reports:**
-        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md`
+        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md`
 
       **Settling Reads:**
         - `docs/guide.md § The Ferry`
@@ -2856,7 +2856,7 @@
           **Order:** primary \
           **Fix Authority:** the builder's \
           **Cause:** times-by-season-again \
-          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]` \
+          **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]` \
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
@@ -2917,14 +2917,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-reviewers-search-changed \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; the For of the reviewer's Search changed since the take-up to every place giving the hours the ferry keeps \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority; the For of the reviewer's Search changed since the take-up to every place giving the hours the ferry keeps \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2978,7 +2978,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
@@ -3031,14 +3031,14 @@
       ```
 
   - **Fixture:** review-taken-up-making-no-search-its-builder-adding-one-and-its-rationale-changed \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide whose reviewer handed no Searches part back, taken up and settled, a Searches part holding the builder's own Search by meaning each-season-named added after it, and the Rationale of its Finding changed since the take-up \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide whose reviewer handed no Searches part back, taken up and settled, a Searches part holding the builder's own Search by meaning each-season-named added after it, and the Rationale of its Finding changed since the take-up \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -3092,7 +3092,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
 
@@ -3144,14 +3144,14 @@
       ```
 
   - **Fixture:** review-settling-the-winter-judgment \
-    **Holds:** an adversarial review's report taken up and settled, the place its Cause's step fix changes settling its own Finding and winter-crossing, a finding it does not hold \
+    **Holds:** an independent review's report taken up and settled, the place its Cause's step fix changes settling its own Finding and winter-crossing, a finding it does not hold \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -3190,7 +3190,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -3242,8 +3242,8 @@
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
-  - **Fixture:** winter-judgment-adversarial-cause \
-    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause referred to in the first adversarial review's report \
+  - **Fixture:** winter-judgment-independent-cause \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause referred to in the first independent review's report \
     **Snippet:**
 
       ```markdown
@@ -3260,7 +3260,7 @@
             - winter-crossing
 
           **Verdict:** implementation flaw \
-          **Cause:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
+          **Cause:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Causes [Cause: times-by-season]`
       ```
 
   - **Fixture:** winter-judgment-post-apply-cause \
@@ -3285,7 +3285,7 @@
       ```
 
   - **Fixture:** winter-judgment-another-rounds-cause \
-    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause referred to in the second adversarial review's report \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause referred to in the second independent review's report \
     **Snippet:**
 
       ```markdown
@@ -3302,7 +3302,7 @@
             - winter-crossing
 
           **Verdict:** implementation flaw \
-          **Cause:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/2.md § Causes [Cause: times-by-season]`
+          **Cause:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/2.md § Causes [Cause: times-by-season]`
       ```
 
   - **Fixture:** winter-judgment-no-cause \
@@ -3345,8 +3345,8 @@
           **Verdict:** implementation flaw
       ```
 
-  - **Fixture:** adversarial-round-before-independent-judgment \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of five entries ending in an adversarial-review and then a handed-off-judgment, each counting one implementation flaw, the review's holding no Settled Judgments \
+  - **Fixture:** independent-review-round-before-independent-judgment \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of five entries ending in an independent-review and then a handed-off-judgment, each counting one implementation flaw, the review's holding no Settled Judgments \
     **Snippet:**
 
       ```markdown
@@ -3443,7 +3443,7 @@
           **Timestamp:** 2026-01-01T00:00:02Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** adversarial-review-1 \
+        - **Entry:** independent-review-1 \
           **Timestamp:** 2026-11-25T21:41:45Z \
           **Design Version:** 1.0.1 \
           **Model:** a model \
@@ -3603,14 +3603,14 @@
       ```
 
   - **Fixture:** review-holding-misses-for-the-judgments-cause \
-    **Holds:** an adversarial review's report taken up and settled, holding a second Cause, night-crossing, of a Decision and a Miss, with no Proposed Change, which no Settlement names \
+    **Holds:** an independent review's report taken up and settled, holding a second Cause, night-crossing, of a Decision and a Miss, with no Proposed Change, which no Settlement names \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -3649,7 +3649,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -3710,14 +3710,14 @@
       ```
 
   - **Fixture:** review-changing-the-guide-for-the-judgment-alone \
-    **Holds:** an adversarial review's report holding no Findings and no Settlements, the place its Cause's step fix changes settling winter-crossing, a finding it does not hold \
+    **Holds:** an independent review's report holding no Findings and no Settlements, the place its Cause's step fix changes settling winter-crossing, a finding it does not hold \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -3736,7 +3736,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
 
       ## Causes
@@ -3771,14 +3771,14 @@
       ```
 
   - **Fixture:** review-taken-up-and-stamped-approving-its-fix-under-its-goal \
-    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up and stamped, its Settlement times-by-season-kept holding Fix Authority the user's and User Decision approved under its goal, its Required By the goals \
+    **Holds:** the first independent review's report on the design ferry-times-in-the-guide, taken up and stamped, its Settlement times-by-season-kept holding Fix Authority the user's and User Decision approved under its goal, its Required By the goals \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -3817,7 +3817,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -3871,14 +3871,14 @@
       ```
 
   - **Fixture:** review-taken-up-approving-its-fix-under-its-goal-required-by-nothing \
-    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding User Decision approved under its goal while its Required By is nothing, naming no goal \
+    **Holds:** the first independent review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding User Decision approved under its goal while its Required By is nothing, naming no goal \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -3917,7 +3917,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -3967,14 +3967,14 @@
       ```
 
   - **Fixture:** review-taken-up-holding-fix-approved-where-a-goal-requires-it \
-    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding Fix Authority the user's and User Decision fix approved while its Required By is the goals, naming the goal guide-says-when-the-ferry-runs \
+    **Holds:** the first independent review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding Fix Authority the user's and User Decision fix approved while its Required By is the goals, naming the goal guide-says-when-the-ferry-runs \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4013,7 +4013,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -4066,14 +4066,14 @@
       ```
 
   - **Fixture:** review-taken-up-holding-fix-approved-required-by-nothing \
-    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding Fix Authority the user's and User Decision fix approved, its Required By nothing \
+    **Holds:** the first independent review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding Fix Authority the user's and User Decision fix approved, its Required By nothing \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4112,7 +4112,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -4162,14 +4162,14 @@
       ```
 
   - **Fixture:** review-taken-up-approving-its-tertiary-fix-under-its-goal \
-    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept stating Order tertiary and holding Fix Authority the user's and User Decision approved under its goal, its Required By the goals \
+    **Holds:** the first independent review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept stating Order tertiary and holding Fix Authority the user's and User Decision approved under its goal, its Required By the goals \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4208,7 +4208,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -4261,14 +4261,14 @@
       ```
 
   - **Fixture:** review-taken-up-settling-a-design-flaw-as-the-research-confirmed \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked a design flaw, one Cause revising the design's step, and a Settlement settling the finding as an implementation flaw on the builder's authority, its Confirmed By naming the design's first research report and holding no Departure Reason \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked a design flaw, one Cause revising the design's step, and a Settlement settling the finding as an implementation flaw on the builder's authority, its Confirmed By naming the design's first research report and holding no Departure Reason \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4307,7 +4307,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: b3ba4b39d2ddbab7a434aa50af4006266fddc9b8656df3e6c2872e354ca9a38c
 
@@ -4360,14 +4360,14 @@
       ```
 
   - **Fixture:** review-taken-up-settling-a-design-flaw-unconfirmed \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked a design flaw, one Cause revising the design's step, and a Settlement settling the finding as an implementation flaw on the builder's authority, its departure reasoned and holding no Confirmed By \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked a design flaw, one Cause revising the design's step, and a Settlement settling the finding as an implementation flaw on the builder's authority, its departure reasoned and holding no Confirmed By \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4406,7 +4406,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: b3ba4b39d2ddbab7a434aa50af4006266fddc9b8656df3e6c2872e354ca9a38c
 
@@ -4459,14 +4459,14 @@
       ```
 
   - **Fixture:** review-taken-up-keeping-a-review-observation \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding, a review observation of the quay cafe's hours, and a Settlement sifting it kept, its Kept As naming the design's observation cafe-hours-stale \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding, a review observation of the quay cafe's hours, and a Settlement sifting it kept, its Kept As naming the design's observation cafe-hours-stale \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4493,7 +4493,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 5e3f9ad2a96291144d77da4dc3f450b311540a635024822ff91123eaacf4a935
 
@@ -4523,14 +4523,14 @@
       ```
 
   - **Fixture:** review-taken-up-passing-the-observation-over \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, sifted passed over by a Settlement holding no Kept As and no Fix Authority \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, sifted passed over by a Settlement holding no Kept As and no Fix Authority \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4557,7 +4557,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 5e3f9ad2a96291144d77da4dc3f450b311540a635024822ff91123eaacf4a935
 
@@ -4584,14 +4584,14 @@
       ```
 
   - **Fixture:** review-taken-up-sifting-no-observation \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, whose Settlement holds no Sift \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, whose Settlement holds no Sift \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4618,7 +4618,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 5e3f9ad2a96291144d77da4dc3f450b311540a635024822ff91123eaacf4a935
 
@@ -4644,14 +4644,14 @@
       ```
 
   - **Fixture:** review-taken-up-sifting-the-observation-on-an-authority \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, whose Settlement, sifting it passed over, holds a Fix Authority \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, whose Settlement, sifting it passed over, holds a Fix Authority \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4678,7 +4678,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 5e3f9ad2a96291144d77da4dc3f450b311540a635024822ff91123eaacf4a935
 
@@ -4706,14 +4706,14 @@
       ```
 
   - **Fixture:** review-taken-up-keeping-the-observation-as-no-record \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, whose Settlement names in its Kept As the observation cafe-hours-unnoted \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its one Finding a review observation of the quay cafe's hours, whose Settlement names in its Kept As the observation cafe-hours-unnoted \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4740,7 +4740,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 5e3f9ad2a96291144d77da4dc3f450b311540a635024822ff91123eaacf4a935
 
@@ -4770,14 +4770,14 @@
       ```
 
   - **Fixture:** review-taken-up-departing-to-an-observation-on-the-builders-authority \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its one Finding an implementation flaw, settled as a review observation on the builder's authority, its Departure Reason given \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its one Finding an implementation flaw, settled as a review observation on the builder's authority, its Departure Reason given \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -4816,7 +4816,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -4872,15 +4872,15 @@
           **Decision:** the fares stay out of the design
       ```
 
-  - **Fixture:** second-adversarial-review-making-a-tactical-fix \
-    **Holds:** the parts of a second adversarial review's report naming what its round changed: one Cause holding a tactical fix, and no Findings part \
+  - **Fixture:** second-independent-review-making-a-tactical-fix \
+    **Holds:** the parts of a second independent review's report naming what its round changed: one Cause holding a tactical fix, and no Findings part \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-2
+      **Entry:** independent-review-2
 
       ## Causes
 
@@ -4996,7 +4996,7 @@
 
       **Records:**
         - **Name:** cafe-hours-stale \
-          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-quay-cafe-hours]` \
+          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-quay-cafe-hours]` \
           **Description:** The guide's section on the quay cafe gives last summer's hours, and this design changes only the ferry's. \
           **Recommended Triage:** handed on \
           **Recommendation Reason:** It is a change of its own outside the ferry's times, so a follow-up carries it.
@@ -5116,7 +5116,7 @@
 
       **Records:**
         - **Name:** cafe-hours-stale \
-          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-quay-cafe-hours]` \
+          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-quay-cafe-hours]` \
           **Description:** The guide's section on the quay cafe gives last summer's hours, and this design changes only the ferry's. \
           **Recommended Triage:** handed on \
           **Recommendation Reason:** It is a change of its own outside the ferry's times, so a follow-up carries it.
@@ -5367,7 +5367,7 @@
           **Recommendation Reason:** It is one word.
 
         - **Name:** gull-warning \
-          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-gulls]` \
+          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-gulls]` \
           **Description:** The guide gives no warning of the gulls on the quay. \
           **Recommended Triage:** ignored \
           **Recommendation Reason:** The gulls are no part of a crossing.

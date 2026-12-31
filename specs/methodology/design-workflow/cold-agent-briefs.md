@@ -4,18 +4,18 @@ Fill only the blanks in the assigned brief. The brief sits in a fenced block, wh
 
 ## A Review's Brief
 
-Every adversarial review and every post-apply review the standard process runs is started with the review's brief alone. The builder fills it by [`§ Filling a Brief`](#filling-a-brief) when a round starts. The brief is the same in every round, so the design is the one thing that changes between rounds. The brief holds no part of a review's task. The section holding the task is the one the review's record in [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles) cites as its Work. What a finding means and where it goes stay the builder's to settle, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round`](/specs/methodology/design-workflow/design-refactor-refine.md#settling-a-round) has a round settled. The brief:
+Every independent review and every post-apply review the standard process runs is started with the review's brief alone. The builder uses a script to substitute the review kind, design path, report path and corresponding reading instructions in the template in this section under the instructions in [`§ Filling a Brief`](#filling-a-brief) when a round starts. The brief is the same in every round, so the design is the one thing that changes between rounds. The brief holds no part of a review's task. The section holding the task is the one the review's record in [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles) cites as its Work. What a finding means and where it goes stay the builder's to settle, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round`](/specs/methodology/design-workflow/design-refactor-refine.md#settling-a-round) has a round settled. The brief:
 
 ```text
-You are the {adversarial | post-apply} reviewer of a Spec of Record design. You are cold: you did not build or apply it, and you change nothing but your report and your searches' files.
+You are the {independent | post-apply} reviewer of a Spec of Record design. You come to it fresh as a cold agent. You had no part in building or applying it. Change only your report and your searches’ files.
 
 Design: {design document}
 Report: {report file}
 
 Work in the order of the list:
 - Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then {the design document whole | the design document as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Post-Apply Review has it read}.
-- Do the {adversarial | post-apply} review as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § {The Adversarial Review | The Post-Apply Review} sets it. Keep to the part specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the {adversarial | post-apply} review] gives you in it.
-- Write the report from specs/methodology/working-files/checks-report/review-report-form-template.md, writing only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part gives the reviewer, and check them as that section has them checked before handing the report back.
+- Do the {independent | post-apply} review as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § {The Independent Review | The Post-Apply Review} sets it. Keep to the part specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the {independent | post-apply} review] gives you in it.
+- Write the report from specs/methodology/working-files/checks-report/review-report-form-template.md. Write only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part assigns to the reviewer. Check those parts as that section requires before handing the report back.
 ```
 
 ## A Research Brief

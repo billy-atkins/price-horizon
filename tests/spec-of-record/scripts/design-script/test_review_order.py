@@ -520,7 +520,7 @@ def test_a_self_review_owes_the_fixture_comparisons_of_the_units_it_touched():
 @reading_the_applied_work
 def test_an_assignment_is_written_only_for_a_self_review_over_the_applied_work(fixtures, work, monkeypatch, capsys):
     root = self_reviewed(work, fixtures, monkeypatch)
-    other = REPORTS + "/adversarial-review/1.md"
+    other = REPORTS + "/independent-review/1.md"
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.prepare_assignment, [other]) == 1
     assert "takes a self-review's report" in capsys.readouterr().out
@@ -566,8 +566,8 @@ def test_repeated_edit_with_an_authorization_of_its_own_is_appended(work, fixtur
     assert "- **Entry:** direct-edit-2" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-LAUNCH = [DESIGN, "review-started", "Model=agent managed", "Effort=medium", "Subject=adversarial-review-1"]
-RETURNED = REPORTS + "/adversarial-review/1.md"
+LAUNCH = [DESIGN, "review-started", "Model=agent managed", "Effort=medium", "Subject=independent-review-1"]
+RETURNED = REPORTS + "/independent-review/1.md"
 STEP_DESIGN = "ferry-steps-awaiting-completion"
 
 
@@ -630,7 +630,7 @@ def finish_round(work, fixtures, monkeypatch, root, report, settlement="settleme
         stream.write("\n" + fixtures[settlement])
     assert acted(monkeypatch, root, dd.stamp_settled_report, RETURNED) == 0
     assert acted(monkeypatch, root, dd.log_entry, [
-        DESIGN, "adversarial-review", "Model=agent managed", "Effort=medium", "Led To=changing"]) == 0
+        DESIGN, "independent-review", "Model=agent managed", "Effort=medium", "Led To=changing"]) == 0
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -641,9 +641,20 @@ def test_launch_records_settings_before_a_report_exists(work, fixtures, monkeypa
     root = before_launch(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
     fields = dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][2]
-    assert dd.activity_data(fields) == {"subject": "adversarial-review-1",
+    assert dd.activity_data(fields) == {"subject": "independent-review-1",
                                         "value": ["self-review-1", dd.plan_digest(spec_text.read(root / DESIGN))]}
     assert fields["Model"] == "agent managed" and fields["Effort"] == "medium" and fields[dd.BASIS].startswith("steps:")
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--stamp-settled-report", "--check-design")
+@pytest.mark.reports("--log-entry", "activity-evidence-complete")
+@reading_steps
+def test_new_review_needs_the_current_assignment_name(work, fixtures, monkeypatch):
+    root = before_launch(work, fixtures, monkeypatch)
+    before = held(root)
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH[:-1] + ["Subject=unknown-review-1"]) == 1
+    assert held(root) == before
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -774,7 +785,7 @@ def test_report_standing_beside_a_stopped_launch_alone_is_reported(work, fixture
     root = launch_stopped(work, fixtures, monkeypatch)
     project(work, fixtures, {"goals-structure": RETURNED})
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
-    assert "missing activity for review-started:adversarial-review-1" in capsys.readouterr().out
+    assert "missing activity for review-started:independent-review-1" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -927,7 +938,7 @@ def test_review_of_the_proposal_launches_no_review_of_the_finished_steps(work, f
     root = proposal_read_in_full(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 0
-    assert acted(monkeypatch, root, dd.log_entry, LAUNCH[:-1] + ["Subject=adversarial-review-2"]) == 1
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH[:-1] + ["Subject=independent-review-2"]) == 1
     assert UNREADY in capsys.readouterr().out
 
 
@@ -962,7 +973,7 @@ def test_withdrawn_proposal_cannot_use_a_late_reading(work, fixtures, monkeypatc
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 1
     out = capsys.readouterr().out
     assert "frame-agreed-1: current proposal needs completed independent review" in out
-    assert "missing activity for review-started:adversarial-review-1" in out
+    assert "missing activity for review-started:independent-review-1" in out
 
 
 PLAN_PASS = REPORTS + "/design-refactor-refine/1.md"

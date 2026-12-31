@@ -7,9 +7,9 @@ import pytest
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, kept, project
 
 pytestmark = [pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
-REVIEW, RESEARCH, SELF = REPORTS + "/adversarial-review/1.md", REPORTS + "/handed-off-judgment/1.md", REPORTS + "/self-review/1.md"
+REVIEW, RESEARCH, SELF = REPORTS + "/independent-review/1.md", REPORTS + "/handed-off-judgment/1.md", REPORTS + "/self-review/1.md"
 POST_APPLY = REPORTS + "/post-apply-review/1.md"
-REVIEWED = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
+REVIEWED = [DESIGN, "independent-review", "Model=a model", "Effort=medium", "Led To=validating"]
 SELF_REVIEWED = [DESIGN, "self-review", "Model=a model", "Effort=medium"]
 FERRY, LIGHTHOUSE, GOAL = "`docs/guide.md § The Ferry`", "`docs/guide.md § The Lighthouse`", "guide-says-when-the-ferry-runs"
 FIXTURE_FILE, OTHER_FIXTURE_FILE = "tests/spec-of-record/fixtures/guide.md", "tests/spec-of-record/fixtures/harbor.md"
@@ -314,8 +314,8 @@ def test_round_entry_is_appended_whatever_the_files_hold_since_the_take_up(fixtu
                     **{"review-taken-up-searching-by-terms": REVIEW})
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
-    assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
-    assert "- **Entry:** adversarial-review-1" in (root / DESIGN).read_text(encoding="utf-8")
+    assert "- **Entry:** independent-review-1" in capsys.readouterr().out
+    assert "- **Entry:** independent-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 @pytest.mark.action("--write-revision")
@@ -533,18 +533,16 @@ def test_first_builder_check_after_research_searching_both_ways_is_appended(fixt
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-@pytest.mark.action("--stamp-design", "--stamp-settled-report", "--log-entry")
+@pytest.mark.action("--stamp-design")
 @pytest.mark.passes("--stamp-design", "goals-searched-over-the-sweeps-bound", "research-covers-its-matches")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-edited-since-its-stamp")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
-@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 @pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
-def test_approval_of_a_design_whose_research_searches_both_ways(fixtures, work, monkeypatch, capsys, ferry_ranking):
-    root = researched(work, fixtures, **{"ferry-self-review-before-approval": SELF})
-    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
-    assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEWED) == 0
-    assert acted(monkeypatch, root, dd.stamp_design, DESIGN) == 0
+def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures, work, monkeypatch, capsys, ferry_ranking):
+    root = searched(work, fixtures, "ferry-design-applying-edited-since-its-stamp", notes="notes-citing-nothing",
+                    **{"research-taken-up-searching-both-ways": RESEARCH})
+    assert acted(monkeypatch, root, dd.stamp_design, DESIGN) == 0, capsys.readouterr().out
     assert "== stamp-design\n**Validated:** " in capsys.readouterr().out
     name, header, _, text = dd.read_design(root / DESIGN)
     assert dd.validation(text, header)[0] == "validated"
@@ -744,8 +742,8 @@ def test_round_entry_is_appended_where_its_tactical_fix_covers_its_search(fixtur
     root = tactical(work, fixtures, "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
-    assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
-    assert "- **Entry:** adversarial-review-1" in (root / DESIGN).read_text(encoding="utf-8")
+    assert "- **Entry:** independent-review-1" in capsys.readouterr().out
+    assert "- **Entry:** independent-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
@@ -858,4 +856,4 @@ def test_round_entry_accepts_the_builders_search_added_after_handback(fixtures, 
     root = tactical(work, fixtures, "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
-    assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
+    assert "- **Entry:** independent-review-1" in capsys.readouterr().out

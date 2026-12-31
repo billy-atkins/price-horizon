@@ -13,6 +13,8 @@ from . import _coverage as design_coverage
 from . import _current_support as design_current_support
 from . import _fold_verdicts as design_fold_verdicts
 from . import _history as design_history
+from . import _history_fields as design_history_fields
+from . import _with_entry as design_with_entry
 from . import _questions as design_questions
 from . import _report_research as design_report_research
 from . import _settlement as design_settlement
@@ -27,7 +29,12 @@ def self_review_output(root, design, design_text):
     """Collect the checks owed at this review stage, using the declared scope without a commit."""
     unlisted = False
     value = str(design)
-    if not design_evidence.over_applied(design_evidence.log_entries(design_text)):
+    entries = design_evidence.log_entries(design_text)
+    if not design_evidence.over_applied(entries):
+        # Preview the same history boundary that logging the reading will publish.
+        if not any(kind == design_evidence.HISTORY for kind, _, _ in entries):
+            fields = design_history_fields.history_fields(design.resolve(), design_text)
+            design_text, _ = design_with_entry.with_entry(design_text, design_evidence.HISTORY, fields)
         runs = [("--check-cited-headings", design_questions.check_cited_headings, value), ("--check-scope", design_questions.check_scope_of_steps, value)]
         if design_evidence.review_stage(design_text) != "proposal" and design_evidence.retired_phrases(design_text):
             runs.append(("--show-retired-wording", design_evidence.show_retired_wording, value))

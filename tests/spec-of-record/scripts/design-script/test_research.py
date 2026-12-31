@@ -2069,7 +2069,7 @@ def answered_again(ferry_research, cause):
 @pytest.mark.action("--take-up-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("cause", [pytest.param("builder's choice", id="the-builders-choice"),
-                                   pytest.param("%s § Findings [Finding: 1-ferry-moved]" % (REPORTS + "/adversarial-review/1.md"), id="a-finding")])
+                                   pytest.param("%s § Findings [Finding: 1-ferry-moved]" % (REPORTS + "/independent-review/1.md"), id="a-finding")])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "second-research-handed-back-assessing-the-lighthouse",

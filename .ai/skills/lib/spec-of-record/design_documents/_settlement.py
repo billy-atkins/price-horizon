@@ -212,7 +212,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
         return held[0]
 
     return {"assessed": assessed, "design_path": design, "stage": stage,
-            # whether the user ended the round: True of an adversarial round whose phase holds the approval before its
+            # whether the user ended the round: True of an independent review round whose phase holds the approval before its
             # entry, and of one a set of steers changing the goals or the frame ended while it ran or was settled; None
             # where a logged round's steer leaves it undecided, the round then held to neither rule of Causes
             "ended": kind == design_evidence.REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
@@ -228,7 +228,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "judgment_settlements": [],
             "ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(design_evidence.step_places(design_text)), kept),
             "kept": bool(kept),
-            "record": design_report_research.phase_record(design, entries, applied, root) if not reviewer else [],
+            "record": design_report_research.phase_record(design, entries, applied, root, start=start) if not reviewer else [],
             "goals": {dict(r).get("Name", "").strip() for r in design_evidence.records(design_evidence.section(design_text, "Design Goals")) or []},
             "counted": counted_reports(root, design, entries[:own]) | {design_evidence.rel_to(path, root)},
             "rounds": design_report_research.rounds_since_the_last_reading(design, entries, root) if kind == "self-review" else [],
@@ -301,9 +301,10 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
         rep["checked_text"] = raw_report
     taken_up = ctx["taken_up"] = design_evidence.cold_lines(rep, kind)
     earlier = ctx["written_before"] = written_before(rep, kind, full[own][2] if own is not None else None, ctx["standing"])
-    if own is not None:
-        # a logged report was settled over the review's and the judgments' reports of its phase alone
-        settled_over = tuple(design_evidence.report_file(design, k, 1).parent for k in (design_evidence.REVIEWS[int(ctx["applied"])], design_evidence.JUDGMENT))
+    if design_evidence.SETTLED_JUDGMENTS in earlier:
+        # Earlier rounds recorded only the review and its judgments.
+        review = design_evidence.REVIEWS[int(ctx["applied"])]
+        settled_over = tuple(design_evidence.report_file(design, k, 1).parent for k in (review, design_evidence.JUDGMENT))
         ctx["record"] = [(p, r) for p, r in ctx["record"] if (Path(root) / p).parent in settled_over]
     problems = design_evidence.form_problems(rep, ctx, design_evidence.report_types(), design_evidence.report_parts())
     if judgments is not None:

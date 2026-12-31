@@ -1672,7 +1672,7 @@
 
       **Records:**
         - **Name:** cafe-hours-stale \
-          **Source:** adversarial-review-1 \
+          **Source:** independent-review-1 \
           **Description:** The guide gives the quay cafe's hours of an earlier season. \
           **Recommended Triage:** ignored \
           **Recommendation Reason:** The hours bear on no crossing.
@@ -5375,7 +5375,7 @@
 
       ## Out of Scope
 
-      - **The winter ferry.** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` found its times missing (`§ Steering Decisions [Name: winter-left-out]`).
+      - **The winter ferry.** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md` found its times missing (`§ Steering Decisions [Name: winter-left-out]`).
       ```
 
   - **Fixture:** ferry-scope-item-citing-its-own-steer-by-path \

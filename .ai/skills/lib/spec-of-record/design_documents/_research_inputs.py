@@ -35,15 +35,16 @@ def research_requests(reports):
 def research_findings(design, text, root, entries, named=None):
     """Index current checks and the protected return of a review still being settled."""
     sources = {}
+    kinds = design_evidence.log_type()[2]
     for i in design_evidence.of_current_major(entries):
         kind, n, _ = entries[i]
-        if not design_evidence.report_fields(design_evidence.log_type()[2].get(kind, ())):
+        if not design_evidence.report_fields(kinds.get(kind, ())):
             continue
         path = design_evidence.report_file(design, kind, n)
         if path.is_file():
             rel = design_evidence.rel_to(path, root)
             sources[rel] = kind, named[rel] if named is not None and rel in named else design_evidence.load_report(design, kind, n)
-    kind = "post-apply-review" if design_evidence.over_applied(entries) else "adversarial-review"
+    kind = design_evidence.REVIEWS[int(design_evidence.over_applied(entries))]
     number = design_with_entry.next_count(text, kind)
     path = design_evidence.report_file(design, kind, number)
     if path.is_file():

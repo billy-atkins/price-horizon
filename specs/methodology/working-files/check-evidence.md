@@ -56,13 +56,13 @@ Where a check accounts for the judgments it owes is decided by which check it is
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The check \
 **Input Values:**
-  - The check: "an audit of the specs", "the code audit", "an applied self-review", "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review", "the builder's triage of an audit", "a check only the builder makes"
+  - The check: "an audit of the specs", "the code audit", "an applied self-review", "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the independent review", "a post-apply review", "the builder's triage of an audit", "a check only the builder makes"
 
 | The check | Accounts In |
 |---|---|
 | "an audit of the specs" | the answers it keeps, as [`§ Check Evidence § Kept Answer`](#kept-answer) has them |
 | "the code audit", "an applied self-review" | a Check Evidence Record for each required judgment, for the revision and scope its report names |
-| "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the adversarial review", "a post-apply review", "the builder's triage of an audit" | the evidence its report's form asks of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
+| "a self-review before the apply", "a Design, Refactor, Refine pass", "a handed-off judgment", "the independent review", "a post-apply review", "the builder's triage of an audit" | the evidence its report's form asks of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
 | "a check only the builder makes" | a record of [`specs/methodology/working-files/checks-report/builder-check.md § Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#builder-check) |
 
 ### Audit Hand-Back
