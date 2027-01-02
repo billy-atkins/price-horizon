@@ -123,7 +123,7 @@ def _value_data(value):
         return {"value": value}
     return {"result": {"coverage": value.coverage, "kind": value.kind, "query": value.query, "narrowed": value.narrowed, "run_as": value.run_as, "completeness": value.completeness,
                        "places": [_carried(p) for p in value.places], "notes": [_carried(n) for n in value.notes], "target": value.target,
-                       "commit": value.commit, "last_commit": value.last_commit, "snapshot": value.snapshot, "operative": value.operative,
+                       "commit": value.commit, "last_commit": value.last_commit, "apply_copy": value.apply_copy, "snapshot": value.snapshot, "operative": value.operative,
                        "names_nothing": value.names_nothing, "kept": value.kept, "exact": value.exact, "part": list(value.part) if value.part else None,
                        "name": value.name or value.key()}}
 
@@ -137,6 +137,7 @@ def _value_of(data):
                     names_nothing=held["names_nothing"], exact=held["exact"])
     result.coverage = held.get("coverage", "unverified")
     result.last_commit, result.snapshot, result.operative, result.kept, result.name = held["last_commit"], held["snapshot"], held["operative"], held["kept"], held["name"]
+    result.apply_copy = held.get("apply_copy", False)
     if result.name != result.key():
         raise ValueError("Served result content or coverage does not match its key")
     return result

@@ -33,8 +33,9 @@ def what_paths(text, root=None):
     """-> the path of each place a step's What names, as written: a directory it names as created under keeps the
     slash its path ends in, `./` naming the project's root."""
     out = []
-    for raw in re.findall(r"`([^`]+)`", text or ""):
-        path = re.split(r" § | \[", raw, maxsplit=1)[0].strip().lstrip("/")
+    # an address holding a backtick stands between two, as Markdown has a code span written
+    for _, raw in re.findall(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", text or ""):
+        path = re.split(r" § | \[", raw.strip(), maxsplit=1)[0].strip().lstrip("/")
         if names_a_file(path, root):
             out.append(path)
     return out

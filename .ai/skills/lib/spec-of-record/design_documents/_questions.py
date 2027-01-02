@@ -41,12 +41,13 @@ def design_problems(design, approval=None, *, for_review=False, shown=None):
     found += [(name, p) for p in item_citation_problems(text) + design_launches.activity_problems(design.resolve(), text, for_review=for_review)]
     if not approved:
         frame = design_evidence.frame_parts(text)
+        stage = design_evidence.review_stage(text)
         found += [(name, "its design frame's %s is not yet stated" % p) for p in design_evidence.FRAME if design_scope_holding_sub_scopes_alone.not_stated(frame.get(p))]
         if (design_evidence.section(text, "Design Goals") or "").strip() == design_evidence.NOT_YET_STATED:
             found.append((name, "its design goals are not yet stated"))
-        if design_evidence.review_stage(text) == "drafting":
+        if stage == "drafting":
             found.append((name, "current drafting completion missing or unknown"))
-        if design_evidence.review_stage(text) != "proposal" and (design_evidence.section(text, "Design Plan Steps") or "").strip() == design_evidence.NOT_YET_DRAFTED:
+        if stage != "proposal" and (design_evidence.section(text, "Design Plan Steps") or "").strip() == design_evidence.NOT_YET_DRAFTED:
             found.append((name, "its steps are not yet drafted"))
     return found
 
@@ -66,7 +67,7 @@ def standing_sent_back(text):
 def check_cited_headings(proposal):
     """--check-cited-headings: each heading a proposal refers to resolved against the files as they stood before its
     apply. Those are the files as they stand, or, while the design is applying or a send-back's changes stand kept in
-    the project, its own or another design's, the files at the last commit. A design sent back has each Area its
+    the project, its own or another design's, the files before the design's changes. A design sent back has each Area its
     current major version's research assessed read among its references; -> 1 where one is broken, 2 where none is
     referred to."""
     root, kept, extra = Path.cwd(), (), ""
@@ -126,7 +127,7 @@ def item_citation_problems(text):
     out = []
     for item in re.split(r"(?m)^- ", design_evidence.section(text, "Out of Scope") or "")[1:]:
         lead = item.split("\n")[0].strip()[:80]
-        if not any(design_evidence.OUT_OF_SCOPE_ITEM in design_evidence.changes_parts(changes.get(n.strip())) for n in design_evidence.STEER_CITED.findall(item)):
+        if not any(design_evidence.OUT_OF_SCOPE_ITEM in design_evidence.changes_parts(changes.get(n.strip())) for n in design_evidence.STEER_CITED(item)):
             out.append("its Out of Scope item %s names no steer whose Changes holds `%s`" % (lead, design_evidence.OUT_OF_SCOPE_ITEM))
         # the design's own path, as an item may name its steer by it, names no other file
         named_files = list(dict.fromkeys(p for p in design_evidence.what_paths(item) if design_evidence.is_working_file(p)

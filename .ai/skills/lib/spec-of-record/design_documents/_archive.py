@@ -12,7 +12,6 @@ import spec_text
 import contextlib
 import hashlib
 import json
-import os
 import re
 import shutil
 import sys
@@ -94,24 +93,56 @@ def archive_design(value):
 
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles
 def show_index_rows(value):
-    """--show-index-rows DESIGN: each index file with a row the design's changes reach, and each file and subdirectory of
-    its directory the design added, changed or removed, a subdirectory by its own index file; writes no file; -> 0, and
-    2 where the design is not found."""
+    """List affected entries through the specs root and in other indexed directories.
+    Include every surviving child for a missing required index. Write no files.
+    Return 2 for a missing design and 0 on success."""
     design = design_evidence.design_file(value)
     if design is None:
         return 2
     root, rows = design_evidence.repo_root(), {}
     for path in sorted(design_evidence.design_changes(root, design_evidence.read_design(design)[3])):
-        entry = PurePosixPath(path).parent if PurePosixPath(path).name == "index.md" else PurePosixPath(path)
-        index = entry.parent / "index.md"
-        if not design_evidence.is_working_file(path) and entry.name and (root / index).is_file():
-            rows.setdefault(index.as_posix(), []).append((entry.name + ("/" if entry != PurePosixPath(path) else ""), (root / path).exists()))
+        if design_evidence.is_working_file(path):
+            continue
+        item = PurePosixPath(path)
+        if not item.parts or item.is_absolute() or ".." in item.parts:
+            continue
+        fixture = item.parent.as_posix() == spec_text.FIXTURES
+        required = item.parts[0] == "specs" or fixture
+        # A missing index needs the entire surviving directory, even for a one-file change.
+        for folder in ([item.parent] if fixture else item.parents):
+            if not folder.parts or not (root / folder).is_dir():
+                continue
+            index = folder / "index.md"
+            if not required and not (root / index).is_file():
+                continue
+            if not required and folder == item.parent and item.name == "index.md":
+                continue
+            entries = rows.setdefault(index.as_posix(), set())
+            if not (root / index).is_file():
+                entries.update((child.name + ("/" if child.is_dir() else ""), True)
+                               for child in (root / folder).iterdir()
+                               if child.name != "index.md" and not design_evidence.is_working_file(
+                                   (folder / child.name).as_posix()))
+            child = folder / item.parts[len(folder.parts)]
+            if child.name != "index.md":
+                label = child.name + ("/" if child != item or (root / child).is_dir() else "")
+                entries.add((label, (root / child).exists()))
+    actions = []
+    for index, entries in sorted(rows.items()):
+        held, errors = spec_text.index_entries(spec_text.read(root / index)) if (root / index).is_file() else (set(), [])
+        if errors:
+            actions.append((index, "check table", ", ".join(errors)))
+        for name, stands in sorted(entries):
+            if not errors and (name in held) != stands:
+                actions.append((index, "add" if stands else "remove", name))
     print("== show-index-rows " + design.stem)
     for index, entries in sorted(rows.items()):
         print(index)
         for name, stands in sorted(entries):
             print("  %s%s" % (name, "" if stands else ", removed"))
     print("%d index.md\n" % len(rows))
+    for index, action, name in actions:
+        print(f"{index}: {action} {name}")
     return 0
 
 

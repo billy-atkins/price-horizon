@@ -4,18 +4,18 @@ Fill only the blanks in the assigned brief. The brief sits in a fenced block, wh
 
 ## A Review's Brief
 
-Every adversarial review and every post-apply review the standard process runs is started with the review's brief alone. The builder fills it by [`§ Filling a Brief`](#filling-a-brief) when a round starts. The brief is the same in every round, so the design is the one thing that changes between rounds. The brief holds no part of a review's task. The section holding the task is the one the review's record in [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles) cites as its Work. What a finding means and where it goes stay the builder's to settle, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round`](/specs/methodology/design-workflow/design-refactor-refine.md#settling-a-round) has a round settled. The brief:
+Every independent review and every post-apply review the standard process runs is started with the review's brief alone. The builder uses a script to substitute the review kind, design path, report path and corresponding reading instructions in the template in this section under the instructions in [`§ Filling a Brief`](#filling-a-brief) when a round starts. The brief is the same in every round, so the design is the one thing that changes between rounds. The brief holds no part of a review's task. The section holding the task is the one the review's record in [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles) cites as its Work. What a finding means and where it goes stay the builder's to settle, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round`](/specs/methodology/design-workflow/design-refactor-refine.md#settling-a-round) has a round settled. The brief:
 
 ```text
-You are the {adversarial | post-apply} reviewer of a Spec of Record design. You are cold: you did not build or apply it, and you change nothing but your report and your searches' files.
+You are the {independent | post-apply} reviewer of a Spec of Record design. You come to it fresh as a cold agent. You had no part in building or applying it. Change only your report and your searches’ files.
 
 Design: {design document}
 Report: {report file}
 
 Work in the order of the list:
 - Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then {the design document whole | the design document as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Post-Apply Review has it read}.
-- Do the {adversarial | post-apply} review as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § {The Adversarial Review | The Post-Apply Review} sets it. Keep to the part specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the {adversarial | post-apply} review] gives you in it.
-- Write the report from specs/methodology/working-files/checks-report/review-report-form-template.md, writing only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part gives the reviewer, and check them as that section has them checked before handing the report back.
+- Do the {independent | post-apply} review as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § {The Independent Review | The Post-Apply Review} sets it. Keep to the part specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the {independent | post-apply} review] gives you in it.
+- Write the report from specs/methodology/working-files/checks-report/review-report-form-template.md. Write only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part assigns to the reviewer. Check those parts as that section requires before handing the report back.
 ```
 
 ## A Research Brief
@@ -51,14 +51,14 @@ Work in the order of the list:
 Each summary a design's apply hands off starts with the summary brief, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has the summary handed off. [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-index-rows-an-apply-settles) says how many cold agents are started. The builder fills the brief as [`§ Filling a Brief`](#filling-a-brief) has a brief filled, taking its Entries from the design script's `--show-index-rows`. The brief:
 
 ```text
-You are a cold agent making summaries for a Spec of Record design's apply. You are cold: you did not build or apply the design, and you change no file.
+You are a cold agent making summaries for a Spec of Record design's apply. You did not build or apply the design. Change no file.
 
 Index: {the directory's index.md}
-Entries: {each file and subdirectory of the directory the design added or changed, one to a line}
+Entries: {one entry per line from the index listing, including removals and every surviving child of a missing index}
 
-Work in the order of the list:
-- Read specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail and specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md § How a Summary Distorts Its Source.
-- Read the index named, then each entry named, whole, as it stands, a subdirectory by its own index.md.
-- For each entry, write the Description of its row, describing it as written in the index's own manner.
-- Hand back each Description beside the index's current one for that entry, or none where the index holds no row for it, and nothing else.
+Return the following judgments from Index, Architecture, Detail and How a Summary Distorts Its Source.
+- For each surviving entry, assess the row against its source. The source for a subdirectory is its index.
+- Identify rows to remove and accurate rows to keep. Give a Description in the local style only for new and inaccurate rows.
+- Explain any overview revisions the relationships among surviving entries require.
+Give brief grounds from the sources. Return no whole files.
 ```

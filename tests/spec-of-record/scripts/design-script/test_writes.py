@@ -10,7 +10,7 @@ pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-workstack.md", "design-waiting-on-the-ferry", "pier-closed-abandoned",
                   "quay-rebuilt-in-progress", "tide-tables-printed-complete")]
 PLANS = ".ai/plans/design-specs"
-RESEARCH, REVIEW = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/adversarial-review/1.md"
+RESEARCH, REVIEW = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/independent-review/1.md"
 # a design naming the one acted on, in the plans folder and in its archive
 WAITING = {"design-waiting-on-the-ferry": PLANS + "/waits-on-it.md"}
 KEPT = {"design-waiting-on-the-ferry": PLANS + "/archive/waits-on-it.md"}
@@ -27,12 +27,7 @@ def others(files, own=DESIGN):
     return {path: text for path, text in files.items() if path != own}
 
 
-@pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-edited-since-its-stamp")
-@pytest.mark.action("--stamp-validation")
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-def test_stamp_validation_writing_action_writes_the_design_it_is_run_on_alone(fixtures, work, monkeypatch):
-    key, action, value = "ferry-design-applying-edited-since-its-stamp", dd.stamp_validation, DESIGN
+def writes_only_its_design(fixtures, work, monkeypatch, key, action, value):
     root = around(work, fixtures, {key: DESIGN, "ferry-research-report": RESEARCH})
     before = held(root)
     assert acted(monkeypatch, root, action, value) == 0
@@ -41,29 +36,27 @@ def test_stamp_validation_writing_action_writes_the_design_it_is_run_on_alone(fi
 
 
 @pytest.mark.passes
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-edited-since-its-stamp")
+@pytest.mark.action("--stamp-design")
+def test_stamp_design_writes_only_its_design(fixtures, work, monkeypatch):
+    writes_only_its_design(fixtures, work, monkeypatch, "ferry-design-applying-edited-since-its-stamp", dd.stamp_design, DESIGN)
+
+
+@pytest.mark.passes
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
 @pytest.mark.action("--free-design")
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-def test_free_design_writing_action_writes_the_design_it_is_run_on_alone(fixtures, work, monkeypatch):
-    key, action, value = "ferry-design-drafted-naming-a-complete-design", dd.free_design, DESIGN
-    root = around(work, fixtures, {key: DESIGN, "ferry-research-report": RESEARCH})
-    before = held(root)
-    assert acted(monkeypatch, root, action, value) == 0
-    after = held(root)
-    assert after[DESIGN] != before[DESIGN] and others(after) == others(before)
+def test_free_design_writes_only_its_design(fixtures, work, monkeypatch):
+    writes_only_its_design(fixtures, work, monkeypatch, "ferry-design-drafted-naming-a-complete-design", dd.free_design, DESIGN)
 
 
 @pytest.mark.passes
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.action("--log-entry")
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-def test_log_entry_writing_action_writes_the_design_it_is_run_on_alone(fixtures, work, monkeypatch):
-    key, action, value = "ferry-design-drafted", dd.log_entry, [DESIGN, "user-edit", "Places=docs/guide.md"]
-    root = around(work, fixtures, {key: DESIGN, "ferry-research-report": RESEARCH})
-    before = held(root)
-    assert acted(monkeypatch, root, action, value) == 0
-    after = held(root)
-    assert after[DESIGN] != before[DESIGN] and others(after) == others(before)
+def test_log_entry_writes_only_its_design(fixtures, work, monkeypatch):
+    writes_only_its_design(fixtures, work, monkeypatch, "ferry-design-drafted", dd.log_entry, [DESIGN, "user-edit", "Places=docs/guide.md"])
 
 
 @pytest.mark.action("--take-up-report")
@@ -108,7 +101,7 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
     assert "== check-design-names waits-on-it" in out and "its Depends On Designs names %s, %s" % (NAME, reading) in out
 
 
-def assert_read_only(fixtures, work, monkeypatch, action, value):
+def leaves_files_unchanged(fixtures, work, monkeypatch, action, value):
     root = around(work, fixtures, {"ferry-design-approved-researched": DESIGN, "ferry-research-report": RESEARCH,
                                    "review-handed-back": REVIEW})
     before = held(root)
@@ -116,140 +109,140 @@ def assert_read_only(fixtures, work, monkeypatch, action, value):
     assert held(root) == before
 
 
+@pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
 @pytest.mark.action("--check-cited-headings")
+def test_check_cited_headings_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_cited_headings, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_cited_headings_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_cited_headings, DESIGN)
-
-
 @pytest.mark.action("--check-design-form")
+def test_check_design_form_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_design_form, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_design_form_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_design_form, DESIGN)
-
-
 @pytest.mark.action("--check-activities")
+def test_check_activities_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_activities, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_activities_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_activities, DESIGN)
-
-
 @pytest.mark.action("--check-scope")
+def test_check_scope_of_steps_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_scope_of_steps, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_scope_of_steps_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_scope_of_steps, DESIGN)
-
-
 @pytest.mark.action("--check-design")
+def test_check_design_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_design, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_design_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_design, DESIGN)
-
-
 @pytest.mark.action("--check-workstack")
+def test_check_workstack_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_workstack, PLANS)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_workstack_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_workstack, PLANS)
-
-
 @pytest.mark.action("--show-workstack")
+def test_show_workstack_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.show_workstack, PLANS)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_show_workstack_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.show_workstack, PLANS)
-
-
 @pytest.mark.action("--show-design")
+def test_show_design_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.show_design, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_show_design_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.show_design, DESIGN)
-
-
 @pytest.mark.action("--check-design-names")
+def test_check_design_names_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_design_names, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_design_names_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_design_names, DESIGN)
+@pytest.mark.action("--show-part-references")
+def test_show_part_references_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.show_part_references, (DESIGN, "guide-says-when-the-ferry-runs"))
 
 
-@pytest.mark.action("--show-dependents")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_show_dependents_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.show_dependents, (DESIGN, "guide-says-when-the-ferry-runs"))
-
-
 @pytest.mark.action("--show-validation")
+def test_show_validation_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.show_validation, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_show_validation_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.show_validation, DESIGN)
-
-
 @pytest.mark.action("--show-index-rows")
+def test_show_index_rows_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.show_index_rows, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_show_index_rows_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.show_index_rows, DESIGN)
-
-
 @pytest.mark.action("--show-phase")
+def test_show_phase_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.show_phase, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_show_phase_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.show_phase, DESIGN)
-
-
 @pytest.mark.action("--check-handed-back")
+def test_check_handed_back_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_handed_back, REVIEW)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_handed_back_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_handed_back, REVIEW)
-
-
 @pytest.mark.action("--check-audits")
+def test_check_audits_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_audits, DESIGN)
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_audits_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_audits, DESIGN)
+@pytest.mark.action("--check-changes-outside-steps")
+def test_check_changes_outside_steps_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_changes_outside_steps, DESIGN)
 
 
-@pytest.mark.action("--check-changed-files")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_changed_files_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_changed_files, DESIGN)
-
-
 @pytest.mark.action("--check-constructs")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
-def test_check_constructs_writes_no_file(fixtures, work, monkeypatch):
-    assert_read_only(fixtures, work, monkeypatch, dd.check_constructs, "docs/guide.md")
+def test_check_constructs_leaves_files_unchanged(fixtures, work, monkeypatch):
+    leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_constructs, "docs/guide.md")
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -285,8 +278,9 @@ def test_log_entry_a_validation_without_its_entry_is_reported_and_left_to_the_ne
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-design")
-@pytest.mark.passes
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
+@pytest.mark.action("--check-design", "--check-activities")
+@pytest.mark.passes("--check-activities", "activity-evidence-complete", "saved-validations-match")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 @pytest.mark.parametrize("result", ["failed", "passed", "interrupted"])
 def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, result):
@@ -323,8 +317,9 @@ def test_recovered_validation_passes_activity_check(fixtures, work, monkeypatch,
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 @pytest.mark.action("--check-activities", "--check-design")
-@pytest.mark.reports("--check-activities", "activity-evidence-complete")
+@pytest.mark.reports("--check-activities", "activity-evidence-complete", "saved-validations-match")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 def test_recorded_validation_at_odds_with_its_entry_is_reported(fixtures, work, monkeypatch, capsys):
     root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})

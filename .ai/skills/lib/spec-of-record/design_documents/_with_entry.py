@@ -1,30 +1,44 @@
 """With entry for design documents."""
 
 import design_evidence
+from . import _publication
 import datetime
 import re
 
 
-def write_design(design, raw, new):
-    """Write a design's new text, keeping the line endings its file had."""
-    lock = design_evidence.publication_turn(design)
-    try:
+def write_design(design, raw, new, *, inputs=(), condition=None):
+    """Publish the selected revision only while all of its sources still stand."""
+    with _publication.publication_turn(design):
         state = design_evidence.continuation(design)
         if state:
             if raw != state["view"]:
-                raise ValueError("stale write to frozen design")
+                raise design_evidence.ResearchError("stale write to frozen design")
+            for source, expected in inputs:
+                _publication.unchanged(source, expected)
+            if condition is not None and not condition():
+                raise design_evidence.ResearchError("the inputs changed before publication")
             state["view"] = new
             design_evidence.publish_history(design, state)
         else:
-            if design.read_bytes().decode("utf-8") != raw:
-                raise ValueError("the document changed before publication")
             if not design_evidence.is_applying(raw) and design_evidence.is_applying(new):
                 if any(n != design.stem and dict(fields).get("Status") == "applying"
                        for n, fields, _, _ in design_evidence.read_designs(design.parent)):
                     raise ValueError("another design is applying")
-            design_evidence.atomic_result(design, (new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
-    finally:
-        lock.free()
+            _publication._publish(design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, condition)
+
+
+def write_research(design, raw, whole, inputs=()):
+    """Publish immutable evidence first. Until the design changes the prior reading still stands."""
+    compact, path, body = design_evidence.split_record(whole)
+    if design_evidence.own_names(design) is None or path.parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+        raise design_evidence.ResearchError("the research must belong to the design being worked")
+    data = body.encode("utf-8")
+    old = path.read_bytes() if path.exists() else None
+    if old is not None and old != data:
+        raise design_evidence.ResearchError("different evidence already stands at " + str(path))
+    _publication.publish(design, path, old, data, [(design, raw.encode("utf-8")), *inputs])
+    write_design(design, raw, compact, inputs=[(path, data), *inputs])
+    return path
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry

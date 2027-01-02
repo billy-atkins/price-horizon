@@ -628,14 +628,14 @@
       ```
 
   - **Fixture:** review-handed-back-searching-by-terms \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's one Search a Search by terms for north quay, its Places the guide's section The Ferry and docs/notes.md \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's one Search a Search by terms for north quay, its Places the guide's section The Ferry and docs/notes.md \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1 \
+      **Entry:** independent-review-1 \
       **Goal Comparison:** compared with reviewed goals \
       **Frame Comparison:** compared with reviewed frame
 
@@ -698,14 +698,14 @@
       ```
 
   - **Fixture:** review-handed-back-searching-by-terms-its-places-none \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's one Search a Search by terms for north quay, its Places none \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's one Search a Search by terms for north quay, its Places none \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1 \
+      **Entry:** independent-review-1 \
       **Goal Comparison:** compared with reviewed goals \
       **Frame Comparison:** compared with reviewed frame
 
@@ -767,14 +767,14 @@
       ```
 
   - **Fixture:** review-taken-up-searching-by-terms \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled, its reviewer's one Search a Search by terms for north quay, its Places the guide's section The Ferry and docs/notes.md, its Settlement settling its one Finding \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up and settled, its reviewer's one Search a Search by terms for north quay, its Places the guide's section The Ferry and docs/notes.md, its Settlement settling its one Finding \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -828,7 +828,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: 9f87836b4d90bf0d3f2efbfd5925c61e9cf2588b2805f225810474583110dc61, 14 lines
@@ -881,14 +881,14 @@
       ```
 
   - **Fixture:** review-taken-up-searching-by-terms-its-finding-unsettled \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled, its reviewer's one Search a Search by terms for north quay, its Places the guide's section The Ferry and docs/notes.md, its Settlement settling reviewer-1-another-finding in place of its one Finding \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up and settled, its reviewer's one Search a Search by terms for north quay, its Places the guide's section The Ferry and docs/notes.md, its Settlement settling reviewer-1-another-finding in place of its one Finding \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -942,7 +942,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: 9f87836b4d90bf0d3f2efbfd5925c61e9cf2588b2805f225810474583110dc61, 14 lines
@@ -1375,14 +1375,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its reviewer handing back no Searches part, and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up, its reviewer handing back no Searches part, and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1440,7 +1440,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1493,14 +1493,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-changing-the-step-alone \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places the Objective of the design's step, the fix's the step alone \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places the Objective of the design's step, the fix's the step alone \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1558,7 +1558,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -1611,14 +1611,14 @@
       ```
 
   - **Fixture:** review-taken-up-its-tactical-fix-naming-a-search-of-the-design-placing-none \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places none, the fix's the Objective of the design's step \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places none, the fix's the Objective of the design's step \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -1676,7 +1676,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
@@ -2527,14 +2527,14 @@
       ```
 
   - **Fixture:** tactical-fix-with-a-default-term-search \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step, that Search holding no Exact field \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step, that Search holding no Exact field \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 
@@ -2591,7 +2591,7 @@
 
       ## Hand-back
 
-      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Title: 5e7415a6d5e0f8ff97a7ee93110f43b4f592cc8693577d2e6e7e2b21430a8c7c
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 

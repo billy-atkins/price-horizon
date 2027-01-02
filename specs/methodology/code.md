@@ -67,13 +67,31 @@ What governed code does changes only as its specs change, so the specs stay the 
 
 Making cloud infrastructure changes in the console guarantees drift. That is why every change goes through Terraform's natural process of write, plan and apply, which keeps the Terraform configuration and the infrastructure in sync.
 
-**American English in code.** What a change writes in code is in American English, as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) has it. That covers its comments and the names it gives. It covers each message it writes for a developer or an operator, such as a log line or an error. A message a user of the product reads is in American English too, unless the product specs set another language for it. Text the change does not write stays as it stands. So code brought under the specs keeps its spelling until a change writes it. A name the code already holds keeps its spelling even where a change touches it, as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) has a name from outside the specs keep its spelling. A name a change adds beside a family of names spelled one way follows the family, as `colour_secondary` does beside `colour_primary`. Spelling alone is never a reason to change governed code or wiring unless the user requests or approves it, as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) has a name respelled.
+**American English in code.** What a change writes in code is in American English, as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) has it. That covers its comments, the names it gives and each message it writes, such as a log line or an error. [`§ Changing Code § The Spelling a Text in Code Takes`](#the-spelling-a-text-in-code-takes) decides the exceptions. Spelling alone is never a reason to change governed code or wiring unless the user requests or approves it, as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) has a name respelled.
 
 **Annotations out of sync.** Existing annotations that do not follow [`§ Citing the Specs From Code`](#citing-the-specs-from-code), or that cite what the specs no longer hold, stop any work on code that meets them. Schema on read stops the same way at an entity that no longer fits. The builder takes in each such annotation a check reports as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. The work stops for triage, and the user decides which side is wrong:
 - the code, whose annotations are then brought into sync by a design changing code of its own;
 - or the specs, where a heading was retitled in error or a change was lost, as in a merge conflict, and a design changing the specs puts that right.
 
-The work resumes once that design is applied and finished.
+The work resumes once that design is applied and finished. Work whose changes already stand in the files waits only as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design`](/specs/methodology/working-files/design-document/what-blocks-what.md#coming-to-name-an-unfinished-design) lets it.
+
+### The Spelling a Text in Code Takes
+
+Which spelling a comment, a name or a message in code takes is decided by the answers to the questions:
+- **Written by the change?** Whether the change writes the text or adds the name. A name the code already holds is not written by a change that only touches it.
+- **In a language the product specs set?** Whether it is a message a user of the product reads, and the product specs set another language for it.
+- **Beside a family spelled one way?** Whether it is a name standing beside a family of names spelled one way.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Written by the change?, In a language the product specs set?, Beside a family spelled one way? \
+**Annotations:** Why
+
+| Written by the change? | In a language the product specs set? | Beside a family spelled one way? | The Spelling | Why |
+|---|---|---|---|---|
+| false | - | - | the spelling it has | code brought under the specs keeps its spelling until a change writes it |
+| true | true | - | the language the product specs set | |
+| true | false | true | the family's spelling | `colour_secondary` reads as one family with `colour_primary` |
+| true | false | false | American English | |
 
 ### The Route of a Change
 

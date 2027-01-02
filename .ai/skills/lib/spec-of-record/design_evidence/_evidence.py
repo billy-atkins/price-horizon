@@ -3,6 +3,7 @@
 import library_inputs
 import constructs
 from . import _assignments as design_assignments
+from . import _earlier as design_earlier
 from . import _historical_checks as design_historical_checks
 from . import _report_fields as design_report_fields
 from . import _text_units as design_text_units
@@ -11,25 +12,19 @@ import spec_text
 import hashlib
 import re
 import reading
-import subprocess
-
-
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
-def revision_paths(root):
-    """-> the files a Revision is taken over: the operative and fixture files."""
-    import search
-    return sorted(set(search.listed(root, root)) | set(search.listed(root, root, spec_text.FIXTURE)))
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def evidence_revision(root):
     """Identify the files under review, including the fixture files an audit can select."""
-    return revision_digest(root, revision_paths(root))
+    return revision_digest(root, design_earlier.revision_paths(root))
 
 
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def snapshot_revision(folder):
+    """-> the Revision taken over a folder of kept files, which shows whether a copy still holds what was kept."""
     return revision_digest(folder, sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*")
-                                          if p.is_file() and p.name != design_assignments.KEPT_REVISION))
+                                          if p.is_file() and p.name != design_earlier.KEPT_REVISION))
 
 
 def revision_digest(root, paths):
@@ -145,7 +140,7 @@ def scoped_evidence_sources(root, scope, citation_sources=None):
     import search
     tree = spec_text.scope_tree(root)
     leaves = set(tree.leaves())
-    paths = set(revision_paths(root))
+    paths = set(design_earlier.revision_paths(root))
     scope = set(scope)
     def selected(path):
         return path in scope or bool(scope.intersection(tree.sub_scopes_of(path)))
@@ -156,7 +151,10 @@ def scoped_evidence_sources(root, scope, citation_sources=None):
     if citation_sources == set() or "Whether the home holds the fact" not in prescribed_readings(root, scope):
         return files, edges
     applied = not scope.intersection(leaves)
-    diff = design_historical_checks.work_changes(root, design_historical_checks.last_commit(root))[0] if applied and design_historical_checks.last_commit(root) else {}
+    earlier = design_earlier.before(root) if applied else None
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # `earlier` is the copy where the project has no last commit, and the changed lines are the same either way
+    diff = design_historical_checks.work_changes(root, earlier)[0] if earlier else {}
     touched = {}
     standing = {}
     unjudged = {}
@@ -284,8 +282,10 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
             obligations[method] = {p for p in sources if p in ("AGENTS.md", "specs/AGENTS.md") or p.startswith(of_skills)}
             obligations[method] |= outside if spec_text.OTHER in scope else outside & files
         elif method == "Where a rule lives":
-            commit = None if full_run else design_historical_checks.last_commit(root)
-            changed = design_historical_checks.work_changes(root, commit)[0] if commit else None
+            earlier = None if full_run else design_earlier.before(root)
+            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+            # `earlier` is the copy where the project has no last commit, and the changed lines are the same either way
+            changed = design_historical_checks.work_changes(root, earlier)[0] if earlier else None
             obligations[method] = search.rule_comparison_units(
                 root, {p for p in sources if is_text(p) or p.startswith(of_skills)}, changed)
         elif method == "Feedback received":
@@ -325,16 +325,15 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
                    for method, items in obligations.items()}
     if owed is None:
         return obligations
-    # A reviewed file's presence at the last reading supersedes the commit, even after a full restore.
+    # A reviewed file's presence at the last reading supersedes the earlier files, even after a full restore.
     prior = {design_text_units.unit_file(unit): digest is not None for unit, digest in (previous or {}).items()}
     placed = {p for p in scope if p in prior and prior[p] != (root / p).is_file()}
     unseen = set(scope) - prior.keys()
-    commit = design_historical_checks.last_commit(root) if unseen else None
-    if commit:
-        for args in (["diff", "--no-renames", "--name-only", "--diff-filter=AD", "-z", commit],
-                     ["ls-files", "--others", "--exclude-standard", "-z"]):
-            paths = subprocess.run(["git", *args], capture_output=True, cwd=root, check=True, **spec_text.NO_WINDOW).stdout
-            placed.update(unseen.intersection(paths.decode("utf-8", "surrogateescape").split("\0")))
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the copy says whether a file is new
+    earlier = design_earlier.before(root) if unseen else None
+    if earlier:
+        placed.update(p for p in unseen if (earlier.tree / p).is_file() != (root / p).is_file())
     else:
         placed.update(unseen)
     # a section owed whole is one whose parts text_units gives no unit of their own, a logic construct

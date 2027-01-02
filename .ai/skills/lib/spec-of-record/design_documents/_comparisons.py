@@ -85,7 +85,7 @@ class ResearchWork:
 
     # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands
     def consider(self, goal, area, source, key, proof, answer, origin=""):
-        """A finished answer stands through any change. Only an unanswered question is owed. A comparison with what
+        """A finished answer stands until the builder or a finding invalidates it. Only open questions are owed. A comparison with what
         changed is offered, for the builder to ask for."""
         task = self.history.open.get((goal, source) if answer else (goal, source, origin))
         if task:
@@ -401,7 +401,9 @@ def files_changed_since(design, text):
     if not last:
         return [], untold
     kept = design_evidence.kept_changes(root, text)
-    tree, include = spec_text.CommitTree(root, "HEAD") if kept else root, design_evidence.sweep_includes(root, text)
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the kept changes are set aside by reading the copy
+    tree, include = design_evidence.before(root).tree if kept else root, design_evidence.sweep_includes(root, text)
     now = {path for kind in (spec_text.OPERATIVE, spec_text.FIXTURE) for path in searching.listed(tree, root, kind) if include(path)}
     out, then = [], dict(last, **read_then)
     for path in sorted(now | then.keys() - {active}):

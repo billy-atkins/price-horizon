@@ -1,6 +1,5 @@
 """Forms for design documents."""
 
-from . import _field_of as design_field_of
 from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
 from . import _report_fields as design_report_fields
@@ -89,11 +88,11 @@ def agreed_before(entries, i, read=None):
 def gate_problems(entries, checks):
     """-> problems with the log's order over the whole log: each check's entry, one of the kinds in checks, with no
     `goals-agreed` entry before it in its major version, the one of the Design Version it holds, or, where it
-    holds none, the one it stands in, so no report is of major version 0 and the goals come before the research they
+    holds none, the default major, so no report is of major version 0 and the goals come before the research they
     direct."""
     return ["log entry %s-%d is a check's entry with no goals-agreed entry before it in its major version (%s)"
             % (k, n, GOALS_AGREED_RULE) for i, (k, n, f) in enumerate(entries)
-            if k in checks and not agreed_before(entries, i, design_vocabulary.entry_version(entries[i]) if design_field_of.VERSIONED in f else None)]
+            if k in checks and not agreed_before(entries, i, design_vocabulary.entry_version(entries[i]))]
 
 
 def goal_type():
@@ -116,11 +115,12 @@ def report_fields(fields):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def log_type():
     """The Design Log Entry type, read from its declaration -> ({field: its quoted values, or () for any text}, {field:
     whether it holds a count}, {kind: its fields beside Entry and Timestamp}, problems with the declaration). A count's
-    Holds opens "the count". The kinds are those of the kinds table, in its order, then those of HISTORICAL_TRIAGES,
-    which earlier logs hold and the table does not give, their fields worked out from the current triage kind's."""
+    Holds opens "the count". The kinds follow the table's order, then the historical triage kinds
+    with fields derived from their current counterparts."""
     rows, problems = design_vocabulary.declared_type(design_vocabulary.LOG_HOME, design_vocabulary.LOG, key="Entry")
     values = {row[0]: tuple(re.findall(r'"([^"]+)"', row[4])) for row in rows if len(row) > 5}
     counts = {row[0]: row[5].startswith("the count") for row in rows if len(row) > 5}

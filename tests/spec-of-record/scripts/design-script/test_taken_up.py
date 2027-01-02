@@ -6,8 +6,8 @@ from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, he
 import spec_text
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
-REVIEW = REPORTS + "/adversarial-review/1.md"
-ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
+REVIEW = REPORTS + "/independent-review/1.md"
+ENTRY = [DESIGN, "independent-review", "Model=a model", "Effort=medium", "Led To=validating"]
 
 
 def round_settled(work, fixtures, design, report, **more):
@@ -48,8 +48,8 @@ def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_s
     if acted(monkeypatch, root, dd.stamp_settled_report, REVIEW):
         pytest.fail("could not stamp the report")
     assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
-    assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
-    assert "- **Entry:** adversarial-review-1" in (root / DESIGN).read_text(encoding="utf-8")
+    assert "- **Entry:** independent-review-1" in capsys.readouterr().out
+    assert "- **Entry:** independent-review-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]

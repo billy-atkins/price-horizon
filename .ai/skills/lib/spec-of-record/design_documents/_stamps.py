@@ -1,6 +1,7 @@
 """Stamps for design documents."""
 
 import design_evidence
+from ._test_runs import attempt_problems
 from . import _actions as design_actions
 from . import _cold_parts_problems as design_cold_parts_problems
 from . import _review_basis as design_review_basis
@@ -44,6 +45,9 @@ def stamp_settled_report(value):
         return 2
     design, kind, n = found
     path = Path(value)
+    original = path.read_bytes()
+    design_bytes = design.read_bytes()
+    inputs = [(design, design_bytes)]
     if kind in design_evidence.HISTORICAL_TRIAGES:
         sys.stderr.write(f"--stamp-settled-report cannot change a read-only historical triage: {value}\n")
         return 2
@@ -55,7 +59,7 @@ def stamp_settled_report(value):
 
     def refused(rule, message, where=""):
         """Report a problem found before the checks of the report, clearing a stamp it held -> 1."""
-        design_stamp_problems.write_report_stamp(path, None)
+        design_stamp_problems.write_report_stamp(path, None, source=original, inputs=inputs)
         return design_evidence.report("stamp-settled-report, not stamped" + where, [(rule, message)])
 
     digest = design_review_basis.review_digest(kind, entries)
@@ -72,6 +76,8 @@ def stamp_settled_report(value):
                    else "completed unsuccessful pass changed, restore its original report and inputs")
         return refused(design_evidence.STAMPED_REPORT_RULE, message, " " + design_evidence.rel_to(path, root))
     judgments = design_verification.round_judgments(design, entries) if kind in design_evidence.REVIEWS else None
+    if judgments:
+        inputs.extend(judgments.reports.items())
     unpassed, unread, output, failure_data = [], [], None, None
     failure = path.with_suffix(".failure")
     if kind == "self-review":
@@ -98,7 +104,10 @@ def stamp_settled_report(value):
     problems, rep = design_settlement.entry_report_problems(root, design, text, kind, n,
                                           judgments=judgments, script_output=output)
     problems += unread
+    input_hash = None
     failed_pass = False
+    if kind == "self-review" and independent_failed and not design_evidence.over_applied(entries):
+        problems.append((design_evidence.STAMPED_REPORT_RULE, "proposal checks failed"))
     if kind == "self-review" and design_evidence.over_applied(entries) and not problems:
         findings = set(design_evidence.last_words(rep).values())
         if independent_failed:
@@ -114,6 +123,8 @@ def stamp_settled_report(value):
             test_output, unpassed = design_tests_run.tests_run(root, set(files), design=design)
             output += "$ --check-tests\n" + test_output
             problems, rep = design_settlement.entry_report_problems(root, design, text, kind, n, script_output=output)
+            if not unpassed and not problems:
+                problems.extend(attempt_problems(design, rep))
             if (files != design_cold_parts_problems.report_stamp_files(root, text, kind, entries, design)
                     or reviewed_report != spec_text.read(path) or input_hash != design_evidence.report_hash(root, "", files)
                     or design_evidence.read_design(design)[3] != text):
@@ -126,12 +137,10 @@ def stamp_settled_report(value):
                     "test_output": test_output,
                     "attempt": n, "issues": [why for _, why in unpassed], "inputs": input_hash
                 }).encode())
-    if output is not None:
-        checked = rep["checked_text"]
-        path.write_bytes((checked.replace("\n", "\r\n") if b"\r\n" in path.read_bytes() else checked).encode("utf-8"))
+    checked = rep["checked_text"] if output is not None else original.decode("utf-8").replace("\r\n", "\n")
     problems = [(rule, "%s: %s" % (design_evidence.rel_to(path, root), msg)) for rule, msg in unpassed] + problems
     if problems:
-        design_stamp_problems.write_report_stamp(path, None)
+        design_stamp_problems.write_report_stamp(path, None, source=original, checked=checked, inputs=inputs)
         if failed_pass and design_stamp_problems.proving_fixes(entries):
             print("unsuccessful pass %d over these fixes" % (design_stamp_problems.unsuccessful_passes(entries) + 1))
             if failure_data is not None:
@@ -142,9 +151,20 @@ def stamp_settled_report(value):
             design_evidence.atomic_result(receipt, design_evidence.report_hash(root, spec_text.read(path), files).encode())
         return design_evidence.report("stamp-settled-report, not stamped " + design_evidence.rel_to(path, root),
                       design_evidence.returned_report(root, design, kind, n, path) or problems)
-    # the field is written before the hash is taken, so the text hashed is the text the appending reads
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    design_stamp_problems.write_report_stamp(path, now + " sha256:" + "0" * 16)
-    design_stamp_problems.write_report_stamp(path, now + " " + design_evidence.report_hash(root, path.read_text(encoding="utf-8"), files, judgments, path, digest))
+    prepared = design_evidence.with_report_stamp(checked, now + " sha256:" + "0" * 16)
+    stamp = now + " " + design_evidence.report_hash(root, prepared, files, judgments, path, digest)
+
+    def still_tested():
+        """Recheck both the tested files and the completed stamp under the publication lock."""
+        return (files == design_cold_parts_problems.report_stamp_files(root, text, kind, entries, design)
+                and input_hash == design_evidence.report_hash(root, "", files)
+                and stamp == now + " " + design_evidence.report_hash(root, prepared, files, judgments, path, digest))
+
+    try:
+        design_stamp_problems.write_report_stamp(path, stamp, source=original, checked=prepared, inputs=inputs,
+                                                condition=still_tested if input_hash is not None else None)
+    except (design_evidence.ResearchError, design_evidence.TestDecisionError, OSError) as error:
+        return design_evidence.report("stamp-settled-report, not stamped", [(design_evidence.STAMPED_REPORT_RULE, str(error))])
     print("== stamp-settled-report %s\n**Validated:** %s\n" % (design_evidence.rel_to(path, root), design_evidence.report_stamp(path.read_text(encoding="utf-8"))))
     return 0

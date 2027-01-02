@@ -82,7 +82,14 @@ def constructs_in(path, text, lines1=None):
             continue
         h, end = secs[lineage]
         if lines1 is None or any(h <= n - 1 < end for n in lines1):
-            out.append(((path, lineage, None), name, constructs.paths(name, fields, tables)))
+            paths = constructs.paths(name, fields, tables)
+            if name == "Decision Table" and paths:
+                # Collect can give several actions the same condition cells. A judgment
+                # of one such row must never stand for a different action.
+                counts = collections.Counter(map(path_name, paths))
+                paths = [", ".join(cells) if counts[path_name(key)] > 1 else key
+                         for key, (_, cells) in zip(paths, tables[0]["rows"], strict=True)]
+            out.append(((path, lineage, None), name, paths))
     return out
 
 
@@ -152,10 +159,10 @@ def earlier_trace_requirements(rep, ctx):
 def current_trace_requirements(rep, ctx):
     if not ctx["applied"] or ctx["trace_baseline"]:
         return traced_constructs(ctx, own_reads(rep) if ctx.get("proving") else None)
-    # Without a diff, the steps' What identifies files but cannot identify changed sections.
+    # Without a commit the inventory identifies files, not the exact sections.
     # A contemporaneous construct choice can identify them. Read their current paths.
     texts = spec_text.spec_texts(ctx["root"])
-    scope = design_evidence.declared_design_changes(ctx["design_text"])
+    scope = design_evidence.design_changes(ctx["root"], ctx["design_text"])
     required = []
     for places, kind, _ in earlier_trace_requirements(rep, ctx):
         place = places[0]
@@ -219,9 +226,15 @@ def trace_problems(rep, ctx):
             out.append((rule("Traces"), "no Trace of the %s at %s" % (name, design_evidence.cite(mechanisms[-1]))))
             continue
         done = {path_name(p.get("Path", "")) for t in traced for p in t.get("Paths") or [] if isinstance(p, dict)}
-        # a row named by all its cells names its condition cells first
+        if not ctx.get("logged"):
+            for trace in traced:
+                if ctx.get("trace_outcome") and not str(trace.get("Outcome") or "").strip():
+                    out.append((rule("Traces"), "missing outcome for " + design_evidence.cite(mechanisms[-1])))
+                for answer in trace.get("Paths") or []:
+                    if isinstance(answer, dict) and not str(answer.get("Result") or "").strip():
+                        out.append((rule("Traces"), "missing judgment for " + str(answer.get("Path"))))
         out += [(rule("Traces"), "the Trace of the %s at %s leaves out a path: %s" % (name, design_evidence.cite(mechanisms[-1]), p))
-                for p in paths if not any(d == path_name(p) or name == "Decision Table" and d.startswith(path_name(p) + ", ") for d in done)]
+                for p in paths if path_name(p) not in done]
     return out
 
 

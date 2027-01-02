@@ -36,22 +36,41 @@ A phase's record is the reports binding the design whose entries stand in the ph
 
 **Where a phase starts.** It is decided by the answers to the questions:
 - **The review.** Which review's phase it is.
-- **Restarted?** Whether the log holds a restarting entry: a `design-reassessment` entry that starts a new major version under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version), or an `entered` entry whose Reason is one of the send-backs [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: entry reason]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) gives.
+- **Restarted?** Whether any entry restarts the phase under [`§ Over Applied Work, and a Phase's Record § A Phase's Record § Restarting Entries`](#restarting-entries).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The review, Restarted? \
 **Input Values:**
-  - The review: "an adversarial review", "a post-apply review"
+  - The review: "an independent review", "a post-apply review"
 
 | The review | Restarted? | The phase starts |
 |---|---|---|
-| "an adversarial review" | false | at the log's start |
-| "an adversarial review" | true | after the last restarting entry |
+| "an independent review" | false | at the log's start |
+| "an independent review" | true | after the last restarting entry |
 | "a post-apply review" | - | after the design's last `apply` entry |
 
 **A report over an apply the design was sent back from.** It joins the record of no phase after the send-back. The builder's self-review before the plan's next approval reads it for the findings it carries, as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has a carried finding checked.
 
 **The runs.** No phase bounds a run. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) says which runs carry across a send-back and what sets a run back.
+
+#### Restarting Entries
+
+**Starts a major version?** The reassessment starts a new major version under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version).
+
+**Sent back?** The entry's Reason is a send-back under [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: entry reason]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Entry, Starts a major version?, Sent back? \
+**Input Values:**
+  - Entry: "reassessment", "entered", "other"
+
+| Entry | Starts a major version? | Sent back? | Restarts the phase |
+|---|---|---|---|
+| "reassessment" | true | - | yes |
+| "reassessment" | false | - | no |
+| "entered" | - | true | yes |
+| "entered" | - | false | no |
+| "other" | - | - | no |
 
 #### A Self-Review That Follows a Round's Change
 

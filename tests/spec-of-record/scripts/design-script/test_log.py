@@ -4,7 +4,7 @@ the milestones it proves, the choices it waits for and the stop a run of flaws o
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
-import design_evidence._historical_checks as design_documents_historical_checks
+import design_evidence._earlier as design_documents_earlier
 import spec_text
 
 DIAGNOSIS = ".ai/tmp/design-specs/%s/diagnosis/1.md" % NAME
@@ -30,6 +30,51 @@ def test_entry_takes_its_count_and_the_version_the_log_then_gives(fixtures):
     text, block = dd.with_entry(fixtures["ferry-design-agreed-undrafted"], "plan-change", [])
     assert block.startswith("  - **Entry:** plan-change-1 \\") and "**Design Version:** 1.0.1" in block
     assert "**Version:** 1.0.1 \\" in text and text.count("**Entry:**") == 5
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_independent_and_post_apply_reviews_have_separate_counts(fixtures):
+    text = fixtures["ferry-design-agreed-undrafted"]
+    assert dd.next_count(text, "independent-review") == 1
+    for kind in ("independent-review", "post-apply-review", "independent-review"):
+        text, _ = dd.with_entry(text, kind, [])
+    assert [fields["Entry"] for _, _, fields in dd.log_entries(text)[-3:]] == [
+        "independent-review-1", "post-apply-review-1", "independent-review-2"]
+    assert dd.next_count(text, "post-apply-review") == 2
+    assert dd.next_count(text, "independent-review") == 3
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+def test_a_replayed_start_cannot_skip_the_next_round():
+    fields = {"Entry": "review-started-1", **dict(dd.activity_fields("independent-review-2", None))}
+    launches = dd.Launches()
+    assert launches.read([], ("review-started", 1, fields)) == ["review-started-1: invalid or already active review assignment"]
+    assert not launches.open
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+def test_an_entry_alone_does_not_establish_a_complete_draft(work):
+    entry = ("independent-review", 1, {"Entry": "independent-review-1"})
+    assert not dd.proves_what_stands(work / DESIGN, [entry], 0, {})
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+def test_a_local_diagnosis_is_still_a_reassessment_in_earlier_history():
+    assert dd.earlier_entry((dd.DESIGN_REASSESSMENT, 1, {"Reach": "within agreement"}), {}) == "a design reassessment"
+
+
+@pytest.mark.parametrize("fields, start", [({}, 0), ({"Design Version": "0.1.0"}, 0), ({"Design Version": "2.0.0"}, 1)])
+def test_only_a_new_major_version_restarts_the_phase(fields, start):
+    entries = [(dd.DESIGN_REASSESSMENT, 1, {"Reach": "agreement changes", **fields})]
+    assert dd.phase_start(entries, False) == start
 
 
 STEP_CHANGES = pytest.mark.parametrize("kinds, drafted, version", [
@@ -63,6 +108,7 @@ def test_progress_survives_a_step_only_change(work, fixtures, monkeypatch, capsy
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-state-read-only]
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
@@ -85,13 +131,16 @@ def test_history_of_a_design_abandoned_before_drafting_has_no_problem(work, fixt
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-state-read-only]
 @pytest.mark.action("--check-activities")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-log.md", "ferry-design-approved-undrafted")
 def test_approval_proves_drafting_was_due(work, fixtures, monkeypatch, capsys):
     root = project(work, fixtures, {"ferry-design-approved-undrafted": DESIGN})
+    before = held(root)
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
     assert "plan-approval-1: current drafting completion missing" in capsys.readouterr().out
+    assert held(root) == before
 
 
 @pytest.mark.action("--log-entry")
@@ -121,13 +170,30 @@ def test_entry_recording_a_move_writes_the_designs_status(work, fixtures, monkey
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 def test_refused_apply_leaves_the_copy_the_apply_under_way_kept(work, fixtures, monkeypatch):
     root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
-    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_earlier, "last_commit", lambda root: None)
     for entry in (["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
         assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
     kept = dd.design_folder(root / DESIGN) / dd.APPLYING_COPY / dd.KEPT_REVISION
     kept.write_text("as the apply began", encoding="utf-8")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "apply"]) == 1
     assert kept.read_text(encoding="utf-8") == "as the apply began"
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+def test_a_reapply_keeps_the_first_copy(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN, "island-guide": "docs/guide.md"})
+    copy = dd.design_folder(root / DESIGN) / dd.APPLYING_COPY / "docs/guide.md"
+    for entry in (["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0
+    assert copy.read_text(encoding="utf-8") == fixtures["island-guide"]
+    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md"})
+    for entry in (["entered", "Reason=sent back"], ["drafting-finished"], ["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *entry]) == 0, entry
+    assert copy.read_text(encoding="utf-8") == fixtures["island-guide"]
 
 
 @pytest.mark.action("--log-entry")
@@ -200,7 +266,7 @@ def test_entry_out_of_its_type_is_reported(kind, fields, said):
 @pytest.mark.parametrize("entry, said", [
     (["entered", "Reason=sent back for a rest"], "an entered entry's Reason is not one of"),
     (["reassessment", "Decision=go on"], "a `reassessment` entry, written in no entry now"),
-    (["step-back", "Cuts Short=adversarial-review-1"], "a Cuts Short, written in no entry now"),
+    (["step-back", "Cuts Short=independent-review-1"], "a Cuts Short, written in no entry now"),
     (["self-review", "Model=a model", "Effort=medium"], "a check's entry whose report does not stand in the design's folder: " + REPORTS + "/self-review/1.md"),
     (["design-reassessment"], "a design-reassessment entry holding no Cause: it states what caused the design reassessment"),
     (["design-reassessment", "Decision=reassess", "Diagnosis=" + DIAGNOSIS, "Reach=agreement changes"], "a design-reassessment entry holding no Cause"),
@@ -270,6 +336,16 @@ def test_reassessment_at_the_step_back_is_appended_with_its_decision_and_diagnos
 ])
 def test_log_holding_a_reassessment_in_the_form_its_cause_gives_has_no_problem(fixtures, key):
     assert dd.check_log(fixtures[key]) == []
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-log.md", "log-of-an-impossible-date")
+def test_timestamp_requires_a_real_calendar_date(fixtures):
+    assert dd.check_log(fixtures["log-of-an-impossible-date"]) == [
+        "log entry entered-1's Timestamp is not a UTC time as a stamp writes one: 2026-02-29T00:00:00Z"
+    ]
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -365,7 +441,7 @@ def test_diagnosis_rejects_unretained_finding(fixtures, work, monkeypatch):
 @pytest.mark.reads("design-script-reports.md", "ferry-review-report")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_diagnosis_missing_or_out_of_its_form_is_reported(fixtures, work, monkeypatch, placed, said):
-    sources = {"ferry-review-report": REPORTS + "/adversarial-review/1.md"}
+    sources = {"ferry-review-report": REPORTS + "/independent-review/1.md"}
     problems = diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted-its-review-logged", {**placed, **sources})
     assert any(said in p for p in problems) and all(RULE in p for p in problems)
 
@@ -387,26 +463,33 @@ def test_diagnosis_numbered_other_than_its_count_among_the_diagnoses_is_reported
     pytest.param("ferry-diagnosis-logged", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-logged")]),
     pytest.param("ferry-diagnosis-resolved", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-resolved")]),
     pytest.param("ferry-diagnosis-its-flaw-citing-another-finding",
-     ["%s: it leaves out adversarial-review/1.md [Finding: reviewer-1-last-crossing-in-winter], a finding of its flaw set (%s)" % (DIAGNOSIS,
+     ["%s: it leaves out independent-review/1.md [Finding: reviewer-1-last-crossing-in-winter], a finding of its flaw set (%s)" % (DIAGNOSIS,
          dd.DIAGNOSIS_RULE),
-      "%s: not a retained finding: adversarial-review/1.md [Finding: reviewer-1-another-finding] (%s)" % (DIAGNOSIS, dd.DIAGNOSIS_RULE)],
+      "%s: not a retained finding: independent-review/1.md [Finding: reviewer-1-another-finding] (%s)" % (DIAGNOSIS, dd.DIAGNOSIS_RULE)],
      marks=[pytest.mark.reports, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-citing-another-finding")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-log.md", "ferry-design-drafted-its-review-logged")
 @pytest.mark.reads("design-script-reports.md", "ferry-review-report")
 def test_diagnosis_holds_a_flaw_for_each_finding_its_designs_checks_kept_as_one(fixtures, work, monkeypatch, diagnosis, problems):
-    placed = {diagnosis: DIAGNOSIS, "ferry-review-report": REPORTS + "/adversarial-review/1.md"}
+    placed = {diagnosis: DIAGNOSIS, "ferry-review-report": REPORTS + "/independent-review/1.md"}
     assert diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted-its-review-logged", placed) == problems
 
 
 @pytest.mark.action("--show-flaw-set")
 @pytest.mark.reports
+def test_show_flaw_set_reports_a_missing_design(work, monkeypatch, capsys):
+    assert acted(monkeypatch, work, dd.show_flaw_set, DESIGN) == 2
+    assert "no design document: " + DESIGN in capsys.readouterr().err
+
+
+@pytest.mark.action("--show-flaw-set")
+@pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-log.md", "ferry-design-drafted-its-review-logged")
 @pytest.mark.reads("design-script-reports.md", "ferry-review-report")
 def test_flaw_set_lists_each_finding_kept_as_a_flaw(fixtures, work, monkeypatch, capsys):
-    review = REPORTS + "/adversarial-review/1.md"
+    review = REPORTS + "/independent-review/1.md"
     root = a_project(work, fixtures, "ferry-design-drafted-its-review-logged", **{"ferry-review-report": review})
     before = held(root)
     assert acted(monkeypatch, root, dd.show_flaw_set, DESIGN) == 0
@@ -517,8 +600,8 @@ def test_legacy_autopilot_proves_only_agreement(work, fixtures, builder):
     history_case("log-review-settled-after-a-send-back", ["unknown", "unknown", "entered-1"]),
     history_case("log-review-settled-after-a-reassessment", ["no", "no", "design-reassessment-1"]),
     history_case("log-review-settled-after-a-steer-to-the-frame", ["no", "no", "steer-1"]),
-    history_case("log-review-started-after-a-send-back", ["yes", "yes", "adversarial-review-1"]),
-    history_case("log-review-of-a-later-version-than-the-steer", ["yes", "yes", "adversarial-review-1"]),
+    history_case("log-review-started-after-a-send-back", ["unknown", "unknown", "entered-1"]),
+    history_case("log-review-of-a-later-version-than-the-steer", ["no", "no", "steer-1"]),
 ])
 def test_review_restores_only_what_no_entry_withdrew_after_it_began(work, fixtures, key, expected):
     design = project(work, fixtures, {key: DESIGN}) / DESIGN
@@ -675,7 +758,7 @@ def rounds(results, first=1):
     entries = []
     for n, result in enumerate(results, first):
         counts = {"Design Flaws": str(int(result in "db")), "Implementation Flaws": str(int(result in "ib"))}
-        entries += [("review-started", n, {}), ("adversarial-review", n, counts)]
+        entries += [("review-started", n, {}), ("independent-review", n, counts)]
     return entries
 
 
@@ -705,9 +788,9 @@ def test_run_short_of_its_length_allows_a_revision(results):
 
 # a log whose first review of the plan returned with no start, and the user's answers to that lapse
 LAPSED = [("history-started", 1, {"Entry": "history-started-1", **dict(dd.activity_fields("none", ["yes", "yes", "new design", "revision:none"]))}),
-          ("adversarial-review", 1, {"Entry": "adversarial-review-1", "Design Flaws": "0", "Implementation Flaws": "0"})]
+          ("independent-review", 1, {"Entry": "independent-review-1", "Design Flaws": "0", "Implementation Flaws": "0"})]
 SEEN = ("review-lapse-acknowledged", 1, {"Entry": "review-lapse-acknowledged-1",
-                                         **dict(dd.activity_fields("adversarial-review-1", "I understand"))})
+                                         **dict(dd.activity_fields("independent-review-1", "I understand"))})
 KEPT = ("review-lapse-decided", 1, {"Entry": "review-lapse-decided-1",
                                     **dict(dd.activity_fields("review-lapse-acknowledged-1", ["Keep the result", "continue"]))})
 RECORDED = "record the start before dispatch"
@@ -729,15 +812,56 @@ def test_launch_after_the_user_decided_the_lapse_is_recorded():
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+def test_an_earlier_repeat_needs_an_earned_independent_review():
+    launches = dd.Launches()
+    launches.acknowledged["review-lapse-acknowledged-1"] = "independent-review-1"
+    decision = dict(dd.activity_fields("review-lapse-acknowledged-1", ["Repeat", "repeat"]))
+    assert not launches.read([], ("review-lapse-decided", 1, decision))
+    assert launches.repeat == {"independent-review"}
+    launches.open["independent-review-2"] = ("review-started-2", True)
+    assert not launches.read([], ("independent-review", 2, {"Entry": "independent-review-2"}))
+    assert not launches.repeat
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.parametrize("stopped", [pytest.param(False, marks=pytest.mark.reports), pytest.param(True, marks=pytest.mark.passes)])
+def test_an_earlier_launch_reserves_the_round_until_stopped(stopped):
+    launches = dd.Launches()
+    prior = [("review-started", 1, {"Entry": "review-started-1", **dict(dd.activity_fields("independent-review-1", None))})]
+    if stopped:
+        prior.append(("review-stopped", 1, {"Entry": "review-stopped-1", **dict(dd.activity_fields("review-started-1", None))}))
+    for i, event in enumerate(prior):
+        assert launches.read(prior[:i], event) == []
+    fields = {"Entry": "review-started-2", **dict(dd.activity_fields("independent-review-1", None))}
+    problems = launches.read(prior, ("review-started", 2, fields))
+    assert problems == ([] if stopped else ["review-started-2: invalid or already active review assignment"])
+    assert launches.open["independent-review-1"][0] == ("review-started-2" if stopped else "review-started-1")
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-a-field-line-unbroken")
+def test_an_earlier_report_still_prevents_another_launch(work, fixtures):
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN,
+                                    "review-handed-back-a-field-line-unbroken": REPORTS + "/independent-review/1.md"})
+    assert dd.already_reported(root / DESIGN, "independent-review-1")
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("entry, expected", [
-    pytest.param("adversarial-review-1", "refuse dispatch of an assignment already reported", marks=pytest.mark.reports),
-    pytest.param("adversarial-review-2", RECORDED, marks=pytest.mark.passes),
+    pytest.param("independent-review-1", "refuse dispatch of an assignment already reported", marks=pytest.mark.reports),
+    pytest.param("independent-review-2", RECORDED, marks=pytest.mark.passes),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-reports.md", "ferry-review-report")
 def test_launch_readiness_depends_on_whether_the_assignment_already_has_a_report(work, fixtures, entry, expected):
-    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "ferry-review-report": REPORTS + "/adversarial-review/1.md"})
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "ferry-review-report": REPORTS + "/independent-review/1.md"})
     reported = dd.already_reported(root / DESIGN, entry)
     assert dd.readiness([], True, True, reported=reported) == expected
 
@@ -792,7 +916,7 @@ def test_second_step_back_waits_for_a_choice_of_its_own():
 
 
 # each kind of review with the design whose log holds one that no start covers, a lapse
-HOLDING_A_LAPSE = {"adversarial-review": "ferry-design-with-a-lapsed-adversarial-review", "post-apply-review": "ferry-design-with-a-lapsed-post-apply-review"}
+HOLDING_A_LAPSE = {"independent-review": "ferry-design-with-a-lapsed-independent-review", "post-apply-review": "ferry-design-with-a-lapsed-post-apply-review"}
 READS_LAPSED = {kind: pytest.mark.reads("design-script-log.md", key) for kind, key in HOLDING_A_LAPSE.items()}
 EACH_LAPSE = pytest.mark.parametrize("kind", [pytest.param(kind, marks=mark) for kind, mark in READS_LAPSED.items()])
 
@@ -916,6 +1040,15 @@ def test_round_whose_findings_were_dropped_breaks_a_run():
 @pytest.mark.passes
 def test_run_of_flaws_of_a_design_naming_another_owes_no_step_back():
     assert not dd.step_back_due(rounds("ddd"), blocked=True)
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+def test_a_later_dependency_cannot_erase_a_recorded_step_back():
+    entries = rounds("ddd")
+    entries[-1][2]["Led To"] = "stepping back"
+    assert dd.step_back_due(entries, blocked=True)
 
 
 def sent_back(reasons):
@@ -1049,7 +1182,7 @@ def test_restart_after_reassess(event):
     first = (dd.DESIGN_REASSESSMENT, 1, dict(STEP_BACK))
     second = (dd.DESIGN_REASSESSMENT, 2, dict(STEP_BACK, Diagnosis="diagnosis/2.md", Cause="step back:a run of flaws"))
     history = choice(1) + [first] + choice(2)
-    settlement = (dd.REVIEWS[0], 1, {"Entry": "adversarial-review-1"})
+    settlement = (dd.REVIEWS[0], 1, {"Entry": "independent-review-1"})
     cases = {"pending": [], "settling": [settlement], "settled": [settlement], "another": choice(3) + [second],
              "missing": [(dd.DESIGN_REASSESSMENT, 2, {"Cause": "step back: a run of flaws"})],
              "other": [(dd.DESIGN_REASSESSMENT, 2, {"Cause": "changed foundation: other finished"})],

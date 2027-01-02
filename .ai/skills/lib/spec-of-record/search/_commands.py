@@ -22,8 +22,9 @@ section's prose alone, and sets places apart when asked by a Spec of Record addr
 
 A search answers over one target, the operative files as they stand unless it names another: the operative files as
 a commit held them, the fixture files as they stand or as a commit held them, or the working files it is given the
-paths of (TARGETS). A search of a commit's files is the one search that asks version control anything, and it stops
-where it cannot be answered (`version_control`, `asked`).
+paths of (TARGETS). A search of a commit's files is the one search that asks version control anything. Where
+the project has no last commit, it reads the copy a design keeps in its place (`committed_tree`). It stops where
+neither can be read (`version_control`, `asked`).
 
 The search keeps an index to each kind of durable file, the operative files' and the fixture files', and no index
 holds a file of the other kind (`listed`, INDEX). So a search of the operative files reads, counts and ranks within
@@ -154,7 +155,7 @@ def run_show_snapshot_code(asked):
     search.close()
     print(code)
     print(f"the snapshot code of `{search.target}`" + (f" under {', '.join('`' + p + '`' for p in search.paths)}" if search.target == search_identity.WORKING else "")
-          + (f" at the commit {search.commit}" if search.target in search_identity.OF_A_COMMIT else "") + ", as its files now stand")
+          + (f" at the commit {search.commit}" if search.commit else " in the copy standing in for the last commit" if search.target in search_identity.OF_A_COMMIT else "") + ", as its files now stand")
     return 0
 
 
@@ -208,7 +209,7 @@ FLAGS = (
 # what an action may be given beside its values: each option's flag, the value it takes and what it sets
 OPTIONS = (
     ("--target", "TARGET", "the files to answer over, one of:"),
-    ("--commit", "COMMIT", f"the commit a search of {search_identity.COMMITTED_OPERATIVE} or of {search_identity.COMMITTED_FIXTURE} answers for, the last where none is named"),
+    ("--commit", "COMMIT", f"the commit a search of {search_identity.COMMITTED_OPERATIVE} or of {search_identity.COMMITTED_FIXTURE} answers for, the last where none is named, or the copy a design keeps where the project has no commit"),
     ("--limit", "N", f"how many places of its ranking --show-similar-passages gives, {search_identity.RANKED} where none is named"),
     ("--start", "N", "the place of its ranking it gives them from, the first where none is named"),
     ("--paths", "PATH ...", f"answer over these files and folders alone, which a search of {search_identity.WORKING} requires"),
@@ -220,9 +221,9 @@ OPTIONS = (
 WRITES_A_RESULT = tuple(flag for flag, _, run, _ in FLAGS if flag.startswith("--show-") and flag != "--show-snapshot-code")
 COVERS = (
     (search_identity.CURRENT_OPERATIVE, "the operative files as they stand, where none is named"),
-    (search_identity.COMMITTED_OPERATIVE, "the operative files as a commit held them"),
+    (search_identity.COMMITTED_OPERATIVE, "the operative files as a commit held them, or as the copy standing in for one does"),
     (search_identity.CURRENT_FIXTURE, "the fixture files as they stand"),
-    (search_identity.COMMITTED_FIXTURE, "the fixture files as a commit held them"),
+    (search_identity.COMMITTED_FIXTURE, "the fixture files as a commit held them, or as the copy standing in for one does"),
     (search_identity.WORKING, "the working files under the paths given"),
 )
 

@@ -43,12 +43,33 @@ def asked(command, root, **given):
     return done.stdout
 
 
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+def _copy_for_a_commit(root):
+    """-> the folder of the copy standing in for the last commit of a project with no version control or no commit yet,
+    or None where the project has a last commit or keeps no copy. Git is asked only where a copy stands."""
+    folder = project_files.standing_copy(root)
+    if folder is None or version_control(root) == NONE_READ:
+        return folder
+    try:
+        head = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], cwd=root, capture_output=True, **source_text.NO_WINDOW)
+    except OSError:
+        return None  # the search of a commit then says why git cannot be run
+    return None if head.returncode == 0 else folder
+
+
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 def committed_tree(root, commit=None):
-    """Return the commit's full name and its source_text.CommitTree. Use HEAD when no commit is named.
-    Stop the search if the commit cannot be read."""
+    """Return the commit's full name and its source_text.CommitTree. Use HEAD when no commit is named. In a project
+    with no last commit, a search naming none reads the copy standing in for it, and the name returned is None.
+    Stop the search if neither can be read."""
+    if commit is None:
+        folder = _copy_for_a_commit(root)
+        if folder is not None:
+            return None, project_files.copy_tree(folder)
     case = version_control(root)
     if case == NONE_READ:
-        raise CannotSearch(f"{search_identity.SKILL}: the committed files cannot be searched, since the project is under no version control the search reads: neither `{Path(root).as_posix()}` nor a folder above it holds a repository. "
+        raise CannotSearch(f"{search_identity.SKILL}: the committed files cannot be searched, since the project is under no version control the search reads, neither `{Path(root).as_posix()}` nor a folder above it holding a repository, "
+                           f"and " + ("no copy stands in for a commit named" if commit else "no design keeps a copy standing in for its last commit") + ". "
                            f"A search of `{search_identity.CURRENT_OPERATIVE}`, of `{search_identity.CURRENT_FIXTURE}` or of `{search_identity.WORKING}` needs none.")
     name = asked(["git", "rev-parse", "--verify", (commit or "HEAD") + "^{commit}"], root).decode("utf-8", "replace").strip()
     tree = source_text.CommitTree(root, name, run_git=asked)

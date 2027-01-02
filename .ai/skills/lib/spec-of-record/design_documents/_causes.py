@@ -114,7 +114,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
     if ctx is None:
         kept = [] if design_evidence.over_applied(entries) else design_evidence.kept_changes(root, design_text)
         ctx = {"ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(design_evidence.step_places(design_text)), kept),
-               "kept": bool(kept), "root": root,
+               "kept": bool(kept), "kept_paths": kept, "root": root,
                "steps": design_evidence.step_lines(design_text), "design_rel": design_evidence.rel_to(design, root)}
     body = design_evidence.carried_forward(design_evidence.frame_parts(design_text)) or ""
     if "**Links:**" in body:
@@ -146,7 +146,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 continue
             lost, given = [], set()
             if design_evidence.logged_form(s):
-                gave, verb = design_report_research.search_matches(s, ctx), "matches in"
+                gave, verb = design_report_research.search_matches(s, ctx, research=True), "matches in"
                 if isinstance(gave, re.error):
                     out.append((design_evidence.RESEARCH_COVERS_RULE, "Invalid historical search in %s: %s" % (path, gave)))
                     continue

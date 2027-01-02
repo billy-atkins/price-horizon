@@ -45,7 +45,7 @@ def reconcile_attempt(design, path):
         if outcome == "passed" and "basis" in item:
             fields.append((design_evidence.BASIS, item["basis"]))
         text, _ = design_with_entry.with_entry(text, kind, fields)
-    if item.get("stamp") and design_evidence.hash_as_stamped(text, item["stamp"].split()[-1]) == item["stamp"].split()[-1]:
+    if item.get("purpose") == "approval" and outcome == "passed" and item.get("stamp") and design_evidence.hash_as_stamped(text, item["stamp"].split()[-1]) == item["stamp"].split()[-1]:
         text = re.sub(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + item["stamp"]
                       + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
         if (design_archive.approved_decision(design, text) is not None
@@ -65,6 +65,8 @@ def recover_attempts(design):
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-state-read-only]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 def check_activities(value):
     """--check-activities DESIGN: the design's recorded history against its log's rules, each milestone of its work as
     the log gives it, and an earlier validation whose outcome no entry records; writes no file; -> 1 where it reports,
@@ -76,7 +78,7 @@ def check_activities(value):
     if not design_evidence.is_plans_folder(design.parent):
         return design_evidence.report("check-activities", [(design.stem, design_evidence.NO_PLANS_FOLDER)])
     try:
-        _, _, _, text = design_evidence.read_design(design)
+        _, fields, _, text = design_evidence.read_design(design)
         running, errors = design_evidence.unrecorded_attempts(design)
         if running:
             print(design_evidence.VALIDATION_RUNNING)
@@ -89,7 +91,7 @@ def check_activities(value):
         status = {True: "yes", False: "no", None: "unknown"}
         agreed, drafted = design_evidence.activity_progress(design_evidence.log_entries(text), design_evidence.steer_changes(text))
         print(f"frame agreed: {status[agreed]}; drafting finished: {status[drafted]}")
-        if dict(design_evidence.opening_fields(design_evidence.header_text(text))).get("Status") not in ("complete", "abandoned"):
+        if dict(fields).get("Status") not in ("complete", "abandoned"):
             changed, untold = design_comparisons.files_changed_since(design, text)
             for became, path in changed:
                 print("%s since the research: %s" % (became, reading.code_span(path)))
@@ -122,8 +124,11 @@ def run_validation(design, purpose):
             if design_evidence.directed_at(design):
                 return design_evidence.report("validation", [(design.stem, "interrupted by explicit application")])
             receipt = folder / (os.urandom(16).hex() + ".pending")
+            original = design.read_bytes()
             name, fields, _, text = design_evidence.read_design(design)
-            result = {"purpose": purpose, "original": hashlib.sha256(design.read_bytes()).hexdigest()}
+            if original.decode("utf-8").replace("\r\n", "\n") != text:
+                raise ValueError("design changed before validation")
+            result = {"purpose": purpose, "original": hashlib.sha256(original).hexdigest()}
             design_evidence.save_attempt(receipt, result)
         finally:
             lock.free()
@@ -140,6 +145,8 @@ def run_validation(design, purpose):
         shown = []
         problems = design_questions.design_problems(design, approval=routes, for_review=purpose == "review", shown=shown)
         tell_the_builder(shown)
+        if design.read_bytes() != original:
+            raise ValueError("design changed during validation")
         stage = design_evidence.review_stage(text)
         if stage in ("proposal", "steps"):
             try:
@@ -178,13 +185,15 @@ def run_validation(design, purpose):
                     result["stamp"] = design_archive.approval_stamp(text, fields)
                     result["routes"] = {p.relative_to(work).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                                         for p in design_evidence.receipt_paths(text) if p.is_relative_to(work) and p.is_file()}
+        if design.read_bytes() != original:
+            raise ValueError("design changed while storing the validation result")
         result["outcome"] = "failed" if problems else "passed"
         if problems:
             result["failure"] = [str(v) for _, v in problems]
         design_evidence.save_attempt(receipt, result)
         if not reconcile_attempt(design, receipt):
             return design_evidence.report("validation", problems or [(name, "interrupted by explicit application")])
-        heading = ("stamp-validation, not stamped" if problems else "stamp-validation") if purpose == "approval" else "check-design"
+        heading = ("stamp-design, not stamped" if problems else "stamp-design") if purpose == "approval" else "check-design"
         return design_evidence.report(heading, problems)
     except (ValueError, OSError) as error:
         return design_evidence.report("validation", [(design.stem, str(error))])
@@ -219,25 +228,62 @@ def rename_part(value):
     design = design_evidence.design_file(path)
     if design is None:
         return 2
+    raw = design.read_bytes().decode("utf-8")
     refused = design_evidence.NO_PLANS_FOLDER if design_evidence.own_names(design) is None else design_evidence.status_unread(dict(design_evidence.read_design(design)[1]).get("Status", ""))
     if refused:
         return design_evidence.report("rename-part, not renamed", [(design.stem, refused)])
-    raw = design.read_bytes().decode("utf-8")
-    text = raw.replace("\r\n", "\n")
+    original = raw.replace("\r\n", "\n")
+    text = design_evidence.expanded(original)
     plan = design_evidence.read_plan(text)
+    history, major = plan["name_history"], plan["major"]
     kinds = []
-    for (major, kind, _), events in plan["name_history"].items():
-        if major != plan["major"] or [name for _, name in events[-2:]] != [old, new]:
+    for (at, kind, _), events in history.items():
+        if at != major or [name for _, name in events[-2:]] != [old, new]:
             continue
         if any(name is None or since >= later for (since, name), (later, _) in zip(events, events[1:])):
             return design_evidence.report("rename-part, not renamed", [(design.stem, "conflicting or retired Name Bindings for " + old)])
         kinds.append(kind)
-    if len(kinds) != 1:
+    if len(kinds) > 1:
+        return design_evidence.report("rename-part, not renamed", [(design.stem, "ambiguous name binding")])
+    if not kinds:
         return design_evidence.report("rename-part, not renamed", [(design.stem, "its Name Bindings hold no rename of a unique goal or step "
                                                     "Objective of its current major version from %s to %s" % (old, new))])
-    kind, lines, wrote, left = kinds[0], text.split("\n"), [], []
-    if {old, new} <= set(plan[kind + "s"]):
+    kind = kinds[0]
+
+    def part_names(parsed):
+        # A step being drafted can name its Objective before it lists goals and outcomes.
+        if kind == "goal":
+            return parsed["goals"]
+        return [ob["name"] for step in parsed["steps"] for ob in step["objectives"]]
+
+    if {old, new} <= set(part_names(plan)):
         return design_evidence.report("rename-part, not renamed", [(design.stem, "another part of its plan already holds the Name " + new)])
+    updated, wrote, left = renamed_text(design, text, kind, old, new)
+    # A pending binding can take effect at the next plan-change. Check the edited plan's
+    # current references here. Validation checks the dates against the log once recorded.
+    result = design_evidence.read_plan(updated)
+    owners = part_names(result)
+    holders = [record for (at, bound_kind, record), events in history.items()
+               if at == major and bound_kind == kind and events[-1][1] == new]
+    unresolved = design_evidence.reference_problems(updated, dict(result, binding_problems=[]))
+    if len(holders) != 1 or owners.count(new) != 1 or old in owners or unresolved:
+        return design_evidence.report("rename-part, not renamed", [(design.stem, "incomplete rename")])
+    if wrote:
+        writer = design_with_entry.write_research if original != text else design_with_entry.write_design
+        try:
+            writer(design, raw, updated)
+        except (OSError, design_evidence.ResearchError) as error:
+            return design_evidence.report("rename-part, not renamed", [(design.stem, str(error))])
+    print("== rename-part %s %s -> %s" % (design.stem, old, new))
+    print("%d line%s written%s" % (len(wrote), "" if len(wrote) == 1 else "s", ": " + ", ".join(map(str, wrote)) if wrote else ""))
+    if left:
+        print("lines of the plan still naming %s: %s" % (old, ", ".join(map(str, left))))
+    print()
+    return 0
+
+def renamed_text(design, text, kind, old, new):
+    """Keep the same owner and historical boundaries for a new binding and a resumed rename."""
+    lines, wrote, left = text.split("\n"), [], []
     headings = {n: title for title, n in design_evidence.level_two(text)}
     title = field = None
     naming = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(old))
@@ -259,14 +305,7 @@ def rename_part(value):
             wrote.append(n + 1)
         if naming.search(lines[n]):
             left.append(n + 1)
-    if wrote:
-        design_with_entry.write_design(design, raw, "\n".join(lines))
-    print("== rename-part %s %s -> %s" % (design.stem, old, new))
-    print("%d line%s written%s" % (len(wrote), "" if len(wrote) == 1 else "s", ": " + ", ".join(map(str, wrote)) if wrote else ""))
-    if left:
-        print("lines of the plan still naming %s: %s" % (old, ", ".join(map(str, left))))
-    print()
-    return 0
+    return "\n".join(lines), wrote, left
 
 
 def tell_the_builder(shown):

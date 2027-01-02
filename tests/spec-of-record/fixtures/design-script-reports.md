@@ -456,14 +456,14 @@
       ```
 
   - **Fixture:** ferry-review-report \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide, read at version 1.0.1: one reviewer's Reading, one Finding marked an implementation flaw naming the design's goal, one Cause holding a Miss and a revision of the design's step, and a Settlement keeping the finding on the builder's authority \
+    **Holds:** an independent review's report on the design ferry-times-in-the-guide, read at version 1.0.1: one reviewer's Reading, one Finding marked an implementation flaw naming the design's goal, one Cause holding a Miss and a revision of the design's step, and a Settlement keeping the finding on the builder's authority \
     **Snippet:**
 
       ```markdown
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1
+      **Entry:** independent-review-1
 
       ## Reading
 

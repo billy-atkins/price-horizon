@@ -25,16 +25,16 @@ Application work may find that the canon needs a change. Where the change is mad
 - **In what the canon design writes?** Whether the application work follows a canon design, and the change is to something that canon design writes.
 - **Not yet applying?** Whether that canon design is still open to plan changes, in not-started, in-progress or approved without a freeze.
 - **Application design applying?** Whether the application design is already applying. Once it is, it keeps to what was approved.
+- **Can its changes be set aside?** Whether the application design's changes can be set aside, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design`](/specs/methodology/working-files/design-document/what-blocks-what.md#coming-to-name-an-unfinished-design) asks it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** In what the canon design writes?, Not yet applying?, Application design applying?
+**Conditions:** In what an unapplied canon design writes?, Application design applying?, Can its changes be set aside?
 
-| In what the canon design writes? | Not yet applying? | Application design applying? | Made In |
+| In what an unapplied canon design writes? | Application design applying? | Can its changes be set aside? | Made In |
 |---|---|---|---|
-| true | true | - | the canon design, the user reopening an approved one |
-| true | false | false | a canon design the application design spawns, which blocks it |
-| true | false | true | a canon design spawned or a follow-up logged without blocking the application design, as the user decides |
-| false | - | false | a canon design the application design spawns, which blocks it |
-| false | - | true | a canon design spawned or a follow-up logged without blocking the application design, as the user decides |
+| true | - | - | the canon design, the user reopening an approved one |
+| false | false | true | a canon design the application design spawns, which blocks it |
+| false | false | false | a canon design or a follow-up taken up once the application design ends, or a canon design taken up once the application design is abandoned, as the user decides |
+| false | true | - | a canon design spawned or a follow-up logged without blocking the application design, as the user decides |
 
 An ordinary approved application design so blocked goes back to in-progress and waits, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design`](/specs/methodology/working-files/design-document/what-blocks-what.md#coming-to-name-an-unfinished-design) has it. A frozen application design keeps its direction and waits under [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what).

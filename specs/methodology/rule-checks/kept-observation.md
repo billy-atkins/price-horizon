@@ -11,5 +11,5 @@
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-form`, `--check-design`, `--stamp-validation`, `--direct-apply`, `--log-entry`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-form`, `--check-design`, `--stamp-validation`, `--direct-apply`, `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-form`, `--check-design`, `--stamp-design`, `--direct-apply`, `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-form`, `--check-design`, `--stamp-design`, `--direct-apply`, `--log-entry`

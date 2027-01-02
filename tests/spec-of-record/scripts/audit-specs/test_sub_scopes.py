@@ -4,7 +4,7 @@ several sub-scopes by the table placing it. The tree is
 read here from the canon itself, so these tests hold the shared code to it as it stands."""
 import pytest
 
-from audit_set import entry_script, spec_text
+from audit_set import entry_script, project_files, spec_text
 
 ROOT = spec_text.own_files()
 # This module checks the tracked inventory and walks Python sources beyond its own skill.
@@ -28,8 +28,10 @@ def test_the_leaves_are_the_scopes_no_scope_lies_beneath(tree):
 
 @pytest.fixture(scope="module")
 def tracked_files():
-    """-> every file the project tracks, the files these tests hold the scripts' placing to."""
-    return sorted(spec_text.tracked(ROOT))
+    """-> every file the project tracks, or, in a project without version control, each it would track: the files these
+    tests hold the scripts' placing to."""
+    tracked = spec_text.tracked(ROOT)
+    return sorted(project_files.project_paths(ROOT)[0] if tracked is None else tracked)
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs

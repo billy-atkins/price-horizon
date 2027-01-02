@@ -14,7 +14,7 @@ DRAFTED = pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-und
 @pytest.mark.action("--check-activities")
 @pytest.mark.parametrize("pending, action", [
     pytest.param("pending-review", "--check-design", marks=pytest.mark.reads("design-script-fields.md", "pending-review")),
-    pytest.param("pending-approval", "--stamp-validation", marks=pytest.mark.reads("design-script-fields.md", "pending-approval")),
+    pytest.param("pending-approval", "--stamp-design", marks=pytest.mark.reads("design-script-fields.md", "pending-approval")),
 ])
 @DRAFTED
 def test_check_activities_an_abandoned_validation_names_the_action_that_started_it(fixtures, work, monkeypatch, capsys, pending, action):
@@ -34,7 +34,7 @@ def test_check_activities_an_abandoned_validation_names_the_action_that_started_
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("pending, action", [
     pytest.param("pending-review", "--check-design", marks=pytest.mark.reads("design-script-fields.md", "pending-review")),
-    pytest.param("pending-approval", "--stamp-validation", marks=pytest.mark.reads("design-script-fields.md", "pending-approval")),
+    pytest.param("pending-approval", "--stamp-design", marks=pytest.mark.reads("design-script-fields.md", "pending-approval")),
 ])
 @DRAFTED
 def test_log_entry_an_abandoned_validation_names_the_action_that_started_it(fixtures, work, monkeypatch, capsys, pending, action):

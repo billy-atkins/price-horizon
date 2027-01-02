@@ -40,7 +40,7 @@ The autopilot's work is shown to the user where the design's work reaches its co
 
 ### The Design Workflow's Calls
 
-These calls govern ordinary delegation. Only an explicit user instruction can interrupt under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval).
+These calls govern ordinary delegation. Only an explicit user instruction can interrupt under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Independent Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval).
 
 Each call [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides § The User's Calls`](/specs/methodology/design-workflow/design-refactor-refine.md#the-users-calls) lists stands here once, or is read as a call that does. Beside it stands the action the autopilot takes for it while the autopilot is enabled on the design. The rule holding each call settles the call as it always does. The autopilot gives the answer the action names, where the user would otherwise give it.
 
@@ -64,30 +64,29 @@ An annotation that stops the work is one [`specs/methodology/code.md § Changing
 **Conditions:** Would reopen a frozen plan?, The call, A goal requires its fix?, A rule requires its fix?, After the apply?, Its fix changes the design plan?, Tertiary?, Every goal delivered without it? \
 **Annotations:** Why \
 **Input Values:**
-  - The call: "a design flaw", "a kept observation's triage", "a fix the user decides", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "an annotation that stops the work", "a canon change an application design needs", "where a decision about other work goes", "a change the builder did not write and no entry logs", "the migration of a standing table", "abandoning a design", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "acknowledging a review lapse or deciding its outcome", "the step back", "the close of a set of steers", "the audit to run", "a canon design's research of the application", "another audit or the commit", "an audit's bypass", "an unfinished audit", "whether to archive a brief a design refers to"
+  - The call: "a design flaw", "a kept observation's triage", "a fix the user decides", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of an independent problem", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "an annotation that stops the work", "a canon change an application design needs", "where a decision about other work goes", "a change the builder did not write and no entry logs", "the migration of a standing table", "abandoning a design", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "acknowledging a review lapse or deciding its outcome", "the step back", "the close of a set of steers", "the audit to run", "a canon design's research of the application", "another audit or the commit", "an audit's bypass", "an unfinished audit", "whether to archive a brief a design refers to"
 
 | Would reopen a frozen plan? | The call | A goal requires its fix? | A rule requires its fix? | After the apply? | Its fix changes the design plan? | Tertiary? | Every goal delivered without it? | The Autopilot's Action | Why |
 |---|---|---|---|---|---|---|---|---|---|
 | true | - | - | - | - | - | - | - | return the decision to the user and keep the plan frozen | Only the user can change the authorized intent. |
 | false | "a fix the user decides" | true | - | false | - | - | - | approves it under that goal, its User Decision `approved under its goal` | |
-| false | "a fix the user decides" | true | - | true | false | false | - | has it made in place, its User Decision `carried by the approval` | |
-| false | "a fix the user decides" | true | - | true | false | true | - | approves it under that goal and has it made in place, its User Decision `approved under its goal` | |
+| false | "a fix the user decides" | true | - | true | false | - | - | has it made in place, its User Decision `carried by the approval` | |
 | false | "a fix the user decides" | true | - | true | true | - | - | sends the design back, its User Decision `sent back` | |
 | false | "a fix the user decides" | false | true | false | - | false | - | has it made in the round's change, its User Decision `carried by the approval` | |
-| false | "a fix the user decides" | false | true | true | false | false | - | has it made in place, its User Decision `carried by the approval` | |
-| false | "a fix the user decides" | false | true | true | true | false | - | sends the design back, its User Decision `sent back` | |
-| false | "a fix the user decides" | false | true | - | - | true | true | removes the line at its root, its User Decision `remove at the root` | |
-| false | "a fix the user decides" | false | true | - | - | true | false | none | |
+| false | "a fix the user decides" | false | true | true | false | - | - | has it made in place, its User Decision `carried by the approval` | |
+| false | "a fix the user decides" | false | true | true | true | - | - | sends the design back, its User Decision `sent back` | |
+| false | "a fix the user decides" | false | true | false | - | true | true | removes the line at its root, its User Decision `remove at the root` | |
+| false | "a fix the user decides" | false | true | false | - | true | false | none | |
 | false | "a fix the user decides" | false | false | false | - | - | true | revises it away: the steps are revised in the round's change so the work needs no such fix, its User Decision `carried by the approval` | |
 | false | "a fix the user decides" | false | false | true | false | - | true | revises it away: the applied work is revised in place so it needs no such fix, its User Decision `carried by the approval` | |
 | false | "a fix the user decides" | false | false | true | true | - | true | sends the design back, its rework revising the steps so the work needs no such fix, its User Decision `sent back` | |
 | false | "a fix the user decides" | false | false | - | - | - | false | none | |
 | false | "a post-apply review's finding lying in the design plan" | - | - | - | - | - | - | sends the design back, its rework revising the steps | |
-| false | "the route of a problem the design did not cause" | - | - | - | - | - | - | keeps it as an observation, its Recommended Triage the route the builder recommends | |
+| false | "the route of an independent problem" | - | - | - | - | - | - | keeps an observation with the recommended remedy and continues without asking or making the edit | |
 | false | "a kept observation's triage" | - | - | - | - | - | - | asks none: the observation waits for the user's review at the end | |
 | false | "the model and effort of a review" | - | - | - | - | - | - | the builder's own model, at medium | A Scope's default effort is a recommendation the user weighs against its cost. No user is there to weigh it, so every review takes one moderate setting. |
-| false | "the audit to run" | - | - | - | - | - | - | the targeted audit alone, over the design's required sub-scopes | It checks what this design changed. |
-| false | "a canon design's research of the application" | - | - | - | - | - | - | leaves the research out | The application impact is assessed separately across canon changes. |
+| false | "the audit to run" | - | - | - | - | - | - | the targeted audit alone, over the design's required sub-scopes | The targeted reading covers the change without commissioning an optional wider review |
+| false | "a canon design's research of the application" | - | - | - | - | - | - | leaves the research out | A separate audit can assess the combined impact on the application |
 | false | "the plan's approval" | - | - | - | - | - | - | approves the plan, with the apply, at its offer after a round that judged the whole design and found no design flaw | |
 | false | "the applied result's approval" | - | - | - | - | - | - | approves it | |
 | false | "a harmless nit after the apply" | - | - | - | - | - | - | leaves it to stand | |
@@ -117,16 +116,16 @@ An annotation that stops the work is one [`specs/methodology/code.md § Changing
 #### The Call a Finding Is Read As
 
 Which call a finding is read as is decided by its answers to the questions:
-- **Caused by the design?** Whether the design caused what the finding reports. A problem it did not cause is brought to the user with its route, as [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) has it.
+- **On the path?** Apply [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own § The Design's Path`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#the-designs-path) to each problem and dependency. Necessary work within the agreement is the builder's during application.
 - **A call of its own?** Whether the finding is one a call names: a design flaw, a finding the builder cannot settle within the goals and the frame, a directive a round's change presses on, or a post-apply review's finding lying in the design plan.
 - **The user's to decide?** Whether the user decides the finding's fix. A finding over applied work that is not the builder's to fix in place is one, settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Caused by the design?, A call of its own?, The user's to decide?
+**Conditions:** On the path?, A call of its own?, The user's to decide?
 
-| Caused by the design? | A call of its own? | The user's to decide? | Read As |
+| On the path? | A call of its own? | The user's to decide? | Read As |
 |---|---|---|---|
-| false | - | - | the route of a problem the design did not cause |
+| false | - | - | the route of an independent problem |
 | true | true | - | the call naming it |
 | true | false | true | a fix the user decides |
 | true | false | false | no call, since the fix is the builder's |

@@ -31,7 +31,7 @@
       ```
 
   - **Fixture:** ferry-diagnosis \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment: one Flaw referring to a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment: one Flaw referring to a finding of an independent review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -45,7 +45,7 @@
       ## Flaws
 
       **Records:**
-        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/independent-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
           **Still Applies:** true \
           **Root Cause:** one-season-assumed
 

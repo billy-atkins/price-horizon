@@ -120,7 +120,7 @@ No other Search counts toward a goal, a Search logged before a Search held a Kin
 
 **The files the Searches cover.** The Searches of each of those Kinds counting toward a goal are narrowed to paths that together leave no file of the bound out. A Search narrowed to no path was asked over every file. The files the Searches owe are the operative files as the scope names them that stood when the Searches were made. A file added since owes no Search. The design script names it to the builder. Where a report did not save the files its Searches read, the operative files at the check are owed.
 
-Where the project is under version control, the files the Searches owe are the ones the last commit holds. So no Search owes a file an apply has written and not committed. Where the project is under no version control, the files owed are the ones standing. The check runs no Search.
+The files the Searches owe are the ones before the design's changes, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives them. So no Search owes a file an apply has written. Where that section gives none, the files owed are the ones standing. The check runs no Search.
 
 **The user's choice of the application.** The script takes the user to have chosen research of the application where a canon design's Impact on the Application Specs refers to a steer whose Changes holds `application research`. [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision) has the choice recorded so. [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it referred to so.
 
@@ -146,7 +146,7 @@ Of a round's settlement, the design script checks that:
 - each place the evidence of a marked Finding names is covered, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has one covered;
 - each Cause holds its Misses, its Proposed Change and its Outcome where [`specs/methodology/working-files/checks-report/cause.md § Cause`](/specs/methodology/working-files/checks-report/cause.md#cause) requires them;
 - each Proposed Change that is a tactical fix refers to a Search;
-- the Places of each such Proposed Change cover each place found by the Searches [`§ What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](#a-tactical-fixs-searches) requires.
+- each such Proposed Change accounts for each place found by the Searches [`§ What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](#a-tactical-fixs-searches) requires.
 
 ### Of Each Settlement
 
@@ -162,30 +162,23 @@ Of each Settlement, the design script checks what [`specs/methodology/working-fi
 #### When a Report Shows the Call the User's
 
 A Settlement holding a Fix Authority holds the user's where the report or its entry shows that [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives the user the call. Whether they show it is decided by the answers to the questions:
-- **An audit's triage?** Whether the report is the builder's triage of an audit. Its entry's kind is then `audit-triaged`, or a historical audit triage kind under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry).
-- **The Settlement's Verdict.** The Verdict of the Settlement. One holding a Fix Authority with the Verdict `review observation` departs from its writer's mark, as [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts`](/specs/methodology/working-files/checks-report/settlement.md#sifts) has it.
-- **A writer's verdict the user's?** Whether a finding the Settlement settles has the Verdict `review observation`, `set aside` or `not caused`. A finding whose Verdict is `design flaw` counts too, unless the Settlement's Confirmed By names the research report confirming another verdict.
-- **Outside the applied work?** Whether the Settlement's Lies In, or the Lies In of a finding it settles, is `the design plan` or `handed on`.
-- **Tertiary?** Whether the Settlement's Order is tertiary, or a change settling its findings reaches a tertiary place.
-- **A change nothing requires?** Whether the Settlement's Required By is `nothing`, and the Settlement's Places or its Cause's Proposed Change records a change settling its findings.
+- **Reserved decision?** A design flaw, a departure requiring the user, a finding set aside, a fix that changes the approved plan after application or a handoff. Read the confirmed verdict when research supersedes a design flaw. A repair of an original observation follows [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts`](/specs/methodology/working-files/checks-report/settlement.md#sifts).
+- **Unsupported change?** The Settlement or its Cause makes a change without a justifying goal or rule.
+- **Before application?** The report reads the proposal or the plan.
+- **Tertiary?** The finding or a place its change reaches is tertiary.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** Any \
-**Conditions:** An audit's triage?, The Settlement's Verdict, A writer's verdict the user's?, Outside the applied work?, Tertiary?, A change nothing requires? \
-**Input Values:**
-  - The Settlement's Verdict: "design flaw", "implementation flaw", "nit", "review observation", "set aside", "not caused"
+**Conditions:** Reserved decision?, Unsupported change?, Before application?, Tertiary?
 
-**Why:** one report may show the call the user's in several ways at once
+| Reserved decision? | Unsupported change? | Before application? | Tertiary? | Shown as the user's? |
+|---|---|---|---|---|
+| true | - | - | - | true |
+| false | true | - | - | true |
+| false | false | true | true | true |
+| false | false | true | false | false |
+| false | false | false | - | false |
 
-| An audit's triage? | The Settlement's Verdict | A writer's verdict the user's? | Outside the applied work? | Tertiary? | A change nothing requires? | Shown as the user's? |
-|---|---|---|---|---|---|---|
-| true | - | - | - | - | - | true |
-| - | "design flaw", "review observation", "set aside", "not caused" | - | - | - | - | true |
-| - | - | true | - | - | - | true |
-| - | - | - | true | - | - | true |
-| - | - | - | - | true | - | true |
-| - | - | - | - | - | true | true |
-| false | "implementation flaw", "nit" | false | false | false | false | false |
+An inherited defect, an audit source or a further dependency alone creates no reserved decision.
 
 ### The Order a Lineage Gives
 
@@ -257,14 +250,14 @@ A self-review owes a Trace of each mechanism it selects, and a path of each row 
 
 Which mechanisms and paths a self-review owes is decided by its answers to the questions:
 - **Reading.** What the self-review reads.
-- **A baseline commit?** Whether a commit stands to compare the applied work with. Without one, the changed lines are unknown, so the selection is partial. The files are then those [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) gives the design's changes.
+- **Earlier files kept?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files to compare the applied work with. Without them, the changed lines are unknown, so the selection is partial. The files are then those [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) gives the design's changes.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Reading, A baseline commit? \
+**Conditions:** Reading, Earlier files kept? \
 **Input Values:**
   - Reading: "the proposal", "the steps", "the applied work, in the apply's first self-review", "the applied work, in a pass proving the fixes"
 
-| Reading | A baseline commit? | Selected |
+| Reading | Earlier files kept? | Selected |
 |---|---|---|
 | "the proposal" | - | none |
 | "the steps" | - | each Decision Table and State Machine the steps' What names, with the Outcome its Trace requires |
@@ -285,9 +278,9 @@ A report written before the selection was kept may hold construct-choice Builder
 
 ### Reading a Search
 
-The design script checks a Search with its own report, and checks research again as the research binding the design is read together.
+The design script checks a Search with its own report. It checks research again as the research binding the design is read together.
 
-**A file no Search reads.** No Search reads a file within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) that lies outside Spec of Record's scope. The builder searches such a file itself, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked) has it searched.
+**Outside the search targets.** For wording in other files the builder uses the results of [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked). Take the result in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback).
 
 #### Whether a Search Is Run
 
@@ -348,23 +341,25 @@ A run holds the record to the files as it reads them, whatever Snapshot the Sear
 A Target logged under an earlier name is first read as [`specs/methodology/working-files/checks-report/search.md § Search § Earlier Names of a Target`](/specs/methodology/working-files/checks-report/search.md#earlier-names-of-a-target) reads it. Which files a run then reads is decided by the answers to the questions:
 - **The Target's files.** Which files the Search's Target names.
 - **Names a commit?** Whether the Search names a commit. Only a Search of a commit's files may.
+- **Earlier files held?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files before the design's changes. Without them, no Search of a commit's files can have been made.
 - **Kept changes in the project?** Whether kept changes stand in the project, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has them read.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The Target's files, Names a commit?, Kept changes in the project? \
+**Conditions:** The Target's files, Names a commit?, Earlier files held?, Kept changes in the project? \
 **Annotations:** Why \
 **Input Values:**
   - The Target's files: "the files as they stand", "a commit's files", "the working files"
 
-| The Target's files | Names a commit? | Kept changes in the project? | The run reads | Why |
-|---|---|---|---|---|
-| "the files as they stand" | - | false | the files as they stand | |
-| "the files as they stand" | - | true | the files as the last commit holds them | the files as they stand hold an apply's unfinished writing |
-| "a commit's files" | false | - | the files as the last commit holds them | |
-| "a commit's files" | true | - | the files as that commit holds them | |
-| "the working files" | - | - | the working files the Search names, as they stand | no commit holds a working file |
+| The Target's files | Names a commit? | Earlier files held? | Kept changes in the project? | The run reads | Why |
+|---|---|---|---|---|---|
+| "the files as they stand" | - | - | false | the files as they stand | |
+| "the files as they stand" | - | true | true | the files before the design's changes | the files as they stand hold an apply's unfinished writing |
+| "the files as they stand" | - | false | true | the files as they stand | nothing kept the files before the changes |
+| "a commit's files" | false | - | - | the files before the design's changes | |
+| "a commit's files" | true | - | - | the files as that commit holds them | |
+| "the working files" | - | - | - | the working files the Search names, as they stand | no commit holds a working file |
 
-Each is read as it is at the run. So a run of the files as they stand reaches each file the scope has gained since the Search was logged, and a design's own writing once the design applies. The last commit is the one standing at the run, whatever state the design is in. While a design applies, that commit holds the files before the design's work.
+Each is read as it is at the run. So a run of the files as they stand reaches each file the scope has gained since the Search was logged, and a design's own writing once the design applies. A last commit read is the one standing at the run, whatever state the design is in. While a design applies, that commit, or the copy where there is none, holds the files before the design's work.
 
 No run over a commit's files gives a design's own uncommitted writing. The searches each later check makes afresh find that writing.
 
@@ -374,18 +369,33 @@ Only a tactical fix's Search is refused for the Target it names, as [`§ What th
 
 A tactical fix's Search is of a kind giving every place, never a search by meaning. It reads the files of Spec of Record's scope its defect can stand in. The Searches a tactical fix owes are decided by its report's answers to the questions:
 - **Over applied work?** Whether the report lies over applied work. In any other report, a round's fix changes the design document alone.
-- **A step's What names a fixture?** Whether the What of a step names a fixture file, or a directory holding one.
+- **Work reaches a fixture?** Whether the work being checked reaches a fixture file or a directory holding one, including work discovered during application.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Over applied work?, A step's What names a fixture?
+**Conditions:** Over applied work?, Work reaches a fixture?
 
-| Over applied work? | A step's What names a fixture? | The Search the Fix Names | A Second Search Beside It |
+| Over applied work? | Work reaches a fixture? | The Search the Fix Names | A Second Search Beside It |
 |---|---|---|---|
 | true | false | one of `current-operative-files`, narrowed to no path | none |
 | true | true | one of `current-operative-files`, narrowed to no path | one asking the same of `current-fixture-files`, narrowed to no path |
 | false | - | one of `working-files`, whose Narrowed To names the design document | none |
 
-A tactical fix naming a Search of any other Target is refused. The fix's Places cover each place its Searches found, so a defect is fixed at every place it stands, a fixture file's among them.
+The check refuses any other target. The builder accounts for each match from its recorded searches and each matching line found by [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked). Where a query cannot identify individual occurrences in an unindexed file, the builder accounts for the file in the reading. The builder judges whether it needs a change under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback).
+
+##### Accounting for Matches
+
+Keep each match in the Search that found it. Decide whether the fix must cover the place for each match, including fixture matches.
+- **Over applied work?** Whether the report reads applied work.
+- **Unrelated match explained?** Whether the Proposed Change's Reason gives `Unrelated`, the exact cited place, `because` and a specific explanation, separated by spaces. The reader checks the explanation against the matched passage.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Over applied work?, Unrelated match explained?
+
+| Over applied work? | Unrelated match explained? | Include in Places? |
+|---|---|---|
+| false | - | true |
+| true | false | true |
+| true | true | false |
 
 #### Coverage of Research's Matches
 

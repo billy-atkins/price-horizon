@@ -171,35 +171,68 @@ def stand_whole_places(files, drafts):
     files, or a reason it stands nowhere}): each Draft's place found in `files`, the files as the earlier steps' Drafts
     leave them, and answered by the canon's table of where a Draft stands."""
     files, where = dict(files), {}
+    table = draft_decision_table("Where a Draft Stands", level=4)
+
+    def placement(section, own, exists, parent):
+        # Only text already admitted within the step reaches this projection.
+        return constructs.evaluate(*table, ["Stands"], {
+            "Within its What?": True, "Text?": True, "A section?": section, "Its own text alone?": own,
+            "Held by the files?": exists, "Its parent stands?": parent})["Stands"]
+
     for d in drafts:
         if d["lineage"] is None:
+            result = placement(False, True, d["path"] in files, True)
+            if result not in ("in place of that file, whole", "as a new file at that path"):
+                where[id(d)] = result
+                continue
             lines, lead = snippet_lines(d["text"])
             files[d["path"]] = "\n".join(lines) + "\n"
             where[id(d)] = (d["path"], 0, len(lines) - 1, lead)
     secs = {p: spec_text.sections(files[p]) for p in {d["path"] for d in drafts} if p in files}
     placed = {(d["path"], d["lineage"]): d for d in drafts if d["lineage"] is not None}
+    # Project routine ancestors only for a named parent. They supply structure,
+    # never content or a second Draft for the builder to maintain.
+    headings = {}
+    for draft in drafts:
+        path, lineage = draft["path"], draft["lineage"]
+        if not lineage or not draft.get("context"):
+            continue
+        titles = lineage.split(" § ")[:-1]
+        if (path, " § ".join(titles) or None) not in draft["context"]:
+            continue
+        files.setdefault(path, "")
+        for depth, title in enumerate(titles, 1):
+            parent = " § ".join(titles[:depth])
+            key = path, parent
+            if parent not in secs.get(path, {}) and key not in placed:
+                headings[key] = {"path": path, "lineage": parent, "text": "#" * (depth + 1) + " " + title}
+    placed.update(headings)
     edits, children = {}, {}
-    for d in drafts:
+    for d in [*headings.values(), *drafts]:
         if d["lineage"] is None:
             continue
         if "projected_lines" in d:
             lines, lead = d["projected_lines"], 0
         else:
             lines, lead = snippet_lines(d["text"])
-        if not own_text_alone(lines):
-            where[id(d)] = "its Snippet holds more than the own text of the section its Place names"
-            continue
         held = secs.get(d["path"], {})
-        if d["lineage"] in held:
+        parent = d["lineage"].rsplit(" § ", 1)[0] if " § " in d["lineage"] else None
+        new_parent = parent is not None and parent not in held and (d["path"], parent) in placed
+        stands = new_parent or (d["path"] in files and (parent is None or parent in held))
+        own = own_text_alone(lines)
+        result = placement(True, own, d["lineage"] in held, stands)
+        if result.startswith("nowhere"):
+            where[id(d)] = ("its Place's parent neither stands in the files nor is drafted by its step" if own
+                            else "its Snippet holds more than the own text of the section its Place names")
+            continue
+        if result.startswith("in place"):
             h, end = held[d["lineage"]]
             edits.setdefault(d["path"], []).append((h, end, 1, d, lines, lead))
             continue
-        parent = d["lineage"].rsplit(" § ", 1)[0] if " § " in d["lineage"] else None
-        if (d["path"], parent) in placed and parent is not None and parent not in held:
+        if not result.startswith("after the last section"):
+            raise ValueError("unexpected section placement: " + result)
+        if new_parent:
             children.setdefault((d["path"], parent), []).append((d, lines, lead))
-            continue
-        if d["path"] not in files or (parent is not None and parent not in held):
-            where[id(d)] = "its Place's parent neither stands in the files nor is drafted by its step"
             continue
         body = files[d["path"]].split("\n")
         at = len(body) - (1 if body and body[-1] == "" else 0)
@@ -216,7 +249,7 @@ def stand_whole_places(files, drafts):
         body = files[path].split("\n")
         out = []
         pos = 0
-        for start, end, kind, d, lines, lead in sorted(eds, key=lambda e: (e[0], e[2])):
+        for start, end, kind, d, lines, lead in sorted(eds, key=lambda e: (e[0], e[2], -e[3]["lineage"].count(" § "))):
             out += body[pos:start]
             run = []
             descend(path, d, lines, lead, run)

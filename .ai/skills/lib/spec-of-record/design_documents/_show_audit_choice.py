@@ -32,7 +32,7 @@ def show_audit_choice(value, settled=()):
     print("== show-audit-choice " + design.stem)
     root = design_evidence.repo_root()
     code = spec_text.CODE in design_evidence.design_sub_scopes(root, text)
-    for audit in ("specs",) + (("code",) if code else ()):
+    for audit in ("specs", "code") if code else ("specs",):
         kind = design_evidence.AUDIT_KINDS[audit]
         base, source = audit_requests.targeted_base(root, design, text, kind)
         print("Targeted %s audit (Recommended): the change since %s, %s" % (audit, base or "none", source))

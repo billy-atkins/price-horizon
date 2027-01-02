@@ -29,10 +29,9 @@ def logged(root, monkeypatch, *entries):
 
 def both_owed(work, fixtures, monkeypatch, design=APPLYING, baseline=None):
     root = project(work, fixtures, {design: DESIGN,
-                                    "stack-naming-one-code-root": "specs/application/technical/stack.md",
-                                    "heron-function": "code/bird.py", **(baseline or {})})
+                                    "stack-naming-one-code-root": "specs/application/technical/stack.md", **(baseline or {})})
     dd.keep_files(root, dd.design_folder(root / DESIGN) / dd.APPLYING_COPY, dd.evidence_revision(root))
-    project(work, fixtures, {"island-guide": "docs/guide.md"})
+    project(work, fixtures, {"island-guide": "docs/guide.md", "heron-function": "code/bird.py"})
     logged(root, monkeypatch, [DESIGN, "user-edit", "Places=code/bird.py"])
     return root
 
@@ -424,5 +423,6 @@ def test_specs_audit_keeps_its_credit_through_a_correction_of_code(fixtures, wor
 @LIMITS_READ
 def test_specs_audit_loses_its_credit_where_the_scope_grows(fixtures, work, monkeypatch, capsys):
     root = code_retry_failed(work, fixtures, monkeypatch, BYPASS_CODE, [DESIGN, "user-edit", "Places=specs/index.md"])
+    project(work, fixtures, {"island-guide": "specs/index.md"})
     after = gate(root, monkeypatch, capsys, "specs")
     assert FERRY + " audit-completed, audit-triaged-1: missing required sub-scope: core-canon" in after and "retry decision" not in after

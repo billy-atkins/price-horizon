@@ -2,6 +2,7 @@
 
 import design_evidence
 import library_inputs
+import project_files
 import spec_text
 import json
 import re
@@ -87,7 +88,7 @@ def case_inputs(root, sets, rows):
                 # directory membership, including paths not owned by the current suite.
                 if "tracked paths" in row.get("repository", ()):
                     tracked = spec_text.tracked(root)
-                    membership[name] = sorted(tracked) if tracked is not None else None
+                    membership[name] = sorted(project_files.project_paths(root)[0] if tracked is None else tracked)
                 if "test placement" in row.get("repository", ()):
                     for suite in sets:
                         per_file[name].add(suite["folder"] + "/" + design_evidence.TEST_DECLARES)
@@ -138,8 +139,14 @@ def result_matches(run, record, fingerprint, identity, parsed, status):
         return False
     if cache_key not in parsed:
         path = run / "evidence" / (key + ".xml")
-        cases, suite = design_evidence.read_test_report(path) if design_evidence.file_digest(path) == key else (None, None)
-        parsed[cache_key] = ({c["test"]: c["outcome"] for c in cases}
-                       if cases and len({c["test"] for c in cases}) == len(cases)
-                       and all(s.get("name") == record.get("revision") for s in suite.iter("testsuite")) else {})
+        parsed[cache_key] = xml_outcomes(path, cache_key[1]) if design_evidence.file_digest(path) == key else {}
     return parsed[cache_key].get(identity) == status
+
+
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+def xml_outcomes(receipt, revision):
+    """Only a nonempty, unique set of cases for the requested revision supplies evidence."""
+    results, document = design_evidence.read_test_report(receipt)
+    outcomes = {r["test"]: r["outcome"] for r in results or []}
+    whole = results and len(results) == len(outcomes)
+    return outcomes if whole and all(s.get("name") == revision for s in document.iter("testsuite")) else {}

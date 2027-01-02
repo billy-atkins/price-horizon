@@ -1,5 +1,5 @@
 """--check-tests given paths: each path decided before any test runs, a working file and a path naming neither a
-file of the project nor a change against the last commit refused with no test run, and a file the change deleted
+file of the project nor a change of the work refused with no test run, and a file the change deleted
 taken as a changed file, its script's tests run. Each project holds the guide's set of tests, committed."""
 import pytest
 
@@ -26,7 +26,7 @@ def forbid_test_run(monkeypatch):
 @pytest.mark.reports
 @pytest.mark.parametrize("given, why", [
     (".ai/plans/design-specs/ferry-times-in-the-guide.md", "it is a working file, which holds no script's file"),
-    ("tools/guid.py", "it names neither a file of the project nor a change against the last commit"),
+    ("tools/guid.py", "it names neither a file of the project nor a change of the work"),
 ])
 def test_path_it_cannot_test_is_refused_and_no_test_run(fixtures, work, monkeypatch, capsys, given, why, forbid_test_run):
     root = committed(make_test_set(work, fixtures))
@@ -47,7 +47,7 @@ def test_folder_or_file_outside_the_project_is_refused_and_no_test_run(fixtures,
         given = str(work / "guide.py")
     assert acted(monkeypatch, root, dd.check_tests, [given]) == 1
     out = capsys.readouterr().out
-    assert "refused: it names neither a file of the project nor a change against the last commit, so no test is run" in out
+    assert "refused: it names neither a file of the project nor a change of the work, so no test is run" in out
     assert "$ python -B -m pytest" not in out and "\n1 problem\n" in out
 
 

@@ -13,7 +13,6 @@ from . import _what_paths as design_what_paths
 from . import _workstack as design_workstack
 import record_types
 import spec_text
-import reading
 
 
 # the script checks of research the design script carries out, by the rules naming them
@@ -119,15 +118,7 @@ def application_research_chosen(design_text):
     if design_workstack.design_scope_of(design_text) != spec_text.CANON_SPECS:
         return True, []
     changes, chosen, refused = design_vocabulary.steer_changes(design_text), False, []
-    impact = design_part_span.section(design_text, design_vocabulary.IMPACT) or ""
-    name = dict(design_forms.opening_fields(design_forms.header_text(design_text))).get("Name")
-    own = f".ai/plans/design-specs/{name}.md"
-    cited = []
-    for span in reading.SPAN.finditer(impact):
-        address = span.group(0).strip("` ")
-        match = design_review_evidence.STEER_CITED.search(address)
-        if match and address[:match.start()].strip() in ("", own):
-            cited.append(match[1].strip())
+    cited = [n.strip() for n in design_review_evidence.STEER_CITED(design_part_span.section(design_text, design_vocabulary.IMPACT) or "")]
     for name in sorted(set(n for n, c in changes.items() if design_vocabulary.APPLICATION_RESEARCH in design_vocabulary.changes_parts(c)) - set(cited)):
         refused.append("its Steering Decisions hold the steer %s, whose Changes holds `%s`, which its %s does not name"
                        % (name, design_vocabulary.APPLICATION_RESEARCH, design_vocabulary.IMPACT))

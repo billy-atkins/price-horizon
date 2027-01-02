@@ -57,12 +57,12 @@ Each paragraph, field's value, cell, comment and docstring bounds its own words.
 
 **Choose the files to answer over.** A search answers over one target, named with `--target`, and its result holds places of that target alone. `specs/methodology/working-files/checks-report/search.md § Search § Search Targets` gives each target and the files it covers. `specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks` gives the target of a search naming none. How the files of a target are taken:
 - **As they stand.** A file not yet committed is among them.
-- **As a commit held them.** The commit is the one `--commit` names. With none named, it is the last commit.
+- **As a commit held them.** The commit is the one `--commit` names. With none named, it is the last commit. In a project with no last commit, a search naming none reads the copy `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes` describes, and its result holds an Apply Copy.
 - **Working files.** They are those under the paths `--paths` names.
 
 A search ranks within its target alone, so no fixture file's text bears on the places a search of the operative files gives or on their order. To find a fixture that fits a new test, ask for the fixture files, by a search by meaning for what the fixture should hold or by a search by terms for a word it should hold.
 
-The search takes the operative files by the scopes of the tree of scopes (`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`). It takes the code among them as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § Scopes [Name: code]` names it. A search of a commit's files takes the tree of scopes, the stack's code roots and the fixtures' folder as the commit held them.
+The search takes the operative files by the scopes of the tree of scopes (`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`). It takes the code among them as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § Scopes [Name: code]` names it. A search of a commit's files takes the tree of scopes, the stack's code roots and the fixtures' folder as the commit held them, and one of the copy's files as the copy holds them.
 
 A search of the working files is refused where it is given no path. It takes a path only where `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has the working files sit. It never reads its own scratch space. So a caller bound in what it may read, as a reviewer is (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`), names the working files it may read and is given no place outside them.
 
@@ -220,21 +220,25 @@ Every search first checks everything the search requires, whichever kind was ask
 
 A search by meaning compares passages by what they say. A small language model, run on this machine, turns each passage and each sentence into a vector, a list of numbers, and passages saying the same thing get vectors that lie close together. So the search needs that model's files, a Python package to run the model, and one to find the vectors nearest a passage's. It also needs a parser for each language of code it reads as code. `--install-model` downloads the model's files to where `§ Where its output goes` has them sit, so they are set up once on the machine and every search of the project finds them. It is the one action that reaches the network. No search sends text off the machine or downloads anything.
 
-A search of committed files locates the repository and reports the outcome of the operation that reads the requested commit.
+A search of committed files reads the commit, or the copy standing in for it. It reports the outcome of the read. What it does is decided by the answers to the questions:
+- **Read from the copy?** Whether the search names no commit, the project has no last commit, and a design keeps the copy `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes` describes.
+- **In a repository the search can read?** Whether the project's folder, or one above it, holds a Git repository.
+- **Outcome of the committed read.** What came of the operation that reads the requested commit.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** In a repository the search can read?, Outcome of the committed read \
+**Conditions:** Read from the copy?, In a repository the search can read?, Outcome of the committed read \
 **Input Values:**
   - Outcome of the committed read: "executable absent", "other launch failure", "command failed", "content unreadable", "success"
 
-| In a repository the search can read? | Outcome of the committed read | The search |
-|---|---|---|
-| false | - | stops and identifies the missing repository |
-| true | "executable absent" | stops and gives the Git installation or PATH remedy |
-| true | "other launch failure" | stops and identifies the command and operating-system error |
-| true | "command failed" | stops and identifies the command and Git's diagnostic or exit status |
-| true | "content unreadable" | stops and identifies the file or object Git could not supply |
-| true | "success" | answers |
+| Read from the copy? | In a repository the search can read? | Outcome of the committed read | The search |
+|---|---|---|---|
+| true | - | - | answers |
+| false | false | - | stops and identifies the missing repository |
+| false | true | "executable absent" | stops and gives the Git installation or PATH remedy |
+| false | true | "other launch failure" | stops and identifies the command and operating-system error |
+| false | true | "command failed" | stops and identifies the command and Git's diagnostic or exit status |
+| false | true | "content unreadable" | stops and identifies the file or object Git could not supply |
+| false | true | "success" | answers |
 
 A search of the operative files or of the fixture files as they stand, or of the working files, answers the same whatever these conditions hold.
 
@@ -457,7 +461,8 @@ A Search Result records what a search gave, in one form whoever asked for it. `�
 | Exact | false | false | false | "true", "false" | of a search by terms, whether it was asked for exact, giving only where a phrase's words stand together |
 | Target | false | true | | `specs/methodology/working-files/checks-report/search.md § Search § Search Targets` | the files the search answered over |
 | Commit | false | where its asker named one | | text | the commit its asker named to the search, by its full name, which a search of "committed-operative-files" or of "committed-fixture-files" alone can name |
-| Last Commit | false | where the Target is "committed-operative-files" or "committed-fixture-files" and its asker named no commit | | text | the last commit, whose files the search answered over, by its full name |
+| Last Commit | false | where the Target is "committed-operative-files" or "committed-fixture-files", its asker named no commit and the project has a last commit | | text | the last commit, whose files the search answered over, by its full name |
+| Apply Copy | false | where the search read the copy a design keeps | | "true" | that the files answered over were the copy's, standing in for the last commit of a project without one |
 | Narrowed To | false | false | the whole | text | a list, the paths the search was narrowed to, which a search of the working files always holds |
 | Snapshot | false | true | | text | the snapshot code (`specs/methodology/glossary/glossary.md`) of the files of the Target as the search answered, written as sixteen hexadecimal digits. It stands for the whole Target whatever the search was narrowed to. Where the Target is "working-files", it stands for the paths named |
 | Run As | false | true | | text | what the script ran for the Query, `as asked` where it added nothing |

@@ -28,11 +28,11 @@ The design script refuses a blocked design's work on steps, its ordinary transit
 
 A design past its framing may come to name an unfinished design. [`§ What Blocks What § Coming to Name an Unfinished Design`](#coming-to-name-an-unfinished-design) decides what its builder then does.
 
-**A changed foundation.** A design whose Depends On Designs names a finished or gone design waits to be freed. What it was framed against has changed: a finished design's apply wrote the files, or the design it waited on was dropped or is no longer there. Its builder frees it as [`§ What Blocks What § Freeing a Design`](#freeing-a-design) has a design freed. `--show-workstack` shows the design as waiting to be freed. A named design that a design reassessment makes afresh, without its finishing, changes nothing in the design naming it. Except where frozen, that design holds only its goals and its frame, and is reassessed as the named design finishes.
+**A changed foundation.** A design whose Depends On Designs names a finished or gone design waits to be freed. A finished design's apply may have written the files it was framed against, or the design it waited on was dropped or is no longer there. Its builder frees it as [`§ What Blocks What § Freeing a Design`](#freeing-a-design) has a design freed. `--show-workstack` shows the design as waiting to be freed. A named design that a design reassessment makes afresh, without its finishing, changes nothing in the design naming it. Except where frozen, that design holds only its goals and its frame, and is reassessed as the named design finishes.
 
 **One design written.** No action of the design script writes a design document other than the one it is run on. So a design's finishing writes nothing in the designs naming it, and no builder releases, moves back or otherwise writes a design it is not working.
 
-**A finished design.** A design finishes as its Status enters complete or abandoned ([`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through)). As it finishes, its builder archives it by the design script's `--archive-design`, a complete design once its changes are committed. Follow [`§ What Blocks What § Whether a Design Is Archived`](#whether-a-design-is-archived) for recovery and cleanup. Never delete a design's files by hand. A finished design retains its names as history. An archived design is gone from the stack. `--show-workstack` lists each finished design not yet archived, to be archived. When a design is abandoned, each open design it spawned goes on as a design of its own, or is abandoned with it, as the user decides. A Spawned By naming a design since archived or deleted stays, as the spawned design's history.
+**A finished design.** A design finishes as its Status enters complete or abandoned ([`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through)). As it finishes, its builder archives it by the design script's `--archive-design`, a complete design once its changes are committed or the work has ended without a commit in a project without version control. Follow [`§ What Blocks What § Whether a Design Is Archived`](#whether-a-design-is-archived) for recovery and cleanup. Never delete a design's files by hand. A finished design retains its names as history. An archived design is gone from the stack. `--show-workstack` lists each finished design not yet archived, to be archived. When a design is abandoned, each open design it spawned goes on as a design of its own, or is abandoned with it, as the user decides. A Spawned By naming a design since archived or deleted stays, as the spawned design's history.
 
 The user chooses whether to archive each brief the design refers to, as [`§ What Blocks What § Briefs a Design Refers To`](#briefs-a-design-refers-to) has the choice asked. The design's own archiving waits on no such choice.
 
@@ -43,19 +43,21 @@ For directed work use `--free-design DESIGN wait=NAME`. Identify each file holdi
 When a dependency blocks a design past framing, use these facts:
 - **Frozen?** Whether the user has explicitly directed application.
 - **The design's Status.** The Status of the design naming the unfinished one.
+- **Can its changes be set aside?** Whether each change of the design standing in the files can be stashed, which only version control allows. True where none stands.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Frozen?, The design's Status \
+**Conditions:** Frozen?, The design's Status, Can its changes be set aside? \
 **Input Values:**
   - The design's Status: "in-progress", "approved", "directed", "applying"
 
-| Frozen? | The design's Status | The Builder First |
-|---|---|---|
-| false | "in-progress" | settles any round already handed back, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design) routes the design |
-| false | "approved" | moves the design back to in-progress, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) has it moved |
-| false | "applying" | sends the design back, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it sent back, its changes kept as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) keeps a send-back's |
-| false | "directed" | resolve the inconsistent state before continuing |
-| true | - | suspend writing under [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through). Keep the authorization and progress for the same intent |
+| Frozen? | The design's Status | Can its changes be set aside? | The Builder First |
+|---|---|---|---|
+| false | "in-progress" | true | settles any round already handed back, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design) routes the design |
+| false | "approved" | true | moves the design back to in-progress, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) has it moved |
+| false | "applying" | true | sends the design back, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it sent back, its changes kept as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) keeps a send-back's |
+| false | - | false | names no unfinished design. What becomes of the change it needs is as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has it |
+| false | "directed" | true | resolve the inconsistent state before continuing |
+| true | - | - | suspend writing under [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through). Keep the authorization and progress for the same intent |
 
 ### Whether a Design Is Archived
 

@@ -25,13 +25,22 @@ def check_form(design):
     """-> [(file name, problem)]: one design document against its form, its header by header_problems, its
     sections by sections_owed and its goals by goals_problems, the three the showing of a design reads too."""
     name, fields, sections, text = design_evidence.read_design(design)
+    try:
+        record = design_evidence.record_of(text)
+        if record and record[1].parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+            return [(name, "research belongs to a different design")]
+        if record:
+            text = record[0]
+    except design_evidence.ResearchError as error:
+        return [(name, str(error))]
     values = dict(fields)
     problems = ["it does not open with the heading Design Document"] if not text.startswith("# Design Document\n") else []
     problems += design_entries.header_problems(design, fields, text)
     # each entry's Design Version the version of the design its work read: a check's a version the log held before it,
     # any other's the version as it was appended; none written at 0.1.0, its default
     entries = design_evidence.log_entries(text)
-    given = design_evidence.versions(entries, design_evidence.steer_changes(text))
+    steers = design_evidence.steer_changes(text)
+    given = design_evidence.versions(entries, steers)
     checks = {k for k, fs in design_evidence.log_type()[2].items() if design_evidence.report_fields(fs)}
     for i, ((kind, n, f), version) in enumerate(zip(entries, given)):
         stamped = design_evidence.parse_version(f["Design Version"]) if "Design Version" in f else design_evidence.FIRST_VERSION
@@ -78,7 +87,7 @@ def check_form(design):
     # a canon design's choice to research the application named by its Impact, and no other steer named there
     problems += design_evidence.application_research_chosen(text)[1]
     problems += ["a steer entry names a Steering Decision the design does not hold: " + s
-                 for s in sorted(set(logged) - set(design_evidence.steer_changes(text)))]
+                 for s in sorted(set(logged) - set(steers))]
     problems += design_evidence.observation_problems(design, text)
     goals = design_evidence.section(text, "Design Goals")
     problems += design_entries.goals_problems(goals, values)

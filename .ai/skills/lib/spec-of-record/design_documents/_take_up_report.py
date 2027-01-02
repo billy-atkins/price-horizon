@@ -1,6 +1,7 @@
 """Take up report for design documents."""
 
 import design_evidence
+from . import _publication
 from . import _actions as design_actions
 from . import _cold_parts_problems as design_cold_parts_problems
 from . import _comparisons as design_comparisons
@@ -25,7 +26,9 @@ def take_up_report(value):
                          "folder, .ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md: %s\n" % value)
         return 2
     design, kind, n = found
-    text = spec_text.read(Path(value)).replace("\r\n", "\n").rstrip("\n")
+    original = Path(value).read_bytes()
+    design_bytes = design.read_bytes()
+    text = original.decode("utf-8").replace("\r\n", "\n").rstrip("\n")
     existing = design_evidence.read_report(text)
     design_text = design_evidence.effective_text(design)
     if kind == design_evidence.JUDGMENT and design_evidence.research_report(existing) and design_evidence.HAND_BACK in dict(existing["parts"]):
@@ -55,7 +58,9 @@ def take_up_report(value):
         except (OSError, ValueError) as exc:
             return design_evidence.report("take-up-report, not taken up " + design_evidence.rel_to(value, root), [(design_evidence.CAUSE_RULE, str(exc))])
         hand_back.append("- Research inputs = " + key)
-    Path(value).write_text(text + "\n\n" + "\n".join(hand_back) + "\n", encoding="utf-8")
+    after = text + "\n\n" + "\n".join(hand_back) + "\n"
+    _publication.publish(design, Path(value), original, _publication.original_lines(original.decode("utf-8"), after),
+                         [(design, design_bytes)])
     return design_evidence.report("take-up-report " + design_evidence.rel_to(value, root), [])
 
 
