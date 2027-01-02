@@ -13,7 +13,7 @@ LISTS, MARKERS, SPACING, MARKS, ORDER, REFERENCES = (
     "list-indentation", "list-markers", "field-spacing", "quotation-marks", "item-order", "reference-spacing")
 ITEM = re.compile(r"^(?P<indent> *)(?P<marker>[-*+]|\d{1,9}[.)])(?P<gap> +)(?=\S)")
 KEY_GAP = re.compile(r"^(\s*(?:-\s+)?\*\*[^*`]+?:\*\*) {2,}(?=\S)")
-CURLY = {"\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'"}
+CURLY = reading.CURLY  # the one reading's marks
 ORDERED_KEYS = ("Sources", "Diagrams")
 
 # @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
@@ -298,8 +298,9 @@ def ordered(lines, mask, out):
 
 # @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 def marks(lines, mask, out):
-    """A curly quotation mark or apostrophe in prose becomes its straight form. One in a table's cell is left and
-    reported, since a mark opening a cell can decide how the cell is read. One in code is left."""
+    """A curly quotation mark or apostrophe in prose or in a table's cell becomes its straight form. One in code is
+    left. A cell that is a row's key stays the key a reference names, since a key's value is compared with its marks
+    straightened."""
     text = _text(lines)
     if not any(c in text for c in CURLY):
         return
@@ -312,10 +313,7 @@ def marks(lines, mask, out):
     for i, ln in enumerate(read):
         line = lines[i]
         if any(c in line for c in CURLY):
-            if ln.kind == reading.TABLE:
-                if MARKS not in mask[i]:
-                    out.issues.append((i + 1, "a curly mark in a table's cell, left as written"))
-            elif ln.kind in (reading.TEXT, reading.LIST_ITEM, reading.HEADING) and MARKS not in mask[i]:
+            if ln.kind in (reading.TEXT, reading.LIST_ITEM, reading.HEADING, reading.TABLE) and MARKS not in mask[i]:
                 chars = list(line)
                 for c, ch in enumerate(chars):
                     if ch in CURLY and not any(a <= at + c < b for a, b in spans):

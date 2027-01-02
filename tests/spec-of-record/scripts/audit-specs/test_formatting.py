@@ -37,7 +37,7 @@ def test_text_in_form_and_a_fault_another_check_reports_pass(fixtures, key):
         ("formatting-key-gap", (1, DUE + "field-spacing")),
         ("formatting-curly-prose", (1, DUE + "quotation-marks")),
         ("formatting-address-spacing", (1, DUE + "reference-spacing")),
-        ("formatting-curly-cell", (3, "a curly mark in a table's cell, left as written")),
+        ("formatting-curly-cell", (3, DUE + "quotation-marks")),
     ]
 ])
 def test_each_correction_due_and_each_place_left_is_reported_at_its_line(fixtures, key, found):

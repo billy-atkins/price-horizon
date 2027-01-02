@@ -337,6 +337,7 @@ def text_of(fixtures, key):
         ("fenced-value-one-out", ('list-indentation',)),
         ("sources-order", ('item-order',)),
         ("curly-prose", ('quotation-marks',)),
+        ("curly-cell", ('quotation-marks',)),
         ("address-spacing", ('reference-spacing',)),
         ("directive-spacing", ('reference-spacing', 'list-markers')),
     )
@@ -368,7 +369,6 @@ def test_text_the_rules_do_not_name_is_kept_as_written(fixtures, key):
     pytest.param(key, line, cause, marks=pytest.mark.reads("ensure-spec-format.md", key))
     for key, line, cause in (
         ("left-adjacent-lists", 1, 'one marker would join'),
-        ("left-curly-cell", 3, "table's cell"),
         ("left-numbered-from-two", 3, 'would take in'),
         ("left-empty-item", 3, 'would take in'),
         ("left-misspelled-directive", 1, 'cannot be read'),
@@ -461,6 +461,23 @@ def test_every_reader_gives_one_answer_for_an_address_however_it_is_spaced(fixtu
         sign, tag, rest, closer = reading.annotation(written)
         assert (tag, closer) == ("canon", "") and reading.annotation_line("#", tag, reading.spaced_address(rest)) == form
         assert bool(reading.CANON_ANNOTATION.strict(written)) == (written == form)
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.reads("ensure-spec-format.md", "curly-key-row")
+def test_a_reference_names_the_same_row_whichever_mark_the_key_or_the_reference_holds(fixtures):
+    import design_evidence
+    import reading
+    curly = text_of(fixtures, "curly-key-row")
+    formatted = spec_format.preview(curly.encode())
+    assert {rule for _, rule in formatted.edits} == {"quotation-marks"} and not formatted.issues
+    straight = formatted.data.decode()
+    assert "King's Lynn" in straight and "\u2019" not in straight
+    for text in (curly, straight):
+        for key in ("Town: King\u2019s Lynn", "Town: King's Lynn"):
+            assert design_evidence.holds_part(text, "Towns", reading.parse_citation("towns.md \u00a7 Towns [%s]" % key).key)
+        assert not design_evidence.holds_part(text, "Towns", "Town: Kings Lynn")
+    assert reading.parse_citation("towns.md \u00a7 Towns [Town: King\u2019s Lynn]").part == reading.parse_citation("towns.md \u00a7 Towns [Town: King's Lynn]").part
 
 
 def own_spellings(text):
