@@ -156,10 +156,12 @@ PURPOSE_RE_EVALUATION = "purpose re-evaluation"
 
 # @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the check no self-review now requires, read for the mechanisms it identifies in a report that holds one
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 CONSTRUCT_CHOICE = "construct choice"
 
 # @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the field naming the construct such a check gives the sections it names
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 CONSTRUCT = "Construct"
 
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks

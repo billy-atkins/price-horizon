@@ -79,7 +79,7 @@ def eval_case_checks(root, scope):
                            for field in ("scope", "checks"))):
             gaps.append("invalid eval declaration: " + design_evidence.rel_to(source, root))
             continue
-        if set(case["scope"]) - set(spec_text.scope_tree(root).leaves()):
+        if set(case["scope"]) - (set(spec_text.scope_tree(root).leaves()) - {"working-files"}):
             gaps.append("unknown scope in eval declaration: " + design_evidence.rel_to(source, root))
             continue
         if set(case["scope"]).intersection(scope):

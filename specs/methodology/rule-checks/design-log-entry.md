@@ -73,13 +73,13 @@
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-self-review`
 
   - **Name:** status-a-state-of-a-design \
-    **Tests:** a design's own Status is a state [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) lists. No action writes the document of a design whose Status is no state, as that section has it. The workstack lists each such design as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has it listed \
+    **Tests:** the effective state follows the frozen history where present. Otherwise a design's own Status is a state [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) lists. No action writes the document of a design whose Status is no state, as that section has it. The workstack lists each such design as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has it listed \
     **Reads:**
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-names`, `--free-design`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-names`, `--free-design`, `--direct-apply`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-names`, `--free-design`, `--direct-apply`, `--log-entry`, `--stamp-design`, `--show-workstack`, `--check-workstack`, `--check-design`
 
   - **Name:** autopilot-entries-where-the-log-allows \
     **Tests:** each autopilot entry is permitted from the state immediately before it under [`specs/methodology/autopilot.md § Autopilot § Enabling and Disabling § The Autopilot on a Design`](/specs/methodology/autopilot.md#the-autopilot-on-a-design) \
@@ -91,16 +91,16 @@
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** activity-evidence-complete \
-    **Tests:** each activity on append and replay has the evidence required at its position under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records`](/specs/methodology/working-files/design-log-entry.md#what-an-activity-records), including the prerequisites for a reading or launch under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/design-log-entry.md#readiness-for-review) \
+    **Tests:** each activity on append and replay has the evidence required at its position under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records`](/specs/methodology/working-files/design-log-entry.md#what-an-activity-records), including the original direction, its continuation, the interrupted attempts and the prerequisites for a reading or launch under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/design-log-entry.md#readiness-for-review) \
     **Reads:**
       - `working-files`
 
     **Carried Out By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--direct-apply`, `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--direct-apply`, `--log-entry`, `--check-activities`, `--check-design`, `--stamp-design`, `--stamp-settled-report`, `--check-self-review`, `--archive-design`
 
   - **Name:** saved-validations-match \
-    **Tests:** each saved validation result has exactly one matching log entry when the script reconciles the history under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § The Evidence a Log Is Reconciled With`](/specs/methodology/working-files/design-log-entry.md#the-evidence-a-log-is-reconciled-with) \
+    **Tests:** each saved validation credited to the plan has exactly one matching log entry when the script reconciles the history under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § The Evidence a Log Is Reconciled With`](/specs/methodology/working-files/design-log-entry.md#the-evidence-a-log-is-reconciled-with) \
     **Reads:**
       - `working-files`
 

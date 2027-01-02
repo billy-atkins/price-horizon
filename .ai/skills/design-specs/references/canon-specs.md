@@ -4,6 +4,8 @@ These are the steps a change to the canon owes beyond the Workflow of `.ai/skill
 
 ## Workflow
 
+**Applying this change.** Follow `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Writing What the Steps Call For`. Check the resulting canon rules, declarations and scripts together.
+
 **Research construct dependencies.** Within `.ai/skills/design-specs/SKILL.md § Workflow § Frame the change`, when framing a change to how a construct is defined, ordered or used in another definition, include the whole of `specs/methodology/modeling-constructs.md § Defining Constructs` and the implicated declarations in the research brief. Run `--show-cited-sections` in `search-spec-of-record-scope` over the construct definitions and implicated declarations to list the references in their `Extends` and `Implements` fields, as `specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest` requires. Follow those links through all bases and interfaces by script. Give the researcher the resulting dependencies to interpret. Have the researcher identify uses of instances within definitions. Take in the researcher's report as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Use those dependencies to judge ordering, inherited obligations and circular definitions.
 
 **Research the application specs only on the user's choice.** Within `.ai/skills/design-specs/SKILL.md § Workflow § Frame the change`, ask the user whether the research setting the frame takes in the application specs:

@@ -36,7 +36,7 @@ A word this glossary defines is read by where it stands. In a sentence, a term u
 | Design goal |  | A part of the intent of a change, which its user owns: what the change must achieve, and so how much of it is enough. The change's design frame, its reviews' findings and its builder's adjustments are weighed against its goals. Not one of the frame's outcomes, which say what its steps achieve. |
 | Design plan |  | A design's goals, its frame and its steps. Each of them decides a part of the design's change. Not the applied work that carries the design plan out. Not a plan, the working file that holds it. |
 | Design plan step |  | A record in a design document stating one step of its plan: what the step changes, why it is needed, its Objectives, and any Draft of the means carrying it out. Not the text or code the apply writes to carry it out. |
-| Design reassessment |  | A fresh assessment of a design. When the user chooses Reassess at a step back, the builder diagnoses retained failures across versions to decide whether the agreement holds. For a design with agreed goals, a changed dependency foundation calls for reassessment without a diagnosis. |
+| Design reassessment |  | A fresh judgment of whether a design's goals, frame and steps still meet the user's need. |
 | Design, Refactor, Refine | DRR | A process by which work is brought to elegance: a draft that fulfills its purpose, then structural change until the structure settles, then its wording. |
 | Draft |  | A working of a solution before it is settled, made to be read and judged, which binds nothing: the settled work may revise it or replace it. |
 | Durable file |  | A file in the Spec of Record scope that is not a working file: an operative file or a fixture file. Not the ordinary use of the word, for anything that lasts. |
@@ -103,7 +103,7 @@ A word this glossary defines is read by where it stands. In a sentence, a term u
 | Spec of Record address |  | The exact location of a folder, a file, a section or a keyed part in the Spec of Record scope, written in one fixed form a reader and a script can both follow. Not the address a machine or a process is reached at. |
 | Spec of Record scope |  | The set of files Spec of Record governs, and nothing else. |
 | Specification rule |  | A rule governing what the specifications and the code they govern hold, and how they are written. Not a rule a specification states about the product. |
-| Stamp |  | A field's value recording when a check passed and a hash of the content it passed on. Not a version number or a signature. |
+| Stamp |  | A field value containing the time a check passed and a hash of the content it checked. |
 | Standard audit |  | An audit of the routine judgments on the selected specifications as they stand. |
 | Steering decision |  | A record of a decision the user made about what a design is: what it solves, decides, includes or leaves out, quoting the user's words, and kept in the design it decides. Not the request that opened the design, nor the user's direction about how the work proceeds, nor a tactical fix. |
 | Step back |  | A stop to explain why progress stalled and let the user change course. The user can reassess, abandon or apply a standing plan to resolve outstanding issues in the files. |
@@ -112,7 +112,7 @@ A word this glossary defines is read by where it stands. In a sentence, a term u
 | Tactical fix |  | A fix that brings the text or the code to what is already decided. Within a design, the design plan decides it. Outside one, the specs decide it. A tactical fix changes nothing either decides, however many places it touches. Not a design fix or a step fix. |
 | Targeted audit |  | An audit of what a change raises. In a design it concerns the work of the apply. Outside a design it can examine repairs since a known earlier state of the specifications. |
 | Test |  | A case that checks an observable result against an expectation. Used on its own, the term means a case maintained in the suite. A temporary test is intended to be discarded after use. |
-| Validation review |  | The design script's check of a plan's form, records, references and lineage from eligible research to steps, run before an independent review round and before approval. |
+| Validation review |  | The design script's check of a plan's form, records, references and lineage from eligible research to steps. |
 | Wiring code |  | Code that connects governed code into a working application, service or system, carrying out no spec of its own. |
 | Wording rule |  | A specification rule of how a passage is worded, Clear Prose among them, whether or not a script checks it. Not a form a script parses for the meaning it holds, such as a field, a record or a construct. |
 | Working file |  | A file that the work on the specs or their code leaves behind, serving whoever does that work. |

@@ -1,6 +1,5 @@
 """Entries for design documents."""
 
-import datetime
 import audit_requests
 import design_evidence
 import constructs
@@ -113,12 +112,7 @@ def check_log(body, finished=False):
         seen[kind] = seen.get(kind, 0) + 1
         if int(m.group(2)) != seen[kind]:
             problems.append("log entry %s is not counted in order, it is %s-%d" % (entry, kind, seen[kind]))
-        try:
-            datetime.datetime.strptime(stamp_, "%Y-%m-%dT%H:%M:%SZ")
-            valid_time = design_evidence.TIMESTAMP.fullmatch(stamp_)
-        except ValueError:
-            valid_time = False
-        if not valid_time:
+        if not design_evidence.valid_timestamp(stamp_):
             problems.append("log entry %s's Timestamp is not a UTC time as a stamp writes one: %s" % (entry, stamp_))
         elif stamp_ < last:
             problems.append("log entry %s's Timestamp is earlier than the one before it: %s" % (entry, stamp_))
@@ -171,6 +165,7 @@ def steer_table_problems():
 
 
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules
 def reliance_problems(scope, depends_on, own):
     """-> the problem of a design whose Scope holds a Reliances field, which its form does not take, a design naming
     the designs it depends on in its Depends On Designs alone: it names each design a Reliance names that depends_on,
@@ -205,12 +200,13 @@ def header_problems(design, fields, text):
         problems.append(constructs.block_refusal("its header", keys, design_evidence.FIELDS, design_evidence.UNVERSIONED, owner="its form"))
     # the header's Version the one the log gives, never written at 0.1.0, its default
     given = design_evidence.design_version(design_evidence.log_entries(text), design_evidence.steer_changes(text))
-    if "Version" in values and design_evidence.parse_version(values["Version"]) is None:
+    version = design_evidence.parse_version(values["Version"]) if "Version" in values else design_evidence.FIRST_VERSION
+    if version is None:
         problems.append("Version is not major.minor.revision: " + values["Version"])
-    elif "Version" in values and design_evidence.parse_version(values["Version"]) == design_evidence.FIRST_VERSION:
+    elif "Version" in values and version == design_evidence.FIRST_VERSION:
         problems.append("Version is written at its default, %s" % design_evidence.version_text(design_evidence.FIRST_VERSION))
-    elif "Version" in values and design_evidence.parse_version(values["Version"]) != given:
-        problems.append("Version is %s, where its log gives %s" % (values["Version"], design_evidence.version_text(given)))
+    elif version != given:
+        problems.append("Version is %s, where its log gives %s" % (design_evidence.version_text(version), design_evidence.version_text(given)))
     # the Name is the design's slug, and its file is {Name}.md
     if not values.get("Name"):
         problems.append("Name is empty")
@@ -228,13 +224,13 @@ def header_problems(design, fields, text):
         problems.append("Scope is code for a design under .ai/plans/%s/ and for no other: %s" % (design_evidence.CODE_PLANS, values[design_evidence.DESIGN_SCOPE]))
     # no design is validated by hand
     validated = values.get("Validated", "")
-    if validated.lower() != "none" and not design_evidence.STAMP.match(validated):
+    if validated.lower() != "none" and not design_evidence.valid_stamp(validated):
         problems.append("Validated is neither none nor a stamp: %s" % validated)
-    elif values.get("Status") == "approved" and not design_evidence.STAMP.match(validated):
+    elif values.get("Status") == "approved" and not design_evidence.valid_stamp(validated):
         problems.append("approved, but no validation review has stamped it")
     elif values.get("Status") == "approved" and design_evidence.validation(text, fields)[0] != "validated":
         problems.append("approved, but edited since its validation review stamped it")
-    elif values.get("Status") in ("applying", "complete") and not design_evidence.STAMP.match(validated):
+    elif values.get("Status") in ("applying", "complete") and not design_evidence.directed_at(design) and not design_evidence.valid_stamp(validated):
         problems.append(values["Status"] + ", but no validation review stamped it")
     return problems
 

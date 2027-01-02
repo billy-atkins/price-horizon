@@ -30,10 +30,8 @@ def design_problems(design, approval=None, *, for_review=False, shown=None):
     text = design_evidence.review_text(text)
     found = design_check_form.check_form(design) + design_entries.steer_table_problems()
     found += [(name, p) for p in design_lineage.lineage_problems(design, text)]
-    # over the research reports the validation review reads, of a design not yet approved alone: once the plan is
-    # approved the frame is frozen and the files come to hold the apply's writing, so research taken in from then on
-    # is held as the entry of the round taking it in is appended
-    approved = dict(fields).get("Status") in ("approved", "applying", "complete")
+    # An early decision fixes eligibility. Only a completed capture switches to saved evidence.
+    approved = design_evidence.captured_research(text)
     if not approved:
         entries = design_evidence.log_entries(text)
         read_ = design_evidence.research_indexes(design, entries, design_evidence.read_entries(entries, design_evidence.steer_changes(text), design))

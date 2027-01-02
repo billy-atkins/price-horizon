@@ -279,10 +279,7 @@ def test_reviewers_search_holding_each_place_it_gives_passes(fixtures, work, mon
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [
-    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
-    pytest.param(dd.take_up_report, "== take-up-report, not taken up ", marks=pytest.mark.action("--take-up-report")),
-])
+@pytest.mark.action("--check-handed-back")
 @pytest.mark.parametrize("report, guide, gives", [
     pytest.param("review-handed-back-searching-by-terms-its-places-none", "island-guide", FERRY,
         marks=[pytest.mark.reads("design-script-ferry.md", "island-guide"), pytest.mark.reads("design-script-searched.md",
@@ -294,7 +291,31 @@ def test_reviewers_search_holding_each_place_it_gives_passes(fixtures, work, mon
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-def test_reviewers_search_giving_a_place_its_places_leave_out_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, guide, gives):
+def test_check_handed_back_reviewers_search_giving_a_place_its_places_leave_out_is_reported(fixtures, work, monkeypatch, capsys, report, guide, gives):
+    action, heading = dd.check_handed_back, "== check-handed-back "
+    root = searched(work, fixtures, "ferry-design-drafted", guide, **{report: REVIEW})
+    before = kept(root)
+    assert acted(monkeypatch, root, action, REVIEW) == 1
+    out = capsys.readouterr().out
+    assert heading + REVIEW in out and SEARCH_GIVES % gives in out and kept(root) == before
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+@pytest.mark.reports
+@pytest.mark.action("--take-up-report")
+@pytest.mark.parametrize("report, guide, gives", [
+    pytest.param("review-handed-back-searching-by-terms-its-places-none", "island-guide", FERRY,
+        marks=[pytest.mark.reads("design-script-ferry.md", "island-guide"), pytest.mark.reads("design-script-searched.md",
+        "review-handed-back-searching-by-terms-its-places-none")]),
+    # the same Search as the files stand after a fix wrote the searched words in another section
+    pytest.param("review-handed-back-searching-by-terms", "island-guide-its-lighthouse-beam-reaching-the-north-quay", LIGHTHOUSE,
+        marks=pytest.mark.reads("design-script-searched.md", "island-guide-its-lighthouse-beam-reaching-the-north-quay",
+        "review-handed-back-searching-by-terms")),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+def test_take_up_report_reviewers_search_giving_a_place_its_places_leave_out_is_reported(fixtures, work, monkeypatch, capsys, report, guide, gives):
+    action, heading = dd.take_up_report, "== take-up-report, not taken up "
     root = searched(work, fixtures, "ferry-design-drafted", guide, **{report: REVIEW})
     before = kept(root)
     assert acted(monkeypatch, root, action, REVIEW) == 1
@@ -520,15 +541,30 @@ def test_research_searching_each_goal_both_ways_is_handed_back(fixtures, work, m
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [
-    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
-    pytest.param(dd.take_up_report, "== take-up-report, not taken up ", marks=pytest.mark.action("--take-up-report")),
-])
+@pytest.mark.action("--check-handed-back")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "research-handed-back-searching-both-ways")
-def test_research_whose_search_gives_a_place_its_places_leave_out_is_refused(fixtures, work, monkeypatch, capsys, action, heading):
+def test_check_handed_back_research_whose_search_gives_a_place_its_places_leave_out_is_refused(fixtures, work, monkeypatch, capsys):
+    action, heading = dd.check_handed_back, "== check-handed-back "
+    # the walker's notes name the north quay, and the research's Search by terms records the guide alone
+    root = searched(work, fixtures, "ferry-design-drafted", **{"research-handed-back-searching-both-ways": RESEARCH})
+    before = kept(root)
+    assert acted(monkeypatch, root, action, RESEARCH) == 1
+    out = capsys.readouterr().out
+    assert heading + RESEARCH in out and "Search ferry-times-by-terms gives `docs/notes.md`, which its Places do not cover" in out and kept(root) == before
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+@pytest.mark.reports
+@pytest.mark.action("--take-up-report")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "research-handed-back-searching-both-ways")
+def test_take_up_report_research_whose_search_gives_a_place_its_places_leave_out_is_refused(fixtures, work, monkeypatch, capsys):
+    action, heading = dd.take_up_report, "== take-up-report, not taken up "
     # the walker's notes name the north quay, and the research's Search by terms records the guide alone
     root = searched(work, fixtures, "ferry-design-drafted", **{"research-handed-back-searching-both-ways": RESEARCH})
     before = kept(root)
@@ -824,13 +860,31 @@ def test_round_entry_is_appended_where_its_tactical_fix_covers_its_search(fixtur
     pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", rule), pytest.mark.reads("design-script-searched.md", report)])
     for report, said, rule in [
         ("review-taken-up-its-tactical-fix-changing-the-step-alone", "Cause times-by-season's tactical fix leaves out `%s § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]`, a place its Search found" % DESIGN, "tactical-fixes-cover-their-searches"),
+    ]
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+def test_fix_tactical_fix_or_its_search_leaving_out_a_place_found_is_reported(fixtures, work, monkeypatch, capsys, report, said):
+    root = tactical(work, fixtures, report)
+    before = kept(root)
+    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
+    assert said in capsys.readouterr().out and kept(root) == before
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.parametrize("report, said", [
+    pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", rule), pytest.mark.reads("design-script-searched.md", report)])
+    for report, said, rule in [
         ("review-taken-up-its-tactical-fix-naming-a-search-of-the-design-placing-none", "Search first-crossing-named gives `%s § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]`, which its Places do not cover" % DESIGN, "searches-cover-their-matches"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-def test_tactical_fix_or_its_search_leaving_out_a_place_found_is_reported(fixtures, work, monkeypatch, capsys, report, said):
+def test_search_tactical_fix_or_its_search_leaving_out_a_place_found_is_reported(fixtures, work, monkeypatch, capsys, report, said):
     root = tactical(work, fixtures, report)
     before = kept(root)
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
@@ -888,6 +942,25 @@ def test_post_apply_cause_of_a_nit_handed_on_holding_a_proposed_change_is_report
     for report, said, unsaid in [
         ("post-apply-review-taken-up-searching-the-operative-files-alone", ["Cause times-by-season's tactical fix names Search ferry-times-by-terms of the operative files with no Search of current-fixture-files asking the same beside it, "
       "though the applied work reaches a fixture file or a directory holding one"], "\0"),
+    ]
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-the-notes-and-the-fixtures", "index-listing-two-files")
+def test_search_tactical_fix_over_applied_work_leaving_the_fixture_files_out_is_reported(fixtures, work, monkeypatch, capsys, report, said, unsaid):
+    root = applied(work, fixtures, "ferry-design-applying-to-the-guide-the-notes-and-the-fixtures", report)
+    assert acted(monkeypatch, root, dd.check_settled_report, POST_APPLY) == 1
+    out = capsys.readouterr().out
+    assert all(s in out for s in said) and unsaid not in out
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("report, said, unsaid", [
+    pytest.param(report, said, unsaid, marks=pytest.mark.reads("design-script-searched.md", report))
+    for report, said, unsaid in [
         ("post-apply-review-taken-up-searching-the-fixture-files-beside-changing-the-operative-places", ["Cause times-by-season's tactical fix leaves out `%s`, a place its Search found" % f for f in (FIXTURE_FILE, OTHER_FIXTURE_FILE)], "with no Search of current-fixture-files"),
     ]
 ])
@@ -895,7 +968,7 @@ def test_post_apply_cause_of_a_nit_handed_on_holding_a_proposed_change_is_report
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-the-notes-and-the-fixtures", "index-listing-two-files")
-def test_tactical_fix_over_applied_work_leaving_the_fixture_files_out_is_reported(fixtures, work, monkeypatch, capsys, report, said, unsaid):
+def test_fix_tactical_fix_over_applied_work_leaving_the_fixture_files_out_is_reported(fixtures, work, monkeypatch, capsys, report, said, unsaid):
     root = applied(work, fixtures, "ferry-design-applying-to-the-guide-the-notes-and-the-fixtures", report)
     assert acted(monkeypatch, root, dd.check_settled_report, POST_APPLY) == 1
     out = capsys.readouterr().out

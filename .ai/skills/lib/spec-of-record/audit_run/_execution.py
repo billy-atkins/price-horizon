@@ -168,7 +168,9 @@ def view_findings(root):
         return []
     text = spec_text.read(Path(root) / SKILL)
     held = spec_checks.first_table(text, "The audits", "Check", 2)
-    if held and list(held[0]) == list(VIEW) and held[1] == checks_view(root) and "\n".join(VIEW_FORM) in text:
+    section = reading.sections(text).get(("The audits",))
+    local = text.split("\n")[section.line:section.subtree_ends - 1] if section else []
+    if held and list(held[0]) == list(VIEW) and held[1] == checks_view(root) and "\n".join(VIEW_FORM) in "\n".join(local):
         return []
     return [(VIEW_RULE, SKILL, 0, "the skill's view of its checks differs from its sources: run --write-checks-view")]
 

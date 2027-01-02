@@ -103,8 +103,7 @@ def modern_research(rep):
     return any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", []))
 GOALS_SEARCHED_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
 
-# the scopes a canon design's sweep leaves out unless the user chose to research the application: the application's
-# specs, and its code, whose roots hold its tests
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 APPLICATION_SCOPES = (spec_text.APPLICATION_SPECS, spec_text.CODE)
 
 

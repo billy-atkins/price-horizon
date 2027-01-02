@@ -26,19 +26,20 @@ At settlement, use the kind of check and the event that ended it to select the r
 
 **A set at the step back.** A set of steers may close at the step back, in place of the decision the user makes there. The table asks whether one does.
 
-**Findings at a stop.** The builder recommends what to do with open work under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § The Decision at the Step Back § Open Work at the Step Back`](/specs/methodology/design-workflow/design-refactor-refine.md#open-work-at-the-step-back). [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) accounts for retained issues when the user chooses Apply, including issues in the approved plan.
+**Findings at a stop.** The builder recommends what to do with open work under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § The Decision at the Step Back § Open Work at the Step Back`](/specs/methodology/design-workflow/design-refactor-refine.md#open-work-at-the-step-back). [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) accounts for issues in the approved plan and any interrupted checks. A late hand-back supplies evidence only for what it read. A stopped check earns no completion credit.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Check, Ended by, A set closing at the step back? \
 **Input Values:**
   - Check: "a review's round", "a research share", "another handed-off judgment", "the audit's triage"
-  - Ended by: "its own settling", "a set ending the round, its settling continued", "the plan's approval", "a set's close, the check stopped", "the step back, the check stopped", "a run's length", "a design reassessment chosen at the step back", "a design reassessment for a changed foundation", "the user abandoning the design"
+  - Ended by: "its own settling", "a set ending the round, its settling continued", "the plan's approval", "a set's close, the check stopped", "the step back, the check stopped", "a run's length", "a design reassessment chosen at the step back", "a design reassessment for a changed foundation", "the user abandoning the design", "explicit application"
 
 | Check | Ended by | A set closing at the step back? | Ending | Change made | Causes | Binds? | Findings go to |
 |---|---|---|---|---|---|---|---|
 | "a review's round" | "its own settling" | - | its own settling | its own | as the Causes part of [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has them | true | its own change |
 | "a review's round" | "a set ending the round, its settling continued" | - | decided | none | none | true | the set's change |
-| "a review's round" | "the plan's approval" | - | decided | none | none | true | the approved plan |
+| "a review's round" | "the plan's approval" | - | decided | none | none | true | the approved plan when writing is deferred |
+| - | "explicit application" | - | decided | none | none | true | the applied readings, limited to accepted evidence. An unfinished check earns no pass |
 | "a research share", "another handed-off judgment", "the audit's triage" | "its own settling" | - | its own settling | none | none | true | its own settlement |
 | - | "a set's close, the check stopped" | - | cut short | none | none | false | the set's change |
 | - | "the step back, the check stopped", "a run's length" | true | cut short | none | none | false | the set's change |

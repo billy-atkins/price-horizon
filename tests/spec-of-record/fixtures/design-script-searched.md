@@ -681,26 +681,6 @@
           **Direction:** met \
           **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
-      ## Findings
-
-      **Records:**
-        - **Finding:** reviewer-1-last-crossing-in-winter \
-          **Verdict:** implementation flaw \
-          **Decision:** the times the section gives \
-          **Affected Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
-          **Evidence:**
-            - **Description:** The section names one quay and no season. \
-              **Places:**
-                - `docs/guide.md § The Ferry`
-
-          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
-          **Possible Fix:**
-            - **Kind:** step fix \
-              **Delivers:** An Objective giving the first and the last crossing of each season.
-
       ## Searches
 
       **Records:**
@@ -770,26 +750,6 @@
           **Wording:** A visitor can choose an available crossing using the guide alone. \
           **Direction:** met \
           **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
-
-      ## Findings
-
-      **Records:**
-        - **Finding:** reviewer-1-last-crossing-in-winter \
-          **Verdict:** implementation flaw \
-          **Decision:** the times the section gives \
-          **Affected Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
-          **Evidence:**
-            - **Description:** The section names one quay and no season. \
-              **Places:**
-                - `docs/guide.md § The Ferry`
-
-          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
-          **Possible Fix:**
-            - **Kind:** step fix \
-              **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
 
@@ -1294,7 +1254,7 @@
       ```
 
   - **Fixture:** research-handed-back-searching-by-terms-for-no-word \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning requesting up to twenty results from rank one and returning only that section and in ferry-times-by-terms, a Search by terms for three dots, as its cold agent hands it back \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in ferry-times-by-terms, a Search by terms for three dots, as its cold agent hands it back \
     **Snippet:**
 
       ```markdown
@@ -1318,19 +1278,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** ferry-times-by-meaning \
-          **For:** every place saying when the ferry runs \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Kind:** meaning \
-          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Requested Window:** start 1 count 20 \
-          **Ranking Part:** 1 to 1 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** ferry-times-by-terms \
           **For:** every use of the quay the ferry leaves from \
           **Goals:**
@@ -2531,7 +2478,7 @@
       ```
 
   - **Fixture:** research-handed-back-with-an-exact-term-search \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for north quay whose Exact is true, as its cold agent hands it back \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in ferry-times-by-terms, a Search by terms for north quay whose Exact is true, as its cold agent hands it back \
     **Snippet:**
 
       ```markdown
@@ -2555,18 +2502,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** ferry-times-by-meaning \
-          **For:** every place saying when the ferry runs \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Kind:** meaning \
-          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** ferry-times-by-terms \
           **For:** every use of the quay the ferry leaves from \
           **Goals:**

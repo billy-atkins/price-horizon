@@ -246,16 +246,12 @@ def annotated_places(text, path):
 
 CODE_ANNOTATION = re.compile(r"@(?:canon|app)-spec[ \t]+([^`\n]+)")
 
-
-FENCED = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[`~]*[ \t]*$", re.M | re.S)
-
-
 def referring_places(text, path):
     """-> [(place, [each place it names])] of a file's text: each section by what stands in it before the next heading,
     an example in a fence aside, or a code file whole."""
     if not path.endswith(".md"):
         return [((path, None, None), design_evidence.cited_places(text) + annotated_places(text, path))]
-    text = FENCED.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    text = spec_text.strip_fences(text)
     lines = text.split("\n")
     rows = []
     for lineage, (start, end) in spec_text.sections(text).items():
@@ -265,5 +261,5 @@ def referring_places(text, path):
     return rows
 
 
-# the cause a Goal Verdict names where the builder had a finished answer read again
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
 BUILDERS_CHOICE = "builder's choice"

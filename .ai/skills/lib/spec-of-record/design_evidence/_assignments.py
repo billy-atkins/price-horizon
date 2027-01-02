@@ -84,7 +84,7 @@ def owed_script_comparisons(comparisons, owed):
         fixture, _, test = item.partition(" -> ")
         path, _, key = fixture.partition(" [")
         module, _, name = test.partition("::")
-        unit = "%s/%s.py::%s" % (spec_text.TESTS, module.replace(".", "/"), name.split("[")[0])
+        unit = "%s/%s.py::%s" % (spec_text.TESTS, module.replace(".", "/"), name.split("[")[0].split("::")[0])
         if unit in owed or any(design_text_units.unit_file(u) == path and u.endswith(" [" + key) for u in owed):
             kept.add(item)
     return kept

@@ -46,12 +46,7 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
         if len(ids) != len(set(ids)):
             return ["repeated case in " + key]
         owed.update(ids)
-    body = design_evidence.section(text, "Case Results") or ""
-    block = re.fullmatch(r"\s*(`{3,}|~{3,})json\s*\n(.*?)\n\1\s*", body, re.S)
-    try:
-        returned = json.loads(block[2], object_pairs_hook=design_evidence.unique_evidence_fields) if block else None
-    except ValueError:
-        returned = None
+    returned = case_results(text)
     if not isinstance(returned, dict) or returned.get("revision") != manifest["revision"]:
         return ["missing or stale Case Results"]
     cases = returned.get("cases")
@@ -139,6 +134,16 @@ def assignment_scope_problems(path, requested, targeted=False):
     return []
 
 
+def case_results(text):
+    """Read the JSON object in Case Results, returning None for an incomplete section."""
+    body = design_evidence.section(text, "Case Results") or ""
+    block = re.fullmatch(r"\s*(`{3,}|~{3,})json\s*\n(.*?)\n\1\s*", body, re.S)
+    try:
+        return json.loads(block[2], object_pairs_hook=design_evidence.unique_evidence_fields) if block else None
+    except ValueError:
+        return None
+
+
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def incomplete_code_report(path):
     """-> what a code audit's report lacks of a completed audit's: one of its parts, or a Check Evidence Record of a
@@ -149,6 +154,8 @@ def incomplete_code_report(path):
                if not (design_evidence.section(text, part) or "").strip()]
     if lacking:
         return ["the code audit's report is not complete: it holds no " + ", no ".join(lacking)]
+    if not isinstance(case_results(text), dict):
+        return ["the code audit's report is not complete: invalid Case Results"]
     block = re.search(r"(`{3,}|~{3,})json\s*\n(.*?)\n\1", design_evidence.section(text, "Check Inventory"), re.S)
     try:
         owed = set(json.loads(block[2])["judgments"])
@@ -159,8 +166,10 @@ def incomplete_code_report(path):
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def audit_types(root, text):
+def audit_types(root, text, paths=None):
+    if paths is None:
+        paths = design_evidence.design_changes(root, text)
     tree = spec_text.scope_tree(root)
-    changed = {s for p in design_evidence.design_changes(root, text) if not design_evidence.is_working_file(p)
+    changed = {s for p in paths if not design_evidence.is_working_file(p)
                for s in tree.sub_scopes_of(p, design_evidence.design_scope_of(text) or spec_text.OTHER)}
     return ({"specs"} if changed & set(spec_text.run_sub_scopes()) else set()) | ({"code"} if spec_text.CODE in changed else set())

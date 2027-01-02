@@ -243,7 +243,7 @@ def _form_parts(root, path, lineage):
         return None
     held = "\n".join(text.split("\n")[span[0]:span[1]])
     table = record_types.table_holding(held, "Part")
-    column = next((c for c in ("Heading", "Form") if table and c in table[0]), None)
+    column = next((c for c in ("Heading", "Form") if table and table[0][0] == "Part" and c in table[0]), None)
     if column:
         k = table[0].index(column)
         literals = [re.search(r"`([^`]+)`", cells[k]) for cells in table[1] if k < len(cells)]

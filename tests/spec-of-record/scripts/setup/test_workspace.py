@@ -61,8 +61,8 @@ def old_pytest(prepared, monkeypatch):
 @pytest.mark.reports
 @pytest.mark.parametrize("lacking, said", [
     ([no_git], ["launch denied", "correct PATH"]),
-    ([old_pytest], ["found pytest 8.4.0"]),
-    ([no_git, old_pytest], ["launch denied", "correct PATH", "found pytest 8.4.0"]),
+    ([old_pytest], ["found pytest 8.4.0", "Update the private runtime for pytest"]),
+    ([no_git, old_pytest], ["launch denied", "correct PATH", "found pytest 8.4.0", "Update the private runtime for pytest"]),
 ], ids=["git", "pytest", "both"])
 def test_missing_prerequisite_blocks_collection_and_reports_remedy(prepared, work, capsys, monkeypatch, lacking, said):
     monkeypatch.setattr(prepared, "test_collection", lambda *args: pytest.fail("setup attempted collection"))

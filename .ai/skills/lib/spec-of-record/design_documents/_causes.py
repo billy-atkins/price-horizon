@@ -230,17 +230,15 @@ def citer_gaps(evidence, ctx, includes, shown=None):
             if place[0] == ctx["design_rel"] or not includes(place[0]) or (place, goal) in seen:
                 continue
             seen.add((place, goal))
-            if goal in design_evidence.at_place(evidence, place) or (
-                    "discovery_covers" in ctx and ctx["discovery_covers"](goal, place, search)):
-                continue
             if "referred_then" in ctx and not ctx["referred_then"](place, area):
                 shown.append("%s now refers to %s, researched before it did" % (design_evidence.cite(place), design_evidence.cite(area)))
                 continue
+            if goal in design_evidence.at_place(evidence, place) or (
+                    "discovery_covers" in ctx and ctx["discovery_covers"](goal, place, search)):
+                continue
             yield "citer %s of %s needs coverage for %s" % (design_evidence.cite(place), design_evidence.cite(area), goal)
 
-# the kinds of search a goal is named by over the sweep's bound, each with how it is told: by terms, which gives
-# every place and so searches every file it is asked over, and by meaning, which ranks every file it is asked over and
-# counts as searching only the files its places show
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 COVERING_KINDS = (("terms", "by terms"), (design_evidence.MEANING, "by meaning"))
 
 

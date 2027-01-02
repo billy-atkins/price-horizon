@@ -13,4 +13,5 @@ def require(out, where, rec, key, required, condition):
     if required and key not in rec:
         out.append("%s holds no %s, which its form requires %s" % (where, key, condition))
     elif not required and key in rec:
-        out.append("%s holds a %s, which its form gives it only %s" % (where, key, condition))
+        article = "an" if key[:1].lower() in "aeiou" else "a"
+        out.append("%s holds %s %s, which its form gives it only %s" % (where, article, key, condition))

@@ -222,10 +222,7 @@ class Search:
                 stamp, size, mtime = tree.store["files"][rel], 0, 0
                 same = was and was[3] == stamp
             else:
-                try:
-                    stat = (self.root / rel).stat()
-                except OSError:
-                    continue
+                stat = (self.root / rel).stat()
                 stamp, size, mtime = "", stat.st_size, stat.st_mtime_ns
                 same = was and was[1] == size and was[2] == mtime
                 if same and self.verify_contents:

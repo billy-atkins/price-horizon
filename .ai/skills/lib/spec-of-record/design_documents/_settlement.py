@@ -42,11 +42,7 @@ def earlier_report_problems(rep, ctx):
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 def settling_read_problems(rep, ctx):
-    """-> [(rule, message)]: a place the Evidence of a marked Finding names that a round's Settling Reads leave out and
-    no Area covers of a Read Assessment taking effect in a handed-off judgment's report the design's log names. A folder the
-    Evidence names is covered by its files alone: each file beneath it that no Settling Read and no such Area lies in
-    is reported, whether or not the folder's own name is listed. A file there that cannot be read as text is owed
-    nothing: no Area may judge it and no Settling Read may name it."""
+    """Return uncovered evidence places and their rule for this settlement."""
     reads = design_evidence.place_list(design_evidence.settlement_block(rep).get("Settling Reads", "")) + ctx["assessed"]()
     evidence = {p for f in rep["records"]["Findings"] if f.get("Verdict") in design_evidence.MARKS for ev in f.get("Evidence") or []
                 if isinstance(ev, dict) for p in design_evidence.place_list(ev.get("Places", ""))}
@@ -141,7 +137,8 @@ def delivery_problems(rep, plan):
             **{f: "Frame Outcome" for f in plan["outcomes"]}}
     held = {r.get("Delivers"): r for r in rep["records"].get("Delivery Records", [])}
     problems = ["%s %s has no Delivery Record naming a place" % (kind, name) for name, kind in owed.items()
-                if not design_evidence.names_of_text(held.get(name, {}).get("Places"))]
+                if not design_evidence.names_of_text(held.get(name, {}).get("Places"))
+                or held[name].get("Kind") != kind]
     return problems + ["Delivery Record %s names no goal, step Objective or Frame Outcome" % name
                        for name in held if name not in owed]
 
@@ -166,6 +163,7 @@ def cover_problems(rep, ctx):
     return problems
 
 
+# @canon-spec specs/methodology/working-files/checks-report/check-ending.md § Check Ending
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def steer_cut(design_text, kind, n, read_at=None):
     """Whether a set of steers ended a round, read from the version and the log's order together -> True, False, or None
@@ -182,7 +180,12 @@ def steer_cut(design_text, kind, n, read_at=None):
         after = [k for k, _, _ in full[own + 1:]]
         while after and after[0] == design_evidence.JUDGMENT:
             after.pop(0)
-        return None if after and after[0] == "steer" else False
+        if not full[own][2].get(design_evidence.VERSIONED):
+            return None if after and after[0] == "steer" else False
+        read_at = design_evidence.entry_version(full[own])
+        if after and after[0] == "steer" and not any(
+                design_evidence.material(e, changes) and design_evidence.entry_version(e) > read_at for e in full[:own]):
+            return None
     before = full if own is None else full[:own]
     return any(design_evidence.material(e, changes) and design_evidence.entry_version(e) > read_at for e in before)
 

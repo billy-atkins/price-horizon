@@ -591,9 +591,21 @@ def test_search_ground_holds_a_file_the_kept_changes_removed(fixtures, work, kep
 @pytest.mark.reports
 @pytest.mark.parametrize("key, messages", [
     design_case("ferry-design-not-started", ["its design goals are not yet stated", "its design frame's Scope is not yet stated", "its steps are not yet drafted"]),
+])
+def test_incomplete_design_short_of_its_validation_is_reported(fixtures, work, monkeypatch, capsys, key, messages):
+    assert acted(monkeypatch, a_design(work, fixtures, key), dd.check_design, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert all(m in out for m in messages)
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design")
+@pytest.mark.reports
+@pytest.mark.parametrize("key, messages", [
     design_case("ferry-design-approved-researched", ["has no Read Assessment of its Area in the reports the validation review reads"]),
 ])
-def test_design_short_of_its_validation_is_reported(fixtures, work, monkeypatch, capsys, key, messages):
+def test_research_design_short_of_its_validation_is_reported(fixtures, work, monkeypatch, capsys, key, messages):
     assert acted(monkeypatch, a_design(work, fixtures, key), dd.check_design, DESIGN) == 1
     out = capsys.readouterr().out
     assert all(m in out for m in messages)
@@ -1554,15 +1566,24 @@ def code_design_stamped(work, fixtures, monkeypatch, capsys):
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "code-ferry-research-report")
 @pytest.mark.action("--stamp-design")
-@pytest.mark.parametrize("action", [
-    pytest.param(dd.check_design_form, id="writer", marks=[pytest.mark.action("--check-design-form"),
-                 pytest.mark.passes("--check-design-form", DOCUMENT_CHECKS)]),
-    pytest.param(dd.check_design, id="validation", marks=[pytest.mark.action("--check-design"),
-                 pytest.mark.passes("--check-design", DOCUMENT_CHECKS)]),
-])
-def test_code_draft_whose_annotation_still_resolves_passes(fixtures, work, monkeypatch, capsys, action):
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes("--check-design-form", DOCUMENT_CHECKS)
+def test_check_design_form_code_draft_whose_annotation_still_resolves_passes(fixtures, work, monkeypatch, capsys):
     root = code_design_stamped(work, fixtures, monkeypatch, capsys)
-    assert acted(monkeypatch, root, action, CODE_DESIGN) == 0
+    assert acted(monkeypatch, root, dd.check_design_form, CODE_DESIGN) == 0
+    assert "0 problems" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-designs.md", "code-design-with-researched-ferry-draft")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "code-ferry-research-report")
+@pytest.mark.action("--stamp-design")
+@pytest.mark.action("--check-design")
+@pytest.mark.passes("--check-design", DOCUMENT_CHECKS)
+def test_check_design_code_draft_whose_annotation_still_resolves_passes(fixtures, work, monkeypatch, capsys):
+    root = code_design_stamped(work, fixtures, monkeypatch, capsys)
+    assert acted(monkeypatch, root, dd.check_design, CODE_DESIGN) == 0
     assert "0 problems" in capsys.readouterr().out
 
 
@@ -1572,16 +1593,28 @@ def test_code_draft_whose_annotation_still_resolves_passes(fixtures, work, monke
 @pytest.mark.reads("design-script-reports.md", "code-ferry-research-report")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
 @pytest.mark.action("--stamp-design")
-@pytest.mark.parametrize("action", [
-    pytest.param(dd.check_design_form, id="writer", marks=[pytest.mark.action("--check-design-form"),
-                 pytest.mark.reports("--check-design-form", DOCUMENT_CHECKS)]),
-    pytest.param(dd.check_design, id="validation", marks=[pytest.mark.action("--check-design"),
-                 pytest.mark.reports("--check-design", DOCUMENT_CHECKS)]),
-])
-def test_code_draft_whose_annotation_no_longer_resolves_is_reported(fixtures, work, monkeypatch, capsys, action):
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports("--check-design-form", DOCUMENT_CHECKS)
+def test_check_design_form_code_draft_whose_annotation_no_longer_resolves_is_reported(fixtures, work, monkeypatch, capsys):
     root = code_design_stamped(work, fixtures, monkeypatch, capsys)
     project(work, fixtures, {"guide-ferry-retitled-beside-a-harbor": "docs/guide.md"})
-    assert acted(monkeypatch, root, action, CODE_DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_design_form, CODE_DESIGN) == 1
+    assert any("design plan step ferry-times-stated's Draft," in line and "names no section that exists: docs/guide.md § The Ferry" in line
+               for line in capsys.readouterr().out.splitlines())
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-designs.md", "code-design-with-researched-ferry-draft")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "code-ferry-research-report")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
+@pytest.mark.action("--stamp-design")
+@pytest.mark.action("--check-design")
+@pytest.mark.reports("--check-design", DOCUMENT_CHECKS)
+def test_check_design_code_draft_whose_annotation_no_longer_resolves_is_reported(fixtures, work, monkeypatch, capsys):
+    root = code_design_stamped(work, fixtures, monkeypatch, capsys)
+    project(work, fixtures, {"guide-ferry-retitled-beside-a-harbor": "docs/guide.md"})
+    assert acted(monkeypatch, root, dd.check_design, CODE_DESIGN) == 1
     assert any("design plan step ferry-times-stated's Draft," in line and "names no section that exists: docs/guide.md § The Ferry" in line
                for line in capsys.readouterr().out.splitlines())
 

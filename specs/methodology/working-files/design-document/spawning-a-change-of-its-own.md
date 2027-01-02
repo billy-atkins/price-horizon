@@ -31,6 +31,8 @@ Ask what would happen if the problem remained. Repeat the test for each dependen
 
 ### The Route the Builder Recommends
 
+After explicit direction a recommendation to widen or revise the plan requires a distinct user decision. Resolve issues already within the authorized change in the affected files under [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply).
+
 Necessity identifies what must be solved. Permission to write still follows the agreement.
 - **Excluded?** An Out of Scope item already disposes of the issue.
 - **On the path?** As [`§ Spawning a Change of Its Own § The Design's Path`](#the-designs-path) decides it.
@@ -48,7 +50,7 @@ Necessity identifies what must be solved. Permission to write still follows the 
 | true | true | - | - | preserve the exclusion and refer the conflict preventing delivery to the user under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides) |
 | true | false | - | - | preserve the exclusion |
 | false | true | true | - | seek the decision needed to proceed, identifying the boundary and recommending a revision or a separate change |
-| false | true | false | false | include the repair in the plan under the agreed goals |
+| false | true | false | false | include the repair under the agreed goals. If the plan is frozen, keep the repair for the files when writing can start |
 | false | true | false | true | fix and verify it in place under the plan's approval |
 | false | false | - | - | recommend a remedy and ask before fixing it. Apply [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls) to this call when autopilot is enabled |
 
@@ -60,19 +62,21 @@ A design sometimes leaves a problem it did not cause unfixed, and waits on no de
 - **Keeps a goal from being delivered?** Whether delivery of an agreed goal depends on resolving the problem.
 - **Plan approved?** Whether the user has approved the design's plan.
 - **On the path?** Whether the problem stands on the design's path.
+- **Frozen?** Whether explicit direction has frozen this design.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Reads:**
   - On the path?: [`§ Spawning a Change of Its Own § The Design's Path`](#the-designs-path)
 
-**Conditions:** Keeps a goal from being delivered?, Plan approved?, On the path?
+**Conditions:** Frozen?, Keeps a goal from being delivered?, Plan approved?, On the path?
 
-| Keeps a goal from being delivered? | Plan approved? | On the path? | What Becomes Of It |
-|---|---|---|---|
-| true | false | - | staged: an item of the Out of Scope hands a stage of the goal on, to a design or a follow-up |
-| true | true | - | staged by such an item, the design first going back to in-progress with any changes of its apply kept, since the item changes the plan the user approved |
-| false | false | true | kept as an item of the Out of Scope, a known problem the design leaves no worse |
-| false | false | false | ignored, with no item of the Out of Scope holding it |
-| false | true | - | routed under [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) without changing the approved Out of Scope |
+| Frozen? | Keeps a goal from being delivered? | Plan approved? | On the path? | What Becomes Of It |
+|---|---|---|---|---|
+| - | true | false | - | staged: an item of the Out of Scope hands a stage of the goal on, to a design or a follow-up |
+| false | true | true | - | staged by such an item, the design first going back to in-progress with any changes of its apply kept, since the item changes the plan the user approved |
+| true | true | true | - | refer the undeliverable part to the user for a separate decision without editing the plan |
+| - | false | false | true | kept as an item of the Out of Scope, a known problem the design leaves no worse |
+| - | false | false | false | ignored, with no item of the Out of Scope holding it |
+| - | false | true | - | routed under [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) without changing the approved Out of Scope |
 
 A design whose goal is staged delivers the rest of the goal. Where no stage of the goal is left for it to deliver, the user changes or drops the goal by a steer, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has goals changed.

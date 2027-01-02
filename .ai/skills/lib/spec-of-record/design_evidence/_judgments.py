@@ -36,6 +36,7 @@ def versions_read(root, design_text, search_commits=()):
     Search held it, None standing for a directory, and design_text first for the design it is the text of."""
     root, trees = Path(root), {}
     name = dict(design_forms.opening_fields(design_forms.header_text(design_text))).get("Name")
+    folder = design_vocabulary.CODE_PLANS if design_workstack.design_scope_of(design_text) == spec_text.CODE else "design-specs"
     # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, a place removed by the work is found in the copy
     earlier = design_earlier.before(root)
@@ -49,7 +50,7 @@ def versions_read(root, design_text, search_commits=()):
         return trees[commit]
 
     def texts(path, search=None):
-        held = [design_text] if a_design(path) and Path(path).stem == name else []
+        held = [design_text] if name and path == f".ai/plans/{folder}/{name}.md" else []
         for base in [root] + [t for t in (earlier and earlier.tree, tree(search_commits[search]) if search in search_commits else None) if t]:
             try:
                 node = base / path
@@ -104,7 +105,7 @@ def holds_part(text, lineage, key):
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def words_at(text, lineage, key):
     """-> what a file's text holds at a place, each run of its white space one space: the whole of it, the section a
-    lineage names with every section within it, or the keyed part a key names, the section where it holds no such
+    lineage names with every section within it, or the keyed part a key names, or None for a missing
     part; None where it holds no such section."""
     lines, secs = text.split("\n"), spec_text.sections(text)
     if lineage and lineage not in secs:
@@ -114,7 +115,9 @@ def words_at(text, lineage, key):
         rows, key = search_api.markdown_lines(text), reading.squeeze(key)
         parts = search_api.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search_api.markdown_headings(rows))
         at = next((range(first - 1, last) for title, k, first, last in parts
-                   if k == key and (not lineage or title == lineage)), at)
+                   if k == key and (not lineage or title == lineage)), None)
+        if at is None:
+            return None
     return " ".join(" ".join(lines[n] for n in at if n < len(lines)).split())
 
 

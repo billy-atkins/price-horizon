@@ -1,6 +1,9 @@
 """Plan parts for design documents."""
 
 from . import _field_of as design_field_of
+from . import _forms as design_forms
+from . import _over_applied as design_over_applied
+from . import _review_evidence as design_review_evidence
 from . import _step_form as design_step_form
 from . import _values_of as design_values_of
 from . import _vocabulary as design_vocabulary
@@ -12,6 +15,42 @@ import json
 import os
 import re
 import tempfile
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+def publish_history(design, data):
+    path = design_forms.history_path(design)
+    current = design_forms.continuation(design)
+    if current is not None:
+        # Repair a split publication before advancing to the next revision.
+        prior = dict(current, proof=design_forms.history_digest(current))
+        if not path.is_file() or json.loads(path.read_text(encoding="utf-8")) != prior:
+            save_attempt(path, prior)
+        data["previous"] = prior["proof"]
+    receipt = dict(data, proof=design_forms.history_digest(data))
+    save_attempt(path.with_suffix(".recorded"), receipt)
+    save_attempt(path, receipt)
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+def captured_research(text):
+    """An early decision with no completed approval capture still owes the ordinary research checks."""
+    fields = dict(design_forms.opening_fields(design_forms.header_text(text)))
+    if fields.get("Status") in ("applying", "complete", "directed"):
+        return True
+    entries = design_over_applied.log_entries(text)
+    if fields.get("Status") != "approved":
+        return False
+    if not any(e[0] == design_review_evidence.HISTORY for e in entries):
+        return True  # Pre-activity approvals use their historical research format.
+    if fields.get("Validated", "none") != "none":
+        return True
+    for kind, _, fields in reversed(entries):
+        if kind in ("entered", "plan-change", "another-round", "design-reassessment", "drafting-finished"):
+            break
+        if kind == "validation-passed" and '"approval"' in fields.get("Activity", ""):
+            return True
+    return False
 
 
 def validation_folder(design):

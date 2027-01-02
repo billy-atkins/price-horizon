@@ -23,6 +23,8 @@ The actions the steps name are flags of `.ai/skills/implement-specs/scripts/impl
 
 `§ Workflow § Stop at annotations out of sync` runs when it says, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` has such a step run.
 
+**When the user interrupts.** Take in the instruction under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Use `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work` for `--direct-apply`. For a waiting application use `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design`.
+
 Where a shared step has a part taken through the skill's drafting steps again, that is `§ Workflow § Write the design § Draft Each Step`, for each step among the parts.
 
 ### Start from the entry point
@@ -33,7 +35,7 @@ Read the opening text of `specs/methodology/design-workflow/builders-steps.md §
 
 Design the code from the specs as they stand, the first time or after they change, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. Write code only from specs that stand applied.
 
-Before you act on a design, new or taken up, free it by `§ Workflow § Free the design before any other act on it`. Where a design has yet to apply the specs the code carries out, name that design in this design's Depends On Designs. Agree on this design's goals and its frame with the user, and wait there, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` has a blocked design wait.
+Before you act on a design, new or taken up, free it by `§ Workflow § Free the design before any other act on it`. Record and release dependencies as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` directs, including a dependency on the specs this code will carry out.
 
 A change to what governed code must do that no spec yet states goes to the specs first, as `specs/methodology/code.md § Changing Code` has it. Code written ahead of its spec is code no spec governs.
 
@@ -94,7 +96,7 @@ Whenever you meet existing annotations, while writing the design or the code, re
 Present each annotation that stops the work to the user:
 - Give its file, its line and what it fails, the rule in `specs/methodology/code.md` or the spec it no longer matches.
 - Ask for the call as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked.
-- Where `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design` lets this design wait, name the design that puts it right in its Depends On Designs. This design then waits as that file has it.
+- Record the dependency and wait as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` has it.
 
 Resume once that design finishes. Free this design by `§ Workflow § Free the design before any other act on it`, and go on against the code and the specs as they then stand.
 
@@ -104,7 +106,7 @@ Use `specs/methodology/working-files/design-document/design-changing-code.md § 
 
 Receive each steer under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking In a Steer` as the user gives each steer.
 
-Determine which design takes the steer before recording it. Where a steer could be either, ask the user, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked. Record the steer in the design that takes it. For other work follow `specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work`. Where `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design` lets this design wait, name the spawned design in its Depends On Designs. This design's work then stops as that section has a design wait.
+Determine which design takes the steer before recording it. Where a steer could be either, ask the user, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked. Record the steer in the design that takes it. For other work follow `specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work`. Follow the dependency procedure in `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` when work must wait.
 
 Identify gaps under the rules for the affected work.
 - A spec the code needs that no file states is a gap, since `specs/methodology/code.md § Changing Code` has such a change start in the specs.

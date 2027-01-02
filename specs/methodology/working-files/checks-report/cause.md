@@ -66,9 +66,9 @@ A Miss ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/g
 |---|---|---|---|---|---|
 | Miss | true | true | | text | its key |
 | Kind | false | true | | "place not read", "place read stale", "place read in part", "question not asked" | the miss's kind |
-| Place | false | where its Kind is not `question not asked` | | text | the place missed, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Place | false | where its Kind is not `question not asked` | | text | the place missed, identifying the self-review record when the miss concerns a delivery it claimed, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Reads | false | where its Kind is not `question not asked` | | text | the places the builder then read for it, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
-| Question | false | where its Kind is `question not asked` | | text | the question not asked |
+| Question | false | where its Kind is `question not asked` | | text | the question not asked, identifying the self-review record when the miss concerns a delivery it claimed |
 | Answer | false | where its Kind is `question not asked` | | text | the answer the work gave the question, asked as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has it asked |
 
 ## Proposed Change

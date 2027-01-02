@@ -259,7 +259,7 @@ def research_work(design, text, history, ctx, frozen=False, approval=None, candi
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def check_research_return(design, path, rep, publish=False):
-    text = spec_text.read(design).replace("\r\n", "\n")
+    text = design_evidence.effective_text(design)
     root, folder = design_evidence.repo_root(), design_evidence.input_folder(design)
     entries, plan = design_evidence.log_entries(text), design_evidence.read_plan(text)
     ctx = research_context(design, text, root)
@@ -282,7 +282,7 @@ def check_research_return(design, path, rep, publish=False):
             design_evidence.keep_input(folder, body)
         design_evidence.keep_input(folder, work.basis)
         again, _ = design_research_inputs.research_inputs(design, text, history.reports, research_context(design, text, root))
-        if again != work.basis or spec_text.read(design).replace("\r\n", "\n") != text:
+        if again != work.basis or design_evidence.effective_text(design) != text:
             raise ValueError("research inputs changed during take-up")
         return design_evidence.keep_input(folder, seal)
     return None
@@ -363,11 +363,12 @@ def fold_supported(design, text, plan, reports, evidence):
     if not has_research_inputs(reports, design, text):
         design_fold_verdicts.fold_verdicts(plan, reports, evidence)
         return []
-    frozen = dict(design_evidence.read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    frozen = design_evidence.captured_research(text)
     ctx = research_context(design, text, design_evidence.repo_root())
     if frozen:
         ctx["approved"] = design_current_support.approval_routes(design, text)
-    evidence.clear()
+    if "**Links:**" in (design_evidence.carried_forward(design_evidence.frame_parts(text)) or ""):
+        evidence.clear()
     try:
         work = checked_work(design, text, plan, reports, ctx, frozen=frozen)
         work.combine(evidence)

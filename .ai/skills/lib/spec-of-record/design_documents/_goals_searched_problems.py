@@ -10,12 +10,6 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
     """-> [(rule, message)]: each goal of the design whose research was not searched for over the whole of the sweep's
     bound, both by terms and by meaning, naming the goal, the kind of search and the files left out.
 
-    The Searches read are those of the research binding the design, read together, and the renewed ones the frame
-    carries forward from earlier research. Each names the goals it was made for. A goal breaks the rule where no Search
-    of one of the two kinds names it, or where those naming it were narrowed to paths that together leave a file of
-    the bound out. A Search narrowed to no path is asked over every file. A Search of the working files, one of a
-    commit by name, one of any other Kind and one logged before a Search held a Kind count for nothing.
-
     The bound is the one sweep_bound gives, a bound leaving the application out leaving out the files the tree places in
     the application's specs or code. The check runs no search: it reads the paths against the operative files the last
     commit holds, so a file an apply has written and not committed is not asked for. Nor is a file added after a

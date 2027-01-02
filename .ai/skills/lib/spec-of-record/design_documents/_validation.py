@@ -11,6 +11,7 @@ from . import _launches as design_launches
 from . import _questions as design_questions
 from . import _with_entry as design_with_entry
 import spec_text
+import hashlib
 import json
 import os
 import re
@@ -21,16 +22,24 @@ def reconcile_attempt(design, path):
     """Under the validation turn, finish one reservation exactly once."""
     item = json.loads(spec_text.read(path))
     outcome = item.get("outcome", "interrupted")
+    directed = design_evidence.directed_at(design)
     raw = design.read_bytes().decode("utf-8")
-    text = raw.replace("\r\n", "\n")
+    text = design_evidence.effective_text(design) if directed else raw.replace("\r\n", "\n")
     entries = design_evidence.log_entries(text)
-    if not any(k == design_evidence.HISTORY for k, _, _ in entries) or design_entries.check_log(design_evidence.section(text, design_evidence.LOG) or ""):
-        raise ValueError("repair the log before recovering validation " + path.stem)
     kind = "validation-" + outcome
     matches = [(k, design_evidence.activity_data(f).get("subject")) for k, _, f in entries
                if k in design_evidence.VALIDATIONS and design_evidence.activity_data(f).get("value") == path.stem]
     if matches and matches != [(kind, item["purpose"])]:
         raise ValueError("conflicting outcome for " + path.stem)
+    if directed:
+        path.replace(path.with_suffix(".recorded" if matches else ".interrupted"))
+        return bool(matches)
+    if not any(k == design_evidence.HISTORY for k, _, _ in entries) or design_entries.check_log(design_evidence.section(text, design_evidence.LOG) or ""):
+        raise ValueError("repair the log before recovering validation " + path.stem)
+    if item.get("stamp"):
+        if outcome != "passed" or item.get("inputs") != design_archive.approval_inputs(design, text) or "routes" not in item:
+            raise ValueError("missing or changed inputs for " + path.stem)
+        design_archive.verify_inputs(design_evidence.design_folder(design), item)
     if not matches:
         fields = design_questions.activity_fields(item["purpose"], path.stem)
         if outcome == "passed" and "basis" in item:
@@ -39,9 +48,15 @@ def reconcile_attempt(design, path):
     if item.get("purpose") == "approval" and outcome == "passed" and item.get("stamp") and design_evidence.hash_as_stamped(text, item["stamp"].split()[-1]) == item["stamp"].split()[-1]:
         text = re.sub(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + item["stamp"]
                       + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
+        if (design_archive.approved_decision(design, text) is not None
+                and dict(design_evidence.read_design(design)[1]).get("Status") == "in-progress"
+                and not design_evidence.own_names(design)):
+            from . import _dependencies
+            text = _dependencies.with_status(text, "approved")
     if raw.replace("\r\n", "\n") != text:
         design_with_entry.write_design(design, raw, text)
     path.replace(path.with_suffix(".recorded"))
+    return True
 
 
 def recover_attempts(design):
@@ -67,6 +82,11 @@ def check_activities(value):
         running, errors = design_evidence.unrecorded_attempts(design)
         if running:
             print(design_evidence.VALIDATION_RUNNING)
+        state = design_evidence.continuation(design)
+        if state:
+            print("Frozen at", state["timestamp"], "by", state["actor"], state["authority"])
+            design_archive.validation_attempts(design, text)
+            errors = []
         errors += design_entries.check_log(design_evidence.section(text, design_evidence.LOG) or "") + design_launches.activity_problems(design, text)
         status = {True: "yes", False: "no", None: "unknown"}
         agreed, drafted = design_evidence.activity_progress(design_evidence.log_entries(text), design_evidence.steer_changes(text))
@@ -87,6 +107,8 @@ def run_validation(design, purpose):
     """Record the outcome of each validation that ended before its entry was written, then validate the design for its
     purpose, `review` or `approval`, and record this one's outcome. -> 1 where it reports, 0 where it reports nothing."""
     # a design every writing refuses, as it refuses the triage of an observation, keeps an unrecorded outcome too
+    if design_evidence.directed_at(design):
+        return design_evidence.report("validation", [(design.stem, "plan validation ended at explicit application")])
     refused = design_evidence.held_back(design, "observation-triaged")
     if refused:
         return design_evidence.report("validation", [(design.stem, p) for p in refused])
@@ -97,13 +119,28 @@ def run_validation(design, purpose):
         refused = design_evidence.held_back(design, "validation")
         if refused:
             return design_evidence.report("validation", [(design.stem, p) for p in refused])
-        receipt = folder / (os.urandom(16).hex() + ".pending")
-        result = {"purpose": purpose}
-        design_evidence.save_attempt(receipt, result)
-        original = design.read_bytes()
-        name, fields, _, text = design_evidence.read_design(design)
-        if original.decode("utf-8").replace("\r\n", "\n") != text:
-            raise ValueError("design changed before validation")
+        lock = design_evidence.publication_turn(design)
+        try:
+            if design_evidence.directed_at(design):
+                return design_evidence.report("validation", [(design.stem, "interrupted by explicit application")])
+            receipt = folder / (os.urandom(16).hex() + ".pending")
+            original = design.read_bytes()
+            name, fields, _, text = design_evidence.read_design(design)
+            if original.decode("utf-8").replace("\r\n", "\n") != text:
+                raise ValueError("design changed before validation")
+            result = {"purpose": purpose, "original": hashlib.sha256(original).hexdigest()}
+            design_evidence.save_attempt(receipt, result)
+        finally:
+            lock.free()
+        if purpose == "approval":
+            try:
+                result["inputs"] = design_archive.approved_decision(design, text) or design_archive.approval_inputs(design, text)
+                design_evidence.save_attempt(receipt, result)
+            except (OSError, ValueError, TypeError, KeyError) as error:
+                result.update(outcome="failed", failure=str(error))
+                design_evidence.save_attempt(receipt, result)
+                reconcile_attempt(design, receipt)
+                return design_evidence.report("validation", [(name, str(error))])
         routes = {} if purpose == "approval" else None
         shown = []
         problems = design_questions.design_problems(design, approval=routes, for_review=purpose == "review", shown=shown)
@@ -119,8 +156,9 @@ def run_validation(design, purpose):
                 problems.append((name, "its design frame cannot be read whole: " + str(error)))
         if purpose == "approval":
             entries = design_evidence.log_entries(text)
-            latest = next((k for k, _, _ in reversed(entries) if k in
-                           ("plan-approval", "another-round", "entered", "plan-change", "steer",
+            changes = design_evidence.steer_changes(text)
+            latest = next((e[0] for e in reversed(entries) if design_evidence.material(e, changes) or e[0] in
+                           ("plan-approval", "another-round", "entered", "plan-change",
                             "frame-invalidated", design_evidence.DESIGN_REASSESSMENT, "drafting-finished")), None)
             if stage and (stage != "steps" or (design_evidence.review_evidence(design, entries, design_evidence.steer_changes(text))[2] != result.get("basis")
                                                and latest != "plan-approval")):
@@ -129,13 +167,32 @@ def run_validation(design, purpose):
             if "Validated" not in dict(fields):
                 problems.append((name, "no Validated field to stamp"))
             if not problems:
-                design_assessments.save_routes(design, text, routes)
-                result["stamp"] = design_archive.approval_stamp(text, fields)
+                if design_evidence.directed_at(design):
+                    result.update(outcome="passed")
+                    design_evidence.save_attempt(receipt, result)
+                    receipt.replace(receipt.with_suffix(".interrupted"))
+                    return design_evidence.report("validation", [(name, "interrupted by explicit application")])
+                if design_archive.approval_inputs(design, text) != result["inputs"]:
+                    problems.append((name, "validation inputs changed during the check"))
+                else:
+                    design_assessments.save_routes(design, text, routes)
+                    work = design_evidence.design_folder(design)
+                    for path in design_evidence.receipt_paths(text):
+                        if (path.is_relative_to(work) and not path.is_file()
+                                and design_evidence.validation(text, fields)[0] != "validated"):
+                            # An empty eligible set still has an identifiable receipt.
+                            design_evidence.save_attempt(path, {})
+                    result["stamp"] = design_archive.approval_stamp(text, fields)
+                    result["routes"] = {p.relative_to(work).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                                        for p in design_evidence.receipt_paths(text) if p.is_relative_to(work) and p.is_file()}
         if design.read_bytes() != original:
             raise ValueError("design changed while storing the validation result")
         result["outcome"] = "failed" if problems else "passed"
+        if problems:
+            result["failure"] = [str(v) for _, v in problems]
         design_evidence.save_attempt(receipt, result)
-        reconcile_attempt(design, receipt)
+        if not reconcile_attempt(design, receipt):
+            return design_evidence.report("validation", problems or [(name, "interrupted by explicit application")])
         heading = ("stamp-design, not stamped" if problems else "stamp-design") if purpose == "approval" else "check-design"
         return design_evidence.report(heading, problems)
     except (ValueError, OSError) as error:
@@ -148,6 +205,8 @@ def check_design(value):
     design = design_evidence.design_file(value)
     if design is None:
         return 2
+    if design_evidence.directed_at(design):
+        return design_evidence.report('check-design', [(design.stem, 'the plan is frozen')])
     if any(k == design_evidence.HISTORY for k, _, _ in design_evidence.log_entries(spec_text.read(design))):
         return run_validation(design.resolve(), "review")
     shown = []

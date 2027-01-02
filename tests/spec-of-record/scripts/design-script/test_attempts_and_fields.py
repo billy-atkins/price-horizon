@@ -11,16 +11,34 @@ DRAFTED = pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-und
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.reports
-@pytest.mark.parametrize("asked, given", [
-    pytest.param(dd.check_activities, DESIGN, marks=pytest.mark.action("--check-activities"), id="check-activities"),
-    pytest.param(dd.log_entry, [DESIGN, "drafting-finished"], marks=pytest.mark.action("--log-entry"), id="log-entry"),
-])
+@pytest.mark.action("--check-activities")
 @pytest.mark.parametrize("pending, action", [
     pytest.param("pending-review", "--check-design", marks=pytest.mark.reads("design-script-fields.md", "pending-review")),
     pytest.param("pending-approval", "--stamp-design", marks=pytest.mark.reads("design-script-fields.md", "pending-approval")),
 ])
 @DRAFTED
-def test_an_abandoned_validation_names_the_action_that_started_it(fixtures, work, monkeypatch, capsys, asked, given, pending, action):
+def test_check_activities_an_abandoned_validation_names_the_action_that_started_it(fixtures, work, monkeypatch, capsys, pending, action):
+    asked, given = dd.check_activities, DESIGN
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    folder = dd.validation_folder(root / DESIGN)
+    dd.save_attempt(folder / "trial.pending", json.loads(fixtures[pending]))
+    dd.validation_turn(root / DESIGN).free()  # the turn's file stays when its writer has gone
+    before = held(root)
+    assert acted(monkeypatch, root, asked, given) == 1
+    assert "run %s, which records it" % action in capsys.readouterr().out
+    assert held(root) == before
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.reports
+@pytest.mark.action("--log-entry")
+@pytest.mark.parametrize("pending, action", [
+    pytest.param("pending-review", "--check-design", marks=pytest.mark.reads("design-script-fields.md", "pending-review")),
+    pytest.param("pending-approval", "--stamp-design", marks=pytest.mark.reads("design-script-fields.md", "pending-approval")),
+])
+@DRAFTED
+def test_log_entry_an_abandoned_validation_names_the_action_that_started_it(fixtures, work, monkeypatch, capsys, pending, action):
+    asked, given = dd.log_entry, [DESIGN, "drafting-finished"]
     root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
     folder = dd.validation_folder(root / DESIGN)
     dd.save_attempt(folder / "trial.pending", json.loads(fixtures[pending]))

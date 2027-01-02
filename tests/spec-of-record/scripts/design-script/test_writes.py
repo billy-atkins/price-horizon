@@ -246,14 +246,28 @@ def test_check_constructs_leaves_files_unchanged(fixtures, work, monkeypatch):
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.parametrize("action, value", [
-    pytest.param(dd.check_activities, DESIGN, marks=pytest.mark.action("--check-activities")),
-    pytest.param(dd.log_entry, [DESIGN, "drafting-finished"], marks=pytest.mark.action("--log-entry")),
-])
+@pytest.mark.action("--check-activities")
 @pytest.mark.reads("design-script-fields.md", "pending-passed-review")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-def test_a_validation_without_its_entry_is_reported_and_left_to_the_next_validation(fixtures, work, monkeypatch, capsys, action, value):
+def test_check_activities_a_validation_without_its_entry_is_reported_and_left_to_the_next_validation(fixtures, work, monkeypatch, capsys):
+    action, value = dd.check_activities, DESIGN
+    import json
+    root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    dd.save_attempt(dd.validation_folder(root / DESIGN) / "trial.pending", json.loads(fixtures["pending-passed-review"]))
+    before = held(root)
+    assert acted(monkeypatch, root, action, value) == 1
+    assert capsys.readouterr().out.count("an earlier validation has no entry of its outcome") == 1
+    assert held(root) == before
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reads("design-script-fields.md", "pending-passed-review")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_log_entry_a_validation_without_its_entry_is_reported_and_left_to_the_next_validation(fixtures, work, monkeypatch, capsys):
+    action, value = dd.log_entry, [DESIGN, "drafting-finished"]
     import json
     root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
     dd.save_attempt(dd.validation_folder(root / DESIGN) / "trial.pending", json.loads(fixtures["pending-passed-review"]))
@@ -282,6 +296,23 @@ def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, re
         recorded = [(kind, dd.activity_data(fields)["subject"]) for kind, _, fields in dd.log_entries(spec_text.read(root / DESIGN))
                     if kind in dd.VALIDATIONS and dd.activity_data(fields)["value"] == "trial"]
         assert recorded == [("validation-" + result, "review")] and not path.exists()
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-design", "--check-activities")
+@pytest.mark.passes("--check-activities", "activity-evidence-complete")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.parametrize("result", ["failed", "passed", "interrupted"])
+def test_recovered_validation_passes_activity_check(fixtures, work, monkeypatch, result):
+    root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    path = dd.validation_folder(root / DESIGN) / "trial.pending"
+    item = {"purpose": "review"}
+    if result != "interrupted":
+        item["outcome"] = result
+    # the same outcome found again, as after an end between the entry's writing and the attempt's closing
+    for _ in range(2):
+        dd.save_attempt(path, item)
+        acted(monkeypatch, root, dd.check_design, DESIGN)
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 

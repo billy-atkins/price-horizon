@@ -63,7 +63,11 @@ def publication_turn(design):
     try:
         if os.name != "nt":
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield
+        lock = design_evidence.publication_turn(design)
+        try:
+            yield
+        finally:
+            lock.free()
     finally:
         os.close(fd)
 
@@ -71,6 +75,8 @@ def publication_turn(design):
 def publish(design, path, before, data, inputs=(), condition=None):
     """Use one turn across the design, including its reports and the evidence behind the edit."""
     with publication_turn(design):
+        if path.resolve() == design.resolve() and design_evidence.directed_at(design):
+            raise design_evidence.ResearchError("the plan is frozen")
         _publish(path, before, data, inputs, condition)
 
 

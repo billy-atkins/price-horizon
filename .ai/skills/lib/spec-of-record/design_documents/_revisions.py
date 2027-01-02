@@ -365,13 +365,15 @@ def revision(value, *, write):
             elif status not in ("in-progress", "not-started") and not (
                     status in ("approved", "applying") and set(parts) == {"Steering Decisions"}):
                 raise ValueError("the plan is frozen")
+        if kind == "plan" and evidence.directed_at(design):
+            raise ValueError("the plan is frozen")
         identity = kind == "plan" and "Name Bindings" in parts
         if identity:
             text = bind_names(design, evidence.expanded(text), parts["Name Bindings"])
         if kind == "report":
             # Research is identified by the reading and assessments. Read those
             # before deciding which request fields belong in the search records.
-            source = original.decode("utf-8").replace("\r\n", "\n")
+            source = evidence.effective_text(design)
             entries = evidence.log_entries(source)
             parts = dict(sorted(parts.items(), key=lambda pair: pair[0] == "Searches"))
         for title, content in parts.items():

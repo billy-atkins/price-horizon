@@ -84,18 +84,13 @@ def check_scope(design, root):
 def check_stack(folder):
     """-> (report lines, [(file name, problem)]) for the designs of the plans folders.
 
-    Each name a design not yet finished holds in its Depends On Designs is read by read_name from the plans folders as
-    they stand. The name of an unfinished design, one whose Status is no state among them, blocks the design naming it.
-    The name of a finished or gone design leaves it waiting to be freed. A name a finished design holds is its history,
-    and reads as nothing.
+    Use the effective header for dependency readings, including a suspended application.
 
     The lines draw each Spawned By tree and the standalone designs, then list in turn: what to work next, a design
     waiting to be freed shown as one to free; each design whose Status is no state, kept out of what to work next; the
     blocked designs; and each finished design, for --archive-design to archive.
 
-    The problems are: a field of a design's header its form does not take, named as check_form names it, since the
-    workstack is drawn from the form's fields alone; an approved or applying design naming an unfinished design; and a
-    loop in Depends On Designs or in Spawned By."""
+    Report invalid fields, multiple writers, blocked ordinary applications and dependency or parent cycles."""
     read = design_forms.read_designs(folder)
     designs = {name: dict(fields) for name, fields, _, _ in read}
     # the header's fields are the ones a design document's table of parts gives
@@ -113,6 +108,9 @@ def check_stack(folder):
     # the finished or gone designs a design waits to be freed from, each with which of the two it is
     changed = lambda n: ["%s %s" % (d, r) for d, r in readings[n] if r != design_forms.UNFINISHED_NAME]
     problems = []
+    writers = sorted(n for n in designs if status(n) == "applying")
+    if len(writers) > 1:
+        problems.append(("workstack", "multiple applications: " + ", ".join(writers)))
     for n in designs:
         problems += [(n, "its header " + fault) for fault in out_of_form[n]]
         if status(n) in ("approved", "applying") and blocked_by(n):
@@ -206,19 +204,21 @@ def check_stack(folder):
     def action(n):
         if changed(n):
             return "free"
-        return {"not-started": "start", "in-progress": "design", "approved": "apply", "applying": "finish applying"}[status(n)]
+        return {"not-started": "start", "in-progress": "design", "approved": "apply", "directed": "resume when safe", "applying": "finish applying"}[status(n)]
     unfinished = [n for n in designs if status(n) in design_forms.STATES and status(n) not in design_forms.FINISHED]
     ready = [n for n in unfinished if not blocked_by(n)]
-    ready.sort(key=lambda n: (-len(behind(n, set())), n))
+    counts = {n: len(behind(n, set())) for n in ready}
+    ready.sort(key=lambda n: (-counts[n], n))
     lines.append("Work next:")
-    lines += ["  %s: %s, %d waiting on it" % (action(n), label(n), len(behind(n, set()))) for n in ready] or ["  none"]
+    lines += ["  %s: %s, %d waiting on it" % (action(n), label(n), counts[n]) for n in ready] or ["  none"]
     held = sorted(n for n in unfinished if blocked_by(n))
     # a design whose Status is no state is listed on its own, so no design waits on one nothing shows
     lines.append("Status no state, each one a design whose state the user names before any act on it:")
     lines += ["  %s: %s" % (n, ("`%s`" % status(n)) if status(n) else "no Status")
               for n in sorted(designs) if design_forms.status_unread(status(n))] or ["  none"]
-    lines.append("Blocked, worked no further than its agreed goals and frame:")
-    lines += ["  %s: %s" % ("free" if changed(n) else "move back" if status(n) in ("approved", "applying") else "frame or wait",
+    lines.append("Blocked, waiting for release:" if any(status(n) == "directed" for n in held)
+                 else "Blocked, worked no further than its agreed goals and frame:")
+    lines += ["  %s: %s" % ("free" if changed(n) else "wait for release" if status(n) == "directed" else "move back" if status(n) in ("approved", "applying") else "frame or wait",
                             label(n)) for n in held] or ["  none"]
     lines.append("Finished, each one a design to archive by --archive-design:")
     lines += ["  " + n for n in sorted(designs) if status(n) in design_forms.FINISHED] or ["  none"]

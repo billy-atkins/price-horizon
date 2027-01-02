@@ -2,7 +2,6 @@
 
 import design_evidence
 from . import _test_inputs as design_test_inputs
-import spec_text
 import json
 import re
 
@@ -42,7 +41,7 @@ def audit_owner(root, report):
     owners = []
     for skill in ("design-specs", "implement-specs"):
         for design in (root / ".ai" / "plans" / skill).glob("*.md"):
-            text = spec_text.read(design)
+            text = design_evidence.read_design(design)[3]
             if relative not in text or not design_evidence.is_applying(text):
                 continue
             for kind, number, fields in reversed(design_evidence.log_entries(text)):

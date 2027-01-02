@@ -8,7 +8,23 @@ import re
 
 def write_design(design, raw, new, *, inputs=(), condition=None):
     """Publish the selected revision only while all of its sources still stand."""
-    _publication.publish(design, design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, condition)
+    with _publication.publication_turn(design):
+        state = design_evidence.continuation(design)
+        if state:
+            if raw != state["view"]:
+                raise design_evidence.ResearchError("stale write to frozen design")
+            for source, expected in inputs:
+                _publication.unchanged(source, expected)
+            if condition is not None and not condition():
+                raise design_evidence.ResearchError("the inputs changed before publication")
+            state["view"] = new
+            design_evidence.publish_history(design, state)
+        else:
+            if not design_evidence.is_applying(raw) and design_evidence.is_applying(new):
+                if any(n != design.stem and dict(fields).get("Status") == "applying"
+                       for n, fields, _, _ in design_evidence.read_designs(design.parent)):
+                    raise ValueError("another design is applying")
+            _publication._publish(design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, condition)
 
 
 def write_research(design, raw, whole, inputs=()):

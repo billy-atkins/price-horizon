@@ -14,6 +14,8 @@ def stamp_design(value):
     design = design_evidence.design_file(value)
     if design is None:
         return 2
+    if design_evidence.directed_at(design):
+        return design_evidence.report("stamp-design", [(design.stem, "the plan is frozen")])
     raw = design.read_bytes().decode("utf-8")
     # a design in no plans folder is written by no action
     if design_evidence.own_names(design) is None:
@@ -21,8 +23,8 @@ def stamp_design(value):
     name, fields, _, text = design_evidence.read_design(design)
     if text != raw.replace("\r\n", "\n"):
         return design_evidence.report("stamp-design, not stamped", [(design.stem, "design changed during approval")])
-    if design_evidence.status_unread(dict(fields).get("Status", "")):
-        return design_evidence.report("stamp-design, not stamped", [(design.stem, design_evidence.status_unread(dict(fields).get("Status", "")))])
+    if fault := design_evidence.status_unread(dict(fields).get("Status", "")):
+        return design_evidence.report("stamp-design, not stamped", [(design.stem, fault)])
     if any(k == design_evidence.HISTORY for k, _, _ in design_evidence.log_entries(text)):
         return design_validation.run_validation(design.resolve(), "approval")
     if design_evidence.validation(text, fields)[0] == "validated" and design_evidence.carried_forward(design_evidence.frame_parts(text)) is None:

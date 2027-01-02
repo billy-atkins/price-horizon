@@ -144,7 +144,7 @@ class Attempt:
     outcome: str | None = None
     triage: int | None = None
     targeted: bool = False
-    unanswered: int = 0
+    unanswered: int | None = None
     choice: str | None = None
     selection: list | None = None
     first: str | None = None
@@ -173,7 +173,7 @@ class Attempt:
 
     # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
     # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
-    def answer(self, kind, number, audit, path, choice=None, unanswered=0):
+    def answer(self, kind, number, audit, path, choice=None, unanswered=None):
         entry = f"{kind}-{number}"
         if (audit, path) != (self.audit, self.path):
             raise ValueError(f"{entry} conflicts with the Audit or Audit Report of {self.entry}")

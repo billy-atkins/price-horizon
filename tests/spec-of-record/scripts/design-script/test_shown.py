@@ -142,7 +142,23 @@ def test_misses_of_the_phases_record_are_counted(fixtures, work, monkeypatch, ca
     root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/independent-review/1.md"})
     assert acted(monkeypatch, root, dd.show_phase, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "the independent-review's phase" in out and all(line in out for line in said) and "passes in a row" not in out
+    assert "the independent-review's phase" in out and all(line in out for line in said)
+
+
+@pytest.mark.action("--show-phase")
+@pytest.mark.parametrize("design, said", [
+    pytest.param("ferry-design-drafted", ("0 Misses in the phase's record",), marks=[pytest.mark.passes,
+                 pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]),
+    pytest.param("ferry-design-drafted-after-its-first-round",
+                 (REPORTS + "/independent-review/1.md: 2 Misses", "2 Misses in the phase's record"), marks=[pytest.mark.reports,
+                 pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round")]),
+])
+@pytest.mark.reads("design-script-settled.md", "review-holding-misses-for-the-judgments-cause")
+def test_phase_omits_pass_streak(fixtures, work, monkeypatch, capsys, design, said):
+    root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/independent-review/1.md"})
+    assert acted(monkeypatch, root, dd.show_phase, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "passes in a row" not in out
 
 
 @pytest.mark.action("--show-open-questions")

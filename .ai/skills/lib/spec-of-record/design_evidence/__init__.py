@@ -49,12 +49,13 @@ from ._findings import (
 )
 from ._forms import (
     AUDITS, AUDIT_OUTCOMES, AUDIT_SKILLS, BLOCKS_RULE, BYPASS, CHECKING_ENTRIES, ENTRY_AT_VERSION_READ,
-    FINISHED, GOALS_AGREED_RULE, HISTORICAL_TRIAGES, KEY, NO_PLANS_FOLDER, PAST_THE_FRAME, PLAN_TYPES,
-    REQUEST, SETTLED_JUDGMENTS, STATES, STATUS_RULE, TRIAGE, UNFINISHED_CALL, UNFINISHED_NAME, agreed_before,
-    apply_under, archive_brief, current_major, cut_short, field_blocks, find_brief, gate_problems, goal_type,
-    header_text, held_back, impact_members, is_design, is_plans_folder, later_apply_replaced, locate_brief,
-    log_type, named, of_current_major, opening_fields, optional_entry_fields, own_names, plan_type,
-    read_design, read_designs, read_name, rename, report_fields, retired_type, status_unread,
+    FINISHED, GOALS_AGREED_RULE, HISTORICAL_TRIAGES, KEY, NO_PLANS_FOLDER, PAST_THE_FRAME, PLAN_TYPES, REQUEST,
+    SETTLED_JUDGMENTS, STATES, STATUS_RULE, TRIAGE, UNFINISHED_CALL, UNFINISHED_NAME, agreed_before, apply_under,
+    archive_brief, continuation, current_major, cut_short, dependency_view, directed_at, effective_text,
+    field_blocks, find_brief, gate_problems, goal_type, header_text, held_back, history_path, impact_members,
+    is_design, is_plans_folder, later_apply_replaced, locate_brief, log_type, named, of_current_major,
+    opening_fields, optional_entry_fields, own_names, plan_type, publication_turn, read_design, read_designs,
+    read_name, rename, report_fields, retired_type, status_unread,
 )
 from ._handback import (
     COLD_PARTS_KEPT, EVIDENCE_MARK, PLACES_RULE, QUOTED_RULE, REPORT_WORKFLOW, cleared_report, cold_lines,
@@ -78,8 +79,8 @@ from ._plan import (
     report_destinations, sub_scope_problems,
 )
 from ._plan_sections import (
-    STARTED_BY, UNRECORDED_ATTEMPT, VALIDATION_RUNNING, plan_parts, rename_reference, save_attempt,
-    unrecorded_attempts, validation_folder, validation_turn,
+    STARTED_BY, UNRECORDED_ATTEMPT, VALIDATION_RUNNING, captured_research, plan_parts, publish_history,
+    rename_reference, save_attempt, unrecorded_attempts, validation_folder, validation_turn,
 )
 from ._proposal_decisions import proposal_decisions
 from ._read_report import (
@@ -157,18 +158,18 @@ from ._text_units import (
 )
 from ._values_of import values_of
 from ._vocabulary import (
-    AGREED_VERSION, ANY_DESIGN_NAMES, APPLICATION_RESEARCH, AREAS, AREA_HOME, ASSESSED_AREAS,
-    ASSESSMENT_HOME, BINDING_HOME, CARRIED_FORWARD, CASE_HOME, CAUSE, CHANGED_FOUNDATION, CHANGES,
-    CODE_PLANS, DECLARED_HOME, DEPENDS_ON, DESIGN_REASSESSMENT, DESIGN_SCOPE, DRAFT_HOME, FIELDS,
-    FINISHED_NAME, FIRST_VERSION, FORMER_OBSERVATIONS, FORMER_USER_WORDS, FRAME, FRAME_PART_TYPES,
-    FRAME_RECORDS, FREED, GOALS_AGREED, GOAL_HOME, GONE_NAME, IMPACT, IMPACTS_HOME, LOG, LOG_HOME, MATERIAL,
-    NOT_YET_DRAFTED, NOT_YET_STATED, OBJECTIVE_HOME, OBSERVATIONS, OLD_REASSESSMENT, OLD_STEER_TYPES,
-    OPTIONAL, OUTCOMES, OUTCOME_HOME, OUT_OF_SCOPE_ITEM, OVER_APPLIED_HOME, PLANS, PRINCIPLE_HOME, RETIRED,
-    RETIRED_HOME, SEARCH_HOME, SECTIONS, SENT_BACK, STAMP, STEER_HOME, STEP_BACK, STEP_BACK_CAUSES,
-    STEP_BACK_FIELDS, STEP_HOME, TIMESTAMP, UNSTAMPED, UNSTAMPED_SECTIONS, UNTIL_FINISHED, UNVERSIONED,
-    VERSION, cause_fields, changes_parts, declaration, declared_type, design_version, entry_version,
-    major_start, major_starts, material, parse_version, raised, read_cause, set_names, starts_major,
-    steer_changes, steer_type, version_text, versions,
+    AGREED_VERSION, ANY_DESIGN_NAMES, APPLICATION_RESEARCH, AREAS, AREA_HOME, ASSESSED_AREAS, ASSESSMENT_HOME,
+    BINDING_HOME, CARRIED_FORWARD, CASE_HOME, CAUSE, CHANGED_FOUNDATION, CHANGES, CODE_PLANS, DECLARED_HOME,
+    DEPENDS_ON, DESIGN_REASSESSMENT, DESIGN_SCOPE, DRAFT_HOME, FIELDS, FINISHED_NAME, FIRST_VERSION,
+    FORMER_OBSERVATIONS, FORMER_USER_WORDS, FRAME, FRAME_PART_TYPES, FRAME_RECORDS, FREED, GOALS_AGREED,
+    GOAL_HOME, GONE_NAME, IMPACT, IMPACTS_HOME, LOG, LOG_HOME, MATERIAL, NOT_YET_DRAFTED, NOT_YET_STATED,
+    OBJECTIVE_HOME, OBSERVATIONS, OLD_REASSESSMENT, OLD_STEER_TYPES, OPTIONAL, OUTCOMES, OUTCOME_HOME,
+    OUT_OF_SCOPE_ITEM, OVER_APPLIED_HOME, PLANS, PRINCIPLE_HOME, RETIRED, RETIRED_HOME, SEARCH_HOME, SECTIONS,
+    SENT_BACK, STAMP, STEER_HOME, STEP_BACK, STEP_BACK_CAUSES, STEP_BACK_FIELDS, STEP_HOME, TIMESTAMP, UNSTAMPED,
+    UNSTAMPED_SECTIONS, UNTIL_FINISHED, UNVERSIONED, VERSION, cause_fields, changes_parts, declaration,
+    declared_type, design_version, entry_version, major_start, major_starts, material, parse_version, raised,
+    read_cause, set_names, starts_major, steer_changes, steer_type, valid_stamp, valid_timestamp, version_text,
+    versions,
 )
 from ._what_paths import COMPARISONS, named_places, what_paths
 from ._with_version import LOG_RULE, design_folder, with_version

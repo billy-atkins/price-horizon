@@ -16,6 +16,7 @@ SWEEP_BOUND_HOME = "specs/methodology/design-workflow/design-refactor-refine.md"
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 # the outcome of the bound's table leaving the application's files out, and the column holding it
 BOUND_LEAVING_THE_APPLICATION = "every operative file but those of the application's specs, code and tests"
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 BOUND_OUTCOME = "The sweep's bound"
 
 
@@ -62,9 +63,13 @@ AUTHORING_HOME = "specs/methodology/skills/authoring-a-skill.md"
 # file states its actions, under the name FLAGS; and the files every set is run
 # with, the runner's settings and what each test is handed
 TEST_SCRIPTS_DIR = spec_text.TESTS + "/scripts"
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 TEST_DECLARES, TEST_FILE_PATTERN = "conftest.py", "test_*.py"
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 SUITE_FILE_FIELDS, TEST_ACTIONS, TEST_ACTIONS_NAME = ("SCRIPT_FILES", "FORM_FILES"), "ACTIONS_IN", "FLAGS"
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 TEST_SHARED = (spec_text.TESTS + "/pytest.ini", spec_text.TESTS + "/conftest.py")
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 TEST_WAYS = ("passes", "reports")
 TEST_CHECKS = "specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: %s]"
 TESTS_RULE = TEST_CHECKS % "tests-pass-at-the-self-review"
@@ -367,7 +372,9 @@ def tests_folder_problems(root, rows):
 # the registered schema of a run's report, junit-10.xsd: each element it declares, with the attributes it requires, the
 # attributes it allows beside them, and the elements it may hold
 JUNIT_RERUN = (("type",), ("message",), ("stackTrace", "system-out", "system-err"))
+# @canon-spec specs/methodology/external-references.md § External References
 JUNIT_OUTCOME = ((), ("type", "message"), ())
+# @canon-spec specs/methodology/external-references.md § External References
 JUNIT = {
     "testsuites": ((), ("name", "time", "tests", "failures", "errors"), ("testsuite",)),
     "testsuite": (("name", "tests", "failures", "errors"),
@@ -380,8 +387,11 @@ JUNIT = {
     "system-out": ((), (), ()), "system-err": ((), (), ()), "stackTrace": ((), (), ()),
     "rerunFailure": JUNIT_RERUN, "rerunError": JUNIT_RERUN, "flakyFailure": JUNIT_RERUN, "flakyError": JUNIT_RERUN,
 }
+# @canon-spec specs/methodology/external-references.md § External References
 JUNIT_ROOTS = ("testsuites", "testsuite")
+# @canon-spec specs/methodology/external-references.md § External References
 JUNIT_TIME = re.compile(r"(([0-9]{0,3},)*[0-9]{3}|[0-9]{0,3})*(\.[0-9]{0,3})?")  # the schema's SUREFIRE_TIME
+# @canon-spec specs/methodology/external-references.md § External References
 JUNIT_FAILED = ("failure", "error")
 
 

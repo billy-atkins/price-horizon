@@ -704,12 +704,36 @@ def test_branch_must_match_its_authorization(fixtures, work, key, expected):
 @pytest.mark.action("--check-activities")
 @pytest.mark.parametrize("key, expected", [
     history_case("log-edit-reverted-without-places", "missing activity detail"),
+])
+def test_missing_activity_holds_the_subject_and_value_its_kind_takes(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
     history_case("log-summary-returned-with-a-detail", "an activity detail its kind does not take"),
+])
+def test_extra_activity_holds_the_subject_and_value_its_kind_takes(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
     history_case("log-audit-repeated-from-an-earlier-request", "not the last audit-requested entry of an audit: audit-requested-1"),
     history_case("log-audit-repeated-from-its-last-request"),
+])
+def test_audit_activity_holds_the_subject_and_value_its_kind_takes(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
     history_case("log-review-started-by-its-assignment-alone"),
 ])
-def test_activity_holds_the_subject_and_value_its_kind_takes(fixtures, work, key, expected):
+def test_review_activity_holds_the_subject_and_value_its_kind_takes(fixtures, work, key, expected):
     check_history(fixtures, work, key, expected)
 
 

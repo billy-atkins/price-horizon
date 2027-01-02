@@ -54,13 +54,26 @@ def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_s
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [
-    pytest.param(dd.check_settled_report, "== check-settled-report", marks=pytest.mark.action("--check-settled-report")),
-    pytest.param(dd.stamp_settled_report, "== stamp-settled-report, not stamped", marks=pytest.mark.action("--stamp-settled-report")),
-])
+@pytest.mark.action("--check-settled-report")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")
-def test_builders_fault_stays_with_the_builder(fixtures, work, monkeypatch, capsys, action, heading):
+def test_check_settled_report_builders_fault_stays_with_the_builder(fixtures, work, monkeypatch, capsys):
+    action, heading = dd.check_settled_report, "== check-settled-report"
+    root = round_settled(work, fixtures, "ferry-design-drafted", "review-taken-up-settling-another-finding")
+    before = held(root)
+    assert acted(monkeypatch, root, action, REVIEW) == 1
+    out = capsys.readouterr().out
+    assert heading in out and "Finding reviewer-1-last-crossing-in-winter is settled by 0 Settlements, not exactly one" in out
+    assert "goes back to its cold agent" not in out and held(root) == before
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
+@pytest.mark.reports
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")
+def test_stamp_settled_report_builders_fault_stays_with_the_builder(fixtures, work, monkeypatch, capsys):
+    action, heading = dd.stamp_settled_report, "== stamp-settled-report, not stamped"
     root = round_settled(work, fixtures, "ferry-design-drafted", "review-taken-up-settling-another-finding")
     before = held(root)
     assert acted(monkeypatch, root, action, REVIEW) == 1
