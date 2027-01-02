@@ -481,7 +481,7 @@ def own_spellings(text):
             out.append((token.start[0], "the section mark written out"))
         elif re.search(r"app\|canon|@\(?(\?:)?(app|canon)\b", body) and (pattern or re.search(r"-spec.*(\\[sb]|\()", body)):
             out.append((token.start[0], "a spec annotation's tag in a pattern"))
-        elif "(?<!`)(`+)" in body:
+        elif "(?<!`)(`+)" in body or re.search(r"\(\?P<\w+>`\+\)", body):
             out.append((token.start[0], "a code span's pattern"))
         elif pattern and "\u00a7" in body:
             out.append((token.start[0], "an address in a pattern"))
@@ -505,10 +505,11 @@ def test_no_module_of_the_shared_code_spells_an_address_or_an_annotation_itself(
         'b = re.compile(r"^#\\s*@%s")' % tag,
         'c = re.findall(r"`%s Goals \\[Name: (.+)\\]`", t)' % mark,
         'd = re.search(r"\\[Name: ([^\\]]+)\\]", t)',
-        'e = re.sub(r"(?<!`)(`+)(?!`)", "", t)', ""])
+        'e = re.sub(r"(?<!`)(`+)(?!`)", "", t)',
+        'f = re.compile(r"(?P<ticks>`+)(?!`)[^`]+(?P=ticks)")', ""])
     assert [what for _, what in own_spellings(sample)] == [
         "the section mark written out", "a spec annotation's tag in a pattern", "an address in a pattern",
-        "a keyed part in a pattern", "a code span's pattern"]
+        "a keyed part in a pattern", "a code span's pattern", "a code span's pattern"]
 
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text

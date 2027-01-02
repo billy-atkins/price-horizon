@@ -43,6 +43,13 @@ QUOTE = re.compile(r"^(?: {0,3}>[ ]?)+")
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
+
+
+def span_pattern(ticks, held):
+    """-> as a part of a longer line's pattern, a code span on one line: the run of backticks opening it in the group
+    named `ticks`, what it holds in the group named `held`, and the same run closing it. A line form holding a code
+    span takes the span from here, so it ends where the one reading ends it."""
+    return r"(?P<%s>`+)(?!`)(?P<%s>(?:(?!(?<!`)(?P=%s)(?!`))[^\n])+)(?P=%s)" % (ticks, held, ticks, ticks)
 PATH = r"[\w.][\w./-]*"
 CITED = re.compile(r"^(?:(" + PATH + r") )?§ (.+)$")
 WHOLE = re.compile(r"^" + PATH + r"$")

@@ -34,8 +34,8 @@ class Place(str):
     def marked_apart(self):
         """-> the same place, marked as holding a phrase's words with other words between them."""
         return Place(self.path, self.lineage, self.key, self.first, self.last, self.stands, apart=True)
-PLACE = re.compile(r"(?P<ticks>`+)(?!`)(?P<cited>(?:(?!(?<!`)(?P=ticks)(?!`))[^\n])+)(?P=ticks) (?:line (?P<line>[0-9]+)|lines (?P<first>[0-9]+)-(?P<last>[0-9]+))"
-                   r"(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites (?P<own>`+)(?!`)(?P<target>(?:(?!(?<!`)(?P=own)(?!`))[^\n])+)(?P=own))?")
+PLACE = re.compile(reading.span_pattern("ticks", "cited") + r" (?:line (?P<line>[0-9]+)|lines (?P<first>[0-9]+)-(?P<last>[0-9]+))"
+                   r"(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites " + reading.span_pattern("own", "target") + ")?")
 
 
 def valid_place(text):

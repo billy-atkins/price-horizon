@@ -220,7 +220,7 @@ def report_version(rep):
     return design_vocabulary.parse_version(value.strip().strip("`"))
 
 # a Spec of Record address right after the bold lead-in of a list item, in its code span
-LEAD_IN_PLACE = re.compile(r"^\s*- \*\*[^\n]+?\*\*\s*((?P<ticks>`+)(?!`)[^\n]+?(?<!`)(?P=ticks)(?!`))", re.M)
+LEAD_IN_PLACE = re.compile(r"^\s*- \*\*[^\n]+?\*\*\s*(" + reading.span_pattern("ticks", "held") + ")", re.M)
 
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
