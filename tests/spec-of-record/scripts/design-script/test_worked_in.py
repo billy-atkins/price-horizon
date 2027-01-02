@@ -1093,6 +1093,47 @@ def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(f
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
 
 
+@pytest.mark.action("--check-changes-outside-steps")
+@pytest.mark.reads("design-script-pages.md", "index-row-of-the-tides-page")
+@pytest.mark.parametrize("key, problem", [
+    pytest.param("ferry-design-required-index-canon", "", marks=[pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-canon")]),
+    pytest.param("ferry-design-required-index-application", "", marks=[pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-application")]),
+    pytest.param("ferry-design-required-index-other-apply", "expected current apply", marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-other-apply")]),
+    pytest.param("ferry-design-required-index-unknown-objective", "name an approved Objective", marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-unknown-objective")]),
+])
+def test_required_shared_index_needs_no_direct_edit_permission(work, fixtures, monkeypatch, capsys, key, problem):
+    root = committed(project(work, fixtures, {key: DESIGN}))
+    project(work, fixtures, {"index-row-of-the-tides-page": "specs/index.md"})
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == int(bool(problem))
+    assert (problem or "additional work required by an approved Objective") in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-changes-outside-steps")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-independent-outside-scope")
+@pytest.mark.reads("design-script-pages.md", "index-row-of-the-tides-page")
+def test_independent_authority_cannot_extend_scope(work, fixtures, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"ferry-design-independent-outside-scope": DESIGN}))
+    project(work, fixtures, {"index-row-of-the-tides-page": "specs/methodology/index.md"})
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
+    assert "direct-edit-1: invalid file or outside application-specs" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-changes-outside-steps")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+def test_original_comparison_exposes_an_undeclared_sibling_on_reapplication(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying": DESIGN})
+    folder = dd.design_folder(root / DESIGN)
+    dd.keep_earlier(root, folder / dd.APPLYING_COPY)
+    project(work, fixtures, {"walkers-notes": "docs/notes.md"})
+    dd.keep_earlier(root, folder / dd.APPLYING_COPY)
+    assert acted(monkeypatch, root, dd.check_changes_outside_steps, DESIGN) == 1
+    assert "docs/notes.md" in capsys.readouterr().out
+
+
 @pytest.mark.action("--show-cycle-line-changes")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-pages.md", "birds-spec-carrying-links")

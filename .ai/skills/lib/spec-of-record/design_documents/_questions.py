@@ -42,12 +42,14 @@ def design_problems(design, approval=None, *, for_review=False, shown=None):
                   + design_goals_searched_problems.goals_searched_problems(design_evidence.repo_root(), design, text, entries, among=read_)]
     found += [(name, p) for p in item_citation_problems(text) + design_launches.activity_problems(design.resolve(), text, for_review=for_review)]
     if not approved:
-        found += [(name, "its design frame's %s is not yet stated" % p) for p in design_evidence.FRAME if design_scope_holding_sub_scopes_alone.not_stated(design_evidence.frame_parts(text).get(p))]
+        frame = design_evidence.frame_parts(text)
+        stage = design_evidence.review_stage(text)
+        found += [(name, "its design frame's %s is not yet stated" % p) for p in design_evidence.FRAME if design_scope_holding_sub_scopes_alone.not_stated(frame.get(p))]
         if (design_evidence.section(text, "Design Goals") or "").strip() == design_evidence.NOT_YET_STATED:
             found.append((name, "its design goals are not yet stated"))
-        if design_evidence.review_stage(text) == "drafting":
+        if stage == "drafting":
             found.append((name, "current drafting completion missing or unknown"))
-        if design_evidence.review_stage(text) != "proposal" and (design_evidence.section(text, "Design Plan Steps") or "").strip() == design_evidence.NOT_YET_DRAFTED:
+        if stage != "proposal" and (design_evidence.section(text, "Design Plan Steps") or "").strip() == design_evidence.NOT_YET_DRAFTED:
             found.append((name, "its steps are not yet drafted"))
     return found
 
@@ -127,7 +129,7 @@ def item_citation_problems(text):
     out = []
     for item in re.split(r"(?m)^- ", design_evidence.section(text, "Out of Scope") or "")[1:]:
         lead = item.split("\n")[0].strip()[:80]
-        if not any(design_evidence.OUT_OF_SCOPE_ITEM in design_evidence.changes_parts(changes.get(n.strip())) for n in design_evidence.STEER_CITED.findall(item)):
+        if not any(design_evidence.OUT_OF_SCOPE_ITEM in design_evidence.changes_parts(changes.get(n.strip())) for n in design_evidence.STEER_CITED(item)):
             out.append("its Out of Scope item %s names no steer whose Changes holds `%s`" % (lead, design_evidence.OUT_OF_SCOPE_ITEM))
         # the design's own path, as an item may name its steer by it, names no other file
         named_files = list(dict.fromkeys(p for p in design_evidence.what_paths(item) if design_evidence.is_working_file(p)

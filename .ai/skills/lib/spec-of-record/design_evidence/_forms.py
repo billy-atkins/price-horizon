@@ -1,6 +1,5 @@
 """Forms for design documents."""
 
-from . import _field_of as design_field_of
 from . import _part_span as design_part_span
 from . import _report_fields as design_report_fields
 from . import _review_evidence as design_review_evidence
@@ -88,11 +87,11 @@ def agreed_before(entries, i, read=None):
 def gate_problems(entries, checks):
     """-> problems with the log's order over the whole log: each check's entry, one of the kinds in checks, with no
     `goals-agreed` entry before it in its major version, the one of the Design Version it holds, or, where it
-    holds none, the one it stands in, so no report is of major version 0 and the goals come before the research they
+    holds none, the default major, so no report is of major version 0 and the goals come before the research they
     direct."""
     return ["log entry %s-%d is a check's entry with no goals-agreed entry before it in its major version (%s)"
             % (k, n, GOALS_AGREED_RULE) for i, (k, n, f) in enumerate(entries)
-            if k in checks and not agreed_before(entries, i, design_vocabulary.entry_version(entries[i]) if design_field_of.VERSIONED in f else None)]
+            if k in checks and not agreed_before(entries, i, design_vocabulary.entry_version(entries[i]))]
 
 
 def goal_type():

@@ -29,6 +29,7 @@ import re
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 def form_problems(rep, ctx, types, parts):
     """-> [(rule, message)]: a report out of the form the canon gives a report: its title, its parts in their order
     and those its kind and its settling require, its Reading's and its Settlement's fields, and each record of the type
@@ -107,7 +108,6 @@ def form_problems(rep, ctx, types, parts):
         design_require.require(cond, "its Settlement", has, "Ending", design_owes_ending.owes_ending(kind) and "Ending" not in earlier,
                 "where the report owes the statement of how its check ended")
         if "Ending" in keys and design_owes_ending.owes_ending(kind):
-            ending = design_report_ending.report_ending(rep)
             if ending is None:
                 cond.append("its Settlement's Ending is neither `%s` nor `%s` or `%s` followed by a comma and what ended it"
                             % (design_report_fields.OWN_SETTLING, design_report_fields.DECIDED, design_report_fields.CUT_SHORT))
@@ -245,9 +245,13 @@ def form_problems(rep, ctx, types, parts):
         # a fix made with no Cause carrying it, as an audit's triage, a self-review and a pass make one, records its places;
         # a nit's fix, or a design flaw's the user triaged, may
         if "Order" not in earlier:
-            fixed = s.get("Verdict") == design_report_fields.FLAWS[1] and "Causes" not in held and kind not in design_report_fields.REVIEWS + (design_report_fields.JUDGMENT,) \
-                and s.get("Lies In") not in ("the design plan", "handed on") and "Carried By" not in s \
-                and s.get("User Decision") not in design_report_fields.UNFIXED
+            implementation = (s.get("Verdict") == design_report_fields.FLAWS[1] and "Causes" not in held
+                              and kind not in design_report_fields.REVIEWS + (design_report_fields.JUDGMENT,)
+                              and s.get("Lies In") not in ("the design plan", "handed on"))
+            repair = ctx["applied"] and (s.get("Sift") == "required repair" or (
+                s.get("Verdict") == "not caused" and s.get("Required By") != "nothing"))
+            fixed = ((implementation or repair) and "Cause" not in s and "Carried By" not in s
+                     and s.get("User Decision") not in design_report_fields.UNFIXED)
             if fixed or "Places" not in s or "Cause" in s:
                 design_require.require(cond, where, s, "Places", fixed, "where its findings' fix is made and no Cause of the report carries it")
     causes = {c.get("Cause") for c in recs["Causes"]}

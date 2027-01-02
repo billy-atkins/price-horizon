@@ -119,7 +119,7 @@ def application_research_chosen(design_text):
     if design_workstack.design_scope_of(design_text) != spec_text.CANON_SPECS:
         return True, []
     changes, chosen, refused = design_vocabulary.steer_changes(design_text), False, []
-    cited = [n.strip() for n in design_review_evidence.STEER_CITED.findall(design_part_span.section(design_text, design_vocabulary.IMPACT) or "")]
+    cited = [n.strip() for n in design_review_evidence.STEER_CITED(design_part_span.section(design_text, design_vocabulary.IMPACT) or "")]
     for name in sorted(set(n for n, c in changes.items() if design_vocabulary.APPLICATION_RESEARCH in design_vocabulary.changes_parts(c)) - set(cited)):
         refused.append("its Steering Decisions hold the steer %s, whose Changes holds `%s`, which its %s does not name"
                        % (name, design_vocabulary.APPLICATION_RESEARCH, design_vocabulary.IMPACT))

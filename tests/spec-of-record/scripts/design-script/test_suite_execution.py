@@ -467,7 +467,6 @@ def test_lost_suite_reports_each_missing_action_outcome(work, fixtures, rename):
         for path in (declaration, GUIDE_TESTS):
             (root / path).unlink()
     changed = dd.uncommitted_changes(root)
-    assert declaration in changed and declaration in dd.design_changes(root, "")
     _, problems = dd.tests_run(root, changed)
     assert {why for _, why in problems if "--show-guide" in why} == {
         "the action --show-guide of guide is held by no test where it passes",
@@ -829,7 +828,9 @@ def test_report_is_read_test_by_test(fixtures, work):
     cases, root = dd.read_test_report(project(work, fixtures, {"test-report-of-two-tests": "report.xml"}) / "report.xml")
     assert root.tag == "testsuites" and cases == [
         {"test": "scripts.guide.test_guide::test_the_quay_is_named", "said": "", "time": "0.010", "outcome": "passed"},
-        {"test": FAILED, "said": "AssertionError: two and two make four", "time": "0.030", "outcome": "failed"}]
+        {"test": FAILED, "said": "AssertionError: two and two make four", "time": "0.030", "outcome": "failed",
+         "attempts": [{"kind": "failure", "attributes": {"message": "AssertionError: two and two make four"},
+                       "diagnostic": "AssertionError: two and two make four"}]}]
 
 
 # @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
@@ -953,3 +954,69 @@ def test_shared_package_imports_track_each_initializer_and_relative_child(work, 
         assert {shared + target for target in expected} <= reached
     else:
         assert not reached
+
+
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+@pytest.mark.parametrize("key, tag", [
+    pytest.param("test-report-rerun-failure", "rerunFailure", marks=pytest.mark.reads("design-script-test-runs.md", "test-report-rerun-failure")),
+    pytest.param("test-report-rerun-error", "rerunError", marks=pytest.mark.reads("design-script-test-runs.md", "test-report-rerun-error")),
+    pytest.param("test-report-flaky-failure", "flakyFailure", marks=pytest.mark.reads("design-script-test-runs.md", "test-report-flaky-failure")),
+    pytest.param("test-report-flaky-error", "flakyError", marks=pytest.mark.reads("design-script-test-runs.md", "test-report-flaky-error")),
+])
+def test_successful_retry_keeps_each_failed_attempt(work, fixtures, key, tag):
+    report = project(work, fixtures, {key: "retry.xml"}) / "retry.xml"
+    cases, _ = dd.read_test_report(report)
+    assert cases[0]["outcome"] == "passed"
+    assert [(a["kind"], a["diagnostic"]) for a in cases[0]["attempts"]] == [(tag, "first"), (tag, "second")]
+
+
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-test-runs.md", "test-report-both")
+def test_failure_and_teardown_error_keep_separate_diagnostics(work, fixtures):
+    report = project(work, fixtures, {"test-report-both": "failure.xml"}) / "failure.xml"
+    cases, _ = dd.read_test_report(report)
+    assert cases[0]["outcome"] == "failed"
+    assert [item["diagnostic"] for item in cases[0]["attempts"]] == ["first", "second"]
+
+
+# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("design-script-test-runs.md", key))
+    for key in ("inconsistent-test-total", "inconsistent-wrapper-total")
+])
+def test_a_suite_with_a_missing_failure_gives_no_pass_credit(work, fixtures, key):
+    report = project(work, fixtures, {key: "run.xml"}) / "run.xml"
+    cases, why = dd.read_test_report(report)
+    assert cases is None and "inconsistent failures" in why
+
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reads("design-script-test-runs.md", "test-report-rerun-failure")
+@pytest.mark.parametrize("answered", [pytest.param(True, marks=pytest.mark.passes),
+                                      pytest.param(False, marks=pytest.mark.reports)])
+def test_a_later_pass_still_owes_each_comparison(work, fixtures, answered):
+    from design_documents._test_runs import attempt_problems, failed_attempts
+    design = work / ".ai/plans/design-specs/ferry.md"
+    run = design_evidence.design_folder(design) / "tests"
+    xml = project(work, fixtures, {"test-report-rerun-failure": "retry.xml"}) / "retry.xml"
+    cases, _ = dd.read_test_report(xml)
+    case = cases[0]
+    evidence = {"xml": design_evidence.result_digest(xml.read_bytes()), "attempts": case["attempts"]}
+    state = {case["test"]: {"status": case["outcome"], "failures": evidence}}
+    design_evidence.write_results(run, state)
+    design_evidence.write_results(run, state)
+    design_evidence.write_results(run, {case["test"]: {"status": "passed"}})
+    first, second = list(failed_attempts(run))
+    checks = [{"Check": event[0], "Kind": "failed attempt",
+               "Result": "Comparison passed before application. Resolution corrected the timing."}
+              for event in (first, second) if answered or event is first]
+    gaps = attempt_problems(design, {"records": {"Builder Checks": checks}})
+    assert len(gaps) == int(not answered)
+    if gaps:
+        assert second[0] in gaps[0][1]

@@ -150,11 +150,19 @@ def previous_declaration(root, path, design):
     if source is None:
         return {}
     try:
-        return {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(source).body
-                if isinstance(node, ast.Assign) and len(node.targets) == 1
-                and getattr(node.targets[0], "id", None) in design_suites.SUITE_FILE_FIELDS + (design_suites.TEST_ACTIONS,)}
-    except (SyntaxError, TypeError, ValueError):
+        nodes = ast.parse(source).body
+    except (SyntaxError, ValueError):
         return {}
+    fields = {}
+    for node in nodes:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            key = getattr(node.targets[0], "id", None)
+            if key in design_suites.SUITE_FILE_FIELDS + (design_suites.TEST_ACTIONS,):
+                try:
+                    fields[key] = ast.literal_eval(node.value)
+                except (ValueError, TypeError):
+                    fields.pop(key, None)
+    return fields
 
 
 # @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
@@ -186,10 +194,14 @@ def lost_coverage(root, changed, sets, design):
     gaps = set()
     for source, (script, entry) in candidates.items():
         files = (source,)
-        actions = design_suites.stated_actions(root, entry) if entry and entry not in action_files else []
+        sources = {entry} if entry else set()
+        if source.endswith("/") and (root / source).is_dir():
+            sources.update(file.relative_to(root).as_posix() for file in (root / source).rglob("*.py"))
+        actions = sorted({name for file in sources - action_files
+                          for name in design_suites.stated_actions(root, file) or []})
         checks = design_suites.held_by_script(files, records)
         sections = sorted(p for p in design_suites.check_units(root, files, design_suites.table_enforced(root, files)) if p not in records)
-        for kind, names in (("action", actions or []), ("Script Check", checks), ("section", sections)):
+        for kind, names in (("action", actions), ("Script Check", checks), ("section", sections)):
             for name, way in design_suites.held_both_ways(names, []):
                 gaps.add((design_suites.TEST_HELD_RULE, f"the {kind} {name} of {script} is held by no test where it {way}"))
     return sorted(gaps)

@@ -85,7 +85,7 @@ class ResearchWork:
 
     # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands
     def consider(self, goal, area, source, key, proof, answer, origin=""):
-        """A finished answer stands through any change. Only an unanswered question is owed. A comparison with what
+        """A finished answer stands until the builder or a finding invalidates it. Only open questions are owed. A comparison with what
         changed is offered, for the builder to ask for."""
         task = self.history.open.get((goal, source) if answer else (goal, source, origin))
         if task:

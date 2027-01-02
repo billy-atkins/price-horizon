@@ -41,14 +41,16 @@ def touched_units(root, design_text=None, design=None):
     earlier = design_evidence.before(root, design)
     if earlier is None:
         out = {}
-        for path in sorted(design_evidence.declared_design_changes(design_text or "")):
+        for path in sorted(design_evidence.design_changes(root, design_text or "")):
             out[path] = set(design_evidence.units_of(root, path)) or {path}
         return out
     out = {}
     for path, changed in design_evidence.work_changes(root, earlier)[0].items():
         units = design_evidence.units_of(root, path)
         hit = {u for u, (_, span) in units.items() if span & changed}
-        out[path] = hit or {path}
+        prior = earlier.text(path)
+        removed = design_evidence.text_units(path, prior).keys() - units.keys() if prior is not None else set()
+        out[path] = hit | removed or {path}
     for _, path in earlier.changes():
         if not (root / path).is_file() and not design_evidence.is_working_file(path):
             out[path] = {path}
@@ -129,11 +131,18 @@ def stamped_digests(root, design, design_text, entries, report_path):
             out[unit] = current[unit]
         elif base.get(unit) is not None:
             out[unit] = base[unit]
+    # A file assigned as deleted accounts for its whole earlier contents. Preserve only
+    # deletions the assignment missed, so a later restoration still reopens the file.
+    deleted = {unit for unit, digest in revision.items() if digest is None}
+    for unit, digest in (base or {}).items():
+        if (digest is not None and unit not in current and unit not in revision
+                and design_evidence.unit_file(unit) not in deleted):
+            out[unit] = digest
     # Keep a reviewed deletion identifiable when the next edit restores the exact committed file.
     # A removed section in a surviving file never marks the file absent.
     present = {design_evidence.unit_file(u) for u in out}
     absent = {path for path, digest in (prior or {}).items() if digest is None}
-    absent.update(design_evidence.unit_file(u) for u, digest in revision.items() if digest is None)
+    absent.update(design_evidence.unit_file(u) for u in deleted)
     for path in absent - present:
         out[path] = None
     return out

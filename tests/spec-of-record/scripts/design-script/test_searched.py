@@ -887,7 +887,7 @@ def test_post_apply_cause_of_a_nit_handed_on_holding_a_proposed_change_is_report
     pytest.param(report, said, unsaid, marks=pytest.mark.reads("design-script-searched.md", report))
     for report, said, unsaid in [
         ("post-apply-review-taken-up-searching-the-operative-files-alone", ["Cause times-by-season's tactical fix names Search ferry-times-by-terms of the operative files with no Search of current-fixture-files asking the same beside it, "
-      "though a step's What names a fixture file or a directory holding one"], "\0"),
+      "though the applied work reaches a fixture file or a directory holding one"], "\0"),
         ("post-apply-review-taken-up-searching-the-fixture-files-beside-changing-the-operative-places", ["Cause times-by-season's tactical fix leaves out `%s`, a place its Search found" % f for f in (FIXTURE_FILE, OTHER_FIXTURE_FILE)], "with no Search of current-fixture-files"),
     ]
 ])

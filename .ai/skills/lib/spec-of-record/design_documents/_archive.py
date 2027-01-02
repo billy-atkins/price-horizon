@@ -27,20 +27,34 @@ def archive_design(value):
     if design is None:
         return 2
     design = design_evidence.as_given(design)
-    if not design_evidence.is_plans_folder(design.parent):
-        return design_evidence.report("archive-design, not archived", [(design.stem, design_evidence.NO_PLANS_FOLDER)])
-    status = dict(design_evidence.read_design(design)[1]).get("Status", "")
-    if status not in design_evidence.FINISHED:
-        return design_evidence.report("archive-design, not archived", [(design.stem, "its Status is %s, and only a finished design, "
-                      "complete or abandoned, is archived (%s)" % (status or "none", design_evidence.BLOCKS_RULE))])
-    running, unrecorded = design_evidence.unrecorded_attempts(design.resolve())
-    gaps = design_launches.activity_problems(design.resolve(), spec_text.read(design)) + ([design_evidence.VALIDATION_RUNNING] if running else unrecorded)
-    if gaps:
-        return design_evidence.report("archive-design, not archived", [(design.stem, p) for p in gaps])
+    plans = design_evidence.is_plans_folder(design.parent)
+    status = dict(design_evidence.read_design(design)[1]).get("Status", "") if plans else ""
+    finished = status in design_evidence.FINISHED
     archived = design.parent / "archive" / design.name
-    if archived.exists():
-        return design_evidence.report("archive-design, not archived", [(design.stem, "an archived design already holds its name, at %s, "
-                      "so neither is moved over the other" % archived.relative_to(design.parents[3]).as_posix())])
+    gaps = []
+    if finished:
+        running, unrecorded = design_evidence.unrecorded_attempts(design.resolve())
+        gaps = design_launches.activity_problems(design.resolve(), spec_text.read(design))
+        gaps.extend([design_evidence.VALIDATION_RUNNING] if running else unrecorded)
+    table = design_evidence.draft_decision_table("Whether a Design Is Archived",
+        "specs/methodology/working-files/design-document/what-blocks-what.md", 3)
+    key = "`--archive-design`"
+    action = constructs.evaluate(*table, [key], {
+        "In a plans folder?": plans, "Finished?": finished, "Activity unresolved?": bool(gaps),
+        "Its name archived?": archived.exists()})[key]
+    if action != "archives it":
+        messages = [action]
+        if "no plans folder" in action:
+            messages = [design_evidence.NO_PLANS_FOLDER]
+        elif "not yet finished" in action:
+            messages = ["its Status is %s, and only a finished design, complete or abandoned, is archived (%s)"
+                        % (status or "none", design_evidence.BLOCKS_RULE)]
+        elif "activity gaps" in action:
+            messages = gaps or messages
+        elif "already holds" in action:
+            messages = ["an archived design already holds its name, at %s, so neither is moved over the other"
+                        % archived.relative_to(design.parents[3]).as_posix()]
+        return design_evidence.report("archive-design, not archived", [(design.stem, msg) for msg in messages])
     folder = design_evidence.design_folder(design)
     shown = lambda p: p.relative_to(design.parents[3]).as_posix()
     print("== archive-design %s [%s]" % (design.stem, status))
@@ -66,24 +80,56 @@ def archive_design(value):
 
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles
 def show_index_rows(value):
-    """--show-index-rows DESIGN: each index file with a row the design's changes reach, and each file and subdirectory of
-    its directory the design added, changed or removed, a subdirectory by its own index file; writes no file; -> 0, and
-    2 where the design is not found."""
+    """List affected entries through the specs root and in other indexed directories.
+    Include every surviving child for a missing required index. Write no files.
+    Return 2 for a missing design and 0 on success."""
     design = design_evidence.design_file(value)
     if design is None:
         return 2
     root, rows = design_evidence.repo_root(), {}
     for path in sorted(design_evidence.design_changes(root, design_evidence.read_design(design)[3])):
-        entry = PurePosixPath(path).parent if PurePosixPath(path).name == "index.md" else PurePosixPath(path)
-        index = entry.parent / "index.md"
-        if not design_evidence.is_working_file(path) and entry.name and (root / index).is_file():
-            rows.setdefault(index.as_posix(), []).append((entry.name + ("/" if entry != PurePosixPath(path) else ""), (root / path).exists()))
+        if design_evidence.is_working_file(path):
+            continue
+        item = PurePosixPath(path)
+        if not item.parts or item.is_absolute() or ".." in item.parts:
+            continue
+        fixture = item.parent.as_posix() == spec_text.FIXTURES
+        required = item.parts[0] == "specs" or fixture
+        # A missing index needs the entire surviving directory, even for a one-file change.
+        for folder in ([item.parent] if fixture else item.parents):
+            if not folder.parts or not (root / folder).is_dir():
+                continue
+            index = folder / "index.md"
+            if not required and not (root / index).is_file():
+                continue
+            if not required and folder == item.parent and item.name == "index.md":
+                continue
+            entries = rows.setdefault(index.as_posix(), set())
+            if not (root / index).is_file():
+                entries.update((child.name + ("/" if child.is_dir() else ""), True)
+                               for child in (root / folder).iterdir()
+                               if child.name != "index.md" and not design_evidence.is_working_file(
+                                   (folder / child.name).as_posix()))
+            child = folder / item.parts[len(folder.parts)]
+            if child.name != "index.md":
+                label = child.name + ("/" if child != item or (root / child).is_dir() else "")
+                entries.add((label, (root / child).exists()))
+    actions = []
+    for index, entries in sorted(rows.items()):
+        held, errors = spec_text.index_entries(spec_text.read(root / index)) if (root / index).is_file() else (set(), [])
+        if errors:
+            actions.append((index, "check table", ", ".join(errors)))
+        for name, stands in sorted(entries):
+            if not errors and (name in held) != stands:
+                actions.append((index, "add" if stands else "remove", name))
     print("== show-index-rows " + design.stem)
     for index, entries in sorted(rows.items()):
         print(index)
         for name, stands in sorted(entries):
             print("  %s%s" % (name, "" if stands else ", removed"))
     print("%d index.md\n" % len(rows))
+    for index, action, name in actions:
+        print(f"{index}: {action} {name}")
     return 0
 
 

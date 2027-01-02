@@ -52,6 +52,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
     agreements = design_evidence.activity_progress(entries[:start + 1], changes)
     permission, abandoned, finished = None, False, False
     accepted, pending, placements = False, set(), {}
+    problems.extend(design_evidence.required_paths(text, entries, design_evidence.repo_root())[1])
     launches = design_review_launches.Launches(blocked, expected, design)
     step_back = answer = None
     kinds, valued = design_evidence.log_type()[2], design_evidence.valued_activities()
@@ -71,6 +72,9 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
             problems.append(f"{key}: missing activity detail")
         if valued.get(kind) is False and "value" in data:
             problems.append(f"{key}: an activity detail its kind does not take")
+        if kind == "required-work" and (not isinstance(value, list) or len(value) != 2
+                or any(not isinstance(v, str) or v.strip().lower() in ("", "none") for v in value)):
+            problems.append(f"{key}: required work needs an Objective and a reason")
         if kind == "audit-repeated":
             last = {e[2].get("Audit"): e[2]["Entry"] for e in entries[:index] if e[0] == design_evidence.REQUEST}
             if subject not in last.values():
@@ -108,7 +112,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
             problems.append(f"{key}: unresolved feedback {', '.join(sorted(pending))}")
         if kind == "result-reviewed":
             accepted = value == "approved"
-        elif kind in ("entered", "apply", "feedback-received", "review-requested", "direct-edit", "user-edit"):
+        elif kind in ("entered", "apply", "feedback-received", "review-requested", "required-work", "direct-edit", "user-edit"):
             accepted = False
         if kind in ("commit-authorized", "committed", "applied-without-commit") and not accepted:
             problems.append(f"{key}: missing applied result approval for {current}")

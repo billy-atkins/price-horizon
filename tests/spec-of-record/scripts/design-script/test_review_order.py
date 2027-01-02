@@ -886,8 +886,9 @@ def keeping_a_first_observation(work, fixtures, monkeypatch, out_of_scope, *, ag
     if agreed:
         assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 0
     before, heading, after = spec_text.read(root / DESIGN).partition("## Out of Scope\n")
-    assert heading and "left out" in after and "\n## " not in after
-    after = after.replace("left out", "left " + out_of_scope)
+    assert heading and "\n## " not in after
+    if out_of_scope == "aside":
+        after = "\n" + fixtures["changed-proposal-exclusion"]
     observation = "first-kept-observation" if agreed else "first-observation-from-proposal-review"
     (root / DESIGN).write_text(before + heading + after + "\n" + fixtures[observation], encoding="utf-8")
     return root
@@ -897,7 +898,8 @@ def keeping_a_first_observation(work, fixtures, monkeypatch, out_of_scope, *, ag
 @pytest.mark.action("--log-entry", "--take-up-report", "--stamp-settled-report", "--check-design")
 @pytest.mark.parametrize("word, status", [
     pytest.param("out", 0, marks=pytest.mark.passes("--log-entry", "activity-evidence-complete")),
-    pytest.param("aside", 1, marks=pytest.mark.reports("--log-entry", "activity-evidence-complete")),
+    pytest.param("aside", 1, marks=[pytest.mark.reports("--log-entry", "activity-evidence-complete"),
+                                    pytest.mark.reads("design-script-designs.md", "changed-proposal-exclusion")]),
 ])
 @reading_a_proposal
 @pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
@@ -937,6 +939,7 @@ def test_first_kept_observation_leaves_the_agreement_standing(work, fixtures, mo
 @pytest.mark.reads("design-script-reports.md", "settlement-of-a-round-finding-nothing")
 @pytest.mark.reads("design-script-self-reviewed.md", "unchanged-proposal-second-review")
 @pytest.mark.reads("design-script-designs.md", "first-kept-observation")
+@pytest.mark.reads("design-script-designs.md", "changed-proposal-exclusion")
 def test_changed_out_of_scope_beside_a_first_kept_observation_ends_the_agreement(work, fixtures, monkeypatch, capsys):
     root = keeping_a_first_observation(work, fixtures, monkeypatch, "aside", agreed=True)
     capsys.readouterr()
@@ -997,6 +1000,7 @@ PLAN_PASS = REPORTS + "/design-refactor-refine/1.md"
 
 
 def reading_plan(test):
+    test = pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")(test)
     test = pytest.mark.reads("design-script-designs.md", "ferry-plan-before-reading")(test)
     test = pytest.mark.reads("design-script-ferry.md", "island-guide")(test)
     test = pytest.mark.reads("design-script-reports.md", "ferry-plan-pass")(test)
@@ -1005,6 +1009,7 @@ def reading_plan(test):
 
 def plan_pass(work, fixtures, monkeypatch):
     root = project(work, fixtures, {"ferry-plan-before-reading": DESIGN, "ferry-plan-pass": PLAN_PASS,
+                                    "project-registry-of-one-skill": "specs/methodology/skills/registered-skills.md",
                                     "island-guide": "docs/guide.md", "ferry-self-review-before-approval": SELF})
     record_plan_pass(root, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 0

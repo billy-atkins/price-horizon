@@ -16,7 +16,7 @@ from ._changes import (
     additional_files, additional_matches, created_paths, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
     step_files, step_places, within_steps,
 )
-from ._check_changes_outside_steps import check_changes_outside_steps, check_retired_wording, scope_files, show_fix_candidates, show_retired_wording
+from ._check_changes_outside_steps import check_changes_outside_steps, check_retired_wording, show_fix_candidates, show_retired_wording
 from ._checklist import (
     apply_origin, change_reading_checks, change_since, changed_audit_files, files_at, kept_copy, ranges,
     revision_texts, rewritten_units, rule_comparisons, start_inventory, targeted_code_readings, text_of_bytes,
@@ -120,6 +120,7 @@ from ._review_evidence import (
 )
 from ._rows_as_written import rows_as_written
 from ._search_evidence import (
+    scope_files,
     COMMITTED_FILES, COMMITTED_FIXTURES, CURRENT_FILES, CURRENT_FIXTURES, LOGGED_SEARCH_FIELDS, MEANING,
     NAMES_NO_FILE, NAMES_NO_PLACE, NAMES_NO_WORD, SEARCH_SUB_SCOPES, SNAPSHOT_CODE, WORKING_FILES_TARGET,
     answer_inputs, asked_exact, check_answer, earlier_targets, exact_owed, logged_form, navigation,
@@ -178,5 +179,5 @@ from ._workspace import (
 )
 from ._workstack import (
     UndeclaredScope, check_scope, check_stack, cross_file_citations, declared_scopes, design_scope_of,
-    folder_file, is_working_file, resolve, scope_list, within_bound,
+    folder_file, is_working_file, required_paths, resolve, scope_list, within_bound,
 )

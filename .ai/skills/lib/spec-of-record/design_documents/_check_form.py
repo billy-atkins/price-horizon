@@ -39,7 +39,8 @@ def check_form(design):
     # each entry's Design Version the version of the design its work read: a check's a version the log held before it,
     # any other's the version as it was appended; none written at 0.1.0, its default
     entries = design_evidence.log_entries(text)
-    given = design_evidence.versions(entries, design_evidence.steer_changes(text))
+    steers = design_evidence.steer_changes(text)
+    given = design_evidence.versions(entries, steers)
     checks = {k for k, fs in design_evidence.log_type()[2].items() if design_evidence.report_fields(fs)}
     for i, ((kind, n, f), version) in enumerate(zip(entries, given)):
         stamped = design_evidence.parse_version(f["Design Version"]) if "Design Version" in f else design_evidence.FIRST_VERSION
@@ -86,7 +87,7 @@ def check_form(design):
     # a canon design's choice to research the application named by its Impact, and no other steer named there
     problems += design_evidence.application_research_chosen(text)[1]
     problems += ["a steer entry names a Steering Decision the design does not hold: " + s
-                 for s in sorted(set(logged) - set(design_evidence.steer_changes(text)))]
+                 for s in sorted(set(logged) - set(steers))]
     problems += design_evidence.observation_problems(design, text)
     goals = design_evidence.section(text, "Design Goals")
     problems += design_entries.goals_problems(goals, values)

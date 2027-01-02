@@ -939,7 +939,7 @@ def test_review_observation_sifted_in_its_form_passes(fixtures, work, monkeypatc
     for report, said, rule in [
         ("review-taken-up-sifting-no-observation", ["Settlement cafe-hours-sifted holds no Sift, which its form requires where its Verdict is a review observation"], "observations-sifted"),
         ("review-taken-up-sifting-the-observation-on-an-authority", ["Settlement cafe-hours-sifted holds a Fix Authority, which its form gives it only "
-            "where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark"], "fixes-on-their-authority"),
+            "where its Verdict is other than dropped or a review observation, or is a review observation requiring repair or departing from a writer's mark"], "fixes-on-their-authority"),
         ("review-taken-up-keeping-the-observation-as-no-record", ["Settlement cafe-hours-sifted's Kept As names cafe-hours-unnoted, which is no record of the design's Kept Observations",
             "Settlement cafe-hours-sifted keeps Finding reviewer-1-quay-cafe-hours, but its Kept As names no record of the design's Kept Observations whose Source names that Finding"], "observations-sifted"),
         ("review-taken-up-departing-to-an-observation-on-the-builders-authority", [KEPT + " holds Fix Authority the builder's, where Whose Fix It Is gives the user the call: its Verdict is review observation"], "fixes-on-their-authority"),
@@ -1437,3 +1437,40 @@ def test_a_phases_record_holds_every_report_of_the_phase_that_binds(work):
     record = dd.phase_record(work / DESIGN, log, False, work)
     assert [path for path, _ in record] == [REPORTS + "/self-review/2.md", REPORTS + "/handed-off-judgment/1.md",
                                             REPORTS + "/independent-review/1.md"]
+
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.parametrize("required, location, reserved", [
+    ("the rules", "the work", False),
+    ("nothing", "the work", True),
+    ("the rules", "handed on", True),
+], ids=["necessary", "independent", "handed-on"])
+def test_necessary_applied_repair_keeps_observation_and_lineage(required, location, reserved):
+    import design_evidence
+
+    observation = {"Finding": "gap", "Verdict": "review observation"}
+    report = {"records": {"Causes": [], "Findings": [observation]}}
+    repair = {"Settled Findings": "gap", "Verdict": "review observation", "Sift": "required repair",
+              "Required By": required, "Lies In": location, "Order": "tertiary", "Places": [{"Place": "docs/guide.md"}]}
+    reason = design_evidence.users_call(repair, report, "", "audit-triaged", applied=True)
+    assert bool(reason) == reserved
+    assert observation == {"Finding": "gap", "Verdict": "review observation"}
+    assert repair["Order"] == "tertiary" and repair["Sift"] == "required repair"
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.parametrize("reason, omitted", [
+    pytest.param("Unrelated `docs/fares.md` because the fare is unchanged", False, marks=pytest.mark.passes),
+    pytest.param("Unrelated `docs/fares.md` because ", True, marks=pytest.mark.reports),
+    pytest.param("Unrelated `docs/boats.md` because the boat is unchanged", True, marks=pytest.mark.reports),
+])
+def test_tactical_fix_accounts_for_an_unrelated_match_by_its_exact_place(work, reason, omitted):
+    search = {"Search": "fare", "Query": "fare", "Kind": "terms", "Target": "current-operative-files", "Places": "`docs/fares.md`"}
+    fix = {"Kind": "tactical fix", "Search": "fare", "Reason": reason, "Places": [{"Place": "`docs/guide.md`"}]}
+    report = {"records": {"Searches": [search], "Causes": [{"Cause": "time", "Proposed Change": [fix]}]}}
+    problems = dd.tactical_fix_problems(report, {"rule": str, "applied": True, "reach": set(), "root": work})
+    assert bool(problems) == omitted

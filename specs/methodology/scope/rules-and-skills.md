@@ -654,12 +654,12 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
       - [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)
       - [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)
 
-  - **Failure:** a tertiary fix made without the user's call \
+  - **Failure:** a tertiary fix made before application without the user's call \
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) \
-    **Leaves:** a tertiary Settlement, or one whose change reaches a tertiary place, holding a Fix Authority other than the user's or no User Decision \
+    **Leaves:** before application, a tertiary Settlement or one whose change reaches a tertiary place holding a Fix Authority other than the user's or no User Decision \
     **Caught By:**
       - [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)
       - [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)
@@ -853,7 +853,7 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) \
-    **Leaves:** a tactical fix made at fewer than every place its Search matched \
+    **Leaves:** a tactical fix leaving a match without a correction or, over applied work only, an explanation of why it is unrelated \
     **Caught By:**
       - [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)
       - [`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)
@@ -1744,6 +1744,16 @@ A Skipped Step describes what can go wrong when a step carrying out an operating
     **Leaves:** a settling naming a cause outside the builder's own work where the work shows one within it \
     **Caught By:**
       - [`specs/methodology/rule-checks/work-for-the-outcome.md § Work for the Outcome § Semantic Checks [Name: builder-answers-for-its-work]`](/specs/methodology/rule-checks/work-for-the-outcome.md#semantic-checks)
+      - the user
+
+  - **Failure:** a failure hidden by a later pass \
+    **Sections:**
+      - [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)
+
+    **Rule:** [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § A Failing Case During Application`](/specs/methodology/skills/authoring-a-skill.md#a-failing-case-during-application) \
+    **Leaves:** a failed attempt without a comparison to the starting state or an account of the investigation and resolution \
+    **Caught By:**
+      - [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks)
       - the user
 
   - **Failure:** a refusal or a failing test worked around \

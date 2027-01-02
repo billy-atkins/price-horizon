@@ -99,7 +99,7 @@ def indexed(work, fixtures):
 
 
 @pytest.mark.action("--show-index-rows")
-@pytest.mark.passes
+@pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_no_index_row_is_shown_where_nothing_changed(fixtures, work, monkeypatch, capsys):
@@ -108,7 +108,7 @@ def test_no_index_row_is_shown_where_nothing_changed(fixtures, work, monkeypatch
 
 
 @pytest.mark.action("--show-index-rows")
-@pytest.mark.reports
+@pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
@@ -320,3 +320,31 @@ def test_invalid_comparison_never_produces_an_offer(question_report, work, capsy
     assert dd.check_open_question_report((baseline, report)) == 1
     result = capsys.readouterr()
     assert message in result.err and not result.out
+
+
+@pytest.mark.action("--show-index-rows")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page")
+def test_new_index_needs_unchanged_siblings_and_every_parent(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"ferry-design-applying": DESIGN,
+                                              "spring-tides-page": "specs/ferry/tides/old.md"}))
+    project(work, fixtures, {"spring-tides-page": "specs/ferry/tides/new.md"})
+    assert acted(monkeypatch, root, dd.show_index_rows, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "specs/ferry/tides/index.md\n  new.md\n  old.md" in out
+    assert "specs/ferry/tides/index.md: add old.md" in out
+    assert "specs/ferry/index.md\n  tides/" in out and "specs/index.md\n  ferry/" in out
+
+
+@pytest.mark.action("--show-index-rows")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
+def test_missing_fixture_index_includes_unchanged_fixture_files(fixtures, work, monkeypatch, capsys):
+    folder = "tests/spec-of-record/fixtures"
+    root = committed(project(work, fixtures, {"ferry-design-applying": DESIGN,
+                                              "fixture-file-of-one-line": folder + "/old.md"}))
+    project(work, fixtures, {"fixture-file-of-one-line": folder + "/new.md"})
+    assert acted(monkeypatch, root, dd.show_index_rows, DESIGN) == 0
+    assert folder + "/index.md\n  new.md\n  old.md" in capsys.readouterr().out

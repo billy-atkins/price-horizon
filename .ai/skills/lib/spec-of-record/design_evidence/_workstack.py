@@ -5,6 +5,7 @@ from . import _changes as design_changes_module
 from . import _forms as design_forms
 from . import _review_evidence as design_review_evidence
 from . import _sections as design_sections
+from . import _step_form as design_step_form
 from . import _vocabulary as design_vocabulary
 from pathlib import PurePosixPath
 import spec_text
@@ -278,3 +279,47 @@ def resolve(path, root, target=""):
         if found:
             return found, ""
     return None, "no such file"
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+def required_paths(text, entries, root):
+    """Validate both kinds of builder edits and return only the files owed by the current apply."""
+    current = None
+    records = []
+    for kind, _, fields in entries:
+        if kind in ("entered", "apply"):
+            current = fields["Entry"] if kind == "apply" else None
+            records.clear()
+        elif kind == "required-work" or (kind == "direct-edit" and current and "Activity" in fields):
+            records.append(fields)
+    paths, problems = set(), []
+    if not records:
+        return paths, problems
+    scope = design_scope_of(text)
+    tree = spec_text.scope_tree(root)
+    objectives = {ob["name"] for step in design_step_form.read_steps(text) or [] for ob in step["objectives"]}
+    for fields in records:
+        key = fields["Entry"]
+        data = design_review_evidence.activity_data(fields)
+        values = data.get("value")
+        independent = key.startswith("direct-edit-")
+        if not independent and (not current or data.get("subject") != current):
+            problems.append(f"{key}: expected current apply {current}")
+            continue
+        if not independent and (not isinstance(values, list) or len(values) != 2 or values[0] not in objectives
+                                or values[1].strip().lower() == "none"):
+            problems.append(f"{key}: name an approved Objective and give the reason for the change")
+            continue
+        named = design_changes_module.places(fields.get("Places", ""))
+        if not named:
+            problems.append(f"{key}: name the files changed")
+        for path, _ in named:
+            p = PurePosixPath(path)
+            if (not scope or not p.name or p.is_absolute() or ".." in p.parts or p.as_posix() != path
+                    or "\\" in path or ":" in path or ".git" in p.parts or is_working_file(path)
+                    or not within_bound(tree, path, scope) or (root / path).is_dir()):
+                problems.append(f"{key}: invalid file or outside {scope}: {path}")
+            elif not independent:
+                paths.add(path)
+    return paths, problems

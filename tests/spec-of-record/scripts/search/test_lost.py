@@ -4,19 +4,23 @@ with, one held silent, and a search running past the bound one search may run. E
 process with nothing counted against it, or stops and says why.
 
 Each test writes its project in its own folder and names it as the one served, its bounds shortened."""
+import json
 import os
+import subprocess
+import sys
 import threading
 import time
 
 import pytest
 
-from search_set import (Asking, end_tree, live, project, run_record, search, slow, suspend,
+from search_set import (LIB, Asking, end_tree, live, project, run_record, search, slow, suspend,
                         until)
 import search._clients as search_clients
 import search._launch as search_launch
 import search._records as search_records
 import search._snapshot as search_snapshot
 import search._transport as search_transport
+import spec_text
 
 pytestmark = pytest.mark.reads("search-heron-project.md", "heron-spec")
 # a pattern taking a moment over each copy of the long run, so over three hundred it runs some seconds while the
@@ -122,18 +126,62 @@ def test_an_address_answering_for_another_project_is_passed_over_and_the_search_
     assert answered.served["process"] not in (left["pid"], answering["pid"]) and live(other)["pid"] == answering["pid"]
 
 
-@pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
-def test_a_search_running_past_the_run_bound_stops_saying_why_its_process_ended_and_one_queued_behind_it_answered(fixtures, work, served, monkeypatch):
+# Only the first worker waits for the test. Its real queue, watcher and run
+# clock are unchanged. Closing the pipe releases it after both clients arrive.
+WAIT_FOR_QUEUE = """
+import sys
+import search
+
+work = search.Service.work
+
+def when_released(service):
+    sys.stdin.buffer.read(1)
+    work(service)
+
+search.Service.work = when_released
+sys.exit(search.internal(["--serve", sys.argv[1]]))
+"""
+
+
+def queued_timeout(fixtures, work, served, monkeypatch):
+    """Run the same real timeout with one waiting client for either observation."""
     monkeypatch.setattr(search_snapshot, "RUN", 2)
-    root = written(work, fixtures, copies=COPIES)
-    longer = Asking(lambda: served(root).pattern(LONG))
-    until(lambda: run_record(root).get("state") == search.RUNNING)
-    first = search.read_address(root / search.PROCESS)
-    queued = Asking(lambda: served(root).terms("heron"))
-    until(lambda: (live(root) or {}).get("held") == 2)
-    longer.answer()
-    assert isinstance(longer.error, search.NotServed) and "ran past 2 seconds" in str(longer.error)
-    assert gone(first["pid"], first["started"]) and queued.answer().served["process"] != first["pid"]
+    root = written(work, fixtures, copies=1).resolve()
+    owner = os.getpid()
+    given = {"root": str(root), "owner": owner, "owner_started": search.process_started(owner),
+             "bounds": {name: getattr(search_snapshot, name) for name in search_snapshot.BOUNDS}}
+    worker = subprocess.Popen([sys.executable, "-B", "-c", WAIT_FOR_QUEUE, json.dumps(given)],
+                              cwd=LIB, stdin=subprocess.PIPE, **spec_text.background_worker())
+    try:
+        until(lambda: (live(root) or {}).get("state") == "idle")
+        first = search.read_address(root / search.PROCESS)
+        longer = Asking(lambda: served(root).pattern(NEVER))
+        until(lambda: (live(root) or {}).get("held") == 1)
+        queued = Asking(lambda: served(root).terms("heron"))
+        until(lambda: (live(root) or {}).get("held") == 2)
+        worker.stdin.close()
+        longer.answer()
+        answer = queued.answer()
+        return longer.error, queued.error, first, answer
+    finally:
+        worker.stdin.close()
+        if worker.poll() is None:
+            worker.terminate()
+        worker.wait(30)
+
+
+@pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
+def test_run_bound_explains_why_the_worker_stopped(fixtures, work, served, monkeypatch):
+    error, _, _, _ = queued_timeout(fixtures, work, served, monkeypatch)
+    assert isinstance(error, search.NotServed) and "ran past 2 seconds" in str(error)
+
+
+@pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
+def test_queued_search_is_answered_by_a_new_worker_after_timeout(fixtures, work, served, monkeypatch):
+    _, error, first, answer = queued_timeout(fixtures, work, served, monkeypatch)
+    assert error is None, error
+    assert gone(first["pid"], first["started"]) and answer.served["process"] != first["pid"]
+    assert {place.path for place in answer.places} == {"specs/target.md"}
 
 
 @pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")

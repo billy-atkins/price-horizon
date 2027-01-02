@@ -17,11 +17,11 @@ Using this skill, you are the builder (`specs/methodology/glossary/glossary.md`)
 
 ## Workflow
 
-Take each step where this Workflow names it. `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` holds the steps every design takes, and this Workflow cites each by its section. What a step adds to its citation is for a design changing code.
+Use `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work` to place the following code-specific steps.
 
 The actions the steps name are flags of `.ai/skills/implement-specs/scripts/implement-specs.py`. Take in what each action reports, and each refusal, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The workstack actions print a design of another skill's plans folder as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Name]` has it named.
 
-Each step runs in the phase its work belongs to (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`). A step deciding what the code does runs on the design's plan steps, before the plan's approval. A step writing the code, or checking what was written, runs at the apply. `§ Workflow § Stop at annotations out of sync` runs when it says, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` has such a step run.
+`§ Workflow § Stop at annotations out of sync` runs when it says, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` has such a step run.
 
 Where a shared step has a part taken through the skill's drafting steps again, that is `§ Workflow § Write the design § Draft Each Step`, for each step among the parts.
 
@@ -58,7 +58,7 @@ Write the design as the persona `specs/methodology/spec-placement/personas.md §
 - Check readiness to plan against the module and `specs/methodology/spec-placement/environments.md § Environments`. Bring each gap to the user under `§ Workflow § Sort each steer, and each gap you find`.
 
 The planning decision uses these facts.
-- **Module gap?** Is there a gap in the module's specs, including any specification the code needs that no file states?
+- **Module gap?** Does `§ Workflow § Sort each steer, and each gap you find` identify a gap in this module?
 - **Local environment?** Do the specs give a local environment?
 - **Tasks complete?** Does the local environment provide build, lint and test tasks?
 
@@ -83,7 +83,7 @@ Write the frame by `specs/methodology/design-workflow/builders-steps.md § The B
 
 #### Draft Each Step
 
-Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Drafting a Step` for each step. Have each of its Objectives state what the applied code does for the specs it carries out, or what its tests check, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. So an Objective names no unit and no annotation.
+Follow `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Drafting a Step` for each step. Use `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` to check its Objectives. Apply `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` to the logic the builder needs to work out or demonstrate.
 
 Check the plan by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Checking the Plan by Script`. Hand anything the script cannot decide to a cold agent, by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Cold Agent's Report`. Record a search you run for your own check by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording a Search`.
 
@@ -100,21 +100,21 @@ Resume once that design finishes. Free this design by `§ Workflow § Free the d
 
 ### Sort each steer, and each gap you find
 
-Draft the design of the code and the tests from the specs on your own, for the user to approve or steer, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § The Builder Designs, the User Steers` has it.
+Use `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § The Builder Designs, the User Steers` to distinguish work on the code from changes to the specs.
 
-Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking In a Steer` as the user gives each steer.
+Receive each steer under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking In a Steer` as the user gives each steer.
 
-Sort each steer once you record it, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § The Builder Designs, the User Steers` sorts it, into one this design takes and one a design changing the specs takes. Record a steer another design takes where `specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work` has it recorded. Where `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design` lets this design wait, name the spawned design in its Depends On Designs. This design's work then stops as that section has a design wait.
+Determine which design takes the steer before recording it. Where a steer could be either, ask the user, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked. Record the steer in the design that takes it. For other work follow `specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work`. Where `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design` lets this design wait, name the spawned design in its Depends On Designs. This design's work then stops as that section has a design wait.
 
-Bring the user each gap you find:
+Identify gaps under the rules for the affected work.
 - A spec the code needs that no file states is a gap, since `specs/methodology/code.md § Changing Code` has such a change start in the specs.
 - `specs/methodology/spec-placement/product-module.md § A Product Module` says what is a gap in the module's specs.
 - `specs/methodology/spec-placement/environments.md § Environments` says what is a gap in the local environment.
 - `specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure` says what your account of a gap names.
 
-Offer to open a linked design for the gap through `.ai/skills/design-specs/`. A design spawned for a gap is named in this design's Depends On Designs on the same terms as for a steer.
+Decide each route by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Problem the Design Did Not Cause`.
 
-At any step, bring the user each other problem by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Problem the Design Did Not Cause`.
+When the route calls for a change to the specs, offer a linked design through `.ai/skills/design-specs/`. Check dependencies under `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`.
 
 ### Design, Refactor, Refine, then the reviews
 

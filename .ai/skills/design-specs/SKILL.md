@@ -15,9 +15,9 @@ Using this skill, you are the builder (`specs/methodology/glossary/glossary.md`)
 
 ## Workflow
 
-Take each step where this Workflow names it. `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` holds the steps every design takes, and this Workflow cites each by its section. What a step adds to its citation is for a change to the specs.
+`specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` holds the steps every design takes, and this Workflow cites each by its section. What a step adds to its citation is for a change to the specs.
 
-Each step runs in the phase its work belongs to, and the steps read in the order a design's work runs (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`). The steps through `§ Workflow § Refactor and refine, then the reviews and the approval` run before the plan's approval: they decide what changes, state it as each step's outcome, and check the plan. The steps from `§ Workflow § Write the text in the form the rules give it` on run at the apply: they write the text and check what was written. Where a decision has text to write, the deciding step states it in a plan step's Objectives, and a writing step writes it. `§ Workflow § Bring each problem the design did not cause to the user, with its route` runs when it says, as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps` has such a step run.
+Follow `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work` from the proposal through application. Begin writing under `§ Workflow § Write the text in the form the rules give it`.
 
 Where a shared step has a part taken through the skill's drafting steps again, those are `§ Workflow § Fork on the kind of specification` through `§ Workflow § Verify mechanically`.
 
@@ -40,7 +40,7 @@ Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps
 
 ### Frame the change
 
-Declare the design's Scope before any file is edited, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has the Scope declared. The Scope settles which instruction file you read, by `§ Workflow § Fork on the kind of specification`. Read it now. At each step below, carry out the instructions for that step alongside this Workflow.
+Declare the design's Scope before any file is edited, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has the Scope declared. The Scope settles which instruction file you read, by `§ Workflow § Fork on the kind of specification`. Read it now. At each step in this Workflow, carry out the instructions for that step alongside this Workflow.
 
 Agree on the goals by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing on the Goals`.
 
@@ -51,13 +51,13 @@ Research the sweep by `specs/methodology/design-workflow/builders-steps.md § Th
 - Ask of the working files apart, by a search naming them.
 - Ask of the fixture files where `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame` has the sweep search them. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture` says how a fixture is found.
 
-Write the frame by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Writing the Frame`. The frame chooses no rule's form, since `§ Workflow § Check whether a construct applies before writing prose` chooses it at the apply. A design bringing specs to the canon's forms may meet prose that needs a structured form under `specs/methodology/modeling-constructs.md § When to Use Which`. Where that prose stands in text the design's steps rewrite, settle it as the design's own breach, as `specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own` has it. Bring other such prose to the user by `§ Workflow § Bring each problem the design did not cause to the user, with its route`.
+Write the frame by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Writing the Frame`. The frame chooses no rule's form, since `§ Workflow § Check whether a construct applies before writing prose` chooses it at the apply. A design bringing specs to the canon's forms may meet prose that needs a structured form under `specs/methodology/modeling-constructs.md § When to Use Which`. Where that prose stands in text the design's steps rewrite, settle it as the design's own breach, as `specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own` has it. Assess the remaining prose under `§ Workflow § Decide whether the problem blocks delivery`.
 
 Agree on the frame by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Agreeing on the Frame`.
 
-### Bring each problem the design did not cause to the user, with its route
+### Decide whether the problem blocks delivery
 
-At any step of this Workflow, take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Problem the Design Did Not Cause`. Code that a change to the specs leaves out of sync is such a problem. It is split off, as `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` has it.
+At any step of this Workflow, take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Problem the Design Did Not Cause`. Code that a change to the specs leaves out of sync is such a problem. It is split off, as `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` has it. For a proposed exclusion follow `§ Decline explicitly`.
 
 ### Record each steer and apply it
 
@@ -183,7 +183,7 @@ Refer to a section as `specs/methodology/sourcing-and-citation/writing-a-referen
 
 Update the passages and diagrams identified at `§ Workflow § State each step as its outcome` to match the applied change. The references back in the sections you changed name the diagrams to check again (`specs/methodology/diagrams.md § Diagrams`). Draw or render a diagram through `.ai/skills/author-mermaid-diagram/`, as `specs/methodology/diagrams.md § Diagrams` has it. Check it again as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has it checked, from its source and from its render.
 
-Once the steps are written, settle the `index.md` rows as `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles` has them settled. For each cold agent that section calls for:
+Once the steps are written, settle the `index.md` rows and architecture overviews with independent agents, from each changed directory through its parents, as `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles` has them settled. For each cold agent that section calls for:
 - Give it the brief `specs/methodology/design-workflow/cold-agent-briefs.md § A Summary Brief` holds, its blanks filled. The output of `--show-index-rows <design-document>` gives its Entries.
 - Take in each summary returned as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 - Record each return as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment § What a Cold Agent Hands Back` has it recorded.
@@ -299,7 +299,7 @@ Verify a number before stating it, or state none. `§ Workflow § Strip drafting
 
 A proposal silently omitting something looks identical to one that never considered it, and the next reader raises it again.
 
-When the design's own words could be read to include a change you reject, say so and why in an item of the design's Out of Scope, as the Out of Scope row of `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item. When work is real but the design does not take it in, bring it to the user by `§ Workflow § Bring each problem the design did not cause to the user, with its route`. A statement that something was deliberately left alone is worth as much to the next reader as the changes.
+Apply the Out of Scope row of `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` to proposed exclusions. For work the design leaves open follow `§ Workflow § Decide whether the problem blocks delivery`.
 
 ## Verifying a proposal
 
@@ -432,16 +432,16 @@ A design written under the earlier dependency rules is read and brought to the f
 
 | Action | Effect | Why |
 |---|---|---|
-| `--show-retired-wording` | Lists each line holding a Phrase of the design's Retired Phrases, found and read as `specs/methodology/working-files/retired-phrase.md § Retired Phrase` has it, and marks each line outside the steps' bound. | |
-| `--check-retired-wording` | Lists each line within the steps' bound still holding a Phrase outside its Stays Right, with its Replacement, and fails where any stands. | |
-| `--check-changes-outside-steps` | Lists each changed file outside the steps' bound, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed` reads them. A `user-edit` entry marks a file as the user's edit. A `direct-edit` entry marks a file as a direct edit. Where `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes` gives no earlier files, it says it cannot list them. | |
+| `--show-retired-wording` | Lists each line holding a Phrase of the design's Retired Phrases, found and read as `specs/methodology/working-files/retired-phrase.md § Retired Phrase` has it, and marks each line outside the steps and current required work. | |
+| `--check-retired-wording` | Lists each line within the steps and current required work still holding a Phrase outside its Stays Right, with its Replacement, and fails where any stands. | |
+| `--check-changes-outside-steps` | Lists each changed file outside the steps' bound, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed` reads them. A `required-work` entry identifies additional work under an approved Objective. A `user-edit` entry marks a file as the user's edit. A `direct-edit` entry marks a file as a direct edit. Where `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes` gives no earlier files, it says it cannot list them. | |
 | `--restore-files` | In a project with no last commit, reverts each file named from the design's copy, as `specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § Files Restored From the Copy` decides. | |
 | `--check-constructs` | Runs the construct checks on one Markdown file in scope as it stands, and never on a design, whose Drafts `--check-design` checks. It lists apart, as candidates, each construct whose completeness it cannot decide. | |
 | `--check-work` | Runs the script checks over the design's work, and reports them as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking the Applied Work Through Its Reviews` has it. For a canon change that excludes application research, it lists apart the findings `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Application Migration` has kept apart. | |
 | `--check-tests` | Runs tests selected by the named paths. With no paths, an audit assignment selects only its assigned cases. Otherwise `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § Test Selection Baseline` selects the files. Read `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests` before you write, change or run a test. For direct edits see `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`. | |
 | `--show-test-coverage` | Lists coverage gaps under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`. It runs no test. | |
 | `--show-test-times` | Lists each test of the last run with its result and time. | The builder can find slow tests without rerunning them. |
-| `--show-index-rows` | Lists each `index.md` with a row the design's changes reach, and under each the files and subdirectories the design added, changed or removed. It writes no file. | |
+| `--show-index-rows` | Lists each `index.md` with a row the design's changes reach, and under each the files and subdirectories the design added, changed or removed. For a missing index it lists the whole directory. It writes no file. | |
 | `--prepare-assignment` | A design selects the next unlogged self-review. A report selects that pass. An existing assignment stays in place. For a missing assignment the script writes the separate file specified in `specs/methodology/working-files/check-evidence.md § Check Evidence`. It initializes the inventory when creating the report. An existing report stays as written. | |
 | `--check-self-review` | Tells whether the last self-review still stands for the applied work. | |
 | `--show-audit-choice` | Shows the change base, the specifications readings and sub-scopes, and the earlier code report where available. Follow `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Running the Owed Audits` to settle and record the choice. | |

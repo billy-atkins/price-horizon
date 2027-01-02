@@ -14,7 +14,7 @@
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 
   - **Name:** tests-pass-at-the-self-review \
-    **Tests:** each required case has a current pass, on inputs that still match, both as `--check-tests` runs and as the report of an applied self-review or of a pass proving fixes is stamped. At a stamping, the report's semantic checks and its checks independent of the tests passed before any script test ran, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) has them ordered. The report's Script Output records the executions, the verified prior results and the outstanding cases \
+    **Tests:** each required case has a current pass on matching inputs. The report's Script Output distinguishes executions, verified prior results and outstanding cases. The script matches each retained failed attempt to a Builder Check with a comparison and resolution. It checks the record even after a successful retry. The report preserves failed attempts separately under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § A Failing Case During Application`](/specs/methodology/skills/authoring-a-skill.md#a-failing-case-during-application). The order of the checks follows [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) \
     **Reads:**
       - `canon-specs`
       - `fixture-files`

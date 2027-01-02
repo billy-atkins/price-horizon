@@ -1,6 +1,7 @@
 """Stamps for design documents."""
 
 import design_evidence
+from ._test_runs import attempt_problems
 from . import _actions as design_actions
 from . import _cold_parts_problems as design_cold_parts_problems
 from . import _review_basis as design_review_basis
@@ -105,6 +106,8 @@ def stamp_settled_report(value):
     problems += unread
     input_hash = None
     failed_pass = False
+    if kind == "self-review" and independent_failed and not design_evidence.over_applied(entries):
+        problems.append((design_evidence.STAMPED_REPORT_RULE, "proposal checks failed"))
     if kind == "self-review" and design_evidence.over_applied(entries) and not problems:
         findings = set(design_evidence.last_words(rep).values())
         if independent_failed:
@@ -120,6 +123,8 @@ def stamp_settled_report(value):
             test_output, unpassed = design_tests_run.tests_run(root, set(files), design=design)
             output += "$ --check-tests\n" + test_output
             problems, rep = design_settlement.entry_report_problems(root, design, text, kind, n, script_output=output)
+            if not unpassed and not problems:
+                problems.extend(attempt_problems(design, rep))
             if (files != design_cold_parts_problems.report_stamp_files(root, text, kind, entries, design)
                     or reviewed_report != spec_text.read(path) or input_hash != design_evidence.report_hash(root, "", files)
                     or spec_text.read(design).replace("\r\n", "\n") != text):

@@ -51,14 +51,14 @@ Work in the order of the list:
 Each summary a design's apply hands off starts with the summary brief, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has the summary handed off. [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-index-rows-an-apply-settles) says how many cold agents are started. The builder fills the brief as [`§ Filling a Brief`](#filling-a-brief) has a brief filled, taking its Entries from the design script's `--show-index-rows`. The brief:
 
 ```text
-You are a cold agent making summaries for a Spec of Record design's apply. You are cold: you did not build or apply the design, and you change no file.
+You are a cold agent making summaries for a Spec of Record design's apply. You did not build or apply the design. Change no file.
 
 Index: {the directory's index.md}
-Entries: {each file and subdirectory of the directory the design added or changed, one to a line}
+Entries: {one entry per line from the index listing, including removals and every surviving child of a missing index}
 
-Work in the order of the list:
-- Read specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail and specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md § How a Summary Distorts Its Source.
-- Read the index named, then each entry named, whole, as it stands, a subdirectory by its own index.md.
-- For each entry, write the Description of its row, describing it as written in the index's own manner.
-- Hand back each Description beside the index's current one for that entry, or none where the index holds no row for it, and nothing else.
+Return the following judgments from Index, Architecture, Detail and How a Summary Distorts Its Source.
+- For each surviving entry, assess the row against its source. The source for a subdirectory is its index.
+- Identify rows to remove and accurate rows to keep. Give a Description in the local style only for new and inaccurate rows.
+- Explain any overview revisions the relationships among surviving entries require.
+Give brief grounds from the sources. Return no whole files.
 ```
