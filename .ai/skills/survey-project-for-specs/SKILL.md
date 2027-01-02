@@ -81,7 +81,7 @@ Make each call from what was read, and give the files it rests on. The calls:
 - whether each service is the stack's or one environment's, such as a local stand-in, as `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` tells the two apart;
 - the environment names, and which environment is each Kind (`specs/methodology/spec-placement/environments.md § Environments`).
 
-Leave unresolved calls under `Left Open` as `§ The Survey's Brief` directs. Distinguish evidence of a possible effect from a claim about a project’s purpose. Leave that interpretation to the design.
+Leave unresolved calls under `Left Open` as `§ The Survey's Brief` directs. Distinguish evidence of a possible effect from a claim about a project's purpose. Leave that interpretation to the design.
 
 ### Write the brief
 

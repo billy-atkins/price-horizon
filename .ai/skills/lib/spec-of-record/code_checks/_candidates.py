@@ -1,5 +1,6 @@
 """Candidates for code checks."""
 
+import reading
 import project_files
 import project_scope
 import source_text
@@ -23,17 +24,17 @@ def list_candidates(root):
         if not marks:
             out.append((rel, 0, "a file citing no spec: wiring, or governed code missing its annotations"))
         cited.update(marks)
-    whole = {c for c in cited if " § " not in c}
+    whole = {c for c in cited if not reading.nested(c)}
     for base in project_scope.SPECS:
         for spec in sorted(project_files.indexed(root, base.rstrip("/"))):
             rel = spec.relative_to(root).as_posix()
             if spec.name == "index.md" or rel in whole:
                 continue
-            own = [c.split(" § ", 1)[1] for c in cited if c.startswith(rel + " § ")]
+            own = [c.split(reading.MARK, 1)[1] for c in cited if reading.beneath(c, rel)]
             for lin in sorted(source_text.lineages(spec.read_text(encoding="utf-8"))):
                 # a section is covered by its own citation, or by one of a section it sits under; a Test Scenarios
                 # section, which a test cites, only by its own
-                if lin in own or not lin.endswith("Test Scenarios") and any(lin.startswith(c + " § ") for c in own):
+                if lin in own or not lin.endswith("Test Scenarios") and any(reading.beneath(lin, c) for c in own):
                     continue
                 out.append((rel, 0, "a section no annotation cites: § " + lin))
     return out

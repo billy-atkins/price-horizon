@@ -1,5 +1,6 @@
 """Vocabulary for design documents."""
 
+import reading
 import constructs
 from . import _field_of as design_field_of
 from . import _part_span as design_part_span
@@ -168,7 +169,7 @@ def declaration(home):
     if not (base / path).exists():
         return None, path
     text = spec_text.read((base / path)).replace("\r\n", "\n")
-    if " § " not in title:
+    if not reading.nested(title):
         return design_part_span.section(text, title) or "", path
     found = spec_text.sections(text).get(title)
     return ("\n".join(text.split("\n")[found[0] + 1:found[1]]) if found else ""), path
@@ -190,7 +191,7 @@ def declared_type(home, plural, key="Name"):
     if plural and "**Plural Name:** " + plural not in lines:
         problems.append("the %s type declares no Plural Name %s, the title a design's record section takes" % (title, plural))
     # a type extending another takes its base's fields first, and its base's Reference Key
-    extends = next((re.search(r"`§ ([^`]+)`", l) for l in lines if l.startswith("**Extends:** ")), None)
+    extends = next((re.search(r"`\s*§\s*([^`]+?)\s*`", l) for l in lines if l.startswith("**Extends:** ")), None)
     base, base_problems = declared_type((home[0], extends.group(1)), None, key=key) if extends else ([], [])
     if not extends and "**Reference Key:** " + key not in lines:
         problems.append("the %s type declares no Reference Key %s" % (title, key))

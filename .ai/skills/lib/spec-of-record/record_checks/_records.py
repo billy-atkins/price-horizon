@@ -158,7 +158,7 @@ def unnamed_record_sections(r, body):
     whose records may sit there."""
     live = source_text.strip_fences(body).split("\n")
     return {lineage for lineage, (h, end) in source_text.sections(body).items()
-            if not modeling.type_of(lineage.split(" § ")[-1], r) and any(_records_key(l) for l in live[h + 1:end])}
+            if not modeling.type_of(reading.leaf(lineage), r) and any(_records_key(l) for l in live[h + 1:end])}
 
 
 def _records_key(line):
@@ -191,7 +191,7 @@ def _record_findings(host, body, found, r, offset):
     for lineage in unnamed_record_sections(host, body):
         found.append((modeling.RECORD_FORM, r, at(source_text.sections(body)[lineage][0]), f"a record section titled with no declared type's Plural Name: {lineage.split(' § ')[-1]}"))
     for lineage in source_text.sections(body):
-        title = lineage.split(" § ")[-1]
+        title = reading.leaf(lineage)
         spec = modeling.type_of(title, host)
         if not spec or spec["home"] == f"{host} § {lineage}":
             continue  # no type's, or its type's own definition, titled with its Plural Name and reported at the declaration
@@ -223,7 +223,7 @@ def _record_findings(host, body, found, r, offset):
                 found.append((spec["home"], r, at(i), f"the {k} field written at its default value, {v}"))
             if k in spec["section_values"] and v not in spec["section_values"][k]:
                 found.append((spec["home"], r, at(i), f"the {k} field holds a value its type does not allow: {v}"))
-        if spec["last_top_level"] and (" § " in lineage or end != len(lines)):
+        if spec["last_top_level"] and (reading.nested(lineage) or end != len(lines)):
             found.append((spec["home"], r, at(h), f"the {title} section is not its file's last top-level section"))
         records, problems = modeling.parse_records(body, lineage, spec["section_fields"])
         for rule, i, msg in problems:
@@ -327,9 +327,9 @@ def _environments_in(r, body, found, rule):
     file where it has one top-level section, that section's children."""
     lines, stands, local, opening = body.split("\n"), reading.lines(body), 0, set()
     secs = sorted(source_text.sections(body).items(), key=lambda x: x[1][0])
-    depth = 1 if r == ENVIRONMENTS and sum(" § " not in lin for lin, _ in secs) == 1 else 0
+    depth = 1 if r == ENVIRONMENTS and sum(not reading.nested(lin) for lin, _ in secs) == 1 else 0
     for lineage, (h, end) in secs:
-        if lineage.count(" § ") != depth:
+        if lineage.count(reading.MARK) != depth:
             continue
         j = next((j for j in range(h + 1, end) if lines[j].strip()), None)
         f = modeling.opens_key(lines[j]) if j is not None else None

@@ -1,5 +1,6 @@
 """Check form for design documents."""
 
+import reading
 import design_evidence
 import constructs
 from . import _check_frame_records as design_check_frame_records
@@ -105,5 +106,5 @@ def check_form(design):
 def prose_goal_problems(frame, steps, held):
     """Check the enclosing design's prose. A Draft's references belong to the text it proposes."""
     prose = spec_text.strip_fences(frame + "\n" + steps)
-    cites = re.findall(r"`§ Design Goals \[Name: ([^\]]+)\]`", prose)
+    cites = re.findall(r"`\s*" + reading.keyed_reference("Design Goals").pattern + r"\s*`", prose)
     return ["a reference to a goal the design does not hold: " + cited for cited in sorted({c.strip() for c in cites} - held - {"…"})]

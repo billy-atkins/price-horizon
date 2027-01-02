@@ -47,7 +47,7 @@ A Goal Verdict is the evidence and the Impact for one goal, at the exact Area of
 
 #### Evidence Available for a Reading
 
-The original is identifiable when the report and question can be verified. Current evidence must be available for a reading. Earlier grounds are recoverable when the authorized sources establish the original answer’s support.
+The original is identifiable when the report and question can be verified. Current evidence must be available for a reading. Earlier grounds are recoverable when the authorized sources establish the original answer's support.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Original identifiable?, Current evidence available?, Earlier grounds recoverable?

@@ -68,7 +68,7 @@ def anchors(text):
         n = seen.get(base, 0)
         seen[base] = n + 1
         if h.level > 1:
-            out.setdefault(" § ".join(h.lineage), base if n == 0 else f"{base}-{n}")
+            out.setdefault(reading.MARK.join(h.lineage), base if n == 0 else f"{base}-{n}")
     return out
 
 

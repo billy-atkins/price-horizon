@@ -204,7 +204,7 @@ def check_steps(body, text=None):
             for key in ("Goals", "Upholds Frame Outcomes"):
                 if not names_of(ob["fields"][key]):
                     problems.append("%s's %s is not a list of Names, one to an item" % (label, key))
-    for step in sorted({c.strip() for c in re.findall(r"`§ Design Plan Steps \[Name: ([^\]]+)\]`", body)} - seen - {"…"}):
+    for step in sorted({c.strip() for c in re.findall(r"`\s*" + reading.keyed_reference("Design Plan Steps").pattern + r"\s*`", body)} - seen - {"…"}):
         problems.append("a reference to a step the design does not hold: " + step)
     return problems
 

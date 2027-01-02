@@ -1,5 +1,6 @@
 """Assignments for audit run."""
 
+import reading
 from audit_evidence import runs_of
 
 import audit_selection
@@ -166,16 +167,16 @@ def delivery(texts, data, record, held, descriptive=False, plan=None):
         citing = dict.fromkeys(p for k in asked_as(record, j) for _, _, p in data.get("comparisons", {}).get(k, ()))
         spans.clear()
         kind = audit_selection.companion_kind(place)
-        reading = texts.script_reading(check, unit, place)
+        script_read = texts.script_reading(check, unit, place)
         change = None
-        if kind in (audit_selection.EARLIER, audit_selection.REPLACED) and (plan or reading):
+        if kind in (audit_selection.EARLIER, audit_selection.REPLACED) and (plan or script_read):
             import audit_evidence
             revision = place[len(kind):].partition(",")[0]
             change = audit_evidence.comparison(texts, check, unit, place, revision, audit_selection.role_of(place))
         said = "%s, %s, unit `%s`: %s" % (
-            j, check, unit, taken(judged, unit, audit_selection.role_of(place), reading.current if reading else None))
-        if " § " in unit and not unit.endswith("]"):
-            reference = unit + " § " + record_checks.CHECK_REFERENCE
+            j, check, unit, taken(judged, unit, audit_selection.role_of(place), script_read.current if script_read else None))
+        if reading.nested(unit) and not unit.endswith("]"):
+            reference = unit + reading.MARK + record_checks.CHECK_REFERENCE
             path = design_evidence.unit_file(unit)
             if reference in texts.units_of(path):
                 said += "; check reference " + taken(judged, reference, "alone")
@@ -189,9 +190,9 @@ def delivery(texts, data, record, held, descriptive=False, plan=None):
                 address = taken(judged, citation, "rule")
                 spans[-1] = "annotation " + address
                 said += "; annotation " + address
-        if reading:
+        if script_read:
             spans.append("Script reference. Check the claim's scope. Name additional support or leave it open")
-            for entry in reading.entries:
+            for entry in script_read.entries:
                 taken(judged, entry, "pair")
                 spans[-1] = f"entry `{entry}` lines {spans[-1]}"
         if kind == audit_selection.READERS:

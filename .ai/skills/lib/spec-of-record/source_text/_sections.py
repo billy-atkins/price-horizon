@@ -45,7 +45,7 @@ def sections(text):
     since a diagram's fence is part of the section it sits in. Of two headings sharing
     a lineage, the lineage names the first.
     """
-    return {" § ".join(lineage): (h.line - 1, h.ends - 1) for lineage, h in reading.sections(text).items()}
+    return {reading.MARK.join(lineage): (h.line - 1, h.ends - 1) for lineage, h in reading.sections(text).items()}
 
 
 def parse_citation(cite, host):
@@ -69,7 +69,7 @@ def resolve(cite, host):
 def lineages(text):
     """-> {the path of a section below the file's title, its headings joined by the section sign}, one to each
     section."""
-    return {" § ".join(lineage) for lineage in reading.sections(text)}
+    return {reading.MARK.join(lineage) for lineage in reading.sections(text)}
 
 # @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 # the home of the tree of scopes: scope_tree reads its Scopes records and the table placing a file that serves several

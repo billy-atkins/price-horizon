@@ -1,5 +1,6 @@
 """Comparison for audit run."""
 
+import reading
 import design_evidence
 from . import _evidence_digest as audit_evidence_digest
 from . import _inputs as audit_inputs
@@ -165,7 +166,7 @@ def same_saying(root, texts, passages):
                     continue
                 if place.first not in texts.reached(place.path) or (getattr(texts, "eligible", None) and not texts.eligible(place.path)):
                     continue
-                name = place.path + (" § " + place.lineage if place.lineage else ":%d-%d" % (place.first, place.last))
+                name = place.path + (reading.MARK + place.lineage if place.lineage else ":%d-%d" % (place.first, place.last))
                 if texts.records_alone(name):
                     name = texts.saying(place.path, set(range(place.first, place.last + 1)))[0]
                     if texts.records_alone(name):

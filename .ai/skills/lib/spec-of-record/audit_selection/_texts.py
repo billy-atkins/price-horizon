@@ -177,7 +177,7 @@ class Texts:
                 return None, None
             # A named check needs its group heading and return citation, never the other records.
             section = keyed.group(1)
-            group = section.rpartition(" § ")[0]
+            group = reading.parted_last(section)[0]
             return path, set().union(*(units[key][1] for key in (group, section, name) if key in units))
         if role != "rule" and name in units:
             numbers = set(units[name][1])
@@ -227,7 +227,7 @@ class Texts:
     def records_alone(self, name):
         """Return whether only the records label follows the heading."""
         lines = [line.strip() for line in self.text(name, "alone").split("\n") if line.strip()]
-        return " § " in name and self.place(name, "alone")[0] is not None and lines[1:] == [audit_inputs.RECORDS_LABEL]
+        return reading.nested(name) and self.place(name, "alone")[0] is not None and lines[1:] == [audit_inputs.RECORDS_LABEL]
 
     # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § The Text Read With a Unit
     def earlier(self, base, unit, role):
@@ -317,13 +317,13 @@ def check_sources(texts, cited):
     """Include each enforced section's check sources in its evidence, including those of descendants."""
     sources = set()
     for section in cited:
-        path = section.partition(" § ")[0]
+        path = reading.parted(section)[0]
         body = "\n".join(texts.lines(path) or ())
         for owner, group, _ in record_checks.check_references(path, body):
-            if owner == section or owner.startswith(section + " § "):
+            if owner == section or reading.beneath(owner, section):
                 if not group or not group.startswith(record_checks.CHECK_DIRECTORY):
                     raise ValueError(f"invalid check reference for {owner}")
-                file = group.partition(" § ")[0]
+                file = reading.parted(group)[0]
                 if record_checks.group_rule(file, "\n".join(texts.lines(file) or ())) != (group, owner):
                     raise ValueError(f"unresolved or inconsistent check reference for {owner}")
                 sources.add(group)
@@ -389,7 +389,7 @@ def fingerprint(texts, held, check, unit, place):
         if not hasattr(texts, "scope"):
             texts.scope = spec_text.scope_tree(texts.root)
         location = [json.dumps(sorted(texts.scope.read_by(path))), Path(path).suffix,
-                    unit.partition(" § ")[2]]
+                    reading.parted(unit)[2]]
     if place == audit_revisions.READERS:
         location.extend(stable_place(t) for t in texts.readers.get(unit, ()))
     def scalar(part):
@@ -405,10 +405,10 @@ def fingerprint(texts, held, check, unit, place):
         scalar(part)
     sequence(location)
     scalar(texts.text(unit, audit_revisions.role_of(place)))
-    reading = texts.script_reading(check, unit, place)
-    if reading:
-        sequence(["script citation", audit_evidence.runs_of(reading.current), audit_evidence.runs_of(reading.prior)])
-        for entry in reading.entries:
+    script_read = texts.script_reading(check, unit, place)
+    if script_read:
+        sequence(["script citation", audit_evidence.runs_of(script_read.current), audit_evidence.runs_of(script_read.prior)])
+        for entry in script_read.entries:
             sequence([entry, texts.text(entry)])
     if check == audit_inputs.CONSTRUCT_READING and not place:
         readings = audit_construct_readings.construct_readings(texts)
@@ -417,7 +417,7 @@ def fingerprint(texts, held, check, unit, place):
             evidence.extend(block[3] for block in readings.blocks(unit) or ())
     sequence(evidence)
     scalar(method)
-    if check == audit_inputs.SKILL_FORM and " § " in unit and not unit.endswith("]"):
+    if check == audit_inputs.SKILL_FORM and reading.nested(unit) and not unit.endswith("]"):
         for group in check_sources(texts, [unit]):
             scalar(group)
             scalar(texts.text(group, "rule"))

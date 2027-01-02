@@ -17,7 +17,7 @@ REPORT_FORM = "specs/methodology/working-files/checks-report/parts-of-a-checks-r
 # where a report's form is declared: its parts are read from that declaration and its record types through the one
 # reader of the record types the specs declare
 REPORT_HOME = (REPORT_FORM, "Parts of a Check's Report")
-FORM_RULE = " § ".join(REPORT_HOME)
+FORM_RULE = reading.MARK.join(REPORT_HOME)
 COUNT_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § What a Check Counts"
 FIELDS_RULE = "specs/methodology/modeling-constructs.md § Fields"
 BLANK_LINES_RULE = "specs/methodology/spec-style/markdown.md § Blank Lines"
@@ -247,7 +247,7 @@ def place_key(place):
 
 def cite(place):
     path, lineage, selector = place
-    return reading.code_span("%s%s%s" % (path, " § " + lineage if lineage else "", " [%s]" % selector if selector else ""))
+    return reading.code_span("%s%s%s" % (path, reading.MARK + lineage if lineage else "", " [%s]" % selector if selector else ""))
 
 
 # @canon-spec: specs/methodology/working-files/value-holding-places.md § A Value Holding Places
@@ -260,7 +260,7 @@ def covers(a, b):
         return a[2] is None
     if a[2] is not None:
         return a == b
-    return b[1] is not None and (b[1] == a[1] or b[1].startswith(a[1] + " § "))
+    return b[1] is not None and (b[1] == a[1] or b[1].startswith(a[1] + reading.MARK))
 
 
 def covered(listed, place):

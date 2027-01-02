@@ -48,7 +48,7 @@ def example_openings(path, body, headings):
         found.append((EXAMPLE_OPENING, path, 1, "worked-example file has no dedicated example section"))
     for heading in identified:
         before = len(found)
-        case = " § ".join(heading.lineage)
+        case = reading.MARK.join(heading.lineage)
         intro = sections_by_path.get(heading.lineage + ("Example Introductions",))
         first = next((n for n in range(heading.line, heading.subtree_ends - 1) if lines[n].strip()), None)
         if any(title.startswith("Example of ") for title in heading.lineage[:-1]):
@@ -63,7 +63,7 @@ def example_openings(path, body, headings):
         if intro is None or first != intro.line - 1 or intro.level != heading.level + 1 or intro.repeated:
             found.append((EXAMPLE_OPENING, path, heading.line, f"{case}: expected one Example Introductions section first"))
             continue
-        records, problems = record_types.parse_records(body, " § ".join(intro.lineage))
+        records, problems = record_types.parse_records(body, reading.MARK.join(intro.lineage))
         for _, line, message in problems:
             found.append((EXAMPLE_OPENING, path, line + 1, f"{case}: {message}"))
         if len(records) != 1:

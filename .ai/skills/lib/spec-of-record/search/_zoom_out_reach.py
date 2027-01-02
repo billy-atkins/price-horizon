@@ -1,5 +1,6 @@
 """Zoom out reach for search."""
 
+import reading
 import project_files
 import project_scope
 import source_text
@@ -161,7 +162,7 @@ def whole_section(secs, lineage):
     """-> the 0-based lines of a section with every section within it."""
     start, end = secs[lineage]
     for other, (_, e) in secs.items():
-        if other.startswith(lineage + " § "):
+        if reading.beneath(other, lineage):
             end = max(end, e)
     return set(range(start, end))
 
@@ -172,20 +173,20 @@ def around_and_up(text, line):
     secs = source_text.sections(text)
     at = line - 1
     holding = next((l for l, (s, e) in secs.items() if s <= at < e), None)
-    tops = sorted((s, l) for l, (s, _) in secs.items() if " § " not in l)
+    tops = sorted((s, l) for l, (s, _) in secs.items() if not reading.nested(l))
     first = tops[0][0] if tops else len(text.split("\n"))
     lines, names = set(range(0, first)), set()  # a file's text before its first section, read up from every line
-    if holding is None or " § " not in holding:
+    if holding is None or not reading.nested(holding):
         place = [l for _, l in tops].index(holding) if holding in [l for _, l in tops] else -1
         near = [l for n, (_, l) in enumerate(tops) if abs(n - place) <= 1] if place >= 0 else [l for _, l in tops[:1]]
     else:
-        near = [holding.rsplit(" § ", 1)[0]]
+        near = [reading.parted_last(holding)[0]]
     for lineage in near:
         lines |= whole_section(secs, lineage)
-        names |= {l for l in secs if l == lineage or l.startswith(lineage + " § ")}
-    parts = (holding or "").split(" § ")
+        names |= {l for l in secs if l == lineage or reading.beneath(l, lineage)}
+    parts = reading.titles(holding or "")
     for depth in range(1, len(parts)):
-        ancestor = " § ".join(parts[:depth])
+        ancestor = reading.MARK.join(parts[:depth])
         if ancestor in secs:
             names.add(ancestor)
             lines |= set(range(*secs[ancestor]))
@@ -207,8 +208,8 @@ def citing_places(root):
         at = search_results.PLACE.fullmatch(str(place))
         if not at or not at["target"]:
             raise ValueError("unreadable reference search result: " + str(place))
-        cited, _, lineage = re.sub(r" \[[^\]]*\]$", "", at["target"]).partition(" § ")
-        out.append((at["cited"].split(" § ")[0], int(at["line"] or at["first"]), cited, lineage))
+        cited, _, lineage = reading.parted(re.sub(r" \[[^\]]*\]$", "", at["target"]))
+        out.append((reading.titles(at["cited"])[0], int(at["line"] or at["first"]), cited, lineage))
     return out
 
 

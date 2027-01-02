@@ -200,7 +200,7 @@ def canon_spec_findings(scope):
             elif lineage and lineage not in headings[path]:
                 out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation naming no heading: " + cite))
             elif sel is not None and (path, lineage, sel) not in checked:
-                if (record_types.type_of(lineage.split(" § ")[-1], path) or {}).get("home") not in record_checks.CHECK_HOMES:
+                if (record_types.type_of(reading.leaf(lineage), path) or {}).get("home") not in record_checks.CHECK_HOMES:
                     out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation citing a part of a section that is no check's record: " + cite))
                 else:
                     prior = len(out)
@@ -224,7 +224,7 @@ SCRIPT_CHECK_CARRIED_OUT = "rule-checks/authoring-a-skill.md § Authoring a Skil
 FORM_TEMPLATE_RULE = "rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]"
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 TEMPLATE_FIELD = re.compile(r"^\s*(?:- )?\*\*([^*]+):\*\*\s*(\{.*\})")
-PLACEHOLDER_CITE = re.compile(r"`((?:specs|\.ai/skills)/[^`§]+?\.md) § ([^`\[]+?)(?: \[[^`]*\])?`")
+PLACEHOLDER_CITE = re.compile(r"`\s*((?:specs|\.ai/skills)/[^`§]+?\.md)\s*§\s*([^`\[]+?)(?:\s*\[[^`]*\])?\s*`")
 TEMPLATE_HEADING = re.compile(r"^#{1,6} \S")
 
 

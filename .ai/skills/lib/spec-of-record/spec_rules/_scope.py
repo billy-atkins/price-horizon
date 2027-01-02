@@ -9,6 +9,7 @@ from . import _candidates as checks_candidates
 import layout
 import re
 import reading
+import spec_format
 
 
 class Scope:
@@ -31,6 +32,7 @@ class Scope:
         self.standards = {m["value"].strip() for l in (source_text.read(register).split("\n") if register.exists() else [])
                           for m in [record_types.FIELD_LINE.match(l)] if m and m["marker"] and m["key"] == "Name" and m["value"]}
         self.blank_lines = layout.rules()[0]
+        self.tree = project_files.scope_tree(self.root)
         self.construct_found, self.warned, _ = constructs.run_checks(self.text_of)
 
     @classmethod
@@ -46,6 +48,24 @@ class Scope:
 def block_field_findings(path, text):
     """What the one reader of a block of fields finds wrong in the file, handed on whole."""
     return record_types.block_findings(text)
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+FORMATTING_RULE = "spec-style/formatting.md § Formatting § Formatting Rules"
+# the rules whose corrections another check of the audit reports, by the same shared readers
+REPORTED_ELSEWHERE = ("line-endings", "blank-lines", "field-breaks", "item-order")
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+def formatting_findings(path, text, scope):
+    """What the formatter's own preview finds in a Markdown file the formatter takes, one of the specs: each
+    correction due and each place it leaves as written. The check detects nothing itself, so it reports exactly what
+    a correction would change. A correction another check of the audit reports is left to that check."""
+    if not path.lower().endswith(".md") or source_text.SPECS not in scope.tree.scopes_of(path):
+        return []
+    elsewhere = {line for _, line, _ in record_types.block_findings(text)}
+    return [(FORMATTING_RULE, line, message) for line, rule, message in spec_format.findings(text.encode("utf-8"))
+            if rule not in REPORTED_ELSEWHERE and line not in elsewhere and "inside a Markdown example" not in message]
 
 
 def _inline_blocks(text, *, include_indented=False):
@@ -160,7 +180,7 @@ def heading_findings(path, text):
     found, seen, stack = [], set(), []
     for lvl, title in source_text.headings(text):
         stack = stack[: lvl - 1] + [title]
-        parent = " § ".join(stack[:-1]) or "(file)"
+        parent = reading.MARK.join(stack[:-1]) or "(file)"
         if re.match(r'^\d+[.)]\s', title):
             found.append((record_checks.TITLING, 0, f"heading carries an ordinal: {title}"))
         if "§" in title:

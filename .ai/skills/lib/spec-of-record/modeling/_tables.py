@@ -2,6 +2,7 @@
 
 from . import _declarations as modeling_declarations
 from . import _fields as modeling_fields
+import reading
 import source_text
 from . import _basic_tables as record_basic_tables
 from . import _record_declarations as record_declarations
@@ -29,7 +30,7 @@ def declared_construct_keys(canon):
     body = source_text.strip_fences(canon)
     lines = body.split("\n")
     for lineage, (h, end) in source_text.sections(body).items():
-        parts = lineage.split(" § ")
+        parts = reading.titles(lineage)
         if len(parts) != 2 or parts[0] != "Constructs" or parts[1] not in modeling_fields.FORMS:
             continue
         i = next((k for k in range(h + 1, end) if record_fields_module.opens_key(lines[k]) and record_fields_module.opens_key(lines[k])["key"] == "Reference Key" and record_fields_module._indent(lines[k]) == 0), None)
@@ -93,7 +94,8 @@ def table_holding(body, column=None):
 def cited_value_findings(sel, r, line, found):
     """A key value a Spec of Record address names holds no section sign, semicolon or
     bracket, whatever it names, a row, a record or a construct's part."""
-    for p in sel.split("; "):
+    sel = reading.spaced_key(sel) or sel
+    for p in reading.pairs(sel):
         m = record_declarations.KEY_VALUE.match(p.strip())
         if m and re.search(r'[§;\]]', m.group(2)):
             found.append(("modeling-constructs.md § Constructs § Keyed Construct", r, line,
@@ -106,7 +108,8 @@ def row_citation(sel, target, table, r, line, found):
     """A Basic Table's row is named by the columns its Reference Key
     names, in their order, and matches exactly one row."""
     rule = "sourcing-and-citation/writing-a-reference.md § Writing a Reference"
-    pairs = [record_declarations.KEY_VALUE.match(p.strip()) for p in sel.split("; ")]
+    sel = reading.spaced_key(sel) or sel
+    pairs = [record_declarations.KEY_VALUE.match(p.strip()) for p in reading.pairs(sel)]
     # a named table's key written as the path its name and its column make
     prefix = f"{table['name']}." if table.get("name") else ""
     if not all(pairs) or [p.group(1) for p in pairs] != [prefix + k for k in table["key"]]:

@@ -233,7 +233,7 @@ Before proposing a new section, file, domain or notation, name the existing home
 | `specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading` | Whether a bold lead-in should become a heading. |
 | `specs/methodology/modeling-constructs.md § Defining Constructs § Form or Prose` | Whether a construct's own tables take a new column, field or form. The construct's section is the existing structure, and its prose fails only where that test says it does. |
 
-Use the capability’s existing home when it fits. Apply `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` there.
+Use the capability's existing home when it fits. Apply `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` there.
 
 ## Recall picks the direction; the file supplies the words
 
@@ -385,7 +385,7 @@ A design written under the earlier dependency rules is read and brought to the f
 | `--show-phase` | Lists the reports of the current phase's record, with the number of Misses each holds and of all. Over applied work it also gives how many passes in a row over the current fixes each found a flaw. It writes no file. | |
 | `--show-flaw-set` | Lists the design's flaw set, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Design Reassessment` has a diagnosis read one. Each flaw is the Spec of Record address a diagnosis's Flaw is keyed by, with the verdict it was settled at. It writes no file. | |
 | `--draft-admissions` | Drafts a rebuilt frame's question links, and lists what still wants research. | |
-| `--write-assessed-areas` | Derives the frame’s areas and reports outstanding questions. A completed retirement can clear the final area. | |
+| `--write-assessed-areas` | Derives the frame's areas and reports outstanding questions. A completed retirement can clear the final area. | |
 | `--show-research` | For `DESIGN GOAL PLACE` inspect the sources, changes, assignments, handoff data and gaps reconstructed under `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`, including the views available during application. For `DESIGN @brief SELECTION` print the brief under `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep § Research Brief Inputs`. | |
 
 `specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § Which Action Checks a Part` says which of these actions checks which part of a report. `specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks` says what each check reports.

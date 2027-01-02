@@ -1,5 +1,6 @@
 """Assignments for design documents."""
 
+import reading
 from . import _field_of as design_field_of
 from . import _part_span as design_part_span
 from . import _report_fields as design_report_fields
@@ -39,7 +40,7 @@ def owed_obligations(obligations, owed, placed=frozenset(), wholes=frozenset(), 
         path = design_text_units.unit_file(side)
         if side == path:
             return path in by_file
-        return any(u == side or u.startswith(side + " § ") or u.startswith(side + " [")
+        return any(u == side or reading.beneath(u, side) or u.startswith(side + " [")
                    or (u in wholes and side.startswith(u + " [")) for u in by_file.get(path, ()))
 
     def names(summary, source):

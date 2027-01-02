@@ -1,5 +1,6 @@
 """Check frame records for design documents."""
 
+import reading
 import design_evidence
 import constructs
 from . import _scope_holding_sub_scopes_alone as design_scope_holding_sub_scopes_alone
@@ -28,7 +29,7 @@ def check_frame_records(plural, body, field="Records", label=None):
         return ["%s holds no record" % where]
     fields, required, declared = design_evidence.plan_type(plural)
     if not fields:
-        return [p for _, p in declared] or ["the %s type declares no fields" % design_evidence.PLAN_TYPES[plural][0][1].split(" § ")[-1]]
+        return [p for _, p in declared] or ["the %s type declares no fields" % reading.leaf(design_evidence.PLAN_TYPES[plural][0][1])]
     label = label or ("an assessed area" if plural == design_evidence.AREAS else "a frame outcome")
     members = [m for m in design_evidence.impact_members()[0] if m != "none"]
     problems, seen = [], set()

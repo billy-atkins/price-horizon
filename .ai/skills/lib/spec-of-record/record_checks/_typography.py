@@ -102,7 +102,7 @@ def field_findings(r, body, found):
     # the lines the reader places as a record's fields, in a record section of a known type, at any depth
     placed = set()
     for lineage in source_text.sections(body):
-        spec = modeling.type_of(lineage.split(" § ")[-1], r)
+        spec = modeling.type_of(reading.leaf(lineage), r)
         if spec and spec["home"] != f"{r} § {lineage}":
             records, _ = modeling.parse_records(body, lineage, spec["section_fields"])
             # a construct's fields nested beneath a record's field are that construct's
@@ -123,7 +123,7 @@ def field_findings(r, body, found):
         lineage, (h, end) = owner[-1] if owner else ("", (-1, len(raw)))
         if lineage in unnamed:
             continue  # record_findings reports the section once, its type unknown
-        title = lineage.split(" § ")[-1]
+        title = reading.leaf(lineage)
         spec = modeling.type_of(title, r)
         if spec and spec["home"] == f"{r} § {lineage}":
             spec = None  # its type's own definition, no record section of it

@@ -59,7 +59,7 @@ def block_findings(text, offset=0, consumed=None, *, corrections=None, examples=
     them, a fenced `markdown` block's Markdown read as a file of its own -> [(rule, 1-based line, message)]."""
     problems = _Problems()
     _blocks(text, problems, set() if consumed is None else consumed)
-    mask = format_directives.exclusions(text, inherited)[0] if inherited or "format-specs" in text.lower() else None
+    mask = format_directives.exclusions(text, inherited)[0] if inherited or format_directives.mentions(text) else None
     out = []
     for index, (rule, line, msg) in enumerate(problems):
         item = problems.items_to_align.get(index)

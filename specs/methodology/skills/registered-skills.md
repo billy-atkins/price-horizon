@@ -53,8 +53,13 @@ A Skill Registration registers one skill and names the homes of the rules it ser
 
   - **Skill:** ensure-spec-format \
     **The Rules It Serves:**
+      - [`specs/methodology/diagrams.md § Diagrams`](/specs/methodology/diagrams.md#diagrams)
+      - [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields)
+      - [`specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`](/specs/methodology/skills/registered-skills.md#running-a-registered-skill)
+      - [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference)
       - [`specs/methodology/spec-style/formatting.md § Formatting`](/specs/methodology/spec-style/formatting.md#formatting)
-      - [`specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`](#running-a-registered-skill)
+      - [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines)
+      - [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown)
 
   - **Skill:** design-specs \
     **The Rules It Serves:**

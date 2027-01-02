@@ -485,7 +485,7 @@ class Search:
                 its_lineage, its_key = self._bare(target, its_lineage)
                 if its_lineage is None:
                     continue
-                written = target + " § " + its_lineage + (f" [{its_key}]" if its_key else "")
+                written = target + reading.MARK + its_lineage + (f" [{its_key}]" if its_key else "")
             if target == path and its_lineage == lineage and (its_key or None) == key:
                 how = "refers to it"
             elif target == path and its_lineage == lineage and key and not its_key:
@@ -494,9 +494,9 @@ class Search:
                 how = "refers to it"
             elif target == path and its_lineage == lineage and key is None and its_key:
                 how = f"refers to a part of it, `[{its_key}]`"
-            elif target == path and lineage and its_lineage.startswith(lineage + " § "):
+            elif target == path and lineage and reading.beneath(its_lineage, lineage):
                 how = "refers to a section within it"
-            elif target == path and lineage and its_lineage and lineage.startswith(its_lineage + " § "):
+            elif target == path and lineage and its_lineage and reading.beneath(lineage, its_lineage):
                 how = "refers to a section above it"
             elif target == path and lineage and not its_lineage:
                 how = "refers to its file"
@@ -545,7 +545,7 @@ class Search:
                 lineage, key = self._bare(target, lineage)
                 if lineage is None:
                     continue
-            cited = target + (" § " + lineage if lineage else "") + (f" [{key}]" if key else "")
+            cited = target + (reading.MARK + lineage if lineage else "") + (f" [{key}]" if key else "")
             found.add((cited, host, line))
         places = [f"{self._place(host, line)} cites {reading.code_span(cited)}" for cited, host, line in sorted(found)]
         run = ("every reference the target's files hold, each read to the section, the keyed part or the file it names, as written: a reference to a place that does not stand is listed as written, "
@@ -560,9 +560,9 @@ class Search:
             self._lineages[path] = sorted((r[0] for r in self.db.execute(
                 "select distinct h.lineage from known f join headings h on h.sha=f.sha where f.path=? and h.lineage != ''", (path,))), key=len, reverse=True)
         for lineage in self._lineages[path]:
-            if rest == lineage or (rest.startswith(lineage) and not (rest[len(lineage)].isalnum() or rest[len(lineage):].startswith(" § "))):
-                key = re.match(r" \[([^\]]*)\]", rest[len(lineage):])
-                return lineage, ("; ".join(search_models.squeeze(p) for p in key.group(1).split(";")) if key else None)
+            if rest == lineage or (rest.startswith(lineage) and not (rest[len(lineage)].isalnum() or rest[len(lineage):].startswith(reading.MARK))):
+                key = re.match(r"\s*\[([^\]]*)\]", rest[len(lineage):])
+                return lineage, ((reading.spaced_key(key.group(1)) or "; ".join(search_models.squeeze(p) for p in key.group(1).split(";"))) if key else None)
         return None, None
 
     # -- which lines a Spec of Record address names
@@ -604,9 +604,9 @@ class Search:
                 places.append(search_results.Place(path, lineage, None, h[3], h[4] - 1, self._stands(path, h[3], h[4] - 1)))
                 if lineage and h[5] != h[4]:
                     notes.append(f"{cite} lines {h[3]}-{h[5] - 1}: its whole subtree")
-        segments = lineage.split(" § ") if lineage else []
+        segments = reading.titles(lineage) if lineage else []
         for depth in range(len(segments) - 1, -1, -1):
-            above = " § ".join(segments[:depth])
+            above = reading.MARK.join(segments[:depth])
             h = next((x for x in heads if x[0] == above), None)
             if h is None:
                 continue

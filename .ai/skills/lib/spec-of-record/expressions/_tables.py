@@ -1,5 +1,6 @@
 """Tables for expressions."""
 
+import reading
 import feel
 import modeling
 import source_text
@@ -76,12 +77,12 @@ def function_table_findings(text):
 def library_table_findings(text):
 
     home = "Expressions § FEEL § The Canon's Functions"
-    prefix = home + " § "
+    prefix = home + reading.MARK
     spans = source_text.sections(text)
     columns = ["Function", "Takes", "Gives", "Values", "Does", "Body"]
     rows, out = [], []
     for owner in spans:
-        if owner.startswith(prefix) and " § " not in owner[len(prefix):]:
+        if owner.startswith(prefix) and not reading.nested(owner[len(prefix):]):
             group, problems = declared_tables(text, owner, columns, ["Function"])
             rows.extend(group)
             out.extend(problems)

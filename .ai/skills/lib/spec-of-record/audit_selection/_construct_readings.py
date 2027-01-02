@@ -134,7 +134,7 @@ class ConstructReadings:
             if line.startswith("**Implements:**"):
                 interfaces = True
             elif line.startswith("**Extends:**") or (interfaces and line.startswith("  - ")):
-                inherited = re.findall(r"`(§ Constructs § [^`]+)`", line)
+                inherited = [reading.spaced_address(m) or m for m in re.findall(r"`\s*(§\s*Constructs\s*§[^`]+?)\s*`", line)]
                 if len(inherited) != 1 or not self.texts.place(path + " " + inherited[0], "rule")[1]:
                     raise ValueError("Missing base of " + name)
                 yield path + " " + inherited[0]

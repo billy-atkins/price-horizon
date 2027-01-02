@@ -97,7 +97,8 @@ def test_list_body_remains_separate_from_location_through_format_and_update(caps
     proposed = capsys.readouterr().out
     assert write(*ADD[:-1], body) == 0
     assert todos.load().decode() == proposed
-    assert format_selection.main(["--fix-format", "--files", todos.PATH.as_posix()]) == 0
+    # the list is a working file, its own script's to write, so the formatter refuses it and changes nothing
+    assert format_selection.main(["--fix-format", "--files", todos.PATH.as_posix()]) == 2
     assert todos.load().decode() == proposed
     assert write("--update-follow-up", "tides", "--status", "in-progress") == 0
     assert todos.load().decode() == proposed.replace("not-started", "in-progress")

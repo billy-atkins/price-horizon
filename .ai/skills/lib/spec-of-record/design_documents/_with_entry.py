@@ -45,7 +45,9 @@ def with_entry(text, kind, fields, read_version=None):
         after = design_evidence.SECTIONS[design_evidence.SECTIONS.index(design_evidence.LOG) + 1:]
         m = next((m for m in (design_evidence.part_span(text, s) for s in after) if m), None)
         start = m[0] if m else len(text.rstrip("\n")) + 1
-        return text[:start] + "## %s\n\n**Records:**\n%s\n\n" % (design_evidence.LOG, block) + text[start:], block
+        # one blank line stands above the heading, as the canon's blank lines have a heading stand
+        above = text[:start].rstrip("\n")
+        return (above + "\n\n" if above else "") + "## %s\n\n**Records:**\n%s\n\n" % (design_evidence.LOG, block) + text[start:], block
     m = design_evidence.part_span(text, design_evidence.LOG)
     end = m[1] + len(body)
     return text[:m[1]] + body.rstrip("\n") + "\n\n" + block + "\n" + ("\n" if end < len(text) else "") + text[end:], block

@@ -1,5 +1,6 @@
 """Report keys for design documents."""
 
+import reading
 from . import _application_research_chosen as design_application_research_chosen
 from . import _canon_table_error as design_canon_table_error
 from . import _changes as design_changes_module
@@ -120,7 +121,7 @@ def declared_design_changes(design_text):
     """File and directory scope available from the design without a commit: the paths its steps' What names, and the
     places its direct-edit and user-edit entries log."""
     paths = set(design_changes_module.step_places(design_text))
-    paths |= {place.split(" § ")[0].strip().strip("`") for kind, _, f in design_over_applied.log_entries(design_text)
+    paths |= {reading.titles(place)[0].strip().strip("`") for kind, _, f in design_over_applied.log_entries(design_text)
               if kind in ("direct-edit", "user-edit") for place in f.get("Places", "").split(";") if place.strip()}
     return {p.rstrip("/") for p in paths if p}
 

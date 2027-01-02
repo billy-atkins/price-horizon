@@ -1,6 +1,6 @@
 """Project scope, stack classification and annotations."""
 
-from ._annotations import annotation_lines, annotations, check_annotations, rule_of
+from ._annotations import annotation_lines, annotations, check_annotations, provide_units, rule_of
 from ._classification import ALIASES, CODE, IGNORED, TEST_DEFINITIONS, WHY, canonical, require, variant
 from ._registry import (
     declared_library, library_at, REGISTRATIONS, REGISTRY, REGISTRY_RULE, registry, section_records,

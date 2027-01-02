@@ -8,6 +8,17 @@ from . import _classification
 from . import _stack as code_stack
 
 
+# The language of a file's suffix and the reader of a file's units, given by the package holding the code parsers.
+# That package stands above this one, so it hands its reader down and this one imports nothing from it.
+_units = None
+
+
+def provide_units(languages, read):
+    """Take the parsers' map of a suffix to its language and their reader of a file's units."""
+    global _units
+    _units = (languages, read)
+
+
 def annotation_lines(text, path, tag=None, *, parsed=None):
     """Apply search's comment boundaries to candidates, keeping the no-grammar fallback."""
     candidates = reading.annotation_candidates(text, path, tag)
@@ -18,9 +29,11 @@ def annotation_lines(text, path, tag=None, *, parsed=None):
     for n, line in candidates:
         if parsed is None:
             # Load code parsers only for files containing a candidate annotation.
-            import search
-            language = search.LANGUAGES.get(suffix) or _classification.variant(path)
-            parsed = search.read_units(text, Path(path).stem, language) if language else ((), (), "", None)
+            if _units is None:
+                raise RuntimeError("no code parsers were provided: import the search package before reading a code file's annotations")
+            languages, read = _units
+            language = languages.get(suffix) or _classification.variant(path)
+            parsed = read(text, Path(path).stem, language) if language else ((), (), "", None)
         comments = parsed[3]
         if comments is None or n in comments:
             yield n, line
@@ -61,7 +74,8 @@ def check_annotations(root):
                 run = [(n, m.group(1))] if m else []
             if not m:
                 continue
-            path, _, target = (s.strip() for s in m.group(1).partition(" § "))
+            # an annotation off only in its spacing names the place its text in the canon's spacing names
+            path, _, target = reading.parted(reading.spaced_address(m.group(1)) or m.group(1))
             if not path.startswith(code_stack.SPECS) or not path.endswith(".md"):
                 found.append((rel, n, "cites no product or technical spec: " + m.group(1)))
                 continue

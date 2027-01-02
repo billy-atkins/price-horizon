@@ -1,5 +1,6 @@
 """Markdown parts for search."""
 
+import reading
 import project_files
 import source_text
 import constructs
@@ -55,7 +56,8 @@ def find_part(rows, key, parts=None):
     """-> (first line, last line) of the keyed part a key names within a section's lines, [(line, text)]: a record, by
     its identifying fields, or a table's row, by the columns its key names. Match each value as written with
     reference links set aside. Return None where the key names no part."""
-    pairs = [tuple(search_models.squeeze(x) for x in p.split(":", 1)) for p in key.split("; ") if ":" in p]
+    key = reading.spaced_key(key) or key
+    pairs = [tuple(search_models.squeeze(x) for x in p.split(":", 1)) for p in reading.pairs(key) if ":" in p]
     if not pairs:
         return None
     if rows and rows[0][1] == "## Test Fixtures":

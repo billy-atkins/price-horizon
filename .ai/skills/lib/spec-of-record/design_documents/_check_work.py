@@ -7,6 +7,7 @@ import search
 import project_files
 import source_text
 import spec_format
+import format_forms
 import spec_text
 import collections
 import sys
@@ -19,17 +20,35 @@ def formatting_findings(root, changes):
     rule = "spec-style/formatting.md § Formatting"
     for path in sorted(changes):
         file = root / path
+        if source_text.CODE in tree.scopes_of(path) and file.is_file() and not file.is_symlink():
+            yield from app_spec_spacing(path, file)
+            continue
         if (source_text.SPECS not in tree.scopes_of(path) or not file.is_file() or file.is_symlink()
                 or source_text.durable_kind(path) != source_text.OPERATIVE):
             continue
-        result = spec_format.preview(file.read_bytes(), path.lower().endswith(".md"))
-        for line, message in result.issues:
-            yield rule, path, line, message
         seen = set()
-        for line, name in result.edits:
-            if name not in seen:
-                yield rule, path, line, f"formatting correction required: {name}"
+        for line, name, message in spec_format.findings(file.read_bytes(), path.lower().endswith(".md")):
+            # each place left is reported, and each rule a correction is due by once, at its first line
+            if name is None or name not in seen:
+                yield rule, path, line, message
                 seen.add(name)
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+def app_spec_spacing(path, file):
+    """Each app-spec annotation of a changed code file whose only fault is its spacing, with the line as the canon
+    spaces it, for the builder to write as the code is worked on. An annotation with any other fault is the code
+    checks' to report, and stops the work as the canon has it stop."""
+    try:
+        lines = file.read_bytes().decode("utf-8").replace("\r\n", "\n").split("\n")
+    except UnicodeDecodeError:
+        return
+    out = spec_format.Preview(b"")
+    spaced = list(lines)
+    format_forms.annotations(spaced, ("app",), out, path)
+    for line, _ in sorted(set(out.edits)):
+        yield ("sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code", path, line,
+               "an app-spec annotation out of the canon's spacing, a correction that does not stop the work: write " + spaced[line - 1].strip())
 
 
 def check_work(value):

@@ -26,10 +26,10 @@ def definition_findings(text, sections):
     interface after Construct. -> [(rule, line, message)]"""
     lines, out, defs, order = text.split("\n"), [], {}, {}
     stands = reading.lines(text)  # where each line stands, the one reading's
-    cite = re.compile(r"^`§ Constructs § ([^`§]+)`$")
+    cite = re.compile(r"^`\s*§\s*Constructs\s*§\s*([^`§]+?)\s*`$")
     members = {m for ms in constructs_declarations.MEMBERS.values() for m in ms}
     for lineage, (h, end) in sorted(sections.items(), key=lambda x: x[1][0]):
-        parts = lineage.split(" § ")
+        parts = reading.titles(lineage)
         if len(parts) != 2 or parts[0] != "Constructs":
             continue
         order[parts[1]] = h
@@ -285,7 +285,7 @@ def drafted_copy(drafted, conventions=None):
         for lineage, d in drafted.items():
             if d.get("fields"):
                 constructs_declarations.FIELD_TABLES[lineage] = tuple(d["fields"])
-            name = lineage.split(" § ")[-1]
+            name = reading.leaf(lineage)
             for k, cols in enumerate(d.get("columns") or []):
                 if name in constructs_fields.FORMS and k < len(constructs_fields.FORMS[name]) and constructs_fields.FORMS[name][k] is not None:
                     cols = cols[1:] if cols[:1] == ["Name"] and k in constructs_fields.NAMEABLE.get(name, set()) else cols

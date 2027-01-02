@@ -48,6 +48,7 @@ CITED = re.compile(r"^(?:(" + PATH + r") )?§ (.+)$")
 WHOLE = re.compile(r"^" + PATH + r"$")
 BARE = re.compile(r"(?<![\w./-])(" + PATH + r"\.[A-Za-z]+) § ")
 KEYED = re.compile(r"^(.*?)\s+\[(.*)\]$", re.S)
+COMMENT_LINE = re.compile(r"^<!--(?:(?!-->).)*-->$")
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 COMMENT = r"^\s*(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))\s*"
 
@@ -56,7 +57,8 @@ class AnnotationForm:
     """Keep a line comment's entire address. Only a block's own delimiter closes it."""
 
     def __init__(self, tag):
-        self.pattern = re.compile(COMMENT + tag + r": (\S.*?)\s*$")
+        # the spacing about the colon is the formatter's to correct, so every reader takes an annotation however it is spaced
+        self.pattern = re.compile(COMMENT + tag + r"\s*:\s*(\S.*?)\s*$")
 
     def match(self, line):
         stripped = line.strip()
@@ -187,6 +189,16 @@ def starts(line):
     return FENCED if opens_fence(content) else None
 
 
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
+def opens_block(line):
+    """-> whether a line read alone would open something other than a paragraph's text: a list item, a heading, a
+    fenced block, a table, a thematic break, a quote, an underline or a raw HTML block. Such a line stays a
+    paragraph's own text only where its indentation keeps it one, so no script moves it."""
+    content = line.expandtabs(4).strip()
+    return bool(content) and bool(starts(content) or LIST_MARKER.match(content) or THEMATIC.match(content)
+                                  or UNDERLINE.match(content) or content[0] in "><")
+
+
 def dedented(line, dedent):
     """-> a line of a block with the block's indentation taken off it, a line indented less brought to the margin."""
     return line[dedent:] if line[:dedent].strip() == "" else line.lstrip(" ")
@@ -247,7 +259,8 @@ def _read(text):
             out.append(Line(i + 1, original, INDENTED, False, indent, holder))
             continue
         continuing_code = False
-        if rel >= 4 and not textual:
+        # a comment written whole on one line ends there, so a line indented beneath it continues no paragraph
+        if rel >= 4 and (not textual or COMMENT_LINE.match(prev.text.strip())):
             out.append(Line(i + 1, original, INDENTED, True, indent, holder))
             continuing_code = True
             prev = out[-1]
@@ -421,7 +434,8 @@ def keyed_part(selector):
 def parse_citation(written):
     """-> the Citation of one Spec of Record address written alone, its heading whitespace squeezed and its selector preserved, or None.
     A whole-file address names a path holding a folder and gives no heading path."""
-    raw = written.strip()
+    # an address differing from the canon's form in its spacing alone names the place the canon's form names
+    raw = spaced_address(written) or written.strip()
     keyed = KEYED.fullmatch(raw)
     text = squeeze(keyed[1] if keyed else raw)
     m = CITED.match(text)
@@ -432,6 +446,96 @@ def parse_citation(written):
     if not keyed and WHOLE.match(text) and "/" in text:
         return Citation(text.rstrip("/"), (), None, text)
     return None
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+def spaced_key(selector):
+    """-> a keyed part in the canon's spacing, each key and its value parted by a colon and one space and each pair
+    from the next by a semicolon and one space, a value's own white space kept, or None where a pair holds no key or no
+    value. Every reader comparing
+    two keyed parts compares what this gives."""
+    pairs = []
+    for item in selector.split(";"):
+        name, colon, value = item.partition(":")
+        if not colon or not name.strip() or not value.strip():
+            return None
+        # a value is matched as written, so the white space within it is its own and only its ends are trimmed
+        pairs.append(".".join(squeeze(k) for k in name.split(".")) + ": " + value.strip())
+    return "; ".join(pairs)
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+def spaced_address(written):
+    """-> a Spec of Record address in the canon's spacing, or None where the text is no address or holds a fault other
+    than its spacing: its file, one space on each side of a section mark, each heading's white space squeezed, and
+    its keyed part as `spaced_key` gives it. The place the address names is the place the text as written names."""
+    raw = written.strip()
+    keyed = re.fullmatch(r"(.*?)\s*\[([^\[\]]*)\]", raw, re.S) if raw.endswith("]") else None
+    body = keyed[1] if keyed else raw
+    if "§" not in body or "[" in body or "]" in body:
+        return None
+    head, *titles = [squeeze(part) for part in body.split("§")]
+    if (head and not WHOLE.match(head)) or not all(titles):
+        return None
+    out = (head + " " if head else "") + "§ " + " § ".join(titles)
+    if not keyed:
+        return out
+    part = spaced_key(keyed[2])
+    return None if part is None else f"{out} [{part}]"
+
+MARK = " § "  # the section mark as an address in the canon's spacing carries it
+NAMED = re.compile(r"\[\s*Name\s*:\s*([^\]]+?)\s*\]")  # a keyed part naming one record by its Name
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+def titles(address):
+    """-> the parts a section mark separates in an address or a lineage, each without the white space around it, so
+    a reader splitting one takes the same parts however the mark is spaced."""
+    return [part.strip() for part in address.split("§")]
+
+
+def leaf(address):
+    """-> the last heading an address or a lineage names."""
+    return titles(address)[-1]
+
+
+def file_of(address):
+    """-> the file an address names, without its headings and without a keyed part."""
+    return re.split(r"\s+\[", titles(address)[0], maxsplit=1)[0]
+
+
+def parted(address):
+    """-> (what stands before an address's first section mark, the mark or "", what follows it)."""
+    head, mark, rest = address.partition("§")
+    return (head.strip(), MARK, rest.strip()) if mark else (address, "", "")
+
+
+def parted_last(address):
+    """-> (what stands before an address's last section mark, the mark or "", what follows it)."""
+    head, mark, rest = address.rpartition("§")
+    return (head.strip(), MARK, rest.strip()) if mark else ("", "", address)
+
+
+def nested(address):
+    """-> whether an address or a lineage holds a section mark with a part before it, so a reference opening with
+    the mark, to a section of its own file, holds none."""
+    return re.search(r"\S\s*§", address) is not None
+
+
+def beneath(lineage, parent):
+    """-> whether a lineage names a section under a parent's."""
+    return lineage.startswith(parent + MARK)
+
+
+def pairs(selector):
+    """-> a keyed part's pairs, each without the white space around it."""
+    return [pair.strip() for pair in selector.split(";")]
+
+
+def keyed_reference(heading, key="Name"):
+    """-> a pattern matching a reference to a record of a section by one key, its value the first group, however
+    the reference is spaced."""
+    return re.compile(r"§\s*%s\s*\[\s*%s\s*:\s*([^\]]+?)\s*\]" % (re.escape(heading).replace(r"\ ", r"\s+"), key))
 
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference

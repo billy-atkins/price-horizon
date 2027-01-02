@@ -19,7 +19,7 @@ from ._declarations import (
 )
 from ._diagrams import diagram_findings, direction, layer_of, mapping_rule_findings
 from ._scope import (
-    Scope, block_field_findings, bold_span_findings, diagram_source_findings, heading_findings,
+    Scope, block_field_findings, bold_span_findings, formatting_findings, diagram_source_findings, heading_findings,
     italic_opening_findings, literal_text_findings, loose_section_findings, mermaid_flowchart_findings,
     numbered_findings, scenario_findings, working_file_named_findings,
 )

@@ -511,3 +511,756 @@
       More text here.
       -->
       ```
+
+  - **Fixture:** fenced-value-moves-before \
+    **Holds:** a record out of its place whose field holds a fenced value \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+      - **Name:** Kingston \
+        **Draft:**
+
+          ~~~text
+          harbour
+          ~~~
+
+      - **Name:** Leeds
+      ```
+
+  - **Fixture:** fenced-value-moves-after \
+    **Holds:** fenced-value-moves-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Name:** Kingston \
+          **Draft:**
+
+            ~~~text
+            harbour
+            ~~~
+
+        - **Name:** Leeds
+      ```
+
+  - **Fixture:** item-fence-moves-before \
+    **Holds:** a field's list out of its place whose first item holds a fenced block \
+    **Snippet:**
+
+      ```markdown
+      **Steps:**
+      - run this:
+
+        ~~~text
+        make
+        ~~~
+
+      - then that
+      ```
+
+  - **Fixture:** item-fence-moves-after \
+    **Holds:** item-fence-moves-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Steps:**
+        - run this:
+
+          ~~~text
+          make
+          ~~~
+
+        - then that
+      ```
+
+  - **Fixture:** short-line-before \
+    **Holds:** a line of a list item's paragraph standing short of the item's text \
+    **Snippet:**
+
+      ```markdown
+      - Kingston has a harbour
+       and a market
+      - Leeds
+      ```
+
+  - **Fixture:** short-line-after \
+    **Holds:** short-line-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      - Kingston has a harbour
+        and a market
+      - Leeds
+      ```
+
+  - **Fixture:** short-nested-line-before \
+    **Holds:** lines standing short of a nested item's text \
+    **Snippet:**
+
+      ```markdown
+      - Kingston
+        - Dock road
+         runs north
+      - Leeds
+      ```
+
+  - **Fixture:** short-nested-line-after \
+    **Holds:** short-nested-line-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      - Kingston
+        - Dock road
+          runs north
+      - Leeds
+      ```
+
+  - **Fixture:** record-field-short-before \
+    **Holds:** a record's field one column short of the record's text \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Name:** Ann \
+         **Age:** 8
+      ```
+
+  - **Fixture:** record-field-short-after \
+    **Holds:** record-field-short-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Name:** Ann \
+          **Age:** 8
+      ```
+
+  - **Fixture:** record-field-over-before \
+    **Holds:** a record's field one column beyond the record's text \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Name:** Ann \
+           **Age:** 8
+      ```
+
+  - **Fixture:** record-field-over-after \
+    **Holds:** record-field-over-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Name:** Ann \
+          **Age:** 8
+      ```
+
+  - **Fixture:** star-markers-before \
+    **Holds:** bulleted items opened with an asterisk and a plus sign \
+    **Snippet:**
+
+      ```markdown
+      * Kingston
+      * Leeds
+        + Dock
+        + Quay
+      ```
+
+  - **Fixture:** star-markers-after \
+    **Holds:** star-markers-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      - Kingston
+      - Leeds
+        - Dock
+        - Quay
+      ```
+
+  - **Fixture:** star-record-before \
+    **Holds:** a record opened with an asterisk \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        * **Name:** Ann \
+          **Age:** 8
+      ```
+
+  - **Fixture:** star-record-after \
+    **Holds:** star-record-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Name:** Ann \
+          **Age:** 8
+      ```
+
+  - **Fixture:** wide-marker-before \
+    **Holds:** bulleted items with three spaces after the marker, one holding a paragraph line and a fenced block \
+    **Snippet:**
+
+      ```markdown
+      -   Kingston
+          has a harbour
+
+          ~~~text
+          dock
+          ~~~
+
+      -   Leeds
+      ```
+
+  - **Fixture:** wide-marker-after \
+    **Holds:** wide-marker-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      - Kingston
+        has a harbour
+
+        ~~~text
+        dock
+        ~~~
+
+      - Leeds
+      ```
+
+  - **Fixture:** numbered-wide-before \
+    **Holds:** numbered items with two spaces after the mark \
+    **Snippet:**
+
+      ```markdown
+      1.  Weigh the flour
+          by hand
+      2.  Mix
+      ```
+
+  - **Fixture:** numbered-wide-after \
+    **Holds:** numbered-wide-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      1. Weigh the flour
+         by hand
+      2. Mix
+      ```
+
+  - **Fixture:** numbered-nested-wide-before \
+    **Holds:** numbered items holding bulleted items, each with a wide gap after its marker \
+    **Snippet:**
+
+      ```markdown
+      1.   Weigh
+           -   flour
+           -   salt
+      2.   Mix
+      ```
+
+  - **Fixture:** numbered-nested-wide-after \
+    **Holds:** numbered-nested-wide-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      1. Weigh
+         - flour
+         - salt
+      2. Mix
+      ```
+
+  - **Fixture:** numbered-nested-deep-before \
+    **Holds:** numbered items written with a parenthesis nested in numbered items, each with a wide gap \
+    **Snippet:**
+
+      ```markdown
+      1)  Weigh
+          1)  flour
+              a second line
+          2)  salt
+      2)  Mix
+      ```
+
+  - **Fixture:** numbered-nested-deep-after \
+    **Holds:** numbered-nested-deep-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      1) Weigh
+         1) flour
+            a second line
+         2) salt
+      2) Mix
+      ```
+
+  - **Fixture:** numbered-in-bullets-wide-before \
+    **Holds:** a numbered list with wide gaps beneath a bulleted item opened with an asterisk \
+    **Snippet:**
+
+      ```markdown
+      * Bread
+        1.  Weigh
+        2.  Mix
+            well
+      * Cake
+      ```
+
+  - **Fixture:** numbered-in-bullets-wide-after \
+    **Holds:** numbered-in-bullets-wide-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      - Bread
+        1. Weigh
+        2. Mix
+           well
+      - Cake
+      ```
+
+  - **Fixture:** key-gap-before \
+    **Holds:** fields with more than one space after the key \
+    **Snippet:**
+
+      ```markdown
+      **Name:**   Ann \
+      **Age:**  8
+      ```
+
+  - **Fixture:** key-gap-after \
+    **Holds:** key-gap-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Name:** Ann \
+      **Age:** 8
+      ```
+
+  - **Fixture:** fenced-value-one-out-before \
+    **Holds:** a field's fenced value one column beyond its place \
+    **Snippet:**
+
+      ```markdown
+      **Draft:**
+
+         ~~~text
+         harbour
+         ~~~
+      ```
+
+  - **Fixture:** fenced-value-one-out-after \
+    **Holds:** fenced-value-one-out-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Draft:**
+
+        ~~~text
+        harbour
+        ~~~
+      ```
+
+  - **Fixture:** sources-order-before \
+    **Holds:** a Sources list out of order \
+    **Snippet:**
+
+      ```markdown
+      **Sources:**
+        - `specs/methodology/loaves.md § Proving`
+        - `specs/methodology/cakes.md § Frosting`
+      ```
+
+  - **Fixture:** sources-order-after \
+    **Holds:** sources-order-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Sources:**
+        - `specs/methodology/cakes.md § Frosting`
+        - `specs/methodology/loaves.md § Proving`
+      ```
+
+  - **Fixture:** curly-prose-before \
+    **Holds:** curly marks in prose and one in a code span \
+    **Snippet:**
+
+      ```markdown
+      It’s a “good” loaf, and `it’s` stays in code.
+      ```
+
+  - **Fixture:** curly-prose-after \
+    **Holds:** curly-prose-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      It's a "good" loaf, and `it’s` stays in code.
+      ```
+
+  - **Fixture:** address-spacing-before \
+    **Holds:** a Spec of Record address with its section marks and its keyed part out of spacing \
+    **Snippet:**
+
+      ```markdown
+      See `specs/methodology/cakes.md §Frosting  §  Piping [Name:rose;Size :  small]`.
+      ```
+
+  - **Fixture:** address-spacing-after \
+    **Holds:** address-spacing-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      See `specs/methodology/cakes.md § Frosting § Piping [Name: rose; Size: small]`.
+      ```
+
+  - **Fixture:** directive-spacing-before \
+    **Holds:** a formatting directive out of spacing above an item opened with an asterisk \
+    **Snippet:**
+
+      ```markdown
+      <!--@format-specs-disable-next:tabs-->
+      * Kingston
+      ```
+
+  - **Fixture:** directive-spacing-after \
+    **Holds:** directive-spacing-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      <!-- @format-specs-disable-next: tabs -->
+      - Kingston
+      ```
+
+  - **Fixture:** kept-numbered-paren \
+    **Holds:** numbered items written with a parenthesis, nested \
+    **Snippet:**
+
+      ```markdown
+      1) Weigh
+      2) Mix
+         1) fold
+         2) rest
+      ```
+
+  - **Fixture:** kept-numbered-mixed \
+    **Holds:** numbered and bulleted items nested four deep with both marks \
+    **Snippet:**
+
+      ```markdown
+      1. Weigh
+         - flour
+         - salt
+           1. fine
+           2. coarse
+      2. Mix
+         1) fold
+         2) rest
+      ```
+
+  - **Fixture:** kept-numbered-ten \
+    **Holds:** a numbered list passing ten, its last item holding a second line \
+    **Snippet:**
+
+      ```markdown
+      9. Prove
+      10. Bake
+          until brown
+      ```
+
+  - **Fixture:** kept-numbered-from-three \
+    **Holds:** a numbered list opening at three \
+    **Snippet:**
+
+      ```markdown
+      3. Prove
+      4. Bake
+      ```
+
+  - **Fixture:** kept-numbered-in-bullets \
+    **Holds:** numbered lists beneath bulleted items \
+    **Snippet:**
+
+      ```markdown
+      - Bread
+        1. Weigh
+        2. Mix
+      - Cake
+        1. Cream
+      ```
+
+  - **Fixture:** kept-algorithm-steps \
+    **Holds:** an Algorithm's numbered steps in a table, a cell holding an asterisk and a plus sign \
+    **Snippet:**
+
+      ```markdown
+      The steps run in order.
+
+      | Step | Action |
+      |---|---|
+      | 1 | Weigh the flour |
+      | 2 | Add * and + by hand |
+      | 3 | Return to step 1 |
+      ```
+
+  - **Fixture:** kept-gherkin \
+    **Holds:** a Gherkin scenario in a fenced block, its steps opened with an asterisk, a wide gap and a number \
+    **Snippet:**
+
+      ```markdown
+      ~~~gherkin
+      Scenario: A loaf is baked
+        Given an oven
+        * a tin
+        *   a tray
+         and a cloth
+        1.  a numbered line
+      ~~~
+      ```
+
+  - **Fixture:** kept-numbered-year \
+    **Holds:** a line opening with a year and a full stop \
+    **Snippet:**
+
+      ```markdown
+      2024. was a good year for loaves.
+      ```
+
+  - **Fixture:** kept-html-block \
+    **Holds:** a raw HTML block holding lines written as list items out of form \
+    **Snippet:**
+
+      ```markdown
+      Before.
+
+      <details>
+      <summary>More</summary>
+      * Kingston
+       *   Leeds
+      </details>
+
+      After.
+      ```
+
+  - **Fixture:** kept-display-math \
+    **Holds:** display math holding a blank line and a line written as a list item \
+    **Snippet:**
+
+      ```markdown
+      Before.
+
+      $$
+      a
+
+      *   b
+      $$
+
+      After.
+      ```
+
+  - **Fixture:** kept-faulty-address \
+    **Holds:** addresses with a fault other than spacing \
+    **Snippet:**
+
+      ```markdown
+      See `specs/methodology/cakes.md § Frosting [Name]` and `two words.md §Frosting`.
+      ```
+
+  - **Fixture:** left-adjacent-lists \
+    **Holds:** two lists standing together that a shared marker would join \
+    **Snippet:**
+
+      ```markdown
+      - Kingston
+      * Leeds
+      ```
+
+  - **Fixture:** left-curly-cell \
+    **Holds:** a curly mark in a table's cell \
+    **Snippet:**
+
+      ```markdown
+      | Town | Note |
+      |---|---|
+      | Leeds | it’s north |
+      ```
+
+  - **Fixture:** left-numbered-from-two \
+    **Holds:** a numbered list opening at two beneath a paragraph and a blank line \
+    **Snippet:**
+
+      ```markdown
+      Proving takes an hour.
+
+      2. Bake
+      3. Cool
+      ```
+
+  - **Fixture:** left-empty-item \
+    **Holds:** an empty list item beneath a paragraph and a blank line \
+    **Snippet:**
+
+      ```markdown
+      Proving takes an hour.
+
+      -
+      - Cool
+      ```
+
+  - **Fixture:** left-misspelled-directive \
+    **Holds:** a formatting directive with its tag misspelled \
+    **Snippet:**
+
+      ```markdown
+      <!-- @fromat-specs-disable-next: tabs -->
+      * Kingston
+      ```
+
+  - **Fixture:** left-unknown-rule-directive \
+    **Holds:** a formatting directive naming a rule the formatter does not have \
+    **Snippet:**
+
+      ```markdown
+      <!-- @format-specs-disable-next: commas -->
+      * Kingston
+      ```
+
+  - **Fixture:** left-quoted-short-line \
+    **Holds:** a quote's line standing short of a list item's text \
+    **Snippet:**
+
+      ```markdown
+      - Kingston
+       >a quoted line
+      ```
+
+  - **Fixture:** confined-doubt \
+    **Holds:** one section whose correction cannot be told to keep its reading and another with an item to correct \
+    **Snippet:**
+
+      ```markdown
+      # Towns
+
+      * Kingston
+
+      # Notes
+
+      - a
+            **C:** D
+        **E:** f
+      ```
+
+  - **Fixture:** confined-doubt-after \
+    **Holds:** confined-doubt once its first section is corrected \
+    **Snippet:**
+
+      ```markdown
+      # Towns
+
+      - Kingston
+
+      # Notes
+
+      - a
+            **C:** D
+        **E:** f
+      ```
+
+  - **Fixture:** three-lines \
+    **Holds:** three lines of prose in one paragraph \
+    **Snippet:**
+
+      ```markdown
+      Kingston
+      Leeds
+      York
+      ```
+
+  - **Fixture:** canon-annotations-before \
+    **Holds:** canon-spec annotations out of spacing, one with a fault beyond spacing, an app-spec annotation and one inside a string \
+    **Snippet:**
+
+      ```python
+      example = """
+      #@canon-spec:specs/methodology/cakes.md §Frosting
+      """
+      #@canon-spec:specs/methodology/cakes.md §Frosting [Name:rose]
+      #   @canon-spec :  specs/methodology/loaves.md  §  Proving
+      # @canon-spec: specs/methodology/cakes.md § Frosting [Name]
+      #@app-spec:specs/application/product/bird.md §Heron
+      def bake():
+          pass
+      ```
+
+  - **Fixture:** canon-annotations-after \
+    **Holds:** canon-annotations-before once its canon-spec annotations are spaced \
+    **Snippet:**
+
+      ```python
+      example = """
+      #@canon-spec:specs/methodology/cakes.md §Frosting
+      """
+      # @canon-spec: specs/methodology/cakes.md § Frosting [Name: rose]
+      # @canon-spec: specs/methodology/loaves.md § Proving
+      # @canon-spec: specs/methodology/cakes.md § Frosting [Name]
+      #@app-spec:specs/application/product/bird.md §Heron
+      def bake():
+          pass
+      ```
+
+  - **Fixture:** address-spellings \
+    **Holds:** one Spec of Record address in the canon's spacing, then the same address in four other spacings \
+    **Snippet:**
+
+      ```text
+      specs/methodology/cakes.md § Frosting § Piping [Name: rose; Size: small]
+      specs/methodology/cakes.md §Frosting§Piping [Name:rose;Size:small]
+      specs/methodology/cakes.md  §  Frosting  §  Piping  [ Name : rose ; Size : small ]
+      specs/methodology/cakes.md § Frosting §Piping[Name: rose;Size: small]
+      specs/methodology/cakes.md §Frosting § Piping [Name:  rose;  Size:  small]
+      ```
+
+  - **Fixture:** annotation-spellings \
+    **Holds:** one canon-spec annotation in the canon's spacing, then the same annotation in three other spacings \
+    **Snippet:**
+
+      ```text
+      # @canon-spec: specs/methodology/cakes.md § Frosting
+      #@canon-spec:specs/methodology/cakes.md §Frosting
+      #   @canon-spec :  specs/methodology/cakes.md  §  Frosting
+      ## @canon-spec:specs/methodology/cakes.md § Frosting
+      ```
+
+  - **Fixture:** log-less-design \
+    **Holds:** a design document's last section ending on its final line, with no log \
+    **Snippet:**
+
+      ```markdown
+      # Design: sample
+
+      ## Out of Scope
+
+      Nothing.
+      ```
+
+  - **Fixture:** kept-quoted-continuation \
+    **Holds:** a list item whose later lines, four spaces beyond its text, quote a list item and a heading \
+    **Snippet:**
+
+      ```markdown
+      - quoted:
+            - a list
+            # a heading
+      - next
+      ```
+
+  - **Fixture:** report-item-message \
+    **Holds:** a finding's message holding a plain second line, a quoted list item, a quoted heading and, after a blank line, an indented line \
+    **Snippet:**
+
+      ```text
+      The check found this:
+      in one file
+      - a quoted item
+      # a quoted heading
+
+          kept as code
+      ```

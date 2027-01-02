@@ -177,13 +177,13 @@ def diagram_reading_units(root, sources):
                     units.add(f"{path}:{block.opens}")
                 continue
             start, end, title = owner
-            diagram = path + " § " + title
+            diagram = path + reading.MARK + title
             captions = next((idx for idx in range(block.closes, min(end, len(lines)))
                              if lines[idx].startswith("**Caption:**")), None) if block.closed else None
             fields = record_types.read_block(lines, captions, 0, min(end, len(lines)))[0] if captions is not None else []
             source_field = next((f for f in fields if f["key"] == "Sources"), None)
             citations = re.findall(r"`([^`]+)`", str(record_types.value_of(source_field))) if source_field else []
-            if path in sources or any(c.split(" § ")[0] in sources for c in citations):
+            if path in sources or any(reading.titles(c)[0] in sources for c in citations):
                 units.add(diagram)
                 for citation in citations:
                     destination = path + " " + citation if citation.startswith("§") else citation

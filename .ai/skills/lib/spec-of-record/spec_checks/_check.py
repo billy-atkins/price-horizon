@@ -11,7 +11,7 @@ def candidate_groups(root, subjects=None):
 ONE_FILE_CHECKS = (spec_rules.block_field_findings, spec_rules.literal_text_findings, spec_rules.bold_span_findings, spec_rules.italic_opening_findings,
                    spec_rules.numbered_findings, spec_rules.working_file_named_findings, spec_rules.loose_section_findings, spec_rules.heading_findings,
                    spec_rules.scenario_findings, spec_rules.mermaid_flowchart_findings, spec_rules.diagram_source_findings, record_checks.image_findings)
-ACROSS_FILES_CHECKS = (record_checks.blank_line_findings, spec_rules.citation_findings, spec_rules.direction_findings, spec_rules.skill_citation_findings,
+ACROSS_FILES_CHECKS = (record_checks.blank_line_findings, spec_rules.formatting_findings, spec_rules.citation_findings, spec_rules.direction_findings, spec_rules.skill_citation_findings,
                        record_checks.technical_specs_findings, spec_rules.diagram_form_findings, record_checks.environments_findings, record_checks.record_form_findings,
                        record_checks.field_place_findings, record_checks.table_findings, record_checks.mapping_table_findings)
 

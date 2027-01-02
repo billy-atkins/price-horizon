@@ -1,5 +1,6 @@
 """Excludes for spec text."""
 
+import reading
 import source_text
 from pathlib import Path
 import re
@@ -92,8 +93,8 @@ def take_run_turn(folder, named=False, say=print, starter=None, keep=(), project
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 # the comment sign is written by its code, so the line reads as no annotation itself
-ANNOTATION = re.compile(r"\s*\x23\s*@canon-spec: (\S.*?)\s*$")
-CHECK_NAMED = re.compile(r"\[Name: ([^\]]+)\]\s*$")
+ANNOTATION = re.compile(r"\s*\x23+\s*@canon-spec\s*:\s*(\S.*?)\s*$")
+CHECK_NAMED = re.compile(reading.NAMED.pattern + r"\s*$")
 
 
 def test_annotations(text):

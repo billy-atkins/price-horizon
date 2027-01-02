@@ -1,5 +1,6 @@
 """Text units for design documents."""
 
+import reading
 import constructs
 from . import _canon_table_error as design_canon_table_error
 import languages
@@ -18,7 +19,7 @@ def logic_constructs():
     import spec_checks
     home = spec_text.own_files() / "specs/methodology/modeling-constructs.md"
     table = spec_checks.first_table(spec_text.read(home), "Logic Constructs", "Construct", level=3) if home.is_file() else None
-    names = {m.group(1).strip() for cells in (table[1] if table else []) for m in [re.search(r"§ Constructs § ([^`\]]+)", cells[0])] if m}
+    names = {m.group(1).strip() for cells in (table[1] if table else []) for m in [re.search(r"§\s*Constructs\s*§\s*([^`\]]+)", cells[0])] if m}
     if not names:
         raise design_canon_table_error.CanonTableError("specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs holds no table naming the logic constructs")
     return names
@@ -141,4 +142,4 @@ def units_of(root, path, commit=None):
 
 def unit_file(unit):
     """-> the path of the file a unit lies in."""
-    return unit.split(" § ")[0].split("::")[0].split(" [")[0]
+    return reading.titles(unit)[0].split("::")[0].split(" [")[0]

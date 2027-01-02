@@ -304,7 +304,7 @@ def coverage_problems(root, one, rows, records):
     out.extend((TEST_HELD_RULE, message) for message in missing)
     for r in mine:
         out += [(TEST_HELD_RULE, "%s names the action %s, which its script does not state" % (r["test"], a)) for a in r["actions"] if a not in actions]
-        out += [(TEST_HELD_RULE, "%s cites the section %s, which no check unit of its script cites" % (r["test"], c) if " § " in c else
+        out += [(TEST_HELD_RULE, "%s cites the section %s, which no check unit of its script cites" % (r["test"], c) if reading.nested(c) else
                  "%s cites the Script Check %s, which its script does not carry out" % (r["test"], c))
                 for c in r["script_checks"] if c not in checks + sections]
     return out

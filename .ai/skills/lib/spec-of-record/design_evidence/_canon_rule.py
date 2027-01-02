@@ -1,5 +1,6 @@
 """Canon rule for design documents."""
 
+import reading
 from . import _report_fields as design_report_fields
 from . import _search_evidence as design_search_evidence
 from . import _sections as design_sections
@@ -31,7 +32,7 @@ def canon_rule(rule, root=None):
     named by its bare file name resolves to the file of its folder holding the section named. The folder is read from the root given, or from the canon of the files the script's own code stands in."""
     if rule.startswith("specs/"):
         return rule
-    name, sep, rest = rule.partition(" § ")
+    name, sep, rest = reading.parted(rule)
     import spec_text
     base = Path(root) if root is not None else spec_text.own_files()
     folder = base / "specs/methodology" / name[:-3]

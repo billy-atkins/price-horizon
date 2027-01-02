@@ -63,7 +63,7 @@ class Connections:
         self.complete = inventory.get("completeness") == "complete"
         self.by_file = defaultdict(lambda: defaultdict(list))
         for host, first, last, target in inventory.get("edges", ()):
-            path = target.split(" § ")[0].split(" [")[0]
+            path = reading.file_of(target)
             self.by_file[host][path].append((first, last, target))
         self.links = lru_cache(maxsize=None)(self.links)
         self.annotation = lru_cache(maxsize=None)(self.annotation)
@@ -119,7 +119,7 @@ class Connections:
             if not 0 < n <= len(body):
                 return True
             line = body[n-1]
-            if path in line or (host == path and " § " in destination and destination.split(" § ")[-1] in line):
+            if path in line or (host == path and reading.nested(destination) and reading.leaf(destination) in line):
                 return True
             if host != path and PurePosixPath(path).name in line:
                 if not (host.endswith("/index.md") and line.lstrip().startswith("|")):
@@ -139,7 +139,7 @@ def inventory(root):
             match = search.PLACE.fullmatch(str(item))
             if not match or not match["target"]:
                 return {}
-            host = match["cited"].split(" § ")[0].split(" [")[0]
+            host = reading.file_of(match["cited"])
             edges.append((host, int(match["line"] or match["first"]),
                           int(match["line"] or match["last"]), match["target"]))
         return dict(edges=edges, completeness=result.completeness)
@@ -335,7 +335,7 @@ class Families:
             elif mode == "method":
                 selected.update(names[:2])
                 if method == audit_selection.RULE_LIVES and family == "source-attribution":
-                    selected.update(name for name in names[2:] if name.split(" § ")[0].endswith(
+                    selected.update(name for name in names[2:] if reading.titles(name)[0].endswith(
                         ("/one-home-per-fact.md", "/keeping-specs-in-sync.md", "/which-references-are-allowed.md")))
                 elif method != audit_selection.RULE_LIVES or family != "rule-expression":
                     selected.update(names[2:])

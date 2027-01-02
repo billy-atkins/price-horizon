@@ -31,7 +31,7 @@ from spec_rules import (
     abbreviation_findings, canon_named_findings, canon_spec_annotations, canon_spec_findings,
     glossary_findings, EXAMPLE_OPENING, EXAMPLE_REFERENCE, example_citation_findings, example_openings,
     example_pointer_findings, diagram_findings, direction, layer_of, mapping_rule_findings, Scope,
-    block_field_findings, bold_span_findings, diagram_source_findings, heading_findings,
+    block_field_findings, bold_span_findings, diagram_source_findings, formatting_findings, heading_findings,
     italic_opening_findings, literal_text_findings, loose_section_findings, mermaid_flowchart_findings,
     numbered_findings, scenario_findings, working_file_named_findings, AUTHORING_HOME, AUTHORING_SECTION,
     form_template_findings, front_matter_limits, registry_findings, scope_findings, scope_tree_findings,

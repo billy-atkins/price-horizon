@@ -23,7 +23,7 @@ class Place(str):
     first and last line, and whether its words stand apart."""
 
     def __new__(cls, path, lineage, key, first, last, stands="", apart=False):
-        cite = path + (" § " + lineage if lineage else "") + (f" [{key}]" if key else "")
+        cite = path + (reading.MARK + lineage if lineage else "") + (f" [{key}]" if key else "")
         text = (f"{reading.code_span(cite)} " + (f"line {first}" if last in (None, first) else f"lines {first}-{last}") + (f", in a {stands}" if stands else "")
                 + (" words apart" if apart else ""))
         place = super().__new__(cls, text)
@@ -43,7 +43,7 @@ def valid_place(text):
     if match is None:
         return False
     source, single, first, last = match.group("cited", "line", "first", "last")
-    path, *headings = source.split(" § ")
+    path, *headings = reading.titles(source)
     if (not path.strip() or "§" in path or "\\" in path
             or re.match(r"^[a-zA-Z]:/", path) or any(part in ("", ".", "..") for part in path.split("/"))
             or any(not heading.strip() for heading in headings)):

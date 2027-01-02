@@ -75,7 +75,7 @@ def diagram_findings(r, body, text_of, known, lineage, found):
             sh, se = source_text.sections(text_of[path])[target]
             back = False
             own = source_text.strip_fences("\n".join(src[sh + 1:se])).split("\n")
-            if record_types.type_of(target.split(" § ")[-1], path):
+            if record_types.type_of(reading.leaf(target), path):
                 # a record section, or a record, refers to its diagrams in its Diagrams field only
                 k = next((k for k, l in enumerate(own) if record_types.opens_key(l) and record_types.opens_key(l)["key"] == "Diagrams"), None)
                 field = []

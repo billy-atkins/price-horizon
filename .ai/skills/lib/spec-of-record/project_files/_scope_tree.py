@@ -1,5 +1,6 @@
 """Scope tree for spec text."""
 
+import reading
 import modeling
 import project_scope
 import source_text
@@ -39,13 +40,13 @@ class ScopeTree:
 
     def _home_paths(self, home):
         """-> ([path], [excluded path]) a home a Named By item names stands for, or None for a home not read here."""
-        path = home.split(" § ")[0].strip()
+        path = reading.titles(home)[0].strip()
         if path == project_scope.REGISTRY:
             return [".ai/skills/%s/" % n for n in project_scope.registry(self.root)[0]], []
         if path.endswith("technical-stack.md"):
             roots, excluded = project_scope.code_roots(self.root) or ([], [])
             return [r.rstrip("/") + "/" for r in roots], [x.rstrip("/") for x in excluded]
-        if path == project_scope.WORKING_FILES_HOME and home.split(" § ")[-1] == project_scope.WORKING_FILES_SECTION:
+        if path == project_scope.WORKING_FILES_HOME and reading.leaf(home) == project_scope.WORKING_FILES_SECTION:
             return list(project_scope.WORKING_FILE_PATHS), []
         return None
 

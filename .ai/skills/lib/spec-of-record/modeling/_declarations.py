@@ -1,5 +1,7 @@
 """Declarations for constructs."""
 
+import reading
+
 
 RULE = "modeling-constructs.md § Constructs"
 DECLARING = "modeling-constructs.md § Defining Constructs § Declaring a Construct"
@@ -172,7 +174,7 @@ def table_home(title):
 
 def table_rule(title):
     """-> the section holding the table of fields FIELD_TABLES keeps by `title`, as a finding names it."""
-    return table_home(title).rpartition("/")[2] + " § " + title
+    return table_home(title).rpartition("/")[2] + reading.MARK + title
 
 
 def _derive():
@@ -181,10 +183,10 @@ def _derive():
     global MEMBERS, SPECIFIED, OWN_DEFINITION_FIELDS, DEFINITION_FIELDS, FIELD_TABLE, ROOT_FIELDS, OWN_FIELDS, REQUIRED
     global FIELD_RULE, FIELD_VALUES, DEFAULTS
     # the members each interface asks for, its table of members' fields
-    MEMBERS = {t.split(" § ")[-1]: tuple(f for f, _, _, _ in rows) for t, rows in FIELD_TABLES.items()
-               if DEFINITIONS.get(t.split(" § ")[-1], (None,))[0] == "Interface"}
+    MEMBERS = {reading.leaf(t): tuple(f for f, _, _, _ in rows) for t, rows in FIELD_TABLES.items()
+               if DEFINITIONS.get(reading.leaf(t), (None,))[0] == "Interface"}
     # each interface's members with who gives them
-    SPECIFIED = {t.split(" § ")[-1]: dict(zip(MEMBERS[t.split(" § ")[-1]], who)) for t, who in SPECIFIED_BY.items()}
+    SPECIFIED = {reading.leaf(t): dict(zip(MEMBERS[reading.leaf(t)], who)) for t, who in SPECIFIED_BY.items()}
     # a definition's own fields, never an interface's members though a member share a key
     OWN_DEFINITION_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Defining Constructs"])
     # the fields a definition, never an instance, gives: its own, and each member Specified By Definition
@@ -193,7 +195,7 @@ def _derive():
     # each field with the section giving it; and the fields each declared construct's instances declare beyond its
     # Construct field, in order: each member Specified By Instance of the interfaces it implements, in its Implements'
     # order, then its own, a member Specified By Definition Or Instance it leaves to its instances among them
-    FIELD_TABLE = tuple((f, title.split(" § ")[-1], r, d) for title, rows in FIELD_TABLES.items() for f, r, d, _ in rows)
+    FIELD_TABLE = tuple((f, reading.leaf(title), r, d) for title, rows in FIELD_TABLES.items() for f, r, d, _ in rows)
     # every construct's instance may declare the root's fields, after every field its interfaces and its own section give
     ROOT_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Constructs § Construct"])
     OWN_FIELDS = {c: tuple(f for i in DEFINITIONS[c][2] for f, who in SPECIFIED.get(i, {}).items() if who == "Instance" and f != "Construct")

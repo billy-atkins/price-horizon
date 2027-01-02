@@ -121,7 +121,7 @@ def rename_reference(line, field, kind, own, old, new, design):
     def cited(m):
         path = m[1] and m[1].strip().strip("[").lstrip("/")
         return m[0] if path and path.endswith(".md") and not ("/" + design.resolve().as_posix()).endswith("/" + path) else (m[1] or "") + m[2] + new
-    line = re.sub(r"([^\s`(]+\s+)?(§ %s(?: § [^`\[]*)? \[(?:[^`\]]*\.)?Name: )%s(?=\])" % (re.escape(home), re.escape(old)), cited, line)
+    line = re.sub(r"([^\s`(]+\s+)?(§\s*%s(?:\s*§[^`\[]*?)?\s*\[\s*(?:[^`\]]*\.)?Name\s*:\s*)%s(?=\s*\])" % (re.escape(home), re.escape(old)), cited, line)
     if own:
         return re.sub(r"^(\s*- \*\*Name:\*\* `?)%s(?=`?(?: \\)?$)" % re.escape(old), lambda m: m[1] + new, line)
     if kind == "goal" and field in ("Goals", "Goal"):

@@ -7,10 +7,8 @@ import stat
 import subprocess
 import tempfile
 
-import design_evidence
 import format_directives
 import project_files
-import project_scope
 import source_text
 import spec_format
 
@@ -22,20 +20,6 @@ def _relative(root, name):
     return path.relative_to(root).as_posix()
 
 
-def _saved_evidence(root, name):
-    """Recognize both reserved copy folders and copies located by their revision marker."""
-    if not name.casefold().startswith(project_scope.SCRATCH_SPACE):
-        return False
-    if "/research/inputs/" in name.casefold():
-        return True
-    for parent in Path(name).parents:
-        if parent == Path(project_scope.SCRATCH_SPACE):
-            break
-        if parent.name.casefold().endswith(design_evidence.KEPT) or (root / parent / design_evidence.KEPT_REVISION).is_file():
-            return True
-    return False
-
-
 # @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def selected(root, scope, files):
     tree = project_files.scope_tree(root)
@@ -43,11 +27,12 @@ def selected(root, scope, files):
         raise ValueError(str(tree.problems[0]))
     if files:
         paths = {_relative(root, path) for path in files}
-        for name in paths:
-            if source_text.SPECS not in tree.scopes_of(name) and not tree.is_working_file(name):
-                raise ValueError(f"{name}: outside specs and working files")
-            if _saved_evidence(root, name):
-                raise ValueError(f"{name}: saved evidence must retain its exact bytes")
+        # the durable files alone: a working file is the script's that wrote it, or evidence kept byte for byte
+        for name in sorted(paths):
+            if tree.is_working_file(name):
+                raise ValueError(f"{name}: a working file, which no selection formats")
+            if source_text.SPECS not in tree.scopes_of(name):
+                raise ValueError(f"{name}: outside the specs")
         return sorted(paths)
     paths = tree.walk(tree.paths(scope) + [p for p in tree.named[source_text.SPECS] if not p.endswith("/")])
     return [_relative(root, name) for name in paths if source_text.durable_kind(name) == source_text.OPERATIVE
@@ -120,7 +105,7 @@ def checkout(root, paths, external):
         preserve = "line-endings" in external.get(path, ())
         if path.lower().endswith(".md"):
             data = (root / path).read_text(encoding="utf-8-sig")
-            if "format-specs" in data:
+            if format_directives.mentions(data):
                 mask, errors = format_directives.exclusions(data)
                 if errors:
                     yield path, errors[0][1]
@@ -136,12 +121,19 @@ def checkout(root, paths, external):
 
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting
+# Actions are flags, as a skill's script takes them.
+FLAGS = (
+    ("--check-format", "report each correction the formatter would make and each place it leaves as written, and write no file"),
+    ("--fix-format", "make each correction and report each place left as written"),
+    ("--check-checkout", "report each selected file Git would not check out with the line endings the formatter keeps"),
+)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(allow_abbrev=False)
     actions = parser.add_mutually_exclusive_group(required=True)
-    actions.add_argument("--check-format", action="store_true")
-    actions.add_argument("--fix-format", action="store_true")
-    actions.add_argument("--check-checkout", action="store_true")
+    for flag, help_text in FLAGS:
+        actions.add_argument(flag, action="store_true", help=help_text)
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--scope", choices=(source_text.CANON_SPECS, source_text.APPLICATION_SPECS, source_text.SPECS))
     selection.add_argument("--files", nargs="+")
@@ -165,10 +157,13 @@ def main(argv=None):
             print(f"{len(paths)} files, {len(problems)} protection gaps")
             return int(bool(problems))
         changed = unresolved = 0
+        tree = project_files.scope_tree(root)
         for path in paths:
             file = root / path
             before = file.read_bytes()
-            result = spec_format.preview(before, path.lower().endswith(".md"), external.get(path, ()))
+            # a canon code file's canon-spec annotations are the formatter's; an application's are implement-specs' to correct
+            tags = ("canon",) if source_text.CANON_SPECS in tree.scopes_of(path) else ()
+            result = spec_format.preview(before, path.lower().endswith(".md"), external.get(path, ()), tags, path)
             for line, message in result.issues:
                 print(f"{path}:{line}: {message}")
                 unresolved += 1

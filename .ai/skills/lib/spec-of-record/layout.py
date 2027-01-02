@@ -177,7 +177,7 @@ def findings(text, table, offset=0, *, corrections=None, inherited=()):
     els = elements(text)
     bodies = set(follow_up_items.body_starts(text))
     mask, errors = (format_directives.exclusions(text, inherited)
-                    if inherited or "format-specs" in text.lower() else (None, []))
+                    if inherited or format_directives.mentions(text) else (None, []))
     out.extend((RULE, offset + line, message) for line, message in errors)
     prev, blank, opened = None, None, None  # opened: the line opening the element above, a field's key line among them
     for i, el in enumerate(els):

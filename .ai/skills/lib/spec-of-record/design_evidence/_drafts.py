@@ -37,7 +37,7 @@ def draft_place_problems(step, what, drafts, source, root):
     named, dirs = design_what_paths.named_places(what, root), [d for d in design_what_paths.what_paths(what, root) if d.endswith("/")]
 
     def within(path, lineage, selector):
-        if any(p.lstrip("/") == path and (lin is None or lineage == lin or (lineage or "").startswith(lin + " § "))
+        if any(p.lstrip("/") == path and (lin is None or lineage == lin or (lineage or "").startswith(lin + reading.MARK))
                and (not key or (lin == lineage and key == selector)) for p, lin, key in named):
             return True
         return not (source / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
@@ -82,7 +82,7 @@ def keyed_edit(files, draft, bounds, tables):
     supplied, _ = snippet_lines(draft["text"] or "")
     snippet = "absent" if draft["text"] is None else "invalid"
     markdown_item = supplied and draft.get("info", layout.MARKDOWN_INFO) == layout.MARKDOWN_INFO
-    pairs = draft["selector"].split("; ")
+    pairs = reading.pairs(draft["selector"])
     if (len(pairs) != len(citation.part)
             or any(not record_types.KEY_VALUE.fullmatch(pair) or ";" in pair for pair in pairs)
             or any(not value for value in wanted)):
@@ -92,7 +92,7 @@ def keyed_edit(files, draft, bounds, tables):
         prefix = table["name"] + "." if table["name"] else ""
         if [prefix + column for column in table["key"]] == columns:
             table_matches.append(table)
-    record_type = record_types.type_of(section.split(" § ")[-1], path)
+    record_type = record_types.type_of(reading.leaf(section), path)
     is_record = bool(record_type and record_type["identifying"] == columns)
     if len(table_matches) + int(is_record) != 1:
         raise ValueError("its key must identify one record section or keyed Basic Table")
@@ -194,7 +194,7 @@ def stand_whole_places(files, drafts):
             h, end = held[d["lineage"]]
             edits.setdefault(d["path"], []).append((h, end, 1, d, lines, lead))
             continue
-        parent = d["lineage"].rsplit(" § ", 1)[0] if " § " in d["lineage"] else None
+        parent = reading.parted_last(d["lineage"])[0] if reading.nested(d["lineage"]) else None
         if (d["path"], parent) in placed and parent is not None and parent not in held:
             children.setdefault((d["path"], parent), []).append((d, lines, lead))
             continue
@@ -204,7 +204,7 @@ def stand_whole_places(files, drafts):
         body = files[d["path"]].split("\n")
         at = len(body) - (1 if body and body[-1] == "" else 0)
         if parent is not None:
-            at = max(e for lin, (_, e) in held.items() if lin == parent or lin.startswith(parent + " § "))
+            at = max(e for lin, (_, e) in held.items() if lin == parent or reading.beneath(lin, parent))
         edits.setdefault(d["path"], []).append((at, at, 0, d, lines, lead))
 
     def descend(path, d, lines, lead, out):

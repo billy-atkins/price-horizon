@@ -19,7 +19,7 @@ def held_in_findings(text_of, found, sections, strip_fences, citation, resolve):
     for r, body in text_of.items():
         live, secs = strip_fences(body), sections(body)
         for lineage, span in secs.items():
-            if lineage.rsplit(" § ", 1)[-1] == modeling.FACTS_SECTION:
+            if reading.leaf(lineage) == modeling.FACTS_SECTION:
                 for _, name, d in modeling.fact_records(live, {lineage: span}):
                     records[(r, lineage, name)] = d.get("Type", "")
         for _, name, _, _, lineage in constructs_definitions.placed_declarations(live, secs):
@@ -34,7 +34,7 @@ def held_in_findings(text_of, found, sections, strip_fences, citation, resolve):
                     found.append((modeling.CONFIGURED, r, line, f"a Held In giving {len(items)} items for a construct of {len(modeling.FORMS[name])} tables"))
                 for item, table in zip(items, tables):
                     mm, cites = modeling.READS_ITEM.fullmatch(item), citation.findall(item)
-                    named = re.search(r'\[Name: ([^\]]+)\]', item)
+                    named = reading.NAMED.search(item)
                     if not mm or len(cites) != 1 or not named or named.group(1).strip() != mm.group(1).strip():
                         found.append((modeling.CONFIGURED, r, line, f"a Held In item that is not a fact's name, a colon and the citation of its Facts record: {item}"))
                         continue

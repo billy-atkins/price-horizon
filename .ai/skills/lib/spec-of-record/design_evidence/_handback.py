@@ -1,5 +1,6 @@
 """Handback for design documents."""
 
+import reading
 from . import _content_hash as design_content_hash
 from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
@@ -21,7 +22,7 @@ def part_texts(text):
     """-> {part: [its lines, trailing blank lines dropped]} of a report: its Title, the lines from its title to its first
     part's heading, and each part, its heading among its lines."""
     lines = text.replace("\r\n", "\n").split("\n")
-    heads = sorted((h, lineage) for lineage, (h, _) in spec_text.sections(text).items() if " § " not in lineage)
+    heads = sorted((h, lineage) for lineage, (h, _) in spec_text.sections(text).items() if not reading.nested(lineage))
     out = {}
     bounds = [(0, "Title")] + [(h, p) for h, p in heads]
     for k, (h, p) in enumerate(bounds):

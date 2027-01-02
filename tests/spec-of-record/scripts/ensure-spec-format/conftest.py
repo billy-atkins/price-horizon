@@ -3,6 +3,7 @@ SCRIPT_FILES = (
     ".ai/skills/lib/spec-of-record/format_selection.py",
     ".ai/skills/lib/spec-of-record/format_directives.py",
     ".ai/skills/lib/spec-of-record/spec_format.py",
+    ".ai/skills/lib/spec-of-record/format_forms.py",
     ".ai/skills/lib/spec-of-record/layout.py",
     ".ai/skills/lib/spec-of-record/record_types/",
     ".ai/skills/lib/spec-of-record/modeling/",

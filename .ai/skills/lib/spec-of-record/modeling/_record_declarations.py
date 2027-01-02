@@ -1,5 +1,6 @@
 """Declarations for record types."""
 
+import reading
 from . import _declarations as modeling_declarations
 from . import _fields as modeling_fields
 from . import _list_of_citation as modeling_list_of_citation
@@ -106,7 +107,7 @@ def _resolve_types(raw, out, report=True, resolved=()):
     def base_of(home):
         spec = held_by[home][1]
         cites = record_fields_module.CITATION.findall(spec["extends"]) if spec["extends"] != "none" else []
-        base = " § ".join(source_text.resolve(cites[0], spec["declared"][0])) if len(cites) == 1 else None
+        base = reading.MARK.join(source_text.resolve(cites[0], spec["declared"][0])) if len(cites) == 1 else None
         return base if base in held_by else None
 
     def chain(home, seen=()):
@@ -145,7 +146,7 @@ def _resolve_types(raw, out, report=True, resolved=()):
             if not record_fields_module.CITATION.fullmatch(cite) or "[" in cite:
                 return None
             origin = spec["origin"].get(field, spec["declared"][0])
-            target = " § ".join(source_text.resolve(record_fields_module.CITATION.findall(cite)[0], origin))
+            target = reading.MARK.join(source_text.resolve(record_fields_module.CITATION.findall(cite)[0], origin))
             held, held_spec = held_by.get(target, (None, None))
             # an abstract type holds no records, so no field cites its definition
             if held and held_spec["abstract"] and report:
@@ -189,7 +190,7 @@ def closed_set(body, cell, host=None):
         return None
     path, target = source_text.resolve(cites[0], None)
     text = body if path is None else _TEXT_OF.get(path)
-    title = target.split(" § ")[-1]
+    title = reading.leaf(target)
     # a section of another file read as the type reaching that file; one of the citing file read by its title's type,
     # record_findings reporting it where that type's records may not sit
     spec = type_of(title, path) if path else (type_of(title, host) if host else TYPES.get(title))

@@ -185,7 +185,7 @@ def scoped_evidence_sources(root, scope, citation_sources=None):
         target = reading.code_span(match["target"]) if match and match["target"] else None
         if not target:
             raise ValueError("unreadable reference search result: " + str(place))
-        host = match["cited"].split(" § ")[0].split(" [")[0]
+        host = reading.file_of(match["cited"])
         if citation_sources is not None and not citation_sources.includes("Whether the home holds the fact", host):
             continue
         line = int(match["line"] or match["first"])
@@ -199,7 +199,7 @@ def scoped_evidence_sources(root, scope, citation_sources=None):
             continue
         if host == instructions and line not in added:
             continue
-        if destination == instructions and (spec_text.ADDED_SECTION not in title.split(" § ") if title else not added):
+        if destination == instructions and (spec_text.ADDED_SECTION not in reading.titles(title) if title else not added):
             continue
         host_due = host in files and (host not in diff or line in diff[host])
         target_due = destination in files and (destination not in touched or not title

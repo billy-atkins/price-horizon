@@ -16,8 +16,8 @@ def windows(text):
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting
 @pytest.mark.action("--check-format", "--fix-format")
-@pytest.mark.passes("--check-format", "--fix-format")
-@pytest.mark.reports("--check-format")
+@pytest.mark.passes("--check-format", "--fix-format", "specs/methodology/spec-style/formatting.md § Formatting")
+@pytest.mark.reports("--check-format", "specs/methodology/spec-style/formatting.md § Formatting")
 @pytest.mark.reads("ensure-spec-format.md", "city-list")
 def test_preview_matches_repair_and_second_pass_leaves_file_alone(work, monkeypatch, fixtures):
     monkeypatch.chdir(work)
@@ -36,6 +36,7 @@ def test_preview_matches_repair_and_second_pass_leaves_file_alone(work, monkeypa
 
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Exclusions
+@pytest.mark.passes
 @pytest.mark.reads("ensure-spec-format.md", "first-city")
 def test_next_includes_children_but_stops_before_sibling(fixtures):
     result = spec_format.preview(windows(fixtures["first-city"]))
@@ -54,18 +55,19 @@ def test_literal_is_inert_and_file_exclusion_is_selective(fixtures):
 
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Exclusions
+@pytest.mark.reports
 @pytest.mark.reads("ensure-spec-format.md", "unknown-format")
-def test_bad_directive_blocks_repair(fixtures):
+def test_a_directive_that_cannot_be_read_keeps_what_it_stands_over(fixtures):
     raw = windows(fixtures["unknown-format"])
     result = spec_format.preview(raw)
-    assert result.data == raw and result.issues[0][0] == 1
+    assert result.data == raw and result.issues[0][0] == 1 and not result.edits
 
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting
 @pytest.mark.action("--fix-format")
 @pytest.mark.reports("--fix-format")
 @pytest.mark.reads("ensure-spec-format.md", "unknown-format")
-def test_refuse_an_uncertain_target_and_a_path_outside_specs(work, monkeypatch, fixtures):
+def test_report_an_unread_directive_and_refuse_a_path_outside_specs(work, monkeypatch, fixtures):
     monkeypatch.chdir(work)
     path = work / "specs" / "AGENTS.md"
     path.parent.mkdir()
@@ -218,18 +220,20 @@ def test_literal_text_survives_line_ending_correction(fixtures, key):
     pytest.param(key, line, marks=pytest.mark.reads("ensure-spec-format.md", key))
     for key, line in (("underlined-heading", 2), ("ambiguous-child", 2), ("protected-ambiguous-child", 4))
 ])
-def test_ambiguous_structure_blocks_all_writes(work, monkeypatch, fixtures, key, line):
+def test_ambiguous_structure_is_left_at_its_line_and_its_endings_alone_corrected(work, monkeypatch, fixtures, key, line):
     monkeypatch.chdir(work)
     path = work / "specs" / "AGENTS.md"
     path.parent.mkdir()
     raw = windows(fixtures[key])
     path.write_bytes(raw)
     result = spec_format.preview(raw)
-    assert not result.edits and result.data == raw and result.issues[0][0] == line
-    for action in ("--check-format", "--fix-format"):
-        assert format_selection.main([action, "--files", "specs/AGENTS.md"]) == 1
-        assert path.read_bytes() == raw
-    with pytest.raises(ValueError, match="structure"):
+    assert result.issues[0][0] == line and {rule for _, rule in result.edits} <= {"line-endings"}
+    assert result.data.replace(b"\r\n", b"\n") == raw.replace(b"\r\n", b"\n")
+    assert format_selection.main(["--check-format", "--files", "specs/AGENTS.md"]) == 1
+    assert path.read_bytes() == raw
+    assert format_selection.main(["--fix-format", "--files", "specs/AGENTS.md"]) == 1
+    assert path.read_bytes() == result.data
+    with pytest.raises(ValueError, match=f"line {line}: .*left as written"):
         spec_format.for_delivery(raw.decode())
 
 
@@ -266,7 +270,7 @@ def test_example_inherits_outer_rules_in_both_readers(fixtures, key, gaps, field
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text
 @pytest.mark.action("--check-checkout")
-@pytest.mark.reports("--check-checkout")
+@pytest.mark.reports("--check-checkout", "specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text")
 @pytest.mark.reads("ensure-spec-format.md", "checkout-text")
 @pytest.mark.parametrize("mixed", [False, True])
 def test_lf_worktree_and_attributes_cannot_hide_stored_crlf(work, monkeypatch, capsys, fixtures, mixed):
@@ -292,17 +296,192 @@ def test_lf_worktree_and_attributes_cannot_hide_stored_crlf(work, monkeypatch, c
 @pytest.mark.action("--fix-format")
 @pytest.mark.reports("--fix-format")
 @pytest.mark.reads("ensure-spec-format.md", "checkout-text")
-@pytest.mark.parametrize("folder", ["applying.files", "reports/audit/1.files", "research/inputs", "archived"])
-def test_saved_evidence_rejects_the_entire_selection_before_writing(work, monkeypatch, capsys, fixtures, folder):
+@pytest.mark.parametrize("working", [
+    ".ai/follow-ups.md", ".ai/plans/design-specs/sample.md", ".ai/tmp/design-specs/sample/reports/audit/1.md",
+    ".ai/tmp/design-specs/sample/applying.files/specs/AGENTS.md"])
+def test_a_working_file_refuses_the_entire_selection_before_writing(work, monkeypatch, capsys, fixtures, working):
     monkeypatch.chdir(work)
-    ordinary = ".ai/follow-ups.md"
-    saved = f".ai/tmp/design-specs/sample/{folder}/specs/AGENTS.md"
+    durable = "specs/AGENTS.md"
     raw = windows(fixtures["checkout-text"])
-    for name in (ordinary, saved):
+    for name in (durable, working):
         (work / name).parent.mkdir(parents=True, exist_ok=True)
         (work / name).write_bytes(raw)
-    if folder == "archived":
-        ((work / saved).parents[1] / ".revision").write_bytes(b"reviewed\n")
-    assert format_selection.main(["--fix-format", "--files", ordinary, saved]) == 2
-    assert "saved evidence" in capsys.readouterr().out
-    assert (work / ordinary).read_bytes() == (work / saved).read_bytes() == raw
+    assert format_selection.main(["--fix-format", "--files", durable, working]) == 2
+    assert "a working file" in capsys.readouterr().out
+    assert (work / durable).read_bytes() == (work / working).read_bytes() == raw
+
+
+def text_of(fixtures, key):
+    return fixtures[key].rstrip("\n") + "\n"
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.passes
+@pytest.mark.parametrize("key,rules", [
+    pytest.param(key, rules, marks=pytest.mark.reads("ensure-spec-format.md", key + "-before", key + "-after"))
+    for key, rules in (
+        ("fenced-value-moves", ('list-indentation',)),
+        ("item-fence-moves", ('list-indentation',)),
+        ("short-line", ('list-indentation',)),
+        ("short-nested-line", ('list-indentation',)),
+        ("record-field-short", ('list-indentation',)),
+        ("record-field-over", ('list-indentation',)),
+        ("star-markers", ('list-markers',)),
+        ("star-record", ('list-markers',)),
+        ("wide-marker", ('list-markers',)),
+        ("numbered-wide", ('list-markers',)),
+        ("numbered-nested-wide", ('list-markers',)),
+        ("numbered-nested-deep", ('list-markers',)),
+        ("numbered-in-bullets-wide", ('list-markers',)),
+        ("key-gap", ('field-spacing',)),
+        ("fenced-value-one-out", ('list-indentation',)),
+        ("sources-order", ('item-order',)),
+        ("curly-prose", ('quotation-marks',)),
+        ("address-spacing", ('reference-spacing',)),
+        ("directive-spacing", ('reference-spacing', 'list-markers')),
+    )
+])
+def test_each_correction_gives_its_after_text_and_then_rests(fixtures, key, rules):
+    before, after = text_of(fixtures, key + "-before"), text_of(fixtures, key + "-after")
+    result = spec_format.preview(before.encode())
+    assert result.data.decode() == after and not result.issues
+    assert {rule for _, rule in result.edits} == set(rules)
+    again = spec_format.preview(result.data)
+    assert again.data == result.data and not again.edits and not again.issues
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("ensure-spec-format.md", key))
+    for key in ("kept-numbered-paren", "kept-numbered-mixed", "kept-numbered-ten", "kept-numbered-from-three", "kept-numbered-in-bullets", "kept-algorithm-steps", "kept-gherkin", "kept-numbered-year", "kept-html-block", "kept-display-math", "kept-faulty-address",
+                "kept-quoted-continuation")
+])
+def test_text_the_rules_do_not_name_is_kept_as_written(fixtures, key):
+    text = text_of(fixtures, key)
+    result = spec_format.preview(text.encode())
+    assert result.data.decode() == text and not result.edits and not result.issues
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.reports
+@pytest.mark.parametrize("key,line,cause", [
+    pytest.param(key, line, cause, marks=pytest.mark.reads("ensure-spec-format.md", key))
+    for key, line, cause in (
+        ("left-adjacent-lists", 1, 'one marker would join'),
+        ("left-curly-cell", 3, "table's cell"),
+        ("left-numbered-from-two", 3, 'would take in'),
+        ("left-empty-item", 3, 'would take in'),
+        ("left-misspelled-directive", 1, 'cannot be read'),
+        ("left-unknown-rule-directive", 1, 'does not have'),
+        ("left-quoted-short-line", 2, 'left as written'),
+    )
+])
+def test_a_place_left_is_reported_at_its_line_with_its_cause(fixtures, key, line, cause):
+    text = text_of(fixtures, key)
+    result = spec_format.preview(text.encode())
+    assert [l for l, message in result.issues if cause in message][:1] == [line]
+    assert [l for l in result.data.decode().split("\n") if l] == [l for l in text.split("\n") if l]
+    with pytest.raises(ValueError, match=f"line {line}: "):
+        spec_format.for_delivery(text)
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.action("--check-format", "--fix-format")
+@pytest.mark.reports("--check-format", "--fix-format")
+@pytest.mark.reads("ensure-spec-format.md", "confined-doubt", "confined-doubt-after")
+def test_a_doubt_keeps_its_section_and_the_rest_is_corrected(work, monkeypatch, fixtures, capsys):
+    monkeypatch.chdir(work)
+    path = work / "specs" / "AGENTS.md"
+    path.parent.mkdir()
+    raw = windows(fixtures["confined-doubt"])
+    path.write_bytes(raw)
+    assert format_selection.main(["--check-format", "--files", "specs/AGENTS.md"]) == 1
+    assert path.read_bytes() == raw
+    assert format_selection.main(["--fix-format", "--files", "specs/AGENTS.md"]) == 1
+    output = capsys.readouterr().out
+    assert "specs/AGENTS.md:5: lines 5 to" in output and "specs/AGENTS.md:3: list-markers (1)" in output
+    assert path.read_bytes().decode() == text_of(fixtures, "confined-doubt-after")
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.reads("ensure-spec-format.md", "three-lines")
+def test_an_ending_that_may_hold_a_line_is_left_and_reported(fixtures):
+    text = text_of(fixtures, "three-lines")
+    doubled = text.replace("\n", "\r\r\n", 1).replace("Leeds\n", "Leeds\r\n").encode()
+    result = spec_format.preview(doubled)
+    assert result.data == text.replace("\n", "\r\r\n", 1).encode() and [l for l, _ in result.issues] == [1]
+    alone = text.replace("Kingston\n", "Kingston\r").replace("York\n", "York\r\n").encode()
+    result = spec_format.preview(alone)
+    assert result.data == text.replace("Kingston\n", "Kingston\r").encode() and [l for l, _ in result.issues] == [1]
+    old = text.replace("\n", "\r").encode()
+    result = spec_format.preview(old)
+    assert result.data == text.encode() and not result.issues
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.reads("ensure-spec-format.md", "canon-annotations-before", "canon-annotations-after")
+def test_canon_annotations_take_their_spacing_and_no_other_line_changes(fixtures):
+    before, after = text_of(fixtures, "canon-annotations-before"), text_of(fixtures, "canon-annotations-after")
+    result = spec_format.preview(before.encode(), False, (), ("canon",), "bake.py")
+    assert result.data.decode() == after and not result.issues
+    assert result.edits == [(4, "reference-spacing"), (5, "reference-spacing")]
+    assert spec_format.preview(before.encode(), False).data.decode() == before
+    assert spec_format.preview(before.encode(), False, ("reference-spacing",), ("canon",), "bake.py").data.decode() == before
+    assert not spec_format.preview(result.data, False, (), ("canon",), "bake.py").edits
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+@pytest.mark.reads("ensure-spec-format.md", "address-spellings", "annotation-spellings")
+def test_every_reader_gives_one_answer_for_an_address_however_it_is_spaced(fixtures):
+    import reading
+    import spec_text
+    import audit_selection
+    form, *others = text_of(fixtures, "address-spellings").strip().split("\n")
+    wanted = reading.parse_citation(form)
+    assert wanted.written == form and reading.spaced_address(form) == form
+    for written in others:
+        read = reading.parse_citation(written)
+        assert (read.file, read.lineage, read.part, read.selector, read.written) == (
+            wanted.file, wanted.lineage, wanted.part, wanted.selector, form)
+        assert reading.spaced_address(written) == form
+        assert reading.spaced_key(written[written.index("[") + 1:written.rindex("]")]) == wanted.selector
+        # the parts a reader takes from an address by the shared splits are the same however it is spaced
+        assert reading.file_of(written) == wanted.file and reading.parted(written)[0] == wanted.file
+        assert reading.titles(written[:written.index("[")]) == reading.titles(form[:form.index("[")])
+        assert reading.leaf(written[:written.index("[")]) == "Piping" and reading.nested(written)
+        assert reading.keyed_reference("Piping").search(written) and reading.NAMED.search(written)
+        assert [p.partition(":")[0].strip() for p in reading.pairs(written[written.index("[") + 1:written.rindex("]")])] == ["Name", "Size"]
+    assert not reading.nested("§ Frosting") and reading.beneath("Frosting § Piping", "Frosting")
+    form, *others = text_of(fixtures, "annotation-spellings").strip().split("\n")
+    address = reading.ANNOTATION.match(form)[2]
+    for written in (form, *others):
+        assert reading.parse_citation(reading.ANNOTATION.match(written)[2]).written == address
+        assert reading.parse_citation(spec_text.ANNOTATION.match(written)[1]).written == address
+        assert audit_selection.ANNOTATION.match(written)
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "log-less-design")
+def test_a_log_a_script_opens_stands_in_form_as_written(fixtures):
+    from design_documents import _with_entry
+    import design_evidence
+    text = text_of(fixtures, "log-less-design")
+    written = _with_entry.with_entry(text, "history-started", [])[0]
+    assert "\n\n## " + design_evidence.LOG + "\n\n" in written
+    table, _ = layout.rules()
+    assert not [f for f in layout.findings(written, table) if "blank line" in f[2]]
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "report-item-message")
+def test_an_audit_reports_items_stand_in_form_as_written(fixtures):
+    from audit_run import _session
+    import reading
+    message = fixtures["report-item-message"].rstrip("\n")
+    written = "## Findings\n\n" + _session.report_item(message) + "\n" + _session.report_item("the next finding") + "\n"
+    result = spec_format.preview(written.encode())
+    assert result.data.decode() == written and not result.edits and not result.issues
+    assert [ln.text for ln in reading.lines(written) if ln.kind in (reading.LIST_ITEM, reading.HEADING)] == [
+        "## Findings", "- The check found this:", "- the next finding"]

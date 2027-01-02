@@ -1,5 +1,6 @@
 """Plan a pass of compatible reader assignments within the evidence budget."""
 
+import reading
 import audit_selection
 import design_evidence
 import search
@@ -93,11 +94,11 @@ class Packing:
         def reads_of(key):
             check, unit, place = self.data["judgments"][key]
             got = {}
-            reading = self.texts.script_reading(check, unit, place)
+            script_read = self.texts.script_reading(check, unit, place)
             path, numbers = self.texts.place(unit, audit_selection.role_of(place))
             if path:
-                got[path] = set(reading.current if reading else numbers)
-            for name in (*companion(key)[1], *(reading.entries if reading else ())):
+                got[path] = set(script_read.current if script_read else numbers)
+            for name in (*companion(key)[1], *(script_read.entries if script_read else ())):
                 path, numbers = self.texts.place(name)
                 if path:
                     got.setdefault(path, set()).update(numbers)
@@ -219,7 +220,7 @@ class Packing:
                     rest = audit_selection.role_of(place) == "alone" and self.texts.lines(unit) is not None and len(self.texts.units_of(unit)) > 1
                     citing = depending_on(k)
                     dependencies = self.texts.callers.get(unit, ()) if not place else ()
-                    if not (place or rest or citing or dependencies or alike[k]) and unit.startswith(file + " § "):
+                    if not (place or rest or citing or dependencies or alike[k]) and reading.beneath(unit, file):
                         rows.setdefault(unit, {})[check] = jid
                     detail.append("- %s | %s | unit: `%s`%s%s%s%s" % (
                         jid, check, unit, " (its text outside its sections and named units)" if rest else "",

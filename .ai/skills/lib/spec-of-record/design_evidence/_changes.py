@@ -1,5 +1,6 @@
 """Changes for design documents."""
 
+import reading
 from . import _field_of as design_field_of
 from . import _part_span as design_part_span
 from . import _plan as design_plan
@@ -59,7 +60,7 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
                 found = engine.terms(phrase, exact=True)
                 for place in found.places:
                     path, lineage = place.path, place.lineage or ""
-                    if not read_of(path) or any(p == path and (s is None or lineage == s or lineage.startswith(s + " § ")) for p, s in stays):
+                    if not read_of(path) or any(p == path and (s is None or lineage == s or reading.beneath(lineage, s)) for p, s in stays):
                         continue
                     if path not in texts:
                         try:

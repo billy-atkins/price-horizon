@@ -90,3 +90,8 @@ def __getattr__(name):
         from . import _models as _owner
         return _owner.MODEL_LOADS
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+import project_scope
+
+# the packages beneath this one read a code file's comments through these parsers
+project_scope.provide_units(LANGUAGES, read_units)

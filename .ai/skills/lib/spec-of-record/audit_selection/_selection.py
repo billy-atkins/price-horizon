@@ -334,7 +334,7 @@ def judgments(root, texts, scope, base=None, comparisons=(), selection=None, sup
                     if path and texts.saying(path, numbers)[0] in rule_units:
                         revisit.add(unit)
             elif check == audit_inputs.HOME_HOLDS:
-                if design_evidence.is_working_file(place.split(" § ")[0]):
+                if design_evidence.is_working_file(reading.titles(place)[0]):
                     continue  # no audit reads a working file
                 unit, place = place, texts.annotated(unit)  # the section referred to is the unit, read once with each passage referring to it
                 if unit == spec_text.ROOT_INSTRUCTIONS:  # referred to whole, the file is the part an audit reads
@@ -404,7 +404,7 @@ def judgments(root, texts, scope, base=None, comparisons=(), selection=None, sup
         missing = []
         for item in listed[audit_inputs.HOME_HOLDS]:
             caller, _, target = item.partition(" -> ")
-            if not target or design_evidence.is_working_file(target.split(" § ")[0]):
+            if not target or design_evidence.is_working_file(reading.titles(target)[0]):
                 continue
             if selection is not None and not selection.includes(audit_inputs.HOME_HOLDS, caller):
                 continue

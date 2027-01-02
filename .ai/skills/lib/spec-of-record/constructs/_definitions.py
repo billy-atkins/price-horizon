@@ -62,7 +62,7 @@ def construct_findings(r, body, found, sections):
     owned = {ln for _, _, fields, _, _ in decls for ln, _, _ in fields}
     own_keys = {k for keys in modeling.OWN_FIELDS.values() for k in keys}
     definitions = [(h, end) for lin, (h, end) in sections.items() if r == modeling.HOME
-                   and lin.startswith("Constructs § ") and lin.count(" § ") == 1 and lin.split(" § ")[1] in modeling.DEFINITIONS]
+                   and lin.startswith("Constructs § ") and lin.count(reading.MARK) == 1 and reading.titles(lin)[1] in modeling.DEFINITIONS]
     for i, l in enumerate(lines, 1):
         f = modeling.margin_field(l)
         in_definition = any(h < i - 1 < end for h, end in definitions)

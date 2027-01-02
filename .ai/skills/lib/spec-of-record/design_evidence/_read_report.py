@@ -1,5 +1,6 @@
 """Read report for design documents."""
 
+import reading
 from . import _report_fields as design_report_fields
 from . import _what_paths as design_what_paths
 import record_types
@@ -68,7 +69,7 @@ def read_report(text):
         block, _ = record_types.read_block(lines, k, 0, len(lines))
         out["title"] = {f["key"]: (str(record_types.value_of(f)).strip(), f["line"]) for f in block}
     for lineage, (h, end) in sorted(spec_text.sections(text).items(), key=lambda s: s[1][0]):
-        if " § " in lineage:
+        if reading.nested(lineage):
             out["problems"].append((design_report_fields.FORM_RULE, h + 1, "a heading beneath a part's, where the form gives none: " + lineage))
             continue
         out["parts"].append((lineage, h))

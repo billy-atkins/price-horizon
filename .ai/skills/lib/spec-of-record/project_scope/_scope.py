@@ -1,5 +1,6 @@
 """Scope for spec text."""
 
+import reading
 import modeling
 import source_text
 from pathlib import Path
@@ -48,7 +49,7 @@ def named_by(items):
     paths, homes = [], []
     for m in re.finditer(r"`([^`]+)`", items):
         span = m.group(1).strip()
-        if " § " in span:
+        if reading.nested(span):
             homes.append(span)
         else:
             paths.append(span)

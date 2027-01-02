@@ -97,7 +97,7 @@ def script_check_carried_out_findings(scope):
             continue
         body = source_text.read(f)
         for lineage, (h, _) in source_text.sections(body).items():
-            spec = record_types.type_of(lineage.split(" § ")[-1], rel)
+            spec = record_types.type_of(reading.leaf(lineage), rel)
             if not spec or spec["home"] != record_checks.SCRIPT_CHECK_HOME:
                 continue
             records, _ = record_types.parse_records(body, lineage, spec["section_fields"])
@@ -145,7 +145,7 @@ def scope_findings(scope):
                                                  f"reads, {list(source_text.SCOPES)}"))
     for name, _, named in scopes:
         for home in re.findall(r'`([^`]+)`', named):
-            path = home.split(" § ")[0].strip()
+            path = reading.titles(home)[0].strip()
             if path.endswith((".md", "/")) and not (root / path.rstrip("/")).exists():
                 found.append((source_text.SCOPE_HOME, record_checks.SCOPE_TREE, 0, f"the scope {name} names {path}, which does not exist"))
     return found
@@ -192,7 +192,7 @@ def scope_tree_findings(scope):
     for n in sorted(listed - actual):
         found.append((rule, record_checks.SCOPE_TREE, 0, f"the tree names specs/methodology/{n}, which is not there"))
     return found
-AUTHORING_HOME, AUTHORING_SECTION = record_checks.AUTHORING.split(" § ")
+AUTHORING_HOME, AUTHORING_SECTION = reading.titles(record_checks.AUTHORING)
 
 
 # @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill

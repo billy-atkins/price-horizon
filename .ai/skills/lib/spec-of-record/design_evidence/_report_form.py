@@ -267,8 +267,10 @@ def form_problems(rep, ctx, types, parts):
 def layout_problems(rep, root, taken_up=frozenset()):
     """-> [(rule, message)]: the report laid out otherwise than the canon's rules of a block of fields and of blank
     lines have a block of fields laid out, each line taken_up gives passed over."""
-    found = record_types.block_findings(rep["text"]) + layout.findings(rep["text"], layout.rules()[0])
-    return [(design_report_fields.FIELDS_RULE if "Fields" in rule else design_report_fields.BLANK_LINES_RULE, "line %d: %s" % (line, msg)) for rule, line, msg in found
+    table, unread = layout.rules()
+    found = record_types.block_findings(rep["text"]) + layout.findings(rep["text"], table)
+    # a table of blank lines that cannot be read is reported by its rule, never passed as a report with no fault
+    return [(design_report_fields.BLANK_LINES_RULE, msg) for _, _, _, msg in unread] + [(design_report_fields.FIELDS_RULE if "Fields" in rule else design_report_fields.BLANK_LINES_RULE, "line %d: %s" % (line, msg)) for rule, line, msg in found
             if line - 1 not in taken_up]
 
 

@@ -1,5 +1,6 @@
 """Test inputs for design documents."""
 
+import reading
 import design_evidence
 import library_inputs
 import project_scope
@@ -33,7 +34,7 @@ def case_inputs(root, sets, rows):
         if name not in links:
             data = (root / name).read_text(encoding="utf8") if digest(name) else ""
             links[name] = {m[1] for _, line in project_scope.annotation_lines(data, name)
-                           if (m := re.match(r"^\s*#\s*@" r"canon-spec: `?([\w./-]+\.md)\b", line))}
+                           if (m := re.match(r"^\s*#\s*@" r"canon-spec\s*:\s*`?([\w./-]+\.md)\b", line))}
             links[name].update(re.findall(r"""['"]((?:specs|\.ai/skills)/[\w./-]+\.md)['"]""", data))
             links[name].update(imported(name, data))
         return links[name]
@@ -102,7 +103,7 @@ def case_inputs(root, sets, rows):
                     per_file[name].update(script_paths)
             paths = shared | per_file[name]
             paths.update("%s/%s" % (spec_text.FIXTURES, f) for f, _ in row["reads"])
-            paths.update(v.split(" § ")[0] for v in row["script_checks"] if v.startswith("specs/"))
+            paths.update(reading.titles(v)[0] for v in row["script_checks"] if v.startswith("specs/"))
             hashes = {p: digest(p) for p in sorted(paths)}
             if name in membership:
                 hashes["<tracked paths>"] = membership[name]

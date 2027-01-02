@@ -1,5 +1,6 @@
 """Review evidence for design documents."""
 
+import reading
 from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
 from . import _proposal_decisions as design_proposal_decisions
@@ -13,7 +14,7 @@ import re
 
 
 # @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-STEER_CITED = re.compile(r"§ Steering Decisions \[Name: ([^\]]+)\]")
+STEER_CITED = reading.keyed_reference("Steering Decisions")
 
 # @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 HISTORY = "history-started"

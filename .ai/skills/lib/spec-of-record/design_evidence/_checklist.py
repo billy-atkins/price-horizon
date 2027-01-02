@@ -209,7 +209,7 @@ def rule_comparisons(root, edits, prescribed, code):
                 sources.update(m.group(1) for m in spec_checks.CITATION.finditer(row[header.index("Enforces")]))
             # Read each side's ownership, including an old group that moved or disappeared.
             for enforced in tuple(sources):
-                enforced_file = enforced.partition(" § ")[0]
+                enforced_file = reading.parted(enforced)[0]
                 if enforced_file in edits:
                     body = edits[enforced_file][side][0]
                 elif (root / enforced_file).is_file():
@@ -217,17 +217,17 @@ def rule_comparisons(root, edits, prescribed, code):
                 else:
                     continue
                 for owner, group, _ in record_checks.check_references(enforced_file, body):
-                    if owner == enforced or owner.startswith(enforced + " § "):
+                    if owner == enforced or reading.beneath(owner, enforced):
                         if not group or not group.startswith(record_checks.CHECK_DIRECTORY):
                             raise ValueError(f"invalid check reference for {owner}")
                         sources.add(group)
             for source in sources:
-                file, _, heading = source.partition(" § ")
+                file, _, heading = reading.parted(source)
                 if file not in edits:
                     continue
                 body, numbers = edits[file][side]
                 if heading:
-                    lineage = tuple(heading.split(" [", 1)[0].split(" § "))
+                    lineage = tuple(reading.titles(heading.split(" [", 1)[0]))
                     span = reading.sections(body).get(lineage)
                     numbers = {n for n in numbers if span and span.line <= n < span.subtree_ends}
                 if numbers:

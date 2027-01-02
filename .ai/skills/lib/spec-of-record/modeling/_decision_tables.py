@@ -1,5 +1,6 @@
 """Decision tables for constructs."""
 
+import reading
 import feel
 from . import _action as constructs_action
 from . import _citations as constructs_citations
@@ -174,7 +175,7 @@ def _decision_table(r, line, name, fields, tables, found, facts=None):
     reads = []
     for item in [] if values.get("Reads", "none") == "none" else values["Reads"].split("\n"):
         mm = constructs_table_takes.READS_ITEM.fullmatch(item.strip())
-        named = mm and re.search(r'\[Name: ([^\]]+)\]', item)
+        named = mm and reading.NAMED.search(item)
         if not mm or not constructs_fields._is_name(mm.group(1).strip()):
             found.append((rule, r, line, f"a Reads item that is not a name, a colon and a citation: {item}"))
         elif named and named.group(1).strip() != mm.group(1).strip():

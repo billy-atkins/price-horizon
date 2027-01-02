@@ -1,5 +1,6 @@
 """Declared types for record types."""
 
+import reading
 import construct_rules
 import modeling
 import project_scope
@@ -33,7 +34,7 @@ def declared_types(text_of):
             # a type extending another may declare no table of record fields, its records holding its base's fields alone
             if name != "Record Form" or not plural or not rec and not construct_rules.extends(fields):
                 continue  # its form is the construct check's to report
-            title = lineage.split(" § ")[-1]
+            title = reading.leaf(lineage)
             if re.match(r"(?:A|An|The) ", title) or title == plural:
                 out.append((modeling.RECORD_FORM, r, line, f"a record type's section titled other than with the type's name, bare: {title}"))
             if plural in raw:

@@ -2,6 +2,7 @@
 
 from ._packing import Packing
 
+import reading
 import audit_requests
 import audit_selection
 import design_evidence
@@ -19,9 +20,22 @@ import time
 
 # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
 def report_item(message):
-    """Keep quoted list markers and headings inside this report item."""
-    # Four spaces inside the item, whose text starts after the marker and space.
-    return "- " + message.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n      ")
+    """Keep quoted list markers and headings inside this report item, in the form the formatter leaves as written."""
+    # A later line stands at the item's text. One that read alone would open a list, a heading or another block
+    # stands four spaces beyond it, where it stays the item's text.
+    # After a blank line the text is kept as code, as written, so nothing in it is read as Markdown.
+    first, *later = message.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    out, code = ["- " + first], False
+    for line in later:
+        code = code or not line.strip()
+        if not line.strip():
+            out.append("")
+        elif code or reading.opens_block(line):
+            out.append("      " + line)
+        else:
+            out.append("  " + line.strip())
+    # a blank line parts an item ending in code from what follows it, as the canon's blank lines have it
+    return "\n".join(out) + ("\n" if code and out[-1] else "")
 
 
 class Run(Packing):

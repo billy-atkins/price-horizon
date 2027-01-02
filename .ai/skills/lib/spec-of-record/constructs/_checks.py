@@ -1,5 +1,6 @@
 """Checks for constructs."""
 
+import reading
 import construct_rules
 import modeling
 import project_files
@@ -75,7 +76,7 @@ def _run_checks(text_of, citations=False, draft=False):
         for i, line in enumerate(strip_fences(body).split("\n"), 1):
             for m in modeling.CITATION.finditer(line):
                 cite = m.group(1).strip()
-                if " § " not in cite and not cite.startswith("§"):
+                if not reading.nested(cite) and not cite.startswith("§"):
                     continue
                 path, target, sel = source_text.parse_citation(cite, r)
                 if sel is not None and path in setup and target in sections(setup[path]):

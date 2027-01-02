@@ -1,5 +1,6 @@
 """Verification for design documents."""
 
+import reading
 import design_evidence
 import constructs
 import record_types
@@ -106,7 +107,7 @@ def traced_constructs(ctx, reads=None):
                 continue
             for place, name, _ in constructs_in(path, text_of[path]):
                 if design_evidence.place_key(place) not in seen and (lineage is None or place[1] == lineage
-                                                     or place[1].startswith(lineage + " § ")):
+                                                     or reading.beneath(place[1], lineage)):
                     seen.add(design_evidence.place_key(place))
                     out.append(([place], name, []))
     return out

@@ -1,5 +1,6 @@
 """Conditions for constructs."""
 
+import reading
 import construct_rules
 import modeling
 from . import _definitions as constructs_definitions
@@ -108,7 +109,7 @@ def recorded_in_findings(text_of, found, sections, strip_fences, citation, resol
     for r, body in text_of.items():
         live, secs = strip_fences(body), sections(body)
         for lineage, span in secs.items():
-            if lineage.rsplit(" § ", 1)[-1] == modeling.FACTS_SECTION:
+            if reading.leaf(lineage) == modeling.FACTS_SECTION:
                 for _, name, d in modeling.fact_records(live, {lineage: span}):
                     records[(r, lineage, name)] = d.get("Values", "none")
                     cited[(r, lineage, name)] = d.get("cited")
@@ -118,7 +119,7 @@ def recorded_in_findings(text_of, found, sections, strip_fences, citation, resol
             if name != "State Machine" or len(tables) != 2 or value in (None, "none") or construct_rules.extends(fields):
                 continue
             mm, cites = modeling.READS_ITEM.fullmatch(value.strip()), citation.findall(value)
-            named = re.search(r'\[Name: ([^\]]+)\]', value)
+            named = reading.NAMED.search(value)
             if not mm or len(cites) != 1 or not named or named.group(1).strip() != mm.group(1).strip():
                 found.append((rule, r, line, f"a Recorded In field that is not a fact's name, a colon and the citation of its Facts record: {value}"))
                 continue

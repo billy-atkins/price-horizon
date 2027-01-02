@@ -1,4 +1,5 @@
 """Prepare the evidence of a change and account for a comparison that cannot fit."""
+import reading
 import ast
 from collections import Counter
 from difflib import SequenceMatcher
@@ -283,7 +284,7 @@ def citation_key(lines):
     for original, count in counts.items():
         if count < 2:
             continue
-        heading = CITATION.fullmatch(original)[1].split(" § ")[-1].split("/")[-1]
+        heading = reading.leaf(CITATION.fullmatch(original)[1]).split("/")[-1]
         short = f"⟦{len(key) + 1} {heading}⟧"
         saved = count * (len(original) - len(short)) - len(original) - len(short) - 4
         if saved > 0:

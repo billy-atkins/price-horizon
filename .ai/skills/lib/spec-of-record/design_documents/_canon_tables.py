@@ -104,7 +104,7 @@ def specimen_blocks(body):
     titles = list(spec_text.sections(body).items())
     cases = [span for (intro, _), (title, span) in zip(titles, titles[1:])
              if intro.endswith(" § Example Introductions")
-             and intro.rpartition(" § ")[0] == title.rpartition(" § ")[0]]
+             and reading.parted_last(intro)[0] == reading.parted_last(title)[0]]
     return [block for block in reading.blocks(body) if block.closed and block.word == "markdown"
             and any(h < block.opens - 1 < end for h, end in cases)]
 
@@ -158,7 +158,7 @@ def annotation_findings(code, files, keyed_sections=(), source_path=""):
     for number, line in project_scope.annotation_lines(code, source_path):
         n = number - 1
         m = reading.ANNOTATION.match(line)
-        path, _, target = (x.strip() for x in m.group(2).partition(" § "))
+        path, _, target = reading.parted(reading.spaced_address(m.group(2)) or m.group(2))
         target = re.sub(r"\s*\[[^\]]*\]$", "", target)
         body = design_evidence.held_text(path, files)
         if body is None:
@@ -182,7 +182,7 @@ def review_collections(path, body, section):
     for owner, (first, last) in spec_text.sections(body).items():
         if section and section != owner:
             continue
-        form = record_types.type_of(owner.split(" § ")[-1], path)
+        form = record_types.type_of(reading.leaf(owner), path)
         items, hidden = {}, set()
         if form and form["identifying"]:
             columns = form["identifying"]

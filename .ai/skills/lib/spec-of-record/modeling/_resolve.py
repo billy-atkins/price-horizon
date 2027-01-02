@@ -1,5 +1,6 @@
 """Resolve for constructs."""
 
+import reading
 from . import _parse_records as modeling_parse_records
 import feel
 from . import _citations as constructs_citations
@@ -180,7 +181,7 @@ def fact_records(body, sections):
     {field: value})], a Values citing a closed set read as the quoted list of its members."""
     out = []
     for lineage, (h, end) in sections.items():
-        if lineage.rsplit(" § ", 1)[-1] != FACTS_SECTION:
+        if reading.leaf(lineage) != FACTS_SECTION:
             continue
         records, _ = modeling_parse_records.parse_records(body, lineage)
         for rec in records:

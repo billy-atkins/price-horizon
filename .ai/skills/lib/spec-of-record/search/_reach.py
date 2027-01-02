@@ -131,16 +131,16 @@ def skill_form_units(root, sources, files, full_run):
         governed.update(owner for owner, _, _ in record_checks.check_references(path, text))
         for title in source_text.sections(text):
             # An earlier revision can still contain checks beneath their rule.
-            owner, _, kind = title.rpartition(" § ")
+            owner, _, kind = reading.parted_last(title)
             if owner and kind in record_checks.CHECK_TYPES:
-                governed.add(path + " § " + owner)
-            if path == record_checks.SHARED_STEPS and " § " in title:
-                governed.add(path + " § " + title)
+                governed.add(path + reading.MARK + owner)
+            if path == record_checks.SHARED_STEPS and reading.nested(title):
+                governed.add(path + reading.MARK + title)
         if path in in_parts:
             rows = search_models.markdown_lines(text)
             for title, key, _, _ in search_markdown_keys.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search_models.markdown_headings(rows)):
                 if key.startswith("States.State: ") or (title.endswith("Check Roles") and key.startswith("Check: ")):
-                    governed.add(path + " § " + title + " [" + key + "]")
+                    governed.add(path + reading.MARK + title + " [" + key + "]")
     return governed
 
 
