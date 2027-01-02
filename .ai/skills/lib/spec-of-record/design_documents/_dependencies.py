@@ -6,16 +6,19 @@ from . import _questions as design_questions
 from . import _with_entry as design_with_entry
 from pathlib import Path
 import record_types
+import reading
 import spec_text
 import json
+import hashlib
+from . import _publication
 import os
 import re
 import stat
 import sys
 
 
-def show_dependents(value):
-    """--show-dependents DESIGN NAME: each part of the design naming or referring to the goal, case, principle, Frame
+def show_part_references(value):
+    """--show-part-references DESIGN NAME: each part of the design naming or referring to the goal, case, principle, Frame
     Outcome, step or step Objective NAME names, in the order a change runs down; writes no file and decides nothing;
     -> 0, or 2 where the design or NAME is not found."""
     path, name = value
@@ -23,6 +26,16 @@ def show_dependents(value):
     if design is None:
         return 2
     text = spec_text.read(design).replace("\r\n", "\n")
+    record = design_evidence.record_of(text)
+    origin = {}
+    if record:
+        expanded, source, body = record
+        first = next(h.line for h in reading.headings(text) if tuple(h.lineage) == ("The Design Frame", "Assessed Areas"))
+        after = next(h.line for h in reading.headings(text) if tuple(h.lineage) == ("The Design Frame", "Approach"))
+        end = first + body.count("\n")
+        origin = {n: (source.as_posix(), n - first + 1) if n < end else (design.as_posix(), n - end + after)
+                  for n in range(first, expanded.count("\n") + 2)}
+        text = expanded
     lines, parts = text.split("\n"), design_evidence.plan_parts(text)
     name = name.strip().strip("`")
     target = next((p for p in parts if p[2] == name and p[1] != "area"), None)
@@ -31,7 +44,7 @@ def show_dependents(value):
                          % (design.name, name))
         return 2
     naming = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(name))
-    print("== show-dependents %s %s (%s)" % (design.stem, name, target[0]))
+    print("== show-part-references %s %s (%s)" % (design.stem, name, target[0]))
     count = 0
     for label, _, _, own in parts:
         if (label, own) == (target[0], target[3]):
@@ -39,7 +52,13 @@ def show_dependents(value):
         at = [n + 1 for n in own if naming.search(lines[n])]
         if at:
             count += 1
-            print("%s: line%s %s" % (label, "" if len(at) == 1 else "s", ", ".join(map(str, at))))
+            locations = {}
+            for number in at:
+                file, physical = origin.get(number, (design.as_posix(), number))
+                locations.setdefault(file, []).append(physical)
+            for file, numbers in locations.items():
+                prefix = file + " " if record else ""
+                print("%s%s: line%s %s" % (prefix, label, "" if len(numbers) == 1 else "s", ", ".join(map(str, numbers))))
     print("%d part%s name%s or refer%s to %s\n" % (count, "" if count == 1 else "s", "s" if count == 1 else "",
                                                "s" if count == 1 else "", name))
     return 0
@@ -87,7 +106,8 @@ def _read_inventory(path):
 
 def _open_questions(baseline):
     """Read the inventory and the records for the review offer in the same pass."""
-    before = question_keys(_read_inventory(baseline)) if baseline else None
+    source = _read_inventory(baseline) if baseline else None
+    before = question_keys(source) if baseline else None
     root = Path.cwd()
     owners, details = {}, {}
     for path in sorted(set(spec_text.indexed(root, spec_text.scope_folder(spec_text.APPLICATION_SPECS).rstrip("/")))):
@@ -108,9 +128,80 @@ def _open_questions(baseline):
         owners[owner] = sorted(names)
     inventory = {"total": sum(map(len, owners.values())), "questions": owners}
     current = question_keys(inventory)
+    contents = [[owner, name, fields] for (owner, name), fields in sorted(details.items())]
+    inventory["revision"] = _identity(contents)
     if before is not None:
+        inventory["baseline"] = _identity(source)
+        if "slice" in source:
+            inventory["slice"] = source["slice"]
         inventory["added"] = sorted(current - before)
     return inventory, details
+
+
+def _identity(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _slice_paths(value):
+    name, key = value
+    design = design_evidence.design_file(name)
+    if (not design or design.resolve().parent != Path(design_evidence.PLANS).resolve()
+            or not re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", key)):
+        raise ValueError("expected this skill's active design and a slice name")
+    folder = design_evidence.design_folder(design).resolve() / "scratch" / "questions" / key
+    if folder.resolve() != folder:
+        raise ValueError("indirect slice folder")
+    return design, folder / "baseline.json", folder / "comparison.json"
+
+
+def _save_slice(value, comparison):
+    try:
+        design, baseline, report = _slice_paths(value)
+        inputs = [(design, design.read_bytes())]
+        owner = [design.parent.name, design.stem, value[1]]
+        if comparison:
+            inputs.append((baseline, baseline.read_bytes()))
+            inventory, _ = _open_questions(baseline)
+            if inventory.get("slice") != owner:
+                raise ValueError("the saved baseline belongs to another slice")
+        else:
+            if baseline.exists():
+                saved = _read_inventory(baseline)
+                question_keys(saved)
+                if saved.get("slice") != owner or "revision" not in saved:
+                    raise ValueError("cannot reuse this baseline")
+                print("Kept", baseline, _identity(saved))
+                return 0
+            inventory, _ = _open_questions("")
+            inventory["slice"] = owner
+        path = report if comparison else baseline
+        data = (json.dumps(inventory, indent=2) + "\n").encode()
+        prior = path.read_bytes() if comparison and path.exists() else None
+        _publication.publish(design, path, prior, data, inputs)
+        print("Saved", path, "baseline", inventory["baseline"] if "baseline" in inventory else _identity(inventory))
+        return 0
+    except (OSError, ValueError) as error:
+        print("Cannot save slice:", error, file=sys.stderr)
+        return 1
+
+
+def save_question_baseline(value):
+    return _save_slice(value, False)
+
+
+def save_question_comparison(value):
+    return _save_slice(value, True)
+
+
+def check_question_slice(value):
+    try:
+        design, baseline, report = _slice_paths(value)
+        if _read_inventory(baseline).get("slice") != [design.parent.name, design.stem, value[1]]:
+            raise ValueError("wrong slice")
+        return check_open_question_report((baseline, report))
+    except (OSError, ValueError) as error:
+        print("Cannot verify slice:", error, file=sys.stderr)
+        return 1
 
 
 def show_open_questions(baseline):
@@ -143,11 +234,16 @@ def check_open_question_report(value):
                            for pair in added)
                 or sorted(map(tuple, added)) != inventory["added"]):
             raise ValueError("added questions do not match the changes since the baseline")
+        if proposed.get("baseline") != inventory["baseline"] or proposed.get("slice") != inventory.get("slice"):
+            raise ValueError("comparison belongs to a different baseline or slice")
+        if proposed.get("revision") != inventory["revision"]:
+            raise ValueError("open questions changed since comparison")
     except (OSError, ValueError) as error:
         print(f"Cannot check open question report: {error}", file=sys.stderr)
         return 1
 
     new = set(inventory["added"])
+    print("Baseline", inventory["baseline"])
     print(f"**Open questions** — {inventory['total']} outstanding, {len(new)} new")
     for owner, names in inventory["questions"].items():
         if not names:
@@ -279,14 +375,14 @@ def free_design(value):
     design = design_evidence.design_file(value)
     if design is None:
         return 2
+    raw = design.read_bytes().decode("utf-8")
     names = design_evidence.own_names(design)
     if names is None:
         return design_evidence.report("free-design, not freed", [(design.stem, design_evidence.NO_PLANS_FOLDER)])
-    raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
-    status = dict(design_evidence.read_design(design)[1]).get("Status", "")
-    if design_evidence.status_unread(status):
-        return design_evidence.report("free-design, not freed", [(design.stem, design_evidence.status_unread(status))])
+    status = dict(design_evidence.opening_fields(design_evidence.header_text(text))).get("Status", "")
+    if refusal := design_evidence.status_unread(status):
+        return design_evidence.report("free-design, not freed", [(design.stem, refusal)])
     changed = [(d, reading) for d, reading in names if reading != design_evidence.UNFINISHED_NAME]
     print("== free-design %s [%s]" % (design.stem, status or "no Status"))
     if status in design_evidence.FINISHED:
@@ -307,7 +403,7 @@ def free_design(value):
             print(block)
         else:
             print("its goals are not agreed in its current major version, so no entry is appended: its work goes on from its Purpose\n")
-        design_with_entry.write_design(design, raw, text)
+        design_with_entry.write_design(design, raw, text, condition=lambda: design_evidence.own_names(design) == names)
         return 0
     cause = "%s: %s" % (design_evidence.CHANGED_FOUNDATION, "; ".join("%s %s" % c for c in changed))
     text, block = design_with_entry.with_entry(text, design_evidence.DESIGN_REASSESSMENT, [(design_evidence.CAUSE, cause)])
@@ -317,7 +413,7 @@ def free_design(value):
         text, block = design_with_entry.with_entry(text, "entered", [("Reason", design_evidence.FREED)])
         blocks.append(block)
         print("moved back from %s to in-progress" % status)
-    design_with_entry.write_design(design, raw, text)
+    design_with_entry.write_design(design, raw, text, condition=lambda: design_evidence.own_names(design) == names)
     print("reassessed, its goals to agree again:\n" + "\n".join(blocks) + "\n")
     return 0
 

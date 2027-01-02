@@ -120,7 +120,7 @@ No other Search counts toward a goal, a Search logged before a Search held a Kin
 
 **The files the Searches cover.** The Searches of each of those Kinds counting toward a goal are narrowed to paths that together leave no file of the bound out. A Search narrowed to no path was asked over every file. The files the Searches owe are the operative files as the scope names them that stood when the Searches were made. A file added since owes no Search. The design script names it to the builder. Where a report did not save the files its Searches read, the operative files at the check are owed.
 
-Where the project is under version control, the files the Searches owe are the ones the last commit holds. So no Search owes a file an apply has written and not committed. Where the project is under no version control, the files owed are the ones standing. The check runs no Search.
+The files the Searches owe are the ones before the design's changes, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives them. So no Search owes a file an apply has written. Where that section gives none, the files owed are the ones standing. The check runs no Search.
 
 **The user's choice of the application.** The script takes the user to have chosen research of the application where a canon design's Impact on the Application Specs refers to a steer whose Changes holds `application research`. [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision) has the choice recorded so. [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it referred to so.
 
@@ -250,14 +250,14 @@ A self-review owes a Trace of each mechanism it selects, and a path of each row 
 
 Which mechanisms and paths a self-review owes is decided by its answers to the questions:
 - **Reading.** What the self-review reads.
-- **A baseline commit?** Whether a commit stands to compare the applied work with. Without one, the changed lines are unknown, so the selection is partial. The files are then those [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) gives the design's changes.
+- **Earlier files kept?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files to compare the applied work with. Without them, the changed lines are unknown, so the selection is partial. The files are then those [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) gives the design's changes.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Reading, A baseline commit? \
+**Conditions:** Reading, Earlier files kept? \
 **Input Values:**
   - Reading: "the proposal", "the steps", "the applied work, in the apply's first self-review", "the applied work, in a pass proving the fixes"
 
-| Reading | A baseline commit? | Selected |
+| Reading | Earlier files kept? | Selected |
 |---|---|---|
 | "the proposal" | - | none |
 | "the steps" | - | each Decision Table and State Machine the steps' What names, with the Outcome its Trace requires |
@@ -278,9 +278,9 @@ A report written before the selection was kept may hold construct-choice Builder
 
 ### Reading a Search
 
-The design script checks a Search with its own report, and checks research again as the research binding the design is read together.
+The design script checks a Search with its own report. It checks research again as the research binding the design is read together.
 
-**A file no Search reads.** No Search reads a file within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)) that lies outside Spec of Record's scope. The builder searches such a file itself, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked) has it searched.
+**Outside the search targets.** For wording in other files the builder uses the results of [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked). Take the result in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback).
 
 #### Whether a Search Is Run
 
@@ -341,23 +341,25 @@ A run holds the record to the files as it reads them, whatever Snapshot the Sear
 A Target logged under an earlier name is first read as [`specs/methodology/working-files/checks-report/search.md § Search § Earlier Names of a Target`](/specs/methodology/working-files/checks-report/search.md#earlier-names-of-a-target) reads it. Which files a run then reads is decided by the answers to the questions:
 - **The Target's files.** Which files the Search's Target names.
 - **Names a commit?** Whether the Search names a commit. Only a Search of a commit's files may.
+- **Earlier files held?** Whether [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives files before the design's changes. Without them, no Search of a commit's files can have been made.
 - **Kept changes in the project?** Whether kept changes stand in the project, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has them read.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The Target's files, Names a commit?, Kept changes in the project? \
+**Conditions:** The Target's files, Names a commit?, Earlier files held?, Kept changes in the project? \
 **Annotations:** Why \
 **Input Values:**
   - The Target's files: "the files as they stand", "a commit's files", "the working files"
 
-| The Target's files | Names a commit? | Kept changes in the project? | The run reads | Why |
-|---|---|---|---|---|
-| "the files as they stand" | - | false | the files as they stand | |
-| "the files as they stand" | - | true | the files as the last commit holds them | the files as they stand hold an apply's unfinished writing |
-| "a commit's files" | false | - | the files as the last commit holds them | |
-| "a commit's files" | true | - | the files as that commit holds them | |
-| "the working files" | - | - | the working files the Search names, as they stand | no commit holds a working file |
+| The Target's files | Names a commit? | Earlier files held? | Kept changes in the project? | The run reads | Why |
+|---|---|---|---|---|---|
+| "the files as they stand" | - | - | false | the files as they stand | |
+| "the files as they stand" | - | true | true | the files before the design's changes | the files as they stand hold an apply's unfinished writing |
+| "the files as they stand" | - | false | true | the files as they stand | nothing kept the files before the changes |
+| "a commit's files" | false | - | - | the files before the design's changes | |
+| "a commit's files" | true | - | - | the files as that commit holds them | |
+| "the working files" | - | - | - | the working files the Search names, as they stand | no commit holds a working file |
 
-Each is read as it is at the run. So a run of the files as they stand reaches each file the scope has gained since the Search was logged, and a design's own writing once the design applies. The last commit is the one standing at the run, whatever state the design is in. While a design applies, that commit holds the files before the design's work.
+Each is read as it is at the run. So a run of the files as they stand reaches each file the scope has gained since the Search was logged, and a design's own writing once the design applies. A last commit read is the one standing at the run, whatever state the design is in. While a design applies, that commit, or the copy where there is none, holds the files before the design's work.
 
 No run over a commit's files gives a design's own uncommitted writing. The searches each later check makes afresh find that writing.
 
@@ -378,7 +380,7 @@ A tactical fix's Search is of a kind giving every place, never a search by meani
 | true | true | one of `current-operative-files`, narrowed to no path | one asking the same of `current-fixture-files`, narrowed to no path |
 | false | - | one of `working-files`, whose Narrowed To names the design document | none |
 
-A tactical fix naming a Search of any other Target is refused.
+The check refuses any other target. The builder accounts for each match from its recorded searches and each matching line found by [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § How a Search Is Asked`](/specs/methodology/design-workflow/design-refactor-refine.md#how-a-search-is-asked). Where a query cannot identify individual occurrences in an unindexed file, the builder accounts for the file in the reading. The builder judges whether it needs a change under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback).
 
 ##### Accounting for Matches
 

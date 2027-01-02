@@ -82,7 +82,7 @@ def test_report_is_stamped_where_the_tests_pass_their_output_and_the_works_in_it
     assert code == 0 and dd.report_stamp(text) is not None
     assert "$ --check-work %s\n== check-work %s\n\n0 findings new against the last commit, over 1 changed file\n" % (paths(skill)[0], NAME) in text
     assert RAN % 0 in text and "the checks of tests/spec-of-record as a whole were made\n" in text
-    assert text.index("$ --check-changed-files") < text.index("$ --check-tests") < text.index("## Settlement")
+    assert text.index("$ --check-changes-outside-steps") < text.index("$ --check-tests") < text.index("## Settlement")
 
 
 # @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]

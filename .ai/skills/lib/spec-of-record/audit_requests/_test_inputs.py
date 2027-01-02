@@ -2,6 +2,7 @@
 
 import design_evidence
 import library_inputs
+import project_files
 import spec_text
 import json
 import re
@@ -87,7 +88,7 @@ def case_inputs(root, sets, rows):
                 # directory membership, including paths not owned by the current suite.
                 if "tracked paths" in row.get("repository", ()):
                     tracked = spec_text.tracked(root)
-                    membership[name] = sorted(tracked) if tracked is not None else None
+                    membership[name] = sorted(project_files.project_paths(root)[0] if tracked is None else tracked)
                 if "test placement" in row.get("repository", ()):
                     for suite in sets:
                         per_file[name].add(suite["folder"] + "/" + design_evidence.TEST_DECLARES)

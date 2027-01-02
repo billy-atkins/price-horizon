@@ -2,24 +2,18 @@
 
 from . import _application_research_chosen as design_application_research_chosen
 from . import _canon_table_error as design_canon_table_error
-from . import _assignments as design_assignments
 from . import _changes as design_changes_module
-from . import _checklist as design_checklist
-from . import _forms as design_forms
-from . import _vocabulary as design_vocabulary
+from . import _earlier as design_earlier
 from . import _findings as design_findings
 from . import _judgments as design_judgments
 from . import _over_applied as design_over_applied
 from . import _read_report as design_read_report
 from . import _report_fields as design_report_fields
 from . import _step_form as design_step_form
-from . import _workspace as design_workspace
-from ._with_version import APPLYING_COPY
 from . import _workstack as design_workstack
 from pathlib import Path
 import spec_text
 import re
-import sys
 
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
@@ -111,47 +105,25 @@ def line_places(path, text, steps=None):
 
 
 # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed
-def design_changes(root, design_text, folder=None):
-    """-> the paths of a design's changes, read the one way: with version control, the files changed against the last
-    commit, a file added, edited or removed, the untracked files among them; with none, changes since any saved comparison together with the files and directories its
-    steps' What names, a directory read in place of the files created under it, and the places its required-work, direct-edit and
-    user-edit entries log."""
-    import constructs
-    from ._drafts import draft_decision_table
-    changed = design_workspace.git_change_paths(root)
-    saved = comparison_marker(root, design_text, folder) if changed is None else None
-    table = draft_decision_table("The Files a Design Changed",
-                                 "specs/methodology/working-files/design-document/applying-and-committing.md", 3)
-    choice = constructs.evaluate(*table, ["Differences", "Declarations"], {
-        "Commit?": changed is not None, "Saved copy?": saved is not None, "Read by a script?": True})
-    paths = declared_design_changes(design_text, root) if choice["Declarations"] == "directories" else set()
-    source = choice["Differences"]
-    if source == "commit":
-        paths.update(changed)
-    elif source == "saved copy":
-        paths.update(design_checklist.files_at(root, saved.read_text(encoding="utf8").strip()))
-    elif source != "none":
-        raise ValueError("unknown file comparison: " + source)
-    elif apply_begun(design_text):
-        print("No saved comparison or version control. Only the declared places are available.", file=sys.stderr)
-    return paths
+def design_changes(root, design_text, design=None):
+    """-> the paths of a design's changes, read the one way: each file added, edited or removed against the files before
+    them; where nothing kept those, the files and directories its steps' What names, a directory read in place of the
+    files created under it, and the places its required-work, direct-edit and user-edit entries log."""
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # the same reading with and without version control: the last commit, or the copy standing in for it
+    earlier = design_earlier.before(root, design)
+    if earlier is not None:
+        return {path for _, path in earlier.changes()}
+    return declared_design_changes(design_text, root)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
-def comparison_marker(root, text, folder=None):
-    """Find the first apply's comparison before considering an older design's per-apply copy."""
-    if folder is None:
-        header = dict(design_forms.opening_fields(design_forms.header_text(text)))
-        name = header.get("Name", "").strip("`")
-        if not name or Path(name).name != name or name in (".", ".."):
-            return None
-        skill = design_vocabulary.CODE_PLANS if header.get("Scope", "").strip("`") == spec_text.CODE else "design-specs"
-        folder = Path(root) / spec_text.SCRATCH_SPACE / skill / name
-    for copy in (folder / "tests" / "evidence" / "before-apply", folder / APPLYING_COPY):
-        marker = copy / design_assignments.KEPT_REVISION
-        if marker.is_file():
-            return marker
-    return None
+def changed_files(root, design_text, design=None):
+    """-> the paths of the files among a design's changes, a directory design_changes gives read as the operative and
+    fixture files standing under it, and a working file left out."""
+    paths = design_changes(root, design_text, design)
+    folders = [p for p in paths if (root / p).is_dir()]
+    under = {q for q in design_earlier.revision_paths(root) if any(p == "." or q.startswith(p + "/") for p in folders)}
+    return {p for p in paths.difference(folders) | under if not design_workstack.is_working_file(p)}
 
 
 def declared_design_changes(design_text, root):
@@ -242,7 +214,7 @@ def audit_choice(root, design_text):
     """-> ({sub-scope: count of the files in it the design changed}, the required sub-scopes, the sub-scopes offered):
     the design's sub-scopes read once, those offered the required ones with the sub-scopes of each row of the canon's
     table the design's files a leaf names match, with each sub-scope a served file of the design's lies in; `code`, the
-    code audit's, aside. Without Git the declared paths count even when unchanged."""
+    code audit's, aside. Where no earlier files exist the declared paths count even when unchanged."""
     import constructs
     tree = spec_text.scope_tree(root)
     held = design_sub_scopes(root, design_text, tree)
@@ -282,8 +254,9 @@ def choice_options(required, default):
     return options
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# the audit an entry's kind runs, and the kind running an audit
+# Historical triage entry kinds keyed by the audit name used in current requests.
 AUDIT_KINDS = {"specs": "audit-specs", "code": "verify-spec-implementation"}
+
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def required_sub_scopes(root, design_text, tree=None):

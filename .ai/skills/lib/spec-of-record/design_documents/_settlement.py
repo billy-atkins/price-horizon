@@ -102,8 +102,24 @@ def tactical_fix_problems(rep, ctx):
                     elif expected == design_evidence.WORKING_FILES_TARGET and (target != expected or ctx["design_rel"] not in narrowed):
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, which before the apply is to name %s with the design "
                                                            "document among the paths it is narrowed to" % (where, s.get("Search"), design_evidence.WORKING_FILES_TARGET)))
+                    if ctx["applied"] and target == design_evidence.CURRENT_FILES and not narrowed:
+                        root = ctx["root"]
+                        paths = design_evidence.step_files(ctx["reach"],
+                                                          design_evidence.created_paths())
+                        try:
+                            if design_evidence.unquoted(s.get("Kind", "")) == "terms":
+                                query = design_evidence.unquoted(s["Query"])
+                                also += [(p, None, None) for p, *_ in design_evidence.additional_matches(root, paths, [(query, "", [])])]
+                            else:
+                                # Without the query's index, the whole file remains a candidate for judgment.
+                                reviewed = design_verification.own_reads(rep) + list(design_evidence.change_places(change))
+                                for p, _ in design_evidence.additional_files(root, paths):
+                                    if not design_evidence.covered(reviewed, (p, None, None)):
+                                        out.append((ctx["rule"]("Causes"), "%s needs a reading of unindexed %s" % (where, p)))
+                        except (OSError, ValueError, KeyError) as error:
+                            out.append((ctx["rule"]("Causes"), "%s cannot establish coverage: %s" % (where, error)))
                 wrote = design_evidence.change_places(change)
-                for place in design_evidence.place_list(s.get("Places", "")) + also:
+                for place in design_evidence.place_list(s.get("Places", "")) + list(dict.fromkeys(also)):
                     if design_evidence.covered(wrote, place):
                         continue
                     cited = design_evidence.cite(place)
@@ -139,9 +155,9 @@ def cover_problems(rep, ctx):
              else (earlier_report_problems, settling_read_problems, tactical_fix_problems))
     problems = [p for unit in units for p in unit(rep, ctx)]
     if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged"):
-        paths = ((path for path, _, _ in design_verification.own_reads(rep)) if ctx["proving"]
+        paths = ([path for path, _, _ in design_verification.own_reads(rep)] if ctx["proving"]
                  else design_evidence.design_changes(ctx["root"], ctx["design_text"]))
-        changed = {path for path in paths if not design_evidence.is_working_file(path)}
+        changed = {p for p in paths if not design_evidence.is_working_file(p)}
         problems.extend((ctx["rule"]("Check Evidence Records"), gap)
                         for gap in audit_requests.assigned_evidence(ctx["root"], ctx["root"] / ctx["report_rel"], rep["text"], changed))
         if not ctx["proving"]:
@@ -193,7 +209,9 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
     kept = [] if applied else design_evidence.kept_changes(root, design_text)
     fields = dict(design_evidence.read_design(design)[1])
     path = design_evidence.report_file(design, kind, n)
-    commit = design_evidence.last_commit(root) if applied and kind == "self-review" and not reviewer else None
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the lines the work changed are told from the copy
+    earlier = design_evidence.before(root, design.resolve()) if applied and kind == "self-review" and not reviewer else None
     rules = {p: ", ".join(r) or design_evidence.FORM_RULE for p, _, _, r in design_evidence.report_parts()}
     # the report's own entry, where the log holds it already, or the entry it is to be appended as, after the rest
     own = next((i for i, (k, m, _) in enumerate(entries) if k == kind and m == n), len(entries))
@@ -214,15 +232,15 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
 
     reach = design_evidence.step_places(design_text)
     if applied:
-        reach.update(design_evidence.design_files(root, design_text))
+        reach.update(design_evidence.changed_files(root, design_text, design.resolve()))
     return {"assessed": assessed, "design_path": design, "stage": stage, "reach": reach,
-            # whether the user ended the round: True of an adversarial round whose phase holds the approval before its
+            # whether the user ended the round: True of an independent review round whose phase holds the approval before its
             # entry, and of one a set of steers changing the goals or the frame ended while it ran or was settled; None
             # where a logged round's steer leaves it undecided, the round then held to neither rule of Causes
             "ended": kind == design_evidence.REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
                 design_text, kind, n, design_evidence.report_version(design_evidence.read_report(spec_text.read(path))) if path.is_file() else None)),
             "root": root, "kind": kind, "entry": "%s-%d" % (kind, n), "design": fields.get("Name", design.stem),
-            "design_scope": fields.get(design_evidence.DESIGN_SCOPE, "").strip(), "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": design_evidence.rel_to(design, root),
+            "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": design_evidence.rel_to(design, root),
             "design_text": design_text, "steps": design_evidence.step_lines(design_text), "report_rel": design_evidence.rel_to(path, root),
             "folder": design_evidence.rel_to(path.parents[1], root) + "/",
             "trace_outcome": kind == "self-review" and not applied and not approvals,
@@ -232,13 +250,13 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "judgment_settlements": [],
             "ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(reach), kept),
             "kept": bool(kept),
-            "record": design_report_research.phase_record(design, entries, applied, root) if not reviewer else [],
+            "record": design_report_research.phase_record(design, entries, applied, root, start=start) if not reviewer else [],
             "goals": {dict(r).get("Name", "").strip() for r in design_evidence.records(design_evidence.section(design_text, "Design Goals")) or []},
             "counted": counted_reports(root, design, entries[:own]) | {design_evidence.rel_to(path, root)},
             "rounds": design_report_research.rounds_since_the_last_reading(design, entries, root) if kind == "self-review" else [],
             "follows_change": kind == "self-review" and design_report_research.follows_a_rounds_change(design, entries, applied),
-            "changes": design_evidence.work_changes(root, commit)[0] if commit else {},
-            "trace_baseline": commit,
+            "changes": design_evidence.work_changes(root, earlier)[0] if earlier else {},
+            "trace_baseline": earlier,
             "taken_up": frozenset(),
             "rule": lambda part: rules.get(part, design_evidence.FORM_RULE)}
 
@@ -305,9 +323,10 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
         rep["checked_text"] = raw_report
     taken_up = ctx["taken_up"] = design_evidence.cold_lines(rep, kind)
     earlier = ctx["written_before"] = written_before(rep, kind, full[own][2] if own is not None else None, ctx["standing"])
-    if own is not None:
-        # a logged report was settled over the review's and the judgments' reports of its phase alone
-        settled_over = tuple(design_evidence.report_file(design, k, 1).parent for k in (design_evidence.REVIEWS[int(ctx["applied"])], design_evidence.JUDGMENT))
+    if design_evidence.SETTLED_JUDGMENTS in earlier:
+        # Earlier rounds recorded only the review and its judgments.
+        review = design_evidence.REVIEWS[int(ctx["applied"])]
+        settled_over = tuple(design_evidence.report_file(design, k, 1).parent for k in (review, design_evidence.JUDGMENT))
         ctx["record"] = [(p, r) for p, r in ctx["record"] if (Path(root) / p).parent in settled_over]
     problems = design_evidence.form_problems(rep, ctx, design_evidence.report_types(), design_evidence.report_parts())
     if judgments is not None:

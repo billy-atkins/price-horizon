@@ -19,9 +19,12 @@ def draft_problems(design, text, root):
     of a Draft's Snippet, a file's, a section's or a keyed item's, and for each finding its change newly causes anywhere in those files, a
     surviving reference or annotation of a part or heading it removes among them. Of a code Draft, its annotations are
     read."""
-    # the files at the last commit while the design is applying, its writing among the files, and while a send-back's
-    # or a design reassessment's changes are kept, as check_cited_headings reads a Draft's references then
-    source = spec_text.CommitTree(root) if (design_evidence.is_applying(text) or design_evidence.kept_changes(root, text)) and design_evidence.last_commit(root) else Path(root)
+    # the files before the design's changes while the design is applying, its writing among the files, and while a
+    # send-back's or a design reassessment's changes are kept, as check_cited_headings reads a Draft's references then
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # which are the copy's in a project with no last commit
+    earlier = design_evidence.before(root) if design_evidence.is_applying(text) or design_evidence.kept_changes(root, text) else None
+    source = earlier.tree if earlier else Path(root)
     stood = design_stand_step.stood_steps(text, root, source)
     if not stood:
         return []

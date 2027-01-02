@@ -33,7 +33,8 @@ import time
 class Search:
     """The search over one project and one target. `Search(root)` checks everything the search requires, then brings
     the index up to date for the operative files as they stand. `target` names another: COMMITTED_OPERATIVE, the
-    operative files as `commit` held them, the last commit unless one is named; CURRENT_FIXTURE and COMMITTED_FIXTURE,
+    operative files as `commit` held them, the last commit unless one is named, or the copy standing in for it in a
+    project with none; CURRENT_FIXTURE and COMMITTED_FIXTURE,
     the fixture files the same two ways; or WORKING, the working files under `paths`, which that target requires. It
     opens the index of the kind of durable file its target reads, which holds no file of the other kind, so nothing it
     answers rests on one. `cover` names the files to cover in place of the canon's listing, each
@@ -301,6 +302,9 @@ class Search:
     def _finish(self, result):
         result.target = self.target
         result.commit, result.last_commit = (self.commit, None) if self.named else (None, self.commit)
+        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # with no last commit the files read are the copy's, and the result says so in place of a commit
+        result.apply_copy = self.target in search_identity.OF_A_COMMIT and self.commit is None
         result.snapshot = self.snapshot_code()
         result.operative = self.snapshot_code(search_identity.CURRENT_OPERATIVE) if self.target == search_identity.WORKING else None
         for path, lineage in sorted(self.repeated):

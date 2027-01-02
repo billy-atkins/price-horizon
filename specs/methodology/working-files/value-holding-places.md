@@ -14,7 +14,7 @@ Two Spec of Record addresses name one place only where each part of them is the 
 
 A place resolves where what it names exists in a version of the files its check could read:
 - the files as they stand;
-- the files as the last commit held them;
+- the files before the design's changes, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) gives them;
 - for a Search's places, the files as the commit that Search names held them.
 
 A place a check read must resolve. How much of it must is decided by the questions:

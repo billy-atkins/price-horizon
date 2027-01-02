@@ -2,9 +2,8 @@
 
 import constructs
 from . import _drafts as design_drafts
-from . import _historical_checks as design_historical_checks
+from . import _earlier as design_earlier
 from . import _suites as design_suites
-from . import _with_version as design_with_version
 from pathlib import Path
 import spec_text
 import datetime
@@ -137,21 +136,18 @@ def test_decision(title, output, facts, expected):
 def selection_source(root, paths=False, audit=False, copy=None):
     return test_decision("Test Selection Baseline", "Source", {
         "Paths supplied?": bool(paths), "Audit assigned?": bool(audit),
-        "Commit available?": bool(design_historical_checks.last_commit(root)), "Apply copy available?": bool(copy and copy.is_file())
+        "Commit available?": bool(design_earlier.last_commit(root)), "Apply copy available?": bool(copy and copy.is_file())
     }, ("paths", "assignment", "commit", "copy", "all"))
 
 
 def previous_declaration(root, path, design):
-    """Read the declarations as data, including declarations removed from a surviving file."""
+    """Read the declarations a file held before the work as data, including those removed from a surviving file."""
     import ast
-    if design_historical_checks.last_commit(root):
-        saved = subprocess.run(["git", "show", "HEAD:./" + path], cwd=root, capture_output=True, **spec_text.NO_WINDOW)
-        if saved.returncode:
-            return {}
-        source = saved.stdout
-    elif design and (design_with_version.design_folder(design) / design_with_version.APPLYING_COPY / path).is_file():
-        source = (design_with_version.design_folder(design) / design_with_version.APPLYING_COPY / path).read_bytes()
-    else:
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the declarations a test file held are read in the copy
+    earlier = design_earlier.before(root, design)
+    source = earlier.text(path) if earlier else None
+    if source is None:
         return {}
     try:
         nodes = ast.parse(source).body

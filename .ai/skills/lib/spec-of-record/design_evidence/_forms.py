@@ -1,6 +1,5 @@
 """Forms for design documents."""
 
-from . import _field_of as design_field_of
 from . import _part_span as design_part_span
 from . import _report_fields as design_report_fields
 from . import _review_evidence as design_review_evidence
@@ -115,11 +114,12 @@ def report_fields(fields):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def log_type():
     """The Design Log Entry type, read from its declaration -> ({field: its quoted values, or () for any text}, {field:
     whether it holds a count}, {kind: its fields beside Entry and Timestamp}, problems with the declaration). A count's
-    Holds opens "the count". The kinds are those of the kinds table, in its order, then those of HISTORICAL_TRIAGES,
-    which earlier logs hold and the table does not give, their fields worked out from the current triage kind's."""
+    Holds opens "the count". The kinds follow the table's order, then the historical triage kinds
+    with fields derived from their current counterparts."""
     rows, problems = design_vocabulary.declared_type(design_vocabulary.LOG_HOME, design_vocabulary.LOG, key="Entry")
     values = {row[0]: tuple(re.findall(r'"([^"]+)"', row[4])) for row in rows if len(row) > 5}
     counts = {row[0]: row[5].startswith("the count") for row in rows if len(row) > 5}

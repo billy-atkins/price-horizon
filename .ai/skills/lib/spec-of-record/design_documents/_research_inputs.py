@@ -35,15 +35,16 @@ def research_requests(reports):
 def research_findings(design, text, root, entries, named=None):
     """Index current checks and the protected return of a review still being settled."""
     sources = {}
+    kinds = design_evidence.log_type()[2]
     for i in design_evidence.of_current_major(entries):
         kind, n, _ = entries[i]
-        if not design_evidence.report_fields(design_evidence.log_type()[2].get(kind, ())):
+        if not design_evidence.report_fields(kinds.get(kind, ())):
             continue
         path = design_evidence.report_file(design, kind, n)
         if path.is_file():
             rel = design_evidence.rel_to(path, root)
             sources[rel] = kind, named[rel] if named is not None and rel in named else design_evidence.load_report(design, kind, n)
-    kind = "post-apply-review" if design_evidence.over_applied(entries) else "adversarial-review"
+    kind = design_evidence.REVIEWS[int(design_evidence.over_applied(entries))]
     number = design_with_entry.next_count(text, kind)
     path = design_evidence.report_file(design, kind, number)
     if path.is_file():
@@ -63,6 +64,7 @@ def research_findings(design, text, root, entries, named=None):
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_design_text(text):
     """Keep the author's decisions wherever they stand. Recording research must not change its own inputs."""
+    text = design_evidence.expanded(text)
     lines = text.split("\n")
     headings = list(reading.headings(text))
     header_end = next((h.line - 1 for h in headings if h.level == 2), len(lines))
@@ -105,7 +107,9 @@ def research_inputs(design, text, reports, ctx):
                 raise ValueError("unavailable research search %s: %s: ask it so that it runs" % (s["Search"], why or nothing))
             places = design_evidence.place_list(s.get("Places", ""))
         searches[key] = {"request": request, "places": [design_evidence.cite(p) for p in places]}
-    trees = {}
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # one reading of the earlier files, whether a last commit or, in a project without one, the copy holds them
+    trees, earlier = {}, design_evidence.before(root)
 
     def add(target, path, body):
         if body is None:
@@ -115,20 +119,20 @@ def research_inputs(design, text, reports, ctx):
         blobs[key] = body
 
     for target, commit in sorted(targets, key=str):
-        revision = commit or ("HEAD" if kept or target in (design_evidence.COMMITTED_FILES, design_evidence.COMMITTED_FIXTURES) else None)
-        tree = root
-        if revision:
-            if revision not in trees:
-                trees[revision] = spec_text.CommitTree(root, revision)
-            tree = trees[revision]
+        committed = target in (design_evidence.COMMITTED_FILES, design_evidence.COMMITTED_FIXTURES)
+        if commit and commit not in trees:
+            trees[commit] = spec_text.CommitTree(root, commit)
+        if committed and not commit and earlier is None:
+            raise ValueError("no last commit and no kept copy hold the files a search of %s read" % target)
+        tree = trees[commit] if commit else earlier.tree if earlier and (committed or kept) else root
         kind = spec_text.FIXTURE if target in (design_evidence.CURRENT_FIXTURES, design_evidence.COMMITTED_FIXTURES) else spec_text.OPERATIVE
-        label = target + ("@" + (commit or "HEAD") if target in (design_evidence.COMMITTED_FILES, design_evidence.COMMITTED_FIXTURES) else "")
+        label = target + ("@" + (commit or "HEAD") if committed else "")
         files[label] = {}
         for path in searching.listed(tree, root, kind):
             if include(path):
                 body = design_evidence.text_at(tree, path, ())
                 # a file standing there that cannot be read as text is no input: nothing can judge it
-                if body is None and tree is root and (Path(root) / path).is_file():
+                if body is None and (tree / path).is_file():
                     continue
                 add(label, path, body)
     active = design_evidence.rel_to(design, root)

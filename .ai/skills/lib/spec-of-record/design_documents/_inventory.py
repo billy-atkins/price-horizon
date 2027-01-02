@@ -61,20 +61,19 @@ def diagnoses_due(entries, own, complete):
             continue
         elif kind == "self-review":
             reading = (fields.get("Entry"), fields.get(design_evidence.BASIS))
-            launches.clear()
         elif kind == "review-started":
             data = design_evidence.activity_data(fields)
             subject, proof = data.get("subject", ""), data.get("value")
             basis = fields.get(design_evidence.BASIS) or ""
-            if (subject.startswith(design_evidence.REVIEWS[0] + "-") and basis.startswith("steps:")
+            if (subject.rpartition("-")[0] == design_evidence.REVIEWS[0] and basis.startswith("steps:")
                     and isinstance(proof, list) and proof and reading == (proof[0], basis)):
-                launches[subject] = (fields["Entry"], basis)
+                launches[subject] = fields["Entry"]
         elif kind == "review-stopped":
             stopped = design_evidence.activity_data(fields)["subject"]
-            launches = {k: v for k, v in launches.items() if v[0] != stopped}
+            launches = {k: v for k, v in launches.items() if v != stopped}
         elif kind == design_evidence.REVIEWS[0]:
             launch = launches.pop(fields.get("Entry"), None)
-            if launch and launch[1].startswith("steps:") and complete(entry):
+            if launch and complete(entry):
                 pending.clear()
     return pending
 

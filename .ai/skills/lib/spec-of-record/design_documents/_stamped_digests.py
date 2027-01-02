@@ -5,7 +5,6 @@ import design_evidence
 from . import _cold_parts_problems as design_cold_parts_problems
 import spec_text
 import json
-import subprocess
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -32,27 +31,29 @@ COMMIT_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § What a Reading's Work Is
 # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-def touched_units(root, design_text=None):
-    """-> {path: units} the apply touched against the last commit, for the first self-review over the applied work and
-    for the post-apply review, each unit as text_units decides it: those whose lines the diff touched, a file removed
-    standing for itself; with no version control, each unit of each declared file or file changed since the saved copy."""
-    commit = design_evidence.last_commit(root)
-    if commit is None:
+def touched_units(root, design_text=None, design=None):
+    """-> {path: units} the apply touched against the files before the design's changes, for the first self-review over
+    the applied work and for the post-apply review, each unit as text_units decides it: those whose lines the diff
+    touched, a file removed standing for itself; where nothing kept those files, each unit of each file the places
+    declared_design_changes gives."""
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the lines the work touched are told from the copy
+    earlier = design_evidence.before(root, design)
+    if earlier is None:
         out = {}
         for path in sorted(design_evidence.design_changes(root, design_text or "")):
             out[path] = set(design_evidence.units_of(root, path)) or {path}
         return out
     out = {}
-    for path, changed in design_evidence.work_changes(root, commit)[0].items():
+    for path, changed in design_evidence.work_changes(root, earlier)[0].items():
         units = design_evidence.units_of(root, path)
         hit = {u for u, (_, span) in units.items() if span & changed}
-        removed_units = design_evidence.units_of(root, path, commit).keys() - units.keys()
-        out[path] = hit | removed_units or {path}
-    removed = subprocess.run(["git", "diff", "--name-only", "-z", "--no-renames", "--diff-filter=D", commit], capture_output=True, text=True,
-                             cwd=root, **spec_text.NO_WINDOW).stdout.split("\0")
-    for path in removed:
-        if path and not design_evidence.is_working_file(path):
-            out[path] = {path, *design_evidence.units_of(root, path, commit)}
+        prior = earlier.text(path)
+        removed = design_evidence.text_units(path, prior).keys() - units.keys() if prior is not None else set()
+        out[path] = hit | removed or {path}
+    for _, path in earlier.changes():
+        if not (root / path).is_file() and not design_evidence.is_working_file(path):
+            out[path] = {path}
     return out
 
 # the line opening the stamped units' digests in a self-review's Script Output
@@ -88,10 +89,11 @@ def stamped_digests(root, design, design_text, entries, report_path):
     """-> {unit: digest} for each unit of each file a self-review's stamp takes in, written into the report's Script
     Output by --stamp-settled-report, each the digest the unit had as this reading read it: for a unit its assignment
     owed, the digest its Revision holds; for any other, its digest as it stands where it did not change while the
-    reading ran, and otherwise the digest the last stamp kept, or the last commit held for the first self-review over
-    the applied work, none for a unit new since. So a fix the reading's own settling made, and a change made while it
-    ran, are named at the next check as unread; no copy of the files is kept and nothing is written to the version
-    control."""
+    reading ran, and otherwise the digest the last stamp kept, or the files before the design's changes held for the
+    first self-review over the applied work, none for a unit new since. Where nothing kept those files, that first one
+    takes the unit's digest as it stands. A unit the last stamp kept and a pass did not owe,
+    gone since, keeps that digest too. So a fix the reading's own settling made, and a change made while it ran, are
+    named at the next check as unread; no copy of the files is kept and nothing is written to the version control."""
     files = design_cold_parts_problems.report_stamp_files(root, design_text, "self-review", entries, design)
     reviews = applied_self_reviews(design, entries)
     prior = stamped_units_of(reviews[-1][1].read_text(encoding="utf-8")) if reviews and reviews[-1][1].is_file() else None
@@ -111,30 +113,36 @@ def stamped_digests(root, design, design_text, entries, report_path):
     if not isinstance(revision, dict):
         # an assignment of the whole changed files, written before units were owed, read them all as they stand
         return current
-    commit = design_evidence.last_commit(root) if prior is None else None
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, what the first reading compares with is the copy
+    earlier = design_evidence.before(root, design) if prior is None else None
     base = prior
-    if prior is None and commit is not None:
+    if earlier is not None:
         base = {}
         for path in files:
-            base.update({u: d for u, (d, _) in design_evidence.units_of(root, path, commit).items()})
+            old = earlier.text(path)
+            base.update({u: d for u, (d, _) in design_evidence.text_units(path, old).items()} if old is not None else {})
     out = {}
-    for unit in set(current) | set(revision):
+    for unit in set(current) | set(revision) | set(prior or ()):
         if unit in revision:
             if revision[unit] is not None:
                 out[unit] = revision[unit]
-        elif base is None or base.get(unit) == current[unit]:
+        elif unit in current and (base is None or base.get(unit) == current[unit]):
             out[unit] = current[unit]
-        elif unit in base and base[unit] is not None:
+        elif base.get(unit) is not None:
             out[unit] = base[unit]
-    # A deletion after assignment still needs review, including on the first reading.
+    # A file assigned as deleted accounts for its whole earlier contents. Preserve only
+    # deletions the assignment missed, so a later restoration still reopens the file.
+    deleted = {unit for unit, digest in revision.items() if digest is None}
     for unit, digest in (base or {}).items():
-        if digest is not None and unit not in current and unit not in revision:
+        if (digest is not None and unit not in current and unit not in revision
+                and design_evidence.unit_file(unit) not in deleted):
             out[unit] = digest
     # Keep a reviewed deletion identifiable when the next edit restores the exact committed file.
     # A removed section in a surviving file never marks the file absent.
     present = {design_evidence.unit_file(u) for u in out}
     absent = {path for path, digest in (prior or {}).items() if digest is None}
-    absent.update(design_evidence.unit_file(u) for u, digest in revision.items() if digest is None)
+    absent.update(design_evidence.unit_file(u) for u in deleted)
     for path in absent - present:
         out[path] = None
     return out

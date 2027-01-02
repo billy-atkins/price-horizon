@@ -82,7 +82,14 @@ def constructs_in(path, text, lines1=None):
             continue
         h, end = secs[lineage]
         if lines1 is None or any(h <= n - 1 < end for n in lines1):
-            out.append(((path, lineage, None), name, constructs.paths(name, fields, tables)))
+            paths = constructs.paths(name, fields, tables)
+            if name == "Decision Table" and paths:
+                # Collect can give several actions the same condition cells. A judgment
+                # of one such row must never stand for a different action.
+                counts = collections.Counter(map(path_name, paths))
+                paths = [", ".join(cells) if counts[path_name(key)] > 1 else key
+                         for key, (_, cells) in zip(paths, tables[0]["rows"], strict=True)]
+            out.append(((path, lineage, None), name, paths))
     return out
 
 
@@ -219,9 +226,15 @@ def trace_problems(rep, ctx):
             out.append((rule("Traces"), "no Trace of the %s at %s" % (name, design_evidence.cite(mechanisms[-1]))))
             continue
         done = {path_name(p.get("Path", "")) for t in traced for p in t.get("Paths") or [] if isinstance(p, dict)}
-        # a row named by all its cells names its condition cells first
+        if not ctx.get("logged"):
+            for trace in traced:
+                if ctx.get("trace_outcome") and not str(trace.get("Outcome") or "").strip():
+                    out.append((rule("Traces"), "missing outcome for " + design_evidence.cite(mechanisms[-1])))
+                for answer in trace.get("Paths") or []:
+                    if isinstance(answer, dict) and not str(answer.get("Result") or "").strip():
+                        out.append((rule("Traces"), "missing judgment for " + str(answer.get("Path"))))
         out += [(rule("Traces"), "the Trace of the %s at %s leaves out a path: %s" % (name, design_evidence.cite(mechanisms[-1]), p))
-                for p in paths if not any(d == path_name(p) or d.startswith(path_name(p) + ", ") for d in done)]
+                for p in paths if path_name(p) not in done]
     return out
 
 

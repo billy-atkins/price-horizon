@@ -1,5 +1,6 @@
 """Judgments for design documents."""
 
+from . import _earlier as design_earlier
 from . import _field_of as design_field_of
 from . import _forms as design_forms
 from . import _handback as design_handback
@@ -31,9 +32,13 @@ def a_design(path):
 # @canon-spec specs/methodology/working-files/value-holding-places.md § A Value Holding Places
 def versions_read(root, design_text, search_commits=()):
     """-> a reading, given a path and the key of the Search naming it or None, of the file's text in each version its
-    check could read: as it stands at root, as the last commit held it and as the commit search_commits gives that
-    Search held it, None standing for a directory, and design_text first for a design document."""
+    check could read: as it stands at root, as it stood before the design's changes and as the commit search_commits gives that
+    Search held it, None standing for a directory, and design_text first for the design it is the text of."""
     root, trees = Path(root), {}
+    name = dict(design_forms.opening_fields(design_forms.header_text(design_text))).get("Name")
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, a place removed by the work is found in the copy
+    earlier = design_earlier.before(root)
 
     def tree(commit):
         if commit not in trees:
@@ -44,8 +49,8 @@ def versions_read(root, design_text, search_commits=()):
         return trees[commit]
 
     def texts(path, search=None):
-        held = [design_text] if a_design(path) else []
-        for base in [root] + [t for t in (tree("HEAD"), tree(search_commits[search]) if search in search_commits else None) if t]:
+        held = [design_text] if a_design(path) and Path(path).stem == name else []
+        for base in [root] + [t for t in (earlier and earlier.tree, tree(search_commits[search]) if search in search_commits else None) if t]:
             try:
                 node = base / path
                 if node.is_file():
@@ -64,7 +69,7 @@ def versions_read(root, design_text, search_commits=()):
 def unresolved_places(root, design_text, places, search_commits):
     """-> a problem line for each of places, each a (place, Search), that resolves in no version its check could
     read, naming the first of its file, section or part that is missing. A place is looked up in the files as they
-    stand at root, as the last commit held them and, for a Search's places, as the commit search_commits gives
+    stand at root, as they stood before the design's changes and, for a Search's places, as the commit search_commits gives
     that Search; a place naming a step's Draft is looked up in design_text."""
     texts, out, seen = versions_read(root, design_text, search_commits), [], set()
     for place, search in places:

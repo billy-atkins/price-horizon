@@ -285,12 +285,21 @@ def anchor_problems(rep, ctx):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record § Restarting Entries
 def phase_start(entries, applied):
     """Return the first entry index in the requested review phase."""
-    restart = max((i + 1 for i, e in enumerate(entries)
-                   if (design_evidence.starts_major(e) and not e[2].get("Design Version", "").startswith("0."))
-                   or (e[0] == "entered" and e[2].get("Reason") in design_evidence.SENT_BACK)), default=0)
-    facts = {"The review": "a post-apply review" if applied else "an adversarial review", "Restarted?": bool(restart)}
+    restarts = design_evidence.draft_decision_table("Restarting Entries", design_evidence.OVER_APPLIED_HOME, level=4)
+    restart = 0
+    for i in range(len(entries) - 1, -1, -1):
+        entry = entries[i]
+        kind = entry[0]
+        category = "reassessment" if kind in (design_evidence.DESIGN_REASSESSMENT, "reassessment") else "entered" if kind == "entered" else "other"
+        facts = {"Entry": category, "Starts a major version?": design_evidence.starts_major(entry) and design_evidence.entry_version(entry)[0] > 0,
+                 "Sent back?": entry[2].get("Reason") in design_evidence.SENT_BACK}
+        if constructs.evaluate(*restarts, ["Restarts the phase"], facts)["Restarts the phase"] == "yes":
+            restart = i + 1
+            break
+    facts = {"The review": "a post-apply review" if applied else "an independent review", "Restarted?": bool(restart)}
     table = design_evidence.draft_decision_table("A Phase's Record", design_evidence.OVER_APPLIED_HOME, level=3)
     start = constructs.evaluate(*table, ["The phase starts"], facts)["The phase starts"]
     if start == "at the log's start":
@@ -301,11 +310,13 @@ def phase_start(entries, applied):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
-def phase_record(design, entries, applied, root):
+def phase_record(design, entries, applied, root, *, start=None):
     """-> [(path, report)] for each report of the phase's record: every report binding the design whose entry stands in
     the phase, whatever check it is of, each of the current major version and none cut short; no steer unbinds one."""
     kinds = design_evidence.log_type()[2]
-    start, held = max(phase_start(entries, applied), design_evidence.major_start(entries)), set(design_evidence.binding(entries, design))
+    if start is None:
+        start = phase_start(entries, applied)
+    start, held = max(start, design_evidence.major_start(entries)), set(design_evidence.binding(entries, design))
     return [(design_evidence.rel_to(design_evidence.report_file(design, k, n), root), design_evidence.load_report(design, k, n))
             for i, (k, n, _) in enumerate(entries) if i >= start and i in held and design_evidence.report_fields(kinds.get(k, ()))]
 

@@ -1,13 +1,28 @@
 """With entry for design documents."""
 
 import design_evidence
+from . import _publication
 import datetime
 import re
 
 
-def write_design(design, raw, new):
-    """Write a design's new text, keeping the line endings its file had."""
-    design_evidence.atomic_result(design, (new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+def write_design(design, raw, new, *, inputs=(), condition=None):
+    """Publish the selected revision only while all of its sources still stand."""
+    _publication.publish(design, design, raw.encode("utf-8"), _publication.original_lines(raw, new), inputs, condition)
+
+
+def write_research(design, raw, whole, inputs=()):
+    """Publish immutable evidence first. Until the design changes the prior reading still stands."""
+    compact, path, body = design_evidence.split_record(whole)
+    if design_evidence.own_names(design) is None or path.parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+        raise design_evidence.ResearchError("the research must belong to the design being worked")
+    data = body.encode("utf-8")
+    old = path.read_bytes() if path.exists() else None
+    if old is not None and old != data:
+        raise design_evidence.ResearchError("different evidence already stands at " + str(path))
+    _publication.publish(design, path, old, data, [(design, raw.encode("utf-8")), *inputs])
+    write_design(design, raw, compact, inputs=[(path, data), *inputs])
+    return path
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry

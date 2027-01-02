@@ -1,6 +1,6 @@
 ---
 name: implement-specs
-description: Design and write the code that carries the application specs out. Use when specs have been applied and the code must follow them, the first time or after they change. Use it when governed code is to be written, fixed or restructured, the tests that check a spec among it. Use it too when wiring must connect governed code. It plans the code from the specs as a design document whose steps state outcomes, and takes the plan through Design, Refactor, Refine, a validation review and an adversarial review for the user to approve or steer. At the apply it writes the governed code with its app-spec annotations, the tests among it, and the wiring. It then makes its self-review, and takes the code through a post-apply review, the user's review and `audit-spec-implementation`'s audit.
+description: Design and write the code that carries the application specs out. Use when specs have been applied and the code must follow them, the first time or after they change. Use it when governed code is to be written, fixed or restructured, the tests that check a spec among it. Use it too when wiring must connect governed code. It plans the code from the specs as a design document whose steps state outcomes, and takes the plan through Design, Refactor, Refine, a validation review and an independent review for the user to approve or steer. At the apply it writes the governed code with its app-spec annotations, the tests among it, and the wiring. It then makes its self-review, and takes the code through a post-apply review, the user's review and `audit-spec-implementation`'s audit.
 ---
 
 # Implementing the specs
@@ -39,7 +39,7 @@ A change to what governed code must do that no spec yet states goes to the specs
 
 ### Free the design before any other act on it
 
-Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design`. For a new design, copy `.ai/skills/implement-specs/references/design-document-form-template.md` into `.ai/plans/implement-specs/`. Its Scope is `code`, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. Freeing it first has the code designed against the specs it will carry out, not the specs it was first drafted from.
+Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design`. For a new design, name a file in `.ai/plans/implement-specs/`. `.ai/skills/implement-specs/references/design-document-form-template.md` illustrates the form. The design's Scope is `code`, as `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code` has it. Freeing it first has the code designed against the specs it will carry out, not the specs it was first drafted from.
 
 ### Record the work as it happens
 
@@ -94,7 +94,7 @@ Whenever you meet existing annotations, while writing the design or the code, re
 Present each annotation that stops the work to the user:
 - Give its file, its line and what it fails, the rule in `specs/methodology/code.md` or the spec it no longer matches.
 - Ask for the call as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked.
-- Name the design that puts it right in this design's Depends On Designs. This design then waits as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` has it.
+- Where `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design` lets this design wait, name the design that puts it right in its Depends On Designs. This design then waits as that file has it.
 
 Resume once that design finishes. Free this design by `§ Workflow § Free the design before any other act on it`, and go on against the code and the specs as they then stand.
 
@@ -104,7 +104,7 @@ Use `specs/methodology/working-files/design-document/design-changing-code.md § 
 
 Receive each steer under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`. Take `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Taking In a Steer` as the user gives each steer.
 
-Determine which design takes the steer before recording it. Where a steer could be either, ask the user, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked. Record the steer in the design that takes it. For other work follow `specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work`.
+Determine which design takes the steer before recording it. Where a steer could be either, ask the user, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a call asked. Record the steer in the design that takes it. For other work follow `specs/methodology/working-files/steering-decision.md § Steering Decision § A Decision About Other Work`. Where `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Coming to Name an Unfinished Design` lets this design wait, name the spawned design in its Depends On Designs. This design's work then stops as that section has a design wait.
 
 Identify gaps under the rules for the affected work.
 - A spec the code needs that no file states is a gap, since `specs/methodology/code.md § Changing Code` has such a change start in the specs.

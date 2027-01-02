@@ -7,7 +7,8 @@ def hand_back_part(text, kind, root=None, kept=()):
     """-> the Hand-back part's lines for a report as its cold agent handed it back: a fingerprint of each part it wrote,
     in the report's order, a review's Searches with the count of the lines it covers. For a handed-off judgment given
     the project's root, a line follows for each place it assessed or read as context, holding the fingerprint of that
-    place's text, read from the last commit for a path in kept, the changes standing outside an apply."""
+    place's text, read from the files before the design's changes for a path in kept, the changes standing outside an
+    apply."""
     out = ["## " + design_evidence.HAND_BACK, ""]
     for p, lines in design_evidence.part_texts(text).items():
         if p not in design_evidence.REVIEWER_PARTS:
@@ -56,11 +57,8 @@ def report_stamp_files(root, design_text, kind, entries, design=None):
     """-> the paths of the project's files a report's stamp takes in beside its text, report_hash adding the working
     files the stamp covers, a settled judgment's report and a reading's saved assignment.
 
-    For a self-review over applied work, they are each file the design changed, read against the last commit; with no
-    commit, the declared paths and each file differing from the original copy; and with neither, only the declared paths. The working files are left out, the design and its own
-    report among them. For any other report, none."""
+    For a self-review over applied work, they are each file the design changed, as changed_files gives them, which leaves
+    out the working files, the design and its own report among them. For any other report, none."""
     if kind != "self-review" or not design_evidence.over_applied(entries):
         return []
-    folder = design_evidence.design_folder(design) if design else None
-    files = design_evidence.design_changes(root, design_text, folder)
-    return sorted(p for p in files if not design_evidence.is_working_file(p))
+    return sorted(design_evidence.changed_files(root, design_text, design and design.resolve()))

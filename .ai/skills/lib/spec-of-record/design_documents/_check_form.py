@@ -25,6 +25,14 @@ def check_form(design):
     """-> [(file name, problem)]: one design document against its form, its header by header_problems, its
     sections by sections_owed and its goals by goals_problems, the three the showing of a design reads too."""
     name, fields, sections, text = design_evidence.read_design(design)
+    try:
+        record = design_evidence.record_of(text)
+        if record and record[1].parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+            return [(name, "research belongs to a different design")]
+        if record:
+            text = record[0]
+    except design_evidence.ResearchError as error:
+        return [(name, str(error))]
     values = dict(fields)
     problems = ["it does not open with the heading Design Document"] if not text.startswith("# Design Document\n") else []
     problems += design_entries.header_problems(design, fields, text)

@@ -400,7 +400,9 @@ def files_changed_since(design, text):
     if not last:
         return [], untold
     kept = design_evidence.kept_changes(root, text)
-    tree, include = spec_text.CommitTree(root, "HEAD") if kept else root, design_evidence.sweep_includes(root, text)
+    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the kept changes are set aside by reading the copy
+    tree, include = design_evidence.before(root).tree if kept else root, design_evidence.sweep_includes(root, text)
     now = {path for kind in (spec_text.OPERATIVE, spec_text.FIXTURE) for path in searching.listed(tree, root, kind) if include(path)}
     out, then = [], dict(last, **read_then)
     for path in sorted(now | then.keys() - {active}):
