@@ -1,6 +1,6 @@
 """Public operations for design documents."""
 
-from ._research_inputs import (refers, annotated_places, CODE_ANNOTATION, FENCED, referring_places,
+from ._research_inputs import (refers, annotated_places, CODE_ANNOTATION, referring_places,
                                BUILDERS_CHOICE)
 from ._comparisons import files_changed_since
 from ._validation import tell_the_builder
@@ -22,13 +22,14 @@ from design_evidence import (
     impact_matches, owed_obligations, owed_script_comparisons, scoped_script_cases, canon_rule, report_parts,
     search_commits, CanonTableError, carried_forward, created_paths, git_changes, holds_fixture_file,
     logged_places, phrase_places, places, retired_phrases, step_files, step_places, within_steps,
-    check_changed_files, check_retired_wording, scope_files, show_reach, apply_origin, change_reading_checks,
+    check_changes_outside_steps, check_retired_wording, scope_files, show_fix_candidates, show_retired_wording, apply_origin, change_reading_checks,
     change_since, changed_audit_files, files_at, kept_copy, ranges, revision_texts, rewritten_units,
     rule_comparisons, start_inventory, targeted_code_readings, text_of_bytes, INPUT_MARK, SAVED_RESEARCH,
     citation_file, citation_miss, design_file, directly_assigned, evidence_fingerprint, input_folder,
     input_key, input_mark, keep_input, reaches, recovered, report, research_reports, search_reaches_area,
     standing_places, binding, content_hash, read_entries, stamped_entry_lines, destination_records,
-    valued_activities, draft_decision_table, draft_place_problems, held_text, keyed_edit, own_text_alone,
+    valued_activities, Earlier, before, drop, is_kept, keep_others, searches_earlier,
+    draft_decision_table, draft_place_problems, held_text, keyed_edit, own_text_alone,
     projected_definitions, require_fixture_file, snippet_lines, stand_whole_places, READS, covered_scopes,
     evidence_revision, independent_readings, instructions_reached, prescribed_readings, resting_on_nothing,
     revision_digest, revision_paths, scoped_evidence_sources, snapshot_revision, unique_evidence_fields,
@@ -105,8 +106,8 @@ from design_evidence import (
     declared_type, design_version, entry_version, major_start, major_starts, material, parse_version, raised,
     read_cause, set_names, starts_major, steer_changes, steer_type, version_text, versions, COMPARISONS,
     named_places, what_paths, LOG_RULE, design_folder, with_version, local_skill, show_authoring_skills,
-    REFACTOR_AND_REFINE_PATHS, git_change_paths, is_applying, kept_changes, refactor_and_refine_lines,
-    repo_root, show_refactor_and_refine_of_existing_specs, uncommitted_changes, UndeclaredScope, check_scope,
+    REFACTOR_AND_REFINE_PATHS, is_applying, kept_changes, refactor_and_refine_lines,
+    repo_root, show_cycle_line_changes, uncommitted_changes, UndeclaredScope, check_scope,
     check_stack, cross_file_citations, declared_scopes, design_scope_of, folder_file, is_working_file,
     resolve, scope_list, within_bound,
 )
@@ -117,7 +118,7 @@ from ._actions import (
 from ._agreement_stands import agreement_stands
 from ._applied_history import applied_history, check_issue_history, replay_apply, valid_cause_links
 from ._archive import (
-    CUTS_SHORT, DIAGNOSIS_FIELDS, DIAGNOSIS_HOME, DIAGNOSIS_RULE, FLAW_KEY, approval_stamp, archive_design,
+    CUTS_SHORT, DIAGNOSIS_FIELDS, DIAGNOSIS_HOME, DIAGNOSIS_RULE, flaw_key, approval_stamp, archive_design,
     diagnosis_file, diagnosis_problems, fact_values, flaw_set, read_diagnosis, show_flaw_set,
     show_index_rows, show_phase, show_validation,
 )
@@ -139,18 +140,23 @@ from ._check_tests import check_tests
 from ._check_work import check_work
 from ._cold_parts_problems import cold_parts_problems, hand_back_part, report_stamp_files
 from ._commands import FLAGS, main
+from ._decisions import show_decision_evidence
+from ._prospective import show_proposed_reach
+from ._revisions import show_revision, write_revision
+from ._report_inputs import show_report_inputs
 from ._comparisons import (
     ResearchWork, check_research_return, checked_work, fold_supported, has_research_inputs,
     linked_reports, research_context, research_history, research_work,
 )
-from ._coverage import admitted_research, draft_admissions, verdict_lineage, write_assessed_areas
+from ._coverage import admitted_research, draft_admissions, move_research, verdict_lineage, write_assessed_areas
 from ._current_support import (
     answer_detail, approval_routes, carries_search, combine_answer, current_support, discovery_routes,
     earlier_research, report_set,
 )
 from ._dependencies import (
+    save_question_baseline, save_question_comparison, check_question_slice,
     STATUS_ENTERED, check_design_names, check_open_question_report, check_workstack, free_design, plans_folder, question_keys,
-    show_dependents, show_design, show_open_questions, show_workstack, with_status,
+    show_part_references, show_design, show_open_questions, show_workstack, with_status,
 )
 from ._entries import (
     check_log, check_retired, definitions_in, entry_fields, entry_problems, goals_problems, header_problems,
@@ -172,7 +178,7 @@ from ._issues import (
 )
 from ._launches import activity_problems
 from ._lineage import lineage_problems
-from ._log import log_entry
+from ._log import keep_earlier, log_entry
 from ._migrations import draft_problems
 from ._questions import (
     activity_fields, check_cited_headings, check_design_form, check_scope_of_steps, design_problems,
@@ -195,6 +201,7 @@ from ._review_basis import (
 from ._review_launches import (
     Launches, corroborates_agreement, lapse_undecided, proposal_with_prior_sources, readiness,
 )
+from ._restore_files import restore_files
 from ._scope_holding_sub_scopes_alone import not_stated, scope_holding_sub_scopes_alone
 from ._settlement import (
     counted_reports, cover_problems, delivery_problems, earlier_report_problems, entry_report_problems,
@@ -208,7 +215,7 @@ from ._show_replacements import (
 from ._stamp_problems import (
     finding_texts, proving_fixes, stamp_problems, unsuccessful_passes, write_report_stamp,
 )
-from ._stamp_validation import stamp_validation
+from ._stamp_design import stamp_design
 from ._stamped_digests import (
     COMMIT_RULE, ORDER_RULE, STAMPED_UNITS, TEST_RUN_RULE, applied_self_reviews, earlier_run_gaps, is_pass,
     stamped_digests, stamped_units_of, touched_units,

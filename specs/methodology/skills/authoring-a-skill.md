@@ -4,6 +4,8 @@
 
 A skill captures a procedure this project has already worked out, so the next agent does not rediscover it by repeating the mistakes that produced it. Each skill lives in its own directory under [`.ai/skills/`](/.ai/skills). A skill that is part of the methodology is registered by the test [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) states.
 
+**Verification.** A registered skill must provide fixtures in the form of [`§ Authoring a Skill § Script Tests § Fixture`](#fixture). Its applied self-review must account for each failure and establish current passes in the order [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) gives.
+
 **A skill's name.** A skill is named verb-target. Its directory carries that name. The verb states the action, and the target states what it acts on. Someone scanning the skills' directories can then tell whether a skill applies without opening it. See example [`§ Authoring a Skill § Example of naming a skill for its action`](#example-of-naming-a-skill-for-its-action). See example [`§ Authoring a Skill § Example of naming a skill for its subject alone`](#example-of-naming-a-skill-for-its-subject-alone). The name's characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. The skill has the same name everywhere else it appears.
 
 **The entry point.** A skill is entered through its `SKILL.md`. It takes the Agent Skills format ([`specs/methodology/external-references.md § External References [Name: Agent Skills]`](/specs/methodology/external-references.md#external-references)). Its `SKILL.md` opens with YAML front matter carrying these fields:
@@ -47,7 +49,7 @@ Of the shared library, [`specs/methodology/scope/what-spec-of-record-governs.md 
 |---|---|---|
 | Long scripts | 1000 | A round estimate of when a reader may lose track of separate responsibilities in one file. Revisit it if the list routinely misses scripts readers find hard to follow. |
 
-**Where a line stands.** One module of the shared code, [`.ai/skills/lib/spec-of-record/reading.py`](/.ai/skills/lib/spec-of-record/reading.py), works out where a line of a file stands and what form a Spec of Record address takes. Where a line stands is the headings it is under, and whether it is in running text, a heading, a table or a fenced block. A script that needs any of this takes it from that module, and keeps no reader of its own. Two readers of the same file drift apart, and two checks then answer differently of one file. The module reads a file as [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown) has it read. It reads a Spec of Record address as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) writes one. What a check judges of a file stays the check's own.
+**Where a line stands.** One module of the shared code, [`.ai/skills/lib/spec-of-record/reading.py`](/.ai/skills/lib/spec-of-record/reading.py), works out where a line of a file stands and what form a Spec of Record address takes. Where a line stands is the headings it is under, and whether it is in running text, a heading, a table or a fenced block. A script that needs any of this takes it from that module, and keeps no reader of its own. Two readers of the same file drift apart, and two checks then answer differently of one file. The module also holds the one form of a spec annotation, the one reading of a keyed part and the one writing of an address from its parts. So no other module of the shared code splits, matches or builds an address, a keyed part or a spec annotation with a pattern of its own, and a script test reports one that does. The module reads a file as [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown) has it read. It reads a Spec of Record address as [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#writing-a-reference) writes one. What a check judges of a file stays the check's own.
 
 **Instruction files.** Instructions only some paths need go in a `references/` child directory, the name the Agent Skills format gives it. A file in it is an instruction file, and no reference. Each path has a file of its own. An agent loads that file at the step forking to it, as [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure) has an agent load what a step needs. So a path that does not need the instructions never loads them. Where a skill forks on the kind of specification, its instruction files for the kinds are `references/app-specs.md` and `references/canon-specs.md`.
 
@@ -363,14 +365,14 @@ For a design the script compares each case with its last verified inputs. It als
 A path given to `--check-tests` is taken or refused by its answers to the questions:
 - **A working file?** Whether the path names a working file, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) makes a file one.
 - **A file of the project?** Whether the path names a file of the project as it stands.
-- **A change against the last commit?** Whether the path names a file the change adds, edits or deletes against the last commit.
+- **A change of the work?** Whether the path names a file the work adds, edits or deletes, against the last commit or, without one, the copy kept for the design whose changes stand in the files ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes)).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Hit Policy:** First \
-**Conditions:** A working file?, A file of the project?, A change against the last commit? \
+**Conditions:** A working file?, A file of the project?, A change of the work? \
 **Why:** The script asks first whether a path is a working file, since a working file is a file of the project and may be changed. No working file holds a script's file. It asks next whether the path names anything a script's file could be, a file as it stands or a change. A path is refused for the first reason alone, as [`specs/methodology/modeling-constructs.md § Constructs § Decision Table § A Request Turned Away`](/specs/methodology/modeling-constructs.md#a-request-turned-away) has the rows stand in the order the system checks.
 
-| A working file? | A file of the project? | A change against the last commit? | The Path |
+| A working file? | A file of the project? | A change of the work? | The Path |
 |---|---|---|---|
 | true | - | - | refused as a working file |
 | - | false | false | refused as naming neither a file nor a change |
@@ -381,8 +383,8 @@ A path given to `--check-tests` is taken or refused by its answers to the questi
 The source says which cases or changed files the design script starts from:
 - `paths` is the files whose paths it is given.
 - `assignment` is the case inventory for the audit identified by `SPEC_OF_RECORD_AUDIT_REPORT`.
-- `commit` is the files changed since the last commit, working files aside.
-- `copy` is the files changed since the apply copy was saved.
+- `commit` is the files changed since the last commit, working files aside. The last commit is used before the apply copy, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes`](/specs/methodology/working-files/design-document/applying-and-committing.md#the-files-before-the-designs-changes) has it.
+- `copy` is the files changed since the copy that section describes was kept.
 - `all` is every file of the project.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
@@ -395,6 +397,29 @@ The source says which cases or changed files the design script starts from:
 | false | false | true | - | commit |
 | false | false | false | true | copy |
 | false | false | false | false | all |
+
+##### A Failing Case During Application
+
+Receive each result under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Keep the original comparison separate from current test credit. At the first apply preserve the starting revision. Without version control keep a copy of the original files instead. Preserve that evidence across retries and reapplication. An audit's comparison may move independently. Reproduce the original conditions if inputs are missing or stale. Preserve the case identity, relevant inputs, conditions and diagnostics for every failure or error, including each attempt reported beside a successful retry.
+
+Classify each attempt separately.
+- **Introduced case?** The design added the failing case.
+- **Comparable?** Evidence identifies what happened before the first design change under equivalent conditions.
+- **Previously passed?** The original case passed.
+- **Same failure?** The original failure has the same cause and behavior.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Introduced case?, Comparable?, Previously passed?, Same failure?
+
+| Introduced case? | Comparable? | Previously passed? | Same failure? | Disposition |
+|---|---|---|---|---|
+| true | - | - | - | new failure |
+| false | false | - | - | unresolved comparison |
+| false | true | true | - | new failure |
+| false | true | false | false | new failure |
+| false | true | false | true | existing failure |
+
+Investigate each failure even after a pass. Apply [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own § The Design's Path`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#the-designs-path) to each comparison. Record missing evidence. Continue investigating unresolved comparisons. A required check can independently establish a blocker. Take [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own § The Route the Builder Recommends`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#the-route-the-builder-recommends) for each problem. Give each attempt its own [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: failed attempt]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) in the self-review. Check that the stated comparison supports the resolution even when the retry passes without an edit. A changed expectation must exercise the agreed behavior with equivalent coverage. Skipping, suppressing or weakening a check leaves its failure unresolved. Every required case still needs a current pass.
 
 ##### Test Result Reuse
 
@@ -411,7 +436,7 @@ The source says which cases or changed files the design script starts from:
 
 | Value | Includes |
 |---|---|
-| `tracked paths` | the sorted paths under version control |
+| `tracked paths` | the sorted paths under version control. Without version control, every path of the project but the working files |
 | `skill scripts` | the paths and contents of Python files in the registered skills and their shared code |
 | `test placement` | each suite declaration and the test sources that name fixture reads, since both determine which scopes contain a test |
 

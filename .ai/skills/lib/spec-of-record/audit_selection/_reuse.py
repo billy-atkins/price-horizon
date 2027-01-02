@@ -98,7 +98,6 @@ def support_at(texts, name):
 
 
 # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
-# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 def valid_support(texts, item):
     try:
         return support_at(texts, item[0]) == item

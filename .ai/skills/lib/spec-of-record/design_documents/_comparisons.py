@@ -85,7 +85,7 @@ class ResearchWork:
 
     # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands
     def consider(self, goal, area, source, key, proof, answer, origin=""):
-        """A finished answer stands through any change. Only an unanswered question is owed. A comparison with what
+        """A finished answer stands until the builder or a finding invalidates it. Only open questions are owed. A comparison with what
         changed is offered, for the builder to ask for."""
         task = self.history.open.get((goal, source) if answer else (goal, source, origin))
         if task:
@@ -259,7 +259,7 @@ def research_work(design, text, history, ctx, frozen=False, approval=None, candi
 
 # @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def check_research_return(design, path, rep, publish=False):
-    text = spec_text.read(design).replace("\r\n", "\n")
+    text = design_evidence.effective_text(design)
     root, folder = design_evidence.repo_root(), design_evidence.input_folder(design)
     entries, plan = design_evidence.log_entries(text), design_evidence.read_plan(text)
     ctx = research_context(design, text, root)
@@ -282,7 +282,7 @@ def check_research_return(design, path, rep, publish=False):
             design_evidence.keep_input(folder, body)
         design_evidence.keep_input(folder, work.basis)
         again, _ = design_research_inputs.research_inputs(design, text, history.reports, research_context(design, text, root))
-        if again != work.basis or spec_text.read(design).replace("\r\n", "\n") != text:
+        if again != work.basis or design_evidence.effective_text(design) != text:
             raise ValueError("research inputs changed during take-up")
         return design_evidence.keep_input(folder, seal)
     return None
@@ -363,11 +363,12 @@ def fold_supported(design, text, plan, reports, evidence):
     if not has_research_inputs(reports, design, text):
         design_fold_verdicts.fold_verdicts(plan, reports, evidence)
         return []
-    frozen = dict(design_evidence.read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    frozen = design_evidence.captured_research(text)
     ctx = research_context(design, text, design_evidence.repo_root())
     if frozen:
         ctx["approved"] = design_current_support.approval_routes(design, text)
-    evidence.clear()
+    if "**Links:**" in (design_evidence.carried_forward(design_evidence.frame_parts(text)) or ""):
+        evidence.clear()
     try:
         work = checked_work(design, text, plan, reports, ctx, frozen=frozen)
         work.combine(evidence)
@@ -400,7 +401,9 @@ def files_changed_since(design, text):
     if not last:
         return [], untold
     kept = design_evidence.kept_changes(root, text)
-    tree, include = spec_text.CommitTree(root, "HEAD") if kept else root, design_evidence.sweep_includes(root, text)
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the kept changes are set aside by reading the copy
+    tree, include = design_evidence.before(root).tree if kept else root, design_evidence.sweep_includes(root, text)
     now = {path for kind in (spec_text.OPERATIVE, spec_text.FIXTURE) for path in searching.listed(tree, root, kind) if include(path)}
     out, then = [], dict(last, **read_then)
     for path in sorted(now | then.keys() - {active}):

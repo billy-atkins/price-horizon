@@ -347,10 +347,10 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
                 if not target or target[1] != "Constraint" or not target[3]:
                     found.append((rule, r, ln, f"a Terminates cell citing no Constraint: {cell}"))
                     continue
-                sel = reading.NAMED.search(cell)
+                sel = reading.named(cell)
                 off = 1 if target[3][0]["header"][:1] == ["Name"] else 0
                 for _, crow in target[3][0]["rows"]:
-                    if (not sel or off and crow[0] == sel.group(1).strip()) and len(crow) > off + 2 \
+                    if (not sel or off and crow[0] == sel) and len(crow) > off + 2 \
                             and modeling.NOTHING_ENFORCES.match(modeling.form_of(crow[off + 2])):
                         found.append((rule, r, ln, f"a Terminates cell citing a Constraint nothing enforces: {cell}"))
                         break

@@ -119,8 +119,8 @@ def recorded_in_findings(text_of, found, sections, strip_fences, citation, resol
             if name != "State Machine" or len(tables) != 2 or value in (None, "none") or construct_rules.extends(fields):
                 continue
             mm, cites = modeling.READS_ITEM.fullmatch(value.strip()), citation.findall(value)
-            named = reading.NAMED.search(value)
-            if not mm or len(cites) != 1 or not named or named.group(1).strip() != mm.group(1).strip():
+            named = reading.named(value)
+            if not mm or len(cites) != 1 or not named or named != mm.group(1).strip():
                 found.append((rule, r, line, f"a Recorded In field that is not a fact's name, a colon and the citation of its Facts record: {value}"))
                 continue
             path, section = resolve(cites[0], r)

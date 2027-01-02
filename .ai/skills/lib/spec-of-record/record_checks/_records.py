@@ -189,7 +189,7 @@ def _record_findings(host, body, found, r, offset):
     def at(i):
         return i + 1 + offset
     for lineage in unnamed_record_sections(host, body):
-        found.append((modeling.RECORD_FORM, r, at(source_text.sections(body)[lineage][0]), f"a record section titled with no declared type's Plural Name: {lineage.split(' § ')[-1]}"))
+        found.append((modeling.RECORD_FORM, r, at(source_text.sections(body)[lineage][0]), f"a record section titled with no declared type's Plural Name: {reading.leaf(lineage)}"))
     for lineage in source_text.sections(body):
         title = reading.leaf(lineage)
         spec = modeling.type_of(title, host)
@@ -329,7 +329,7 @@ def _environments_in(r, body, found, rule):
     secs = sorted(source_text.sections(body).items(), key=lambda x: x[1][0])
     depth = 1 if r == ENVIRONMENTS and sum(not reading.nested(lin) for lin, _ in secs) == 1 else 0
     for lineage, (h, end) in secs:
-        if lineage.count(reading.MARK) != depth:
+        if reading.depth(lineage) != depth:
             continue
         j = next((j for j in range(h + 1, end) if lines[j].strip()), None)
         f = modeling.opens_key(lines[j]) if j is not None else None

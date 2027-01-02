@@ -211,6 +211,6 @@ _derive()
 def field_rule(name, key):
     """The section defining a construct's field: the construct's own where it declares the field, else the shared."""
     for title, rows in FIELD_TABLES.items():
-        if title.endswith("§ " + name) and any(f == key for f, _, _, _ in rows):
+        if reading.nested(title) and reading.leaf(title) == name and any(f == key for f, _, _, _ in rows):
             return table_rule(title)
     return FIELD_RULE[key]

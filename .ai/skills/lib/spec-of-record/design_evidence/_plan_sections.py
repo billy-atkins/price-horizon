@@ -1,6 +1,10 @@
 """Plan parts for design documents."""
 
+import reading
 from . import _field_of as design_field_of
+from . import _forms as design_forms
+from . import _over_applied as design_over_applied
+from . import _review_evidence as design_review_evidence
 from . import _step_form as design_step_form
 from . import _values_of as design_values_of
 from . import _vocabulary as design_vocabulary
@@ -12,6 +16,42 @@ import json
 import os
 import re
 import tempfile
+
+
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
+def publish_history(design, data):
+    path = design_forms.history_path(design)
+    current = design_forms.continuation(design)
+    if current is not None:
+        # Repair a split publication before advancing to the next revision.
+        prior = dict(current, proof=design_forms.history_digest(current))
+        if not path.is_file() or json.loads(path.read_text(encoding="utf-8")) != prior:
+            save_attempt(path, prior)
+        data["previous"] = prior["proof"]
+    receipt = dict(data, proof=design_forms.history_digest(data))
+    save_attempt(path.with_suffix(".recorded"), receipt)
+    save_attempt(path, receipt)
+
+
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+def captured_research(text):
+    """An early decision with no completed approval capture still owes the ordinary research checks."""
+    fields = dict(design_forms.opening_fields(design_forms.header_text(text)))
+    if fields.get("Status") in ("applying", "complete", "directed"):
+        return True
+    entries = design_over_applied.log_entries(text)
+    if fields.get("Status") != "approved":
+        return False
+    if not any(e[0] == design_review_evidence.HISTORY for e in entries):
+        return True  # Pre-activity approvals use their historical research format.
+    if fields.get("Validated", "none") != "none":
+        return True
+    for kind, _, fields in reversed(entries):
+        if kind in ("entered", "plan-change", "another-round", "design-reassessment", "drafting-finished"):
+            break
+        if kind == "validation-passed" and '"approval"' in fields.get("Activity", ""):
+            return True
+    return False
 
 
 def validation_folder(design):
@@ -41,7 +81,8 @@ def validation_turn(design):
 # what an action other than a validation says of a validation that ended before its entry was written, naming the
 # action that started it, and of one another process is running
 UNRECORDED_ATTEMPT = "an earlier validation has no entry of its outcome: run %s, which records it before validating again"
-STARTED_BY = {"review": "--check-design", "approval": "--stamp-validation"}  # each purpose of a validation, its action
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
+STARTED_BY = {"review": "--check-design", "approval": "--stamp-design"}  # each purpose of a validation, its action
 VALIDATION_RUNNING = "a validation of this design is running"
 
 
@@ -119,9 +160,17 @@ def rename_reference(line, field, kind, own, old, new, design):
     home = {"goal": "Design Goals", "objective": "Design Plan Steps"}[kind]
 
     def cited(m):
-        path = m[1] and m[1].strip().strip("[").lstrip("/")
-        return m[0] if path and path.endswith(".md") and not ("/" + design.resolve().as_posix()).endswith("/" + path) else (m[1] or "") + m[2] + new
-    line = re.sub(r"([^\s`(]+\s+)?(§\s*%s(?:\s*§[^`\[]*?)?\s*\[\s*(?:[^`\]]*\.)?Name\s*:\s*)%s(?=\s*\])" % (re.escape(home), re.escape(old)), cited, line)
+        # a reference is an address in a code span, read as every reader reads one
+        c = reading.parse_citation(m[2])
+        if not c or c.lineage[:1] != (home,) or len(c.part) != 1 or c.part[0][0][-1] != "Name" or c.part[0][1] != old:
+            return m[0]
+        path = c.file.lstrip("/")
+        if path.endswith(".md") and not ("/" + design.resolve().as_posix()).endswith("/" + path):
+            return m[0]
+        opened = m[2].rindex("[")
+        key = m[2][opened + 1:m[2].rindex("]")].rpartition(":")[0].strip()
+        return m[1] + m[2][:opened] + "[" + key + ": " + new + "]" + m[1]
+    line = reading.SPAN.sub(cited, line)
     if own:
         return re.sub(r"^(\s*- \*\*Name:\*\* `?)%s(?=`?(?: \\)?$)" % re.escape(old), lambda m: m[1] + new, line)
     if kind == "goal" and field in ("Goals", "Goal"):

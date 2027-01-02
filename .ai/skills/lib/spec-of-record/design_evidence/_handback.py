@@ -2,6 +2,7 @@
 
 import reading
 from . import _content_hash as design_content_hash
+from . import _forms as design_forms
 from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
 from . import _read_report as design_read_report
@@ -82,7 +83,9 @@ def unmatched_cold_parts(texts):
     for line in texts.get(design_report_fields.HAND_BACK, [])[1:]:
         m = design_report_fields.FINGERPRINT.match(line.strip())
         now = texts.get(m["part"]) if m else None
-        if m and now is None:
+        if m and m["n"] and m["part"] != design_report_fields.SEARCHES_PART:
+            out.append((COLD_PARTS_KEPT, "a line count is allowed only for Searches: " + m["part"]))
+        elif m and now is None:
             out.append((COLD_PARTS_KEPT, "the %s part its cold agent handed back is removed" % m["part"]))
         elif m and fingerprint(now[:int(m["n"])] if m["n"] else now) != m["sha"]:
             out.append((COLD_PARTS_KEPT, "the %s part no longer holds what its cold agent handed back" % m["part"]))
@@ -114,7 +117,7 @@ def returned_report(root, design, kind, n, path):
     before its entry is appended."""
     if kind not in design_report_fields.REVIEWS + (design_report_fields.JUDGMENT,) or not path.is_file():
         return []
-    if any(k == kind and m == n for k, m, _ in design_over_applied.log_entries(spec_text.read(design).replace("\r\n", "\n"))):
+    if any(k == kind and m == n for k, m, _ in design_over_applied.log_entries(design_forms.effective_text(design))):
         return []
     text = spec_text.read(path).replace("\r\n", "\n")
     refused = unmatched_cold_parts(part_texts(text))
@@ -144,7 +147,7 @@ def report_hash(root, report_text, files, judgments=None, report_path=None, dige
 def report_stamp(report_text):
     """-> the stamp a report's Settlement holds, or None where it holds none in the stamp's form."""
     m = re.search(r"^\*\*Validated:\*\* (.*?)(?: \\)?$", report_text, re.M)
-    return m.group(1).strip() if m and design_vocabulary.STAMP.match(m.group(1).strip()) else None
+    return m.group(1).strip() if m and design_vocabulary.valid_stamp(m.group(1).strip()) else None
 
 
 def with_report_stamp(report_text, value):

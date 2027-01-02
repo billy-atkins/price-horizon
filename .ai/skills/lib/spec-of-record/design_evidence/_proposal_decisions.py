@@ -3,6 +3,7 @@
 from . import _field_of as design_field_of
 from . import _part_span as design_part_span
 from . import _vocabulary as design_vocabulary
+from . import _research_record
 import hashlib
 import json
 
@@ -12,7 +13,7 @@ def proposal_sections(text, *, include_frame):
     """Read the proposal in fingerprint order for both review and agreement."""
     parts = [design_part_span.section(text, key) for key in ("Purpose", "Design Goals")]
     if include_frame:
-        parts.append(design_part_span.section(text, "The Design Frame"))
+        parts.append(design_part_span.section(_research_record.expanded(text), "The Design Frame"))
     # Keep the ending Out of Scope had at the end of the file when Kept Observations follows it.
     scope = design_part_span.section(text, "Out of Scope")
     parts.append(scope and scope.rstrip() + "\n")
@@ -23,7 +24,7 @@ def proposal_sections(text, *, include_frame):
 # @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def proposal_decisions(text, *, agreed_account=False):
     # The agreement covers the commitments, including their stated grounds.
-    frame = design_part_span.frame_parts(text)
+    frame = _research_record.frame_parts(text)
     parts = proposal_sections(text, include_frame=False)
     purpose = parts[0]
     if not purpose or not purpose.strip():

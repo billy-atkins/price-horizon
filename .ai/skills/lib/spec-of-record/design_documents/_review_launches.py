@@ -9,7 +9,6 @@ from . import _lineage as design_lineage
 from . import _report_research as design_report_research
 from . import _review_basis as design_review_basis
 import record_types
-import re
 
 
 # @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -30,18 +29,30 @@ class Launches:
         key, data = fields.get("Entry"), design_evidence.activity_data(fields)
         subject, value = data.get("subject"), data.get("value")
         problems = []
+        if (kind == "apply-authorized" and self.design and key
+                and key == design_evidence.directed_at(self.design)):
+            # Only the user's recorded interruption closes plan decisions. Keep the
+            # original events and all post-apply obligations for the independent review.
+            self.lapses = {s for s in self.lapses if not s.startswith("independent-review-")}
+            self.acknowledged = {k: s for k, s in self.acknowledged.items()
+                                 if not s.startswith("independent-review-")}
+            self.repeat.discard("independent-review")
         if kind == "review-started" and isinstance(subject, str):
-            if (subject in self.open or any(f.get("Entry") == subject for _, _, f in prior)
-                    or not re.fullmatch(r"(adversarial|post-apply)-review-[1-9]\d*", subject)):
+            review, _, number = subject.rpartition("-")
+            expected = 1 + sum(k == review for k, _, _ in prior)
+            if (review not in design_evidence.REVIEWS or number != str(expected)
+                    or subject in self.open or any(f.get("Entry") == subject for _, _, f in prior)):
                 problems.append(f"{key}: invalid or already active review assignment")
-            _, proof = design_review_basis.reading_before(prior, "self-review")
-            # Older starts recorded the assignment alone. Preserve their observed order
-            # without granting that reading a digest usable for a new dispatch.
-            phase = design_report_research.phase_start(prior, design_evidence.over_applied(prior))
-            previous = next((f for k, _, f in reversed(prior[phase:]) if k in (*design_review_basis.READINGS, "plan-change")), {})
-            legacy = (value is None and design_evidence.ACTIVITY not in previous and previous.get("Entry", "").startswith("self-review-")
-                      and previous.get("Design Version") == fields.get("Design Version"))
-            earned = (legacy or (proof and value == proof)) and not design_review_basis.step_back_due(prior, self.blocked, self.design)
+                return problems
+            if value is None:
+                phase = design_report_research.phase_start(prior, design_evidence.over_applied(prior))
+                previous = next((f for k, _, f in reversed(prior[phase:]) if k in (*design_review_basis.READINGS, "plan-change")), {})
+                matches = (design_evidence.ACTIVITY not in previous and previous.get("Entry", "").startswith("self-review-")
+                           and previous.get("Design Version") == fields.get("Design Version"))
+            else:
+                _, proof = design_review_basis.reading_before(prior, "self-review")
+                matches = proof and value == proof
+            earned = matches and not design_review_basis.step_back_due(prior, self.blocked, self.design)
             self.open[subject] = (key, bool(earned))
         elif kind == "review-stopped" and data:
             assignment = next((a for a, launch in self.open.items() if launch[0] == subject), None)
@@ -101,6 +112,7 @@ def readiness(entries, launch, proof, blocked=False, reported=False, design=None
 # @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 def proposal_with_prior_sources(text, evidence):
     """Restore only the assessment lists. Leave each area, its combined impact and all decisions byte-for-byte intact."""
+    text = design_evidence.expanded(text)
     body = design_evidence.frame_parts(text).get(design_evidence.AREAS)
     records = design_evidence.records_read(body)
     if not records or text.count(body) != 1:

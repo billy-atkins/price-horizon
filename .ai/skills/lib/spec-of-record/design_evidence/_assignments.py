@@ -85,7 +85,7 @@ def owed_script_comparisons(comparisons, owed):
         fixture, _, test = item.partition(" -> ")
         path, _, key = fixture.partition(" [")
         module, _, name = test.partition("::")
-        unit = "%s/%s.py::%s" % (spec_text.TESTS, module.replace(".", "/"), name.split("[")[0])
+        unit = "%s/%s.py::%s" % (spec_text.TESTS, module.replace(".", "/"), name.split("[")[0].split("::")[0])
         if unit in owed or any(design_text_units.unit_file(u) == path and u.endswith(" [" + key) for u in owed):
             kept.add(item)
     return kept
@@ -189,6 +189,5 @@ def scoped_script_cases(root, report_path, scope):
     return collected_script_cases(root, report_path, None if full else scope)
 
 # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against
-# the folder beside a code run's report holding the files its Revision is taken over, and the file in such a
-# folder naming that Revision, by which a later run tells which files still stand as that run read them
-KEPT, KEPT_REVISION = ".files", ".revision"
+# the folder beside a code run's report holding the files its Revision is taken over
+KEPT = ".files"

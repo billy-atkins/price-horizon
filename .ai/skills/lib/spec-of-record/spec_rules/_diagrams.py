@@ -56,7 +56,7 @@ def diagram_findings(r, body, text_of, known, lineage, found):
             if not mm:
                 found.append((rule, r, it["line"] + 1, "a diagram's section holds something other than one citation per Sources bullet"))
                 continue
-            if "§" not in mm.group(1):
+            if not reading.marked(mm.group(1)):
                 found.append((rule, r, it["line"] + 1, f"a Sources bullet is not a section citation: {mm.group(1)}"))
                 continue
             cites.append((it["line"], mm.group(1)))

@@ -116,11 +116,11 @@ def abbreviation_findings(scope):
 CITING_FROM_CODE = "sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code"
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
-CANON_SPEC_TAG = "@canon-spec"
+CANON_SPEC_TAG = reading.CANON_TAG
 
 # a comment naming the tag anywhere on a line, a line of code's trailing one among them; then its form
-CANON_SPEC = re.compile(r"#.*" + CANON_SPEC_TAG + r"\b")
-CANON_SPEC_FORM = re.compile(r"^\s*# " + CANON_SPEC_TAG + r": (\S.*?)\s*$")
+CANON_SPEC = reading.CANON_TAGGED
+CANON_SPEC_FORM = reading.CANON_ANNOTATION  # read by its `strict`, the annotation exactly as the canon writes it
 
 
 def canon_spec_annotations(root):
@@ -184,7 +184,7 @@ def canon_spec_findings(scope):
 
     annotations = canon_spec_annotations(root)
     for k, (_, rel, i, line) in enumerate(annotations):
-        m = CANON_SPEC_FORM.match(line)
+        m = CANON_SPEC_FORM.strict(line)
         if not m:
             out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation not in its form: " + line.strip()))
         else:
@@ -224,7 +224,14 @@ SCRIPT_CHECK_CARRIED_OUT = "rule-checks/authoring-a-skill.md § Authoring a Skil
 FORM_TEMPLATE_RULE = "rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]"
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 TEMPLATE_FIELD = re.compile(r"^\s*(?:- )?\*\*([^*]+):\*\*\s*(\{.*\})")
-PLACEHOLDER_CITE = re.compile(r"`\s*((?:specs|\.ai/skills)/[^`§]+?\.md)\s*§\s*([^`\[]+?)(?:\s*\[[^`]*\])?\s*`")
+
+
+def placeholder_cites(text):
+    """-> [(file, heading path)] for each address in the text's code spans naming a section of a spec or a skill file."""
+    return [(c.file, c.path) for c in reading.citations(text)
+            if c.lineage and c.file.endswith(".md") and c.file.startswith(("specs/", ".ai/skills/"))]
+
+
 TEMPLATE_HEADING = re.compile(r"^#{1,6} \S")
 
 
@@ -244,7 +251,7 @@ def _form_parts(root, path, lineage):
         return None
     held = "\n".join(text.split("\n")[span[0]:span[1]])
     table = record_types.table_holding(held, "Part")
-    column = next((c for c in ("Heading", "Form") if table and c in table[0]), None)
+    column = next((c for c in ("Heading", "Form") if table and table[0][0] == "Part" and c in table[0]), None)
     if column:
         k = table[0].index(column)
         literals = [re.search(r"`([^`]+)`", cells[k]) for cells in table[1] if k < len(cells)]

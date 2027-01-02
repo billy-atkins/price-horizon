@@ -6,7 +6,7 @@ from ._comparison import (
 )
 from ._evidence_digest import evidence_digest
 from ._inputs import (
-    ANNOTATION, BRIEF_TOKENS, CONSTRUCT_READING, ENTRY, FORM, HOME_HOLDS, INDEX_DESCRIPTIONS, LIMITS_HOME,
+    BRIEF_TOKENS, CONSTRUCT_READING, ENTRY, FORM, HOME_HOLDS, INDEX_DESCRIPTIONS, LIMITS_HOME,
     LINES, METHODS, PIECE, PROGRESS_SECONDS,
     READING_CHECKS, READING_UNITS, RECORDS_LABEL, ROW, RULE_LIVES, RUN, SKILL_FORM, SUMMARIES, count_work,
     measured, tokens, watch_operation, write_timing,

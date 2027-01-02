@@ -80,7 +80,7 @@ def zoom_out_reach(root, places, code=False, replaced=()):
             found = []
             for gone in asked:
                 # a Spec of Record address or a path is reached by the places referring to it, and asked of no search by terms
-                phrases = {p for p in re.findall(r"`([^`\n]{3,})`", gone) if "/" not in p and "§" not in p}
+                phrases = {p for p in re.findall(r"`([^`\n]{3,})`", gone) if "/" not in p and not reading.marked(p)}
                 phrases |= set(re.findall(r"\*\*([^*\n]{3,}?)\.?\*\*", gone))
                 for phrase in sorted(phrases):
                     # each form it takes, its words apart among them, as a search by wording for replaced wording asks

@@ -50,7 +50,7 @@ def test_file_that_is_no_report_in_a_designs_folder_is_refused(fixtures, work, m
     assert held(root) == before
 
 
-# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec: specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--log-entry", "entry-names-a-stamped-report")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -65,7 +65,7 @@ def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work,
     assert "**Entry:** audit-triaged-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec: specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said", [

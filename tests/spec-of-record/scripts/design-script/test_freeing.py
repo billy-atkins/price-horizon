@@ -86,6 +86,26 @@ def test_design_whose_goals_are_agreed_is_freed_and_reassessed(fixtures, work, m
     assert added[0][2] == {"Entry": "design-reassessment-1", "Timestamp": added[0][2]["Timestamp"], "Design Version": "2.0.0",
                            "Cause": "changed foundation: " + cause}
     assert not moved or added[1][2]["Reason"] == "freed"
+
+
+@pytest.mark.action("--free-design")
+@pytest.mark.passes
+@pytest.mark.parametrize("key, cause, moved", [
+    pytest.param("ferry-design-drafted-naming-a-complete-design", "harbor-dredged finished", None,
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
+    pytest.param("ferry-design-drafted-naming-an-abandoned-design", "pier-closed finished", None,
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-abandoned-design")),
+    pytest.param("ferry-design-drafted-naming-a-gone-design", "tide-tables-printed gone", None,
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-gone-design")),
+    pytest.param("ferry-design-waiting-at-its-frame-naming-an-abandoned-design", "pier-closed finished", None,
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-waiting-at-its-frame-naming-an-abandoned-design")),
+    pytest.param("ferry-design-approved-naming-a-complete-design", "harbor-dredged finished", "approved",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-naming-a-complete-design")),
+    pytest.param("ferry-design-applying-naming-a-gone-design", "tide-tables-printed gone", "applying",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-applying-naming-a-gone-design")),
+])
+def test_release_leaves_other_files_unchanged(fixtures, work, monkeypatch, capsys, key, cause, moved):
+    root, before, status = freed(work, fixtures, monkeypatch, key)
     assert others(held(root)) == others(before)
 
 
@@ -235,16 +255,16 @@ def test_rebuilt_frame_admits_an_original_verdict(fixtures, work, monkeypatch):
 
 # @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
-@pytest.mark.reports(CARRIED)
+@pytest.mark.passes(CARRIED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide-with-new-timetable")
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "research-taken-up")
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
-def test_verdict_whose_evidence_changed_is_not_admitted(fixtures, work, monkeypatch):
-    root, text, plan, _, _, source, original = ferry_admission(
+def test_finished_verdict_retains_its_original_evidence_when_the_live_area_changes(fixtures, work, monkeypatch):
+    root, text, plan, area, goal, source, original = ferry_admission(
         fixtures, work, monkeypatch, "research-taken-up", "direct-ferry-verdict-admission")
     (root / "docs/guide.md").write_text(fixtures["island-guide-with-new-timetable"], encoding="utf-8")
     evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
-    assert not evidence and any("evidence has changed" in issue for issue in problems)
+    assert not problems and evidence == {(area, goal): ({"changes"}, source)}
     assert (root / source).read_text(encoding="utf-8") == original
 
 
@@ -292,6 +312,9 @@ def test_verdict_of_the_major_it_was_reached_in_is_not_admitted(fixtures, work, 
     assert any("earlier major" in problem for problem in problems), problems
 
 
+TIMETABLE_GROUNDS = "=The same guide and route still determine when the ferry runs."
+
+
 def drafted(fixtures, work, monkeypatch, pairs):
     """-> (the project's root, the exit status of --draft-admissions given pairs) over a design freed and agreed again,
     its first major's research taken up."""
@@ -305,13 +328,28 @@ def drafted(fixtures, work, monkeypatch, pairs):
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdict")
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
 def test_drafted_admission_is_the_one_the_frame_verifies(fixtures, work, monkeypatch, capsys):
-    root, status = drafted(fixtures, work, monkeypatch, ["guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs"])
+    root, status = drafted(fixtures, work, monkeypatch, ["guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs" + TIMETABLE_GROUNDS])
     assert status == 0 and "1 verdict and 1 search admitted" in capsys.readouterr().out
+    assert TIMETABLE_GROUNDS[1:] in design_evidence.expanded((root / DESIGN).read_text(encoding="utf-8"))
     text = (root / DESIGN).read_text(encoding="utf-8")
     plan = dd.read_plan(text)
     evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
     area = dd.place_of("`docs/guide.md § The Ferry`")
     assert problems == [] and evidence == {(area, plan["goals"][0]): ({"changes"}, REPORTS + "/handed-off-judgment/1.md")}
+
+
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+@pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
+@pytest.mark.passes("--draft-admissions", CARRIED)
+@pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdict")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+def test_qualified_retry_keeps_the_original_comparison(fixtures, work, monkeypatch, capsys):
+    root, status = drafted(fixtures, work, monkeypatch, ["guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs" + TIMETABLE_GROUNDS])
+    assert status == 0 and "1 verdict and 1 search admitted" in capsys.readouterr().out
+    before = held(root)
+    pair = "1:guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs"
+    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, pair]) == 0
+    assert held(root) == before
 
 
 # @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
@@ -323,7 +361,7 @@ def test_drafted_admission_is_the_one_the_frame_verifies(fixtures, work, monkeyp
 def test_area_whose_text_changed_is_carried_forward(fixtures, work, monkeypatch, capsys):
     root, *_ = ferry_admission(fixtures, work, monkeypatch, "direct-original-ferry-verdict", "direct-ferry-verdict-admission")
     (root / "docs/guide.md").write_text(fixtures["island-guide-with-new-timetable"], encoding="utf-8")
-    status = acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs"])
+    status = acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs" + TIMETABLE_GROUNDS])
     out = capsys.readouterr().out
     assert status == 0 and "1 verdict and" in out and "0 left for research" in out
 
@@ -353,7 +391,7 @@ def test_inspect_link_after_losing_derived_detail(fixtures, work, monkeypatch, c
     monkeypatch.setattr(search.Local, "meaning", ranking)
     root, _, _, area, goal, source, _ = ferry_admission(
         fixtures, work, monkeypatch, "search-only-original-ferry-verdict", "direct-ferry-verdict-admission")
-    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal]) == 0
+    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal + TIMETABLE_GROUNDS]) == 0
     capsys.readouterr()
     args = [DESIGN, goal, dd.cite(area)]
     assert acted(monkeypatch, root, dd.show_research, args) == 0
@@ -373,7 +411,7 @@ def test_inspect_link_after_losing_derived_detail(fixtures, work, monkeypatch, c
 def test_lost_original_cannot_be_replaced_by_derived_detail(fixtures, work, monkeypatch, capsys):
     root, _, _, area, goal, source, _ = ferry_admission(
         fixtures, work, monkeypatch, "direct-original-ferry-verdict", "direct-ferry-verdict-admission")
-    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal]) == 0
+    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal + TIMETABLE_GROUNDS]) == 0
     args = [DESIGN, goal, dd.cite(area)]
     assert acted(monkeypatch, root, dd.show_research, args) == 0
     (root / source).write_text("incomplete", encoding="utf-8")
@@ -411,7 +449,7 @@ def searched_again(fixtures, work, monkeypatch):
     def replay(search, ctx):
         return [area] if search["Query"].startswith("Today") else [], [], None, False
     monkeypatch.setattr(design_evidence, "run_search", replay)
-    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal]) == 0
+    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal + TIMETABLE_GROUNDS]) == 0
     return root, (root / DESIGN).read_text(encoding="utf-8"), area, goal, source
 
 

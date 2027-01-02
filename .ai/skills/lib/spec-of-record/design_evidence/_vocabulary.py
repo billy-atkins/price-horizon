@@ -1,6 +1,7 @@
 """Vocabulary for design documents."""
 
 import reading
+from datetime import datetime as _datetime
 import constructs
 from . import _field_of as design_field_of
 from . import _part_span as design_part_span
@@ -22,6 +23,7 @@ CODE_PLANS = "implement-specs"  # the plans folder of the designs changing code,
 
 # @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 FIELDS = ("Name", "Version", "Status", "Source", "Scope", "Spawned By", "Depends On Designs", "Validated")
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 DESIGN_SCOPE = "Scope"  # the header's field declaring the design's Scope
 
 # @canon-spec: specs/methodology/working-files/design-document/designs-version.md § The Design's Version
@@ -38,6 +40,22 @@ STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z sha256:[0-9a-f]{16}$"
 
 # @canon-spec: specs/methodology/working-files/stamp.md § A Stamp
 TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+
+
+# @canon-spec: specs/methodology/working-files/stamp.md § A Stamp
+def valid_timestamp(value):
+    if not TIMESTAMP.fullmatch(value):
+        return False
+    try:
+        _datetime.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+# @canon-spec: specs/methodology/working-files/stamp.md § A Stamp
+def valid_stamp(value):
+    return bool(STAMP.fullmatch(value)) and valid_timestamp(value.split()[0])
 
 # @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # @canon-spec: specs/methodology/working-files/stamp.md § A Stamp
@@ -80,6 +98,7 @@ UNTIL_FINISHED = ("Design Goals",)
 # @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # the design frame's level-three headings, in order, two of them record sections
 FRAME = ("Scope", "Assessed Areas", "Approach", "Frame Outcomes")
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 AREAS, OUTCOMES = "Assessed Areas", "Frame Outcomes"
 
 # @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
@@ -191,8 +210,8 @@ def declared_type(home, plural, key="Name"):
     if plural and "**Plural Name:** " + plural not in lines:
         problems.append("the %s type declares no Plural Name %s, the title a design's record section takes" % (title, plural))
     # a type extending another takes its base's fields first, and its base's Reference Key
-    extends = next((re.search(r"`\s*§\s*([^`]+?)\s*`", l) for l in lines if l.startswith("**Extends:** ")), None)
-    base, base_problems = declared_type((home[0], extends.group(1)), None, key=key) if extends else ([], [])
+    extends = next((c for l in lines if l.startswith("**Extends:** ") for c in reading.citations(l) if not c.file), None)
+    base, base_problems = declared_type((home[0], extends.path), None, key=key) if extends else ([], [])
     if not extends and "**Reference Key:** " + key not in lines:
         problems.append("the %s type declares no Reference Key %s" % (title, key))
     head = next((i for i, l in enumerate(lines) if l.startswith("| Field | Unique | Required | Default Value | Values |")), None)
@@ -311,11 +330,11 @@ def read_cause(value):
     foundation, [(design, `finished` or `gone`)], each design the design was freed from; for a step back, what brought
     the design to it; or None where the value holds neither form."""
     form, _, held = value.partition(":")
-    form, held = form.strip(), held.strip()
+    held = held.strip()
     if form == STEP_BACK:
         return (STEP_BACK, held) if held in STEP_BACK_CAUSES else None
     if form == CHANGED_FOUNDATION:
-        freed = [re.fullmatch(r"(\S+) (%s|%s)" % (FINISHED_NAME, GONE_NAME), item.strip()) for item in held.split(";")]
+        freed = [re.fullmatch(r"(`[^`\s]+`|[^`\s]+) (%s|%s)" % (FINISHED_NAME, GONE_NAME), item.strip()) for item in held.split(";")]
         return (CHANGED_FOUNDATION, [(m.group(1).strip("`"), m.group(2)) for m in freed]) if all(freed) else None
     return None
 
@@ -324,7 +343,7 @@ def read_cause(value):
 def cause_fields(fields, given):
     """Return the applicable reassessment fields in the order supplied by the log schema."""
     if CAUSE not in fields:
-        return tuple(k for k in given if k != CAUSE)
+        return tuple(k for k in given if k != CAUSE and (k not in ("Diagnosis", "Reach") or k in fields))
     cause = read_cause(fields[CAUSE])
     if cause is not None and cause[0] == CHANGED_FOUNDATION:
         return tuple(k for k in given if k not in STEP_BACK_FIELDS)
@@ -334,6 +353,7 @@ def cause_fields(fields, given):
 # the entry reason's values for a send-back, a blocked design's, the step back's and an old log's among them, and its
 # value for a design freed while it is approved or applying, which the freeing alone writes
 SENT_BACK = ("sent back", "sent back for a dependency", "sent back to the step back", "sent back to reassess")
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 FREED = "freed"
 
 

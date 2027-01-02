@@ -26,7 +26,10 @@ def definition_findings(text, sections):
     interface after Construct. -> [(rule, line, message)]"""
     lines, out, defs, order = text.split("\n"), [], {}, {}
     stands = reading.lines(text)  # where each line stands, the one reading's
-    cite = re.compile(r"^`\s*§\s*Constructs\s*§\s*([^`§]+?)\s*`$")
+
+    def cited_definition(value):
+        c = reading.spanned(value)
+        return c.lineage[1] if c and not c.file and not c.part and len(c.lineage) == 2 and c.lineage[0] == "Constructs" else None
     members = {m for ms in constructs_declarations.MEMBERS.values() for m in ms}
     for lineage, (h, end) in sorted(sections.items(), key=lambda x: x[1][0]):
         parts = reading.titles(lineage)
@@ -75,11 +78,11 @@ def definition_findings(text, sections):
             for field in ("Extends", "Implements"):
                 named = []
                 for c in d[field]:
-                    m = cite.match(c)
-                    if not m or "Constructs § " + m.group(1) not in sections:
+                    m = cited_definition(c)
+                    if not m or "Constructs § " + m not in sections:
                         out.append((constructs_declarations.INHERITANCE if field == "Extends" else constructs_declarations.INTERFACES, d["line"], f"an {field} citing no definition: {c}"))
                     else:
-                        named.append(m.group(1))
+                        named.append(m)
                 d[field] = named
             defs[parts[1]] = d
     for name, d in defs.items():

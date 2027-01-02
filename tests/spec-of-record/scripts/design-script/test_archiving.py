@@ -184,12 +184,12 @@ def archived_cut_short(work, fixtures, monkeypatch):
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
 @pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
-def test_deletion_cut_short_leaves_the_design_in_its_plans_folder(fixtures, work, monkeypatch, capsys):
+def test_deletion_cut_short_leaves_the_design_in_the_archive(fixtures, work, monkeypatch, capsys):
     root, folder, status = archived_cut_short(work, fixtures, monkeypatch)
     assert status == 1 and folder.is_dir()
-    assert (root / PLANS / "harbor-dredged.md").is_file() and not (root / PLANS / "archive/harbor-dredged.md").exists()
+    assert not (root / PLANS / "harbor-dredged.md").is_file() and (root / PLANS / "archive/harbor-dredged.md").exists()
     assert (root / ".ai/tmp/tests/turn.lock").exists()
-    assert "its design document stays in its plans folder" in capsys.readouterr().out
+    assert "its design document is already archived" in capsys.readouterr().out
 
 
 @pytest.mark.action("--archive-design")

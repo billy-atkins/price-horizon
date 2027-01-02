@@ -97,7 +97,7 @@ def cited_value_findings(sel, r, line, found):
     sel = reading.spaced_key(sel) or sel
     for p in reading.pairs(sel):
         m = record_declarations.KEY_VALUE.match(p.strip())
-        if m and re.search(r'[§;\]]', m.group(2)):
+        if m and reading.VALUE_FAULT.search(m.group(2)):
             found.append(("modeling-constructs.md § Constructs § Keyed Construct", r, line,
                           f"a key value a Spec of Record address names holding a section sign, a semicolon or a bracket: [{sel}]"))
 

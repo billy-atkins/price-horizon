@@ -112,6 +112,10 @@ def stood_steps(text, root, source=None):
                 body = spec_text.read(place) if place.is_file() else design_evidence.held_text(d["path"], files)
                 if body is not None:
                     files[d["path"]] = body
+        named = {(path.lstrip("/"), lineage) for path, lineage, _ in design_evidence.named_places(what, root)}
+        for d in texts:
+            if d["lineage"] and not d.get("selector"):
+                d["context"] = named
         before = files
         files, where = stand_step(files, texts) if texts else (files, {})
         out.append((s, before, files, [(d, where.get(id(d))) for d in texts] +

@@ -5,6 +5,7 @@ skill's entry script writes the links, and the audit-specs skill's checks them.
 
 import modeling
 import project_files
+import project_scope
 import source_text
 from pathlib import Path
 from reference_text import live_lines, strip
@@ -79,14 +80,15 @@ class Resolver:
     def __init__(self, root):
         self.root, self.cache = root, {}
         # a link reaches only a file GitHub serves, one version control tracks; where the files are under none, as in a
-        # scratch copy, every file is taken as served
+        # scratch copy, every file is taken as served but a working file, which would be kept out of version control
         self.tracked = source_text.tracked(root)
 
     def served(self, rel):
-        """-> whether GitHub serves the file: one version control tracks, never a folder's index, which nothing refers to."""
+        """-> whether GitHub serves the file: one version control tracks, or with none any but a working file, and never
+        a folder's index, which nothing refers to."""
         if Path(rel).name == "index.md" or not (self.root / rel).is_file():
             return False
-        return self.tracked is None or rel in self.tracked
+        return rel in self.tracked if self.tracked is not None else not project_scope.is_working_file(rel)
 
     def file_anchors(self, rel):
         if rel not in self.cache:
@@ -102,7 +104,11 @@ class Resolver:
         prefix = rel + "/"
         if rel.startswith("specs/") and rel not in SPEC_COLLECTIONS and not prefix.startswith(project_files.EXAMPLES):
             return None
-        if self.tracked is not None and not any(path.startswith(prefix) for path in self.tracked):
+        if self.tracked is None:
+            below = (f.relative_to(self.root).as_posix() for f in (self.root / rel).rglob("*") if f.is_file())
+            if all(project_scope.is_working_file(path) for path in below):
+                return None
+        elif not any(path.startswith(prefix) for path in self.tracked):
             return None
         return f"/{rel}"
 

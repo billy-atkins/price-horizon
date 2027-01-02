@@ -103,8 +103,7 @@ def modern_research(rep):
     return any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", []))
 GOALS_SEARCHED_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
 
-# the scopes a canon design's sweep leaves out unless the user chose to research the application: the application's
-# specs, and its code, whose roots hold its tests
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 APPLICATION_SCOPES = (spec_text.APPLICATION_SPECS, spec_text.CODE)
 
 
@@ -119,7 +118,7 @@ def application_research_chosen(design_text):
     if design_workstack.design_scope_of(design_text) != spec_text.CANON_SPECS:
         return True, []
     changes, chosen, refused = design_vocabulary.steer_changes(design_text), False, []
-    cited = [n.strip() for n in design_review_evidence.STEER_CITED.findall(design_part_span.section(design_text, design_vocabulary.IMPACT) or "")]
+    cited = [n.strip() for n in design_review_evidence.STEER_CITED(design_part_span.section(design_text, design_vocabulary.IMPACT) or "")]
     for name in sorted(set(n for n, c in changes.items() if design_vocabulary.APPLICATION_RESEARCH in design_vocabulary.changes_parts(c)) - set(cited)):
         refused.append("its Steering Decisions hold the steer %s, whose Changes holds `%s`, which its %s does not name"
                        % (name, design_vocabulary.APPLICATION_RESEARCH, design_vocabulary.IMPACT))

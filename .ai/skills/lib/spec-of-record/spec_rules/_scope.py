@@ -166,12 +166,12 @@ def working_file_named_findings(path, text):
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def loose_section_findings(path, text):
     """Report each physical line with a section sign outside its inline span."""
-    if "§" not in text:
+    if not reading.marked(text):
         return []
     return [(record_checks.WRITING_A_REFERENCE, number, "a § outside a backtick span")
             for first, block in _inline_blocks(text, include_indented=True)
             for number, line in enumerate(reading.SPAN.sub(_blank_span, block).split("\n"), first)
-            if "§" in line]
+            if reading.marked(line)]
 
 
 # @canon-spec: specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
@@ -183,7 +183,7 @@ def heading_findings(path, text):
         parent = reading.MARK.join(stack[:-1]) or "(file)"
         if re.match(r'^\d+[.)]\s', title):
             found.append((record_checks.TITLING, 0, f"heading carries an ordinal: {title}"))
-        if "§" in title:
+        if reading.marked(title):
             found.append((record_checks.TITLING, 0, f"heading contains §: {title}"))
         if "[" in title:
             found.append((record_checks.TITLING, 0, f"heading contains [: {title}"))

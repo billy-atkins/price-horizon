@@ -82,6 +82,8 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
             selected.setdefault(row["file"], []).append(row)
             if identities[identity] != 1:
                 problems.append((design_evidence.TEST_REPORT_RULE, "ambiguous test identity: " + identity))
+                state[node] = {"status": "pending", "inputs": fingerprint, "reason": "ambiguous test identity"}
+                continue
             try:
                 decision = design_evidence.test_decision("Test Result Reuse", "Action", {
                     "Fresh run requested?": full,
@@ -122,17 +124,22 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
         n, rel = numbered
         folder = run / ("run-%d" % n)
         nodes = [r.get("selection", rel + "::" + r["test"].split("::", 1)[1]) for r in due[rel]]
-        args = [rel] if len(nodes) == len(found_in[rel]) else nodes
+        args = [rel] if len(nodes) == found_in[rel] else nodes
         return design_evidence.run_pytest(root, folder, args + ["-q", "-o", "junit_suite_name=" + revision,
                                                "--junitxml", str(folder / spec_text.TEST_REPORT)], threads), folder / spec_text.TEST_REPORT
 
-    found_in = {rel: [r for r in rows if r["file"] == rel] for one, _ in called for rel in one["tests"]} if rows is not None else {}
-    none_found = {rel for rel, found in found_in.items() if not found}
+    found_in = collections.Counter(row["file"] for row in rows or ())
+    none_found = {rel for one, _ in called for rel in one["tests"] if not found_in[rel]} if rows is not None else set()
     test_files = sorted(due)
     with concurrent.futures.ThreadPoolExecutor(max_workers=processes) as at_once:
         ran_tests = list(at_once.map(run_file, enumerate(test_files)))
     gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the tests"})
     current = audit_requests.case_inputs(root, sets, rows or []) if due else inputs
+    stale = {r["test"] for group in selected.values() for r in group
+             if inputs.get(r["test"]) != current.get(r["test"])}
+    for node in sorted(stale):
+        state[node] = {"status": "pending", "inputs": inputs[node][0], "reason": "inputs changed"}
+        problems.append((design_evidence.TEST_REPORT_RULE, "inputs changed while running " + node))
     for one, held in called:
         lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
         if not one["tests"]:
@@ -146,7 +153,7 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
             ran, report_at = gave[rel]
             cases, suite = design_evidence.read_test_report(report_at)
             lines.append("$ python -B -m pytest %s" % rel)
-            if len(due[rel]) != len(found_in[rel]):
+            if len(due[rel]) != found_in[rel]:
                 lines.extend("  selected " + r["test"] for r in due[rel])
             if cases is None:
                 said = (ran.stdout + ran.stderr).decode("utf-8", "replace").replace("\r\n", "\n").strip().split("\n")
@@ -159,6 +166,9 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
                 lines += ["  FAILED %s" % c["test"]] + ["    " + l for l in c["said"].split("\n")[:12]]
                 problems.append((design_evidence.TESTS_RULE, "%s holds a test that fails: %s" % (rel, c["test"])))
             for case in cases:
+                for number, attempt in enumerate(case.get("attempts", []), 1):
+                    lines.append("  investigate %s attempt %d (%s), final %s" % (
+                        case["test"], number, attempt["kind"], case["outcome"]))
                 if case["outcome"] == "skipped":
                     lines.append("  SKIPPED " + case["test"])
                     problems.append((design_evidence.TESTS_RULE, "%s holds a selected test that was skipped: %s" % (rel, case["test"])))
@@ -168,6 +178,9 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
                 problems.append((design_evidence.TESTS_RULE, "%s could not be run whole, exit %d" % (rel, ran.returncode)))
             expected = {design_evidence.runner_identity(r["test"]): r["test"] for r in due[rel]}
             actual = {c["test"]: c["outcome"] for c in cases}
+            attempts = collections.defaultdict(list)
+            for case in cases:
+                attempts[case["test"]].extend(case.get("attempts", []))
             original = report_at.read_bytes()
             key = design_evidence.result_digest(original)
             design_evidence.atomic_result(run / "evidence" / (key + ".xml"), original)
@@ -177,9 +190,12 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
             if not valid:
                 problems.append((design_evidence.TEST_REPORT_RULE, rel + ": ambiguous, incomplete or unexpected pytest results"))
             for identity, node in expected.items():
-                if inputs.get(node) != current.get(node):
-                    problems.append((design_evidence.TEST_REPORT_RULE, "inputs changed while running " + node))
-                elif valid:
+                if attempts[identity]:
+                    # Keep even an inconclusive execution separate from reusable pass credit.
+                    state[node]["failures"] = {"attempts": attempts[identity], "xml": key,
+                                               "revision": revision, "exit": ran.returncode,
+                                               "inputs": inputs[node][0], "paths": sorted(inputs[node][1])}
+                if valid and node not in stale:
                     state[node].update(xml=key, revision=revision, status=actual[identity])
             for element in ([suite] if suite.tag == "testsuite" else list(suite)):
                 # Only the diagnostic aggregation is grouped by source file.
@@ -203,14 +219,17 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
                 lines.append("the run's report: %s/%s" % (design_evidence.rel_to(run, root), spec_text.TEST_REPORT))
         if selected:
             executed = sum(map(len, due.values()))
-            reused = sum(map(len, selected.values())) - executed
+            reused = sum(r["test"] not in stale and identities[design_evidence.runner_identity(r["test"])] == 1
+                         for group in selected.values() for r in group if r not in due.get(r["file"], ()))
             lines.append("%s: %d executed, %d reused in %.2fs" % (
                 "full" if full else "targeted", executed, reused, time.monotonic() - started))
             for group in selected.values():
                 for row in group:
                     node = row["test"]
                     record = state[node]
-                    if row not in due.get(row["file"], ()):
+                    if identities[design_evidence.runner_identity(node)] != 1:
+                        lines.append("  outstanding %s (ambiguous test identity)" % node)
+                    elif node not in stale and row not in due.get(row["file"], ()):
                         lines.append("  reused %s from %s" % (node, record["xml"]))
                     else:
                         status = record["status"]
@@ -230,3 +249,51 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
     if not lines:
         lines = ["no changed file is a file of a script holding tests"]
     return "\n".join(lines).rstrip("\n") + "\n", problems
+
+
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+def failed_attempts(run):
+    """Yield a stable key, case and evidence for each distinct execution in the immutable result history.
+    A reused result repeats unchanged. A new execution follows a pending record, even with identical XML.
+    """
+    import json
+    previous, prior = None, {}
+    for snapshot in reversed(design_evidence.result_history(run)):
+        raw = snapshot.read_bytes()
+        if design_evidence.result_digest(raw) != snapshot.stem.split("-")[-1]:
+            raise ValueError("invalid test history digest: " + snapshot.name)
+        generation = json.loads(raw, object_pairs_hook=design_evidence.unique_evidence_fields)
+        if generation["previous"] != previous:
+            raise ValueError("missing test history before " + snapshot.name)
+        current = generation["cases"]
+        seen = {}
+        for case, record in current.items():
+            failure = record.get("failures")
+            if not failure:
+                continue
+            seen[case] = failure
+            if prior.get(case) == failure:
+                continue
+            identity = design_evidence.result_digest(case.encode())[:16]
+            for number, item in enumerate(failure["attempts"], 1):
+                key = f"attempt-{int(snapshot.name[:12])}-{identity}-{number}"
+                yield key, case, item, failure
+        previous, prior = snapshot.name, seen
+
+
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+def attempt_problems(design, report):
+    """Require separate comparison and resolution evidence even where a retry passed without a fix."""
+    import re
+    checks = {c.get("Check"): c for c in report["records"]["Builder Checks"] if c.get("Kind") == "failed attempt"}
+    errors = []
+    try:
+        for key, case, item, failure in failed_attempts(design_evidence.design_folder(design) / "tests"):
+            check = checks.get(key, {})
+            result = check.get("Result", "")
+            if not re.fullmatch(r"Comparison\s+\S.+?\s+Resolution\s+\S.+", result, re.S):
+                errors.append((design_evidence.TESTS_RULE, f"{key}: record Comparison and Resolution for {case} "
+                               f"({item['kind']}, evidence {failure['xml']}.xml)"))
+    except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+        errors.append((design_evidence.TESTS_RULE, "unreadable failed attempt history: " + str(exc)))
+    return errors

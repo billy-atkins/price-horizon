@@ -175,10 +175,10 @@ def _decision_table(r, line, name, fields, tables, found, facts=None):
     reads = []
     for item in [] if values.get("Reads", "none") == "none" else values["Reads"].split("\n"):
         mm = constructs_table_takes.READS_ITEM.fullmatch(item.strip())
-        named = mm and reading.NAMED.search(item)
+        named = mm and reading.named(item)
         if not mm or not constructs_fields._is_name(mm.group(1).strip()):
             found.append((rule, r, line, f"a Reads item that is not a name, a colon and a citation: {item}"))
-        elif named and named.group(1).strip() != mm.group(1).strip():
+        elif named and named != mm.group(1).strip():
             found.append((rule, r, line, f"a Reads item named otherwise than the Facts record it cites: {item}"))
         else:
             reads.append(mm.group(1).strip())

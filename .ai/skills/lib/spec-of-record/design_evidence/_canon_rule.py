@@ -21,7 +21,7 @@ def report_parts():
         if len(row) < len(header):
             continue
         heading = re.match(r"`([^`]+)`", cells["Heading"])
-        rules = [path + " " + c if c.startswith("§") else c for c in re.findall(r"`([^`]+)`", cells["Holds"])]
+        rules = [path + " " + c if reading.local(c) else c for c in re.findall(r"`([^`]+)`", cells["Holds"])]
         out.append((cells["Part"], heading.group(1) if heading else "", cells["Required"], rules))
     return out
 

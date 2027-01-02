@@ -13,12 +13,7 @@ import reading
 
 # @canon-spec: specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def form_template_findings(scope):
-    """Each form template, the core canon's and the skills', a file whose name ends
-    `-form-template`, cites in its first placeholder a section holding a table of its form's parts; each heading it lays
-    out, outside a fence, is a part's heading that table gives, in the table's order, one of a level the table gives
-    none of being named in the section's words; where the table gives fields, each field under the title is one of them,
-    in that order; and each field it lays out with a placeholder citing a record type's section is a field that type
-    declares, in the type's order, a record's first field opening the next record."""
+    """Return discrepancies between form templates and their declarations."""
     def level(part):
         return len(part) - len(part.lstrip("#"))
 
@@ -31,14 +26,14 @@ def form_template_findings(scope):
             continue
         body = source_text.read(f)
         first = checks_coverage.PLACEHOLDER.search(body)
-        cite = checks_coverage.PLACEHOLDER_CITE.search(first.group(0)) if first else None
+        cite = (checks_coverage.placeholder_cites(first.group(0)) or [None])[0] if first else None
         if not cite:
             out.append((checks_coverage.FORM_TEMPLATE_RULE, rel, 1, "a form template whose first placeholder cites no section stating its form"))
             continue
-        form = checks_coverage._form_parts(root, cite.group(1), cite.group(2).strip())
+        form = checks_coverage._form_parts(root, cite[0], cite[1])
         if form is None:
             out.append((checks_coverage.FORM_TEMPLATE_RULE, rel, body[:first.start()].count("\n") + 1,
-                        f"a form template citing a section that holds no table of its form's parts: {cite.group(1)} § {cite.group(2).strip()}"))
+                        f"a form template citing a section that holds no table of its form's parts: {cite[0]} § {cite[1]}"))
         parts, words = form or ([], "")
         levels = {level(p) for p in parts}
         lines, at, under_title = body.split("\n"), -1, True
@@ -65,7 +60,7 @@ def form_template_findings(scope):
             if not m:
                 continue
             key = m.group(1).strip()
-            for path, lineage in checks_coverage.PLACEHOLDER_CITE.findall(m.group(2)):
+            for path, lineage in checks_coverage.placeholder_cites(m.group(2)):
                 spec = homes.get(f"{path} § {lineage.strip()}")
                 if not spec:
                     continue
@@ -82,12 +77,11 @@ def form_template_findings(scope):
 
 # @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
-    """Each Script Check record standing in the specs, a record in a fenced block aside, cited by a canon-spec
-    annotation in the scripts of a skill its Carried Out By names, or in the code the skills share."""
+    """Return script checks without a matching implementation annotation."""
     root = scope.root
     cited = {}
     for name, _, _, line in checks_coverage.canon_spec_annotations(root):
-        m = checks_coverage.CANON_SPEC_FORM.match(line)
+        m = checks_coverage.CANON_SPEC_FORM.strict(line)
         if m and name != record_checks.TESTS_CODE:
             cited.setdefault(m.group(1), set()).add(name)
     out = []

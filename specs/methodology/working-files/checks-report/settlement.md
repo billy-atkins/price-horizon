@@ -2,9 +2,9 @@
 
 A Settlement says how the builder settled one or more findings sharing a verdict. Whatever became of a kept finding, its Settlement holds the finding's two indicators ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), in fields of their own and in the builder's own words. It holds the findings' order and lineage too, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) gives them.
 
-**Issues carried into Apply.** At the step back the builder identifies each retained flaw and nit by report path and Finding key. The set spans all major versions and includes interrupted checks with settled findings. Dropped findings, observations and findings set aside do not enter it. Recording verification or uncertainty under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records`](/specs/methodology/working-files/design-log-entry.md#what-an-activity-records) leaves earlier reports' authority unchanged.
+**Issues carried into Apply.** Take in reported issues under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). At explicit direction and on every later return the builder identifies each retained flaw and nit by report path and Finding key. The set spans all major versions and includes interrupted checks with settled findings. Dropped findings, observations and findings set aside do not enter it. Recording verification or uncertainty under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records`](/specs/methodology/working-files/design-log-entry.md#what-an-activity-records) leaves earlier reports' authority unchanged. Account also for unresolved contradictions in the authorized work and reported validation failures. Identify each by its source and occurrence. Where no report exists, use the direction or the originating check and the affected objective. Preserve the source before temporary files disappear.
 
-After Apply at a step back, use [`§ Settlement § Issues Due at a Reading`](#issues-due-at-a-reading) to find the issues the reading must answer. Evidence for one correction can stand when a separate issue fails. [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) governs the receipt and the effect of recording an unsuccessful pass.
+For every directed application, use [`§ Settlement § Issues Due at a Reading`](#issues-due-at-a-reading) to find the issues the reading must answer. Evidence for one correction can stand when a separate issue fails. [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) governs the receipt and the effect of recording an unsuccessful pass.
 
 **A finding with no fix.** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test § What Becomes of an Item`](/specs/methodology/design-workflow/design-refactor-refine.md#what-becomes-of-an-item) says which findings take no fix. For a dropped finding, How Settled gives the reason for the drop.
 
@@ -31,9 +31,9 @@ The records sit in the Settlements of a report's Settlement:
 | Required By | false | true | | [`§ Settlement § Requirements`](#requirements) | what requires them, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has a finding justified |
 | Justifying Goals | false | where its Required By names the goals | | text | the goals the design would miss if the problem stood, a list, one goal's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name a goal. [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#name-binding) says at which version each Name is read |
 | Justifying Rules | false | where its Required By names the rules | | text | the rules of the canon the design's own text breaks without their fix, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
-| Assessment | false | true | | text | the builder's assessment of them. It says how, if the problem stood, the design would miss each goal the Settlement names and how its own text would break each rule it names. Where nothing requires them, it says why. For a review observation, it says why it is kept or passed over |
+| Assessment | false | true | | text | the builder's assessment of them. It says how, if the problem stood, the design would miss each goal the Settlement names and how its own text would break each rule it names. Where nothing requires them, it says why. For a review observation, it says why it is kept, passed over or a required repair |
 | Order | false | true | | [`§ Settlement § Orders`](#orders) | their order |
-| Fix Authority | false | where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark | | [`§ Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on. Where their fix is made or proposed, [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives whose it is. Where they are left, it is whose call left them |
+| Fix Authority | false | where its Verdict is other than dropped or a review observation, or is a review observation with a required repair or a departure from a writer's mark | | [`§ Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on. Where their fix is made or proposed, [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives whose it is. Where they are left, it is whose call left them |
 | User Decision | false | where its Fix Authority is the user's | | [`§ Settlement § User Decisions`](#user-decisions) | the decision the user made on them |
 | Sift | false | where its Verdict is a review observation | | [`§ Settlement § Sifts`](#sifts) | the builder's sift of them |
 | Kept As | false | where its Sift is kept | | text | the records of the design's Kept Observations keeping them, a list, one record's Name to an item ([`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation)) |
@@ -63,12 +63,12 @@ Compare the Settlement with the finding it settles. [`specs/methodology/design-w
 
 ### Issues Due at a Reading
 
-Identify each issue by source report and Finding key. A settlement after the start first counts at the next reading. An issue from an unsuccessful pass needs the verified failure receipt. A reading left incomplete supplies no verification.
+Identify each issue by source report and Finding key. Identify a gap without a finding by its originating occurrence and objective. A settlement after the start first counts at the next reading. An issue from an unsuccessful pass needs the verified failure receipt. A reading left incomplete supplies no verification. A late issue requires a further reading before the result can be accepted. A gap recorded in the continuation supplies its own source. Where the source is still unverified, keep the uncertainty open until accounted for. Reopen only the affected verification if later edits invalidate a result.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Retained flaw or nit by the start?, Source evidence accepted?, Already verified?
+**Conditions:** Retained finding or gap by the start?, Source evidence accepted?, Already verified?
 
-| Retained flaw or nit by the start? | Source evidence accepted? | Already verified? | Answer due? |
+| Retained finding or gap by the start? | Source evidence accepted? | Already verified? | Answer due? |
 |---|---|---|---|
 | false | - | - | false |
 | true | false | - | false |
@@ -118,9 +118,9 @@ Whose authority a Settlement's findings are fixed or left on, held by a Settleme
 
 The sift of a review observation is the builder's call ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides)).
 
-**A sift that departs from its writer.** A Settlement may sift as an observation a finding its writer marked. Where the Settlement then departs from the finding, the call on it is the user's, since no departure moves a fix to the builder's authority ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage)). [`§ Settlement`](#settlement) says when a Settlement departs from a finding, and which fields a departing one holds.
+**A sift that departs from its writer.** A finding the writer marked may become an observation. This departure remains the user's call. The required repair sift applies only to an original observation. [`§ Settlement`](#settlement) says when a Settlement departs from a finding, and which fields a departing one holds.
 
-**A problem worth a change of its own.** A review observation that may merit a change of its own is a problem the design did not cause. Its route is the user's call ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides)), so the observation is kept. [`§ Settlement § Sifts § The Triage a Route Calls For`](#the-triage-a-route-calls-for) gives its Recommended Triage. The user takes the route as the user triages the observation.
+**A problem worth a change of its own.** An independent review observation that may merit a change of its own is a problem the design did not cause. Its route is the user's call ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides)), so the observation is kept. [`§ Settlement § Sifts § The Triage a Route Calls For`](#the-triage-a-route-calls-for) gives its Recommended Triage. The user takes the route as the user triages the observation.
 
 Each sift, held by a Settlement:
 
@@ -130,33 +130,27 @@ Each sift, held by a Settlement:
 | Sift | Means |
 |---|---|
 | kept | the builder judges the user should be made aware of it, and keeps it in the design, as [`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation) has one kept |
+| required repair | during application an original observation exposes a necessary repair. Preserve its key and verdict. Record the justification, the builder as Fix Authority and the actual Places repaired. Trace verification or the work still owed in rework |
 | passed over | the builder judges it not worth the user's attention, its Settlement's Assessment saying why |
 
 #### The Triage a Route Calls For
 
-The Recommended Triage of a kept problem is decided by the route the builder recommends for it. At the tertiary stop, it is decided too by the option the builder recommends there, one of the options [`§ Settlement § User Decisions`](#user-decisions) marks as a Tertiary Option:
+Recommend a disposition for a kept independent issue. This recommendation authorizes no work. Decide from the remedy proposed.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Reads:**
-  - The Builder Recommends: [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own § The Route the Builder Recommends`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#the-route-the-builder-recommends)
-
-**Conditions:** The Builder Recommends, The option at the stop \
+**Conditions:** Proposed remedy \
 **Input Values:**
-  - The Builder Recommends: "the tertiary stop's call", "nothing", "handing it on", "fixing it by the steps", "widening the goals"
-  - The option at the stop: "approved under its goal", "cut at the secondary", "remove at the root", "hand on"
+  - Proposed remedy: "leave it", "separate work", "include it in the design"
 
-| The Builder Recommends | The option at the stop | Recommended Triage |
-|---|---|---|
-| "nothing" | - | ignored |
-| "handing it on" | - | handed on |
-| "fixing it by the steps", "widening the goals" | - | folded in |
-| "the tertiary stop's call" | "cut at the secondary" | ignored |
-| "the tertiary stop's call" | "hand on" | handed on |
-| "the tertiary stop's call" | "approved under its goal", "remove at the root" | folded in |
+| Proposed remedy | Recommended Triage |
+|---|---|
+| "leave it" | ignored |
+| "separate work" | handed on |
+| "include it in the design" | folded in |
 
 ### User Decisions
 
-The user makes the decisions on findings whose Fix Authority is the user's. While the autopilot is enabled, it makes each one but those [`specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`](/specs/methodology/autopilot.md#what-the-autopilot-leaves-to-the-user) has stop the work for the user. The builder brings the ones whose Tertiary Option is `true` at a tertiary finding or place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop. Each decision, held by a Settlement:
+The user makes the decisions on findings whose Fix Authority is the user's. While the autopilot is enabled, it makes each one but those [`specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`](/specs/methodology/autopilot.md#what-the-autopilot-leaves-to-the-user) has stop the work for the user. The builder brings the ones whose Tertiary Option is `true` at a tertiary finding or place before application, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop. Each decision, held by a Settlement:
 
 **Reference Key:** User Decision \
 **Required:** Tertiary Option, Means
@@ -166,7 +160,7 @@ The user makes the decisions on findings whose Fix Authority is the user's. Whil
 | fix approved | false | the user approves a fix that no goal of the design requires, and it is made. The fix is the builder's recommendation or one the user gives |
 | left as it stands | false | the user leaves them as they stand, and no fix is made |
 | sent back | false | the user sends the design back, and its rework carries them, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has it |
-| carried by the approval | false | the user's approval of the plan or of the applied result ends the round, and they stand as the approved text has them. A fix made in place after the apply is approved as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it |
+| carried by the approval | false | the user's approval of the plan or of the applied result ends the round, and they stand as the approved text has them. A fix made in place after the apply is approved as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it. Unresolved issues remain due in the files |
 | taken by the step back | false | the check holding them was stopped at the step back, or cut short by a run's length or by a design reassessment chosen there. [`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending) says where the findings of each go |
 | taken by a changed foundation | false | a design this one depended on was finished or gone, and the freeing had this one reassessed, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design`](/specs/methodology/working-files/design-document/what-blocks-what.md#freeing-a-design) has it. The check holding them was cut short, as [`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending) has a changed foundation cut a check short |
 | carried by a steer | false | a steer the user gives decides them, recorded as [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) has it |

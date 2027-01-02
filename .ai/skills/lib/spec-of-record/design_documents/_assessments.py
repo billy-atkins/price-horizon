@@ -28,12 +28,13 @@ def save_routes(design, text, results):
 
 # @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 # @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-def linked_research(design, text, plan, links, *, details=None, ctx=None):
+def linked_research(design, text, plan, links, *, details=None, ctx=None, frozen=None):
     """Resolve each link from original reports. A derived view is never an input."""
     root, entries = design_evidence.repo_root(), design_evidence.log_entries(text)
     sources, eligible, names = design_current_support.earlier_research(design, text, plan, entries, root)
     major = design_evidence.current_major(entries)
-    frozen = dict(design_evidence.read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    if frozen is None:
+        frozen = design_evidence.captured_research(text)
     kept = [] if frozen else design_evidence.kept_changes(root, text)
     if ctx is None:
         ctx = {"root": root, "kept": bool(kept)}

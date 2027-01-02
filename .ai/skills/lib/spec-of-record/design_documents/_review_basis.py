@@ -6,6 +6,7 @@ import constructs
 from . import _report_research as design_report_research
 from . import _with_entry as design_with_entry
 import follow_ups
+import json
 from pathlib import Path
 import record_types
 import spec_text
@@ -46,36 +47,35 @@ def linked_activities(design):
 def earlier_entry(entry, changes):
     """-> what a log entry records, in the words the canon's table of what an earlier log establishes gives it."""
     kind, _, fields = entry
-    if design_evidence.starts_major(entry):
+    if kind == design_evidence.DESIGN_REASSESSMENT or design_evidence.starts_major(entry):
         return "a design reassessment"
     if design_evidence.material(entry, changes):
         return "a set of steers changing the goals or the frame"
     if kind == "entered" and fields.get("Reason") in design_evidence.SENT_BACK:
         return "a send-back"
     return {design_with_entry.AUTOPILOT_ENABLED: "an enabling of the autopilot", "plan-approval": "a plan's approval", "apply": "an apply",
-            design_evidence.REVIEWS[0]: "an adversarial review"}.get(kind, "any other")
+            design_evidence.REVIEWS[0]: "an independent review"}.get(kind, "any other")
 
 
 # @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
 def proves_what_stands(design, entries, i, changes):
-    """Whether the log shows that the adversarial review whose entry stands at index i read a complete draft and began
-    after every earlier entry withdrawing what was agreed: a design reassessment, a send-back or a set of steers
-    changing the goals or the frame. Its start shows it, where a `review-started` entry names it. With no start, the
-    version its work read shows it: a version the design first held at or after the last withdrawing entry. Where the
-    review's report stands and gives no version, its entry's version is the one it was appended at, which shows
-    nothing. A review with no withdrawing entry before it began after each of them. A review of a proposal read no
-    complete draft."""
+    """Check the earlier review at index i using its recorded launch or version evidence."""
     kind, n, fields = entries[i]
     start = next((j for j in range(i - 1, -1, -1) if entries[j][0] == "review-started"
                   and design_evidence.activity_data(entries[j][2]).get("subject") == f"{kind}-{n}"), None)
-    if start is not None and entries[start][2].get(design_evidence.BASIS, "").startswith("proposal:"):
+    withdrawn = [j for j, e in enumerate(entries[:i]) if earlier_entry(e, changes) in (
+        "a design reassessment", "a set of steers changing the goals or the frame", "a send-back")]
+    boundary = withdrawn[-1] + 1 if withdrawn else 0
+    reading = entries[start][2] if start is not None else fields
+    basis = reading.get(design_evidence.BASIS, "")
+    complete = basis.startswith("steps:") if basis else any(
+        k in ("drafting-finished", "plan-approval", "apply") for k, _, _ in entries[boundary:start if start is not None else i])
+    if not complete:
         return False
-    withdrawn = [j for j, e in enumerate(entries[:i]) if design_evidence.starts_major(e) or design_evidence.material(e, changes)
-                 or (e[0] == "entered" and e[2].get("Reason") in design_evidence.SENT_BACK)]
+    if start is not None:
+        return start >= boundary
     if not withdrawn:
         return True
-    if start is not None:
-        return start > withdrawn[-1]
     if design_evidence.report_file(design, kind, n).is_file() and design_evidence.report_version(design_evidence.load_report(design, kind, n)) is None:
         return False
     held = design_evidence.versions(entries, changes)
@@ -138,11 +138,22 @@ def reached_the_commit(entries, design=None):
     """Infer an unrecorded move to awaiting the commit from an apply and its settlements."""
     approved = bypassed = triaged = False
     required = set()
-    if design is not None and Path(design).is_file():
-        required = audit_requests.audit_types(design_evidence.repo_root(), spec_text.read(design))
+    # An earlier apply can only owe work visible in its own readings. A later
+    # edit to the tree cannot add a required audit to the earlier decision.
+    design_text = design_evidence.read_design(design)[3] if design and Path(design).is_file() else None
     held, last = set(), {}
     for kind, number, fields in entries:
         key, data = fields.get("Entry", f"{kind}-{number}"), design_evidence.activity_data(fields)
+        if kind == "self-review" and design_text:
+            assignment = design_evidence.report_file(design, kind, number).with_suffix(".assignment.json")
+            if assignment.is_file():
+                try:
+                    paths = json.loads(spec_text.read(assignment))["scope"]
+                    if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+                        return False
+                except (KeyError, TypeError, OSError, ValueError):
+                    return False
+                required.update(audit_requests.audit_types(design_evidence.repo_root(), design_text, paths))
         if kind == "steer":
             return False
         if kind in (*design_evidence.AUDITS, design_evidence.REVIEWS[1], "self-review"):
@@ -162,11 +173,10 @@ def reached_the_commit(entries, design=None):
             last[fields.get("Audit")] = kind
             bypassed = kind == design_evidence.BYPASS
             triaged = kind in design_evidence.AUDITS and fields.get("Led To") == "proving the fixes"
-        elif (kind == "self-review" and triaged and not held and fields.get("Implementation Flaws", "0") == "0"
-              and not str(data.get("value", "")).startswith("failed:")):
-            if required <= last.keys() and all(k == design_evidence.BYPASS or k in design_evidence.AUDITS for k in last.values()):
-                return True
-        if approved and bypassed and not held and required <= last.keys() and all(k == design_evidence.BYPASS or k in design_evidence.AUDITS for k in last.values()):
+        proof = (kind == "self-review" and triaged and fields.get("Implementation Flaws", "0") == "0"
+                 and not str(data.get("value", "")).startswith("failed:"))
+        if ((proof or approved and bypassed) and not held and required <= last.keys()
+                and all(k == design_evidence.BYPASS or k in design_evidence.AUDITS for k in last.values())):
             return True
     return False
 
@@ -191,7 +201,7 @@ def step_back_due(entries, blocked=False, design=None):
         if design_evidence.starts_major(entry) or kind == "step-back":
             if from_send_backs and kind == "step-back":
                 sent_back = 0
-            else:
+            elif kind != "step-back" or due:
                 counts = [0, 0]
                 due = False
             from_send_backs = False
@@ -222,7 +232,10 @@ def step_back_due(entries, blocked=False, design=None):
                 counts[j] = counts[j] + 1 if fields.get(key, "0") != "0" else 0
             if any(n >= limit for n, limit in zip(counts, limits)):
                 table = design_evidence.draft_decision_table("A Run at Its Length", "specs/methodology/design-workflow/design-refactor-refine.md")
-                facts = {"The run": "a run of flaws", "Blocked?": blocked, "Approval ended the round?": approval}
+                # Replay the state recorded at settlement. The current dependency is the fallback for old rounds.
+                result = fields.get("Led To")
+                then_blocked = result == "waiting" if result in ("waiting", "stepping back") else blocked
+                facts = {"The run": "a run of flaws", "Blocked?": then_blocked, "Approval ended the round?": approval}
                 due |= constructs.evaluate(*table, ["Follows"], facts)["Follows"] == "the step back"
             approval = active = False
     return due or from_send_backs or waiting is not None

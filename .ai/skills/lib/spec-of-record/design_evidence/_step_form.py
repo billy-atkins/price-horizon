@@ -195,8 +195,9 @@ def check_steps(body, text=None):
                 problems.append("%s holds a construct or a table at line %d, where an Objective states an outcome alone" % (label, line))
             if ob["item"]["fields"] is None:
                 continue
-            if not typed(ob["item"], ob_fields, ob_required) or [f["key"] for f in record_types.record_fields(ob["item"])] != list(ob_fields):
-                problems.append(constructs.block_refusal(label, [f["key"] for f in record_types.record_fields(ob["item"])], ob_fields,
+            keys = [f["key"] for f in record_types.record_fields(ob["item"])]
+            if not typed(ob["item"], ob_fields, ob_required) or keys != list(ob_fields):
+                problems.append(constructs.block_refusal(label, keys, ob_fields,
                                                        ob_fields))
                 continue
             if design_sections.kebab(ob["name"]) != ob["name"]:
@@ -204,7 +205,7 @@ def check_steps(body, text=None):
             for key in ("Goals", "Upholds Frame Outcomes"):
                 if not names_of(ob["fields"][key]):
                     problems.append("%s's %s is not a list of Names, one to an item" % (label, key))
-    for step in sorted({c.strip() for c in re.findall(r"`\s*" + reading.keyed_reference("Design Plan Steps").pattern + r"\s*`", body)} - seen - {"…"}):
+    for step in sorted(set(reading.cited_names(spec_text.strip_fences(body), "Design Plan Steps")) - seen - {"\u2026"}):
         problems.append("a reference to a step the design does not hold: " + step)
     return problems
 
@@ -212,8 +213,8 @@ def check_steps(body, text=None):
 # @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def draft_record_problems(name, field):
     """-> problems with a step's Drafts field: a list of Design Plan Step Draft records, each its type's fields in
-    order, each it requires among them, its Place one Spec of Record address used once among its step's Drafts, and its Snippet one
-    fenced block beneath its key, as a field holds fenced blocks."""
+    order, each it requires among them, its Place one Spec of Record address used once among its step's Drafts, and one fenced Snippet
+    for each operation except removal, which omits it."""
     if field["inline"] or field["value"] or not field["items"]:
         return ["design plan step %s's Drafts is not a list of Design Plan Step Draft records" % name]
     fields, required, declared = design_forms.plan_type("Design Plan Step Drafts")
@@ -236,6 +237,9 @@ def draft_record_problems(name, field):
         seen.add(place)
         snippet = fv.get("Snippet")
         target = reading.parse_citation(place.strip("`"))
+        path = spec_text.parse_citation(place.strip("`"), None)[0] or ""
+        if path.rsplit("/", 1)[-1].casefold() in {"index.md", "architecture.md"}:
+            out.append("design plan step %s: list %s in What and prepare its summary during application" % (name, path))
         keyed = target is not None and target.selector is not None
         operation = record_types.value_of(fv["Operation"]) if "Operation" in fv else None
         if keyed and operation not in ("add", "replace", "remove"):
@@ -244,6 +248,8 @@ def draft_record_problems(name, field):
             out.append("design plan step %s's Draft %s gives an Operation for a whole place" % (name, place))
         if (snippet is None) != (operation == "remove"):
             out.append("design plan step %s's Draft %s must omit its Snippet exactly for removal" % (name, place))
+        if snippet and any(not (b.get("info") or "").strip() for b in snippet["blocks"] or []):
+            out.append("design plan step %s's Draft %s requires a language on its fenced block" % (name, place))
         if keyed and snippet and any(b["info"] != layout.MARKDOWN_INFO for b in snippet["blocks"] or []):
             out.append("design plan step %s's keyed Draft %s requires Markdown" % (name, place))
         if snippet is not None and (snippet["value"] or snippet["items"] is not None or len(snippet["blocks"] or []) != 1):

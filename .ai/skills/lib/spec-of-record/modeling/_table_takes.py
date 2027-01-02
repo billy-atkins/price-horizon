@@ -1,5 +1,6 @@
 """Table takes for constructs."""
 
+import reading
 import feel
 from . import _action as constructs_action
 from . import _classes_table as constructs_classes_table
@@ -50,7 +51,7 @@ LIST_OR_RANGE = re.compile(r'(?:null\s*,\s*)?(?:' + constructs_fields.QUOTED + r
 
 # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # a Reads item: a fact's or an outcome's name, a colon, and the citation of where it is declared or decided
-READS_ITEM = re.compile(r'([^:`]+?):\s*`[^`]*§[^`]+`')
+READS_ITEM = re.compile(r"([^:`]+?):\s*" + reading.CITING_SPAN)
 
 # @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
 # each of FEEL's types a Facts record names, and the kind of value a cell tests for it

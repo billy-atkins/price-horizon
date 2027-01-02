@@ -1,5 +1,6 @@
 """Fields for constructs."""
 
+import reading
 import feel
 from . import _declarations as constructs_declarations
 from datetime import datetime
@@ -11,7 +12,7 @@ import re
 def field_values(name, key):
     """The Values cell of a construct's field: the construct's own where it declares the field, as a record type's Modifier, else the shared."""
     for title, rows in constructs_declarations.FIELD_TABLES.items():
-        if title.endswith("§ " + name):
+        if reading.nested(title) and reading.leaf(title) == name:
             for f, _, _, v in rows:
                 if f == key:
                     return v

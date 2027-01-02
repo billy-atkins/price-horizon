@@ -1,14 +1,13 @@
 """Historical checks for design documents."""
 
-from . import _changes
 import library_inputs
 import constructs
+from . import _earlier as design_earlier
 from . import _workspace as design_workspace
 from . import _workstack as design_workstack
 from pathlib import Path
 import spec_text
 import json
-import re
 import subprocess
 import sys
 
@@ -45,12 +44,13 @@ def check_constructs(value):
 WORK_MODULES = ("spec_checks", "code_checks")
 
 # Runs the shared checks over one tree in a process of their own, so no state a module keeps reaches the other tree's
-# run, and prints them as JSON: the working tree with the checks as they stand, or a commit read through git in memory
-# with the checks as they stood in it, or as they stand where it holds none of WORK_MODULES. It writes no file.
+# run, and prints them as JSON. The tree is the working tree, a commit read through git in memory or the copy kept as a
+# design first applied, read into memory from its folders. The checks are the tree's own, or those beside this file where
+# it holds none of WORK_MODULES. It writes no file.
 WORK_RUN = r'''
 import importlib.abc, importlib.util, json, subprocess, sys
 sys.dont_write_bytecode = True
-repo, commit, lib = sys.argv[1], sys.argv[2], sys.argv[3]
+repo, commit, lib, kept_revision, *folders = sys.argv[1:]
 if lib.startswith("commit:"):
     prefix = lib[len("commit:"):]
     listed = subprocess.run(["git", "ls-tree", "-r", "-z", commit, "--", prefix], cwd=repo,
@@ -87,7 +87,12 @@ else:
     sys.path.insert(0, lib)
 from pathlib import Path, PurePosixPath
 import code_checks, spec_checks, spec_text
-tree = Path(repo) if commit == "-" else spec_text.CommitTree(repo, commit)
+if folders:
+    tree = spec_text.FileTree({f.relative_to(folder).as_posix(): f.read_bytes()
+                               for folder in map(Path, folders) for f in folder.rglob("*")
+                               if f.is_file() and f.name != kept_revision})
+else:
+    tree = Path(repo) if commit == "-" else spec_text.CommitTree(repo, commit)
 groups = [(h, [list(c) for c in rows]) for h, rows, _ in spec_checks.candidate_groups(tree)]
 json.dump({"findings": [list(f) for f in spec_checks.check(tree)],
            "code": [[code_checks.rule_of(f)] + list(f) for f in code_checks.check_annotations(tree)],
@@ -96,19 +101,11 @@ json.dump({"findings": [list(f) for f in spec_checks.check(tree)],
 '''
 
 
-def last_commit(root):
-    """-> the last commit's hash, or None where the project has no version control or no commit yet."""
-    try:
-        found = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True, cwd=root, **spec_text.NO_WINDOW)
-    except FileNotFoundError:
-        return None
-    return found.stdout.strip() if found.returncode == 0 and found.stdout.strip() else None
-
-
-def checks_over(root, commit):
-    """-> the shared checks' findings, candidates and code candidates over the working tree, commit None, or over a
-    commit, each tree by the checks as they stood in it: the working tree by the modules the files the script is run
-    in hold, and a commit by its own, or, where either holds none of the modules, by the ones beside this file."""
+def checks_over(root, commit, folder=None):
+    """-> the shared checks' findings, candidates and code candidates over the working tree, commit and folder None, or
+    over a commit or the folder of a kept copy, each tree by the checks as they stood in it: the working tree by the
+    modules the files the script is run in hold, and a commit or a copy by its own, or, where any holds none of the
+    modules, by the ones beside this file."""
     shared = library_inputs.SHARED_CODE
     lib = Path(root) / shared
     if not all((lib / m / "__init__.py").is_file() or (lib / (m + ".py")).is_file() for m in WORK_MODULES):
@@ -119,34 +116,28 @@ def checks_over(root, commit):
         if prefix and all((prior / prefix / m / "__init__.py").is_file() or (prior / prefix / (m + ".py")).is_file()
                           for m in (*WORK_MODULES, "spec_text")):
             lib = "commit:" + prefix
-    lib = str(lib)
-    run = subprocess.run([sys.executable, "-c", WORK_RUN, str(root), commit or "-", lib], capture_output=True,
-                         cwd=root, **spec_text.background_worker())
+    elif folder and all((folder / shared / m / "__init__.py").is_file() or (folder / shared / (m + ".py")).is_file()
+                        for m in (*WORK_MODULES, "spec_text")):
+        lib = folder / shared
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the same checks run over the copy, by the scripts it holds
+    folders = map(str, design_earlier.copy_folders(folder)) if folder else ()
+    run = subprocess.run([sys.executable, "-c", WORK_RUN, str(root), commit or "-", str(lib), design_earlier.KEPT_REVISION, *folders],
+                         capture_output=True, cwd=root, **spec_text.background_worker())
     if run.returncode:
-        raise RuntimeError("the checks over %s failed:\n%s" % (commit or "the working tree",
+        raise RuntimeError("the checks over %s failed:\n%s" % (folder or commit or "the working tree",
                                                                 run.stderr.decode("utf-8", "replace")))
     return json.loads(run.stdout.decode("utf-8"))
 
 
-def work_changes(root, commit):
+def work_changes(root, earlier):
     """-> ({path: the lines the change added or changed, a deletion marking the line it stands before},
-    {path: the lines the diff added alone}) for each file changed against the commit, a new untracked one among them,
+    {path: the lines the diff added alone}) for each file changed against the earlier files, a new one among them,
     the working files aside."""
-    paths = {path for _, path in _changes.git_changes(root) or []}
+    paths = {path for _, path in earlier.changes()}
     out, added = {}, {}
     for path in sorted(paths):
         if design_workstack.is_working_file(path) or not (root / path).is_file():
             continue
-        diff = subprocess.run(["git", "diff", "-U0", "--no-color", commit, "--", path], capture_output=True,
-                              text=True, encoding="utf-8", errors="replace", cwd=root, **spec_text.NO_WINDOW).stdout
-        length = len((root / path).read_text(encoding="utf-8", errors="replace").split("\n"))
-        lines, wrote = set(), set()
-        for m in re.finditer(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", diff, re.M):
-            start, count = int(m.group(1)), int(m.group(2) or 1)
-            wrote |= set(range(start, start + count))
-            # git gives a deletion the line before it, and the deletion stands before the line after
-            lines |= set(range(start, start + count)) if count else {min(start + 1, length)}
-        if not diff:  # a file git does not yet track: every line is the change's
-            lines = wrote = set(range(1, length + 1))
-        out[path], added[path] = lines, wrote
+        out[path], added[path] = earlier.lines(path)
     return out, added

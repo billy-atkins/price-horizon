@@ -30,8 +30,11 @@ def admitted_research(design, text, plan):
     root = design_evidence.repo_root()
     seen = set()
     sources, eligible, judged_names = design_current_support.earlier_research(design, text, plan, entries, root)
-    frozen = dict(design_evidence.read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    frozen = design_evidence.captured_research(text)
     kept = [] if frozen else design_evidence.kept_changes(root, text)
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # kept changes are set aside alike by a last commit and by the copy
+    searched = design_evidence.searches_earlier(root, kept)
     keys = set()
     renewed = {}
     for group, plural in (("Searches", "Search Admissions"), ("Verdicts", "Verdict Admissions")):
@@ -73,14 +76,15 @@ def admitted_research(design, text, plan):
                                   if s.get("Search") == row.get("Rerun Search")), None) if rerun else None
                     parameters = ("Kind", "Query", "Exact")
                     old_target, old_commit, old_paths = design_evidence.search_target(asked)
-                    expected_targets = design_evidence.rerun_targets(old_target, kept, frozen, design_evidence.search_target(found)[0] if found else None)
+                    target = design_evidence.search_target(found) if found else (None, None, None)
+                    expected_targets = design_evidence.rerun_targets(old_target, searched, frozen, target[0])
                     # Ranking Part records returned positions. A changed result count is expected on new ground.
                     old_part = design_evidence.unquoted(asked.get("Ranking Part", "none"))
                     new_part = design_evidence.unquoted(found.get("Ranking Part", "none")) if found else "none"
                     if (not found or current not in design_evidence.names_of_text(found.get("Goals")) or
                             design_evidence.entry_version(entries[rerun[0]])[0] != major or
                             any(found.get(field) != asked.get(field) for field in parameters) or
-                            design_evidence.search_target(found)[0] not in expected_targets or design_evidence.search_target(found)[1:] != (old_commit, old_paths) or
+                            target[0] not in expected_targets or target[1:] != (old_commit, old_paths) or
                             ("none" not in (old_part, new_part) and old_part.split()[:1] != new_part.split()[:1]) or
                             design_cold_parts_problems.cold_parts_problems(rerun[2], design_evidence.JUDGMENT) or
                             design_stamp_problems.stamp_problems(root, text, design_evidence.JUDGMENT, entries[:rerun[0]], rerun[1])):
@@ -91,7 +95,7 @@ def admitted_research(design, text, plan):
                 if not frozen:
                     try:
                         import search as search_api
-                        ground = {design_evidence.CURRENT_FILES: design_evidence.COMMITTED_FILES, design_evidence.CURRENT_FIXTURES: design_evidence.COMMITTED_FIXTURES}.get(target, target) if kept else target
+                        ground = {design_evidence.CURRENT_FILES: design_evidence.COMMITTED_FILES, design_evidence.CURRENT_FIXTURES: design_evidence.COMMITTED_FIXTURES}.get(target, target) if searched else target
                         snapshot = search_api.snapshot(root, target=ground, commit=commit, paths=narrowed, verify_contents=True)
                     except Exception as exc:
                         problems.append("cannot verify search %s: %s" % (key, exc))
@@ -147,7 +151,7 @@ def admitted_research(design, text, plan):
                 for path, search in searches for original_search in rep["records"]["Searches"]
                 if search.get("Search") == original_search.get("Search"))
             if (not re.fullmatch(r"[0-9a-f]{64}", digest) or not (original_digest == digest or legacy_ground)
-                    or not frozen and design_evidence.evidence_fingerprint(root, area, kept) != digest):
+                    or not original_digest and not frozen and design_evidence.evidence_fingerprint(root, area, kept) != digest):
                 problems.append("the evidence has changed or cannot be verified for %s at %s" % (current, design_evidence.cite(area)))
                 continue
             seen.add(key)
@@ -161,15 +165,17 @@ def draft_admissions(value):
     design, pairs = design_evidence.design_file(value[0]), value[1:]
     if design is None:
         return 2
-    mapping = [tuple(p.split("=", 1)) for p in pairs]
-    if not mapping or any(len(m) != 2 or not all(m) for m in mapping):
+    mapping = [tuple(p.split("=", 2)) for p in pairs]
+    if not mapping or any(len(m) < 2 or not all(m[:2]) for m in mapping):
         sys.stderr.write("--draft-admissions takes a design and at least one OLD=NEW pair of goal names\n")
         return 2
     raw = design.read_bytes().decode("utf-8")
-    text = raw.replace("\r\n", "\n")
+    text = design_evidence.expanded(raw.replace("\r\n", "\n"))
+    inputs = research_inputs(design, text)
     plan, entries, root = design_evidence.read_plan(text), design_evidence.log_entries(text), design_evidence.repo_root()
     major = design_evidence.current_major(entries)
-    unknown = sorted({new for _, new in mapping if new not in plan["goals"]})
+    mapping = [(m[0], m[1], m[2].strip() if len(m) == 3 else "") for m in mapping]
+    unknown = sorted({new for _, new, _ in mapping if new not in plan["goals"]})
     if major < 2 or not design_evidence.agreed_before(entries, len(entries)) or unknown:
         sys.stderr.write("--draft-admissions drafts for a rebuilt design whose goals are agreed in its current major "
                          "version, each NEW one of them%s\n" % (": not " + ", ".join(unknown) if unknown else ""))
@@ -178,29 +184,57 @@ def draft_admissions(value):
         print("Cannot change a frozen design")
         return 2
     sources, _, _ = design_current_support.earlier_research(design, text, plan, entries, root)
-    links, lines = [], ["### " + design_evidence.CARRIED_FORWARD[0], "", "**Links:**"]
-    for old, goal in dict.fromkeys(mapping):
+    prior = design_evidence.carried_forward(design_evidence.frame_parts(text))
+    links = design_evidence.question_links(prior) if prior else []
+    if prior and (not links or "**Verdicts:**" in prior or "**Searches:**" in prior):
+        print("Keep the existing admissions. An explicit comparison is needed to replace their form.")
+        return 1
+    lines = ["### " + design_evidence.CARRIED_FORWARD[0], "", prior.rstrip().replace("**Links:**", "**Records:**", 1) if prior else "**Records:**"]
+    for old, goal, basis in dict.fromkeys(mapping):
+        requested, sep, name = old.partition(":")
+        if sep:
+            old = name
         versions = [design_evidence.entry_version(entries[i])[0] for i, _, rep in sources.values()
                     if design_evidence.entry_version(entries[i])[0] < major and
                     (any(v.get("Goal") == old for a in rep["records"]["Read Assessments"]
                          for v in design_evidence.assessment_verdicts(a)) or
                      any(old in design_evidence.names_of_text(s.get("Goals")) for s in rep["records"]["Searches"]))]
+        versions = {str(v) for v in versions if not sep or str(v) == requested}
+        if len(versions) > 1:
+            print("Choose the earlier major for " + old + " as MAJOR:OLD=NEW=BASIS")
+            return 1
         if not versions:
             print("No earlier question for " + old)
             return 1
-        row = {"Link": "link-%d" % (len(links) + 1), "Earlier Major": str(max(versions)),
+        version = versions.pop()
+        previous = [r for r in links if (r.get("Earlier Major"), r.get("Original Goal"), r.get("Goal")) == (version, old, goal)]
+        if previous:
+            if basis and not any(r.get("Basis") == basis for r in previous):
+                print("The existing link has a different basis for " + old)
+                return 1
+            continue
+        if not basis or len(basis.splitlines()) != 1:
+            print("Supply the comparison for " + old + " as OLD=NEW=BASIS")
+            return 1
+        key = next("link-%d" % n for n in range(1, len(links) + 2) if not any(r.get("Link") == "link-%d" % n for r in links))
+        row = {"Link": key, "Earlier Major": version,
                "Original Goal": old, "Goal": goal,
-               "Basis": "The question about %s survives in %s on the original answer's recorded premises." % (old, goal)}
+               "Basis": basis}
         links.append(row)
         lines.extend(("  - " if key == "Link" else "    ") + "**%s:** %s" % (key, field)
                      + (" \\" if key != "Basis" else "") for key, field in row.items())
         lines.append("")
     verdicts, searches, gaps = design_assessments.linked_research(design, text, plan, links)
+    if prior and len(lines) == 3:
+        print("Kept the original links and their grounds")
+        for issue in gaps:
+            print(issue)
+        return int(bool(gaps))
     new_text = design_evidence.with_admissions(text, "\n".join(lines).rstrip("\n"))
     if new_text is None:
         print("The design's frame holds no Assessed Areas for the links to follow")
         return 2
-    design_with_entry.write_design(design, raw, new_text)
+    design_with_entry.write_research(design, raw, new_text, inputs)
     print("== draft-admissions " + design.stem)
     print("%d verdict%s and %d search%s admitted" % (len(verdicts), "" if len(verdicts) == 1 else "s",
                                                     len(searches), "" if len(searches) == 1 else "es"))
@@ -219,7 +253,8 @@ def write_assessed_areas(value):
     if design is None:
         return 2
     raw = design.read_bytes().decode("utf-8")
-    text = raw.replace("\r\n", "\n")
+    text = design_evidence.expanded(raw.replace("\r\n", "\n"))
+    inputs = research_inputs(design, text)
     if dict(design_evidence.read_design(design)[1]).get("Status") != "in-progress":
         print("Cannot change a frozen design")
         return 2
@@ -251,7 +286,7 @@ def write_assessed_areas(value):
         whole = text.split("\n")
         before, after = design_evidence.beside_records(whole[held.line:held.subtree_ends - 1])
         body = lines if count else [design_evidence.NOT_YET_STATED, ""]
-        design_with_entry.write_design(design, raw, "\n".join(whole[:held.line] + [""] + before + body + after + whole[held.subtree_ends - 1:]))
+        design_with_entry.write_research(design, raw, "\n".join(whole[:held.line] + [""] + before + body + after + whole[held.subtree_ends - 1:]), inputs)
     print("== write-assessed-areas " + design.stem)
     for why in sorted(gaps):
         print("  for research: " + why)
@@ -318,3 +353,43 @@ def verdict_lineage(design, text, plan, reports):
         return problems
     problems.extend("no step reaches the change at " + design_evidence.cite(p) for p, impacts in frame.items() if "changes" in impacts and p not in reached)
     return problems
+
+
+def research_inputs(design, text):
+    """Snapshot the original report bytes before a revision uses them."""
+    root = design_evidence.design_folder(design).resolve()
+    if design_evidence.own_names(design) is None:
+        raise design_evidence.ResearchError("expected an active design in its own plans folder")
+    inputs = []
+    for kind, number, _ in design_evidence.log_entries(text):
+        if kind == design_evidence.JUDGMENT:
+            path = design_evidence.report_file(design, kind, number)
+            if not path.resolve().is_relative_to(root):
+                raise design_evidence.ResearchError("research outside the design folder")
+            inputs.append((path, path.read_bytes() if path.is_file() else None))
+    return inputs
+
+
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
+def move_research(value):
+    """Move the current design's inline evidence without looking up or changing a verdict."""
+    design = design_evidence.design_file(value)
+    if design is None:
+        return 2
+    raw = design.read_bytes().decode("utf-8")
+    text = raw.replace("\r\n", "\n")
+    status = dict(design_evidence.opening_fields(design_evidence.header_text(text))).get("Status")
+    if status not in ("in-progress", "approved", "applying") or design_evidence.own_names(design) is None:
+        return design_evidence.report("move-research", [(design.stem, "expected an active design")])
+    record = design_evidence.record_of(text)
+    if record:
+        if record[1].parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+            raise design_evidence.ResearchError("wrong design for the research file")
+        print("Research already stands in", record[1].as_posix())
+        return 0
+    inputs = research_inputs(design, text)
+    problems = design_evidence.frame_parts(text)
+    if design_evidence.AREAS not in problems:
+        return design_evidence.report("move-research", [(design.stem, "missing Assessed Areas")])
+    print("Research moved to", design_with_entry.write_research(design, raw, text, inputs).as_posix())
+    return 0

@@ -14,12 +14,14 @@ from . import _sections as design_sections
 from . import _step_form as design_step_form
 from . import _vocabulary as design_vocabulary
 import record_types
+import constructs
+from . import _drafts as design_drafts
 
 
 # @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 def audit_observation_problems(rep, run, text):
     """-> [message]: an audit run's report holding no Review Observations part, or one out of its form, and a review
-    observation of it that its triage holds as no Finding under its key."""
+    observation of it that its triage holds as no observation under its key."""
     body = design_part_span.section(text, design_report_form.RUN_OBSERVATIONS)
     if body is None:
         return ["%s holds no %s part, which every audit run's report holds, `none` where it noticed none"
@@ -29,7 +31,7 @@ def audit_observation_problems(rep, run, text):
     items = design_field_of.records_read(body)
     if not items:
         return ["%s's %s part holds neither `none` nor records in a Finding's form" % (run, design_report_form.RUN_OBSERVATIONS)]
-    held, out = {f.get("Finding", "") for f in rep["records"]["Findings"]}, []
+    held, out = {f.get("Finding", "") for f in rep["records"]["Findings"] if f.get("Verdict") == "review observation"}, []
     for it in items:
         values = {f["key"]: str(record_types.value_of(f)).strip() for f in it["fields"] or []}
         key = values.get("Finding", "")
@@ -65,36 +67,44 @@ def own_places(s):
 
 
 # @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
-def users_call(s, rep, report_rel, kind):
-    """-> why the report or its entry shows Whose Fix It Is giving the user the call on a Settlement's findings, else
-    None. A dropped finding has no fix, so no one is given a call on it. For any other Verdict the user has the call
-    where the report is the builder's triage of an audit; where its Verdict or a finding's is a design flaw, a review
-    observation, set aside or not caused, a finding's own design flaw aside where research the Settlement names in its
-    Confirmed By confirmed another verdict; where its Lies In or a finding's is the design plan or handed on; where its
-    findings are tertiary, or a change settling them reaches a tertiary place; and where a change settling them is made
-    and nothing requires it."""
+def users_call(s, rep, report_rel, kind, applied=False):
+    """Identify a reserved decision independently of who discovered the issue."""
     if s.get("Verdict") == "dropped":
         return None
     change = own_places(s) + cause_change(s, rep, report_rel)
     found = design_legacy_places.findings_of(rep, s)
-    if kind in design_forms.AUDITS:
-        return "the report is the builder's triage of an audit, its entry's kind %s" % kind
-    # a departure from a finding's writer never moves its fix to the builder's own authority: the writer's Verdict and
-    # Lies In read beside the builder's, but a writer's design flaw that research confirmed another verdict, whose fix
-    # takes the authority the confirmed verdict gives
-    for who, rec in [("its", s)] + [("Finding %s's" % f.get("Finding", ""), f) for f in found
-                                    if not (f.get("Verdict") == design_report_fields.MARKS[0] and design_report_fields.CONFIRMED_BY in s)]:
-        if rec.get("Verdict") in (design_report_fields.MARKS[0], "review observation", "set aside", "not caused"):
-            return "%s Verdict is %s" % (who, rec["Verdict"])
-    # a finding lying handed on is settled as Changes After Approval settles an audit's finding, the user's call
+    repair = applied and s.get("Required By") in design_report_fields.REQUIRED_BY and s["Required By"] != "nothing"
+    observation = repair and s.get("Sift") == "required repair" and s.get("Verdict") == "review observation"
+    records = [("its", s)] + [("Finding %s's" % f.get("Finding", ""), f) for f in found
+                               if not (f.get("Verdict") == design_report_fields.MARKS[0] and design_report_fields.CONFIRMED_BY in s)]
+    reserved = None
+    for who, rec in records:
+        verdict = rec.get("Verdict")
+        if observation and verdict == "review observation":
+            continue
+        if verdict == "not caused" and s.get("Verdict") == "not caused" and applied and (repair or not change):
+            continue
+        if verdict in (design_report_fields.MARKS[0], "review observation", "set aside", "not caused"):
+            reserved = "%s Verdict is %s" % (who, verdict)
+            break
     placed = next((rec["Lies In"] for rec in [s] + found if rec.get("Lies In") in ("the design plan", "handed on")), None)
-    if placed:
-        return "its findings lie %s, by its own Lies In or a Finding's" % ("in the design plan" if placed == "the design plan" else placed)
-    if s.get("Order") == design_report_fields.ORDERS[2] or any(p.get("Order") == design_report_fields.ORDERS[2] for p in change):
-        return "its findings are tertiary, or a change settling them reaches a tertiary place"
-    if change and s.get("Required By") == "nothing":
+    if placed and not reserved:
+        reserved = "its findings lie %s, by its own Lies In or a Finding's" % ("in the design plan" if placed == "the design plan" else placed)
+    unsupported = bool(change or s.get("Sift") == "required repair") and s.get("Required By") == "nothing"
+    tertiary = any(item.get("Order") == design_report_fields.ORDERS[2] for item in [s] + change)
+    table = design_drafts.draft_decision_table("When a Report Shows the Call the User's",
+                                               "specs/methodology/working-files/checks-report/what-the-design-script-checks.md", 4)
+    result = constructs.evaluate(*table, ["Shown as the user's?"], {
+        "Reserved decision?": bool(reserved), "Unsupported change?": unsupported,
+        "Before application?": not applied, "Tertiary?": tertiary})["Shown as the user's?"]
+    if result == "false":
+        return None
+    if reserved:
+        return reserved
+    if unsupported:
         return "a change settling its findings is made, and nothing requires them"
-    return None
+    return "its findings are tertiary, or a change settling them reaches a tertiary place"
+
 
 
 def settlement_line(s):
@@ -133,19 +143,25 @@ def authority_problems(rep, ctx):
     out, rule, cond = [], ctx["rule"]("Settlement"), []
     for s in rep["settlements"]:
         where = settlement_line(s)
-        # a review observation takes the builder's sift and no fix, but where the Settlement departs from a finding its
-        # writer marked, which stays the user's call, a writer's design flaw whose verdict research confirmed aside; a
-        # report settled before the sift settles one as a finding
+        # Keep the original observation when the builder must repair the issue.
+        # Departing from a writer's mark still requires a separate decision.
         observation = s.get("Verdict") == "review observation" and "Sift" not in ctx.get("written_before", ())
+        originals = design_legacy_places.findings_of(rep, s) if observation else []
         departs = observation and any(f.get("Verdict") in design_report_fields.MARKS and not (f.get("Verdict") == design_report_fields.MARKS[0] and design_report_fields.CONFIRMED_BY in s)
-                                      for f in design_legacy_places.findings_of(rep, s))
-        # a Fix Authority held only where the finding is kept, a dropped finding having no fix
-        design_require.require(cond, where, s, "Fix Authority", s.get("Verdict") != "dropped" and (not observation or departs),
-                "where its Verdict is other than dropped or a review observation, or is a review observation departing "
-                "from a writer's mark")
-        if observation and not departs:
+                                      for f in originals)
+        repair = observation and s.get("Sift") == "required repair"
+        if repair:
+            if (not ctx.get("applied") or not originals or any(f.get("Verdict") != "review observation" for f in originals)
+                    or not design_report_fields.REQUIRED_BY.get(s.get("Required By"))
+                    or s.get("Fix Authority") != design_report_fields.AUTHORITIES[0]):
+                out.append((rule, "%s: a required repair needs applied work, the original observation, justification "
+                                  "and the builder's authority" % where))
+        design_require.require(cond, where, s, "Fix Authority", s.get("Verdict") != "dropped" and (not observation or departs or repair),
+                "where its Verdict is other than dropped or a review observation, or is a review observation requiring repair "
+                "or departing from a writer's mark")
+        if "Fix Authority" not in s:
             design_require.require(cond, where, s, "User Decision", False, "where its Fix Authority is the user's")
-        why = users_call(s, rep, ctx["report_rel"], ctx["kind"])
+        why = users_call(s, rep, ctx["report_rel"], ctx["kind"], ctx.get("applied", False))
         if why and s.get("Fix Authority") == design_report_fields.AUTHORITIES[0]:
             out.append((rule, "%s holds Fix Authority %s, where Whose Fix It Is gives the user the call: %s"
                         % (where, design_report_fields.AUTHORITIES[0], why)))
@@ -164,7 +180,7 @@ def authority_problems(rep, ctx):
     return out + [(rule, c) for c in cond]
 
 # @canon-spec: specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
-SIFTS = ("kept", "passed over")
+SIFTS = ("kept", "passed over", "required repair")
 
 
 # @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
@@ -299,6 +315,14 @@ def place_order_problems(value, settles, where, rule, known_findings=None):
                     for k in design_research_view.names_of_text(r["Settles"]) if k not in settles and (known_findings is None or k in known_findings)]
         else:
             followed = by_place.get(design_report_fields.place_of(r["Follows"]))
+            seen = {id(r)}
+            ancestor = followed
+            while ancestor and "Follows" in ancestor and id(ancestor) not in seen:
+                seen.add(id(ancestor))
+                ancestor = by_place.get(design_report_fields.place_of(ancestor["Follows"]))
+            if ancestor and id(ancestor) in seen and followed is not r:
+                out.append((rule, "%s has circular lineage" % at))
+                continue
             if followed is None or followed is r:
                 out.append((rule, "%s follows %s, which is no other place of its own change" % (at, r["Follows"])))
                 continue

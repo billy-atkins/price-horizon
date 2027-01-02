@@ -112,10 +112,9 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 design_evidence.load_report(design, entries[i][0], entries[i][1])) for i in idx]
     plan = design_evidence.read_plan(design_text)
     if ctx is None:
-        fields = dict(design_evidence.read_design(design)[1])
         kept = [] if design_evidence.over_applied(entries) else design_evidence.kept_changes(root, design_text)
         ctx = {"ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(design_evidence.step_places(design_text)), kept),
-               "kept": bool(kept), "root": root,
+               "kept": bool(kept), "kept_paths": kept, "root": root,
                "steps": design_evidence.step_lines(design_text), "design_rel": design_evidence.rel_to(design, root)}
     body = design_evidence.carried_forward(design_evidence.frame_parts(design_text)) or ""
     if "**Links:**" in body:
@@ -147,7 +146,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 continue
             lost, given = [], set()
             if design_evidence.logged_form(s):
-                gave, verb = design_report_research.search_matches(s, ctx), "matches in"
+                gave, verb = design_report_research.search_matches(s, ctx, research=True), "matches in"
                 if isinstance(gave, re.error):
                     out.append((design_evidence.RESEARCH_COVERS_RULE, "Invalid historical search in %s: %s" % (path, gave)))
                     continue
@@ -182,8 +181,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 if p[0] == ctx["design_rel"]:
                     continue
                 if then is not None and design_evidence.place_key(p) not in then:
-                    if not design_evidence.at_place(evidence, p):
-                        shown.append("%s now matches Search %s of %s, made before it did" % (design_evidence.cite(p), s.get("Search", ""), path))
+                    shown.append("%s now matches Search %s of %s, made before it did" % (design_evidence.cite(p), s.get("Search", ""), path))
                     continue
                 for name in design_evidence.names_of_text(s.get("Goals")):
                     resolved = design_evidence.resolve_report_name(plan, "goal", name, design_evidence.report_version(rep)) if rep else (name, name)
@@ -232,17 +230,15 @@ def citer_gaps(evidence, ctx, includes, shown=None):
             if place[0] == ctx["design_rel"] or not includes(place[0]) or (place, goal) in seen:
                 continue
             seen.add((place, goal))
-            if goal in design_evidence.at_place(evidence, place) or (
-                    "discovery_covers" in ctx and ctx["discovery_covers"](goal, place, search)):
-                continue
             if "referred_then" in ctx and not ctx["referred_then"](place, area):
                 shown.append("%s now refers to %s, researched before it did" % (design_evidence.cite(place), design_evidence.cite(area)))
                 continue
+            if goal in design_evidence.at_place(evidence, place) or (
+                    "discovery_covers" in ctx and ctx["discovery_covers"](goal, place, search)):
+                continue
             yield "citer %s of %s needs coverage for %s" % (design_evidence.cite(place), design_evidence.cite(area), goal)
 
-# the kinds of search a goal is named by over the sweep's bound, each with how it is told: by terms, which gives
-# every place and so searches every file it is asked over, and by meaning, which ranks every file it is asked over and
-# counts as searching only the files its places show
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 COVERING_KINDS = (("terms", "by terms"), (design_evidence.MEANING, "by meaning"))
 
 

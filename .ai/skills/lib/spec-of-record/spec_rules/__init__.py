@@ -9,7 +9,7 @@ from ._citation_findings import (
 )
 from ._coverage import (
     CANON_NAMED, CANON_SPEC, CANON_SPEC_FORM, CANON_SPEC_TAG, CITING_FROM_CODE, FORM_TEMPLATE_RULE,
-    PLACEHOLDER, PLACEHOLDER_CITE, SCRIPT_CHECK_CARRIED_OUT, TEMPLATE_FIELD, TEMPLATE_HEADING,
+    PLACEHOLDER, placeholder_cites, SCRIPT_CHECK_CARRIED_OUT, TEMPLATE_FIELD, TEMPLATE_HEADING,
     abbreviation_findings, canon_named_findings, canon_spec_annotations, canon_spec_findings,
     glossary_findings,
 )

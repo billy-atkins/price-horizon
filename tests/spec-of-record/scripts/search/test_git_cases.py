@@ -5,7 +5,12 @@ Four copies of one small project are written once in the file's folder: one comm
 repository holds a HEAD git cannot read, one under no repository below the run's folder, where the run keeps git from
 looking, and one committed under git whose spec's object has since been spoiled. A test that keeps git from the search
 sets the path to an empty folder for the test alone.
+
+A project with no last commit may hold the copy a design keeps in its place. A search of the committed files then reads
+that copy, and gives what it gives over the same files committed.
 """
+import shutil
+
 import pytest
 
 from search_set import HERON, ask, git, project, search
@@ -150,3 +155,61 @@ def test_a_reading_of_the_committed_files_git_is_denied_names_the_command(projec
     with pytest.raises(search.CannotSearch) as stopped:
         read(opened, root, work / "index")
     assert "git " + operation in str(stopped.value) and "launch denied" in str(stopped.value)
+
+
+COPY = ".ai/tmp/design-specs/a-design/applying.files"
+
+
+def copied(root):
+    """-> the folder of a copy of the project's files, kept whole in a design's folder as its first apply keeps one."""
+    for name in ("specs", "code", "src"):
+        shutil.copytree(root / name, root / COPY / name)
+    (root / COPY / ".revision").write_text("0" * 64 + "\n", encoding="utf-8")
+    return root / COPY
+
+
+def written(folder):
+    """-> {path: content} of every file beneath a folder."""
+    return {f.relative_to(folder).as_posix(): f.read_bytes() for f in folder.rglob("*") if f.is_file()}
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
+@pytest.mark.parametrize("repository", [False, True], ids=["under-no-version-control", "no-commit-yet"])
+def test_without_a_last_commit_the_committed_files_are_the_copys(fixtures, opened, work, under_git, repository):
+    root = project(work / "project", fixtures, HERON)
+    if repository:
+        git(root, "init", "-q")
+    held = written(copied(root))
+    (root / "specs/target.md").write_text("# Target\n", encoding="utf-8")
+    s = opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE)
+    found = s.terms("heron")
+    assert ([str(p) for p in found.places], [str(p) for p in s.citers(SECTION).places]) == under_git["committed"]
+    assert "**Apply Copy:** true" in found.body() and "Commit:**" not in found.body()
+    assert search.Result.check(found.write(work / "result.md")) == []
+    assert written(root / COPY) == held
+
+
+def test_a_file_changed_in_the_copy_is_read_again(fixtures, opened, work):
+    root = project(work / "project", fixtures, HERON)
+    copy = copied(root)
+    before = opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE).terms("heron").places
+    (copy / "specs/target.md").write_text("# Target\n", encoding="utf-8")
+    after = opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE).terms("heron").places
+    assert before and len(after) < len(before)
+
+
+def test_a_last_commit_is_read_before_a_copy(fixtures, opened, work):
+    root = committed(project(work / "project", fixtures, HERON))
+    (copied(root) / "specs/target.md").write_text("# Target\n", encoding="utf-8")
+    found = opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE).terms("heron")
+    assert found.last_commit == git(root, "rev-parse", "HEAD") and not found.apply_copy
+    assert any("specs/target.md" in str(place) for place in found.places)
+
+
+def test_a_commit_named_is_never_answered_from_the_copy(fixtures, opened, work):
+    root = project(work / "project", fixtures, HERON)
+    copied(root)
+    with pytest.raises(search.CannotSearch) as stopped:
+        opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE, commit="0" * 40)
+    assert "no copy stands in for a commit named" in str(stopped.value)

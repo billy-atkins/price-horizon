@@ -7,83 +7,143 @@ from . import _dependencies as design_dependencies
 from . import _launches as design_launches
 from . import _report_research as design_report_research
 from . import _stamp_problems as design_stamp_problems
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import spec_text
 import contextlib
-import os
+import hashlib
+import json
 import re
+import reading
 import shutil
 import sys
 
 
 # @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Whether a Design Is Archived
 def archive_design(value):
-    """--archive-design DESIGN: archives a finished design, deleting its folder of working files,
-    `.ai/tmp/<skill-name>/<design>/`, whole, then moving its design document to the `archive/` beneath its plans
-    folder, which keeps its record; a deletion cut short leaves the document where it stood, for the action run again
-    to finish. Where it refuses, it moves and deletes nothing. It writes no other design;
-    -> 0, 1 where it refuses or the folder cannot be deleted, 2 where the design is not found."""
-    design = design_evidence.design_file(value)
-    if design is None:
+    """Archive a finished design. A retry with the original path verifies the completed move before cleanup."""
+    design = design_evidence.as_given(Path(value))
+    archived = design.parent / "archive" / design.name
+    moved = not design.exists() and archived.is_file() and (design_evidence.history_path(design).parent / "archive.json").is_file()
+    source = archived if moved else design
+    if design_evidence.design_file(source) is None:
         return 2
-    design = design_evidence.as_given(design)
-    if not design_evidence.is_plans_folder(design.parent):
+    in_plans = design_evidence.is_plans_folder(design.parent)
+    status = dict(design_evidence.read_design(source)[1]).get("Status", "") if in_plans else ""
+    finished = status in design_evidence.FINISHED
+    retry = in_plans and (design_evidence.history_path(design).parent / "archive.json").is_file()
+    gaps = []
+    if finished and not retry:
+        gaps = design_launches.activity_problems(design.resolve(), design_evidence.effective_text(design))
+        if not design_evidence.continuation(source):
+            running, unrecorded = design_evidence.unrecorded_attempts(source.resolve())
+            gaps += [design_evidence.VALIDATION_RUNNING] if running else unrecorded
+    try:
+        if moved and in_plans:
+            checked_copy(source, design_evidence.design_folder(design))
+        values, rows, conditions = design_evidence.draft_decision_table(
+            "Whether a Design Is Archived", "specs/methodology/working-files/design-document/what-blocks-what.md", 3)
+        facts = {"Verified move?": moved and in_plans, "In a plans folder?": in_plans, "Finished?": finished,
+                 "Activity unresolved?": bool(gaps), "Its name archived?": archived.exists()}
+        column = "`--archive-design`"
+        decision = constructs.evaluate(values, rows, conditions, [column],
+                                       {k: str(v).lower() for k, v in facts.items()})[column]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return design_evidence.report("archive-design, not archived", [(design.stem, str(error))])
+    if decision == "refuses it, as standing in no plans folder":
         return design_evidence.report("archive-design, not archived", [(design.stem, design_evidence.NO_PLANS_FOLDER)])
-    status = dict(design_evidence.read_design(design)[1]).get("Status", "")
-    if status not in design_evidence.FINISHED:
+    if decision == "refuses it, as not yet finished":
         return design_evidence.report("archive-design, not archived", [(design.stem, "its Status is %s, and only a finished design, "
                       "complete or abandoned, is archived (%s)" % (status or "none", design_evidence.BLOCKS_RULE))])
-    running, unrecorded = design_evidence.unrecorded_attempts(design.resolve())
-    gaps = design_launches.activity_problems(design.resolve(), spec_text.read(design)) + ([design_evidence.VALIDATION_RUNNING] if running else unrecorded)
-    if gaps:
+    if decision.startswith("refuses it until"):
         return design_evidence.report("archive-design, not archived", [(design.stem, p) for p in gaps])
-    archived = design.parent / "archive" / design.name
-    if archived.exists():
+    if decision == "refuses it, as an archived design already holds its name":
         return design_evidence.report("archive-design, not archived", [(design.stem, "an archived design already holds its name, at %s, "
                       "so neither is moved over the other" % archived.relative_to(design.parents[3]).as_posix())])
+    if decision != ("resumes cleanup of the same archive" if moved else "archives it"):
+        return design_evidence.report("archive-design, not archived", [(design.stem, "unknown archive decision")])
     folder = design_evidence.design_folder(design)
     shown = lambda p: p.relative_to(design.parents[3]).as_posix()
     print("== archive-design %s [%s]" % (design.stem, status))
-    # the folder goes first: a deletion cut short leaves the design in its plans folder, so the action run again
-    # finishes it, and no document is archived while any of its folder stands
+    try:
+        if not retry:
+            validation_support(design, design_evidence.effective_text(design), folder)
+        if not moved:
+            checked_copy(source, folder)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return design_evidence.report("archive-design, not archived", [(design.stem, str(error))])
     with contextlib.ExitStack() as locks:
         locks.callback(spec_text.take_run_turn(folder / "tests", project=design.parents[3], clean=False).free)
+        if not moved:
+            archived.parent.mkdir(exist_ok=True)
+            if archived.exists():
+                return design_evidence.report("archive-design", [(design.stem, "archive destination already exists")])
+            design.rename(archived)
+            print("its design document moved to %s" % shown(archived))
         if folder.exists():
             try:
                 shutil.rmtree(folder, **{"onexc" if sys.version_info >= (3, 12) else "onerror": design_dependencies._clear_read_only})
             except OSError as e:
-                print("its folder %s could not be deleted whole: %s\nits design document stays in its plans folder, "
+                print("its folder %s could not be deleted whole: %s\nits design document is already archived, "
                       "so run --archive-design again once nothing holds the folder open\n" % (shown(folder), e))
                 return 1
             print("its folder %s deleted" % shown(folder))
         else:
             print("it had no folder under .ai/tmp/, so none was deleted")
-        archived.parent.mkdir(exist_ok=True)
-        os.replace(design, archived)
-        print("its design document moved to %s\n" % shown(archived))
     return 0
 
 
 # @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply § The Index Rows an Apply Settles
 def show_index_rows(value):
-    """--show-index-rows DESIGN: each index file with a row the design's changes reach, and each file and subdirectory of
-    its directory the design added, changed or removed, a subdirectory by its own index file; writes no file; -> 0, and
-    2 where the design is not found."""
+    """List affected entries through the specs root and in other indexed directories.
+    Include every surviving child for a missing required index. Write no files.
+    Return 2 for a missing design and 0 on success."""
     design = design_evidence.design_file(value)
     if design is None:
         return 2
     root, rows = design_evidence.repo_root(), {}
     for path in sorted(design_evidence.design_changes(root, design_evidence.read_design(design)[3])):
-        entry = PurePosixPath(path).parent if PurePosixPath(path).name == "index.md" else PurePosixPath(path)
-        index = entry.parent / "index.md"
-        if not design_evidence.is_working_file(path) and entry.name and (root / index).is_file():
-            rows.setdefault(index.as_posix(), []).append((entry.name + ("/" if entry != PurePosixPath(path) else ""), (root / path).exists()))
+        if design_evidence.is_working_file(path):
+            continue
+        item = PurePosixPath(path)
+        if not item.parts or item.is_absolute() or ".." in item.parts:
+            continue
+        fixture = item.parent.as_posix() == spec_text.FIXTURES
+        required = item.parts[0] == "specs" or fixture
+        # A missing index needs the entire surviving directory, even for a one-file change.
+        for folder in ([item.parent] if fixture else item.parents):
+            if not folder.parts or not (root / folder).is_dir():
+                continue
+            index = folder / "index.md"
+            if not required and not (root / index).is_file():
+                continue
+            if not required and folder == item.parent and item.name == "index.md":
+                continue
+            entries = rows.setdefault(index.as_posix(), set())
+            if not (root / index).is_file():
+                entries.update((child.name + ("/" if child.is_dir() else ""), True)
+                               for child in (root / folder).iterdir()
+                               if child.name != "index.md" and not design_evidence.is_working_file(
+                                   (folder / child.name).as_posix()))
+            child = folder / item.parts[len(folder.parts)]
+            if child.name != "index.md":
+                label = child.name + ("/" if child != item or (root / child).is_dir() else "")
+                entries.add((label, (root / child).exists()))
+    actions = []
+    for index, entries in sorted(rows.items()):
+        held, errors = spec_text.index_entries(spec_text.read(root / index)) if (root / index).is_file() else (set(), [])
+        if errors:
+            actions.append((index, "check table", ", ".join(errors)))
+        for name, stands in sorted(entries):
+            if not errors and (name in held) != stands:
+                actions.append((index, "add" if stands else "remove", name))
     print("== show-index-rows " + design.stem)
     for index, entries in sorted(rows.items()):
         print(index)
         for name, stands in sorted(entries):
             print("  %s%s" % (name, "" if stands else ", removed"))
     print("%d index.md\n" % len(rows))
+    for index, action, name in actions:
+        print(f"{index}: {action} {name}")
     return 0
 
 
@@ -110,12 +170,170 @@ def show_phase(value):
     return 0
 
 
+EVIDENCE_FOLDERS = ("reports", "research", "diagnosis", "scratch/validation", "scratch/placements")
+
+
+def evidence_files(folder):
+    """Fingerprint the primary receipts, not regenerated displays or test output."""
+    return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for name in EVIDENCE_FOLDERS
+            for p in sorted((folder / name).rglob("*")) if p.is_file() and p.name != "turn"}
+
+
+def archive_proof(record):
+    """Bind the inspection result to the verified files before temporary cleanup."""
+    data = {k: v for k, v in record.items() if k != "proof"}
+    return design_evidence.fingerprint([json.dumps(data, sort_keys=True)])
+
+
+def checked_copy(design, folder):
+    """An archive retry uses the verified copy even after partial cleanup."""
+    base = design_evidence.history_path(design).parent
+    kept, manifest = base / "evidence", base / "archive.json"
+    text = design_evidence.effective_text(design)
+    effective = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    if manifest.exists():
+        record = json.loads(manifest.read_text(encoding="utf-8"))
+        if record.get("proof") != archive_proof(record):
+            raise ValueError("changed archived validation account")
+        if record.get("effective") != effective:
+            raise ValueError("application history changed during archive")
+        if record.get("original") != hashlib.sha256(design.read_bytes()).hexdigest() or record.get("files") != evidence_files(kept):
+            raise ValueError("missing or changed archived evidence")
+        if folder and any(record["files"].get(k) != v for k, v in evidence_files(folder).items()):
+            raise ValueError("working evidence changed during archive")
+        return record
+    if folder is None:
+        raise ValueError("missing archive receipt")
+    expected = evidence_files(folder)
+    for name in EVIDENCE_FOLDERS:
+        if (folder / name).is_dir():
+            shutil.copytree(folder / name, kept / name, dirs_exist_ok=True)
+    if expected != evidence_files(kept):
+        raise ValueError("incomplete evidence copy")
+    state = design_evidence.validation(text, design_evidence.opening_fields(design_evidence.header_text(text)))
+    record = dict(original=hashlib.sha256(design.read_bytes()).hexdigest(), effective=effective, files=expected, validation=list(state))
+    record["proof"] = archive_proof(record)
+    design_evidence.save_attempt(manifest, record)
+    return record
+
+
+def approval_inputs(design, text):
+    """Bind the plan and eligible judgments to the files on which the decision rests."""
+    root = design_evidence.repo_root()
+    folder = design_evidence.design_folder(design)
+    entries = design_evidence.log_entries(text)
+    reads = design_evidence.read_entries(entries, design_evidence.steer_changes(text), design)
+    sources = [design_evidence.report_file(design, *entries[i][:2]) for i in reads]
+    from . import _comparisons
+    _, earlier = _comparisons.linked_reports(design, text)
+    sources += [root / rel for version in earlier.values() for rel in version]
+    sources += sorted(p for p in (folder / "research" / "inputs").rglob("*") if p.is_file())
+    return {"plan": design_evidence.review_basis(text, "steps"),
+            "project": design_evidence.evidence_revision(root),
+            "reports": {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                        if p.is_file() else None for p in sources}}
+
+
+def approved_decision(design, text):
+    entries = design_evidence.log_entries(text)
+    # Decisions before the activity boundary have no decision-time receipt.
+    changes = design_evidence.steer_changes(text)
+    recent = next((e for e in reversed(entries) if design_evidence.material(e, changes) or e[0] in (design_evidence.HISTORY, "plan-approval", "entered", "plan-change",
+                   "another-round", "frame-invalidated", "design-reassessment", "drafting-finished")), None)
+    if not recent or recent[0] != "plan-approval":
+        return None
+    path = design_evidence.validation_folder(design) / (recent[2]["Entry"] + ".json")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if saved["entry"] != recent[2] or saved["inputs"] != approval_inputs(design, text):
+        raise ValueError("approval inputs changed since the decision")
+    return saved["inputs"]
+
+
+def validation_support(design, text, folder, *, current=False):
+    """Verify the saved approval result against its bound support files."""
+    entries = design_evidence.log_entries(text)
+    for kind, _, fields in reversed(entries):
+        if kind != "validation-passed":
+            continue
+        data = design_evidence.activity_data(fields)
+        if data.get("subject") != "approval":
+            continue
+        key = data["value"]
+        receipt = folder / "scratch" / "validation" / (key + ".recorded")
+        if not receipt.is_file():
+            receipt = receipt.with_suffix(".pending")
+        if not receipt.is_file():
+            raise ValueError("missing validation receipt " + key)
+        result = json.loads(receipt.read_text(encoding="utf-8"))
+        stamp = dict(design_evidence.opening_fields(design_evidence.header_text(text))).get("Validated")
+        if result.get("outcome") != "passed" or result.get("purpose") != "approval" or result.get("stamp") != stamp:
+            raise ValueError("damaged validation receipt " + key)
+        if not isinstance(result.get("inputs"), dict) or not {"plan", "project", "reports"} <= result["inputs"].keys() or "routes" not in result:
+            raise ValueError("missing validation inputs " + key)
+        verify_inputs(folder, result)
+        if current and result["inputs"] != approval_inputs(design, text):
+            raise ValueError("validation inputs changed before approval")
+        return result
+    if any(k == design_evidence.HISTORY for k, _, _ in entries):
+        header = design_evidence.opening_fields(design_evidence.header_text(text))
+        if design_evidence.validation(text, header)[0] == "validated" and any(k == "plan-approval" for k, _, _ in entries[ next(i for i,e in enumerate(entries) if e[0] == design_evidence.HISTORY):]):
+            raise ValueError("missing recorded approval validation")
+    return None
+
+
+def verify_inputs(folder, result):
+    """Check files against the receipt before publishing or inspecting a stamp."""
+    for p, digest in {**result["inputs"]["reports"], **result["routes"]}.items():
+        target = folder / p
+        if (not target.resolve().is_relative_to(folder.resolve()) or digest is None or not target.is_file()
+                or hashlib.sha256(target.read_bytes()).hexdigest() != digest):
+            raise ValueError("missing or changed validation evidence " + p)
+
+
+def validation_attempts(design, text):
+    """Separate completed, late and interrupted outcomes, even across a split publication."""
+    folder = (design_evidence.history_path(design).parent / "evidence" / "scratch" / "validation"
+              if design.parent.name == "archive" else design_evidence.validation_folder(design))
+    logged = {design_evidence.activity_data(f).get("value"): k for k, _, f in design_evidence.log_entries(text)
+              if k in design_evidence.VALIDATIONS}
+    state = design_evidence.continuation(design)
+    if not state:
+        return
+    pending = {p.stem for pattern in ("*.interrupted", "*.pending") for p in folder.glob(pattern)}
+    for key in sorted(set(state["interrupted"]) | pending):
+        if key in logged:
+            continue
+        path = next((p for p in folder.glob(key + ".*") if p.suffix in (".pending", ".interrupted", ".recorded")), None)
+        if not path:
+            print("missing validation receipt:", key)
+            continue
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        outcome = saved.get("outcome", "interrupted")
+        print("late success without validation credit:" if outcome == "passed" else outcome + " validation:", key)
+
+
 def show_validation(value):
     design = design_evidence.design_file(value)
     if design is None:
         return 2
     name, fields, _, text = design_evidence.read_design(design)
-    state, stamped, current = design_evidence.validation(text, fields)
+    try:
+        if design.parent.name == "archive":
+            state, stamped, current = checked_copy(design, None)["validation"]
+            folder = design_evidence.history_path(design).parent / "evidence"
+        else:
+            state, stamped, current = design_evidence.validation(text, fields)
+            folder = design_evidence.design_folder(design)
+        validation_support(design, text, folder)
+        validation_attempts(design, text)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return design_evidence.report("show-validation", [(design.stem, "unverified evidence: " + str(error))])
+    direction = design_evidence.continuation(design)
+    if direction:
+        print("direction:", direction["authority"], "status:", dict(fields)["Status"])
+    outcomes = [kind for kind, _, _ in design_evidence.log_entries(text) if kind in design_evidence.VALIDATIONS]
+    print("last validation:", outcomes[-1] if outcomes else "no recorded attempt")
     print("== show-validation\n%s: %s; stamped %s, content now %s\n" % (name, {"none": "never stamped"}.get(state, state), stamped or "none", current))
     return 0
 
@@ -149,7 +367,7 @@ def diagnosis_file(design, entry_fields):
     value = entry_fields.get("Diagnosis", "").strip().strip("`")
     root, folder = design_evidence.repo_root(), design_evidence.design_folder(design)
     for path in (root / value, folder / value):
-        if value and path.is_file():
+        if value and path.is_file() and path.resolve().is_relative_to(folder.resolve()):
             return path
     return None
 
@@ -162,7 +380,7 @@ def read_diagnosis(text):
     recs = lambda name: [{k: str(v).strip() for k, v in r} for r in design_evidence.records(design_evidence.section(text, name)) or []]
     # prose may stand between a part's fields, so every block of them is read
     fields = lambda part: {key: value for block in design_evidence.field_blocks(part) for key, value in block}
-    return (fields(head) if head.startswith("# Diagnosis") else None, recs("Flaws"), recs("Root Causes"),
+    return (fields(head) if head.splitlines()[:1] == ["# Diagnosis"] else None, recs("Flaws"), recs("Root Causes"),
             fields(design_evidence.section(text, "Scope") or ""), [title for title, _ in design_evidence.level_two(text)])
 
 
@@ -183,7 +401,7 @@ def show_flaw_set(value):
     if design is None:
         return 2
     design = design.resolve()
-    entries = design_evidence.log_entries(spec_text.read(design))
+    entries = design_evidence.log_entries(design_evidence.read_design(design)[3])
     order = {(k, n): i for i, (k, n, _) in enumerate(entries)}
     flaws = sorted(flaw_set(design, entries), key=lambda flaw: (order[flaw[:2]], flaw[2]))
     print("== show-flaw-set " + design.stem)
@@ -192,7 +410,17 @@ def show_flaw_set(value):
         print("- %s: %s" % (design_evidence.cite(place), design_evidence.last_words(design_evidence.load_report(design, kind, n))[finding]))
     print("%d finding%s in the flaw set\n" % (len(flaws), "" if len(flaws) == 1 else "s"))
     return 0
-FLAW_KEY = re.compile(r"([a-z-]+)/(\d+)\.md\s*(?:§[^\[]*)?\[Finding:\s*([^\]]+?)\s*\]")
+REPORT_FILE = re.compile(r"([a-z-]+)/(\d+)\.md$")
+
+
+def flaw_key(value):
+    """-> (the report's kind, its number, the finding's key) for a Flaw naming one finding of a report by its address,
+    or None."""
+    for c in reading.citations(value):
+        at = REPORT_FILE.search(c.file)
+        if at and len(c.part) == 1 and c.part[0][0] == ("Finding",):
+            return at[1], int(at[2]), c.part[0][1]
+    return None
 
 
 # @canon-spec: specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
@@ -250,9 +478,8 @@ def diagnosis_problems(root, design, text, count, entry_fields):
     held = set()
     for f in flaws:
         key = f.get("Flaw", "")
-        m = FLAW_KEY.search(key)
-        if m:
-            identity = m.group(1), int(m.group(2)), m.group(3).strip()
+        identity = flaw_key(key)
+        if identity:
             place = design_evidence.place_of(key)
             source = design_evidence.rel_to(design_evidence.report_file(design, identity[0], identity[1]), root)
             if not place or place != (source, "Findings", "Finding: " + identity[2]):

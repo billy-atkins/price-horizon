@@ -186,7 +186,7 @@ def diagram_reading_units(root, sources):
             if path in sources or any(reading.titles(c)[0] in sources for c in citations):
                 units.add(diagram)
                 for citation in citations:
-                    destination = path + " " + citation if citation.startswith("§") else citation
+                    destination = path + " " + citation if reading.local(citation) else citation
                     units.add(diagram + " -> " + destination)
     return units
 

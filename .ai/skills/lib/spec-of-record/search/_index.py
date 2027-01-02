@@ -33,7 +33,8 @@ import time
 class Search:
     """The search over one project and one target. `Search(root)` checks everything the search requires, then brings
     the index up to date for the operative files as they stand. `target` names another: COMMITTED_OPERATIVE, the
-    operative files as `commit` held them, the last commit unless one is named; CURRENT_FIXTURE and COMMITTED_FIXTURE,
+    operative files as `commit` held them, the last commit unless one is named, or the copy standing in for it in a
+    project with none; CURRENT_FIXTURE and COMMITTED_FIXTURE,
     the fixture files the same two ways; or WORKING, the working files under `paths`, which that target requires. It
     opens the index of the kind of durable file its target reads, which holds no file of the other kind, so nothing it
     answers rests on one. `cover` names the files to cover in place of the canon's listing, each
@@ -221,10 +222,7 @@ class Search:
                 stamp, size, mtime = tree.store["files"][rel], 0, 0
                 same = was and was[3] == stamp
             else:
-                try:
-                    stat = (self.root / rel).stat()
-                except OSError:
-                    continue
+                stat = (self.root / rel).stat()
                 stamp, size, mtime = "", stat.st_size, stat.st_mtime_ns
                 same = was and was[1] == size and was[2] == mtime
                 if same and self.verify_contents:
@@ -301,6 +299,9 @@ class Search:
     def _finish(self, result):
         result.target = self.target
         result.commit, result.last_commit = (self.commit, None) if self.named else (None, self.commit)
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # with no last commit the files read are the copy's, and the result says so in place of a commit
+        result.apply_copy = self.target in search_identity.OF_A_COMMIT and self.commit is None
         result.snapshot = self.snapshot_code()
         result.operative = self.snapshot_code(search_identity.CURRENT_OPERATIVE) if self.target == search_identity.WORKING else None
         for path, lineage in sorted(self.repeated):
@@ -545,7 +546,7 @@ class Search:
                 lineage, key = self._bare(target, lineage)
                 if lineage is None:
                     continue
-            cited = target + (reading.MARK + lineage if lineage else "") + (f" [{key}]" if key else "")
+            cited = reading.address(target, lineage, key)
             found.add((cited, host, line))
         places = [f"{self._place(host, line)} cites {reading.code_span(cited)}" for cited, host, line in sorted(found)]
         run = ("every reference the target's files hold, each read to the section, the keyed part or the file it names, as written: a reference to a place that does not stand is listed as written, "
@@ -562,7 +563,7 @@ class Search:
         for lineage in self._lineages[path]:
             if rest == lineage or (rest.startswith(lineage) and not (rest[len(lineage)].isalnum() or rest[len(lineage):].startswith(reading.MARK))):
                 key = re.match(r"\s*\[([^\]]*)\]", rest[len(lineage):])
-                return lineage, ((reading.spaced_key(key.group(1)) or "; ".join(search_models.squeeze(p) for p in key.group(1).split(";"))) if key else None)
+                return lineage, ((reading.spaced_key(key.group(1)) or reading.squeezed_key(key.group(1))) if key else None)
         return None, None
 
     # -- which lines a Spec of Record address names
@@ -591,7 +592,7 @@ class Search:
         head, notes = mine[0], []
         if len(mine) > 1:
             notes.append(self._shared(path, lineage))
-        cite = f"`{path}{' § ' + lineage if lineage else ''}`"
+        cite = f"`{reading.address(path, lineage)}`"
         places = []
         if key:
             head, span = next(((h, found) for h in mine for found in [self._part(path, h, key)] if found), (head, None))
@@ -610,7 +611,7 @@ class Search:
             h = next((x for x in heads if x[0] == above), None)
             if h is None:
                 continue
-            label = f"`{path}{' § ' + above if above else ''}`"
+            label = f"`{reading.address(path, above)}`"
             if depth == len(segments) - 1 and above:
                 notes.append(f"{label} lines {h[3]}-{h[5] - 1}: its parent whole")
             if h[4] > h[3]:
@@ -863,7 +864,7 @@ class Search:
             texts = [r[0] for r in self.db.execute("select p.text from passages p join known f on f.sha=p.sha where f.path=? and p.lineage=? order by p.line_start", (path, lineage))]
             if not texts:
                 return nothing("the place it names holds no passage of prose to compare")
-            citing = {(p.path, p.lineage) for p in self._citing(f"{own[0]}{' § ' + own[1] if own[1] else ''}").places}
+            citing = {(p.path, p.lineage) for p in self._citing(reading.address(own[0], own[1])).places}
         units = [list(dict.fromkeys([text, *search_references.sentences(text)])) for text in texts]
         vectors = iter(self._vectors([u for group in units for u in group]))
         units = [[(u, next(vectors)) for u in group] for group in units]

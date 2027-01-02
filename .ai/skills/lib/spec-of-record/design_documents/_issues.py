@@ -159,7 +159,7 @@ def issues_due(accepted, outstanding):
     table = design_evidence.draft_decision_table("Issues Due at a Reading", "specs/methodology/working-files/checks-report/settlement.md", level=3)
     due = set()
     for pair in accepted:
-        facts = {"Retained flaw or nit by the start?": True, "Source evidence accepted?": True,
+        facts = {"Retained finding or gap by the start?": True, "Source evidence accepted?": True,
                  "Already verified?": pair not in outstanding}
         if constructs.evaluate(*table, ["Answer due?"], facts)["Answer due?"] == "true":
             due.add(pair)

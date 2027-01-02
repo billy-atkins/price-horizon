@@ -236,10 +236,10 @@ def test_the_entry_script_prints_the_destination_and_summary_without_the_hits(he
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
     "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_search_of_places_naming_no_file_to_write_refuses_and_writes_nothing(heron, capsys):
-    before = sorted(p for p in heron.parent.rglob("*") if p.is_file())
+    before = {p: p.read_bytes() for p in heron.parent.rglob("*") if p.is_file()}
     assert search.main(["search", "--show-term-uses", "heron"], root=heron) == 2
     assert "writes its whole result to the file --output names, and none was named" in capsys.readouterr().out
-    assert sorted(p for p in heron.parent.rglob("*") if p.is_file()) == before
+    assert {p: p.read_bytes() for p in heron.parent.rglob("*") if p.is_file()} == before
 
 
 @pytest.mark.action("--show-snapshot-code")

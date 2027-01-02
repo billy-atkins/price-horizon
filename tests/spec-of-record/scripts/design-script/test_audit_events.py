@@ -239,7 +239,19 @@ def test_each_audit_entry_holds_the_fields_of_its_kind(fixtures, work, monkeypat
 @pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_a_triage_entry_names_its_requests_report(fixtures, work, monkeypatch):
     fields = second_request_triaged(fixtures, work, monkeypatch)[-1][2]
-    assert fields["Design Flaws"] == "0" and fields["Audit Report"] == SPECS_RUN
+    assert fields["Audit Report"] == SPECS_RUN
+
+
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("design-script-settled.md", RUN)
+@pytest.mark.reads("design-script-reports.md", REPORT)
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_triage_with_no_design_flaws_counts_zero(fixtures, work, monkeypatch):
+    fields = second_request_triaged(fixtures, work, monkeypatch)[-1][2]
+    assert fields["Design Flaws"] == "0"
 
 
 # @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]

@@ -11,7 +11,7 @@ import reading
 
 def _citations(text, path):
     """Yield each reference to a section with its opening line, resolved file, heading and selector."""
-    if "§" not in text:
+    if not reading.marked(text):
         return
     for first, block in checks_scope._inline_blocks(text, include_indented=True):
         for match in record_checks.CITATION.finditer(block):

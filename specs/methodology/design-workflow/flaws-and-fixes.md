@@ -63,16 +63,18 @@ A change can leave a passage false outside the steps' bound, which [`specs/metho
 - **After the apply?** Whether the passage is found after the apply.
 - **Inside the frame?** Whether the passage lies inside the frame.
 - **Only writes what the design plan decides?** Whether the passage's fix only writes what a part of the design plan already decides.
+- **Frozen?** Whether the user has directed application.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** After the apply?, Inside the frame?, Only writes what the design plan decides?
+**Conditions:** Frozen?, After the apply?, Inside the frame?, Only writes what the design plan decides?
 
-| After the apply? | Inside the frame? | Only writes what the design plan decides? | The Fix |
-|---|---|---|---|
-| false | true | - | brings the passage into the bound, adding its place to a step's What |
-| false | false | - | takes the route [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test § A Place Outside the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#a-place-outside-the-frame) gives the place |
-| true | - | true | adds no place to a step's What, and joins the apply's changes though the bound does not name the passage |
-| true | - | false | is a design fix or a step fix, as [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes) tells one, and sends the design back |
+| Frozen? | After the apply? | Inside the frame? | Only writes what the design plan decides? | The Fix |
+|---|---|---|---|---|
+| - | false | true | - | brings the passage into the bound, adding its place to a step's What |
+| - | false | false | - | takes the route [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test § A Place Outside the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#a-place-outside-the-frame) gives the place |
+| - | true | - | true | adds no place to a step's What, and joins the apply's changes though the bound does not name the passage |
+| false | true | - | false | is a design fix or a step fix, as [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes) tells one, and sends ordinary work back |
+| true | true | - | false | hold the change for the decision under [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) |
 
 ### Where a Finding Lies After the Apply
 
@@ -96,10 +98,7 @@ After the apply, a finding over applied work lies in the design plan or in the a
 
 See example [`§ Flaws and Fixes § Where a Finding Lies After the Apply § Example of placing a finding the frame already decides`](#example-of-placing-a-finding-the-frame-already-decides).
 
-What follows from where a finding lies:
-- A finding lying in the design plan sends the design back, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has a send-back.
-- A finding lying in the applied work is fixed in place, as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has a tactical fix made.
-- A finding handed on is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
+Apply [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) to the resulting finding.
 
 #### Example of placing a finding the frame already decides
 

@@ -27,5 +27,5 @@ from source_text import (
     file_inventory, posix_join, tracked,
 )
 from ._excludes import (
-    ANNOTATION, CHECK_NAMED, TEST_RUN_TURN, check_named, clear_run, take_run_turn, test_annotations,
+    ANNOTATION, TEST_RUN_TURN, check_named, clear_run, take_run_turn, test_annotations,
 )

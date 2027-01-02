@@ -19,9 +19,12 @@ def approve_handoff(design, decision, name, text):
     design = Path(design).resolve()
     if design.parent.parent != Path(".ai/plans").resolve() or design.parent.name not in ("design-specs", "implement-specs"):
         raise ValueError("use a current design path")
-    entries = design_evidence.log_entries(spec_text.read(design))
+    entries = design_evidence.log_entries(design_evidence.read_design(design)[3])
     choice = next((design_evidence.activity_data(fields) for kind, _, fields in entries
                    if kind == "handoff-chosen" and fields["Entry"] == decision), None)
+    if any(design_evidence.AUTHORIZED.get(kind) == "handoff-chosen" and
+           design_evidence.activity_data(fields).get("subject") == decision for kind, _, fields in entries):
+        raise ValueError("the handoff decision has already been used")
     item = follow_editing.select(follow_up_items.parse(text)[0], name)
     if not choice or choice["value"] != name or not all(follow_up_items.mentions(item, w) for w in (design.stem, choice["subject"])):
         raise ValueError("entry must identify the selected work and source design")
@@ -30,9 +33,10 @@ def approve_handoff(design, decision, name, text):
     prior = design_evidence.destination_records(design, name).get("follow-up-logged")
     if prior != baseline.get("follow-up-logged"):
         raise ValueError("the selected follow-up changed since the handoff decision")
-    if baseline.get("follow-up-logged") == follow_up_items.item_revision(item):
+    revision = follow_up_items.item_revision(item)
+    if baseline.get("follow-up-logged") == revision:
         raise ValueError("handoff requires a changed entry")
-    design_evidence.save_attempt(path, dict(baseline, approved=follow_up_items.item_revision(item)))
+    design_evidence.save_attempt(path, dict(baseline, approved=revision))
     try:
         yield
     except BaseException:

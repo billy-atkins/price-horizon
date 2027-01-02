@@ -2,7 +2,7 @@
 
 A Cause is what let one or more of a round's findings into the design, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes`](/specs/methodology/design-workflow/design-refactor-refine.md#the-round-at-its-causes) has a round settled at its causes. The round makes a Cause's Proposed Change once the round is settled.
 
-**A change waiting on the user.** The change waits for the user's call where the Cause settles a tertiary finding or its Proposed Change reaches a tertiary place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop. It is then made as the user decides. Each Settlement naming the Cause records that decision in its User Decision. Where the user hands the line on or cuts it off, the Proposed Change holds nothing that call leaves out.
+**A change waiting on the user.** Before application the change waits for the user's call where the Cause settles a tertiary finding or its Proposed Change reaches a tertiary place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop. It is then made as the user decides. Each Settlement naming the Cause records that decision in its User Decision. Where the user hands the line on or cuts it off, the Proposed Change holds nothing that call leaves out.
 
 **A Cause without a change.** [`§ Cause § When a Cause Holds a Proposed Change`](#when-a-cause-holds-a-proposed-change) decides which Causes hold none. Each Settlement naming such a Cause says why in its How Settled.
 
@@ -66,9 +66,9 @@ A Miss ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/g
 |---|---|---|---|---|---|
 | Miss | true | true | | text | its key |
 | Kind | false | true | | "place not read", "place read stale", "place read in part", "question not asked" | the miss's kind |
-| Place | false | where its Kind is not `question not asked` | | text | the place missed, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Place | false | where its Kind is not `question not asked` | | text | the place missed, identifying the self-review record when the miss concerns a delivery it claimed, one place as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Reads | false | where its Kind is not `question not asked` | | text | the places the builder then read for it, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
-| Question | false | where its Kind is `question not asked` | | text | the question not asked |
+| Question | false | where its Kind is `question not asked` | | text | the question not asked, identifying the self-review record when the miss concerns a delivery it claimed |
 | Answer | false | where its Kind is `question not asked` | | text | the answer the work gave the question, asked as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has it asked |
 
 ## Proposed Change

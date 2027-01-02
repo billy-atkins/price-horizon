@@ -62,7 +62,7 @@ def construct_findings(r, body, found, sections):
     owned = {ln for _, _, fields, _, _ in decls for ln, _, _ in fields}
     own_keys = {k for keys in modeling.OWN_FIELDS.values() for k in keys}
     definitions = [(h, end) for lin, (h, end) in sections.items() if r == modeling.HOME
-                   and lin.startswith("Constructs § ") and lin.count(reading.MARK) == 1 and reading.titles(lin)[1] in modeling.DEFINITIONS]
+                   and reading.titles(lin)[0] == "Constructs" and reading.depth(lin) == 1 and reading.titles(lin)[1] in modeling.DEFINITIONS]
     for i, l in enumerate(lines, 1):
         f = modeling.margin_field(l)
         in_definition = any(h < i - 1 < end for h, end in definitions)
@@ -146,7 +146,7 @@ def construct_findings(r, body, found, sections):
             for ln, row in table["rows"]:
                 ident = [row[0]] if named or (name == "State Machine" and k == 0) or name == "DAG" else []
                 for v in ident:
-                    if re.search(r'[§;\]]', v):
+                    if reading.VALUE_FAULT.search(v):
                         found.append((modeling.KEYED, r, ln, f"a part's identifier holding a section sign, a semicolon or a bracket: {v}"))
             if named:
                 names = [row[1][0] for row in table["rows"]]

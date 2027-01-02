@@ -50,7 +50,32 @@ BARE = re.compile(r"(?<![\w./-])(" + PATH + r"\.[A-Za-z]+) § ")
 KEYED = re.compile(r"^(.*?)\s+\[(.*)\]$", re.S)
 COMMENT_LINE = re.compile(r"^<!--(?:(?!-->).)*-->$")
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
-COMMENT = r"^\s*(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))\s*"
+# a plain comment's sign: a documentation comment, /// or //! or /** or /*!, is never one
+SIGN = r"(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))"
+COMMENT = r"^\s*" + SIGN + r"\s*"
+CLOSERS = (("<!--", "-->"), ("/*", "*/"))
+_ANNOTATED = re.compile(r"^(?P<sign>\s*" + SIGN + r")\s*@(?P<tag>[a-z]+)-spec\s*:\s*(?P<rest>\S.*?)\s*$")
+
+
+def annotation(line):
+    """-> (the comment sign with its indentation, the tag's kind as `app` or `canon`, the address as written, the
+    block's closer or "") of a spec annotation however it is spaced, or None. Every reader of an annotation, the
+    formatter correcting one among them, takes its parts from here."""
+    m = _ANNOTATED.match(line)
+    if not m:
+        return None
+    rest, closer = m["rest"], ""
+    for opener, close in CLOSERS:
+        if m["sign"].strip() == opener:
+            if not rest.endswith(close) or close in rest[:-len(close)]:
+                return None
+            rest, closer = rest[:-len(close)].rstrip(), " " + close
+    return (m["sign"], m["tag"], rest, closer) if rest else None
+
+
+def annotation_line(sign, tag, address, closer=""):
+    """-> a spec annotation as the canon writes it: its sign, one space, the tag, a colon, one space, its address."""
+    return f"{sign} @{tag}-spec: {address}{closer}"
 
 
 class AnnotationForm:
@@ -60,9 +85,14 @@ class AnnotationForm:
         # the spacing about the colon is the formatter's to correct, so every reader takes an annotation however it is spaced
         self.pattern = re.compile(COMMENT + tag + r"\s*:\s*(\S.*?)\s*$")
 
+    def strict(self, line):
+        """-> the match of an annotation written exactly as the canon writes it, or None."""
+        parts = annotation(line)
+        return self.match(line) if parts and annotation_line(*parts) == line.rstrip() else None
+
     def match(self, line):
         stripped = line.strip()
-        for opener, closer in (("<!--", "-->"), ("/*", "*/")):
+        for opener, closer in CLOSERS:
             if stripped.startswith(opener):
                 if not stripped.endswith(closer) or closer in stripped[:-len(closer)]:
                     return None
@@ -70,8 +100,17 @@ class AnnotationForm:
                 break
         return self.pattern.match(line)
 
+    # the pattern runs from the line's start to its end, so a match is one of the whole line
+    fullmatch = match
 
-ANNOTATION = AnnotationForm(r"@(app|canon)-spec")
+
+ANNOTATION = AnnotationForm(r"@(app|canon)-spec")  # either tag: its kind, then its address
+CANON_ANNOTATION = AnnotationForm(r"@canon-spec")  # one tag: its address
+APP_ANNOTATION = AnnotationForm(r"@app-spec")
+# a line naming a tag at all, in its form or out of it, for the checks reporting one out of its form
+CANON_TAG = "@canon-spec"
+CANON_TAGGED = re.compile(r"#.*" + CANON_TAG + r"\b")
+APP_TAGGED = re.compile(r"@app-spec\b")
 
 
 def python_comments(text):
@@ -415,7 +454,7 @@ class Citation:
     @property
     def key(self):
         """The keyed part as a Spec of Record address writes it, each key's item squeezed, or None."""
-        return None if self.selector is None else "; ".join(squeeze(p) for p in self.selector.split(";"))
+        return None if self.selector is None else squeezed_key(self.selector)
 
 
 def keyed_part(selector):
@@ -446,6 +485,11 @@ def parse_citation(written):
     if not keyed and WHOLE.match(text) and "/" in text:
         return Citation(text.rstrip("/"), (), None, text)
     return None
+
+
+def squeezed_key(selector):
+    """-> a keyed part with each pair's white space squeezed and the pairs parted by a semicolon and one space."""
+    return "; ".join(squeeze(p) for p in selector.split(";"))
 
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
@@ -483,8 +527,56 @@ def spaced_address(written):
     part = spaced_key(keyed[2])
     return None if part is None else f"{out} [{part}]"
 
+SECTION = "§"  # the section mark itself
 MARK = " § "  # the section mark as an address in the canon's spacing carries it
-NAMED = re.compile(r"\[\s*Name\s*:\s*([^\]]+?)\s*\]")  # a keyed part naming one record by its Name
+CITING_SPAN = r"`[^`]*§[^`]+`"  # as a part of a pattern, a code span holding a section mark
+
+
+def marked(text):
+    """-> whether a text holds a section mark at all."""
+    return SECTION in text
+
+
+def local(address):
+    """-> whether an address opens with the section mark, naming a section of the file it stands in."""
+    return address.startswith(SECTION)
+
+
+def address(file, lineage="", key=None):
+    """-> a Spec of Record address written from its parts: the file, the heading path where one is given, and the
+    keyed part where one is given."""
+    return file + (MARK + lineage if lineage else "") + (f" [{key}]" if key else "")
+VALUE_FAULT = re.compile(r"[§;\]]")  # what a key's value cannot hold, each being the address's own punctuation
+_BRACKETED = re.compile(r"\[([^\[\]]*)\]")
+
+
+def named(text, within=()):
+    """-> the value of the first keyed part in the text giving one key, `Name`, or None: `[Name: open]`, and
+    `[Transitions.Name: open]` where `within` is `("Transitions",)`, however the part is spaced."""
+    for m in _BRACKETED.finditer(text):
+        part = keyed_part(m[1])
+        if len(part) == 1 and part[0][1] and part[0][0] in (("Name",), (*within, "Name")):
+            return part[0][1]
+    return None
+
+
+def cited_names(text, section, key="Name"):
+    """-> the value each address in the text's code spans gives one key of a section's record, as
+    `§ Design Goals [Name: fast]` gives `fast` for `Design Goals`, in the text's order."""
+    return [c.part[0][1] for c in citations(text)
+            if c.lineage == (section,) and len(c.part) == 1 and c.part[0][0] == (key,)]
+
+
+def spanned(value):
+    """-> the Citation of a value that is one code span holding one Spec of Record address and nothing else, or None."""
+    value = value.strip()
+    m = SPAN.fullmatch(value)
+    return parse_citation(m[2]) if m else None
+
+
+def depth(lineage):
+    """-> how many section marks a lineage holds, 0 for a top-level section."""
+    return len(titles(lineage)) - 1 if lineage else 0
 
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
@@ -530,12 +622,6 @@ def beneath(lineage, parent):
 def pairs(selector):
     """-> a keyed part's pairs, each without the white space around it."""
     return [pair.strip() for pair in selector.split(";")]
-
-
-def keyed_reference(heading, key="Name"):
-    """-> a pattern matching a reference to a record of a section by one key, its value the first group, however
-    the reference is spaced."""
-    return re.compile(r"§\s*%s\s*\[\s*%s\s*:\s*([^\]]+?)\s*\]" % (re.escape(heading).replace(r"\ ", r"\s+"), key))
 
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference

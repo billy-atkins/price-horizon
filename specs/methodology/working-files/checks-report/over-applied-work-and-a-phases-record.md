@@ -10,7 +10,7 @@
 
 ### Which Reports Bind
 
-Only a design's own reports can bind that design. Neither a commit nor a steer releases it from a binding report. The following questions determine which reports bind the design:
+Only a design's own reports can bind that design. Neither a commit nor a steer releases it from a binding report. A frozen document and its continuation identify one history. Retain the original eligibility of each report. A late return belongs to the reading it actually performed. Use these questions to determine which reports bind:
 - **Of the current major version?** Whether the report is of the design's current major version.
 - **Cut short?** Whether the report's check was cut short. The report's Ending says so, as [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement) has it stated. A report owing no statement, or written before the statement was owed, was cut short where the Cuts Short of a `reassessment` or `steer` entry names its entry ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)).
 - **Over an apply?** Whether the report lies over an apply.
@@ -28,7 +28,7 @@ Only a design's own reports can bind that design. Neither a commit nor a steer r
 | true | false | true | false | true | |
 | true | false | false | - | true | |
 
-**A report that does not bind.** It stays in the design's folder while the design is worked, and is read as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading the Earlier Reports § How an Earlier Report Is Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-earlier-report-is-read) has it read. Archiving the design deletes its folder ([`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what)). The design's log still names its reports and its diagnoses as history, which nothing reads.
+**A report that does not bind.** It stays in the design's folder while the design is worked, and is read as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading the Earlier Reports § How an Earlier Report Is Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-earlier-report-is-read) has it read.
 
 ### A Phase's Record
 
@@ -36,22 +36,41 @@ A phase's record is the reports binding the design whose entries stand in the ph
 
 **Where a phase starts.** It is decided by the answers to the questions:
 - **The review.** Which review's phase it is.
-- **Restarted?** Whether the log holds a restarting entry: a `design-reassessment` entry that starts a new major version under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version), or an `entered` entry whose Reason is one of the send-backs [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: entry reason]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) gives.
+- **Restarted?** Whether any entry restarts the phase under [`§ Over Applied Work, and a Phase's Record § A Phase's Record § Restarting Entries`](#restarting-entries).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The review, Restarted? \
 **Input Values:**
-  - The review: "an adversarial review", "a post-apply review"
+  - The review: "an independent review", "a post-apply review"
 
 | The review | Restarted? | The phase starts |
 |---|---|---|
-| "an adversarial review" | false | at the log's start |
-| "an adversarial review" | true | after the last restarting entry |
+| "an independent review" | false | at the log's start |
+| "an independent review" | true | after the last restarting entry |
 | "a post-apply review" | - | after the design's last `apply` entry |
 
 **A report over an apply the design was sent back from.** It joins the record of no phase after the send-back. The builder's self-review before the plan's next approval reads it for the findings it carries, as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has a carried finding checked.
 
 **The runs.** No phase bounds a run. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) says which runs carry across a send-back and what sets a run back.
+
+#### Restarting Entries
+
+**Starts a major version?** The reassessment starts a new major version under [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version).
+
+**Sent back?** The entry's Reason is a send-back under [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: entry reason]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Entry, Starts a major version?, Sent back? \
+**Input Values:**
+  - Entry: "reassessment", "entered", "other"
+
+| Entry | Starts a major version? | Sent back? | Restarts the phase |
+|---|---|---|---|
+| "reassessment" | true | - | yes |
+| "reassessment" | false | - | no |
+| "entered" | - | true | yes |
+| "entered" | - | false | no |
+| "other" | - | - | no |
 
 #### A Self-Review That Follows a Round's Change
 

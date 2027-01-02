@@ -25,7 +25,7 @@ BLANK_LINES_RULE = "specs/methodology/spec-style/markdown.md § Blank Lines"
 # @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 REPORT_TITLE = "# Check's Report"
 
-# the title's fields, and the one an adversarial review's report whose round stopped at the structure holds, with its
+# the title's fields, and the one an independent review's report whose round stopped at the structure holds, with its
 # one value
 # @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 TITLE_FIELDS = ("Design", "Entry")
@@ -43,8 +43,8 @@ FRAME_COMPARISON, FRAME_JUDGMENTS = "Frame Comparison", "Frame Judgments"
 COMPARED_FRAME = "compared with reviewed frame"
 
 # @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# the entry kinds of the two reviews, the plan's first, and of a judgment handed to a cold agent
-REVIEWS = ("adversarial-review", "post-apply-review")
+# Review kinds in phase order.
+REVIEWS = ("independent-review", "post-apply-review")
 # @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 JUDGMENT = "handed-off-judgment"
 
@@ -61,7 +61,7 @@ SETTLEMENT_FIELDS = ("Validated", "Ending", "Earlier Reports", "Settling Reads",
 # @canon-spec: specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 # the Settlement's field holding the report's stamp, which the stamp leaves out
 REPORT_STAMPED = ("Validated",)
-STAMPED_REPORT_RULE = "specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]"
+STAMPED_REPORT_RULE = "specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]"
 RECORDED_JUDGMENTS_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]"
 
 # @canon-spec: specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement
@@ -132,6 +132,9 @@ ASSESSED = ("Justifying Goals", "Justifying Rules", "Assessment", "Order", "Plac
 # @canon-spec: specs/methodology/working-files/checks-report/finding.md § Verdicts
 # each count of a check's entry, by the last word in its report it counts
 COUNTED = {"Design Flaws": "design flaw", "Implementation Flaws": "implementation flaw", "Nits": "nit", "Dropped": "dropped"}
+# @canon-spec: specs/methodology/working-files/checks-report/finding.md § Finding
+# @canon-spec: specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement
+# @canon-spec: specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading
 NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settlement", "Settling Reads"),
              ("Reviewer Readings", "Collecting Reads"),
              ("Reviewer Readings", "Earlier Reports"), ("Reviewer Readings", "Weighing Reads"), ("Searches", "Places"),
@@ -151,10 +154,14 @@ DIAGNOSIS_ANSWERED = "diagnosis answered"
 # the check the first self-review of a major version requires, for each place the design's Purpose names
 PURPOSE_RE_EVALUATION = "purpose re-evaluation"
 
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the check no self-review now requires, read for the mechanisms it identifies in a report that holds one
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 CONSTRUCT_CHOICE = "construct choice"
 
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the field naming the construct such a check gives the sections it names
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 CONSTRUCT = "Construct"
 
 # @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
@@ -222,7 +229,7 @@ def place_of(text):
     reference, alone in its text; else None."""
     text = (text or "").strip()
     m = reading.SPAN.match(text)
-    if not m or m.end() != len(text) or m.group(2).strip().startswith("§"):
+    if not m or m.end() != len(text) or reading.local(m.group(2).strip()):
         return None
     path, target, selector = spec_text.parse_citation(m.group(2), None)
     if not path or " " in path:
@@ -247,7 +254,7 @@ def place_key(place):
 
 def cite(place):
     path, lineage, selector = place
-    return reading.code_span("%s%s%s" % (path, reading.MARK + lineage if lineage else "", " [%s]" % selector if selector else ""))
+    return reading.code_span(reading.address(path, lineage, selector))
 
 
 # @canon-spec: specs/methodology/working-files/value-holding-places.md § A Value Holding Places
@@ -260,7 +267,7 @@ def covers(a, b):
         return a[2] is None
     if a[2] is not None:
         return a == b
-    return b[1] is not None and (b[1] == a[1] or b[1].startswith(a[1] + reading.MARK))
+    return b[1] is not None and (b[1] == a[1] or reading.beneath(b[1], a[1]))
 
 
 def covered(listed, place):

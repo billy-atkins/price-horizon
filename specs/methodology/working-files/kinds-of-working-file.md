@@ -7,7 +7,7 @@ A working file is never committed. No reader of the specs needs one. The project
 
 | File | Holds |
 |---|---|
-| `.ai/plans/` | the plans the skills write, a design document among them ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), and independent briefs under `.ai/plans/briefs/` |
+| `.ai/plans/` | the plans the skills write, a design document among them ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), the durable working records under `.ai/plans/history/` keyed by skill, design and revision, and independent briefs under `.ai/plans/briefs/` |
 | `.ai/follow-ups.md` | optional to-dos, shown and changed at any time through [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) under [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up) |
 | `.ai/tmp/` | the skills' own output, a design's check reports and an audit run's reports among it, the folder a skill's serving process keeps its files in, and the folder a run of the tests writes within |
 
@@ -17,20 +17,25 @@ A design step never edits a working file. The skill writing a design maintains i
 
 ### When a Working File Takes a Changed Form
 
-A design may change the form a working file takes. When a working file takes the new form is decided by whose file it is:
+Use the owner and the document's state to decide when to adopt a changed form:
+- **Frozen?** Whether explicit direction has frozen this design.
+- **Whose file.** The owner when the form changes.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Whose file \
+**Conditions:** Frozen?, Whose file \
 **Input Values:**
   - Whose file: "the changing design's own", "a design's begun after the apply", "any other"
 
-| Whose file | Takes the New Form |
-|---|---|
-| "the changing design's own" | as its apply lands the form, every part of a design document the same way |
-| "a design's begun after the apply" | from its start |
-| "any other" | when the work next takes the file up, by the builder working it and by no one before then |
+| Frozen? | Whose file | Takes the New Form |
+|---|---|---|
+| true | - | keep the form in which the document was authorized |
+| false | "the changing design's own" | as its apply lands the form |
+| false | "a design's begun after the apply" | from its start |
+| false | "any other" | when the work next takes the file up, by the builder working it and by no one before then |
 
 While a design changing a form is designed and reviewed, its own working files are written and checked by the rules in force. So no round judges its record by a form its steps are still writing. A new form changes how a log entry is written, never what the entry records of its event ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before the commit, the builder runs the new form's checks on the changing design itself, wherever that design's records hold what the checks read. A record written before the form may lack a fact a check reads. Only what that check would conclude from the fact is then left open.
+
+Interpret its entries under the form they had at creation. Record facts from later forms in its continuation.
 
 No design's work reads another design's working files to bring them to its form. Reading them would fill the builder's context with work that is not its own. Until a working file is brought to the form, it stands as it was written. A check asked of it reports what the form in force does not take. A record it holds from before that form is read under the form the record was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading.
 
@@ -59,8 +64,9 @@ A design's folder is `.ai/tmp/<skill-name>/<design>/`. Every file a design's wor
 | Kind | Sits In |
 |---|---|
 | report | `reports/<check kind>/`, named `{n}.md` by the kind and the number of the log entry naming it, as `reports/self-review/3.md` for `self-review-3` ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
+| frame research | `research/<identifier>.md`, the file identified by the active design under [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area) |
 | diagnosis | `diagnosis/`, named `{n}.md`, n counting the diagnoses the design's `design-reassessment` entries name, as `diagnosis/3.md` for the third, whatever the count of the entry naming it ([`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)) |
-| search | `searches/<kind>/<n>/`, holding the files the searches of one check write. It is named as the check's report `reports/<kind>/<n>.md` is, as `searches/adversarial-review/1/` beside `reports/adversarial-review/1.md`. The builder's own searches sit in `searches/builder/` |
+| search | `searches/<kind>/<n>/`, holding the files the searches of one check write. It is named as the check's report `reports/<kind>/<n>.md` is, as `searches/independent-review/1/` beside `reports/independent-review/1.md`. The builder's own searches sit in `searches/builder/` |
 | script | `scripts/` |
 | test run | the `tests` subfolder, holding what [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) has a run write |
 | backup | `backups/`: a copy of a file taken before the builder changes it, named for the file it copies and the moment it was taken |
@@ -68,7 +74,7 @@ A design's folder is `.ai/tmp/<skill-name>/<design>/`. Every file a design's wor
 
 Every agent searching in a design's work writes in a folder of its own, so no two agents write one file. A cold agent works its folder out from the report its brief names. Work belonging to no design keeps the files of its searches with its other files, never in the search's own scratch space. That work decides how long those files stay.
 
-A design's folder lasts as long as the design's work. As the design finishes, the folder is deleted whole, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a finished design archived. So nothing a design hands on ever needs a file under `.ai/tmp/`. A spawned design, and the application work a canon design hands on, each carry what is needed to take them up, or name operative files to read fresh. A follow-up does as [`specs/methodology/working-files/follow-up.md § A Follow-up [Part: Body]`](/specs/methodology/working-files/follow-up.md#a-follow-up) has it.
+A design's folder lasts as long as the design's work. Verify the durable record under `.ai/plans/history/` before temporary cleanup, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a finished design archived. So nothing a design hands on ever needs a file under `.ai/tmp/`. A spawned design, and the application work a canon design hands on, each carry what is needed to take them up, or name operative files to read fresh. A follow-up does as [`specs/methodology/working-files/follow-up.md § A Follow-up [Part: Body]`](/specs/methodology/working-files/follow-up.md#a-follow-up) has it. Retain the authorized revision, user decisions, check results, accepted research and issue evidence needed to verify them, and the terminal disposition, for as long as the archived design stands. Never depend on the temporary folder to reopen that account.
 
 A report with no entry yet can turn out to be written in another form than the one [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives. The builder takes such a report in, and what the user says of it, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. That report is moved to the design's `scratch/`. Its check is run again, and the new report is written in the form. The user says where the design's work is taken up from.
 

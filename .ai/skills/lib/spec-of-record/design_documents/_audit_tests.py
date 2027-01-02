@@ -18,11 +18,10 @@ def audit_tests(root, path):
             raise ValueError("stale assignment")
         cases = manifest["cases"]
         wanted = {case for group in cases.values() for case in group}
-        script, _, issue = design_evidence.collected_script_cases(root, path)
-        if issue:
-            raise ValueError(issue)
+        # Eval identities are file stems. An assigned script identity includes the test selector.
+        scripts = {case for case in wanted if "::" in case}
         audit = {"manifest": manifest, "report": path, "assignment": design_evidence.result_digest(raw),
-                 "wanted": wanted.intersection(script)}
+                 "wanted": scripts}
         output, problems = design_tests_run.tests_run(root, [], design=owner, audit=audit)
     except (KeyError, TypeError, OSError, ValueError) as error:
         return design_evidence.report("audit tests", [(design_evidence.TESTS_RULE, "invalid assignment: " + str(error))])

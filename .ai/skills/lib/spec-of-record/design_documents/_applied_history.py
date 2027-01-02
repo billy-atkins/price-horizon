@@ -11,12 +11,17 @@ def applied_history(root, design_path, choice_key, text, *, through=None, accept
     # The same decoder serves the append candidate, restart and summary. In the
     # candidate reading include the proposed entry before publishing the log.
     entries = design_evidence.log_entries(text)[:through]
-    index, = [i for i, e in enumerate(entries) if e[0] == "step-back-choice" and e[2]["Entry"] == choice_key]
-    choice = design_evidence.activity_data(entries[index][2])["value"]
+    index, = [i for i, e in enumerate(entries) if e[0] in ("step-back-choice", "apply-authorized") and e[2]["Entry"] == choice_key]
+    if entries[index][0] == "apply-authorized":
+        if design_evidence.directed_at(root / design_path) != choice_key:
+            raise ValueError("unverified application direction")
+        choice = None  # Direction carries every open issue into the files without triage first.
+    else:
+        choice = design_evidence.activity_data(entries[index][2])["value"]
     end = next((i for i, (kind, _, f) in enumerate(entries) if i > index and kind == "step-back-choice"
                 and design_issues.is_apply_choice(design_evidence.activity_data(f).get("value"))), len(entries))
     entries = entries[:end]
-    if not design_issues.is_apply_choice(choice):
+    if choice is not None and not design_issues.is_apply_choice(choice):
         raise ValueError("no Apply")
     sources = {}
     for position, entry in enumerate(entries):
@@ -63,6 +68,11 @@ def applied_history(root, design_path, choice_key, text, *, through=None, accept
             for source in sources.get(fields["Entry"], []):
                 events.append(("settlement", source, None, []))
     initial = [source for _, _, f in entries[:index] for source in sources.get(f["Entry"], [])]
+    if choice is None:
+        account = design_evidence.continuation(root / design_path)
+        gaps = [(choice_key, gap) for gap in account.get("gaps", [])]
+        if gaps:
+            initial.append((choice_key, gaps))
     retained = {pair for _, pairs in initial for pair in pairs}
     due = replay_apply(retained, choice, events, design_path, initial)
     if accepted is not None:
@@ -75,7 +85,7 @@ def applied_history(root, design_path, choice_key, text, *, through=None, accept
 def replay_apply(retained, choice, history, design_path, sources):
     # Decode the append-only log in order. Use only starts for this Apply.
     # Completion names the start in the authenticated report, never a caller's offset.
-    due = design_issues.issues_at_apply(retained, choice)
+    due = set(retained) if choice is None else design_issues.issues_at_apply(retained, choice)
     known = set(retained)
     active = list(sources)
     started = None
@@ -92,19 +102,23 @@ def replay_apply(retained, choice, history, design_path, sources):
             if record in used:
                 raise ValueError("reused start")
             used.add(record)
-            started = (record, binding, design_issues.issues_due(known, due))
+            started = (record, binding, design_issues.issues_due(known, due), set())
             continue
         if kind == "self-review":
             if not started or started[:2] != (binding, record[0]):
                 raise ValueError("unmatched reading")
             eligible = started[2]
             left = design_issues.issues_after_pass(eligible, design_inventory.applied_answers(design_path, active, checks))
-            due.difference_update(eligible - left)
+            due.difference_update(eligible - left - started[3])
             started = None
         elif kind != "settlement":
             raise ValueError("unknown event")
         active.append(record)
-        new = set(record[1]) - known
+        # A fresh settlement can reopen a previously verified source. A pass
+        # that merely cites the existing source does not invalidate its own proof.
+        new = set(record[1]) if kind == "settlement" else set(record[1]) - known
+        if started:
+            started[3].update(new)
         due.update(new)
         known.update(new)
     return due
@@ -122,7 +136,10 @@ def valid_cause_links(flaw, keys):
 # @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def check_issue_history(design, text, entries, appending):
     choice = None
+    authority = design_evidence.directed_at(design)
     for index, (kind, _, fields) in enumerate(entries):
+        if kind == "apply-authorized" and fields["Entry"] == authority:
+            choice = authority
         if kind == "step-back-choice":
             value = design_evidence.activity_data(fields).get("value")
             standing = design_inventory.offer_allowed(design_evidence.activity_progress(entries[:index], design_evidence.steer_changes(text)), True, False)

@@ -149,7 +149,7 @@ def markdown_parts(texts, fenced, headings):
             if not text.strip().startswith("|"):
                 table = None
                 m, f = search_references.item_field(text), search_references.bare_field(text)
-                if m and not re.search(r"[§;\]]", m[2]):
+                if m and not reading.VALUE_FAULT.search(m[2]):
                     keys.append((n, search_models.squeeze(m[1]) + ": " + search_models.squeeze(m[2])))
                 if f:
                     fields[search_models.squeeze(f[0])] = search_models.squeeze(f[1])
@@ -166,7 +166,7 @@ def markdown_parts(texts, fenced, headings):
                 continue
             header, key = table
             if (key and not set(text.strip()) <= set("|-: ") and len(cells) == len(header)
-                    and all(cells[at] and not re.search(r"[§;\]]", cells[at]) for _, at in key)):
+                    and all(cells[at] and not reading.VALUE_FAULT.search(cells[at]) for _, at in key)):
                 keys.append((n, "; ".join(name + ": " + cells[at] for name, at in key)))
         for n, key in keys:
             span = find_part(rows, key, parts)

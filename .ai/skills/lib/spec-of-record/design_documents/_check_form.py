@@ -26,13 +26,22 @@ def check_form(design):
     """-> [(file name, problem)]: one design document against its form, its header by header_problems, its
     sections by sections_owed and its goals by goals_problems, the three the showing of a design reads too."""
     name, fields, sections, text = design_evidence.read_design(design)
+    try:
+        record = design_evidence.record_of(text)
+        if record and record[1].parent.parent.resolve() != design_evidence.design_folder(design).resolve():
+            return [(name, "research belongs to a different design")]
+        if record:
+            text = record[0]
+    except design_evidence.ResearchError as error:
+        return [(name, str(error))]
     values = dict(fields)
     problems = ["it does not open with the heading Design Document"] if not text.startswith("# Design Document\n") else []
     problems += design_entries.header_problems(design, fields, text)
     # each entry's Design Version the version of the design its work read: a check's a version the log held before it,
     # any other's the version as it was appended; none written at 0.1.0, its default
     entries = design_evidence.log_entries(text)
-    given = design_evidence.versions(entries, design_evidence.steer_changes(text))
+    steers = design_evidence.steer_changes(text)
+    given = design_evidence.versions(entries, steers)
     checks = {k for k, fs in design_evidence.log_type()[2].items() if design_evidence.report_fields(fs)}
     for i, ((kind, n, f), version) in enumerate(zip(entries, given)):
         stamped = design_evidence.parse_version(f["Design Version"]) if "Design Version" in f else design_evidence.FIRST_VERSION
@@ -52,7 +61,9 @@ def check_form(design):
     log = design_evidence.section(text, design_evidence.LOG)
     if log is not None:
         problems += design_entries.check_log(log, finished=values.get("Status") in design_evidence.FINISHED)
-    problems += design_entries.check_retired(design_evidence.section(text, design_evidence.RETIRED)) if design_evidence.section(text, design_evidence.RETIRED) is not None else []
+    retired = design_evidence.section(text, design_evidence.RETIRED)
+    if retired is not None:
+        problems += design_entries.check_retired(retired)
     want = design_entries.sections_owed(sections, values)
     if sections != want:
         problems.append(constructs.block_refusal("the design", sections, [s for s in design_evidence.SECTIONS if s != design_evidence.IMPACT or values.get(design_evidence.DESIGN_SCOPE) == spec_text.CANON_SPECS],
@@ -77,7 +88,7 @@ def check_form(design):
     # a canon design's choice to research the application named by its Impact, and no other steer named there
     problems += design_evidence.application_research_chosen(text)[1]
     problems += ["a steer entry names a Steering Decision the design does not hold: " + s
-                 for s in sorted(set(logged) - set(design_evidence.steer_changes(text)))]
+                 for s in sorted(set(logged) - set(steers))]
     problems += design_evidence.observation_problems(design, text)
     goals = design_evidence.section(text, "Design Goals")
     problems += design_entries.goals_problems(goals, values)
@@ -106,5 +117,5 @@ def check_form(design):
 def prose_goal_problems(frame, steps, held):
     """Check the enclosing design's prose. A Draft's references belong to the text it proposes."""
     prose = spec_text.strip_fences(frame + "\n" + steps)
-    cites = re.findall(r"`\s*" + reading.keyed_reference("Design Goals").pattern + r"\s*`", prose)
+    cites = reading.cited_names(prose, "Design Goals")
     return ["a reference to a goal the design does not hold: " + cited for cited in sorted({c.strip() for c in cites} - held - {"…"})]

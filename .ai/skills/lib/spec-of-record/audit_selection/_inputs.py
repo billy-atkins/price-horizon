@@ -38,7 +38,6 @@ RECORDS_LABEL = "**Records:**"  # the line a section's records stand under
 PIECE = 24000  # the characters of a printed piece, fewer than an agent's tool was seen to cut a command's output at
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
-ANNOTATION = re.compile(r"^\W*@(?:app|canon)-spec\s*:\s*(?=\S)")  # a spec annotation's line, a comment in any language
 ROW = re.compile(r"^(.+/index\.md) row `([^`]+)`$")  # a directory's index and the row it gives one name
 LINES = re.compile(r"^`?(.+?)`?(?::| lines? )(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)$")  # a file's lines, one run or several
 _timing = ContextVar("audit_timing", default=None)

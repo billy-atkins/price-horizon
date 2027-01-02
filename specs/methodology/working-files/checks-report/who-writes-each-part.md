@@ -1,6 +1,6 @@
 ## Who Writes Each Part
 
-A report is written by more than one hand. Each hand writes only its own parts, and no hand changes a record another wrote. Which hand writes each part of each kind of report:
+A report is written by more than one hand. Each hand writes only its own parts, and no hand changes a record another wrote. The table identifies who writes each part.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Kind of report, Part \
@@ -25,7 +25,7 @@ The design script checks each part while the hand that wrote it holds the report
 
 **Once a report is taken up.** No check reads a part the cold agent wrote against the design or the files again. The part stands as it was taken up, held only to the fingerprint the take-up wrote of it ([`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)). `--check-settled-report` and `--stamp-settled-report` confirm that the part still matches it. A check of the builder's parts reads a cold agent's records for what they hold, as a Settlement names the Findings it settles, and holds those records to nothing.
 
-The builder changes files after the take-up. While settling, it changes the design document. A fix can write a searched phrase somewhere new. A change to the design can remove a goal, a Frame Outcome or a step Objective a Finding names. So no later change refuses a part that was right as it was taken up, and no taken-up report is left with the builder unable to be settled. A report goes back to its cold agent only as [`§ Who Writes Each Part § The Report's Workflow`](#the-reports-workflow) returns one.
+The builder changes files after the take-up. While settling, it records decisions under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry). A fix can write a searched phrase somewhere new. A change to the design can remove a goal, a Frame Outcome or a step Objective a Finding names. So no later change refuses a part that was right as it was taken up, and no taken-up report is left with the builder unable to be settled. A report goes back to its cold agent only as [`§ Who Writes Each Part § The Report's Workflow`](#the-reports-workflow) returns one.
 
 **Research read together.** The research binding the design is still read together after its take-up, at the checks [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § The Research Read Together`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#the-research-read-together) names. That reading is no check of a research report. It refuses no research report and returns none.
 

@@ -7,7 +7,7 @@ import pytest
 from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, held, project
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
-REVIEW, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/handed-off-judgment/1.md"
+REVIEW, RESEARCH = REPORTS + "/independent-review/1.md", REPORTS + "/handed-off-judgment/1.md"
 FINDING = "reviewer-1-last-crossing-in-winter"
 # each way a report out of its form is met: checked as it is handed back, or refused its take-up, writing nothing
 MET = [
@@ -22,11 +22,11 @@ def handed_back(work, fixtures, report, at=REVIEW, design="ferry-design-drafted"
     return project(work, fixtures, {"island-guide": "docs/guide.md", design: DESIGN, report: at})
 
 
-def refused(work, fixtures, monkeypatch, capsys, action, heading, report, design="ferry-design-drafted"):
+def refused(work, fixtures, monkeypatch, capsys, action, heading, report, design="ferry-design-drafted", at=REVIEW):
     """-> what an action printed of a report it reports, having held that it exits 1 and writes nothing."""
-    root = handed_back(work, fixtures, report, design=design)
+    root = handed_back(work, fixtures, report, at=at, design=design)
     before = held(root)
-    assert acted(monkeypatch, root, action, REVIEW) == 1
+    assert acted(monkeypatch, root, action, at) == 1
     out = capsys.readouterr().out
     assert heading in out and held(root) == before
     return out
@@ -132,7 +132,7 @@ def test_words_quoted_beside_a_directory_are_sent_to_their_file(fixtures, work, 
 @pytest.mark.parametrize("report, said", [
     pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
     for report, said in [
-        ("review-handed-back-titled-for-another-entry", "its title's Entry is adversarial-review-7, not adversarial-review-1"),
+        ("review-handed-back-titled-for-another-entry", "its title's Entry is independent-review-7, not independent-review-1"),
         ("review-handed-back-titled-for-another-design", "its title's Design is another-design, not ferry-times-in-the-guide"),
         ("review-handed-back-holding-no-reading", "it holds no Reading part, which its form requires of it"),
         ("review-handed-back-its-parts-out-of-order", "the report gives its parts out of order: its form gives them as Reading, Goal Judgments, Frame Judgments, Findings, Searches"),
@@ -240,17 +240,26 @@ def test_report_laid_out_otherwise_is_reported(fixtures, work, monkeypatch, caps
 
 
 @pytest.mark.reports
-@pytest.mark.parametrize("action", [
-    pytest.param(dd.check_handed_back, marks=pytest.mark.action("--check-handed-back")),
-    pytest.param(dd.take_up_report, marks=pytest.mark.action("--take-up-report")),
-])
+@pytest.mark.action("--check-handed-back")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
-def test_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys, action):
+def test_check_handed_back_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys):
     at = REPORTS + "/self-review/1.md"
     root = handed_back(work, fixtures, "ferry-self-review-report", at)
     before = held(root)
-    assert acted(monkeypatch, root, action, at) == 2
+    assert acted(monkeypatch, root, dd.check_handed_back, at) == 2
+    assert "takes a review's or a handed-off judgment's report at its path" in capsys.readouterr().err and held(root) == before
+
+
+@pytest.mark.reports
+@pytest.mark.action("--take-up-report")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
+def test_take_up_report_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys):
+    at = REPORTS + "/self-review/1.md"
+    root = handed_back(work, fixtures, "ferry-self-review-report", at)
+    before = held(root)
+    assert acted(monkeypatch, root, dd.take_up_report, at) == 2
     assert "takes a review's or a handed-off judgment's report at its path" in capsys.readouterr().err and held(root) == before
 
 

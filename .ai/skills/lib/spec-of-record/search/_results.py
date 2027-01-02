@@ -23,7 +23,7 @@ class Place(str):
     first and last line, and whether its words stand apart."""
 
     def __new__(cls, path, lineage, key, first, last, stands="", apart=False):
-        cite = path + (reading.MARK + lineage if lineage else "") + (f" [{key}]" if key else "")
+        cite = reading.address(path, lineage, key)
         text = (f"{reading.code_span(cite)} " + (f"line {first}" if last in (None, first) else f"lines {first}-{last}") + (f", in a {stands}" if stands else "")
                 + (" words apart" if apart else ""))
         place = super().__new__(cls, text)
@@ -44,7 +44,7 @@ def valid_place(text):
         return False
     source, single, first, last = match.group("cited", "line", "first", "last")
     path, *headings = reading.titles(source)
-    if (not path.strip() or "§" in path or "\\" in path
+    if (not path.strip() or reading.marked(path) or "\\" in path
             or re.match(r"^[a-zA-Z]:/", path) or any(part in ("", ".", "..") for part in path.split("/"))
             or any(not heading.strip() for heading in headings)):
         return False
@@ -69,6 +69,9 @@ class Result:
         # the commit its asker named to the search, and the last commit where a search of the committed files named
         # none: a result holds the first only where one was asked for, so a record copied from it pins no search
         self.target, self.commit, self.last_commit = target, commit, None
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # whether the files read were the copy's, standing in for the last commit of a project without one
+        self.apply_copy = False
         # the snapshot code of the files of the target as the search answered, and, for a search of the working files,
         # the snapshot code of the operative files as it read against them
         self.snapshot = self.operative = None
@@ -94,6 +97,8 @@ class Result:
             out += f"    **Commit:** {self.commit} \\\n"
         if self.last_commit:
             out += f"    **Last Commit:** {self.last_commit} \\\n"
+        if self.apply_copy:
+            out += "    **Apply Copy:** true \\\n"
         if self.narrowed:
             out += "    **Narrowed To:**\n" + items(f"`{p}`" for p in self.narrowed) + "\n"
         out += f"    **Snapshot:** {self.snapshot} \\\n"
@@ -150,9 +155,9 @@ class Result:
         return self.path
 
     # each field a result may hold after its key, in its form's order
-    FORM = ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Narrowed To", "Snapshot", "Run As", "Completeness", "Ranking Part", "Places", "Coverage", "Notes", "Operative Snapshot")
+    FORM = ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Apply Copy", "Narrowed To", "Snapshot", "Run As", "Completeness", "Ranking Part", "Places", "Coverage", "Notes", "Operative Snapshot")
     # each of them holding one line's text, or none
-    FIELDS = ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Snapshot", "Operative Snapshot", "Run As", "Completeness", "Ranking Part", "Places")
+    FIELDS = ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Apply Copy", "Snapshot", "Operative Snapshot", "Run As", "Completeness", "Ranking Part", "Places")
 
     @staticmethod
     def recorded(text):
@@ -205,7 +210,7 @@ class Result:
         if held.get("Completeness") not in ("complete", "ranked", None):
             problems.append(f"{path.name}: its Completeness is `{held['Completeness']}`, neither complete nor ranked")
         for field in Result.FIELDS:
-            if field not in held and field not in ("Exact", "Commit", "Last Commit", "Operative Snapshot", "Ranking Part"):
+            if field not in held and field not in ("Exact", "Commit", "Last Commit", "Apply Copy", "Operative Snapshot", "Ranking Part"):
                 problems.append(f"{path.name}: it holds no {field}")
         if held.get("Kind") not in search_identity.KINDS + (None,):
             problems.append(f"{path.name}: its Kind is `{held['Kind']}`, no kind of search")
@@ -219,13 +224,14 @@ class Result:
         if held.get("Target") not in search_identity.TARGETS + (None,):
             problems.append(f"{path.name}: its Target is `{held['Target']}`, not one of {', '.join(search_identity.TARGETS)}")
         if "Target" in held:
-            # a Commit is the one its asker named, and a Last Commit the one a search naming none read: a result of
-            # the committed files holds exactly one of the two, and a result of another target neither
-            commits = [name for name in ("Commit", "Last Commit") if name in held]
+            # a Commit is the one its asker named, a Last Commit the one a search naming none read, and an Apply Copy
+            # says the copy stood in for it: a result of the committed files holds exactly one of the three, and a
+            # result of another target none
+            commits = [name for name in ("Commit", "Last Commit", "Apply Copy") if name in held]
             if held["Target"] in search_identity.OF_A_COMMIT and len(commits) != 1:
-                problems.append(f"{path.name}: it answered over the committed files and " + ("holds neither the Commit its asker named nor the Last Commit it read" if not commits else "holds both a Commit and a Last Commit"))
+                problems.append(f"{path.name}: it answered over the committed files and " + ("holds neither the Commit its asker named, the Last Commit it read nor an Apply Copy" if not commits else "holds more than one of " + ", ".join(commits)))
             elif held["Target"] not in search_identity.OF_A_COMMIT and commits:
-                problems.append(f"{path.name}: it names a {commits[0]}, and its Target is not the committed files")
+                problems.append(f"{path.name}: it holds a {commits[0]}, and its Target is not the committed files")
         if "Snapshot" in held and not search_identity.SNAPSHOT.fullmatch(held["Snapshot"]):
             problems.append(f"{path.name}: its Snapshot is `{held['Snapshot']}`, not a snapshot code, sixteen hexadecimal digits")
         if held.get("Target") == search_identity.WORKING and "\n    **Narrowed To:**" not in text:

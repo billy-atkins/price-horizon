@@ -6,17 +6,17 @@ from ._application_research_chosen import (
     modern_research, research_indexes, research_report, researched_areas,
 )
 from ._assignments import (
-    KEPT, KEPT_REVISION, checks_without_cases, code_checks_without_cases, collected_script_cases,
+    KEPT, checks_without_cases, code_checks_without_cases, collected_script_cases,
     covers_the_tests, impact_matches, owed_obligations, owed_script_comparisons, scoped_script_cases,
 )
 from ._canon_rule import canon_rule, report_parts, search_commits
 from ._canon_table_error import CanonTableError
 from ._carried_forward import carried_forward
 from ._changes import (
-    created_paths, git_changes, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
+    additional_files, additional_matches, created_paths, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
     step_files, step_places, within_steps,
 )
-from ._check_changed_files import check_changed_files, check_retired_wording, scope_files, show_reach
+from ._check_changes_outside_steps import check_changes_outside_steps, check_retired_wording, show_fix_candidates, show_retired_wording
 from ._checklist import (
     apply_origin, change_reading_checks, change_since, changed_audit_files, files_at, kept_copy, ranges,
     revision_texts, rewritten_units, rule_comparisons, start_inventory, targeted_code_readings, text_of_bytes,
@@ -28,13 +28,17 @@ from ._citation_file import (
 )
 from ._content_hash import binding, content_hash, read_entries, stamped_entry_lines
 from ._destination_records import destination_records, valued_activities
+from ._earlier import (
+    APPLYING_COPY, KEPT_REVISION, Earlier, before, copy_folders, drop, git_changes, is_kept, keep_others, last_commit,
+    revision_paths, searches_earlier,
+)
 from ._drafts import (
     draft_decision_table, draft_place_problems, held_text, keyed_edit, own_text_alone, projected_definitions,
     require_fixture_file, snippet_lines, stand_whole_places,
 )
 from ._evidence import (
     READS, covered_scopes, evidence_revision, independent_readings, instructions_reached,
-    prescribed_readings, resting_on_nothing, revision_digest, revision_paths, scoped_evidence_sources,
+    prescribed_readings, resting_on_nothing, revision_digest, scoped_evidence_sources,
     snapshot_revision, unique_evidence_fields,
 )
 from ._field_of import VERSIONED, field_of, records, records_read
@@ -45,12 +49,13 @@ from ._findings import (
 )
 from ._forms import (
     AUDITS, AUDIT_OUTCOMES, AUDIT_SKILLS, BLOCKS_RULE, BYPASS, CHECKING_ENTRIES, ENTRY_AT_VERSION_READ,
-    FINISHED, GOALS_AGREED_RULE, HISTORICAL_TRIAGES, KEY, NO_PLANS_FOLDER, PAST_THE_FRAME, PLAN_TYPES,
-    REQUEST, SETTLED_JUDGMENTS, STATES, STATUS_RULE, TRIAGE, UNFINISHED_CALL, UNFINISHED_NAME, agreed_before,
-    apply_under, archive_brief, current_major, cut_short, field_blocks, find_brief, gate_problems, goal_type,
-    header_text, held_back, impact_members, is_design, is_plans_folder, later_apply_replaced, locate_brief,
-    log_type, named, of_current_major, opening_fields, optional_entry_fields, own_names, plan_type,
-    read_design, read_designs, read_name, rename, report_fields, retired_type, status_unread,
+    FINISHED, GOALS_AGREED_RULE, HISTORICAL_TRIAGES, KEY, NO_PLANS_FOLDER, PAST_THE_FRAME, PLAN_TYPES, REQUEST,
+    SETTLED_JUDGMENTS, STATES, STATUS_RULE, TRIAGE, UNFINISHED_CALL, UNFINISHED_NAME, agreed_before, apply_under,
+    archive_brief, continuation, current_major, cut_short, dependency_view, directed_at, effective_text,
+    field_blocks, find_brief, gate_problems, goal_type, header_text, held_back, history_path, impact_members,
+    is_design, is_plans_folder, later_apply_replaced, locate_brief, log_type, named, of_current_major,
+    opening_fields, optional_entry_fields, own_names, plan_type, publication_turn, read_design, read_designs,
+    read_name, rename, report_fields, retired_type, status_unread,
 )
 from ._handback import (
     COLD_PARTS_KEPT, EVIDENCE_MARK, PLACES_RULE, QUOTED_RULE, REPORT_WORKFLOW, cleared_report, cold_lines,
@@ -58,7 +63,7 @@ from ._handback import (
     unmatched_cold_parts, with_report_stamp,
 )
 from ._historical_checks import (
-    WORK_MODULES, WORK_RUN, check_constructs, checks_over, last_commit, work_changes,
+    WORK_MODULES, WORK_RUN, check_constructs, checks_over, work_changes,
 )
 from ._judgments import (
     a_design, cause_key, frame_finding_places, frame_judgment_problems, goal_judgment_problems, holds_part,
@@ -67,14 +72,15 @@ from ._judgments import (
 from ._legacy_places import findings_of, legacy_places
 from ._over_applied import load_report, log_entries, over_applied
 from ._owes_ending import owes_ending
-from ._part_span import frame_parts, level_three, level_two, part_span, section
+from ._research_record import ResearchError, expanded, frame_parts, record_of, split_record
+from ._part_span import level_three, level_two, part_span, section
 from ._plan import (
     AUDIT_KIND, Attempt, Bypass, SUB_SCOPE_FIELDS, audit_destination, read_plan, reference_problems,
     report_destinations, sub_scope_problems,
 )
 from ._plan_sections import (
-    STARTED_BY, UNRECORDED_ATTEMPT, VALIDATION_RUNNING, plan_parts, rename_reference, save_attempt,
-    unrecorded_attempts, validation_folder, validation_turn,
+    STARTED_BY, UNRECORDED_ATTEMPT, VALIDATION_RUNNING, captured_research, plan_parts, publish_history,
+    rename_reference, save_attempt, unrecorded_attempts, validation_folder, validation_turn,
 )
 from ._proposal_decisions import proposal_decisions
 from ._read_report import (
@@ -100,7 +106,7 @@ from ._report_form import (
     layout_problems, settled_problems, triage_read, triaged_report,
 )
 from ._report_keys import (
-    APPLYING_COPY, AUDIT_CHOICE_HOME, AUDIT_KINDS, apply_begun, audit_choice, audit_choice_table,
+    AUDIT_CHOICE_HOME, AUDIT_KINDS, apply_begun, audit_choice, audit_choice_table, changed_files,
     choice_options, declared_design_changes, design_changes, design_files, design_sub_scopes, key_problems,
     left_out, line_places, required_sub_scopes, settled_list, step_lines,
 )
@@ -115,6 +121,7 @@ from ._review_evidence import (
 )
 from ._rows_as_written import rows_as_written
 from ._search_evidence import (
+    scope_files,
     COMMITTED_FILES, COMMITTED_FIXTURES, CURRENT_FILES, CURRENT_FIXTURES, LOGGED_SEARCH_FIELDS, MEANING,
     NAMES_NO_FILE, NAMES_NO_PLACE, NAMES_NO_WORD, SEARCH_SUB_SCOPES, SNAPSHOT_CODE, WORKING_FILES_TARGET,
     answer_inputs, asked_exact, check_answer, earlier_targets, exact_owed, logged_form, navigation,
@@ -151,27 +158,27 @@ from ._text_units import (
 )
 from ._values_of import values_of
 from ._vocabulary import (
-    AGREED_VERSION, ANY_DESIGN_NAMES, APPLICATION_RESEARCH, AREAS, AREA_HOME, ASSESSED_AREAS,
-    ASSESSMENT_HOME, BINDING_HOME, CARRIED_FORWARD, CASE_HOME, CAUSE, CHANGED_FOUNDATION, CHANGES,
-    CODE_PLANS, DECLARED_HOME, DEPENDS_ON, DESIGN_REASSESSMENT, DESIGN_SCOPE, DRAFT_HOME, FIELDS,
-    FINISHED_NAME, FIRST_VERSION, FORMER_OBSERVATIONS, FORMER_USER_WORDS, FRAME, FRAME_PART_TYPES,
-    FRAME_RECORDS, FREED, GOALS_AGREED, GOAL_HOME, GONE_NAME, IMPACT, IMPACTS_HOME, LOG, LOG_HOME, MATERIAL,
-    NOT_YET_DRAFTED, NOT_YET_STATED, OBJECTIVE_HOME, OBSERVATIONS, OLD_REASSESSMENT, OLD_STEER_TYPES,
-    OPTIONAL, OUTCOMES, OUTCOME_HOME, OUT_OF_SCOPE_ITEM, OVER_APPLIED_HOME, PLANS, PRINCIPLE_HOME, RETIRED,
-    RETIRED_HOME, SEARCH_HOME, SECTIONS, SENT_BACK, STAMP, STEER_HOME, STEP_BACK, STEP_BACK_CAUSES,
-    STEP_BACK_FIELDS, STEP_HOME, TIMESTAMP, UNSTAMPED, UNSTAMPED_SECTIONS, UNTIL_FINISHED, UNVERSIONED,
-    VERSION, cause_fields, changes_parts, declaration, declared_type, design_version, entry_version,
-    major_start, major_starts, material, parse_version, raised, read_cause, set_names, starts_major,
-    steer_changes, steer_type, version_text, versions,
+    AGREED_VERSION, ANY_DESIGN_NAMES, APPLICATION_RESEARCH, AREAS, AREA_HOME, ASSESSED_AREAS, ASSESSMENT_HOME,
+    BINDING_HOME, CARRIED_FORWARD, CASE_HOME, CAUSE, CHANGED_FOUNDATION, CHANGES, CODE_PLANS, DECLARED_HOME,
+    DEPENDS_ON, DESIGN_REASSESSMENT, DESIGN_SCOPE, DRAFT_HOME, FIELDS, FINISHED_NAME, FIRST_VERSION,
+    FORMER_OBSERVATIONS, FORMER_USER_WORDS, FRAME, FRAME_PART_TYPES, FRAME_RECORDS, FREED, GOALS_AGREED,
+    GOAL_HOME, GONE_NAME, IMPACT, IMPACTS_HOME, LOG, LOG_HOME, MATERIAL, NOT_YET_DRAFTED, NOT_YET_STATED,
+    OBJECTIVE_HOME, OBSERVATIONS, OLD_REASSESSMENT, OLD_STEER_TYPES, OPTIONAL, OUTCOMES, OUTCOME_HOME,
+    OUT_OF_SCOPE_ITEM, OVER_APPLIED_HOME, PLANS, PRINCIPLE_HOME, RETIRED, RETIRED_HOME, SEARCH_HOME, SECTIONS,
+    SENT_BACK, STAMP, STEER_HOME, STEP_BACK, STEP_BACK_CAUSES, STEP_BACK_FIELDS, STEP_HOME, TIMESTAMP, UNSTAMPED,
+    UNSTAMPED_SECTIONS, UNTIL_FINISHED, UNVERSIONED, VERSION, cause_fields, changes_parts, declaration,
+    declared_type, design_version, entry_version, major_start, major_starts, material, parse_version, raised,
+    read_cause, set_names, starts_major, steer_changes, steer_type, valid_stamp, valid_timestamp, version_text,
+    versions,
 )
 from ._what_paths import COMPARISONS, named_places, what_paths
 from ._with_version import LOG_RULE, design_folder, with_version
 from ._work_checks import local_skill, show_authoring_skills
 from ._workspace import (
-    REFACTOR_AND_REFINE_PATHS, git_change_paths, is_applying, kept_changes, refactor_and_refine_lines,
-    repo_root, show_refactor_and_refine_of_existing_specs, uncommitted_changes,
+    REFACTOR_AND_REFINE_PATHS, cycle_reading, is_applying, kept_changes, refactor_and_refine_lines,
+    repo_root, show_cycle_line_changes, uncommitted_changes,
 )
 from ._workstack import (
     UndeclaredScope, check_scope, check_stack, cross_file_citations, declared_scopes, design_scope_of,
-    folder_file, is_working_file, resolve, scope_list, within_bound,
+    folder_file, is_working_file, required_paths, resolve, scope_list, within_bound,
 )

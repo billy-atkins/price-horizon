@@ -28,22 +28,6 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-      ## Searches
-
-      **Records:**
-        - **Search:** ferry-times-by-meaning \
-          **For:** every place saying when the ferry runs \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Kind:** meaning \
-          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Requested Window:** start 1 count 20 \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
       ## Read Assessments
 
       **Records:**
@@ -185,22 +169,6 @@
         - **Place:** `docs/guide.md § The Ferry` \
           **Goals:**
             - guide-says-when-the-ferry-runs
-
-      ## Searches
-
-      **Records:**
-        - **Search:** ferry-times-by-meaning \
-          **For:** every place saying when the ferry runs \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Kind:** meaning \
-          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Requested Window:** start 1 count 20 \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
 
       ## Read Assessments
 
@@ -1016,22 +984,6 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-      ## Searches
-
-      **Records:**
-        - **Search:** ferry-times-by-meaning \
-          **For:** every place saying when the ferry runs \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Kind:** meaning \
-          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Requested Window:** start 1 count 20 \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
       ## Read Assessments
 
       **Records:**
@@ -1120,22 +1072,6 @@
         - **Place:** `docs/guide.md § The Ferry` \
           **Goals:**
             - guide-says-when-the-ferry-runs
-
-      ## Searches
-
-      **Records:**
-        - **Search:** ferry-times-by-meaning \
-          **For:** every place saying when the ferry runs \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Kind:** meaning \
-          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Requested Window:** start 1 count 20 \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
 
       ## Read Assessments
 
@@ -4546,4 +4482,222 @@
       **Ending:** its own settling \
       **Earlier Reports:**
         - none
+      ```
+
+  - **Fixture:** fourth-ferry-verdict-by-choice \
+    **Holds:** a fourth verdict replacing earlier answers by the builder’s choice \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-4
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Assessed Again For:** builder's choice
+      ```
+
+  - **Fixture:** unassigned-replacement-by-choice \
+    **Holds:** a replacement for The Ferry assigned only The Lighthouse \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Lighthouse` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none \
+              **Assessed Again For:** builder's choice
+      ```
+
+  - **Fixture:** mismatched-assignment-and-reads \
+    **Holds:** a verdict for The Lighthouse assigned The Ferry, listing the whole guide as a supporting read \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md`
+        - `docs/guide.md § The Lighthouse`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Lighthouse` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** unassigned-fare-verdict \
+    **Holds:** a verdict on passenger fares where the assignment asks about ferry times \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Lighthouse`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Lighthouse` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Lighthouse` \
+          **Verdicts:**
+            - **Goal:** passenger-fares \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** drafted-ferry-without-frame \
+    **Holds:** a drafted ferry plan with the entire design frame absent \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## Purpose
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** two-pending-designs \
+    **Holds:** the dependency field after the validated design becomes blocked \
+    **Snippet:**
+
+      ```markdown
+      **Depends On Designs:** one; two
       ```

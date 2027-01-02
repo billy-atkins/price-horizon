@@ -1,5 +1,6 @@
 """Constraints for constructs."""
 
+import reading
 import construct_rules
 import modeling
 from . import _algorithms as constructs_algorithms
@@ -75,12 +76,12 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
         """The citation a transition's Effect cell holds, the transition named by `[Transitions.Name: …]` in `cite`, or by
         `[Name: …]`, which the reference check reports outside the application specs, or None."""
         _, _, _, tables = decls[key]
-        m = re.search(r'\[(?:Transitions\.)?Name: ([^\]]+)\]', cite)
+        m = reading.named(cite, ("Transitions",))
         if not m or len(tables) < 2 or "Effect" not in tables[1]["header"]:
             return None
         header = tables[1]["header"]
         for _, row in tables[1]["rows"]:
-            if row[0].strip() == m.group(1).strip() and len(row) == len(header):
+            if row[0].strip() == m and len(row) == len(header):
                 c = citation.search(row[header.index("Effect")])
                 return c.group(0) if c else None
         return None
@@ -126,7 +127,7 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
                     dag_io(key, m["when"], names)
                 elif target and target[1] not in ("Algorithm", "State Machine"):
                     found.append((rule, r, ln, f"an Applies To referring to what is no operation, {modeling.a(target[1])}: {m['cite']}"))
-                elif target and target[1] == "State Machine" and not re.search(r"\[(?:Transitions\.)?Name:", m["cite"]):
+                elif target and target[1] == "State Machine" and reading.named(m["cite"], ("Transitions",)) is None:
                     found.append((rule, r, ln, f"an Applies To referring to a State Machine and no transition of it: {m['cite']}"))
                 elif target and target[1] == "State Machine":
                     effect = effect_of(key, m["cite"])

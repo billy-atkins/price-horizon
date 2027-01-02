@@ -80,10 +80,9 @@ def _read_declarations(body, sections, problems):
 
 
 def paths(name, fields, tables):
-    """-> the paths a Decision Table or a State Machine allows, each named by its cells separated by commas: a Decision
-    Table's rows by their condition cells, which tell its rows apart, and the rows of a State Machine's Transitions
-    table by all their cells; none for another construct. `fields` and `tables` are a declaration's, as declarations
-    gives them."""
+    """Return raw row labels from a parsed declaration, or an empty list for other constructs.
+    Decision Table condition labels can repeat. The trace checker disambiguates them.
+    State Machine labels include the entire transition."""
     if name == "Decision Table" and tables:
         conds = [c.strip() for _, key, value in fields if key == "Conditions" for c in value.split(",") if c.strip()]
         at = [i for i, h in enumerate(tables[0]["written"]) if h in conds] or range(len(tables[0]["written"]))

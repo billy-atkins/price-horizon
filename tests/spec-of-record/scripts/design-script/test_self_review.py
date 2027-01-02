@@ -5,14 +5,14 @@ import hashlib
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, applied_evidence, design_documents as dd, held, project, stamped_as_earlier
-import design_evidence._historical_checks as design_documents_historical_checks
+import design_evidence._earlier as design_documents_earlier
 import design_documents._show_replacements as design_documents_show_replacements
 import design_documents._stamp_problems as design_documents_stamp_problems
 import design_documents._tests_run as design_documents_tests_run
 import spec_text
 
 SELF, SECOND = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
-ROUND = REPORTS + "/adversarial-review/1.md"
+ROUND = REPORTS + "/independent-review/1.md"
 REGISTRY = "specs/methodology/skills/registered-skills.md"
 ENTRY = [DESIGN, "self-review", "Model=a model", "Effort=medium"]
 FERRY, LIGHTHOUSE = "`docs/guide.md § The Ferry`", "`docs/guide.md § The Lighthouse`"
@@ -79,12 +79,12 @@ def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work,
 
 
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
-@pytest.mark.passes("--log-entry")
+@pytest.mark.reports("--log-entry")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
-def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch, capsys):
+def test_self_review_entry_refuses_a_concurrent_change(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval")
     check = dd.stamp_problems
     verified = []
@@ -96,11 +96,33 @@ def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch
         path.write_text(verified[-1] + "replaced", encoding="utf8")
         return result
 
-    monkeypatch.setattr(design_documents_stamp_problems, "stamp_problems", replace_after_check)
-    assert "- **Entry:** self-review-1" in appended(root, monkeypatch, capsys)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
+    prior = (root / DESIGN).read_bytes()
+    with monkeypatch.context() as racing:
+        racing.setattr(design_documents_stamp_problems, "stamp_problems", replace_after_check)
+        assert acted(racing, root, dd.main, ["design-specs.py", "--log-entry", *ENTRY]) == 1
+    assert "changed since reading" in capsys.readouterr().err
+    assert (root / DESIGN).read_bytes() == prior
+    assert (root / SELF).read_text(encoding="utf8") == verified[-1] + "replaced"
+
+
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+def test_self_review_entry_keeps_the_stamped_digest(fixtures, work, monkeypatch, capsys):
+    root = reviewed(work, fixtures, "ferry-self-review-before-approval")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
+    verified = [(root / SELF).read_text(encoding="utf8")]
+    assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
+    assert "- **Entry:** self-review-1" in capsys.readouterr().out
     fields = dd.log_entries(spec_text.read(root / DESIGN))[-1][2]
+    assert dd.activity_data(fields)["subject"] == "self-review-1"
+    assert "Review Basis: " + fields[dd.BASIS] in verified[-1].splitlines()
     assert fields["Report Digests"] == dd.report_digests(verified)
-    assert fields["Report Digests"] != dd.report_digests([spec_text.read(root / SELF)])
+    assert fields["Report Digests"] != dd.report_digests([verified[-1] + "replaced"])
 
 
 # @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
@@ -385,7 +407,7 @@ def trace_context(*, proving=False):
 def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_earlier, "last_commit", lambda root: None)
     monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: ("", []))
     assert acted(monkeypatch, root, action, SELF) == 1
     out = capsys.readouterr().out
@@ -438,13 +460,26 @@ def appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output):
     change against, its run of the tests giving the output."""
     root = reviewed(work, fixtures, "applied-ferry-review-tracing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
-    monkeypatch.setattr(design_documents_historical_checks, "last_commit", lambda root: None)
+    monkeypatch.setattr(design_documents_earlier, "last_commit", lambda root: None)
     applied_evidence(root, SELF, fixtures["ferry-season-assignment"])
     # Isolate the trace and append contract from unrelated project checks.
     monkeypatch.setattr(design_documents_show_replacements, "self_review_output", lambda *args: "exit 0\n")
     monkeypatch.setattr(design_documents_tests_run, "tests_run", lambda *args, **kwargs: (output, []))
     appended(root, monkeypatch, capsys)
     return root, (root / SELF).read_text(encoding="utf-8")
+
+
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
+def test_trace_selection_made_with_no_baseline_is_recorded_as_partial(fixtures, work, monkeypatch, capsys):
+    root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, "exit 0\n")
+    assert '"complete": false' in stamped
 
 
 # @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
@@ -455,13 +490,12 @@ def appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output):
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 @pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table")
 @pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
-def test_trace_selection_made_with_no_baseline_is_recorded_as_partial(fixtures, work, monkeypatch, capsys):
+def test_rechecking_a_partial_trace_selection(fixtures, work, monkeypatch, capsys):
     root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, "exit 0\n")
-    assert '"complete": false' in stamped
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
 
 
-@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -472,6 +506,18 @@ def test_command_output_holding_a_line_like_a_field_is_kept_verbatim(fixtures, w
     output = fixtures["historical-field-in-command-output"]
     root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output)
     assert output in stamped
+
+
+@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table", "historical-field-in-command-output")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
+def test_rechecking_output_with_a_field_line(fixtures, work, monkeypatch, capsys):
+    output = fixtures["historical-field-in-command-output"]
+    root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output)
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
 
 
@@ -558,11 +604,11 @@ def test_absent_steps_cannot_stop_a_proposal_at_structure(fixtures, work, monkey
 
 
 # @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.parametrize("case", ["post", "stale", "proposal", "incomplete", "complete"])
+@pytest.mark.parametrize("case", ["post", "stale", "proposal", "incomplete", "complete", "later reading"])
 def test_local_diagnosis_still_needs_an_answer(case):
     local = (dd.DESIGN_REASSESSMENT, 1, {"Reach": "within agreement", "Diagnosis": "first.md"})
     def round_entries(n, stage):
-        name = "adversarial-review-" + str(n)
+        name = "independent-review-" + str(n)
         launch = dict(dd.activity_fields(name, ["self-review-" + str(n), "digest"]))
         launch.update({"Entry": "review-started-" + str(n), dd.BASIS: stage + ":digest"})
         return [("review-started", n, launch), (dd.REVIEWS[0], n, {"Entry": name, "Led To": "changing"})]
@@ -577,8 +623,9 @@ def test_local_diagnosis_still_needs_an_answer(case):
                                      Entry="self-review-2", **{dd.BASIS: "steps:digest"}))
     steps = proposal + [reading] + round_entries(2, "steps")
     entries = {"post": [local] + history, "stale": stale, "proposal": proposal,
-               "incomplete": steps, "complete": steps}[case]
-    expected = [] if case == "complete" else ["first.md"]
+               "incomplete": steps, "complete": steps,
+               "later reading": steps[:-1] + [("self-review", 3, {"Entry": "self-review-3"})] + steps[-1:]}[case]
+    expected = [] if case in ("complete", "later reading") else ["first.md"]
     assert dd.diagnoses_due(entries, len(entries), lambda e: case != "incomplete") == expected
 
 
@@ -594,7 +641,7 @@ def test_diagnosis_withdraws_the_prior_reading():
 def test_answer_identifies_its_source(mislinked):
     first, second = ("first.md", "warning"), ("second.md", "warning")
     design = ".ai/plans/design-specs/ferry-times-in-the-guide.md"
-    sources = [("adversarial-review-1", [first]), ("adversarial-review-2", [second])]
+    sources = [("independent-review-1", [first]), ("independent-review-2", [second])]
     def check(entry, result):
         return {"Kind": "applied issue", "Check": entry + "--1", "Result": result,
                 "Places Checked": dd.cite((design, "Design Log Entries", "Entry: " + entry))}
@@ -674,12 +721,10 @@ def test_apply_state_is_a_whole_value(logged, state, reason):
 @pytest.mark.parametrize("sequence, error", [
     ("sae", None), ("sea", None), ("ase", "missing applied issue"),
     ("ae", "unmatched reading"), ("sare", "unmatched reading"),
-    ("ac", "unresolved applied issues"), ("ca", None),
 ])
 def test_pass_boundary_is_its_logged_start(sequence, error):
     events = {"s": ("applied-reading", "applied-reading-1", "self-review-4", []),
-              "c": ("approval", "result-reviewed-1", None, []),
-              "a": ("settlement", ("adversarial-review-2", [("r.md", "warning")]), None, []),
+              "a": ("settlement", ("independent-review-2", [("r.md", "warning")]), None, []),
               "r": ("applied-reading", "applied-reading-2", "self-review-4", []),
               "e": ("self-review", ("self-review-4", []), "applied-reading-1", [])}
     history = [events[k] for k in sequence]
@@ -688,6 +733,15 @@ def test_pass_boundary_is_its_logged_start(sequence, error):
             dd.replay_apply(set(), "apply", history, DESIGN, [])
     else:
         assert dd.replay_apply(set(), "apply", history, DESIGN, []) == {("r.md", "warning")}
+
+
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def test_approval_requires_earlier_issues_to_be_resolved():
+    issue = ("settlement", ("independent-review-2", [("r.md", "warning")]), None, [])
+    approval = ("approval", "result-reviewed-1", None, [])
+    with pytest.raises(ValueError, match="unresolved applied issues"):
+        dd.replay_apply(set(), "apply", [issue, approval], DESIGN, [])
+    assert dd.replay_apply(set(), "apply", [approval, issue], DESIGN, []) == {("r.md", "warning")}
 
 
 # The expected bytes use LF regardless of the line endings supplied.
@@ -902,3 +956,15 @@ def test_apply_replays_earlier_triage_as_only_source(fixtures, work, kind, case)
     path.unlink()
     with pytest.raises(ValueError, match="missing settlement evidence"):
         due(spec_text.read(saved))
+
+
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("required", [["true"], ["true, notify", "true, notify, then log"]], ids=["unique", "collect"])
+def test_a_longer_row_cannot_stand_for_a_required_path(required):
+    trace = {"Mechanism": FERRY, "Paths": [{"Path": "true, notify, then log", "Result": "The operator logs the notice."}]}
+    report = {"records": {"Traces": [trace]}}
+    selected = [([dd.place_of(FERRY)], "Decision Table", required)]
+    problems = dd.trace_problems(report, {"trace_selection": selected, "rule": str})
+    assert problems == [("Traces", "the Trace of the Decision Table at " + FERRY + " leaves out a path: " + required[0])]

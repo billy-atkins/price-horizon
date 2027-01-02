@@ -1,8 +1,8 @@
 """Suites for design documents."""
 
 import constructs
+from . import _earlier as design_earlier
 from . import _application_research_chosen as design_application_research_chosen
-from . import _historical_checks as design_historical_checks
 from . import _report_fields as design_report_fields
 from . import _workstack as design_workstack
 from pathlib import Path
@@ -17,6 +17,7 @@ SWEEP_BOUND_HOME = "specs/methodology/design-workflow/design-refactor-refine.md"
 # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 # the outcome of the bound's table leaving the application's files out, and the column holding it
 BOUND_LEAVING_THE_APPLICATION = "every operative file but those of the application's specs, code and tests"
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 BOUND_OUTCOME = "The sweep's bound"
 
 
@@ -48,11 +49,13 @@ def sweep_includes(root, design_text):
 
 
 def covering_files(root):
-    """-> the operative files a design's research is asked to have searched: those the last commit holds, or those
-    standing where the project is under no version control or holds no commit yet. No search is run and no index
-    opened."""
+    """-> the operative files a design's research is asked to have searched: those the last commit holds, those the
+    copy holds where a project with no last commit keeps one, or those standing where neither is held. No search is run
+    and no index opened."""
     import search
-    return search.operative_files(root, committed=design_historical_checks.last_commit(root) is not None)
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # without a last commit, the copy says which files stood before the apply
+    return search.operative_files(root, committed=design_earlier.before(root) is not None)
 AUTHORING_HOME = "specs/methodology/skills/authoring-a-skill.md"
 
 # @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
@@ -61,9 +64,13 @@ AUTHORING_HOME = "specs/methodology/skills/authoring-a-skill.md"
 # file states its actions, under the name FLAGS; and the files every set is run
 # with, the runner's settings and what each test is handed
 TEST_SCRIPTS_DIR = spec_text.TESTS + "/scripts"
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 TEST_DECLARES, TEST_FILE_PATTERN = "conftest.py", "test_*.py"
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 SUITE_FILE_FIELDS, TEST_ACTIONS, TEST_ACTIONS_NAME = ("SCRIPT_FILES", "FORM_FILES"), "ACTIONS_IN", "FLAGS"
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 TEST_SHARED = (spec_text.TESTS + "/pytest.ini", spec_text.TESTS + "/conftest.py")
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 TEST_WAYS = ("passes", "reports")
 TEST_CHECKS = "specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: %s]"
 TESTS_RULE = TEST_CHECKS % "tests-pass-at-the-self-review"
@@ -157,7 +164,7 @@ def script_check_records(root):
             held = "\n".join(ln.text for ln in stands[i:end] if not ln.fenced)
             name = named[i].group(1)
             if rel.startswith(record_checks.CHECK_DIRECTORY):
-                name = f"{rel} § {' § '.join(line.lineage)} [Name: {name}]"
+                name = reading.address(rel, reading.MARK.join(line.lineage), "Name: " + name)
             out[name] = set(CARRIED_BY_SKILL.findall(held.partition("**Carried Out By:**")[2]))
     return out
 
@@ -165,7 +172,7 @@ def script_check_records(root):
 def held_by_script(files, records):
     """-> the Name of each Script Check record a script carries out: one whose Carried Out By names a skill whose
     scripts are among the script's files."""
-    return sorted(name for name, skills in records.items() if any(suite_covers_path(files, ".ai/skills/%s/scripts/x" % s) for s in skills))
+    return sorted(name for name, skills in records.items() if any(suite_covers_path(files, f".ai/skills/{s}/scripts/{s}.py") for s in skills))
 
 
 # @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
@@ -368,7 +375,9 @@ def tests_folder_problems(root, rows):
 # the registered schema of a run's report, junit-10.xsd: each element it declares, with the attributes it requires, the
 # attributes it allows beside them, and the elements it may hold
 JUNIT_RERUN = (("type",), ("message",), ("stackTrace", "system-out", "system-err"))
+# @canon-spec: specs/methodology/external-references.md § External References
 JUNIT_OUTCOME = ((), ("type", "message"), ())
+# @canon-spec: specs/methodology/external-references.md § External References
 JUNIT = {
     "testsuites": ((), ("name", "time", "tests", "failures", "errors"), ("testsuite",)),
     "testsuite": (("name", "tests", "failures", "errors"),
@@ -381,8 +390,11 @@ JUNIT = {
     "system-out": ((), (), ()), "system-err": ((), (), ()), "stackTrace": ((), (), ()),
     "rerunFailure": JUNIT_RERUN, "rerunError": JUNIT_RERUN, "flakyFailure": JUNIT_RERUN, "flakyError": JUNIT_RERUN,
 }
+# @canon-spec: specs/methodology/external-references.md § External References
 JUNIT_ROOTS = ("testsuites", "testsuite")
+# @canon-spec: specs/methodology/external-references.md § External References
 JUNIT_TIME = re.compile(r"(([0-9]{0,3},)*[0-9]{3}|[0-9]{0,3})*(\.[0-9]{0,3})?")  # the schema's SUREFIRE_TIME
+# @canon-spec: specs/methodology/external-references.md § External References
 JUNIT_FAILED = ("failure", "error")
 
 
@@ -404,7 +416,7 @@ def junit_problems(element, top=True):
 # @canon-spec: specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def read_test_report(path):
     """-> ([{test, the test's name with its class before it; outcome, passed, failed or skipped; said, what a failing
-    test reported; time, its seconds as the report holds them}], the report's root element) for a run's report, or
+    test reported; time, its seconds; attempts, any failure and retry diagnostics in report order}], the report's root element) for a run's report, or
     (None, why it cannot be read): the file not standing, no XML, or out of the registered schema."""
     import xml.etree.ElementTree as ET
     path = Path(path)
@@ -417,10 +429,25 @@ def read_test_report(path):
     problems = junit_problems(root)
     if problems:
         return None, "the run's report is out of the registered schema: %s" % "; ".join(problems[:3])
+    for suite in (element for element in root.iter() if element.tag in JUNIT_ROOTS):
+        cases = list(suite.iter("testcase"))
+        for field, tag in (("tests", None), ("failures", "failure"), ("errors", "error"), ("skipped", "skipped")):
+            if field in suite.attrib:
+                count = len(cases) if tag is None else sum(c.find(tag) is not None for c in cases)
+                if suite.get(field) != str(count):
+                    return None, "the run's report has inconsistent %s in suite %s" % (field, suite.get("name"))
     out = []
     for case in root.iter("testcase"):
-        failed = [c for c in case if c.tag in JUNIT_FAILED]
-        said = (failed[0].text or failed[0].attrib.get("message", "")).strip() if failed else ""
+        failed = False
+        attempts = []
+        for child in case:
+            failed |= child.tag in JUNIT_FAILED
+            if child.tag in JUNIT_FAILED + ("rerunFailure", "rerunError", "flakyFailure", "flakyError"):
+                attempts.append({"kind": child.tag, "attributes": dict(child.attrib),
+                                 "diagnostic": "".join(child.itertext()).strip()})
+        said = "\n".join(a["diagnostic"] or a["attributes"].get("message", "") for a in attempts)
         out.append({"test": "%s::%s" % (case.attrib.get("classname", ""), case.attrib["name"]), "said": said, "time": case.attrib.get("time", ""),
                     "outcome": "failed" if failed else "skipped" if case.find("skipped") is not None else "passed"})
+        if attempts:
+            out[-1]["attempts"] = attempts
     return out, root

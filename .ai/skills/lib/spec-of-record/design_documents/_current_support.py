@@ -34,6 +34,7 @@ def report_set(value):
     return {value} if isinstance(value, str) else set(value)
 
 
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Effective Impact
 def combine_answer(evidence, key, impacts, path):
     """Keep every contributor, including an explicit exception to a broader judgment."""
     previous, paths = evidence.get(key, (set(), ()))

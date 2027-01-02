@@ -27,7 +27,7 @@ from spec_rules import (
     ADDED_SECTION_STANDS, DIRECTION, SCOPE_CHECKS, added_section_findings, script_lines, skill_findings,
     citation_findings, diagram_form_findings, direction_findings, skill_citation_findings, citations,
     CANON_NAMED, CANON_SPEC, CANON_SPEC_FORM, CANON_SPEC_TAG, CITING_FROM_CODE, FORM_TEMPLATE_RULE,
-    PLACEHOLDER, PLACEHOLDER_CITE, SCRIPT_CHECK_CARRIED_OUT, TEMPLATE_FIELD, TEMPLATE_HEADING,
+    PLACEHOLDER, SCRIPT_CHECK_CARRIED_OUT, TEMPLATE_FIELD, TEMPLATE_HEADING,
     abbreviation_findings, canon_named_findings, canon_spec_annotations, canon_spec_findings,
     glossary_findings, EXAMPLE_OPENING, EXAMPLE_REFERENCE, example_citation_findings, example_openings,
     example_pointer_findings, diagram_findings, direction, layer_of, mapping_rule_findings, Scope,

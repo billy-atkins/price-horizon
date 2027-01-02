@@ -246,9 +246,11 @@
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-design`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-design`
 
   - **Name:** goals-searched-over-the-sweeps-bound \
     **Tests:** among the research binding a design, each goal the design holds is searched over the sweep's bound by terms, and asked over it by meaning, by the Searches [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Which Searches Count Toward a Goal`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#which-searches-count-toward-a-goal) counts toward the goal \
@@ -319,7 +321,7 @@
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** tactical-fixes-cover-their-searches \
-    **Tests:** each Proposed Change that is a tactical fix names the Searches [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#a-tactical-fixs-searches) requires of it, and covers in its Places each place they found \
+    **Tests:** each Proposed Change that is a tactical fix names the Searches [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#a-tactical-fixs-searches) requires of it. Each match satisfies [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § A Tactical Fix's Searches § Accounting for Matches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#accounting-for-matches) \
     **Reads:**
       - `working-files`
 

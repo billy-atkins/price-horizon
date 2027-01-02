@@ -19,7 +19,8 @@ def logic_constructs():
     import spec_checks
     home = spec_text.own_files() / "specs/methodology/modeling-constructs.md"
     table = spec_checks.first_table(spec_text.read(home), "Logic Constructs", "Construct", level=3) if home.is_file() else None
-    names = {m.group(1).strip() for cells in (table[1] if table else []) for m in [re.search(r"§\s*Constructs\s*§\s*([^`\]]+)", cells[0])] if m}
+    names = {reading.MARK.join(c.lineage[1:]) for cells in (table[1] if table else [])
+             for c in [c for c in reading.citations(cells[0]) if c.lineage[:1] == ("Constructs",) and len(c.lineage) > 1][:1]}
     if not names:
         raise design_canon_table_error.CanonTableError("specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs holds no table naming the logic constructs")
     return names

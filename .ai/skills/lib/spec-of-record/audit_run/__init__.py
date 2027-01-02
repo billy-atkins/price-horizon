@@ -5,7 +5,7 @@ from audit_selection import (INDEX_DESCRIPTIONS, CONSTRUCT_READING, ConstructRea
 
 from audit_selection import (
     RuleComparisons, asked_of, checker_reading, cited_parts, fixture_readers, same_saying, script_callers,
-    evidence_digest, ANNOTATION, BRIEF_TOKENS, ENTRY, FORM, HOME_HOLDS, LIMITS_HOME, LINES, METHODS, PIECE,
+    evidence_digest, BRIEF_TOKENS, ENTRY, FORM, HOME_HOLDS, LIMITS_HOME, LINES, METHODS, PIECE,
     PROGRESS_SECONDS, READING_CHECKS, READING_UNITS, RECORDS_LABEL, ROW, RULE_LIVES, RUN, SKILL_FORM,
     SUMMARIES, count_work, measured, tokens, watch_operation, write_timing, check_evidence, checked_prepass,
     discovery_proof, inventory_stands, listed_run, prepass, prepass_path, reconciled, report_checks,

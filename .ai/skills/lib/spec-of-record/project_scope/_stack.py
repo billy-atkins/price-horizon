@@ -21,10 +21,10 @@ STACK_RULE = "spec-placement/technical-stack.md § The Technical Stack"
 
 # a line naming the tag at all; then the form the canon sets for it
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
-TAG = re.compile(r"@app-spec\b")
+TAG = reading.APP_TAGGED
 
-# a plain comment line only: a documentation comment, /// or //! or /** or /*!, is never one
-FORM = reading.AnnotationForm(r"@app-spec")
+# a plain comment line only, as the one reading has it
+FORM = reading.APP_ANNOTATION
 
 
 def stack_table(root):

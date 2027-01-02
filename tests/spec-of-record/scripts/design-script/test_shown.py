@@ -1,5 +1,6 @@
 """What the actions showing a design give: the header and the goals of one standing in a plans folder and nothing else
 of it, the index rows its changes reach, and the Misses its current phase's record holds."""
+import hashlib
 import json
 
 import pytest
@@ -98,7 +99,7 @@ def indexed(work, fixtures):
 
 
 @pytest.mark.action("--show-index-rows")
-@pytest.mark.passes
+@pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_no_index_row_is_shown_where_nothing_changed(fixtures, work, monkeypatch, capsys):
@@ -107,7 +108,7 @@ def test_no_index_row_is_shown_where_nothing_changed(fixtures, work, monkeypatch
 
 
 @pytest.mark.action("--show-index-rows")
-@pytest.mark.reports
+@pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
@@ -122,19 +123,42 @@ def test_index_rows_shown_are_those_the_designs_changes_reach(fixtures, work, mo
 
 
 @pytest.mark.action("--show-phase")
+@pytest.mark.reports
+def test_show_phase_reports_a_missing_design(work, monkeypatch, capsys):
+    assert acted(monkeypatch, work, dd.show_phase, DESIGN) == 2
+    assert "no design document: " + DESIGN in capsys.readouterr().err
+
+
+@pytest.mark.action("--show-phase")
 @pytest.mark.parametrize("design, said", [
     pytest.param("ferry-design-drafted", ("0 Misses in the phase's record",), marks=[pytest.mark.passes,
                  pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]),
     pytest.param("ferry-design-drafted-after-its-first-round",
-                 (REPORTS + "/adversarial-review/1.md: 2 Misses", "2 Misses in the phase's record"), marks=[pytest.mark.reports,
+                 (REPORTS + "/independent-review/1.md: 2 Misses", "2 Misses in the phase's record"), marks=[pytest.mark.passes,
                  pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round")]),
 ])
 @pytest.mark.reads("design-script-settled.md", "review-holding-misses-for-the-judgments-cause")
 def test_misses_of_the_phases_record_are_counted(fixtures, work, monkeypatch, capsys, design, said):
-    root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/adversarial-review/1.md"})
+    root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/independent-review/1.md"})
     assert acted(monkeypatch, root, dd.show_phase, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "the adversarial-review's phase" in out and all(line in out for line in said) and "passes in a row" not in out
+    assert "the independent-review's phase" in out and all(line in out for line in said)
+
+
+@pytest.mark.action("--show-phase")
+@pytest.mark.parametrize("design, said", [
+    pytest.param("ferry-design-drafted", ("0 Misses in the phase's record",), marks=[pytest.mark.passes,
+                 pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]),
+    pytest.param("ferry-design-drafted-after-its-first-round",
+                 (REPORTS + "/independent-review/1.md: 2 Misses", "2 Misses in the phase's record"), marks=[pytest.mark.reports,
+                 pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round")]),
+])
+@pytest.mark.reads("design-script-settled.md", "review-holding-misses-for-the-judgments-cause")
+def test_phase_omits_pass_streak(fixtures, work, monkeypatch, capsys, design, said):
+    root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/independent-review/1.md"})
+    assert acted(monkeypatch, root, dd.show_phase, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "passes in a row" not in out
 
 
 @pytest.mark.action("--show-open-questions")
@@ -152,10 +176,39 @@ def test_question_inventory_tracks_owner_and_name(work, fixtures, monkeypatch, c
     assert dd.show_open_questions(baseline) == 0
     first = json.loads(capsys.readouterr().out)
     owner = "specs/application/dues.md"
-    assert first == {"total": 1, "questions": {owner: ["Winter Rate"]}, "added": [[owner, "Winter Rate"]]}
+
+    def baseline_id():
+        inventory = json.loads(baseline.read_bytes())
+        return hashlib.sha256(json.dumps(inventory, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+    assert first["revision"] != json.loads(baseline.read_bytes())["revision"]
+    assert len(bytes.fromhex(first["revision"])) == 32
+    assert first == {"total": 1, "questions": {owner: ["Winter Rate"]}, "added": [[owner, "Winter Rate"]],
+                     "baseline": baseline_id(), "revision": first["revision"]}
+
+
+@pytest.mark.action("--show-open-questions")
+@pytest.mark.passes
+@pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide", "dues-with-open-questions-last")
+def test_unchanged_inventory_has_no_additions(work, fixtures, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    app = work / "specs/application"
+    app.mkdir(parents=True)
+    assert dd.show_open_questions("") == 0
+    baseline = work / "before.json"
+    baseline.write_text(capsys.readouterr().out, encoding="utf-8")
+    (app / "index.md").write_text(fixtures["index-of-a-harbor-dues-guide"], encoding="utf-8")
+    (app / "dues.md").write_text(fixtures["dues-with-open-questions-last"], encoding="utf-8")
+    assert dd.show_open_questions(baseline) == 0
+    first = json.loads(capsys.readouterr().out)
+
+    def baseline_id():
+        inventory = json.loads(baseline.read_bytes())
+        return hashlib.sha256(json.dumps(inventory, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
     baseline.write_text(json.dumps(first), encoding="utf-8")
     assert dd.show_open_questions(baseline) == 0
-    assert json.loads(capsys.readouterr().out) == dict(first, added=[])
+    assert json.loads(capsys.readouterr().out) == dict(first, added=[], baseline=baseline_id())
 
 
 @pytest.mark.action("--show-open-questions")
@@ -237,6 +290,8 @@ def test_review_offer_when_no_questions_remain(work, monkeypatch, capsys):
     ("malformed addition", "added questions"),
     ("missing additions", "added questions"),
     ("stale", "expected 1"),
+    ("different baseline with the same additions", "different baseline"),
+    ("changed record", "changed since comparison"),
     ("empty baseline path", "slice baseline"),
     ("unreadable baseline", "baseline.json"),
     ("unreadable report", "report.json"),
@@ -264,6 +319,13 @@ def test_invalid_comparison_never_produces_an_offer(question_report, work, capsy
         del data["added"]
     elif fault == "stale":
         (work / owner).unlink()
+    elif fault == "different baseline with the same additions":
+        other = json.loads(baseline.read_bytes())
+        other["questions"]["former.md"] = ["Winter Rate"]
+        other["total"] += 1
+        baseline.write_text(json.dumps(other), encoding="utf-8")
+    elif fault == "changed record":
+        data["revision"] = json.loads(baseline.read_bytes())["revision"]
     elif fault == "empty baseline path":
         baseline = ""
     elif fault == "unreadable baseline":
@@ -274,3 +336,31 @@ def test_invalid_comparison_never_produces_an_offer(question_report, work, capsy
     assert dd.check_open_question_report((baseline, report)) == 1
     result = capsys.readouterr()
     assert message in result.err and not result.out
+
+
+@pytest.mark.action("--show-index-rows")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page")
+def test_new_index_needs_unchanged_siblings_and_every_parent(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"ferry-design-applying": DESIGN,
+                                              "spring-tides-page": "specs/ferry/tides/old.md"}))
+    project(work, fixtures, {"spring-tides-page": "specs/ferry/tides/new.md"})
+    assert acted(monkeypatch, root, dd.show_index_rows, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "specs/ferry/tides/index.md\n  new.md\n  old.md" in out
+    assert "specs/ferry/tides/index.md: add old.md" in out
+    assert "specs/ferry/index.md\n  tides/" in out and "specs/index.md\n  ferry/" in out
+
+
+@pytest.mark.action("--show-index-rows")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
+def test_missing_fixture_index_includes_unchanged_fixture_files(fixtures, work, monkeypatch, capsys):
+    folder = "tests/spec-of-record/fixtures"
+    root = committed(project(work, fixtures, {"ferry-design-applying": DESIGN,
+                                              "fixture-file-of-one-line": folder + "/old.md"}))
+    project(work, fixtures, {"fixture-file-of-one-line": folder + "/new.md"})
+    assert acted(monkeypatch, root, dd.show_index_rows, DESIGN) == 0
+    assert folder + "/index.md\n  new.md\n  old.md" in capsys.readouterr().out

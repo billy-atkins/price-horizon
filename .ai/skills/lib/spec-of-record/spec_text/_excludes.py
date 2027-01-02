@@ -92,9 +92,7 @@ def take_run_turn(folder, named=False, say=print, starter=None, keep=(), project
     return turn
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
-# the comment sign is written by its code, so the line reads as no annotation itself
-ANNOTATION = re.compile(r"\s*\x23+\s*@canon-spec\s*:\s*(\S.*?)\s*$")
-CHECK_NAMED = re.compile(reading.NAMED.pattern + r"\s*$")
+ANNOTATION = reading.CANON_ANNOTATION  # the one reading's form
 
 
 def test_annotations(text):
@@ -128,5 +126,4 @@ def test_annotations(text):
 def check_named(citation):
     """-> the place a citation names for a check: the Name of the check's record it names, a record kept by its Name
     alone, or the section it cites, the one its table entry enforces for a check without a record."""
-    named = CHECK_NAMED.search(citation)
-    return named.group(1).strip() if named else citation.strip()
+    return reading.named(citation) or citation.strip()

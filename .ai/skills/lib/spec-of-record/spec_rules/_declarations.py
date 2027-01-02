@@ -73,6 +73,8 @@ def example_openings(path, body, headings):
         purpose = values.get("Purpose")
         required = ["Name", "Purpose", "Expected Behavior"]
         diagnostic = ("Warning Sign", "Consequence")
+        for key in sorted(values.keys() - set(required) - set(diagnostic)):
+            found.append((EXAMPLE_OPENING, path, intro.line, f"{case}: unexpected {key}"))
         if purpose == "Issue to recognize":
             required.extend(diagnostic)
         elif purpose == "Example to follow":

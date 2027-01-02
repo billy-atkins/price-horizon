@@ -8,6 +8,7 @@ from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
 from . import _read_report as design_read_report
 from . import _report_fields as design_report_fields
+from . import _research_record
 from . import _require as design_require
 from . import _vocabulary as design_vocabulary
 import record_types
@@ -20,7 +21,10 @@ import re
 def hash_as_stamped(text, stamped):
     """-> a design's content hash as it stands, taken the way its stamped hash was: the stamped hash itself where the
     text matches it by the way stamps were once made, else the hash the form in force gives."""
-    return stamped if stamped == design_content_hash.content_hash(text, labelled_results=True) else design_content_hash.content_hash(text)
+    original = _research_record.expanded(text)
+    if original != text and stamped == design_content_hash.content_hash(original):
+        return stamped
+    return stamped if stamped == design_content_hash.content_hash(original, labelled_results=True) else design_content_hash.content_hash(text)
 
 
 def stamp(text):
@@ -98,6 +102,7 @@ TRIAGES_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Obs
 OBSERVATION_RULE = "specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
 
 # a triage taking a route, and the triage the user has given none
+# @canon-spec: specs/methodology/working-files/kept-observation.md § Kept Observation § Triages
 ROUTED, OPEN_TRIAGE = ("folded in", "handed on"), "open"
 
 
@@ -179,7 +184,7 @@ def observation_problems(design, text):
         if source in logged:
             continue
         place = design_report_fields.place_of(values["Source"])
-        if place and place[0] == design_report_fields.rel_to(design, root) and place[1] == design_vocabulary.LOG and (place[2] or "")[len("Entry: "):] in logged:
+        if place and place[0] == design_report_fields.rel_to(design, root) and place[1] == design_vocabulary.LOG and (place[2] or "").startswith("Entry: ") and place[2][len("Entry: "):] in logged:
             continue
         finding = (place[2] or "")[len("Finding: "):] if place and (place[2] or "").startswith("Finding: ") else ""
         path = root / place[0] if place else None

@@ -341,11 +341,11 @@ def references(lines, mask, out):
             continue
         line = lines[i]
         fixed = format_directives.respaced(line)
-        if fixed is None and "§" in line and "`" in line:
+        if fixed is None and reading.marked(line) and "`" in line:
             def swap(m):
-                better = address(m.group(2))
+                better = address(m.group(2)) if reading.marked(m.group(2)) else None
                 return m.group(0) if better is None or better == m.group(2) else m.group(1) + better + m.group(1)
-            fixed = re.sub(r"(?<!`)(`+)(?!`)([^`\n]*§[^`\n]*)(?<!`)\1(?!`)", swap, line)
+            fixed = reading.SPAN.sub(swap, line)
         if fixed is not None and fixed != line:
             lines[i] = fixed
             out.edits.append((i + 1, REFERENCES))
@@ -356,7 +356,6 @@ def annotations(lines, tags, out, path=""):
     """In a code file, a spec annotation of one of the given tags whose only fault is its spacing takes the canon's:
     its comment sign, one space, the tag, a colon, one space and its address in the canon's spacing. An annotation
     with any other fault is left as written."""
-    loose = re.compile(r"^(?P<sign>\s*(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!])))\s*@(?P<tag>%s)-spec\s*:\s*(?P<rest>\S.*?)\s*$".replace("%s", "|".join(tags)))
     text = _text(lines)
     if "-spec" not in text:
         return
@@ -368,22 +367,16 @@ def annotations(lines, tags, out, path=""):
     else:
         rows = range(len(lines))
     for i in rows:
-        m = loose.match(lines[i])
-        if not m:
+        parts = reading.annotation(lines[i])
+        if not parts or parts[1] not in tags:
             continue
-        rest, closer = m.group("rest"), ""
-        for opener, close in (("<!--", "-->"), ("/*", "*/")):
-            if m.group("sign").strip() == opener:
-                if not rest.endswith(close):
-                    rest = None
-                    break
-                rest, closer = rest[:-len(close)].rstrip(), " " + close
-        better = address(rest) if rest else None
-        if better is None and rest and reading.parse_citation(rest):
+        sign, tag, rest, closer = parts
+        better = address(rest)
+        if better is None and reading.parse_citation(rest):
             better = rest
         if better is None:
             continue
-        fixed = f"{m.group('sign')} @{m.group('tag')}-spec: {better}{closer}"
+        fixed = reading.annotation_line(sign, tag, better, closer)
         if fixed != lines[i]:
             lines[i] = fixed
             out.edits.append((i + 1, REFERENCES))

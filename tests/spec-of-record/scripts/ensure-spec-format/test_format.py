@@ -435,7 +435,6 @@ def test_canon_annotations_take_their_spacing_and_no_other_line_changes(fixtures
 def test_every_reader_gives_one_answer_for_an_address_however_it_is_spaced(fixtures):
     import reading
     import spec_text
-    import audit_selection
     form, *others = text_of(fixtures, "address-spellings").strip().split("\n")
     wanted = reading.parse_citation(form)
     assert wanted.written == form and reading.spaced_address(form) == form
@@ -449,15 +448,67 @@ def test_every_reader_gives_one_answer_for_an_address_however_it_is_spaced(fixtu
         assert reading.file_of(written) == wanted.file and reading.parted(written)[0] == wanted.file
         assert reading.titles(written[:written.index("[")]) == reading.titles(form[:form.index("[")])
         assert reading.leaf(written[:written.index("[")]) == "Piping" and reading.nested(written)
-        assert reading.keyed_reference("Piping").search(written) and reading.NAMED.search(written)
         assert [p.partition(":")[0].strip() for p in reading.pairs(written[written.index("[") + 1:written.rindex("]")])] == ["Name", "Size"]
     assert not reading.nested("§ Frosting") and reading.beneath("Frosting § Piping", "Frosting")
+    assert reading.cited_names("`§ Piping [Name: rose]` and `cakes.md §Piping[ Name :rose ]`", "Piping") == ["rose", "rose"]
+    assert reading.named("[ Name : rose ]") == "rose" and reading.named("[Name: rose; Size: small]") is None
+    assert reading.depth("Frosting § Piping") == 1 and reading.depth("Frosting") == 0
     form, *others = text_of(fixtures, "annotation-spellings").strip().split("\n")
     address = reading.ANNOTATION.match(form)[2]
     for written in (form, *others):
         assert reading.parse_citation(reading.ANNOTATION.match(written)[2]).written == address
         assert reading.parse_citation(spec_text.ANNOTATION.match(written)[1]).written == address
-        assert audit_selection.ANNOTATION.match(written)
+        sign, tag, rest, closer = reading.annotation(written)
+        assert (tag, closer) == ("canon", "") and reading.annotation_line("#", tag, reading.spaced_address(rest)) == form
+        assert bool(reading.CANON_ANNOTATION.strict(written)) == (written == form)
+
+
+def own_spellings(text):
+    """-> [(line, what)] for each string of a module's code that spells an address, a keyed part, a code span or a
+    spec annotation itself, where the shared reading holds the one spelling."""
+    import io
+    import re
+    import tokenize
+    out = []
+    for token in tokenize.generate_tokens(io.StringIO(text).readline):
+        if token.type != tokenize.STRING:
+            continue
+        body = re.sub(r"^[rbfRBF]*", "", token.string)
+        if body[:3] in ('"' * 3, "'" * 3):
+            continue
+        body, pattern = body[1:-1], bool(re.search(r"\bre\.\w+\(|\bcompile\(", token.line))
+        if body.strip() == "\u00a7":
+            out.append((token.start[0], "the section mark written out"))
+        elif re.search(r"app\|canon|@\(?(\?:)?(app|canon)\b", body) and (pattern or re.search(r"-spec.*(\\[sb]|\()", body)):
+            out.append((token.start[0], "a spec annotation's tag in a pattern"))
+        elif "(?<!`)(`+)" in body:
+            out.append((token.start[0], "a code span's pattern"))
+        elif pattern and "\u00a7" in body:
+            out.append((token.start[0], "an address in a pattern"))
+        elif pattern and re.search(r"\\\[[^\]]*\b[A-Z]\w*\s*(\\s\*)?:", body):
+            out.append((token.start[0], "a keyed part in a pattern"))
+    return out
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Formatting Rules
+def test_no_module_of_the_shared_code_spells_an_address_or_an_annotation_itself():
+    from pathlib import Path
+    import reading
+    home = Path(reading.__file__).resolve()
+    found = [f"{path.relative_to(home.parent).as_posix()}:{line}: {what}" for path in sorted(home.parent.rglob("*.py"))
+             if path != home for line, what in own_spellings(path.read_text(encoding="utf-8"))]
+    assert not found, "take these from reading.py: " + "; ".join(found)
+    # the check reports each spelling where one stands
+    mark, tag = "\u00a7", "(app|" + "canon)-spec"
+    sample = "\n".join([
+        'a = x.split(" %s ")' % mark,
+        'b = re.compile(r"^#\\s*@%s")' % tag,
+        'c = re.findall(r"`%s Goals \\[Name: (.+)\\]`", t)' % mark,
+        'd = re.search(r"\\[Name: ([^\\]]+)\\]", t)',
+        'e = re.sub(r"(?<!`)(`+)(?!`)", "", t)', ""])
+    assert [what for _, what in own_spellings(sample)] == [
+        "the section mark written out", "a spec annotation's tag in a pattern", "an address in a pattern",
+        "a keyed part in a pattern", "a code span's pattern"]
 
 
 # @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text

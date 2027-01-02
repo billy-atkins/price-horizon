@@ -180,7 +180,7 @@ def literal_candidates(root):
         fenced += [b.content + "\n" for b in reading.blocks(text) if b.closed]
     fenced_words = set(" ".join(fenced).split())
     fenced_text = "\n".join(fenced)
-    literal = re.compile(r'[§/._*\[\]:=()<>#;~]|^-|^[a-z0-9-]+$')
+    literal = re.compile('[' + reading.SECTION + r'/._*\[\]:=()<>#;~]|^-|^[a-z0-9-]+$')
     for f in project_files.md_files(root):
         rel = f.relative_to(root).as_posix()
         for n, line in enumerate(source_text.strip_fences(source_text.read(f)).split("\n"), 1):

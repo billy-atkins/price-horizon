@@ -9,6 +9,7 @@ from . import _over_applied as design_over_applied
 from . import _owes_ending as design_owes_ending
 from . import _part_span as design_part_span
 from . import _read_report as design_read_report
+from . import _research_record
 from . import _receipt_paths as design_receipt_paths
 from . import _report_ending as design_report_ending
 from . import _report_fields as design_report_fields
@@ -25,8 +26,7 @@ import re
 def binding(entries, design=None, replaced=design_forms.later_apply_replaced):
     """-> the indexes of the log entries whose reports bind the design, as the canon's table of which reports bind
     answers. Whether a report's check was cut short is read from the report's Ending where the design is given and the
-    report states one, else from an old log's Cuts Short. Without the design, as for the stamp's hash, the Cuts Short
-    alone is read, so a cut-short report's entry stamped there only makes the stamp go stale sooner. `replaced`,
+    report states one, else from an old log's Cuts Short. Without the design only the legacy field is available. `replaced`,
     called with the entries and an index, answers whether a later apply replaced what that entry's report read."""
     cut, current = design_forms.cut_short(entries), set(design_forms.of_current_major(entries))
     values, rows, conditions = design_drafts.draft_decision_table("Which Reports Bind", design_vocabulary.OVER_APPLIED_HOME, level=3)
@@ -69,7 +69,7 @@ def read_entries(entries, changes, design=None, replaced=design_forms.later_appl
 
 
 # @canon-spec: specs/methodology/working-files/stamp.md § A Stamp
-def stamped_entry_lines(lines):
+def stamped_entry_lines(lines, design=None):
     """-> the 0-based lines of each log entry naming a report the validation review reads, which a design's stamp takes
     in, though it leaves out the rest of its Design Log Entries. A stamp takes in a report a later apply replaced too, so
     a report's ceasing to bind makes no stamp stale."""
@@ -86,7 +86,7 @@ def stamped_entry_lines(lines):
         if m:
             entries.append((m.group(1), int(m.group(2)), f))
             spans.append(it["lines"])
-    stamped = read_entries(entries, design_vocabulary.steer_changes("\n".join(lines)), replaced=lambda entries, i: False)
+    stamped = read_entries(entries, design_vocabulary.steer_changes("\n".join(lines)), design, replaced=lambda entries, i: False)
     return {head + 1 + n for i in stamped for n in spans[i]}
 
 
@@ -102,13 +102,21 @@ def content_hash(text, leave_out=design_vocabulary.UNSTAMPED, leave_out_sections
     -> its first 16 hexadecimal characters."""
     keys = "|".join(re.escape(k) for k in leave_out)
     raw = text.replace("\r\n", "\n").split("\n")
-    kept = stamped_entry_lines(raw) if design_vocabulary.LOG in leave_out_sections else set()
+    design = None
+    if design_vocabulary.LOG in leave_out_sections and design_report_fields.JUDGMENT in text:
+        try:
+            owner = _research_record.owner(text)
+            design = design_workspace.repo_root() / ".ai/plans" / owner.parent.name / (owner.name + ".md")
+        except _research_record.ResearchError:
+            pass  # A fragment without a design header has no report folder.
+    kept = stamped_entry_lines(raw, design) if design_vocabulary.LOG in leave_out_sections else set()
     lines, dropping = [], False
     twos = {n: title for title, n in design_part_span.level_two("\n".join(raw))}
+    live = spec_text.strip_fences(text.replace("\r\n", "\n")).split("\n")
     for n, l in enumerate(raw):
         if n in twos:
             dropping = twos[n] in leave_out_sections
-        if (not dropping or n in kept) and not re.match(r"\*\*(?:%s):\*\*" % keys, l):
+        if (not dropping or n in kept) and not re.match(r"\*\*(?:%s):\*\*" % keys, live[n]):
             lines.append(l)
     digest = hashlib.sha256("\n".join(lines).encode("utf-8"))
     others = list(others)
@@ -119,6 +127,17 @@ def content_hash(text, leave_out=design_vocabulary.UNSTAMPED, leave_out_sections
                 digest.update(b"\nresearch-routes\n" + path.read_bytes())
             elif path.is_file():
                 others.append((path.relative_to(design_workspace.repo_root()).as_posix(), path.read_bytes()))
+    record = _research_record.record_of(text) if design_vocabulary.LOG in leave_out_sections else None
+    if record:
+        text, path, body = record
+        others.append((path.as_posix(), body.encode("utf-8")))
+        entries = design_over_applied.log_entries(text)
+        for index in read_entries(entries, design_vocabulary.steer_changes(text), design):
+            kind, number, _ = entries[index]
+            source = path.parent.parent / "reports" / kind / (str(number) + ".md")
+            if source.resolve() != source.absolute():
+                raise _research_record.ResearchError("indirect report path " + str(source))
+            others.append((source.as_posix(), source.read_bytes() if source.is_file() else None))
     body = design_carried_forward.carried_forward(design_part_span.frame_parts(text)) if design_vocabulary.LOG in leave_out_sections else None
     if body is not None:
         sources = set()
@@ -130,7 +149,7 @@ def content_hash(text, leave_out=design_vocabulary.UNSTAMPED, leave_out_sections
                         if re.fullmatch("[1-9][0-9]{0,8}", row.get("Earlier Major", ""))}:
                     name = dict(design_forms.opening_fields(design_forms.header_text(text))).get("Name", "")
                     if re.fullmatch("[a-z0-9-]+", name):
-                        for skill in ("design-specs", "implement-specs"):
+                        for skill in ((_research_record.owner(text).parent.name,) if record else ("design-specs", "implement-specs")):
                             rel = ".ai/tmp/%s/%s/reports/handed-off-judgment/%d.md" % (skill, name, number)
                             if (design_workspace.repo_root() / rel).is_file():
                                 sources.add(rel)
