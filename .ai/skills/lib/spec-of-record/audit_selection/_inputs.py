@@ -15,30 +15,29 @@ METHODS = "specs/methodology/semantic-check-methods/"
 READING_UNITS = METHODS + "reading-units.md"
 LIMITS_HOME = "specs/methodology/design-workflow/audit-assignment.md"
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § The Limits of a Share
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § The Limits of a Share
 # the files the entry cost counts for every reader, before its brief, its share and its checks' methods
 ENTRY = ("specs/AGENTS.md", "specs/methodology/glossary/glossary.md")
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 # Check names from the Audit column of Reading Units.
 INDEX_DESCRIPTIONS = "Index descriptions"
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 CONSTRUCT_READING = "Construct choice and form"
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 RULE_LIVES, HOME_HOLDS, SUMMARIES = "Where a rule lives", "Whether the home holds the fact", "Directory summary currency"
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 SKILL_FORM = "Skill form"
 RUN = ".assignment.json"  # the run's file beside its report, where the design script reads a run's revisions
 FORM = 4  # the form of a run's file, so a run packed in another form is refused and never misread
 BRIEF_TOKENS = 600
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 RECORDS_LABEL = "**Records:**"  # the line a section's records stand under
 PIECE = 24000  # the characters of a printed piece, fewer than an agent's tool was seen to cut a command's output at
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
-ANNOTATION = re.compile(r"^\W*@(?:app|canon)-spec ")  # a spec annotation's line, a comment in any language
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
 ROW = re.compile(r"^(.+/index\.md) row `([^`]+)`$")  # a directory's index and the row it gives one name
 LINES = re.compile(r"^`?(.+?)`?(?::| lines? )(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)$")  # a file's lines, one run or several
 _timing = ContextVar("audit_timing", default=None)

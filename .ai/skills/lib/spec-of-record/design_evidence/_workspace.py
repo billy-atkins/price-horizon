@@ -38,7 +38,7 @@ def cycle_reading(value):
         design = Path(value[0])
         if not design.is_file() or not design_forms.is_plans_folder(design.parent):
             raise ValueError("expected a cycle's design file")
-        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
         # with no last commit there is no commit to record, and the copy holds the files the cycle started from
         root = repo_root()
         earlier = design_earlier.before(root, design.resolve())
@@ -98,7 +98,7 @@ def move_references(moves, then, now):
         source = files.get(path)
         if source is None or not lineage:
             return source
-        held = [h for h in reading.headings(source) if " § ".join(h.lineage) == lineage]
+        held = [h for h in reading.headings(source) if reading.MARK.join(h.lineage) == lineage]
         if len(held) == 1:
             return "".join(source.splitlines(keepends=True)[held[0].line - 1:held[0].subtree_ends - 1])
         return None
@@ -138,7 +138,7 @@ def move_references(moves, then, now):
                 print(label, "%s:%d" % (host, c.line), c.written)
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def show_cycle_line_changes(baseline, moves=(), tree=None):
     """What a Refactor and Refine cycle changed since its baseline, for a reader to trace: every line of six words or
     more now repeated more often than at the baseline, every line now held fewer times than at the baseline, and every
@@ -218,7 +218,7 @@ def uncommitted_changes(root):
     """The project's changes against the files before a design's, the last commit or, without one, the copy kept for the
     design whose changes stand: the files added and removed and both ends of a rename among them, a file version control
     ignores left out; none where nothing kept those files."""
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without version control there is no list of changes to ask for, so the files are compared with the copy
     earlier = design_earlier.before(root)
     return sorted({path for _, path in earlier.changes()}) if earlier else []

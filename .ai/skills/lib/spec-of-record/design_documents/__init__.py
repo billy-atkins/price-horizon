@@ -118,7 +118,7 @@ from ._actions import (
 from ._agreement_stands import agreement_stands
 from ._applied_history import applied_history, check_issue_history, replay_apply, valid_cause_links
 from ._archive import (
-    CUTS_SHORT, DIAGNOSIS_FIELDS, DIAGNOSIS_HOME, DIAGNOSIS_RULE, FLAW_KEY, approval_stamp, archive_design,
+    CUTS_SHORT, DIAGNOSIS_FIELDS, DIAGNOSIS_HOME, DIAGNOSIS_RULE, flaw_key, approval_stamp, archive_design,
     diagnosis_file, diagnosis_problems, fact_values, flaw_set, read_diagnosis, show_flaw_set,
     show_index_rows, show_phase, show_validation,
 )

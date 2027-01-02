@@ -14,8 +14,8 @@ import re
 import subprocess
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 def activity_problems(design, text, *, external=True, appending=None, for_review=False):
     entries, changes = design_evidence.log_entries(text), design_evidence.steer_changes(text)
     account = design_evidence.continuation(design)
@@ -280,7 +280,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
         if status == "abandoned" and not abandoned:
             problems.append("missing abandonment")
         if status == "complete":
-            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+            # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
             # without version control a design ends without a commit, by its own entry
             owed = "committed" if design_evidence.last_commit(design_evidence.repo_root()) else "applied-without-commit"
             if finished != owed:

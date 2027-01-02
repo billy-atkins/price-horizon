@@ -191,7 +191,7 @@
       ```python
       import re
 
-      # @canon-spec specs/methodology/tides.md § Tides § High Water
+      # @canon-spec: specs/methodology/tides.md § Tides § High Water
       HIGH = re.compile(r"high")  # the hour the water stands highest
 
 

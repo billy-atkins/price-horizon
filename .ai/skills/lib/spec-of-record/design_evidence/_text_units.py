@@ -1,5 +1,6 @@
 """Text units for design documents."""
 
+import reading
 import constructs
 from . import _canon_table_error as design_canon_table_error
 import languages
@@ -11,20 +12,21 @@ import re
 import subprocess
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
 def logic_constructs():
     """-> the names of the logic constructs, read from the canon's Logic Constructs table, so a touched part of one
     stands for its whole construct."""
     import spec_checks
     home = spec_text.own_files() / "specs/methodology/modeling-constructs.md"
     table = spec_checks.first_table(spec_text.read(home), "Logic Constructs", "Construct", level=3) if home.is_file() else None
-    names = {m.group(1).strip() for cells in (table[1] if table else []) for m in [re.search(r"§ Constructs § ([^`\]]+)", cells[0])] if m}
+    names = {reading.MARK.join(c.lineage[1:]) for cells in (table[1] if table else [])
+             for c in [c for c in reading.citations(cells[0]) if c.lineage[:1] == ("Constructs",) and len(c.lineage) > 1][:1]}
     if not names:
         raise design_canon_table_error.CanonTableError("specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs holds no table naming the logic constructs")
     return names
 UNIT_HOME = "specs/methodology/design-workflow/design-refactor-refine.md"
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
 # where a change lies, as the table's input values name it, and the unit text_units gives it
 UNITS_CARRIED_OUT = {"a part of a collection of entries": "that part alone",
                      "a part of a logic construct": "the whole construct",
@@ -34,7 +36,7 @@ UNITS_CARRIED_OUT = {"a part of a collection of entries": "that part alone",
                      "any other file": "the whole file"}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
 @functools.lru_cache(maxsize=None)
 def unit_table_held(body=None):
     """A Unit's table, read in place from the canon or from the section text given, run for each place a change can
@@ -61,9 +63,9 @@ def unit_table_held(body=None):
     raise design_canon_table_error.CanonTableError(f"{UNIT_HOME} § A Unit: missing Decision Table")
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def text_units(path, text, logic=None, *, parsed=None):
     """-> {unit: (digest, lines)} for each unit of a file's text, a unit as the scope a check runs over has one: in
     Markdown, each keyed part of a collection of entries alone, a section's own text outside its parts, a section
@@ -141,4 +143,4 @@ def units_of(root, path, commit=None):
 
 def unit_file(unit):
     """-> the path of the file a unit lies in."""
-    return unit.split(" § ")[0].split("::")[0].split(" [")[0]
+    return reading.titles(unit)[0].split("::")[0].split(" [")[0]

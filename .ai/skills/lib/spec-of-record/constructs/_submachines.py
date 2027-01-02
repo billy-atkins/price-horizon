@@ -7,8 +7,8 @@ import expressions
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
 def submachine_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A submachine state: what its form fixes. A state is governed by the State Machine
     its description names after the words `governed by`, which name a machine only, never a part of one, and never
@@ -131,9 +131,9 @@ def _kinds(facts):
     return {n: modeling.kind_of_type(re.sub(r'\s+', " ", d[0])) if d else None for n, d in facts.items()}
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
-# @canon-spec specs/methodology/modeling-constructs.md § Time
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
+# @canon-spec: specs/methodology/modeling-constructs.md § Time
 def _trigger_problems(trigger, kinds):
     """A trigger written in FEEL -> [problem]: its expression in no form FEEL has, or giving no value of its kind."""
     opening = next((o for o in modeling.EXPRESSION_TRIGGERS if trigger.startswith(o)), None)
@@ -150,9 +150,9 @@ def _trigger_problems(trigger, kinds):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
-# @canon-spec specs/methodology/modeling-constructs.md § Time
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
+# @canon-spec: specs/methodology/modeling-constructs.md § Time
 def occurrence_findings(text_of, found, sections, strip_fences, citation, resolve):
     """Each trigger written in FEEL in its form, judged with the facts in scope,
     its file's and those its Reads cites, each Reads item in its form; no protocol machine taken on time or a condition; and each Trigger Classes table in its form, its rows

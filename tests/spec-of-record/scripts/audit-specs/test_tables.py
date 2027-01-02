@@ -10,8 +10,8 @@ TIDE_RECORDS = "docs/tide-records.md"
 REGISTER = "specs/methodology/external-references.md"
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-tables.md", "visiting-boats-table")
@@ -20,8 +20,8 @@ def test_a_basic_table_in_its_form_passes(fixtures):
     assert spec_checks.table_findings(BOATS, held.text_of[BOATS], held) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports("--check-scope", 'specs/methodology/modeling-constructs.md § Constructs § Basic Table')
 @pytest.mark.parametrize("key, line, message", [
@@ -39,7 +39,7 @@ def test_a_basic_table_out_of_its_form_is_reported(fixtures, key, line, message)
     assert [(n, m) for _, n, m in spec_checks.table_findings(BOATS, held.text_of[BOATS], held)] == [(line, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-tables.md", "visiting-boats-table-with-headers-of-no-words")
@@ -49,7 +49,7 @@ def test_a_header_holding_no_word_is_reported(fixtures):
         (5, "a header that is no field label: " + header) for header in ("", "...", "-")]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-tables.md", "harborml-mapping", "register-of-harborml")
@@ -58,7 +58,7 @@ def test_a_mapping_onto_a_standard_in_its_form_passes(fixtures):
     assert spec_checks.mapping_table_findings(TIDE_RECORDS, held.text_of[TIDE_RECORDS], held) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [

@@ -1,5 +1,6 @@
 """Part citation for record types."""
 
+import reading
 import construct_rules
 import modeling
 import project_files
@@ -7,16 +8,17 @@ import source_text
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def part_citation(sel, path, target, text_of, r, line, found):
     """A part's reference names one identifier
     of the construct its section declares, and a part of that construct holds it."""
     rule = "sourcing-and-citation/writing-a-reference.md § Writing a Reference"
+    sel = reading.spaced_key(sel) or sel
     body = text_of[path]
     declared = [d for d in modeling.declarations(source_text.strip_fences(body), source_text.sections(body)) if d[4] == target]
     keyed = [t for t in modeling.basic_tables(body).get(target, []) if t["key"]]
-    cols = [(modeling.KEY_VALUE.match(p.strip()) or re.match(r'()', '')).group(1) for p in sel.split("; ")]
+    cols = [(modeling.KEY_VALUE.match(p.strip()) or re.match(r'()', '')).group(1) for p in reading.pairs(sel)]
     named = cols[0].split(".")[0] if "." in cols[0] else None
     # the Basic Table the reference's path or its key's columns name, where it names no construct's key
     own = {k.split(".")[-1] for k in modeling.CONSTRUCT_KEYS.get(declared[0][1], {})} if declared else set()
@@ -53,24 +55,25 @@ def part_citation(sel, path, target, text_of, r, line, found):
         modeling.NAME_CITED.add((path, target))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def record_citation(sel, path, target, text_of, r, line, found):
     """A reference to a keyed part matches exactly one part. In a record section it names every identifying field of
     the section's type, in order, and matches one of the section's own items. In a file of the tests' fixtures it names
     a fixture by its key, read through the fixtures' own reader, since a fixture's snippet may hold records of its own.
     In any other section it is a part's reference, which part_citation reads."""
     rule = "sourcing-and-citation/writing-a-reference.md § Writing a Reference"
+    sel = reading.spaced_key(sel) or sel
     modeling.cited_value_findings(sel, r, line, found)
     if target == source_text.FIXTURES_SECTION:
         if sel not in project_files.fixture_spans(text_of[path]):
             found.append((rule, r, line, f"a record reference matches 0 records: § {target} [{sel}]"))
         return
-    spec = modeling.type_of(target.split(" § ")[-1], path)
+    spec = modeling.type_of(reading.leaf(target), path)
     if not spec:
         part_citation(sel, path, target, text_of, r, line, found)
         return
-    pairs = [modeling.KEY_VALUE.match(p.strip()) for p in sel.split("; ")]
+    pairs = [modeling.KEY_VALUE.match(p.strip()) for p in reading.pairs(sel)]
     if not all(pairs):
         found.append((rule, r, line, f"a record reference not written as Key: value pairs: [{sel}]"))
         return

@@ -1,7 +1,9 @@
 """Test inputs for design documents."""
 
+import reading
 import design_evidence
 import library_inputs
+import project_scope
 import project_files
 import spec_text
 import json
@@ -32,7 +34,9 @@ def case_inputs(root, sets, rows):
     def references(name):
         if name not in links:
             data = (root / name).read_text(encoding="utf8") if digest(name) else ""
-            links[name] = set(re.findall(r"(?m)^\s*#\s*@" r"canon-spec\s+`?([\w./-]+\.md)\b", data))
+            links[name] = {c.file for _, line in project_scope.annotation_lines(data, name)
+                           if (m := reading.CANON_ANNOTATION.match(line)) and (c := reading.parse_citation(m[1].strip("`")))
+                           and c.file.endswith(".md")}
             links[name].update(re.findall(r"""['"]((?:specs|\.ai/skills)/[\w./-]+\.md)['"]""", data))
             links[name].update(imported(name, data))
         return links[name]
@@ -101,7 +105,7 @@ def case_inputs(root, sets, rows):
                     per_file[name].update(script_paths)
             paths = shared | per_file[name]
             paths.update("%s/%s" % (spec_text.FIXTURES, f) for f, _ in row["reads"])
-            paths.update(v.split(" § ")[0] for v in row["script_checks"] if v.startswith("specs/"))
+            paths.update(reading.titles(v)[0] for v in row["script_checks"] if v.startswith("specs/"))
             hashes = {p: digest(p) for p in sorted(paths)}
             if name in membership:
                 hashes["<tracked paths>"] = membership[name]
@@ -125,8 +129,8 @@ def pass_applies(run, record, fingerprint, identity, parsed):
     return result_matches(run, record, fingerprint, identity, parsed, "passed")
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def result_matches(run, record, fingerprint, identity, parsed, status):
     """A failed result can support an audit finding but cannot authorize reuse."""
     if record.get("status") != status or record.get("inputs") != fingerprint:
@@ -143,7 +147,7 @@ def result_matches(run, record, fingerprint, identity, parsed, status):
     return parsed[cache_key].get(identity) == status
 
 
-# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec: specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def xml_outcomes(receipt, revision):
     """Only a nonempty, unique set of cases for the requested revision supplies evidence."""
     results, document = design_evidence.read_test_report(receipt)

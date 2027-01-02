@@ -19,7 +19,7 @@ from pathlib import Path
 import spec_text
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-cover-the-misses]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-cover-the-misses]
 def miss_read_problems(rep, ctx):
     """-> [(rule, message)]: a place a Miss of the phase names that the Reads of a self-review following a round's
     change leave out."""
@@ -32,7 +32,7 @@ def miss_read_problems(rep, ctx):
             for p in sorted(set(p for p in missed if p), key=design_evidence.place_key) if not design_evidence.covered(reads, p)]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
 def earlier_report_problems(rep, ctx):
     """-> [(rule, message)]: a report of the phase's record a round's Earlier Reports leave out."""
     earlier = design_evidence.place_list(design_evidence.settlement_block(rep).get("Earlier Reports", ""))
@@ -40,7 +40,7 @@ def earlier_report_problems(rep, ctx):
             for p, _ in ctx["record"] if not design_evidence.covered(earlier, (p, None, None))]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 def settling_read_problems(rep, ctx):
     """Return uncovered evidence places and their rule for this settlement."""
     reads = design_evidence.place_list(design_evidence.settlement_block(rep).get("Settling Reads", "")) + ctx["assessed"]()
@@ -62,7 +62,7 @@ def settling_read_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 def tactical_fix_problems(rep, ctx):
     """Check the required targets, narrowing and coverage of each tactical search.
     Older records without a Kind supply only matches."""
@@ -128,8 +128,8 @@ def tactical_fix_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
-# @canon-spec specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec: specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record
 def delivery_problems(rep, plan):
     """-> each goal, step Objective and Frame Outcome of the plan an applied self-review's report leaves without a
     Delivery Record naming a place, and each record naming none of them."""
@@ -163,8 +163,8 @@ def cover_problems(rep, ctx):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/checks-report/check-ending.md § Check Ending
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/checks-report/check-ending.md § Check Ending
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def steer_cut(design_text, kind, n, read_at=None):
     """Whether a set of steers ended a round, read from the version and the log's order together -> True, False, or None
     where the log cannot tell: a set whose highest Changes holds the goals or a part of the frame, its steer entry
@@ -190,7 +190,7 @@ def steer_cut(design_text, kind, n, read_at=None):
     return any(design_evidence.material(e, changes) and design_evidence.entry_version(e) > read_at for e in before)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def counted_reports(root, design, entries):
     """-> the reports a line of fixes is read through, whose changes count in a later finding's order: those of the
     checks' entries among these of the design's current major version, whether or not a report still binds."""
@@ -212,7 +212,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
     kept = [] if applied else design_evidence.kept_changes(root, design_text)
     fields = dict(design_evidence.read_design(design)[1])
     path = design_evidence.report_file(design, kind, n)
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, the lines the work changed are told from the copy
     earlier = design_evidence.before(root, design.resolve()) if applied and kind == "self-review" and not reviewer else None
     rules = {p: ", ".join(r) or design_evidence.FORM_RULE for p, _, _, r in design_evidence.report_parts()}
@@ -264,7 +264,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "rule": lambda part: rules.get(part, design_evidence.FORM_RULE)}
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
 def written_before(rep, kind, fields, standing):
     """-> the parts of today's form a report was written before, each named by the field or the part it lacks. A report
     whose entry the log holds, its entry's fields given, is read under the form it was written with. So is one its
@@ -291,7 +291,7 @@ def written_before(rep, kind, fields, standing):
     return {part for part, holds in rows if holds}
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def entry_report_problems(root, design, design_text, kind, n, report_text=None, judgments=None, script_output=None):
     """-> ([(rule, message)] refusing a check's entry, the report read): the report held to its form and its layout,
     each value holding places in its form, each Finding settled once, each key naming a record, each Search's matches

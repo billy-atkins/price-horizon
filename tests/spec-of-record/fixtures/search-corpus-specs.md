@@ -54,7 +54,7 @@
       ```
 
       ```python
-      # @canon-spec specs/target.md § Target
+      # @canon-spec: specs/target.md § Target
       ```
 
       ## After The Fences

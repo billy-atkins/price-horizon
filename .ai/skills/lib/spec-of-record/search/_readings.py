@@ -11,9 +11,9 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/code-reading-checks.md § Code Reading Checks
-# @canon-spec specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs
-# @canon-spec specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code
+# @canon-spec: specs/methodology/code-reading-checks.md § Code Reading Checks
+# @canon-spec: specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs
+# @canon-spec: specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code
 def code_reading_units(root, sources, full_run):
     """Associate each annotation and overview with the code to examine, retaining files without annotations."""
     marks = set()
@@ -32,7 +32,7 @@ def code_reading_units(root, sources, full_run):
     return {"Annotations": sources | marks, "Governed code and wiring": governed,
             "Tests": sources | marks, "The technical overview's account of the code": overview_units}
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills
 STACK_TERMS = "the stack's terms for the work"
 
 
@@ -49,8 +49,8 @@ def stack_sources(root):
             for f in files if f.is_file() and f.name != "index.md"}
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack § Project authoring skills
 def stack_tables(sources):
     """Yield (role, path, numbered table lines) from either layout. Ignore examples in fences."""
     for path, body in sorted(sources.items()):
@@ -81,7 +81,7 @@ def stack_tables(sources):
                 yield "choices", path, []
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def stack_readings(sources):
     """Use descriptions, tables and live stack prose even when their terms disagree."""
     uses, definitions = [], {}
@@ -108,8 +108,8 @@ def stack_readings(sources):
     return uses, definitions
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
-# @canon-spec specs/methodology/semantic-check-methods/placement.md § Placement
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# @canon-spec: specs/methodology/semantic-check-methods/placement.md § Placement
 def placement_reading_units(root, sources, *, application_audit=False, applied_review=False):
     """Select directory comparisons and the application audit's stack comparisons."""
     paths = {p.relative_to(root).as_posix() for p in project_files.md_files(root)
@@ -126,7 +126,7 @@ def placement_reading_units(root, sources, *, application_audit=False, applied_r
     return units
 
 
-# @canon-spec specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency
+# @canon-spec: specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency
 def summary_reading_units(root, sources, *, design=False):
     """Pair each affected overview with its sources. Include index entries here during design review."""
     spec_files = {p.relative_to(root).as_posix() for p in project_files.md_files(root)
@@ -150,8 +150,8 @@ def summary_reading_units(root, sources, *, design=False):
     return units
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
-# @canon-spec specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency
 def diagram_reading_units(root, sources):
     """A real diagram with its host and each source reference, excluding fenced examples in fixtures."""
     import record_types
@@ -177,21 +177,21 @@ def diagram_reading_units(root, sources):
                     units.add(f"{path}:{block.opens}")
                 continue
             start, end, title = owner
-            diagram = path + " § " + title
+            diagram = path + reading.MARK + title
             captions = next((idx for idx in range(block.closes, min(end, len(lines)))
                              if lines[idx].startswith("**Caption:**")), None) if block.closed else None
             fields = record_types.read_block(lines, captions, 0, min(end, len(lines)))[0] if captions is not None else []
             source_field = next((f for f in fields if f["key"] == "Sources"), None)
             citations = re.findall(r"`([^`]+)`", str(record_types.value_of(source_field))) if source_field else []
-            if path in sources or any(c.split(" § ")[0] in sources for c in citations):
+            if path in sources or any(reading.titles(c)[0] in sources for c in citations):
                 units.add(diagram)
                 for citation in citations:
-                    destination = path + " " + citation if citation.startswith("§") else citation
+                    destination = path + " " + citation if reading.local(citation) else citation
                     units.add(diagram + " -> " + destination)
     return units
 
 
-# @canon-spec specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions
+# @canon-spec: specs/methodology/semantic-check-methods/index-descriptions.md § Index Descriptions
 def index_reading_units(root, sources):
     """Return each selected entry with its immediate source, using a child's index for a directory."""
     indexes = set()

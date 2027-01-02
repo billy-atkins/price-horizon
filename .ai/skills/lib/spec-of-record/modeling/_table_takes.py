@@ -1,5 +1,6 @@
 """Table takes for constructs."""
 
+import reading
 import feel
 from . import _action as constructs_action
 from . import _classes_table as constructs_classes_table
@@ -9,7 +10,7 @@ from . import _resolve as constructs_resolve
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def _classes_form(r, classes, found):
     """A Trigger Classes table's form: its Table Name, its columns and each row a member and its class -> [(line, row)]
     of the rows in that form, none where its columns are not."""
@@ -44,15 +45,15 @@ def _named_otherwise(lines, i):
 
 # ---------------------------------------------------------------- Decision Table
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # a cell listing quoted values or giving a range, `null` before it or after it or neither
 LIST_OR_RANGE = re.compile(r'(?:null\s*,\s*)?(?:' + constructs_fields.QUOTED + r'|[\[\(].+\.\..+[\]\)])(?:\s*,\s*null)?')
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # a Reads item: a fact's or an outcome's name, a colon, and the citation of where it is declared or decided
-READS_ITEM = re.compile(r'([^:`]+?):\s*`[^`]*§[^`]+`')
+READS_ITEM = re.compile(r"([^:`]+?):\s*" + reading.CITING_SPAN)
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
 # each of FEEL's types a Facts record names, and the kind of value a cell tests for it
 TYPE_KINDS = {"string": "word", "number": "number", "boolean": "boolean", "date": "date", "time": "time",
               "date and time": "date and time", "days and time duration": "days and time duration",
@@ -69,7 +70,7 @@ def kind_of_type(name):
         return None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 def multi_hit(policy):
     """Whether a hit policy takes the outcome of every row a case matches: Rule order, Output order, a Collect."""
     return policy in ("Rule order", "Output order") or policy.startswith("Collect")
@@ -80,7 +81,7 @@ def computing(header):
     return not header.endswith("?") and bool(feel.COMPUTING.search(header))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def table_takes(values, table, facts):
     """-> each fact a Decision Table's run takes, by name: its conditions' facts, the facts its computed headers and
     computed outcomes name, a computed column's Default Output among those outcomes, and its Reads; a function they

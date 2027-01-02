@@ -13,7 +13,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration")
@@ -21,7 +21,7 @@ def test_an_algorithm_setting_its_output_on_every_path_passes(fixtures):
     assert findings(fixtures, "watering-ration") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -38,8 +38,8 @@ def test_an_algorithm_whose_steps_leave_its_run_unfinished_is_reported(fixtures,
     assert findings(fixtures, key) == found
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration")
@@ -47,8 +47,8 @@ def test_a_rounding_mode_of_feels_passes(fixtures):
     assert findings(fixtures, "watering-ration") == []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-rounded-to-nearest")
@@ -57,7 +57,7 @@ def test_a_rounding_mode_of_none_of_feels_modes_is_reported(fixtures):
         (RULE, 5, "a Rounding Mode that is neither a mode nor a fact the Algorithm knows: nearest")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-set-whole-then-in-one-part")
@@ -65,7 +65,7 @@ def test_an_output_set_whole_and_then_in_one_part_passes(fixtures):
     assert findings(fixtures, "watering-ration-set-whole-then-in-one-part") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-set-in-one-part")
@@ -82,7 +82,7 @@ def rounded_by(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-rounded-by-a-fact-elsewhere", "ration-rounding-by-a-mode")
@@ -90,7 +90,7 @@ def test_a_rounding_mode_read_from_another_file_whose_values_are_modes_passes(fi
     assert rounded_by(fixtures, "ration-rounding-by-a-mode") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-rounded-by-a-fact-elsewhere", "ration-rounding-by-a-color")
@@ -99,8 +99,8 @@ def test_a_rounding_mode_read_from_another_file_whose_values_are_no_modes_is_rep
         (RULE, 5, "a Rounding Mode naming a fact whose Values hold no mode: ration rounding")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-algorithms.md", "ration-run-by-a-beds-algorithm")
@@ -108,8 +108,8 @@ def test_a_runs_when_citing_the_record_nesting_what_runs_it_passes(fixtures):
     assert findings(fixtures, "ration-run-by-a-beds-algorithm") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-algorithms.md", "ration-run-by-an-uncited-beds-algorithm")
@@ -118,8 +118,8 @@ def test_a_runs_when_leaving_out_the_record_nesting_what_runs_it_is_reported(fix
         (RULE, 36, "a Runs When leaving out a construct that runs it: specs/garden/watering.md § Beds, line 20")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-algorithms.md", "ration-naming-a-bed-that-runs-nothing")
@@ -128,11 +128,11 @@ def test_a_runs_when_citing_a_record_whose_construct_does_not_run_it_is_reported
         (RULE, 51, "a Runs When referring to a construct that does not run it: § Beds, line 35")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-algorithms.md", "beds-algorithm-run-each-way")
@@ -140,7 +140,7 @@ def test_an_algorithm_nested_beneath_a_record_is_run_by_what_cites_the_record(fi
     assert findings(fixtures, "beds-algorithm-run-each-way") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -156,7 +156,7 @@ def test_a_step_cited_as_what_is_run_or_what_runs_is_reported(fixtures, key, fou
     assert findings(fixtures, key) == found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-algorithms.md", "watering-by-a-table-of-rain-and-dew", "weather-of-rain-and-dew")

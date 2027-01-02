@@ -7,7 +7,7 @@ import spec_text
 import json
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def earlier_run_gaps(root, run, manifest):
     """-> the gaps in an earlier targeted run's evidence, read as complete for the Revision it read."""
     try:
@@ -29,14 +29,14 @@ COMMIT_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log 
                "[Name: commit-offered-after-the-last-reading]")
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § What a Reading's Work Is
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § What a Reading's Work Is
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 def touched_units(root, design_text=None, design=None):
     """-> {path: units} the apply touched against the files before the design's changes, for the first self-review over
     the applied work and for the post-apply review, each unit as text_units decides it: those whose lines the diff
     touched, a file removed standing for itself; where nothing kept those files, each unit of each file the places
     declared_design_changes gives."""
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, the lines the work touched are told from the copy
     earlier = design_evidence.before(root, design)
     if earlier is None:
@@ -84,7 +84,7 @@ def applied_self_reviews(design, entries):
             if e[0] == "self-review" and i > applies[-1]]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
+# @canon-spec: specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 def stamped_digests(root, design, design_text, entries, report_path):
     """-> {unit: digest} for each unit of each file a self-review's stamp takes in, written into the report's Script
     Output by --stamp-settled-report, each the digest the unit had as this reading read it: for a unit its assignment
@@ -113,7 +113,7 @@ def stamped_digests(root, design, design_text, entries, report_path):
     if not isinstance(revision, dict):
         # an assignment of the whole changed files, written before units were owed, read them all as they stand
         return current
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, what the first reading compares with is the copy
     earlier = design_evidence.before(root, design) if prior is None else None
     base = prior
@@ -148,7 +148,7 @@ def stamped_digests(root, design, design_text, entries, report_path):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
 def is_pass(before):
     """-> whether a self-review over the applied work is a pass, given the entries of its apply standing before it: one
     standing after an earlier self-review of the same apply, whatever sent the work to proving the fixes, a check's

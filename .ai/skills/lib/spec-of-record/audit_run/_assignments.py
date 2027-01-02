@@ -1,5 +1,6 @@
 """Assignments for audit run."""
 
+import reading
 from audit_evidence import runs_of
 
 import audit_selection
@@ -29,7 +30,7 @@ def printed(texts, wanted):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
 @audit_selection.measured
 def share_pieces(root, share):
     """Reconstruct the descriptive index and deduplicated evidence for a share."""
@@ -59,10 +60,10 @@ def save_delivery(path, pieces, revision, record):
             "pieces": digests, "share": record["share"], "input": record["input"], "limit": record["limit"]}
     audit_selection.save(directory / "index.json", info)
     record["receipt"] = hashlib.sha256((directory / "index.json").read_bytes()).hexdigest()
-    path.with_suffix(".receipt").write_text(record["receipt"], encoding="ascii")
+    path.with_suffix(".receipt").write_text(record["receipt"], encoding="ascii", newline="\n")
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @audit_selection.measured
 def read_piece(root, share, number):
     """Seek directly to one prepared piece. Every part belongs to the same immutable delivery."""
@@ -83,7 +84,7 @@ def read_piece(root, share, number):
     return count, raw.decode("utf-8")
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
 @audit_selection.measured
 def delivery(texts, data, record, held, descriptive=False, plan=None):
     share = Path(record["share"])
@@ -166,16 +167,16 @@ def delivery(texts, data, record, held, descriptive=False, plan=None):
         citing = dict.fromkeys(p for k in asked_as(record, j) for _, _, p in data.get("comparisons", {}).get(k, ()))
         spans.clear()
         kind = audit_selection.companion_kind(place)
-        reading = texts.script_reading(check, unit, place)
+        script_read = texts.script_reading(check, unit, place)
         change = None
-        if kind in (audit_selection.EARLIER, audit_selection.REPLACED) and (plan or reading):
+        if kind in (audit_selection.EARLIER, audit_selection.REPLACED) and (plan or script_read):
             import audit_evidence
             revision = place[len(kind):].partition(",")[0]
             change = audit_evidence.comparison(texts, check, unit, place, revision, audit_selection.role_of(place))
         said = "%s, %s, unit `%s`: %s" % (
-            j, check, unit, taken(judged, unit, audit_selection.role_of(place), reading.current if reading else None))
-        if " § " in unit and not unit.endswith("]"):
-            reference = unit + " § " + record_checks.CHECK_REFERENCE
+            j, check, unit, taken(judged, unit, audit_selection.role_of(place), script_read.current if script_read else None))
+        if reading.nested(unit) and not unit.endswith("]"):
+            reference = unit + reading.MARK + record_checks.CHECK_REFERENCE
             path = design_evidence.unit_file(unit)
             if reference in texts.units_of(path):
                 said += "; check reference " + taken(judged, reference, "alone")
@@ -189,9 +190,9 @@ def delivery(texts, data, record, held, descriptive=False, plan=None):
                 address = taken(judged, citation, "rule")
                 spans[-1] = "annotation " + address
                 said += "; annotation " + address
-        if reading:
+        if script_read:
             spans.append("Script reference. Check the claim's scope. Name additional support or leave it open")
-            for entry in reading.entries:
+            for entry in script_read.entries:
                 taken(judged, entry, "pair")
                 spans[-1] = f"entry `{entry}` lines {spans[-1]}"
         if kind == audit_selection.READERS:
@@ -353,7 +354,7 @@ def delivery(texts, data, record, held, descriptive=False, plan=None):
     return pieces, index, sum(audit_selection.tokens(s) + 1 for s in pieces) - subjects, subjects
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage
 
 @audit_selection.measured
 def script_tests(root, report, scope):

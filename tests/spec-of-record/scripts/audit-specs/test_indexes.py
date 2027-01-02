@@ -9,7 +9,7 @@ GUIDE = {"index-of-a-harbor-guide": "specs/index.md", "project-moorings": "specs
          "index-of-the-harbor-fees": "specs/fees/index.md", "harbor-nightly-fees": "specs/fees/nightly.md"}
 
 
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-indexes.md", "index-of-the-harbor-fees")
@@ -18,7 +18,7 @@ def test_folders_each_indexed_whole_pass(fixtures):
     assert spec_checks.index_findings(scope(fixtures, GUIDE)) == []
 
 
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("index, expected", [
     pytest.param("index-of-the-harbor-fees-and-their-rates", [], marks=[pytest.mark.passes,
@@ -34,7 +34,7 @@ def test_a_file_that_is_no_markdown_is_named_by_its_index_too(fixtures, index, e
     assert messages(spec_checks.index_findings(scope(fixtures, placed))) == expected
 
 
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("left_out, message", [
@@ -47,7 +47,7 @@ def test_a_folder_indexed_out_of_step_with_what_it_holds_is_reported(fixtures, l
     assert messages(spec_checks.index_findings(scope(fixtures, placed))) == [message]
 
 
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 @pytest.mark.action("--check-scope")
 @pytest.mark.reads("audit-whole-project.md", "project-moorings")
 @pytest.mark.parametrize("index, expected", [

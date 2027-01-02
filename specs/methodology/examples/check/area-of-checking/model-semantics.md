@@ -56,7 +56,7 @@ The separate file `specs/methodology/rule-checks/shift-rota.md` identifies the r
 The unit of the invented skill's script that carries out the check:
 
 ```python
-# @canon-spec specs/methodology/rule-checks/shift-rota.md § Shift Rota § Script Checks [Name: shift-assigned-once]
+# @canon-spec: specs/methodology/rule-checks/shift-rota.md § Shift Rota § Script Checks [Name: shift-assigned-once]
 def rota_findings(root):
     for path, rota in rotas(root):
         required = set(scheduled_shifts(rota.week))

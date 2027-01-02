@@ -22,7 +22,7 @@ def phrase_scope(root, text):
     return places, created, held, applied
 
 
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def show_retired_wording(value):
     """--show-retired-wording DESIGN: each line of an operative file holding a retired phrase in whatever form it takes, those
     outside the steps and required work marked, and each such line of any other file within that bound, found by the search the skills
@@ -63,7 +63,7 @@ def _show_phrases(value, query):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def check_retired_wording(value):
     """--check-retired-wording DESIGN: list wording and replacements within the steps and required work, including
     operative files, fixtures and unindexed files, each file under a directory a step names taken as new
@@ -87,8 +87,8 @@ def check_retired_wording(value):
     return design_citation_file.report("check-retired-wording " + design.stem, problems)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed
 def check_changes_outside_steps(value):
     """--check-changes-outside-steps DESIGN: each file changed against the files before the design's changes, a new one among
     them, outside the working files and the steps' bound, a file created under a directory a step's What names within
@@ -132,7 +132,7 @@ def check_changes_outside_steps(value):
     return 2 if missing else status
 
 
-# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
+# @canon-spec: specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def annotation_problems(root, text, paths, earlier):
     """Outside code scope only citation updates can change a standing application source."""
     import reading

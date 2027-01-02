@@ -1,5 +1,6 @@
 """Plan a pass of compatible reader assignments within the evidence budget."""
 
+import reading
 import audit_selection
 import design_evidence
 import search
@@ -10,9 +11,9 @@ import time
 
 
 class Packing:
-    # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
-    # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
-    # @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+    # @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+    # @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
+    # @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
     def pack(self, *, publish=True):
         """Pack a pass. The first pass waits for the caller to verify its revision before publication."""
         limit, work, _ = audit_selection.limits(self.root)
@@ -93,11 +94,11 @@ class Packing:
         def reads_of(key):
             check, unit, place = self.data["judgments"][key]
             got = {}
-            reading = self.texts.script_reading(check, unit, place)
+            script_read = self.texts.script_reading(check, unit, place)
             path, numbers = self.texts.place(unit, audit_selection.role_of(place))
             if path:
-                got[path] = set(reading.current if reading else numbers)
-            for name in (*companion(key)[1], *(reading.entries if reading else ())):
+                got[path] = set(script_read.current if script_read else numbers)
+            for name in (*companion(key)[1], *(script_read.entries if script_read else ())):
                 path, numbers = self.texts.place(name)
                 if path:
                     got.setdefault(path, set()).update(numbers)
@@ -219,7 +220,7 @@ class Packing:
                     rest = audit_selection.role_of(place) == "alone" and self.texts.lines(unit) is not None and len(self.texts.units_of(unit)) > 1
                     citing = depending_on(k)
                     dependencies = self.texts.callers.get(unit, ()) if not place else ()
-                    if not (place or rest or citing or dependencies or alike[k]) and unit.startswith(file + " § "):
+                    if not (place or rest or citing or dependencies or alike[k]) and reading.beneath(unit, file):
                         rows.setdefault(unit, {})[check] = jid
                     detail.append("- %s | %s | unit: `%s`%s%s%s%s" % (
                         jid, check, unit, " (its text outside its sections and named units)" if rest else "",
@@ -339,7 +340,7 @@ class Packing:
             written.append(record)
         if self.data.get("afresh"):
             audit_selection.save(self.boundary_file, self.boundaries)
-            self.boundary_file.with_suffix(".receipt").write_text(audit_selection.evidence_digest(self.boundaries), encoding="ascii")
+            self.boundary_file.with_suffix(".receipt").write_text(audit_selection.evidence_digest(self.boundaries), encoding="ascii", newline="\n")
         if publish:
             audit_selection.save(self.file, self.data)
         return written

@@ -119,7 +119,7 @@ def checks_over(root, commit, folder=None):
     elif folder and all((folder / shared / m / "__init__.py").is_file() or (folder / shared / (m + ".py")).is_file()
                         for m in (*WORK_MODULES, "spec_text")):
         lib = folder / shared
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, the same checks run over the copy, by the scripts it holds
     folders = map(str, design_earlier.copy_folders(folder)) if folder else ()
     run = subprocess.run([sys.executable, "-c", WORK_RUN, str(root), commit or "-", str(lib), design_earlier.KEPT_REVISION, *folders],

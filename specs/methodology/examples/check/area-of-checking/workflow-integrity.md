@@ -40,7 +40,7 @@ The separate file `specs/methodology/rule-checks/ready-for-approval.md` identifi
 The unit of the invented skill's script that carries out the check:
 
 ```python
-# @canon-spec specs/methodology/rule-checks/ready-for-approval.md § Ready for Approval § Script Checks [Name: steps-name-their-files]
+# @canon-spec: specs/methodology/rule-checks/ready-for-approval.md § Ready for Approval § Script Checks [Name: steps-name-their-files]
 def plan_step_findings(design):
     """Each step of the design names the files it changes."""
     return [(design.path, step.line, f"the step {step.name} names no file it changes") for step in design.steps if not step.files]

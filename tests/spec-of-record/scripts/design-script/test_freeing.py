@@ -109,7 +109,7 @@ def test_release_leaves_other_files_unchanged(fixtures, work, monkeypatch, capsy
     assert others(held(root)) == others(before)
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--free-design", "--check-design-form")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [pytest.param("ferry-design-drafted-naming-a-complete-design",
@@ -167,7 +167,7 @@ def test_freeing_keeps_each_unfinished_name_and_names_each_other_in_one_cause(fi
     assert "**Cause:** changed foundation: harbor-dredged finished; tide-tables-printed gone\n" in now
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design", "--free-design")
 @pytest.mark.reports("--check-design", "specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
@@ -241,7 +241,7 @@ def ferry_admission(fixtures, work, monkeypatch, report_key, admission_key):
     return root, text, plan, ADMITTED, goal, SOURCE, original
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
 @pytest.mark.passes(CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "research-taken-up")
@@ -253,7 +253,7 @@ def test_rebuilt_frame_admits_an_original_verdict(fixtures, work, monkeypatch):
     assert problems == [] and evidence == {(area, goal): ({"changes"}, source)}
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
 @pytest.mark.passes(CARRIED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide-with-new-timetable")
@@ -268,7 +268,7 @@ def test_finished_verdict_retains_its_original_evidence_when_the_live_area_chang
     assert (root / source).read_text(encoding="utf-8") == original
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
 @pytest.mark.reports(CARRIED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide-with-new-timetable")
@@ -284,7 +284,7 @@ def test_fingerprint_rewritten_to_the_changed_evidence_admits_no_verdict(fixture
     assert not evidence and problems
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
 @pytest.mark.reports(CARRIED)
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
@@ -301,7 +301,7 @@ def test_ineligible_original_evidence(fixtures, work, monkeypatch, original, adm
     assert any(reason in problem for problem in problems), problems
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.reports(CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict", "ferry-design-admitting-in-its-source-major")
 def test_verdict_of_the_major_it_was_reached_in_is_not_admitted(fixtures, work, monkeypatch):
@@ -322,7 +322,7 @@ def drafted(fixtures, work, monkeypatch, pairs):
     return root, acted(monkeypatch, root, dd.draft_admissions, [DESIGN] + pairs)
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.passes("--draft-admissions", CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdict")
@@ -338,7 +338,7 @@ def test_drafted_admission_is_the_one_the_frame_verifies(fixtures, work, monkeyp
     assert problems == [] and evidence == {(area, plan["goals"][0]): ({"changes"}, REPORTS + "/handed-off-judgment/1.md")}
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.passes("--draft-admissions", CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdict")
@@ -352,7 +352,7 @@ def test_qualified_retry_keeps_the_original_comparison(fixtures, work, monkeypat
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.passes("--draft-admissions", CARRIED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide-with-new-timetable")
@@ -366,7 +366,7 @@ def test_area_whose_text_changed_is_carried_forward(fixtures, work, monkeypatch,
     assert status == 0 and "1 verdict and" in out and "0 left for research" in out
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.reports("--draft-admissions", CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdict")
@@ -377,7 +377,7 @@ def test_draft_without_a_pair_of_agreed_goals_is_refused(fixtures, work, monkeyp
     assert status == 2 and said in capsys.readouterr().err
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--show-research", "--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.passes("--show-research", CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "search-only-original-ferry-verdict")
@@ -403,7 +403,7 @@ def test_inspect_link_after_losing_derived_detail(fixtures, work, monkeypatch, c
     assert capsys.readouterr().out == first
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--show-research", "--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.reports("--show-research", CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdict")
@@ -463,7 +463,7 @@ def approved_with_routes(monkeypatch, root, text, routes):
     monkeypatch.setattr(design_evidence, "run_search", lambda *_: pytest.fail("replayed after approval"))
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.passes("research-covers-its-matches")
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "focused-ferry-search-giving-no-place",
@@ -476,7 +476,7 @@ def test_routes_at_the_approval_are_the_places_each_search_then_gives(fixtures, 
     assert routes == {source: {"ferry-times-by-meaning": []}, SECOND: {"ferry-times-by-meaning": [dd.cite(area)]}}
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--show-research", "--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.passes("--show-research", CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "focused-ferry-search-giving-no-place",
@@ -491,7 +491,7 @@ def test_answer_of_an_approved_design_is_shown_by_its_saved_routes(fixtures, wor
     assert SECOND + " ferry-times-by-meaning" in output and source + " ferry-times-by-meaning" not in output
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--show-research", "--draft-admissions", "--free-design", "--log-entry")
 @pytest.mark.reports("--show-research", CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "focused-ferry-search-giving-no-place",
@@ -525,7 +525,7 @@ def split_and_merged(fixtures, work, monkeypatch, found):
     return evidence, issues, [(d["question"], d["decision"]) for d in details], whole
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
 @pytest.mark.passes(CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdicts-on-two-goals")
@@ -535,7 +535,7 @@ def test_answers_split_and_merged_by_their_links_are_verified(fixtures, work, mo
     assert not issues and evidence == whole and [decision for _, decision in decided] == ["verified"] * 3
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--free-design", "--log-entry")
 @pytest.mark.passes(CARRIED)
 @pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "direct-original-ferry-verdicts-on-two-goals")
@@ -571,7 +571,7 @@ def sealed_ferry(work, fixtures, monkeypatch):
     return root, body, plan, reports, dict(ctx, approved=routes)
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--show-research")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up")
@@ -593,7 +593,7 @@ def test_approval_keeps_its_reading_while_live_research_compares_the_edit(fixtur
             assert any(edit.get("path") == "docs/guide.md" for edit in change["edits"])
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--show-research")
 @pytest.mark.reports(CARRIED)
 @pytest.mark.reads("design-script-researched.md", "ferry-original-before-take-up", "empty-protected-input")

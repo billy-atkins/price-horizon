@@ -7,7 +7,7 @@ from . import _algorithms as constructs_algorithms
 from . import _references as constructs_references
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs
 def construct_candidates(files, sections, strip_fences):
     """-> [(path, line, pattern, context)] for the Construct choice and form audit, each a construct's wording a script
     finds and cannot judge, its context saying what is read there: a construct extending another; a State Machine's

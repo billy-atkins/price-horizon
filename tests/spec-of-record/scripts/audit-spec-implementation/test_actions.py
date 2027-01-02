@@ -27,7 +27,7 @@ def application(work, fixtures):
     return work / "code"
 
 
-# @canon-spec specs/methodology/code.md § Citing the Specs From Code
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
 @pytest.mark.action("--check-annotations")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-spec")
@@ -40,7 +40,37 @@ def test_annotation_identifies_an_existing_product_section(application, work, fi
     assert check_annotations(work) == []
 
 
-# @canon-spec specs/methodology/code.md § Citing the Specs From Code
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
+@pytest.mark.action("--check-annotations")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
+@pytest.mark.reads("ensure-spec-format.md", "python-citation-example")
+def test_application_annotation_inside_a_python_string_is_an_example(application, work, fixtures):
+    (application / "bird.py").write_text(fixtures["python-citation-example"], encoding="utf-8")
+    assert check_annotations(work) == []
+
+
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
+@pytest.mark.action("--check-annotations")
+@pytest.mark.reports
+@pytest.mark.parametrize("key,name,number", [
+    pytest.param(key, name, number, marks=pytest.mark.reads("ensure-spec-format.md", key))
+    for key, name, number in [
+        ("unclosed-css-annotation", "sample.css", 1),
+        ("unclosed-html-annotation", "sample.html", 1),
+        ("broken-javascript-tag", "sample.js", 4),
+    ]
+])
+def test_only_real_malformed_comments_need_annotation_repairs(work, fixtures, key, name, number):
+    from code_checks import annotations, FORM
+    path = work / name
+    path.write_text(fixtures[key], encoding="utf-8")
+    candidates = annotations(path)
+    assert [n for n, _ in candidates] == [number]
+    assert not FORM.match(candidates[0][1])
+
+
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
 @pytest.mark.action("--check-annotations")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
@@ -52,7 +82,7 @@ def test_a_missing_annotation_target_names_the_source_and_target(application, wo
     ]
 
 
-# @canon-spec specs/methodology/code.md § Tests
+# @canon-spec: specs/methodology/code.md § Tests
 @pytest.mark.action("--check-annotations")
 @pytest.mark.parametrize("name, expected", [
     pytest.param("bird.feature", [], marks=pytest.mark.passes),
@@ -66,7 +96,7 @@ def test_annotation_checks_distinguish_scenarios_from_their_step_code(applicatio
     assert check_annotations(work) == expected
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 @pytest.mark.action("--check-annotations")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-naming-each-parts-language")
@@ -75,7 +105,7 @@ def test_a_part_naming_its_language_first_passes(application, work, fixtures):
     assert check_annotations(work) == [] and stack_languages(work) == ["csharp"]
 
 
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 @pytest.mark.action("--check-annotations")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-leaving-a-language-to-another-part")
@@ -116,8 +146,8 @@ def test_a_section_whose_child_alone_is_cited_is_a_reading_candidate(auditor, ap
     assert [line.partition("cites: ")[2] for line in uncited] == ["§ Target"]
 
 
-# @canon-spec specs/methodology/code.md § Citing the Specs From Code
-# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
+# @canon-spec: specs/methodology/code.md § Citing the Specs From Code
+# @canon-spec: specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 @pytest.mark.action("--check-annotations")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "stack-naming-a-file-at-the-root")
@@ -184,7 +214,7 @@ def test_existing_code_assignment_survives_a_second_request(auditor, work, capsy
     assert path.read_text(encoding="utf-8") == fixtures["quay-assignment-pytest"]
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 @pytest.mark.action("--check-report")
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
@@ -336,7 +366,7 @@ def test_a_targeted_code_run_leaves_a_full_audit_the_units_standing_as_it_read_t
     assert {unit.split(":")[0] for unit in assignment["judgments"]["Terms defined"]} == {"code/bird.py"}
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 @pytest.mark.action("--check-report", "--prepare-assignment")
 @pytest.mark.reports("--check-report", "audit-report-matches-assignment")
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function", "heron-class")

@@ -17,7 +17,7 @@ AUTHORING = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill"
 SCOPE_TREE = source_text.SCOPE_TREE_HOME
 SPECS_AGENTS = "specs/AGENTS.md"
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 SPECS_ARCHITECTURE = "specs/architecture.md"  # in the agents layer, with the specs' entry point
 GLOSSARY = "specs/methodology/glossary/glossary.md"
 GLOSSARY_RULE = "glossary/writing-an-entry.md § Writing an Entry"
@@ -28,7 +28,7 @@ RECORDED_ABBREVIATION = re.compile(r"\(abbreviated ([^)]*)\)")
 DIAGRAM_LABEL = re.compile(r'\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|"[^"]*"|\|[^|]*\|')
 COVERAGE_RULE = "scope/rules-and-skills.md § Rules and Skills § What Covers a Section"
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Checks a Rule
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Checks a Rule
 # the file whose rules the checks reading the code enforce, every other file's being the specification audit's
 CODE_RULES = "specs/methodology/code.md"
 
@@ -47,7 +47,7 @@ SCRIPT_SUFFIXES = {".py", ".ps1", ".sh"}
 # skills and belongs to none of them, so nothing it cites counts as a skill's unit carrying a check out
 TESTS_CODE = "tests"
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 LAYER = {"methodology": "specs/methodology/", "product": "specs/application/product/",
          "technical": "specs/application/technical/"}
 CITATION = modeling.CITATION  # the form written once, in constructs, which its construct checks read too
@@ -60,35 +60,35 @@ ORDINALS_RULE = "spec-style/ordinals-and-counts.md § Ordinals and Counts"
 NUMBERED_LEAD_IN = re.compile(r'^\*\*\d+[.)]\s')
 NUMBERED_ITEM = re.compile(r'^\s*\d+[.)]\s')
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 WORKING_FILE = re.compile(r'\.ai/(?:plans\b|follow-ups\.md|tmp\b)')
 WORKING_FILES_HOME = "specs/methodology/working-files/"
 
-# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
+# @canon-spec: specs/methodology/spec-placement/open-question.md § Open Question
 # the types whose records' Impacts each carry a reference to a section
 IMPACTS_CITED = ("specs/methodology/spec-placement/open-question.md § Open Question",)
 
 # The rule of fields: every key a form declares, and where that form places it.
 FIELDS = "modeling-constructs.md § Fields"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 NESTED = "modeling-constructs.md § Fields § A Nested Construct"
 
 # the rule of a Basic Table: its headers, its Reference Key and its rows
 TABLES = "modeling-constructs.md § Constructs § Basic Table"
 MAPPING = "sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard"
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 # the kinds of a departure's reason, in their order: the one copy, held to the mapping's Departs For row by
 # mapping_rule_findings
 DEPARTS_FOR = ("the standard's gap", "the canon's form", "no need yet")
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 # the environments document, one file or a folder named for it
 ENVIRONMENTS = "specs/application/technical/environments.md"
 ENVIRONMENTS_FOLDER = ENVIRONMENTS.removesuffix(".md") + "/"
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 # the closed set of an environment's kinds
 KINDS = ("local", "integration", "shared", "production")
 
@@ -137,7 +137,7 @@ CANDIDATE = [
 NUMBERED_COMMENT = re.compile(r'^\s*(?:#\s*)?\d+[.)]\s')
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_scripts(root):
     """-> each file of code kept under the tests' folder that is no fixture file, in its paths' order: the tests'
     code and what every test is handed, which the checks of the skills' code reach as they reach
@@ -152,13 +152,13 @@ def in_environments(r):
     return r == ENVIRONMENTS or r.startswith(ENVIRONMENTS_FOLDER)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def unnamed_record_sections(r, body):
     """The lineage of each section of file `r` holding a Records field whose title is the Plural Name of no type
     whose records may sit there."""
     live = source_text.strip_fences(body).split("\n")
     return {lineage for lineage, (h, end) in source_text.sections(body).items()
-            if not modeling.type_of(lineage.split(" § ")[-1], r) and any(_records_key(l) for l in live[h + 1:end])}
+            if not modeling.type_of(reading.leaf(lineage), r) and any(_records_key(l) for l in live[h + 1:end])}
 
 
 def _records_key(line):
@@ -166,7 +166,7 @@ def _records_key(line):
     return f is not None and f["key"] == "Records" and not f["indent"]
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 def record_findings(r, body, found):
     """Each record section in a file: its shape, its type's fields, and its placement, each nested record checked
     against the type its field cites; a fenced block whose info string is `markdown` is read as the Markdown it holds,
@@ -176,10 +176,10 @@ def record_findings(r, body, found):
         _record_findings(modeling.block_path(r, start), inner, found, r, start + 1)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference
-# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference
+# @canon-spec: specs/methodology/spec-placement/open-question.md § Open Question
 def _record_findings(host, body, found, r, offset):
     """The record sections of `body`, read by the path `host`, a fenced block's own among them, each finding reported
     in file `r` at the body's line plus `offset`."""
@@ -189,9 +189,9 @@ def _record_findings(host, body, found, r, offset):
     def at(i):
         return i + 1 + offset
     for lineage in unnamed_record_sections(host, body):
-        found.append((modeling.RECORD_FORM, r, at(source_text.sections(body)[lineage][0]), f"a record section titled with no declared type's Plural Name: {lineage.split(' § ')[-1]}"))
+        found.append((modeling.RECORD_FORM, r, at(source_text.sections(body)[lineage][0]), f"a record section titled with no declared type's Plural Name: {reading.leaf(lineage)}"))
     for lineage in source_text.sections(body):
-        title = lineage.split(" § ")[-1]
+        title = reading.leaf(lineage)
         spec = modeling.type_of(title, host)
         if not spec or spec["home"] == f"{host} § {lineage}":
             continue  # no type's, or its type's own definition, titled with its Plural Name and reported at the declaration
@@ -223,7 +223,7 @@ def _record_findings(host, body, found, r, offset):
                 found.append((spec["home"], r, at(i), f"the {k} field written at its default value, {v}"))
             if k in spec["section_values"] and v not in spec["section_values"][k]:
                 found.append((spec["home"], r, at(i), f"the {k} field holds a value its type does not allow: {v}"))
-        if spec["last_top_level"] and (" § " in lineage or end != len(lines)):
+        if spec["last_top_level"] and (reading.nested(lineage) or end != len(lines)):
             found.append((spec["home"], r, at(h), f"the {title} section is not its file's last top-level section"))
         records, problems = modeling.parse_records(body, lineage, spec["section_fields"])
         for rule, i, msg in problems:
@@ -231,11 +231,11 @@ def _record_findings(host, body, found, r, offset):
         _check_records(records, spec, host, r, at, found, f"the {title} section")
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference
-# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference
+# @canon-spec: specs/methodology/spec-placement/open-question.md § Open Question
 def _check_records(records, spec, host, r, at, found, collection):
     """Each record of one collection, a record section's own items or the records one field holds, against its type:
     its fields, their order, its required fields, its values, its identifying values and its unique fields, a construct
@@ -302,7 +302,7 @@ def _check_records(records, spec, host, r, at, found, collection):
             found.append((home, r, line, "a record's Impacts carries no reference to a section"))
 
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 def environment_findings(r, body, found, text_of=None):
     """Each environment's section opens with one Kind field from the closed set, on a line of its own, and holds no
     other; exactly one environment is local; and its tool and task tables carry the headers the rule sets.
@@ -321,15 +321,15 @@ def environment_findings(r, body, found, text_of=None):
         found.append((rule, r, 0, f"{local} environments are local, not exactly one"))
 
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 def _environments_in(r, body, found, rule):
     """One file's environments, checked -> how many are local: a file's top-level sections, or, in the document's one
     file where it has one top-level section, that section's children."""
     lines, stands, local, opening = body.split("\n"), reading.lines(body), 0, set()
     secs = sorted(source_text.sections(body).items(), key=lambda x: x[1][0])
-    depth = 1 if r == ENVIRONMENTS and sum(" § " not in lin for lin, _ in secs) == 1 else 0
+    depth = 1 if r == ENVIRONMENTS and sum(not reading.nested(lin) for lin, _ in secs) == 1 else 0
     for lineage, (h, end) in secs:
-        if lineage.count(" § ") != depth:
+        if reading.depth(lineage) != depth:
             continue
         j = next((j for j in range(h + 1, end) if lines[j].strip()), None)
         f = modeling.opens_key(lines[j]) if j is not None else None

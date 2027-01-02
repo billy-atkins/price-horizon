@@ -65,7 +65,7 @@ def verify(folder):
         raise RuntimeError("\n".join(errors))
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def update(uv):
     """Never change an environment in use. Simultaneous publishers cannot replace each other's work. Nothing is written
     until the uv named is found to be of the release required."""

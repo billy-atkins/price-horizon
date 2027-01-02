@@ -4,9 +4,51 @@ import design_evidence
 import constructs
 from . import _canon_tables as design_canon_tables
 import search
+import project_files
+import source_text
+import spec_format
+import format_forms
 import spec_text
 import collections
 import sys
+
+
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text
+def formatting_findings(root, changes):
+    """Check all current formatting in changed specs, including a defect inherited from the base."""
+    tree = project_files.scope_tree(root)
+    rule = "spec-style/formatting.md § Formatting"
+    for path in sorted(changes):
+        file = root / path
+        if source_text.CODE in tree.scopes_of(path) and file.is_file() and not file.is_symlink():
+            yield from app_spec_spacing(path, file)
+            continue
+        if (source_text.SPECS not in tree.scopes_of(path) or not file.is_file() or file.is_symlink()
+                or source_text.durable_kind(path) != source_text.OPERATIVE):
+            continue
+        seen = set()
+        for line, name, message in spec_format.findings(file.read_bytes(), path.lower().endswith(".md")):
+            # each place left is reported, and each rule a correction is due by once, at its first line
+            if name is None or name not in seen:
+                yield rule, path, line, message
+                seen.add(name)
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+def app_spec_spacing(path, file):
+    """Each app-spec annotation of a changed code file whose only fault is its spacing, with the line as the canon
+    spaces it, for the builder to write as the code is worked on. An annotation with any other fault is the code
+    checks' to report, and stops the work as the canon has it stop."""
+    try:
+        lines = file.read_bytes().decode("utf-8").replace("\r\n", "\n").split("\n")
+    except UnicodeDecodeError:
+        return
+    out = spec_format.Preview(b"")
+    spaced = list(lines)
+    format_forms.annotations(spaced, ("app",), out, path)
+    for line, _ in sorted(set(out.edits)):
+        yield ("sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code", path, line,
+               "an app-spec annotation out of the canon's spacing, a correction that does not stop the work: write " + spaced[line - 1].strip())
 
 
 def check_work(value):
@@ -18,7 +60,7 @@ def check_work(value):
     if design is None:
         return 2
     root = design_evidence.repo_root()
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, a finding is new where the copy's files do not give it
     earlier = design_evidence.before(root, design.resolve())
     now = design_evidence.checks_over(root, None)
@@ -76,6 +118,8 @@ def check_work(value):
         code_candidates = [tuple(c) for c in now["code_candidates"] if c[0] in changes or (c[0], c[2]) not in before_code]
         heading = "%d finding%s new against " + "%s, over %d changed file%s" % (
             earlier.name, len(changes), "" if len(changes) == 1 else "s")
+    if changes:
+        reported.extend(formatting_findings(root, changes))
     by_rule = {}
     for rule, path, line, msg in reported:
         by_rule.setdefault(rule, []).append((path, line, msg))

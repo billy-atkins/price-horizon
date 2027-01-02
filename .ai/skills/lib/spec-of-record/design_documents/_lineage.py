@@ -6,8 +6,8 @@ import record_types
 import collections
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def lineage_problems(design, text, plan=None):
     """-> each break of the lineage from research to the steps, read against the Read Assessments of the reports of the
     handed-off judgments the design's log names, but those read_entries leaves out. None where the frame holds no

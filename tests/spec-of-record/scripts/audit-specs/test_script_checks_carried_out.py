@@ -13,7 +13,7 @@ BAKERY = {"index-of-the-bakery-specs": "specs/index.md", "loaves-spec-of-a-scrip
 CODE = "bread-code-carrying-out-the-proving-check"
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("at", [".ai/skills/bake-bread/scripts/bake-bread.py", ".ai/skills/lib/spec-of-record/proving.py"],
@@ -25,7 +25,7 @@ def test_a_script_check_cited_where_it_is_carried_out_passes(fixtures, at):
     assert spec_checks.script_check_carried_out_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("placed", [

@@ -7,7 +7,7 @@ from audit_set import scope, spec_checks
 BAKERY = "docs/bakery.md"
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-blank-lines.md", "bakery-groups-apart")
@@ -16,7 +16,7 @@ def test_blank_lines_between_groups_alone_pass(fixtures):
     assert spec_checks.blank_line_findings(BAKERY, held.text_of[BAKERY], held) == []
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [

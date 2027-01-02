@@ -1,5 +1,6 @@
 """Verification for design documents."""
 
+import reading
 import design_evidence
 import constructs
 import record_types
@@ -18,7 +19,7 @@ def recorded_judgments(entry):
 JUDGMENT_KEY = re.compile(design_evidence.JUDGMENT + r"-[1-9][0-9]*")
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 def judgment_key_problems(keys):
     """Validate canonical positive judgment numbers without converting unbounded input to integers."""
     problems, seen, previous = [], set(), ""
@@ -33,7 +34,7 @@ def judgment_key_problems(keys):
     return problems
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 def round_judgments(design, entries, recorded=None):
     """Select once at settlement; on recheck resolve only the round's recorded keys. Keep the exact report
     bytes whose Settlements were read so the stamp and the log writer can use the same evidence."""
@@ -113,7 +114,7 @@ def traced_constructs(ctx, reads=None):
                 continue
             for place, name, _ in constructs_in(path, text_of[path]):
                 if design_evidence.place_key(place) not in seen and (lineage is None or place[1] == lineage
-                                                     or place[1].startswith(lineage + " § ")):
+                                                     or reading.beneath(place[1], lineage)):
                     seen.add(design_evidence.place_key(place))
                     out.append(([place], name, []))
     return out
@@ -174,7 +175,7 @@ def current_trace_requirements(rep, ctx):
     return required
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
 def recorded_trace_requirements(rep, ctx):
     """Read only the leading record in this report's own output, never a quoted command transcript."""
     lines = rep["lines"]
@@ -210,7 +211,7 @@ def recorded_trace_requirements(rep, ctx):
     return selected, errors[:1]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
 def trace_problems(rep, ctx):
     """-> [(rule, message)]: a construct a self-review's phase traces with no Trace, or a Trace leaving out a path."""
     out, rule = [], ctx["rule"]

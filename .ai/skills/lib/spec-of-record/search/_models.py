@@ -77,7 +77,7 @@ def markdown_headings(rows):
     total = len(rows) + 1
     out, seen = [("", 1, 0, 1, heads[0].line if heads else total, total)], {}
     for h in heads:
-        lineage = " § ".join(squeeze(title) for title in h.lineage)
+        lineage = reading.MARK.join(squeeze(title) for title in h.lineage)
         seen[lineage] = seen.get(lineage, 0) + 1
         out.append((lineage, seen[lineage], h.level, h.line, h.ends, h.subtree_ends))
     return out
@@ -95,7 +95,7 @@ def lines_naming(text, name):
     return sorted({reading.line_at(text, at).number for at, held in reading.spans(text) if held.strip() == name})
 
 
-# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+# @canon-spec: specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def markdown_citations(rows, headings):
     """-> [(line, host lineage, form, fenced, written, path, lineage, key)] for each reference a Markdown file holds, a
     code span in a Spec of Record address's form, one broken across lines among them, or an annotation's line in a
@@ -145,7 +145,7 @@ def markdown_citations(rows, headings):
                 for n, b in enumerate(found):
                     rest = squeeze(line[b.end():found[n + 1].start()] if n + 1 < len(found) else line[b.end():])
                     if rest and line[max(0, b.start() - 1):b.start()] != "`":
-                        out.append((i + 1, host(i + 1), "bare", 1, squeeze(b.group(1) + " § " + rest), b.group(1), rest, None))
+                        out.append((i + 1, host(i + 1), "bare", 1, squeeze(b.group(1) + reading.MARK + rest), b.group(1), rest, None))
     return sorted(set(out), key=lambda c: tuple("" if v is None else v for v in c))
 
 

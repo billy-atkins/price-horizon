@@ -6,8 +6,8 @@ import spec_text
 import sys
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def show_audit_choice(value, settled=()):
     """Show the audits on offer, the comparison bases and the sub-scope options for every specifications run.
     Given a selection, report any missing required sub-scopes and return 1 if any are missing."""

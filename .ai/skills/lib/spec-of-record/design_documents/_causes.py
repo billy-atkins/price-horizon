@@ -16,8 +16,8 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
 def cause_problems(rep, ctx, design, entries, named):
     """Check first and repeated verdicts against eligible earlier answers. For a comparison or direct loss,
     replay verifies each assignment against its protected source. Another replacement names the builder's choice, which
@@ -102,7 +102,7 @@ def cause_problems(rep, ctx, design, entries, named):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def union_coverage_problems(root, design, design_text, entries, ctx=None, among=None, approval=None, shown=None):
     """Hold every place the research was pointed at, and every place referring to a place to change when it was read, to
     a judgment. A match first appearing since is told in shown and owes none. Navigation contributes no proof."""
@@ -198,9 +198,9 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def citer_gaps(evidence, ctx, includes, shown=None):
     """Require coverage of each in-scope place that referred to a place to change when it was read, including a later
     correction's. A reference written since is told in shown."""
@@ -238,13 +238,13 @@ def citer_gaps(evidence, ctx, includes, shown=None):
                 continue
             yield "citer %s of %s needs coverage for %s" % (design_evidence.cite(place), design_evidence.cite(area), goal)
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 COVERING_KINDS = (("terms", "by terms"), (design_evidence.MEANING, "by meaning"))
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def stands(area, ctx):
     """Whether a place's text stands, whether or not a Spec of Record address can name it."""
     text = design_evidence.text_at(ctx["root"], area[0], ctx.get("kept_paths", ()))

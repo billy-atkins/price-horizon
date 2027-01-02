@@ -11,7 +11,7 @@ def load():
     return follow_up_items.PATH.read_bytes() if follow_up_items.PATH.exists() else None
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @contextmanager
 def exclusive_write(expected):
     follow_up_items.PATH.parent.mkdir(exist_ok=True)
@@ -28,7 +28,7 @@ def exclusive_write(expected):
         lock.unlink()
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 def save(data, expected):
     with tempfile.NamedTemporaryFile(dir=follow_up_items.PATH.parent, delete=False) as stream:
         temp = Path(stream.name)

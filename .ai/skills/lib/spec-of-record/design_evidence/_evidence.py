@@ -14,13 +14,13 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def evidence_revision(root):
     """Identify the files under review, including the fixture files an audit can select."""
     return revision_digest(root, design_earlier.revision_paths(root))
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def snapshot_revision(folder):
     """-> the Revision taken over a folder of kept files, which shows whether a copy still holds what was kept."""
     return revision_digest(folder, sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*")
@@ -57,8 +57,8 @@ def revision_digest(root, paths):
         raise OSError("cannot read the required revision files:\n" + "\n".join(failures))
     return digest.hexdigest()
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
-# @canon-spec specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+# @canon-spec: specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks
 # the column of the reading audits' table naming the scopes each reads
 READS = "Reads"
 
@@ -80,7 +80,7 @@ def covered_scopes(tree, scope):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
 def prescribed_readings(root, scope, require_catalog=False):
     """The methodology supplies the applicable check names independently of a reader's results: each reading audit
     whose Reads names a scope the run or the selection covers, the code's where it covers code."""
@@ -134,7 +134,7 @@ def resting_on_nothing(text):
     return out
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def scoped_evidence_sources(root, scope, citation_sources=None):
     """The routed file universe and caller comparisons, from the project search over the audited tree."""
     import search
@@ -152,7 +152,7 @@ def scoped_evidence_sources(root, scope, citation_sources=None):
         return files, edges
     applied = not scope.intersection(leaves)
     earlier = design_earlier.before(root) if applied else None
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # `earlier` is the copy where the project has no last commit, and the changed lines are the same either way
     diff = design_historical_checks.work_changes(root, earlier)[0] if earlier else {}
     touched = {}
@@ -183,7 +183,7 @@ def scoped_evidence_sources(root, scope, citation_sources=None):
         target = reading.code_span(match["target"]) if match and match["target"] else None
         if not target:
             raise ValueError("unreadable reference search result: " + str(place))
-        host = match["cited"].split(" § ")[0].split(" [")[0]
+        host = reading.file_of(match["cited"])
         if citation_sources is not None and not citation_sources.includes("Whether the home holds the fact", host):
             continue
         line = int(match["line"] or match["first"])
@@ -197,7 +197,7 @@ def scoped_evidence_sources(root, scope, citation_sources=None):
             continue
         if host == instructions and line not in added:
             continue
-        if destination == instructions and (spec_text.ADDED_SECTION not in title.split(" § ") if title else not added):
+        if destination == instructions and (spec_text.ADDED_SECTION not in reading.titles(title) if title else not added):
             continue
         host_due = host in files and (host not in diff or line in diff[host])
         target_due = destination in files and (destination not in touched or not title
@@ -214,8 +214,8 @@ def unique_evidence_fields(pairs):
     return fields
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def instructions_reached(root, items):
     """-> the units and pairs a check reads, the project's root instructions giving way to each unit of the part Spec of
     Record adds to them, and a passage of theirs kept only where it stands in that part."""
@@ -235,9 +235,9 @@ def instructions_reached(root, items):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def independent_readings(root, scope, owed=None, *, selection=None, previous=None):
     """Scope membership and reference comparisons never come from a submitted report. With `owed` given, for an
     applied self-review or a pass, every reading owes of its audit's obligations those owed_obligations keeps for
@@ -253,7 +253,7 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
     import search
     tree = spec_text.scope_tree(root)
     full_run = bool(set(scope).intersection(tree.leaves()))
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
     shared_code = library_inputs.SHARED_CODE
     of_skills = tuple(".ai/skills/%s/" % name for name in spec_text.skill_dirs(root) if name != library_inputs.DIRECTORY)
     is_text = lambda p: p.endswith(".md") and not p.startswith(spec_text.TESTS + "/")
@@ -283,7 +283,7 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
             obligations[method] |= outside if spec_text.OTHER in scope else outside & files
         elif method == "Where a rule lives":
             earlier = None if full_run else design_earlier.before(root)
-            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+            # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
             # `earlier` is the copy where the project has no last commit, and the changed lines are the same either way
             changed = design_historical_checks.work_changes(root, earlier)[0] if earlier else None
             obligations[method] = search.rule_comparison_units(
@@ -329,7 +329,7 @@ def independent_readings(root, scope, owed=None, *, selection=None, previous=Non
     prior = {design_text_units.unit_file(unit): digest is not None for unit, digest in (previous or {}).items()}
     placed = {p for p in scope if p in prior and prior[p] != (root / p).is_file()}
     unseen = set(scope) - prior.keys()
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, the copy says whether a file is new
     earlier = design_earlier.before(root) if unseen else None
     if earlier:

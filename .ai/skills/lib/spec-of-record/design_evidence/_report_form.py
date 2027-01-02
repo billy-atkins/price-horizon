@@ -27,9 +27,9 @@ import layout
 import re
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 def form_problems(rep, ctx, types, parts):
     """Return form errors for the report at this stage. The context supplies the reviewer flag,
     taken-up line numbers and historical form."""
@@ -260,16 +260,18 @@ def form_problems(rep, ctx, types, parts):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
 def layout_problems(rep, root, taken_up=frozenset()):
     """-> [(rule, message)]: the report laid out otherwise than the canon's rules of a block of fields and of blank
     lines have a block of fields laid out, each line taken_up gives passed over."""
-    found = record_types.block_findings(rep["text"]) + layout.findings(rep["text"], layout.rules()[0])
-    return [(design_report_fields.FIELDS_RULE if "Fields" in rule else design_report_fields.BLANK_LINES_RULE, "line %d: %s" % (line, msg)) for rule, line, msg in found
+    table, unread = layout.rules()
+    found = record_types.block_findings(rep["text"]) + layout.findings(rep["text"], table)
+    # a table of blank lines that cannot be read is reported by its rule, never passed as a report with no fault
+    return [(design_report_fields.BLANK_LINES_RULE, msg) for _, _, _, msg in unread] + [(design_report_fields.FIELDS_RULE if "Fields" in rule else design_report_fields.BLANK_LINES_RULE, "line %d: %s" % (line, msg)) for rule, line, msg in found
             if line - 1 not in taken_up]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
 def settled_problems(rep, ctx):
     """-> [(rule, message)]: a Finding settled by no Settlement, or by more than one."""
     times = collections.Counter(k for s in rep["settlements"] for k in design_judgments.settled_findings(s))
@@ -277,9 +279,9 @@ def settled_problems(rep, ctx):
            for f in rep["records"]["Findings"] if times[f.get("Finding", "")] != 1]
     return out
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
 RUN_OBSERVATIONS = "Review Observations"
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
 AUDIT_FINDING = "Audit Finding"
 AUDIT_FINDINGS = "Audit Findings"  # standing reports from before source references
 
@@ -289,8 +291,8 @@ JUDGED_FINDING = re.compile(r"^- \*\*(.+?)\.\*\* ", re.M)
 SCRIPT_FINDING = re.compile(r"^- (`[^`]+` (?:\[[^\]]*\]|[^\[\n])*?): ", re.M)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 def triage_read(rep):
     """Identify exactly one audit report across all current and historical report directories."""
     names = "|".join(re.escape(name) for name in sorted({*design_forms.AUDIT_SKILLS.values(), *design_forms.HISTORICAL_TRIAGES}))
@@ -306,8 +308,8 @@ def triage_read(rep):
     return runs[0]
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def triaged_report(root, rep, run):
     path = triage_read(rep)
     if run.path and path != run.path:
@@ -316,7 +318,7 @@ def triaged_report(root, rep, run):
     return design_plan.audit_destination(root, skill, path)
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 def audit_finding_problems(rep, audit, run, text, earlier=False):
     """Compare occurrences against the completed report, including its version in each reference."""
     if earlier:
@@ -352,7 +354,7 @@ def audit_finding_problems(rep, audit, run, text, earlier=False):
     return out + [f"missing Audit Finding of {run}: {ref}" for ref, key in expected.items() if key is None]
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 def legacy_finding_problems(rep, audit, run, text):
     """Identify missing and unknown names in a standing triage written before source references."""
     bare = lambda name: " ".join(name.replace("`", "").split())

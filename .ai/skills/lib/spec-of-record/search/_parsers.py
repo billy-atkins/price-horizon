@@ -4,7 +4,7 @@ import languages
 from . import _models as search_models
 from . import _references as search_references
 import functools
-import io
+import reading
 import tokenize
 
 
@@ -12,8 +12,8 @@ def python_comment_lines(text):
     """-> the set of lines holding only a comment, read by Python's own tokenizer, so a string is never one."""
     out = set()
     try:
-        for tok in tokenize.generate_tokens(io.StringIO(text).readline):
-            if tok.type == tokenize.COMMENT and not tok.line[:tok.start[1]].strip():
+        for tok in reading.python_comments(text):
+            if not tok.line[:tok.start[1]].strip():
                 out.add(tok.start[0])
     except (tokenize.TokenError, IndentationError, SyntaxError):
         return None

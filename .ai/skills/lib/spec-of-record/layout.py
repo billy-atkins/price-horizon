@@ -8,14 +8,16 @@ Markdown style has it, one code block toward what stands outside it and a file o
 import modeling
 import source_text
 import reading
+import format_directives
+import follow_up_items
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 RULE = "spec-style/markdown.md § Blank Lines"
 HOME = "specs/methodology/spec-style/markdown.md"
 SECTION = "Blank Lines"
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 # the elements a line opens or continues, a copy of the Input Values the table gives, compared with them in rules()
 FRONT_MATTER = "front matter"
 HEADING = "a heading"
@@ -54,7 +56,9 @@ def elements(text):
     kinds = {reading.FRONT_MATTER: FRONT_MATTER, reading.HEADING: HEADING, reading.TABLE: TABLE, reading.FENCED: CODE_BLOCK,
              reading.INDENTED: CODE_BLOCK, reading.THEMATIC_BREAK: THEMATIC_BREAK}
     out, prev = [], None  # prev: the line above's reading, where running text may continue it
-    for ln in reading.lines(text.replace("\r\n", "\n")):
+    text = text.replace("\r\n", "\n")
+    literal = reading.span_continuations(text)
+    for ln in reading.lines(text):
         if ln.kind == reading.BLANK:
             out.append(None)
             prev = None
@@ -63,7 +67,7 @@ def elements(text):
             out.append(Line(kinds[ln.kind], ln.opens, ln.indent, ln.holder, fenced=ln.fenced))
             prev = None
             continue
-        f = modeling.FIELD.match(ln.text.expandtabs(4))
+        f = None if ln.number - 1 in literal else modeling.FIELD.match(ln.text.expandtabs(4))
         if ln.kind == reading.LIST_ITEM:
             out.append(Line(RECORD if f and f["marker"] else LIST_ITEM, True, ln.indent, ln.holder))
         elif f and not f["marker"]:
@@ -91,7 +95,7 @@ def markdown_blocks(text):
 _RULES = {}
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 def rules(text=None):
     """-> (the rows of the canon's Decision Table of blank lines, each {column: cell}, its conditions, its outcome
     column and its fields' values, or None, and the problems with reading it), read from the canon beside the script's
@@ -140,7 +144,7 @@ def rules(text=None):
     _RULES[root] = (table, problems)
     return _RULES[root]
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 # the table's conditions, a copy of the names it gives, each one findings() works out, compared with them in rules()
 ABOVE = "The element above"
 BELOW = "The element below"
@@ -149,7 +153,7 @@ NESTED = "Nested beneath the field above?"
 CONDITIONS = (ABOVE, BELOW, ENDS, NESTED)
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 def decide(table, given):
     """Use modeling.evaluate to decide whether the canon's table calls for a blank line between two elements.
     If no row or more than one row matches, findings() reports modeling.Undecided or modeling.Overlapping
@@ -163,14 +167,18 @@ def _key_indent(el):
     return el.holder if el.kind == RECORD else el.indent
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
-def findings(text, table, offset=0):
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
+def findings(text, table, offset=0, *, corrections=None, inherited=()):
     """-> [(rule, 1-based line, message)]: each blank line missing where the table gives true, and each standing where
     it gives false, between one element and the next; a fenced `markdown` block's Markdown read as a file of its own."""
     out = []
     if table is None:
         return out
     els = elements(text)
+    bodies = set(follow_up_items.body_starts(text))
+    mask, errors = (format_directives.exclusions(text, inherited)
+                    if inherited or format_directives.mentions(text) else (None, []))
+    out.extend((RULE, offset + line, message) for line, message in errors)
     prev, blank, opened = None, None, None  # opened: the line opening the element above, a field's key line among them
     for i, el in enumerate(els):
         if el is None:
@@ -191,13 +199,21 @@ def findings(text, table, offset=0):
             except modeling.Overlapping:
                 out.append((RULE, i + 1 + offset, f"a case two rows of the table of blank lines decide: {above.kind} above {el.kind}"))
                 want = None
+            if i in bodies:
+                want = True
+            if mask and "blank-lines" in mask[i]:
+                want = None
             if want is True and blank is None:
+                if corrections is not None:
+                    corrections.append((i, i))
                 out.append((RULE, i + 1 + offset, f"a blank line missing between {above.kind} and {el.kind}"))
             elif want is False and blank is not None:
+                if corrections is not None:
+                    corrections.append((blank, i))
                 out.append((RULE, blank + 1 + offset, f"a blank line between {above.kind} and {el.kind}, where none falls"))
         if el.opens:
             opened = i
         prev, blank = i, None
     for start, _, inner in markdown_blocks(text):
-        out += findings(inner, table, offset + start + 1)
+        out += findings(inner, table, offset + start + 1, inherited=mask[start] if mask else ())
     return out

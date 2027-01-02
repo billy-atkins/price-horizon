@@ -1,5 +1,6 @@
 """Review evidence for design documents."""
 
+import reading
 from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
 from . import _proposal_decisions as design_proposal_decisions
@@ -14,37 +15,31 @@ import hashlib
 import json
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-def cited_names(text, section):
-    """Return the record names in full citations to the requested section."""
-    return [c.part[0][1].strip() for c in reading.citations(text)
-            if c.lineage == (section,) and len(c.part) == 1 and c.part[0][0] == ("Name",)]
-
-
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def steer_cited(text):
-    return cited_names(text, "Steering Decisions")
+    return reading.cited_names(text, "Steering Decisions")
 
 
 STEER_CITED = steer_cited
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 HISTORY = "history-started"
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 ACTIVITY = "Activity"
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 VALIDATIONS = ("validation-passed", "validation-failed", "validation-interrupted")
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 AUTHORIZED = {"direct-edit": "change-authorized", "branch-created": "branch-authorized",
               "commit-failed": "commit-authorized", "committed": "commit-authorized",
               "design-spawned": "handoff-chosen", "follow-up-logged": "handoff-chosen",
               "handoff-updated": "handoff-chosen", "feedback-resolved": "feedback-received",
               "review-stopped": "review-started", "step-back-choice": "step-back"}
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 APPLY_ACTIVITY = {"required-work", "result-reviewed", "feedback-received", "commit-authorized", "change-authorized",
                   "review-requested", "applied-without-commit"}
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def activity_data(fields):
     """-> an entry's Activity, {} where it holds none or one out of its form: a `subject`, and a `value` of one
     string or a list of them where its kind gives it one."""
@@ -83,7 +78,7 @@ def activity_progress(entries, changes):
             drafted = True
     return agreed, drafted
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 BASIS = "Review Basis"
 
 
@@ -108,8 +103,8 @@ def review_text(text, stage=None):
     return text
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def review_basis(text, stage):
     parts = design_proposal_decisions.proposal_sections(text, include_frame=True)
     digest = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
@@ -120,14 +115,14 @@ def review_basis(text, stage):
     return stage + ":" + digest
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def withdraws_reading(kind, fields):
     """Both validation and launch lose their reading when this revision changes."""
     return kind in ("frame-invalidated", "plan-change") or bool(fields.get("Diagnosis"))
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Independent Review § A Settled Round
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Independent Review § A Settled Round
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def review_evidence(design, entries, changes):
     """Replay each launch against its own reading. A late settlement cannot revive superseded work."""
     from . import _drafts as design_drafts

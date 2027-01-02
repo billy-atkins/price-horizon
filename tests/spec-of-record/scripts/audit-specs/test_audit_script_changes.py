@@ -152,7 +152,7 @@ def test_a_reader_sees_an_addition_without_the_removed_body(work, fixtures):
                for line in (root / share["share"]).read_text(encoding="utf-8").splitlines())
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*CLOCK_CHANGE_READS, "tide-clock-change-rule")
@@ -204,7 +204,7 @@ def test_a_line_of_code_citing_a_section_is_read_as_the_unit_its_annotation_cove
     assert texts.annotated("%s:%d" % (CLOCK_CODE, line)) == "%s:%s" % (CLOCK_CODE, span)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes("--pack-shares")
 @pytest.mark.reports("kept-answer-good-only-on-its-text")
@@ -366,7 +366,7 @@ def test_a_parameter_shadowing_an_import_can_call_a_changed_method(work, fixture
     assert (5, changed["hour"]) in list(references)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads(*READS)

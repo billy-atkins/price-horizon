@@ -4,7 +4,7 @@ import re
 import reading
 
 SPAN = re.compile(reading.SPAN.pattern)  # a code span, the one reading's form, read here within one line
-LINKED = re.compile(r"\[(?P<span>(?P<d>`+)[^\n]+?(?P=d))\]\((?P<target>[/#][^)\s]*)\)")
+LINKED = re.compile(r"\[(?P<span>" + reading.span_pattern("d", "held") + r")\]\((?P<target>[/#][^)\s]*)\)")
 
 
 def live_lines(text):

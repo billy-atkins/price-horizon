@@ -10,7 +10,7 @@ import layout
 import reading
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def projected_definitions(home):
     """Read complete tables after standing the step, including individual row changes."""
     lines = spec_text.strip_fences(home).split("\n")
@@ -28,7 +28,7 @@ def projected_definitions(home):
     return drafted
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def draft_place_problems(step, what, drafts, source, root):
     """-> {id(draft): problem} for each Draft of a step whose Place lies within no place its step's What names: within
     one is that place or a section beneath it, or, under a directory the What names, a file not yet standing at that
@@ -37,7 +37,7 @@ def draft_place_problems(step, what, drafts, source, root):
     named, dirs = design_what_paths.named_places(what, root), [d for d in design_what_paths.what_paths(what, root) if d.endswith("/")]
 
     def within(path, lineage, selector):
-        if any(p.lstrip("/") == path and (lin is None or lineage == lin or (lineage or "").startswith(lin + " § "))
+        if any(p.lstrip("/") == path and (lin is None or lineage == lin or reading.beneath(lineage or "", lin))
                and (not key or (lin == lineage and key == selector)) for p, lin, key in named):
             return True
         return not (source / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
@@ -59,13 +59,13 @@ def snippet_lines(text):
     return lines[lead:end], lead
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def own_text_alone(lines):
     """Whether a Snippet standing for a section holds its own text alone: one heading, its first line, and no other."""
     return [h.line for h in reading.headings("\n".join(lines))] == [1]
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
 def keyed_edit(files, draft, bounds, tables):
     """Locate one source interval and verify the complete replacement against the declared key."""
     path, section = draft["path"], draft["lineage"]
@@ -82,7 +82,7 @@ def keyed_edit(files, draft, bounds, tables):
     supplied, _ = snippet_lines(draft["text"] or "")
     snippet = "absent" if draft["text"] is None else "invalid"
     markdown_item = supplied and draft.get("info", layout.MARKDOWN_INFO) == layout.MARKDOWN_INFO
-    pairs = draft["selector"].split("; ")
+    pairs = reading.pairs(draft["selector"])
     if (len(pairs) != len(citation.part)
             or any(not record_types.KEY_VALUE.fullmatch(pair) or ";" in pair for pair in pairs)
             or any(not value for value in wanted)):
@@ -92,7 +92,7 @@ def keyed_edit(files, draft, bounds, tables):
         prefix = table["name"] + "." if table["name"] else ""
         if [prefix + column for column in table["key"]] == columns:
             table_matches.append(table)
-    record_type = record_types.type_of(section.split(" § ")[-1], path)
+    record_type = record_types.type_of(reading.leaf(section), path)
     is_record = bool(record_type and record_type["identifying"] == columns)
     if len(table_matches) + int(is_record) != 1:
         raise ValueError("its key must identify one record section or keyed Basic Table")
@@ -156,7 +156,7 @@ def keyed_edit(files, draft, bounds, tables):
     raise ValueError(f"unsupported Keyed Item Operations result: {result}")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
 def require_fixture_file(body):
     """Reject edits through a malformed container or to an incomplete result."""
     records, errors = spec_text.fixtures_of(body)
@@ -165,7 +165,7 @@ def require_fixture_file(body):
         raise ValueError("line %d: %s" % (line, reason))
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def stand_whole_places(files, drafts):
     """-> (files with a step's Drafts of text standing in them, {id(draft): (path, first, last, lead) 0-based in those
     files, or a reason it stands nowhere}): each Draft's place found in `files`, the files as the earlier steps' Drafts
@@ -197,12 +197,12 @@ def stand_whole_places(files, drafts):
         path, lineage = draft["path"], draft["lineage"]
         if not lineage or not draft.get("context"):
             continue
-        titles = lineage.split(" § ")[:-1]
-        if (path, " § ".join(titles) or None) not in draft["context"]:
+        titles = reading.titles(lineage)[:-1]
+        if (path, reading.MARK.join(titles) or None) not in draft["context"]:
             continue
         files.setdefault(path, "")
         for depth, title in enumerate(titles, 1):
-            parent = " § ".join(titles[:depth])
+            parent = reading.MARK.join(titles[:depth])
             key = path, parent
             if parent not in secs.get(path, {}) and key not in placed:
                 headings[key] = {"path": path, "lineage": parent, "text": "#" * (depth + 1) + " " + title}
@@ -216,7 +216,7 @@ def stand_whole_places(files, drafts):
         else:
             lines, lead = snippet_lines(d["text"])
         held = secs.get(d["path"], {})
-        parent = d["lineage"].rsplit(" § ", 1)[0] if " § " in d["lineage"] else None
+        parent = reading.parted_last(d["lineage"])[0] if reading.nested(d["lineage"]) else None
         new_parent = parent is not None and parent not in held and (d["path"], parent) in placed
         stands = new_parent or (d["path"] in files and (parent is None or parent in held))
         own = own_text_alone(lines)
@@ -237,7 +237,7 @@ def stand_whole_places(files, drafts):
         body = files[d["path"]].split("\n")
         at = len(body) - (1 if body and body[-1] == "" else 0)
         if parent is not None:
-            at = max(e for lin, (_, e) in held.items() if lin == parent or lin.startswith(parent + " § "))
+            at = max(e for lin, (_, e) in held.items() if lin == parent or reading.beneath(lin, parent))
         edits.setdefault(d["path"], []).append((at, at, 0, d, lines, lead))
 
     def descend(path, d, lines, lead, out):
@@ -249,7 +249,7 @@ def stand_whole_places(files, drafts):
         body = files[path].split("\n")
         out = []
         pos = 0
-        for start, end, kind, d, lines, lead in sorted(eds, key=lambda e: (e[0], e[2], -e[3]["lineage"].count(" § "))):
+        for start, end, kind, d, lines, lead in sorted(eds, key=lambda e: (e[0], e[2], -reading.depth(e[3]["lineage"]))):
             out += body[pos:start]
             run = []
             descend(path, d, lines, lead, run)
@@ -275,7 +275,7 @@ def held_text(path, files):
     return files[path] if path in files else spec_text.canon_texts().get(path)
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 @functools.lru_cache(maxsize=None)  # one entry to each table the script runs, each read from the canon beside it
 def draft_decision_table(title, home="specs/methodology/working-files/design-plan-step.md", level=5):
     text = spec_text.canon_texts()[home]

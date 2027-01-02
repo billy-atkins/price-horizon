@@ -1,42 +1,18 @@
 """Publish a complete revision only against its original bytes."""
 
 from contextlib import contextmanager
-from difflib import SequenceMatcher
 import os
 from pathlib import Path
 import tempfile
 
 import design_evidence
+import format_directives
 
 
+# @canon-spec: specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text
 def original_lines(raw, new):
-    """Retain the terminators of unchanged lines and of corresponding replacement lines."""
-    old = raw.splitlines(keepends=True)
-    clean = [line.removesuffix("\n").removesuffix("\r") for line in old]
-    endings = [line[len(value):] for line, value in zip(old, clean)]
-    default = next((ending for ending in endings if ending), "\n")
-    fresh = new.replace("\r\n", "\n").split("\n")
-    final = fresh[-1] == ""
-    if final:
-        fresh.pop()
-    output = []
-    left = 0
-    while left < min(len(clean), len(fresh)) and clean[left] == fresh[left]:
-        left += 1
-    right = 0
-    while right < min(len(clean), len(fresh)) - left and clean[-1 - right] == fresh[-1 - right]:
-        right += 1
-    end, after = len(clean) - right, len(fresh) - right
-    groups = [(0, left, 0, left)]
-    groups.extend((i + left, j + left, a + left, b + left) for _, i, j, a, b in
-                  SequenceMatcher(None, clean[left:end], fresh[left:after], autojunk=False).get_opcodes())
-    groups.append((end, len(clean), after, len(fresh)))
-    for i, j, a, b in groups:
-        for n in range(a, b):
-            at = i + n - a
-            ending = endings[at] if at < j else default
-            output.append(fresh[n] + ((ending or default) if final or n + 1 < len(fresh) else ""))
-    return "".join(output).encode("utf-8")
+    """Encode a revision as the formatting rule delivers script-written text: LF, a protected ending kept."""
+    return format_directives.revision(raw, new)
 
 
 def unchanged(path, expected):

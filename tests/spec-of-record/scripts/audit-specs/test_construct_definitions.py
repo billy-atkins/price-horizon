@@ -46,7 +46,7 @@ def instance_findings(fixtures, key, path):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-defining-and-construct")
@@ -54,7 +54,7 @@ def test_a_definitions_fields_and_its_modifier_in_step_with_the_copy_pass(fixtur
     assert held_to_home(fixtures, "garden-forms-defining-and-construct", DEFINING) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [
@@ -68,7 +68,7 @@ def test_a_definitions_fields_or_its_modifier_out_of_step_with_the_copy_is_repor
     assert held_to_home(fixtures, key, DEFINING) == [(line, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-defining-and-construct")
@@ -76,7 +76,7 @@ def test_a_table_of_fields_columns_and_values_cells_in_their_forms_pass(fixtures
     assert held_to_home(fixtures, "garden-forms-defining-and-construct", CONSTRUCT) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [
@@ -91,7 +91,7 @@ def test_a_table_of_fields_columns_or_a_values_cell_out_of_its_form_is_reported(
     assert held_to_home(fixtures, key, CONSTRUCT) == [(line, message)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-declared-construct")
@@ -99,7 +99,7 @@ def test_declared_constructs_members_in_step_with_the_copy_pass(fixtures):
     assert held_to_home(fixtures, "garden-forms-declared-construct", DECLARED) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-declared-construct-extends-required")
@@ -108,7 +108,7 @@ def test_declared_constructs_members_out_of_step_with_the_copy_are_reported(fixt
         (14, "the fields table's row ('Extends', 'true', '', 'text') differs from the script's copy ('Extends', 'false', 'none', 'text')")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-declared-construct")
@@ -116,7 +116,7 @@ def test_an_interfaces_members_specified_as_the_copy_gives_pass(fixtures):
     assert held_to_home(fixtures, "garden-forms-declared-construct", MEMBERS) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-declared-construct-extends-by-definition")
@@ -126,7 +126,7 @@ def test_an_interfaces_member_specified_otherwise_than_the_copy_is_reported(fixt
              "the script's copy ('Instance', 'Instance')")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-ordered-construct")
@@ -134,7 +134,7 @@ def test_ordered_constructs_members_in_step_with_the_copy_pass(fixtures):
     assert held_to_home(fixtures, "garden-forms-ordered-construct", ORDERED) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-ordered-construct-order-optional")
@@ -144,7 +144,7 @@ def test_ordered_constructs_members_out_of_step_with_the_copy_are_reported(fixtu
              "('Order', 'where the construct leaves open the order it takes its inputs or gives its results in', '', 'text')")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-configured-construct")
@@ -152,7 +152,7 @@ def test_configured_constructs_members_in_step_with_the_copy_pass(fixtures):
     assert held_to_home(fixtures, "garden-forms-configured-construct", CONFIGURED) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-configured-construct-held-in-required")
@@ -161,7 +161,7 @@ def test_configured_constructs_members_out_of_step_with_the_copy_are_reported(fi
         (13, "the fields table's row ('Held In', 'true', '', 'text') differs from the script's copy ('Held In', 'false', 'none', 'text')")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-decision-table-fields")
@@ -169,7 +169,7 @@ def test_a_decision_tables_fields_in_step_with_the_copy_pass(fixtures):
     assert held_to_home(fixtures, "garden-forms-decision-table-fields", DECISION) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-decision-table-hit-policy-first")
@@ -179,7 +179,7 @@ def test_a_decision_tables_fields_out_of_step_with_the_copy_are_reported(fixture
              "('Hit Policy', 'false', 'Unique', '`§ Constructs § Decision Table`')")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-tabular-columns")
@@ -187,7 +187,7 @@ def test_each_tabular_constructs_columns_in_step_with_the_copy_pass(fixtures):
     assert held_to_home(fixtures, "garden-forms-tabular-columns", TABULAR) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-tabular-columns-decision-table-unnamed")
@@ -196,7 +196,7 @@ def test_a_tabular_constructs_columns_out_of_step_with_the_copy_are_reported(fix
         (86, "a Decision Table Column | Holds table giving [], where the script's copy gives ['Name']")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-tabular-columns-why-named-note")
@@ -205,10 +205,10 @@ def test_a_tabular_constructs_why_column_out_of_step_with_the_copy_is_reported(f
         (15, "a Tabular Construct Column | Holds table giving ['Note'], where the script's copy gives ['Why']")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-bed-watering-why-after-its-fields")
@@ -216,7 +216,7 @@ def test_a_why_after_a_constructs_other_fields_and_a_why_annotation_closing_its_
     assert instance_findings(fixtures, "garden-bed-watering-why-after-its-fields", BEDS) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-bed-watering-why-before-its-fields")
@@ -225,7 +225,7 @@ def test_a_why_before_a_constructs_other_fields_is_reported_for_its_order(fixtur
         (DECLARING, 7, "a Decision Table gives its fields out of order: the construct gives them as Conditions, Annotations, Why")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-bed-watering-why-annotation-before-another")
@@ -234,9 +234,9 @@ def test_a_decision_tables_why_annotation_before_another_is_reported(fixtures):
         (TABULAR, 11, "a Decision Table's Why annotation that does not close its table")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes("--check-scope", "specs/methodology/" + TABULAR)
 @pytest.mark.parametrize("key, path", [
@@ -251,7 +251,7 @@ def test_a_why_column_closing_a_constraints_or_a_transitions_table_a_cell_blank_
     assert instance_findings(fixtures, key, path) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "allotment-rules-with-a-why-column-and-an-unfinished-rule")
@@ -262,9 +262,9 @@ def test_a_constraint_closing_with_a_why_column_has_its_rules_read(fixtures):
         (CONSTRAINT, 30, "an Applies To that is neither `always` nor `after` or `before` a reference: weekly")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("key, path, finding", [
     pytest.param(key, path, finding, marks=[pytest.mark.reports("--check-scope", "specs/methodology/" + finding[0]),
@@ -279,8 +279,8 @@ def test_a_why_column_out_of_its_place_is_reported(fixtures, key, path, finding)
     assert instance_findings(fixtures, key, path) == [finding]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "bed-waterings-held-with-a-why")
@@ -288,7 +288,7 @@ def test_a_configured_decision_tables_why_annotation_its_data_holds_passes(fixtu
     assert instance_findings(fixtures, "bed-waterings-held-with-a-why", WATERING) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "visiting-boats-table-with-a-why")
@@ -297,7 +297,7 @@ def test_a_basic_table_whose_why_closes_its_opening_fields_passes(fixtures):
     assert spec_checks.table_findings(BOATS, held.text_of[BOATS], held) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "visiting-boats-table-with-a-why-naming-curlew-twice")
@@ -307,7 +307,7 @@ def test_a_basic_table_whose_why_closes_its_opening_fields_keeps_its_key_checked
         (BASIC, 12, "two rows sharing their key: ('Curlew',)")]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "harborml-mapping-with-a-why")
@@ -317,7 +317,7 @@ def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_mapping_check(f
     assert spec_checks.mapping_table_findings(TIDE_RECORDS, held.text_of[TIDE_RECORDS], held) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "harborml-mapping-with-a-why")
@@ -327,8 +327,8 @@ def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_table_check(fix
     assert spec_checks.table_findings(TIDE_RECORDS, held.text_of[TIDE_RECORDS], held) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes("--check-scope")
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-a-table-extending-a-form")
@@ -338,7 +338,7 @@ def test_a_definition_of_a_known_modifier_extending_one_before_it_passes(fixture
     assert held_to_home(fixtures, "garden-forms-a-table-extending-a-form", rule) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-a-table-extending-nothing")
@@ -347,7 +347,7 @@ def test_a_definition_extending_nothing_is_reported(fixtures):
         (11, "a definition but Construct and an interface extending none: Tabular Construct")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-a-table-of-another-modifier")
@@ -356,8 +356,8 @@ def test_a_modifier_that_is_neither_abstract_nor_interface_is_reported(fixtures)
         (11, "a Modifier neither Abstract nor Interface: Partial")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "watering-rules-under-a-cited-definition")
@@ -365,7 +365,7 @@ def test_a_construct_field_citing_a_definition_an_instance_may_declare_passes(fi
     assert instance_findings(fixtures, "watering-rules-under-a-cited-definition", CANON_WATERING) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "watering-rules-under-a-bare-construct-name")
@@ -374,7 +374,7 @@ def test_a_canon_construct_field_giving_a_bare_name_is_reported(fixtures):
         (REFERENCES, 7, "a Construct field that is no citation of its construct's definition, locally qualified: Constraint")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "watering-rules-under-an-abstract-definition")
@@ -383,7 +383,7 @@ def test_a_construct_field_citing_an_abstract_definition_is_reported(fixtures):
         (MODIFIERS, 7, "a Construct field naming an abstract definition, which no instance declares: Tabular Construct")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-an-interface-repeating-a-member")

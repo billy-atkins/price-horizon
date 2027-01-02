@@ -10,7 +10,7 @@ import sys
 import time
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Serving Process
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Serving Process
 PROCESS = ".ai/tmp/" + search_identity.SKILL + "-process"   # the serving process's own folder among the working files, apart from SCRATCH
 
 # the files of PROCESS: the serving lock, the address with the key and the process it is reached at, and why the last

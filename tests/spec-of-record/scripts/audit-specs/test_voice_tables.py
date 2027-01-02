@@ -12,7 +12,7 @@ INDEXED = {"index-of-specs-holding-a-methodology": "specs/index.md",
            "index-of-a-style-folder-holding-clear-prose": "specs/methodology/spec-style/index.md"}
 
 
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-voice-tables.md", "plain-writing-with-both-word-tables")
@@ -21,7 +21,7 @@ def test_a_section_holding_each_table_of_words_passes(fixtures):
     assert spec_checks.voice_table_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -37,8 +37,8 @@ def test_a_table_of_words_gone_from_the_section_is_reported(fixtures, key, found
     assert messages(spec_checks.voice_table_findings(scope(fixtures, placed))) == found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
 @pytest.mark.reads("audit-voice-tables.md", "plain-writing-with-its-terms-written-last")
 def test_the_words_are_read_from_the_column_each_tables_reference_key_names(fixtures):
     placed = dict(INDEXED, **{"plain-writing-with-its-terms-written-last": CLEAR_PROSE})

@@ -7,7 +7,7 @@ import bisect
 import re
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def search_problems(rep, ctx):
     """-> [(rule, message)]: each Search of a report, held to what the search gives. A Search is run as it was asked. Where
     its Kind gives every place, each place it gives must stand among its Places, each place counting as its reference
@@ -102,8 +102,8 @@ def search_matches(s, ctx, *, research=False):
     return found
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
-# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § Research Assignment
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec: specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § Research Assignment
 def reads_assessed_problems(rep, ctx):
     """Check the returned assessments and comparisons against the assigned places and goals."""
     assessed = [a for a in rep["records"]["Read Assessments"] if a["_line"] not in ctx["taken_up"]]
@@ -235,7 +235,7 @@ def reads_assessed_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 def anchor_problems(rep, ctx):
     """-> [(rule, message)]: a Finding whose Verdict is a mark naming in its Affected Goals, Affected Frame Outcomes and
     Affected Step Objectives no part of the design and citing in its Broken Rules no rule it breaks, or naming a goal, a
@@ -284,8 +284,8 @@ def anchor_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record § Restarting Entries
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record § Restarting Entries
 def phase_start(entries, applied):
     """Return the first entry index in the requested review phase."""
     restarts = design_evidence.draft_decision_table("Restarting Entries", design_evidence.OVER_APPLIED_HOME, level=4)
@@ -309,7 +309,7 @@ def phase_start(entries, applied):
     return max(i for i, e in enumerate(entries) if e[0] == "apply") + 1
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def phase_record(design, entries, applied, root, *, start=None):
     """-> [(path, report)] for each report of the phase's record: every report binding the design whose entry stands in
     the phase, whatever check it is of, each of the current major version and none cut short; no steer unbinds one."""
@@ -321,8 +321,8 @@ def phase_record(design, entries, applied, root, *, start=None):
             for i, (k, n, _) in enumerate(entries) if i >= start and i in held and design_evidence.report_fields(kinds.get(k, ()))]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
 def carried_reports(entries, design=None):
     """-> [(kind, n)] for each check's entry over an apply the design was sent back from whose report binds the design
     still, one whose apply no later apply under a post-apply review has replaced."""
@@ -331,7 +331,7 @@ def carried_reports(entries, design=None):
             and any(e[0] == "entered" for e in entries[i + 1:])]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def named_reports(design, entries, root):
     """Map report paths from the current major version to their parsed reports."""
     kinds = design_evidence.log_type()[2]
@@ -339,7 +339,7 @@ def named_reports(design, entries, root):
             for k, n, _ in (entries[i] for i in design_evidence.of_current_major(entries)) if design_evidence.report_fields(kinds.get(k, ()))}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record § A Self-Review That Follows a Round's Change
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § A Phase's Record § A Self-Review That Follows a Round's Change
 def follows_a_rounds_change(design, entries, applied):
     """Whether the next self-review follows a change in this phase."""
     phase = entries[phase_start(entries, applied):]
@@ -351,7 +351,7 @@ def follows_a_rounds_change(design, entries, applied):
     return constructs.evaluate(*table, ["Follows the change?"], facts)["Follows the change?"] == "true"
 
 
-# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 def rounds_since_the_last_reading(design, entries, root):
     """-> [(path, report)] of each review round since the last self-review of the design's major version, in any phase, a
     fix carried across a send-back among them, whose changes the next self-review is the first to cover."""

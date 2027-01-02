@@ -90,7 +90,7 @@ def selected(design, path, text, entries):
     return inputs
 
 
-# @canon-spec specs/methodology/working-files/checks-report/trace.md § Trace
+# @canon-spec: specs/methodology/working-files/checks-report/trace.md § Trace
 def show_report_inputs(value):
     path = Path(value)
     found = _actions.report_of(value)
@@ -132,7 +132,7 @@ def trace_rows(selection, answers):
     return rows
 
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search
 def searches(rows, text, *, research, folder):
     """Collect the search's exact request and returned places before writing any report text."""
     output = []

@@ -16,7 +16,7 @@ from . import _revisions
 def around(text, place):
     path, lineage, _ = place
     heads = list(reading.headings(text))
-    names = lineage.split(" § ") if lineage else []
+    names = reading.titles(lineage) if lineage else []
     if lineage and not any(list(h.lineage) == names for h in heads):
         raise ValueError("unknown heading " + lineage)
     # Read the parent whole, including nested siblings. At the top level
@@ -28,11 +28,11 @@ def around(text, place):
         at = roots.index(names[0])
         within = roots[max(0, at - 1):at + 2]
     else:
-        within = [" § ".join(names[:-1])]
-    sections = {" § ".join(names[:i]) for i in range(1, len(names) + 1)}
+        within = [reading.MARK.join(names[:-1])]
+    sections = {reading.MARK.join(names[:i]) for i in range(1, len(names) + 1)}
     for h in heads:
-        title = " § ".join(h.lineage)
-        if any(title == root or title.startswith(root + " § ") for root in within):
+        title = reading.MARK.join(h.lineage)
+        if any(title == root or reading.beneath(title, root) for root in within):
             sections.add(title)
     result = [(path, None, None)] + [(path, title, None) for title in sorted(sections)]
     rows = search.markdown_lines(text)
@@ -47,7 +47,7 @@ def operative_problems(path, text, citations):
     """Resolve current destinations with the same draft and baseline rules as the heading check."""
     root = Path.cwd()
     kept = evidence.uncommitted_changes(root) if evidence.is_applying(text) else evidence.kept_changes(root, text)
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, a destination the kept changes removed resolves in the copy
     earlier = evidence.before(root) if kept else None
     head = earlier.tree if earlier else None
@@ -77,7 +77,7 @@ def operative_problems(path, text, citations):
                 yield [path, c.line, target, c.written, note]
                 continue
         if c.path:
-            count = sum(" § ".join(h.lineage) == c.path for h in reading.headings(other))
+            count = sum(reading.MARK.join(h.lineage) == c.path for h in reading.headings(other))
             if count != 1:
                 yield [path, c.line, target, c.path, "ambiguous heading" if count else "missing heading"]
                 continue
@@ -151,7 +151,7 @@ def open_work(design, proposed, problems):
 def reach(design, data):
     text = design.read_text(encoding="utf-8")
     kept = evidence.kept_changes(Path.cwd(), text) if not evidence.is_applying(text) else []
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # kept changes stand in the files, so the reach is read before them, from the last commit or the copy
     earlier = evidence.before(Path.cwd(), design) if kept else None
     if kept and not earlier:
@@ -242,7 +242,7 @@ def reach(design, data):
     return result
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 def show_proposed_reach(value):
     try:
         result = reach(_revisions.design_at(value[0]), _revisions.request(value[1]))

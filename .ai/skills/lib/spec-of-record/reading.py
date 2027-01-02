@@ -12,9 +12,11 @@ a path, which the canon forbids and gives no reading of, a path names the first,
 Reading a file to judge it stays each check's own. What stands here is only where a line stands and what a Spec of Record address
 is."""
 import functools
+import io
 import re
+import tokenize
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 TEXT = "text"
 HEADING = "a heading"
 TABLE = "a table"
@@ -38,18 +40,114 @@ UNDERLINE = re.compile(r"^(?:=+|-+)$")  # the line making the paragraph above it
 SECTION_HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 QUOTE = re.compile(r"^(?: {0,3}>[ ]?)+")
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
 SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
+
+
+def span_pattern(ticks, held):
+    """-> as a part of a longer line's pattern, a code span on one line: the run of backticks opening it in the group
+    named `ticks`, what it holds in the group named `held`, and the same run closing it. A line form holding a code
+    span takes the span from here, so it ends where the one reading ends it."""
+    return r"(?P<%s>`+)(?!`)(?P<%s>(?:(?!(?<!`)(?P=%s)(?!`))[^\n])+)(?P=%s)" % (ticks, held, ticks, ticks)
 PATH = r"[\w.][\w./-]*"
 CITED = re.compile(r"^(?:(" + PATH + r") )?§ (.+)$")
 WHOLE = re.compile(r"^" + PATH + r"$")
 BARE = re.compile(r"(?<![\w./-])(" + PATH + r"\.[A-Za-z]+) § ")
 KEYED = re.compile(r"^(.*?)\s+\[(.*)\]$", re.S)
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
-COMMENT = r"^\s*(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))\s*"
-COMMENT_END = r"\s*(?:-->|\*/)?\s*$"
-ANNOTATION = re.compile(COMMENT + r"@(app|canon)-spec (\S.*?)" + COMMENT_END)
+COMMENT_LINE = re.compile(r"^<!--(?:(?!-->).)*-->$")
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code
+# a plain comment's sign: a documentation comment, /// or //! or /** or /*!, is never one
+SIGN = r"(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))"
+COMMENT = r"^\s*" + SIGN + r"\s*"
+CLOSERS = (("<!--", "-->"), ("/*", "*/"))
+_ANNOTATED = re.compile(r"^(?P<sign>\s*" + SIGN + r")\s*@(?P<tag>[a-z]+)-spec\s*:\s*(?P<rest>\S.*?)\s*$")
+
+
+def annotation(line):
+    """-> (the comment sign with its indentation, the tag's kind as `app` or `canon`, the address as written, the
+    block's closer or "") of a spec annotation however it is spaced, or None. Every reader of an annotation, the
+    formatter correcting one among them, takes its parts from here."""
+    m = _ANNOTATED.match(line)
+    if not m:
+        return None
+    rest, closer = m["rest"], ""
+    for opener, close in CLOSERS:
+        if m["sign"].strip() == opener:
+            if not rest.endswith(close) or close in rest[:-len(close)]:
+                return None
+            rest, closer = rest[:-len(close)].rstrip(), " " + close
+    return (m["sign"], m["tag"], rest, closer) if rest else None
+
+
+def annotation_line(sign, tag, address, closer=""):
+    """-> a spec annotation as the canon writes it: its sign, one space, the tag, a colon, one space, its address."""
+    return f"{sign} @{tag}-spec: {address}{closer}"
+
+
+class AnnotationForm:
+    """Keep a line comment's entire address. Only a block's own delimiter closes it."""
+
+    def __init__(self, tag):
+        # the spacing about the colon is the formatter's to correct, so every reader takes an annotation however it is spaced
+        self.pattern = re.compile(COMMENT + tag + r"\s*:\s*(\S.*?)\s*$")
+
+    def strict(self, line):
+        """-> the match of an annotation written exactly as the canon writes it, or None."""
+        parts = annotation(line)
+        return self.match(line) if parts and annotation_line(*parts) == line.rstrip() else None
+
+    def match(self, line):
+        stripped = line.strip()
+        for opener, closer in CLOSERS:
+            if stripped.startswith(opener):
+                if not stripped.endswith(closer) or closer in stripped[:-len(closer)]:
+                    return None
+                line = line.rstrip()[:-len(closer)]
+                break
+        return self.pattern.match(line)
+
+    # the pattern runs from the line's start to its end, so a match is one of the whole line
+    fullmatch = match
+
+
+ANNOTATION = AnnotationForm(r"@(app|canon)-spec")  # either tag: its kind, then its address
+CANON_ANNOTATION = AnnotationForm(r"@canon-spec")  # one tag: its address
+APP_ANNOTATION = AnnotationForm(r"@app-spec")
+# a line naming a tag at all, in its form or out of it, for the checks reporting one out of its form
+CANON_TAG = "@canon-spec"
+CANON_TAGGED = re.compile(r"#.*" + CANON_TAG + r"\b")
+APP_TAGGED = re.compile(r"@app-spec\b")
+
+
+def python_comments(text):
+    """Yield actual comments, including trailing comments that may need a diagnostic."""
+    for token in tokenize.generate_tokens(io.StringIO(text).readline):
+        if token.type == tokenize.COMMENT:
+            yield token
+
+
+def annotation_candidates(text, path, tag=None):
+    """Yield numbered candidates for the language reader, including malformed tags for checks."""
+    if "-spec" not in text:
+        return
+    if str(path).lower().endswith((".py", ".pyi", ".pyw")):
+        try:
+            for token in python_comments(text):
+                n, column = token.start
+                if tag is not None:
+                    if tag.search(token.string):
+                        yield n, token.line.rstrip("\r\n")
+                elif not token.line[:column].strip() and ANNOTATION.match(token.string):
+                    yield n, token.line.rstrip("\r\n")
+        except (tokenize.TokenError, IndentationError, SyntaxError):
+            # An incomplete draft can end inside a string. Only trust comments already read.
+            return
+    else:
+        matches = tag.search if tag is not None else ANNOTATION.match
+        for n, line in enumerate(text.split("\n"), 1):
+            if matches(line):
+                yield n, line
 
 
 def squeeze(text):
@@ -137,6 +235,16 @@ def starts(line):
     return FENCED if opens_fence(content) else None
 
 
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
+def opens_block(line):
+    """-> whether a line read alone would open something other than a paragraph's text: a list item, a heading, a
+    fenced block, a table, a thematic break, a quote, an underline or a raw HTML block. Such a line stays a
+    paragraph's own text only where its indentation keeps it one, so no script moves it."""
+    content = line.expandtabs(4).strip()
+    return bool(content) and bool(starts(content) or LIST_MARKER.match(content) or THEMATIC.match(content)
+                                  or UNDERLINE.match(content) or content[0] in "><")
+
+
 def dedented(line, dedent):
     """-> a line of a block with the block's indentation taken off it, a line indented less brought to the margin."""
     return line[dedent:] if line[:dedent].strip() == "" else line.lstrip(" ")
@@ -197,7 +305,8 @@ def _read(text):
             out.append(Line(i + 1, original, INDENTED, False, indent, holder))
             continue
         continuing_code = False
-        if rel >= 4 and not textual:
+        # a comment written whole on one line ends there, so a line indented beneath it continues no paragraph
+        if rel >= 4 and (not textual or COMMENT_LINE.match(prev.text.strip())):
             out.append(Line(i + 1, original, INDENTED, True, indent, holder))
             continuing_code = True
             prev = out[-1]
@@ -275,7 +384,7 @@ def lines(text):
     return _read(text)[0]
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+# @canon-spec: specs/methodology/spec-style/markdown.md § Markdown
 def underlined_headings(text):
     """-> the numbers of the lines of each heading GFM reads from a paragraph underlined with `=` or `-`, its underline
     among them. Such a heading names no section and its lines keep the kinds `lines` gives them, so a caller wanting it
@@ -352,7 +461,7 @@ class Citation:
     @property
     def key(self):
         """The keyed part as a Spec of Record address writes it, each key's item squeezed, or None."""
-        return None if self.selector is None else "; ".join(squeeze(p) for p in self.selector.split(";"))
+        return None if self.selector is None else squeezed_key(self.selector)
 
 
 def keyed_part(selector):
@@ -371,7 +480,8 @@ def keyed_part(selector):
 def parse_citation(written):
     """-> the Citation of one Spec of Record address written alone, its heading whitespace squeezed and its selector preserved, or None.
     A whole-file address names a path holding a folder and gives no heading path."""
-    raw = written.strip()
+    # an address differing from the canon's form in its spacing alone names the place the canon's form names
+    raw = spaced_address(written) or written.strip()
     keyed = KEYED.fullmatch(raw)
     text = squeeze(keyed[1] if keyed else raw)
     m = CITED.match(text)
@@ -384,7 +494,144 @@ def parse_citation(written):
     return None
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+def squeezed_key(selector):
+    """-> a keyed part with each pair's white space squeezed and the pairs parted by a semicolon and one space."""
+    return "; ".join(squeeze(p) for p in selector.split(";"))
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+def spaced_key(selector):
+    """-> a keyed part in the canon's spacing, each key and its value parted by a colon and one space and each pair
+    from the next by a semicolon and one space, a value's own white space kept, or None where a pair holds no key or no
+    value. Every reader comparing
+    two keyed parts compares what this gives."""
+    pairs = []
+    for item in selector.split(";"):
+        name, colon, value = item.partition(":")
+        if not colon or not name.strip() or not value.strip():
+            return None
+        # a value is matched as written, so the white space within it is its own and only its ends are trimmed
+        pairs.append(".".join(squeeze(k) for k in name.split(".")) + ": " + value.strip())
+    return "; ".join(pairs)
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+def spaced_address(written):
+    """-> a Spec of Record address in the canon's spacing, or None where the text is no address or holds a fault other
+    than its spacing: its file, one space on each side of a section mark, each heading's white space squeezed, and
+    its keyed part as `spaced_key` gives it. The place the address names is the place the text as written names."""
+    raw = written.strip()
+    keyed = re.fullmatch(r"(.*?)\s*\[([^\[\]]*)\]", raw, re.S) if raw.endswith("]") else None
+    body = keyed[1] if keyed else raw
+    if "§" not in body or "[" in body or "]" in body:
+        return None
+    head, *titles = [squeeze(part) for part in body.split("§")]
+    if (head and not WHOLE.match(head)) or not all(titles):
+        return None
+    out = (head + " " if head else "") + "§ " + " § ".join(titles)
+    if not keyed:
+        return out
+    part = spaced_key(keyed[2])
+    return None if part is None else f"{out} [{part}]"
+
+SECTION = "§"  # the section mark itself
+MARK = " § "  # the section mark as an address in the canon's spacing carries it
+CITING_SPAN = r"`[^`]*§[^`]+`"  # as a part of a pattern, a code span holding a section mark
+
+
+def marked(text):
+    """-> whether a text holds a section mark at all."""
+    return SECTION in text
+
+
+def local(address):
+    """-> whether an address opens with the section mark, naming a section of the file it stands in."""
+    return address.startswith(SECTION)
+
+
+def address(file, lineage="", key=None):
+    """-> a Spec of Record address written from its parts: the file, the heading path where one is given, and the
+    keyed part where one is given."""
+    return file + (MARK + lineage if lineage else "") + (f" [{key}]" if key else "")
+VALUE_FAULT = re.compile(r"[§;\]]")  # what a key's value cannot hold, each being the address's own punctuation
+_BRACKETED = re.compile(r"\[([^\[\]]*)\]")
+
+
+def named(text, within=()):
+    """-> the value of the first keyed part in the text giving one key, `Name`, or None: `[Name: open]`, and
+    `[Transitions.Name: open]` where `within` is `("Transitions",)`, however the part is spaced."""
+    for m in _BRACKETED.finditer(text):
+        part = keyed_part(m[1])
+        if len(part) == 1 and part[0][1] and part[0][0] in (("Name",), (*within, "Name")):
+            return part[0][1]
+    return None
+
+
+def cited_names(text, section, key="Name"):
+    """-> the value each address in the text's code spans gives one key of a section's record, as
+    `§ Design Goals [Name: fast]` gives `fast` for `Design Goals`, in the text's order."""
+    return [c.part[0][1] for c in citations(text)
+            if c.lineage == (section,) and len(c.part) == 1 and c.part[0][0] == (key,)]
+
+
+def spanned(value):
+    """-> the Citation of a value that is one code span holding one Spec of Record address and nothing else, or None."""
+    value = value.strip()
+    m = SPAN.fullmatch(value)
+    return parse_citation(m[2]) if m else None
+
+
+def depth(lineage):
+    """-> how many section marks a lineage holds, 0 for a top-level section."""
+    return len(titles(lineage)) - 1 if lineage else 0
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form
+def titles(address):
+    """-> the parts a section mark separates in an address or a lineage, each without the white space around it, so
+    a reader splitting one takes the same parts however the mark is spaced."""
+    return [part.strip() for part in address.split("§")]
+
+
+def leaf(address):
+    """-> the last heading an address or a lineage names."""
+    return titles(address)[-1]
+
+
+def file_of(address):
+    """-> the file an address names, without its headings and without a keyed part."""
+    return re.split(r"\s+\[", titles(address)[0], maxsplit=1)[0]
+
+
+def parted(address):
+    """-> (what stands before an address's first section mark, the mark or "", what follows it)."""
+    head, mark, rest = address.partition("§")
+    return (head.strip(), MARK, rest.strip()) if mark else (address, "", "")
+
+
+def parted_last(address):
+    """-> (what stands before an address's last section mark, the mark or "", what follows it)."""
+    head, mark, rest = address.rpartition("§")
+    return (head.strip(), MARK, rest.strip()) if mark else ("", "", address)
+
+
+def nested(address):
+    """-> whether an address or a lineage holds a section mark with a part before it, so a reference opening with
+    the mark, to a section of its own file, holds none."""
+    return re.search(r"\S\s*§", address) is not None
+
+
+def beneath(lineage, parent):
+    """-> whether a lineage names a section under a parent's."""
+    return lineage.startswith(parent + MARK)
+
+
+def pairs(selector):
+    """-> a keyed part's pairs, each without the white space around it."""
+    return [pair.strip() for pair in selector.split(";")]
+
+
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 def code_span(text):
     """-> a text in a code span, opened and closed with one more backtick than its longest run."""
     ticks = "`" * (max(map(len, re.findall("`+", text)), default=0) + 1)
@@ -419,6 +666,18 @@ def spans(text):
             run.append(ln)
     close()
     return out
+
+
+@functools.lru_cache(maxsize=128)
+def span_continuations(text):
+    """Zero-based lines whose first character belongs to an inline code span."""
+    inside = set()
+    if "`" in text:
+        for offset, span in spans(text):
+            if "\n" in span:
+                first = text.count("\n", 0, offset)
+                inside.update(range(first + 1, first + span.count("\n") + 1))
+    return frozenset(inside)
 
 
 def line_at(text, offset):

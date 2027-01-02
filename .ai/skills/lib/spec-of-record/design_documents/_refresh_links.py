@@ -7,7 +7,7 @@ import citation_links
 import subprocess
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def refresh_links(value):
     """--refresh-links: writes and refreshes each reference's link in the files a person reads; -> 0."""
     root = Path(value).resolve()

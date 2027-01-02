@@ -388,7 +388,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/rule-checks/bread.md § Proving § Script Checks [Name: loaf-proved-an-hour]
+      # @canon-spec: specs/methodology/rule-checks/bread.md § Proving § Script Checks [Name: loaf-proved-an-hour]
       def test_time():
           pass
       ```
@@ -398,7 +398,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/rule-checks/rolls.md § Proving § Script Checks [Name: loaf-proved-an-hour]
+      # @canon-spec: specs/methodology/rule-checks/rolls.md § Proving § Script Checks [Name: loaf-proved-an-hour]
       def test_time():
           pass
       ```

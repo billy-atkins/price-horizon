@@ -39,13 +39,13 @@ def scope_files(root, tracked):
                   and spec_text.durable_kind(p) == spec_text.OPERATIVE and (not p.startswith("specs/") or p in walked))
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 # the field a canon design's Scope held before research searched every operative file, naming the sub-scopes its
 # research was settled on: read only for the ground of a Search logged before a Search held a Kind
 SEARCH_SUB_SCOPES = "Search Sub-scopes"
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § A Logged Report § A Search Holding a Pattern
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § A Logged Report § A Search Holding a Pattern
 def search_ground(root, design_rel, design_text, target, kept):
     """-> a function giving a Search's ground as {path: text}, read once: the design document and the files of each
     scope a design may declare that a file its steps' What names lies in, read as a reader naming the scope reads it,
@@ -87,22 +87,22 @@ def search_ground(root, design_rel, design_text, target, kept):
         return held
     return ground
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § A Logged Report § A Search Holding a Pattern
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § A Logged Report § A Search Holding a Pattern
 # the fields a Search held before its record held a Kind, under which a report the log holds is still read
 LOGGED_SEARCH_FIELDS = ("Search", "For", "Pattern", "Places", "Goals")
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
 # the kind of search giving a part of a ranking, every other giving every place
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
 MEANING = "meaning"
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 CURRENT_FILES, COMMITTED_FILES, WORKING_FILES_TARGET = "current-operative-files", "committed-operative-files", "working-files"
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 CURRENT_FIXTURES, COMMITTED_FIXTURES = "current-fixture-files", "committed-fixture-files"
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def earlier_targets(root):
     """-> {a name a target held before: the target it is read as}, read from the table of earlier names standing
     beside the Search record type in the canon the root holds, so no code holds such a name; {} where the canon holds no
@@ -193,7 +193,7 @@ def search_fact(operation, places, start=1):
     return None
 
 
-# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict
+# @canon-spec: specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict
 def answer_inputs(verdict, searches):
     """Return additional places and precisely the observations that support this answer."""
     context, facts = [], []
@@ -228,7 +228,7 @@ def answer_inputs(verdict, searches):
     return context, facts
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def check_answer(rep, area, verdict, ctx, frozen=False):
     """Return why proof is absent or stale. Inputs are taken only from the verified original."""
     searches = {s.get("Search"): s for s in rep["records"]["Searches"]}
@@ -271,7 +271,7 @@ def serves_no_goal(s, rep, ctx):
     return False
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def search_form_problems(s, where):
     """-> [message]: a Search written in the form out of what its fields' conditions give: its Snapshot no snapshot
     code, its Narrowed To wanting where its Target is the working files, and, where its Kind is a ranking's, its
@@ -301,7 +301,7 @@ def search_place(place):
     return design_report_fields.place_of(m.group(0)) if m else None
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search
 def run_search(s, ctx):
     """-> (the places a Search written in the form gives, where its question names nothing, None, False), run through the
     search the skills share exactly as it was asked: its Kind and its Query, a search by terms asking for exact where
@@ -393,14 +393,14 @@ def run_search(s, ctx):
     return held[asked]
 
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search
 def asked_exact(s, historical=False):
     """Whether a Search by terms was asked for exact: its Exact "true", a Search holding none read as its default."""
     value = s["Exact"] if "Exact" in s else design_report_fields.report_types()["Searches"]["defaults"]["Exact"]
     return value == "true" or (historical and value == "yes")
 
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Who Asks for Exact
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Who Asks for Exact
 def exact_owed(s, rep):
     """-> (the kind of search a Search by terms is, as the canon's table of who asks for exact names it, whether the
     table has that kind ask for exact). It is a round's tactical fix's where a tactical fix's Proposed Change names it,

@@ -14,7 +14,7 @@ def git_temp_folder(work, monkeypatch):
     monkeypatch.setattr(tempfile, "tempdir", str(work))
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("ignore", [
@@ -26,7 +26,7 @@ def test_each_working_file_ignored_passes(fixtures, ignore):
     assert spec_checks.ignored_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("table, ignore, message", [

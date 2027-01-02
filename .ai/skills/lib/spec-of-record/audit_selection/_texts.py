@@ -8,6 +8,7 @@ from . import _inputs as audit_inputs
 from . import _revisions as audit_revisions
 import constructs
 import languages
+import project_scope
 from pathlib import Path
 import search
 import spec_checks
@@ -27,6 +28,7 @@ class Texts:
         self.root, self.held, self.units, self.heads, self.places, self.before = Path(root), {}, {}, {}, {}, {}
         self.tables, self.said, self.code, self.snapshots = {}, {}, {}, {}
         self.parsed, self.alignments, self.speakers = {}, {}, {}
+        self.annotations = {}
         data = run or {}
         self.readers = data.get("fixture readers", {})
         self.stack = data.get("stack context", {})
@@ -45,7 +47,7 @@ class Texts:
                                if full.is_file() else None)
         return self.held[path]
 
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
     def reached(self, path):
         """-> the 1-based lines of a file an audit reads: of the project's root instructions, those Spec of Record adds."""
         return spec_text.lines_reached(path, "\n".join(self.lines(path) or []))
@@ -56,10 +58,10 @@ class Texts:
         if path not in self.parsed:
             language = search.LANGUAGES.get(Path(path).suffix.lower()) or languages.variant(path)
             self.parsed[path] = (search.read_units("\n".join(self.lines(path)), Path(path).stem, language)
-                                 if language else ([], [], "", set()))
+                                 if language else ([], [], "", None))
         return self.parsed[path]
 
-    # @canon-spec specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
+    # @canon-spec: specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
     def units_of(self, path):
         if path not in self.units:
             lines = self.lines(path)
@@ -76,7 +78,14 @@ class Texts:
                                  if line.kind == reading.TABLE}
         return self.tables[path]
 
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    def annotation_lines(self, path):
+        """Read comments in the whole source before selecting a unit's lines."""
+        if path not in self.annotations:
+            text = "\n".join(self.lines(path) or ())
+            self.annotations[path] = dict(project_scope.annotation_lines(text, path, parsed=self.parsed.get(path)))
+        return self.annotations[path]
+
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
     def annotated(self, passage):
         """-> what is read with a section a line of code cites, `path:line`: the unit of code the spec annotation there
         covers, `path:first-last`, from the first comment line above it. The unit is the function, method or class
@@ -88,8 +97,8 @@ class Texts:
         lines, line = self.lines(path), int(line)
         if path not in self.code:
             units, _, _, comments = self.parse(path)
-            self.code[path] = [u for u in units if u[1] not in ("module", "file")], (comments or set()) | {
-                n for n, text in enumerate(lines, 1) if audit_inputs.ANNOTATION.match(text)}
+            self.code[path] = ([u for u in units if u[1] not in ("module", "file")],
+                               (comments or set()).union(self.annotation_lines(path)))
         units, comments = self.code[path]
         first = last = under = line
         while first - 1 in comments:
@@ -125,7 +134,7 @@ class Texts:
         at = re.compile(r"^\|\s*\[?`" + re.escape(label) + "`")
         return {n for n, line in self.table_lines(index).items() if at.match(line)}
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
     def script_reading(self, check, unit, place):
         if check == audit_inputs.HOME_HOLDS and unit.endswith(".py"):
             return audit_evidence.script_reading(self, unit, place)
@@ -168,7 +177,7 @@ class Texts:
                 return None, None
             # A named check needs its group heading and return citation, never the other records.
             section = keyed.group(1)
-            group = section.rpartition(" § ")[0]
+            group = reading.parted_last(section)[0]
             return path, set().union(*(units[key][1] for key in (group, section, name) if key in units))
         if role != "rule" and name in units:
             numbers = set(units[name][1])
@@ -177,7 +186,7 @@ class Texts:
                 start = first
                 while start > 1 and lines[start - 2].lstrip().startswith("#"):
                     start -= 1
-                if any(audit_inputs.ANNOTATION.match(line) for line in lines[start - 1:first - 1]):
+                if any(n in self.annotation_lines(path) for n in range(start, first)):
                     numbers.update(range(start, first))
             if role == "pair" and self.records_alone(name):
                 numbers.update(*(set(value[1]) for unit, value in units.items() if unit.startswith(name + " [")))
@@ -218,9 +227,9 @@ class Texts:
     def records_alone(self, name):
         """Return whether only the records label follows the heading."""
         lines = [line.strip() for line in self.text(name, "alone").split("\n") if line.strip()]
-        return " § " in name and self.place(name, "alone")[0] is not None and lines[1:] == [audit_inputs.RECORDS_LABEL]
+        return reading.nested(name) and self.place(name, "alone")[0] is not None and lines[1:] == [audit_inputs.RECORDS_LABEL]
 
-    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § The Text Read With a Unit
+    # @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § The Text Read With a Unit
     def earlier(self, base, unit, role):
         """Return precisely the source lines that delivery supplies for this comparison."""
         _, lines = self.earlier_lines(base, unit, role)
@@ -302,26 +311,26 @@ class Texts:
         return path, {n: lines[n - 1] for n in sorted(numbers) if 0 < n <= len(lines)}
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § What a Targeted Audit of the Specs Lists
+# @canon-spec: specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 def check_sources(texts, cited):
     """Include each enforced section's check sources in its evidence, including those of descendants."""
     sources = set()
     for section in cited:
-        path = section.partition(" § ")[0]
+        path = reading.parted(section)[0]
         body = "\n".join(texts.lines(path) or ())
         for owner, group, _ in record_checks.check_references(path, body):
-            if owner == section or owner.startswith(section + " § "):
+            if owner == section or reading.beneath(owner, section):
                 if not group or not group.startswith(record_checks.CHECK_DIRECTORY):
                     raise ValueError(f"invalid check reference for {owner}")
-                file = group.partition(" § ")[0]
+                file = reading.parted(group)[0]
                 if record_checks.group_rule(file, "\n".join(texts.lines(file) or ())) != (group, owner):
                     raise ValueError(f"unresolved or inconsistent check reference for {owner}")
                 sources.add(group)
     return sorted(sources)
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 def methods(root, texts):
     """-> {check: (where its method is found, the method's text, the text of the sections its row cites in Enforces)}:
     a check's method its row of the reading checks' table, its subsection there and the file that subsection names;
@@ -346,7 +355,7 @@ def methods(root, texts):
     return out
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
 def fingerprint(texts, held, check, unit, place):
     """Identify a reading by its role, locations, evidence and governing rules. Frame each list separately."""
     _, method, enforced = held[check]
@@ -380,7 +389,7 @@ def fingerprint(texts, held, check, unit, place):
         if not hasattr(texts, "scope"):
             texts.scope = spec_text.scope_tree(texts.root)
         location = [json.dumps(sorted(texts.scope.read_by(path))), Path(path).suffix,
-                    unit.partition(" § ")[2]]
+                    reading.parted(unit)[2]]
     if place == audit_revisions.READERS:
         location.extend(stable_place(t) for t in texts.readers.get(unit, ()))
     def scalar(part):
@@ -396,10 +405,10 @@ def fingerprint(texts, held, check, unit, place):
         scalar(part)
     sequence(location)
     scalar(texts.text(unit, audit_revisions.role_of(place)))
-    reading = texts.script_reading(check, unit, place)
-    if reading:
-        sequence(["script citation", audit_evidence.runs_of(reading.current), audit_evidence.runs_of(reading.prior)])
-        for entry in reading.entries:
+    script_read = texts.script_reading(check, unit, place)
+    if script_read:
+        sequence(["script citation", audit_evidence.runs_of(script_read.current), audit_evidence.runs_of(script_read.prior)])
+        for entry in script_read.entries:
             sequence([entry, texts.text(entry)])
     if check == audit_inputs.CONSTRUCT_READING and not place:
         readings = audit_construct_readings.construct_readings(texts)
@@ -408,7 +417,7 @@ def fingerprint(texts, held, check, unit, place):
             evidence.extend(block[3] for block in readings.blocks(unit) or ())
     sequence(evidence)
     scalar(method)
-    if check == audit_inputs.SKILL_FORM and " § " in unit and not unit.endswith("]"):
+    if check == audit_inputs.SKILL_FORM and reading.nested(unit) and not unit.endswith("]"):
         for group in check_sources(texts, [unit]):
             scalar(group)
             scalar(texts.text(group, "rule"))

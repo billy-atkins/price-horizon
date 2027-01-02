@@ -9,7 +9,7 @@ import reading
 import spec_checks
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check § Reading an Existing Construct
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check § Reading an Existing Construct
 def construct_blocks(lines):
     """Index whole declarations by the lines they own. None leaves the complete method in force."""
     import record_types
@@ -69,7 +69,7 @@ def construct_blocks(lines):
     return blocks
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
 class ConstructReadings:
     """Resolve the canon once per snapshot. Selection applies to prose as well as written constructs."""
 
@@ -134,7 +134,7 @@ class ConstructReadings:
             if line.startswith("**Implements:**"):
                 interfaces = True
             elif line.startswith("**Extends:**") or (interfaces and line.startswith("  - ")):
-                inherited = re.findall(r"`(§ Constructs § [^`]+)`", line)
+                inherited = [c.written for c in reading.citations(line) if not c.file and c.lineage[:1] == ("Constructs",) and len(c.lineage) > 1]
                 if len(inherited) != 1 or not self.texts.place(path + " " + inherited[0], "rule")[1]:
                     raise ValueError("Missing base of " + name)
                 yield path + " " + inherited[0]
@@ -164,7 +164,7 @@ class ConstructReadings:
         return self.packages[forms]
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
 def construct_readings(texts):
     if not hasattr(texts, "construct_readings"):
         body = "\n".join(texts.lines(audit_inputs.READING_UNITS) or ())
@@ -173,7 +173,7 @@ def construct_readings(texts):
     return texts.construct_readings
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check § Reading an Existing Construct
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check § Reading an Existing Construct
 def whole_table_owners(texts, data, keys):
     """Assign each Basic Table to the first outstanding part in source order, before trying share boundaries."""
     first = {}

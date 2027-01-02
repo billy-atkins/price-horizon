@@ -5,7 +5,7 @@ import pytest
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -16,7 +16,7 @@ def test_section_signs_in_backticks_pass(fixtures, key):
     assert spec_checks.loose_section_findings("specs/harbor.md", fixtures[key]) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [

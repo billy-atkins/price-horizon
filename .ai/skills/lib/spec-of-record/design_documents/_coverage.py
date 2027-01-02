@@ -13,7 +13,7 @@ import reading
 import sys
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def admitted_research(design, text, plan):
     """Verify each admission against the original report. Renewed search coverage is independent of verdicts."""
     evidence, searches, problems = {}, [], []
@@ -32,7 +32,7 @@ def admitted_research(design, text, plan):
     sources, eligible, judged_names = design_current_support.earlier_research(design, text, plan, entries, root)
     frozen = design_evidence.captured_research(text)
     kept = [] if frozen else design_evidence.kept_changes(root, text)
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # kept changes are set aside alike by a last commit and by the copy
     searched = design_evidence.searches_earlier(root, kept)
     keys = set()
@@ -159,7 +159,7 @@ def admitted_research(design, text, plan):
     return evidence, searches, problems
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 def draft_admissions(value):
     """Draft links for the builder to explain, retaining every earlier question independently."""
     design, pairs = design_evidence.design_file(value[0]), value[1:]
@@ -244,7 +244,7 @@ def draft_admissions(value):
     return 1 if gaps else 0
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 def write_assessed_areas(value):
     """--write-assessed-areas DESIGN: the frame's Assessed Areas written from the design's research, the prose beside
     them kept. A completed retirement clears the last area. Without research, or with only gaps, keep the
@@ -297,8 +297,8 @@ def write_assessed_areas(value):
     return 0 if count and not gaps else 1
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def verdict_lineage(design, text, plan, reports):
     evidence, _, problems = admitted_research(design, text, plan)
     problems += design_comparisons.fold_supported(design, text, plan, reports, evidence)
@@ -370,7 +370,7 @@ def research_inputs(design, text):
     return inputs
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
 def move_research(value):
     """Move the current design's inline evidence without looking up or changing a verdict."""
     design = design_evidence.design_file(value)

@@ -8,7 +8,7 @@ pytestmark = [pytest.mark.reads("audit-citation-links.md", "harbor-tides")]
 TIDES = {"harbor-tides": "docs/tides.md"}
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-citation-links.md", "harbor-readme-citing-by-link")
@@ -17,7 +17,7 @@ def test_a_citation_carrying_the_link_it_resolves_to_passes(fixtures):
     assert spec_checks.citation_link_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-pages.md", "notes-citing-the-pilot-skill")
@@ -28,7 +28,7 @@ def test_a_missing_directory_link_is_reported(fixtures):
     assert [finding[1:3] for finding in findings] == [("README.md", 3)]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, at, message", [
@@ -44,7 +44,7 @@ def test_a_citation_out_of_step_with_its_link_is_reported(fixtures, key, at, mes
     assert [f[1:] for f in spec_checks.citation_link_findings(scope(fixtures, placed))] == [(at, 3, message)]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-citation-links.md", "harbor-readme-citing-a-script-bare")

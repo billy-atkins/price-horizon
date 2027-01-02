@@ -30,7 +30,7 @@ def surveyed(fixtures, moorings):
     return scope(fixtures, {k: p for p, k in files.items()})
 
 
-# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+# @canon-spec: specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-technical-specs.md", "chain-survey", "moorings-naming-two-technical-files")
@@ -53,7 +53,7 @@ def test_a_product_file_not_naming_a_technical_file_citing_it_is_a_candidate(fix
             if pattern == "a product file not naming this file"] == listed
 
 
-# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+# @canon-spec: specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-technical-specs.md", "chain-survey-citing-the-moorings", "moorings-naming-the-berth-ledger-alone")
@@ -76,7 +76,7 @@ def test_an_entry_naming_a_technical_file_that_cites_nothing_back_is_a_candidate
             if pattern == "a technical file citing nothing back"] == [(MOORINGS, n) for n in listed]
 
 
-# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+# @canon-spec: specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("path, key, message", [

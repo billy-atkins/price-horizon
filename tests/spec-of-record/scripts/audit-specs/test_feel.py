@@ -24,7 +24,7 @@ def held_to_home(fixtures, key, rule):
     return messages(found, rule)
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-instance-of-date")
@@ -32,7 +32,7 @@ def test_instance_of_a_type_feel_names_passes(fixtures):
     assert checked(fixtures, "pickup-day-instance-of-date") == ("boolean", [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-instance-of-loaf")
@@ -40,7 +40,7 @@ def test_instance_of_a_type_feel_does_not_name_is_reported(fixtures):
     assert checked(fixtures, "pickup-day-instance-of-loaf") == ("boolean", ["no type FEEL names: loaf"])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "loaves-in-stock-and-one")
@@ -48,7 +48,7 @@ def test_a_name_holding_a_kept_word_after_its_first_passes(fixtures):
     assert checked(fixtures, "loaves-in-stock-and-one") == ("number", [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "loaves-in-stock-within-a-loop-of-loaves")
@@ -56,7 +56,7 @@ def test_a_fact_wins_over_a_shorter_name_a_loop_binds(fixtures):
     assert checked(fixtures, "loaves-in-stock-within-a-loop-of-loaves")[1] == []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "in-stock-and-one")
@@ -65,7 +65,7 @@ def test_a_name_opening_with_a_kept_word_is_reported(fixtures):
         None, ["an expression in no form FEEL has: a name opening with a word FEEL keeps: in"])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-whole")
@@ -73,7 +73,7 @@ def test_kept_words_listed_as_the_copy_holds_them_pass(fixtures):
     assert held_to_home(fixtures, "kept-words-listed-whole", f"{FEEL} § Names") == []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-with-unless")
@@ -83,7 +83,7 @@ def test_kept_words_listed_out_of_sync_with_the_copy_are_reported(fixtures):
         "a word the script keeps the file does not list: satisfies"]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-with-every-before-else")
@@ -92,7 +92,7 @@ def test_kept_words_listed_in_another_order_than_the_copy_are_reported(fixtures)
         "a word FEEL keeps out of the order of the script's copy: every"]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-tables.md", "kept-words-shown-only-in-an-example")
@@ -103,7 +103,7 @@ def test_example_cannot_supply_a_missing_declaration(fixtures):
         (section_line, "expected one declaration of Kept Word in Expressions § FEEL § Names")]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-month")
@@ -111,7 +111,7 @@ def test_a_part_a_date_holds_passes(fixtures):
     assert checked(fixtures, "pickup-day-month") == ("number", [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-hour")
@@ -119,7 +119,7 @@ def test_a_part_a_date_does_not_hold_is_reported(fixtures):
     assert checked(fixtures, "pickup-day-hour") == (None, ["a date holding no part named hour"])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "one-to-five-start")
@@ -127,7 +127,7 @@ def test_a_part_a_range_holds_passes(fixtures):
     assert checked(fixtures, "one-to-five-start") == ("number", [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "one-to-five-length")
@@ -135,7 +135,7 @@ def test_a_part_a_range_does_not_hold_is_reported(fixtures):
     assert checked(fixtures, "one-to-five-length") == (None, ["a range holding no part named length"])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "crust-length")
@@ -143,7 +143,7 @@ def test_a_built_in_call_given_what_it_takes_passes(fixtures):
     assert checked(fixtures, "crust-length") == ("number", [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "crust-length-of-two")
@@ -152,7 +152,7 @@ def test_a_built_in_call_given_more_than_it_takes_is_reported(fixtures):
         "number", ["a call giving string length 2 arguments, which it does not take"])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-tables.md", "built-in-functions-listed-whole")
@@ -160,7 +160,7 @@ def test_built_in_functions_tabled_as_the_copy_holds_them_pass(fixtures):
     assert held_to_home(fixtures, "built-in-functions-listed-whole", f"{FEEL} § Its Functions") == []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-tables.md", "built-in-functions-counting-in-words")
@@ -170,7 +170,7 @@ def test_a_built_in_function_tabled_out_of_step_with_the_copy_is_reported(fixtur
         "a function row the table does not hold, of the script's copy: ['count', 'list', 'number']"]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-month-end")
@@ -178,7 +178,7 @@ def test_a_canon_function_call_given_what_it_takes_passes(fixtures):
     assert checked(fixtures, "pickup-month-end") == ("date", [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, problem", [
@@ -193,7 +193,7 @@ def test_a_canon_function_call_given_what_it_does_not_take_is_reported(fixtures,
     assert checked(fixtures, key) == ("date", [problem])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-tables.md", "calendar-functions-listed-whole")
@@ -201,7 +201,7 @@ def test_canon_functions_tabled_as_the_copy_holds_them_pass(fixtures):
     assert held_to_home(fixtures, "calendar-functions-listed-whole", f"{FEEL} § The Canon's Functions") == []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-tables.md", "calendar-functions-without-adjust")
@@ -212,8 +212,8 @@ def test_a_canon_function_left_out_of_its_table_is_reported(fixtures):
         "`\"MODFOLLOWING\"`, `\"PRECEDING\"`, `\"MODPRECEDING\"`, `\"NONE\"`']"]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
@@ -224,8 +224,8 @@ def test_a_yes_or_no_on_each_side_of_an_and_passes(fixtures, key):
     assert checked(fixtures, key) == ("boolean", [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
@@ -236,7 +236,7 @@ def test_a_side_of_an_and_that_is_no_yes_or_no_is_reported(fixtures, key, given)
     assert checked(fixtures, key) == ("boolean", [f"an and given a {given} of number, not a boolean"])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "loaves-from-one-to-five-or-above-ten")
@@ -244,7 +244,7 @@ def test_a_cell_of_unary_tests_passes(fixtures):
     assert expressions.check_tests(fixtures["loaves-from-one-to-five-or-above-ten"], {}, "number") == []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "loaves-from-one-to-five-or-above-nothing")
@@ -253,7 +253,7 @@ def test_a_cell_in_no_form_of_unary_tests_is_reported(fixtures):
     assert problem.startswith("a cell in no form FEEL has: ")
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
@@ -265,7 +265,7 @@ def test_a_null_where_a_yes_or_no_is_read_is_reported(fixtures, key, where):
     assert checked(fixtures, key)[1] == [f"{where} given a null, not a boolean"]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "loaves-equal-to-null")

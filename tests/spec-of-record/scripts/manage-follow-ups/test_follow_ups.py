@@ -1,9 +1,12 @@
 """Exercise list commands against isolated projects."""
+import io
 import os
+import sys
 
 import pytest
 
 import follow_ups as todos
+import format_selection
 
 ADD = ["--add-follow-up", "tides", "--priority", "Low", "--category", "charts",
        "--location", "docs/guide.md", "--body", "Check tides."]
@@ -28,7 +31,96 @@ def placed(text):
     return todos.load()
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "protected-follow-up")
+def test_protected_follow_up_endings_survive_preview_and_publication(fixtures, monkeypatch):
+    body = fixtures["protected-follow-up"].replace("\n", "\r\n")
+    with io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\r\n") as console, monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", console)
+        assert write(*ADD[:-1], body, "--preview") == 0
+        console.flush()
+        proposed = console.buffer.getvalue()
+    assert b"-->\n\r\nFirst\r\nsecond\r\n\nThird\n\n" in proposed
+    assert write(*ADD[:-1], body) == 0
+    assert todos.load() == proposed
+    assert write("--update-follow-up", "tides", "--status", "in-progress") == 0
+    assert todos.load() == proposed.replace(b"not-started", b"in-progress")
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "indented-follow-up")
+def test_metadata_change_retains_indentation_and_exact_body_bytes(fixtures):
+    assert write(*ADD[:-1], fixtures["indented-follow-up"]) == 0
+    assert todos.load().endswith(b"\n\n    Consider this command.\n\n")
+    raw = todos.load().rstrip(b"\n") + b"\r\n"
+    todos.PATH.write_bytes(raw)
+    assert write("--update-follow-up", "tides", "--status", "in-progress") == 0
+    assert todos.load() == raw.replace(b"not-started", b"in-progress")
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "indented-follow-up")
+def test_moving_an_unterminated_body_preserves_the_following_heading(fixtures):
+    assert write(*ADD[:-1], fixtures["indented-follow-up"]) == 0
+    todos.PATH.write_bytes(todos.load().rstrip(b"\n"))
+    assert write("--update-follow-up", "tides", "--priority", "High") == 0
+    assert b"\n    Consider this command.\n\n## Low\n" in todos.load()
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "tides-continuation")
+def test_add_leaves_unrelated_entry_bytes_unchanged(fixtures):
+    todos.PATH.parent.mkdir()
+    raw = fixtures["tides-continuation"].replace("\n", "\r\n").encode()
+    todos.PATH.write_bytes(raw)
+    assert write(*BOATS) == 0
+    assert todos.load().endswith(raw[raw.index(b"## Low"):])
+    assert b"### boats\n\n" in todos.load()
+    assert b"\r" not in todos.load().split(b"## High")[1].split(b"## Low")[0]
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up", "--update-follow-up")
+@pytest.mark.passes
+@pytest.mark.reads("ensure-spec-format.md", "tides-list")
+def test_list_body_remains_separate_from_location_through_format_and_update(capsys, fixtures):
+    body = fixtures["tides-list"]
+    assert write(*ADD[:-1], body, "--preview") == 0
+    proposed = capsys.readouterr().out
+    assert write(*ADD[:-1], body) == 0
+    assert todos.load().decode() == proposed
+    # the list is a working file, its own script's to write, so the formatter refuses it and changes nothing
+    assert format_selection.main(["--fix-format", "--files", todos.PATH.as_posix()]) == 2
+    assert todos.load().decode() == proposed
+    assert write("--update-follow-up", "tides", "--status", "in-progress") == 0
+    assert todos.load().decode() == proposed.replace("not-started", "in-progress")
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+@pytest.mark.action("--add-follow-up")
+@pytest.mark.passes
+@pytest.mark.reports
+def test_preview_formats_only_the_body_and_requires_the_approved_text(capsys):
+    supplied = "More details.\n- Text\n   continuation"
+    approved = "More details.\n- Text\n  continuation"
+    assert write(*ADD[:-1], supplied, "--preview") == 0
+    proposed = capsys.readouterr().out
+    assert approved in proposed and todos.load() is None
+    assert write(*ADD[:-1], supplied) == 1
+    assert todos.load() is None
+    assert write(*ADD[:-1], approved) == 0
+    assert todos.load().decode() == proposed
+
+
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--add-follow-up", "--show-follow-ups", "--check-follow-ups")
 @pytest.mark.passes("--show-follow-ups", "--check-follow-ups", FILE_VALID)
 def test_read_and_check_leave_the_list_intact(capsys):
@@ -48,7 +140,7 @@ def test_showing_a_name_the_list_lacks_is_refused(capsys):
     assert "expected one item named 'absent', found 0" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--add-follow-up")
 @pytest.mark.passes
 def test_priority_insertion_preserves_original_group():
@@ -58,7 +150,7 @@ def test_priority_insertion_preserves_original_group():
     assert todos.load().endswith(original[original.index(b"## Low"):])
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--add-follow-up", "--update-follow-up")
 @pytest.mark.passes("--update-follow-up", CHANGE_VALID)
 @pytest.mark.parametrize("change, held", [
@@ -74,7 +166,7 @@ def test_an_update_changes_the_one_field_it_is_given(change, held):
     assert (item.values["location"], item.values["body"]) == ("docs/guide.md", "Check tides.")
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--add-follow-up", "--update-follow-up")
 @pytest.mark.passes("--update-follow-up", CHANGE_VALID)
 def test_work_taken_up_returns_to_waiting():
@@ -85,7 +177,7 @@ def test_work_taken_up_returns_to_waiting():
     assert todos.load() == waiting
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--add-follow-up", "--delete-follow-up")
 @pytest.mark.passes("--delete-follow-up", CHANGE_VALID)
 def test_delete_keeps_only_the_other_item():
@@ -106,8 +198,8 @@ def test_a_shortened_flag_is_refused_and_leaves_the_list():
     assert todos.load() == before
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--add-follow-up")
 @pytest.mark.parametrize("args, reason", [
     pytest.param(ADD, "give the entry a unique kebab-case name", id="a-name-the-list-holds",
@@ -132,7 +224,7 @@ def test_a_refused_write_says_why_and_leaves_the_list(capsys, args, reason):
     assert todos.load() == before
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--add-follow-up", "--delete-follow-up")
 @pytest.mark.reports("--delete-follow-up", CHANGE_VALID)
 def test_a_failed_write_leaves_the_list_and_no_temporary_file(monkeypatch, capsys):
@@ -149,7 +241,7 @@ def test_a_failed_write_leaves_the_list_and_no_temporary_file(monkeypatch, capsy
     assert list(todos.PATH.parent.iterdir()) == [todos.PATH]
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--add-follow-up", "--delete-follow-up")
 @pytest.mark.reports("--delete-follow-up", CHANGE_VALID)
 def test_a_write_is_refused_while_another_writer_holds_the_list(capsys):
@@ -161,7 +253,7 @@ def test_a_write_is_refused_while_another_writer_holds_the_list(capsys):
     assert "follow-up write in progress" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--add-follow-up", "--delete-follow-up")
 @pytest.mark.passes("--delete-follow-up", CHANGE_VALID)
 def test_a_write_is_taken_once_another_writer_is_done():
@@ -171,7 +263,7 @@ def test_a_write_is_taken_once_another_writer_is_done():
     assert write("--delete-follow-up", "tides") == 0
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--check-follow-ups")
 @pytest.mark.reports
 @pytest.mark.reads("follow-ups.md", "duplicate-tides")
@@ -182,7 +274,7 @@ def test_a_check_reports_every_fault_of_the_list_together(fixtures, capsys):
     assert all(said in output for said in ("supply a nonempty Location", "give the entry a unique kebab-case name", "in the introduction"))
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--delete-follow-up")
 @pytest.mark.reports("--delete-follow-up", CHANGE_VALID)
 @pytest.mark.reads("follow-ups.md", "duplicate-tides")
@@ -193,7 +285,7 @@ def test_a_deletion_by_a_name_two_items_hold_is_refused(fixtures, capsys):
     assert todos.load() == before
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--update-follow-up")
 @pytest.mark.reports("--update-follow-up", FILE_VALID)
 @pytest.mark.reads("follow-ups.md", "duplicate-tides")
@@ -204,8 +296,8 @@ def test_a_repair_leaving_the_list_at_fault_is_refused(fixtures, capsys):
     assert todos.load() == before
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--update-follow-up", "--check-follow-ups")
 @pytest.mark.passes
 @pytest.mark.reads("follow-ups.md", "duplicate-tides")
@@ -217,7 +309,7 @@ def test_one_write_repairs_every_fault_and_keeps_the_other_item(fixtures):
     assert b"Keep the second tide chart." in todos.load()
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--check-follow-ups")
 @pytest.mark.reports
 @pytest.mark.reads("follow-ups.md", "unclosed-tide-example")
@@ -227,7 +319,7 @@ def test_an_unclosed_fence_is_reported_on_its_opening_line(fixtures, capsys):
     assert f"{todos.PATH}:15: close the Markdown code fence before the next entry" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.reports
 @pytest.mark.reads("follow-ups.md", "unclosed-tide-example")
 @pytest.mark.parametrize("args", [
@@ -241,7 +333,7 @@ def test_an_unclosed_fence_blocks_edits_before_selecting_a_range(fixtures, capsy
     assert todos.load() == before
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @pytest.mark.action("--update-follow-up", "--delete-follow-up", "--show-follow-ups")
 @pytest.mark.passes
 @pytest.mark.reads("follow-ups.md", "unclosed-tide-example")
@@ -254,7 +346,7 @@ def test_closing_the_fence_gives_back_the_item_it_hid(fixtures, capsys):
     assert "### boats" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--check-follow-ups")
 @pytest.mark.reports
 @pytest.mark.reads("follow-ups.md", "external-tide-header")
@@ -264,8 +356,8 @@ def test_header_must_link_to_the_project_rule(fixtures, capsys):
     assert f"cite [A Follow-up]({todos.CITATION}) in the introduction" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @pytest.mark.action("--update-follow-up", "--check-follow-ups")
 @pytest.mark.passes
 @pytest.mark.reads("follow-ups.md", "tide-repairs")
@@ -281,7 +373,7 @@ def test_close_fence_and_repair_original_line_in_one_write(fixtures):
 FENCES = pytest.mark.parametrize("fence", ["```python", "~~~python"])
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 @FENCES
 @pytest.mark.action("--add-follow-up")
 @pytest.mark.parametrize("args", [
@@ -298,7 +390,7 @@ def test_a_body_leaving_a_fence_open_is_refused(capsys, args, fence):
     assert todos.load() == before
 
 
-# @canon-spec specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
+# @canon-spec: specs/methodology/rule-checks/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
 @FENCES
 @pytest.mark.action("--add-follow-up", "--update-follow-up", "--delete-follow-up")
 @pytest.mark.passes

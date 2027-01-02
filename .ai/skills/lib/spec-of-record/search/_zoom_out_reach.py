@@ -1,5 +1,6 @@
 """Zoom out reach for search."""
 
+import reading
 import project_files
 import project_scope
 import source_text
@@ -15,8 +16,8 @@ from . import _tokens as search_tokens
 import re
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
-# @canon-spec specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec: specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording
 def zoom_out_reach(root, places, code=False, replaced=()):
     """-> {path: 1-based lines} the zoom-out reaches from `places`, {path: the 1-based lines a change wrote}.
     In Markdown it reaches:
@@ -79,7 +80,7 @@ def zoom_out_reach(root, places, code=False, replaced=()):
             found = []
             for gone in asked:
                 # a Spec of Record address or a path is reached by the places referring to it, and asked of no search by terms
-                phrases = {p for p in re.findall(r"`([^`\n]{3,})`", gone) if "/" not in p and "§" not in p}
+                phrases = {p for p in re.findall(r"`([^`\n]{3,})`", gone) if "/" not in p and not reading.marked(p)}
                 phrases |= set(re.findall(r"\*\*([^*\n]{3,}?)\.?\*\*", gone))
                 for phrase in sorted(phrases):
                     # each form it takes, its words apart among them, as a search by wording for replaced wording asks
@@ -161,7 +162,7 @@ def whole_section(secs, lineage):
     """-> the 0-based lines of a section with every section within it."""
     start, end = secs[lineage]
     for other, (_, e) in secs.items():
-        if other.startswith(lineage + " § "):
+        if reading.beneath(other, lineage):
             end = max(end, e)
     return set(range(start, end))
 
@@ -172,27 +173,27 @@ def around_and_up(text, line):
     secs = source_text.sections(text)
     at = line - 1
     holding = next((l for l, (s, e) in secs.items() if s <= at < e), None)
-    tops = sorted((s, l) for l, (s, _) in secs.items() if " § " not in l)
+    tops = sorted((s, l) for l, (s, _) in secs.items() if not reading.nested(l))
     first = tops[0][0] if tops else len(text.split("\n"))
     lines, names = set(range(0, first)), set()  # a file's text before its first section, read up from every line
-    if holding is None or " § " not in holding:
+    if holding is None or not reading.nested(holding):
         place = [l for _, l in tops].index(holding) if holding in [l for _, l in tops] else -1
         near = [l for n, (_, l) in enumerate(tops) if abs(n - place) <= 1] if place >= 0 else [l for _, l in tops[:1]]
     else:
-        near = [holding.rsplit(" § ", 1)[0]]
+        near = [reading.parted_last(holding)[0]]
     for lineage in near:
         lines |= whole_section(secs, lineage)
-        names |= {l for l in secs if l == lineage or l.startswith(lineage + " § ")}
-    parts = (holding or "").split(" § ")
+        names |= {l for l in secs if l == lineage or reading.beneath(l, lineage)}
+    parts = reading.titles(holding or "")
     for depth in range(1, len(parts)):
-        ancestor = " § ".join(parts[:depth])
+        ancestor = reading.MARK.join(parts[:depth])
         if ancestor in secs:
             names.add(ancestor)
             lines |= set(range(*secs[ancestor]))
     return lines, names
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 def citing_places(root):
     """-> [(the file a reference stands in, its 1-based line, the file it names, the heading path it names or "")] for
     each reference the operative files as they stand hold, found by the search the skills share, its search for every
@@ -207,8 +208,8 @@ def citing_places(root):
         at = search_results.PLACE.fullmatch(str(place))
         if not at or not at["target"]:
             raise ValueError("unreadable reference search result: " + str(place))
-        cited, _, lineage = re.sub(r" \[[^\]]*\]$", "", at["target"]).partition(" § ")
-        out.append((at["cited"].split(" § ")[0], int(at["line"] or at["first"]), cited, lineage))
+        cited, _, lineage = reading.parted(re.sub(r" \[[^\]]*\]$", "", at["target"]))
+        out.append((reading.titles(at["cited"])[0], int(at["line"] or at["first"]), cited, lineage))
     return out
 
 

@@ -16,10 +16,10 @@ def research_context(design, text, root):
     return {"root": root, "kept_paths": kept, "kept": bool(kept), "design_rel": design_evidence.rel_to(design, root)}
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § Coverage of Research's Matches
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § Coverage of Research's Matches
 class ResearchWork:
     """One requested state, used for inspection, take-up, frame derivation and approval."""
 
@@ -83,7 +83,7 @@ class ResearchWork:
                 return True
         return False
 
-    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands
+    # @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands
     def consider(self, goal, area, source, key, proof, answer, origin=""):
         """A finished answer stands until the builder or a finding invalidates it. Only open questions are owed. A comparison with what
         changed is offered, for the builder to ask for."""
@@ -236,8 +236,8 @@ class ResearchWork:
                 details.append(row)
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Results Kept at Approval
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § The Results Kept at Approval
 def research_work(design, text, history, ctx, frozen=False, approval=None, candidate=None):
     folder = design_evidence.input_folder(design)
     if frozen:
@@ -257,7 +257,7 @@ def research_work(design, text, history, ctx, frozen=False, approval=None, candi
     return work
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def check_research_return(design, path, rep, publish=False):
     text = design_evidence.effective_text(design)
     root, folder = design_evidence.repo_root(), design_evidence.input_folder(design)
@@ -377,7 +377,7 @@ def fold_supported(design, text, plan, reports, evidence):
         return [str(exc)]
 
 
-# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work
+# @canon-spec: specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work
 def files_changed_since(design, text):
     """-> ([(what became of it, path)] of each file changed, added or removed since the research, [the entry of each
     report whose saved state cannot be read, for which nothing can be told]), from the one fingerprint a file the research saved. A file the research read is held to its last reading, and any other to the
@@ -401,7 +401,7 @@ def files_changed_since(design, text):
     if not last:
         return [], untold
     kept = design_evidence.kept_changes(root, text)
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, the kept changes are set aside by reading the copy
     tree, include = design_evidence.before(root).tree if kept else root, design_evidence.sweep_includes(root, text)
     now = {path for kind in (spec_text.OPERATIVE, spec_text.FIXTURE) for path in searching.listed(tree, root, kind) if include(path)}

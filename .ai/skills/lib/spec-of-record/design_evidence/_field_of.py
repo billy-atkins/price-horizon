@@ -3,7 +3,7 @@
 import record_types
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the field an entry holds its design's version in, right after its Timestamp, stamped by --log-entry
 VERSIONED = "Design Version"
 

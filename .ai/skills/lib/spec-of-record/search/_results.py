@@ -23,7 +23,7 @@ class Place(str):
     first and last line, and whether its words stand apart."""
 
     def __new__(cls, path, lineage, key, first, last, stands="", apart=False):
-        cite = path + (" § " + lineage if lineage else "") + (f" [{key}]" if key else "")
+        cite = reading.address(path, lineage, key)
         text = (f"{reading.code_span(cite)} " + (f"line {first}" if last in (None, first) else f"lines {first}-{last}") + (f", in a {stands}" if stands else "")
                 + (" words apart" if apart else ""))
         place = super().__new__(cls, text)
@@ -34,8 +34,8 @@ class Place(str):
     def marked_apart(self):
         """-> the same place, marked as holding a phrase's words with other words between them."""
         return Place(self.path, self.lineage, self.key, self.first, self.last, self.stands, apart=True)
-PLACE = re.compile(r"(?P<ticks>`+)(?!`)(?P<cited>(?:(?!(?<!`)(?P=ticks)(?!`))[^\n])+)(?P=ticks) (?:line (?P<line>[0-9]+)|lines (?P<first>[0-9]+)-(?P<last>[0-9]+))"
-                   r"(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites (?P<own>`+)(?!`)(?P<target>(?:(?!(?<!`)(?P=own)(?!`))[^\n])+)(?P=own))?")
+PLACE = re.compile(reading.span_pattern("ticks", "cited") + r" (?:line (?P<line>[0-9]+)|lines (?P<first>[0-9]+)-(?P<last>[0-9]+))"
+                   r"(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites " + reading.span_pattern("own", "target") + ")?")
 
 
 def valid_place(text):
@@ -43,8 +43,8 @@ def valid_place(text):
     if match is None:
         return False
     source, single, first, last = match.group("cited", "line", "first", "last")
-    path, *headings = source.split(" § ")
-    if (not path.strip() or "§" in path or "\\" in path
+    path, *headings = reading.titles(source)
+    if (not path.strip() or reading.marked(path) or "\\" in path
             or re.match(r"^[a-zA-Z]:/", path) or any(part in ("", ".", "..") for part in path.split("/"))
             or any(not heading.strip() for heading in headings)):
         return False
@@ -69,7 +69,7 @@ class Result:
         # the commit its asker named to the search, and the last commit where a search of the committed files named
         # none: a result holds the first only where one was asked for, so a record copied from it pins no search
         self.target, self.commit, self.last_commit = target, commit, None
-        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
         # whether the files read were the copy's, standing in for the last commit of a project without one
         self.apply_copy = False
         # the snapshot code of the files of the target as the search answered, and, for a search of the working files,

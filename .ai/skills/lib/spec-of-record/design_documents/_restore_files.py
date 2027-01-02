@@ -10,7 +10,7 @@ import source_text
 RESTORED = "specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § Files Restored From the Copy"
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § Files Restored From the Copy
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § Files Restored From the Copy
 def restore_files(value):
     """--restore-files DESIGN FILE ...: in a project with no last commit, put each file named back as the design's copy
     holds it, and remove each the copy lacks, the design having added it. It refuses where a last commit stands, since

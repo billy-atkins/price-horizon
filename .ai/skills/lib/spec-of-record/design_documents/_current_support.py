@@ -5,7 +5,7 @@ import constructs
 import json
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 def earlier_research(design, text, plan, entries, root):
     """-> (sources, eligible, judged_names) of the research each major version of a design bound: sources each report's
     path to (its entry's index, its file, the report read); eligible each (major, area, goal record) to the path of the
@@ -34,7 +34,7 @@ def report_set(value):
     return {value} if isinstance(value, str) else set(value)
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Effective Impact
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Effective Impact
 def combine_answer(evidence, key, impacts, path):
     """Keep every contributor, including an explicit exception to a broader judgment."""
     previous, paths = evidence.get(key, (set(), ()))
@@ -54,7 +54,7 @@ def approval_routes(design, text):
     return saved if isinstance(saved, dict) else {}
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 def carries_search(search, original_goal):
     """Evaluate carry eligibility in the version that owns the search."""
     table = design_evidence.draft_decision_table("Research Carried Forward", design_evidence.AREA_HOME[0], level=3)
@@ -93,7 +93,7 @@ def discovery_routes(reports, area, question, ctx, frozen):
     return routes
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def current_support(plan, reports, ctx, details, *, frozen=False):
     """Detail the effective answer for each place and question of reports that saved no inputs, with what has changed
     since it was given. Each stands. A verdict kept_verdicts passes over is no answer and is left out."""

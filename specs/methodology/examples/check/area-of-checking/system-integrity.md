@@ -40,7 +40,7 @@ The separate file `specs/methodology/rule-checks/scratch-files-stay-local.md` id
 The unit of the invented skill's script that carries out the check:
 
 ```python
-# @canon-spec specs/methodology/rule-checks/scratch-files-stay-local.md § Scratch Files Stay Local § Script Checks [Name: scratch-directory-ignored]
+# @canon-spec: specs/methodology/rule-checks/scratch-files-stay-local.md § Scratch Files Stay Local § Script Checks [Name: scratch-directory-ignored]
 def scratch_findings(root):
     if not ignored_directory(root, SCRATCH):
         yield ".gitignore", 0, "scratch directory is not ignored"

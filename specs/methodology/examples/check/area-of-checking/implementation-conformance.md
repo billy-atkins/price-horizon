@@ -41,7 +41,7 @@ The separate file `specs/methodology/rule-checks/annotated-units.md` identifies 
 The unit of the invented skill's script that carries out the check:
 
 ```python
-# @canon-spec specs/methodology/rule-checks/annotated-units.md § Annotated Units § Script Checks [Name: unit-names-its-spec]
+# @canon-spec: specs/methodology/rule-checks/annotated-units.md § Annotated Units § Script Checks [Name: unit-names-its-spec]
 def annotation_findings(root, sections):
     for unit in governed_units(root):
         target = annotation_at_start(unit)

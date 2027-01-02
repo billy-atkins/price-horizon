@@ -45,7 +45,7 @@ def at_place(evidence, place):
     return {goal: verdict for goal, (_, verdict) in selected.items()}
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 def own_at(evidence, place):
     """-> {goal: verdict} the place holds of its own, given at that place itself, none it inherits among them."""
     return {goal: verdict for (area, goal), verdict in evidence.items() if area == place}

@@ -8,7 +8,7 @@ REGISTRY = "specs/methodology/skills/registered-skills.md"
 SKILL = ".ai/skills/bake-bread/SKILL.md"
 
 
-# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
+# @canon-spec: specs/methodology/skills/registered-skills.md § Registered Skills
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-skill-registry.md", "bread-skill-file", "registry-of-one-skill")
@@ -17,7 +17,7 @@ def test_a_registry_naming_a_skill_with_its_file_passes(fixtures):
     assert found == []
 
 
-# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
+# @canon-spec: specs/methodology/skills/registered-skills.md § Registered Skills
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("placed, reported", [
@@ -38,7 +38,7 @@ def test_a_registry_out_of_its_form_is_reported(fixtures, placed, reported):
     assert {path for _, path, _, _ in found} == {REGISTRY}
 
 
-# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
+# @canon-spec: specs/methodology/skills/registered-skills.md § Registered Skills
 @pytest.mark.parametrize("held, registered", [
     pytest.param("registry-of-two-skills", ["bake-bread", "ice-cakes"], marks=pytest.mark.reads("audit-skill-registry.md", "registry-of-two-skills")),
     pytest.param("registry-of-a-table", ["bake-bread", "ice-cakes"], marks=pytest.mark.reads("audit-skill-registry.md", "registry-of-a-table")),
@@ -48,7 +48,7 @@ def test_a_commit_s_registry_is_read_by_the_form_it_held(fixtures, work, held, r
     assert spec_text.registry(commit) == (registered, [])
 
 
-# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
+# @canon-spec: specs/methodology/skills/registered-skills.md § Registered Skills
 @pytest.mark.reads("audit-skill-registry.md", "registry-of-a-table", "bread-skill-file")
 def test_a_table_in_the_files_as_they_stand_registers_nothing(fixtures):
     names, problems = spec_text.registry(scope(fixtures, {"registry-of-a-table": REGISTRY, "bread-skill-file": SKILL}).root)

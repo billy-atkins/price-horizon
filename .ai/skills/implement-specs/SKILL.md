@@ -91,7 +91,7 @@ Check the plan by `specs/methodology/design-workflow/builders-steps.md § The Bu
 
 ### Stop at annotations out of sync
 
-Whenever you meet existing annotations, while writing the design or the code, read them against `specs/methodology/code.md § Changing Code`. That section says when they stop the work, what the user decides and when the work resumes. Take in each annotation a check reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
+Whenever you meet existing annotations, while writing the design or the code, read them against `specs/methodology/code.md § Changing Code`. That section says when they stop the work, what the user decides and when the work resumes. It has an annotation whose only fault is its spacing stop no work: correct its spacing in the code the design works on as you meet it. `--check-work` reports each such annotation of a changed file with the line to write. Take in each annotation a check reports as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.
 
 Present each annotation that stops the work to the user:
 - Give its file, its line and what it fails, the rule in `specs/methodology/code.md` or the spec it no longer matches.

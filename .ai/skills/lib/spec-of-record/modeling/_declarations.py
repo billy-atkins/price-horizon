@@ -1,5 +1,7 @@
 """Declarations for constructs."""
 
+import reading
+
 
 RULE = "modeling-constructs.md § Constructs"
 DECLARING = "modeling-constructs.md § Defining Constructs § Declaring a Construct"
@@ -22,7 +24,7 @@ MODIFIERS = f"{DEFINING} § Modifiers"
 INTERFACES = f"{DEFINING} § Interfaces and Members"
 REFERENCES = f"{DEFINING} § References and Names"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs
 # each construct's definition as this script reads it, in its order: its Modifier, the definitions it extends and the
 # interfaces it implements; definition_findings holds the copy to the definitions
 DEFINITIONS = {
@@ -45,20 +47,20 @@ DEFINITIONS = {
 # among them, declaring a record type
 NAMES = tuple(n for n, (modifier, _, implements) in DEFINITIONS.items() if modifier is None and "Declared Construct" in implements)
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
 # each table of the fields a definition, a construct or an interface's members declare, by the section defining it, copied here as this script reads it,
 # in its order: each field's Required, Default Value and Values cells, and an interface's member's Specified By in SPECIFIED_BY;
 # field_table_findings holds each copy to its table
 DECLARED = "Constructs § Declared Construct"
 FIELD_TABLES = {
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
     # the root's own field, which every construct's instance may declare
     "Constructs § Construct": (
         ("Why", "false", "none", "text"),
@@ -95,7 +97,7 @@ FIELD_TABLES = {
         ("Precision", "false", "34", "text"),
         ("Rounding Mode", "false", "half even", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
     "Constructs § DAG": (
         ("Runs When", "true", "", "text"),
         ("Reads", "false", "none", "text"),
@@ -105,21 +107,21 @@ FIELD_TABLES = {
         ("Recorded In", "false", "none", "text"),
         ("Reads", "false", "none", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
     "Constructs § Constraint": (
         ("Reads", "false", "none", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
     "Constructs § Record Form": (
         ("Plural Name", "true", "", "text"),
         ("Modifier", "false", "none", '"Abstract"'),
         ("Reference Key", "where it extends no type", "", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
     "Constructs § Tabular Construct": (
         ("Table Name", "where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table", "", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+    # @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
     "Constructs § Basic Table": (
         ("Required", "false", "none", "text"),
     ),
@@ -132,17 +134,17 @@ FIELD_TABLES = {
         ("Diagrams", "false", "none", "text"),
         ("Records", "true", "", "text"),
     ),
-    # @canon-spec specs/methodology/diagrams.md § Diagrams
+    # @canon-spec: specs/methodology/diagrams.md § Diagrams
     "Diagrams": (
         ("Caption", "true", "", "text"),
         ("Sources", "true", "", "text"),
     ),
 }
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
 # who gives each interface's members, in its table's order: Definition, Instance, or Definition Or Instance
 SPECIFIED_BY = {
     "Constructs § Declared Construct": ("Instance", "Instance"),
@@ -151,7 +153,7 @@ SPECIFIED_BY = {
     "Constructs § Keyed Construct": ("Definition Or Instance", "Definition"),
 }
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 INSTALLED = {
     "Field.Required": ("true", "false"), "Record.Unique": ("true", "false"),
     "State.Initial": ("true", "false"), "State.Terminal": ("true", "false"),
@@ -172,7 +174,7 @@ def table_home(title):
 
 def table_rule(title):
     """-> the section holding the table of fields FIELD_TABLES keeps by `title`, as a finding names it."""
-    return table_home(title).rpartition("/")[2] + " § " + title
+    return table_home(title).rpartition("/")[2] + reading.MARK + title
 
 
 def _derive():
@@ -181,10 +183,10 @@ def _derive():
     global MEMBERS, SPECIFIED, OWN_DEFINITION_FIELDS, DEFINITION_FIELDS, FIELD_TABLE, ROOT_FIELDS, OWN_FIELDS, REQUIRED
     global FIELD_RULE, FIELD_VALUES, DEFAULTS
     # the members each interface asks for, its table of members' fields
-    MEMBERS = {t.split(" § ")[-1]: tuple(f for f, _, _, _ in rows) for t, rows in FIELD_TABLES.items()
-               if DEFINITIONS.get(t.split(" § ")[-1], (None,))[0] == "Interface"}
+    MEMBERS = {reading.leaf(t): tuple(f for f, _, _, _ in rows) for t, rows in FIELD_TABLES.items()
+               if DEFINITIONS.get(reading.leaf(t), (None,))[0] == "Interface"}
     # each interface's members with who gives them
-    SPECIFIED = {t.split(" § ")[-1]: dict(zip(MEMBERS[t.split(" § ")[-1]], who)) for t, who in SPECIFIED_BY.items()}
+    SPECIFIED = {reading.leaf(t): dict(zip(MEMBERS[reading.leaf(t)], who)) for t, who in SPECIFIED_BY.items()}
     # a definition's own fields, never an interface's members though a member share a key
     OWN_DEFINITION_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Defining Constructs"])
     # the fields a definition, never an instance, gives: its own, and each member Specified By Definition
@@ -193,7 +195,7 @@ def _derive():
     # each field with the section giving it; and the fields each declared construct's instances declare beyond its
     # Construct field, in order: each member Specified By Instance of the interfaces it implements, in its Implements'
     # order, then its own, a member Specified By Definition Or Instance it leaves to its instances among them
-    FIELD_TABLE = tuple((f, title.split(" § ")[-1], r, d) for title, rows in FIELD_TABLES.items() for f, r, d, _ in rows)
+    FIELD_TABLE = tuple((f, reading.leaf(title), r, d) for title, rows in FIELD_TABLES.items() for f, r, d, _ in rows)
     # every construct's instance may declare the root's fields, after every field its interfaces and its own section give
     ROOT_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Constructs § Construct"])
     OWN_FIELDS = {c: tuple(f for i in DEFINITIONS[c][2] for f, who in SPECIFIED.get(i, {}).items() if who == "Instance" and f != "Construct")
@@ -209,6 +211,6 @@ _derive()
 def field_rule(name, key):
     """The section defining a construct's field: the construct's own where it declares the field, else the shared."""
     for title, rows in FIELD_TABLES.items():
-        if title.endswith("§ " + name) and any(f == key for f, _, _, _ in rows):
+        if reading.nested(title) and reading.leaf(title) == name and any(f == key for f, _, _, _ in rows):
             return table_rule(title)
     return FIELD_RULE[key]

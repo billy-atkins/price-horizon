@@ -299,7 +299,7 @@ class Search:
     def _finish(self, result):
         result.target = self.target
         result.commit, result.last_commit = (self.commit, None) if self.named else (None, self.commit)
-        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
         # with no last commit the files read are the copy's, and the result says so in place of a commit
         result.apply_copy = self.target in search_identity.OF_A_COMMIT and self.commit is None
         result.snapshot = self.snapshot_code()
@@ -486,7 +486,7 @@ class Search:
                 its_lineage, its_key = self._bare(target, its_lineage)
                 if its_lineage is None:
                     continue
-                written = target + " § " + its_lineage + (f" [{its_key}]" if its_key else "")
+                written = target + reading.MARK + its_lineage + (f" [{its_key}]" if its_key else "")
             if target == path and its_lineage == lineage and (its_key or None) == key:
                 how = "refers to it"
             elif target == path and its_lineage == lineage and key and not its_key:
@@ -495,9 +495,9 @@ class Search:
                 how = "refers to it"
             elif target == path and its_lineage == lineage and key is None and its_key:
                 how = f"refers to a part of it, `[{its_key}]`"
-            elif target == path and lineage and its_lineage.startswith(lineage + " § "):
+            elif target == path and lineage and reading.beneath(its_lineage, lineage):
                 how = "refers to a section within it"
-            elif target == path and lineage and its_lineage and lineage.startswith(its_lineage + " § "):
+            elif target == path and lineage and its_lineage and reading.beneath(lineage, its_lineage):
                 how = "refers to a section above it"
             elif target == path and lineage and not its_lineage:
                 how = "refers to its file"
@@ -546,7 +546,7 @@ class Search:
                 lineage, key = self._bare(target, lineage)
                 if lineage is None:
                     continue
-            cited = target + (" § " + lineage if lineage else "") + (f" [{key}]" if key else "")
+            cited = reading.address(target, lineage, key)
             found.add((cited, host, line))
         places = [f"{self._place(host, line)} cites {reading.code_span(cited)}" for cited, host, line in sorted(found)]
         run = ("every reference the target's files hold, each read to the section, the keyed part or the file it names, as written: a reference to a place that does not stand is listed as written, "
@@ -561,9 +561,9 @@ class Search:
             self._lineages[path] = sorted((r[0] for r in self.db.execute(
                 "select distinct h.lineage from known f join headings h on h.sha=f.sha where f.path=? and h.lineage != ''", (path,))), key=len, reverse=True)
         for lineage in self._lineages[path]:
-            if rest == lineage or (rest.startswith(lineage) and not (rest[len(lineage)].isalnum() or rest[len(lineage):].startswith(" § "))):
-                key = re.match(r" \[([^\]]*)\]", rest[len(lineage):])
-                return lineage, ("; ".join(search_models.squeeze(p) for p in key.group(1).split(";")) if key else None)
+            if rest == lineage or (rest.startswith(lineage) and not (rest[len(lineage)].isalnum() or rest[len(lineage):].startswith(reading.MARK))):
+                key = re.match(r"\s*\[([^\]]*)\]", rest[len(lineage):])
+                return lineage, ((reading.spaced_key(key.group(1)) or reading.squeezed_key(key.group(1))) if key else None)
         return None, None
 
     # -- which lines a Spec of Record address names
@@ -592,7 +592,7 @@ class Search:
         head, notes = mine[0], []
         if len(mine) > 1:
             notes.append(self._shared(path, lineage))
-        cite = f"`{path}{' § ' + lineage if lineage else ''}`"
+        cite = f"`{reading.address(path, lineage)}`"
         places = []
         if key:
             head, span = next(((h, found) for h in mine for found in [self._part(path, h, key)] if found), (head, None))
@@ -605,13 +605,13 @@ class Search:
                 places.append(search_results.Place(path, lineage, None, h[3], h[4] - 1, self._stands(path, h[3], h[4] - 1)))
                 if lineage and h[5] != h[4]:
                     notes.append(f"{cite} lines {h[3]}-{h[5] - 1}: its whole subtree")
-        segments = lineage.split(" § ") if lineage else []
+        segments = reading.titles(lineage) if lineage else []
         for depth in range(len(segments) - 1, -1, -1):
-            above = " § ".join(segments[:depth])
+            above = reading.MARK.join(segments[:depth])
             h = next((x for x in heads if x[0] == above), None)
             if h is None:
                 continue
-            label = f"`{path}{' § ' + above if above else ''}`"
+            label = f"`{reading.address(path, above)}`"
             if depth == len(segments) - 1 and above:
                 notes.append(f"{label} lines {h[3]}-{h[5] - 1}: its parent whole")
             if h[4] > h[3]:
@@ -630,7 +630,7 @@ class Search:
 
     # -- where a term is used
 
-    # @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+    # @canon-spec: specs/methodology/glossary/writing-an-entry.md § Writing an Entry
     def other_names(self, term):
         """-> the other names the glossary gives a term: its abbreviation and each name its entry is also called."""
         rows = self.db.execute("select l.text from known f join lines l on l.sha=f.sha where f.path='specs/methodology/glossary/glossary.md' and l.text like '|%'").fetchall()
@@ -864,7 +864,7 @@ class Search:
             texts = [r[0] for r in self.db.execute("select p.text from passages p join known f on f.sha=p.sha where f.path=? and p.lineage=? order by p.line_start", (path, lineage))]
             if not texts:
                 return nothing("the place it names holds no passage of prose to compare")
-            citing = {(p.path, p.lineage) for p in self._citing(f"{own[0]}{' § ' + own[1] if own[1] else ''}").places}
+            citing = {(p.path, p.lineage) for p in self._citing(reading.address(own[0], own[1])).places}
         units = [list(dict.fromkeys([text, *search_references.sentences(text)])) for text in texts]
         vectors = iter(self._vectors([u for group in units for u in group]))
         units = [[(u, next(vectors)) for u in group] for group in units]

@@ -9,7 +9,7 @@ from design_script_set import DESIGN, acted, design_documents as dd, held, proje
 DRAFTED = pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.reports
 @pytest.mark.action("--check-activities")
 @pytest.mark.parametrize("pending, action", [
@@ -29,7 +29,7 @@ def test_check_activities_an_abandoned_validation_names_the_action_that_started_
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.reports
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("pending, action", [
@@ -60,7 +60,7 @@ def while_validating(work, fixtures, monkeypatch, asked, given):
         turn.free()
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 @DRAFTED

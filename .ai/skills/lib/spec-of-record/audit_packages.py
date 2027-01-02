@@ -13,7 +13,7 @@ import spec_checks
 import search
 import reading
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
 MATCH = "candidate-equivalence"
 OWNER = "rule-ownership"
 ADDITION = "citation-addition"
@@ -21,7 +21,7 @@ SUPPORT = "Supporting documentation"
 
 # Only questions the existing discovery methods actually establish. The larger
 # inventory also describes questions for which discovery supplies no target yet.
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
 LOCAL = {
     "Ordinals and counts": ("count-usage", "directional-reference"),
     "Markup": ("literal-markup", "italic-stress", "lead-in-case"),
@@ -54,7 +54,7 @@ def citations(record, *fields):
             yield match.group(1)
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Reading a Check
 class Connections:
     """Index references by source and destination before expanding annotations. Uncertainty retains the work."""
 
@@ -63,7 +63,7 @@ class Connections:
         self.complete = inventory.get("completeness") == "complete"
         self.by_file = defaultdict(lambda: defaultdict(list))
         for host, first, last, target in inventory.get("edges", ()):
-            path = target.split(" § ")[0].split(" [")[0]
+            path = reading.file_of(target)
             self.by_file[host][path].append((first, last, target))
         self.links = lru_cache(maxsize=None)(self.links)
         self.annotation = lru_cache(maxsize=None)(self.annotation)
@@ -119,7 +119,7 @@ class Connections:
             if not 0 < n <= len(body):
                 return True
             line = body[n-1]
-            if path in line or (host == path and " § " in destination and destination.split(" § ")[-1] in line):
+            if path in line or (host == path and reading.nested(destination) and reading.leaf(destination) in line):
                 return True
             if host != path and PurePosixPath(path).name in line:
                 if not (host.endswith("/index.md") and line.lstrip().startswith("|")):
@@ -139,7 +139,7 @@ def inventory(root):
             match = search.PLACE.fullmatch(str(item))
             if not match or not match["target"]:
                 return {}
-            host = match["cited"].split(" § ")[0].split(" [")[0]
+            host = reading.file_of(match["cited"])
             edges.append((host, int(match["line"] or match["first"]),
                           int(match["line"] or match["last"]), match["target"]))
         return dict(edges=edges, completeness=result.completeness)
@@ -156,7 +156,7 @@ def supporting(path, body):
                               r"#+\s+(?:Workflow|Semantic Checks|Script Checks|Fixtures)\b)", body))
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
 class Families:
     def __init__(self, run, body, selected=None, references=None):
         self.run = run
@@ -195,7 +195,7 @@ class Families:
                 label = self.run.data["judgments"][key][0]
                 self.run.held[label] = self.run.held[route[3]]
 
-    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
+    # @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units § Classification of Reading Checks
     def applicable(self, method, unit, place):
         if place and place.startswith((audit_selection.REPLACED, audit_selection.EARLIER)):
             if method == "Principles held" and place.startswith(audit_selection.REPLACED):
@@ -274,7 +274,7 @@ class Families:
                 self.parents[job] = key
         self.bind()
 
-    # @canon-spec specs/methodology/semantic-check-methods/skill-form.md § Skill Form § Script Behavior
+    # @canon-spec: specs/methodology/semantic-check-methods/skill-form.md § Skill Form § Script Behavior
     def annotations(self, key):
         """Return the governing sections cited by this script unit in source order."""
         if "script-follows-the-canon" not in self.routes[key][2]:
@@ -283,14 +283,10 @@ class Families:
         path, numbers = self.texts.place(unit, "alone")
         if not path or not path.endswith(".py"):
             return ()
-        lines = self.texts.lines(path)
+        annotations = self.texts.annotation_lines(path)
         references = {}
-        for n in sorted(numbers):
-            line = lines[n - 1]
-            marker = audit_selection.ANNOTATION.match(line)
-            if not marker:
-                continue
-            name = line[marker.end():].strip()
+        for n in sorted(annotations.keys() & numbers):
+            name = reading.ANNOTATION.match(annotations[n])[2]
             cite = reading.parse_citation(name)
             if not cite or not cite.file or "\\" in cite.file or ":" in cite.file:
                 continue
@@ -339,7 +335,7 @@ class Families:
             elif mode == "method":
                 selected.update(names[:2])
                 if method == audit_selection.RULE_LIVES and family == "source-attribution":
-                    selected.update(name for name in names[2:] if name.split(" § ")[0].endswith(
+                    selected.update(name for name in names[2:] if reading.titles(name)[0].endswith(
                         ("/one-home-per-fact.md", "/keeping-specs-in-sync.md", "/which-references-are-allowed.md")))
                 elif method != audit_selection.RULE_LIVES or family != "rule-expression":
                     selected.update(names[2:])
@@ -373,7 +369,7 @@ class Families:
         return lines
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
+# @canon-spec: specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share § Dividing the Targets
 def allocate(plan, keys, render, within_limit):
     """Compare compatible assignments by the costs of their final rendered shares."""
     def target(key):

@@ -6,10 +6,10 @@ import pytest
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
-# @canon-spec specs/methodology/spec-style/markdown.md § Bold Lead-ins
-# @canon-spec specs/methodology/spec-style/markdown.md § Emphasis
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/spec-style/markdown.md § Bold Lead-ins
+# @canon-spec: specs/methodology/spec-style/markdown.md § Emphasis
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-bold-spans.md", "bold-at-line-openings")
@@ -17,7 +17,7 @@ def test_bold_opening_lines_passes(fixtures):
     assert spec_checks.bold_span_findings("specs/bakery.md", fixtures["bold-at-line-openings"]) == []
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Emphasis
+# @canon-spec: specs/methodology/spec-style/markdown.md § Emphasis
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
@@ -34,7 +34,7 @@ def test_bold_within_a_line_bold_italic_and_underscore_bold_are_each_reported(fi
     ]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-bold-spans.md", "bold-field-after-an-asterisk-marker")
@@ -45,7 +45,7 @@ def test_a_field_after_an_asterisk_list_marker_is_reported(fixtures):
     ]
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Bold Lead-ins
+# @canon-spec: specs/methodology/spec-style/markdown.md § Bold Lead-ins
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-bold-spans.md", "bold-opening-closing-on-a-word")
@@ -56,7 +56,7 @@ def test_bold_opening_a_line_and_closing_on_a_word_is_reported(fixtures):
     ]
 
 
-# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
+# @canon-spec: specs/methodology/spec-style/clear-prose.md § Clear Prose
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-bold-spans.md", "bold-prose-with-an-em-dash")

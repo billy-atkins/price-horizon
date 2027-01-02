@@ -21,7 +21,7 @@ def current_major(entries):
     return (1 if any(e[0] == design_vocabulary.GOALS_AGREED for e in entries) else 0) + len(design_vocabulary.major_starts(entries))
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def of_current_major(entries):
     """-> the indexes of the log entries of the design's current major version, by the major of the version each holds, so
     research handed off before a design reassessment and handed back after it is of the major version it read."""
@@ -29,7 +29,7 @@ def of_current_major(entries):
     return [i for i, e in enumerate(entries) if design_vocabulary.entry_version(e)[0] == major]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def cut_short(entries):
     """-> the (kind, count) of each check a `reassessment` entry's or a `steer` entry's Cuts Short names, separated by
     semicolons: a check a reassessment on the user's word, or the user's call at a set's close, cut short, whose report
@@ -45,7 +45,7 @@ def cut_short(entries):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def apply_under(entries, i):
     """-> the index of the apply entry the entry at index i lies over, the last apply entry before it with no entered
     entry between the two, or None."""
@@ -53,7 +53,7 @@ def apply_under(entries, i):
     return last if last is not None and entries[last][0] == "apply" else None
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
 def later_apply_replaced(entries, i):
     """-> whether a later apply replaced what the report of the entry at index i read: whether a `post-apply-review`
     entry stands after an `apply` entry later than the one the report lies over."""
@@ -66,7 +66,7 @@ GOALS_AGREED_RULE = "specs/methodology/rule-checks/when-an-entry-is-appended.md 
 ENTRY_AT_VERSION_READ = "specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]"
 
 
-# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec: specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 def agreed_before(entries, i, read=None):
     """Whether a `goals-agreed` entry of a major version stands before the entry at index i. Given read, the version a
     check's work read, the major version is that version's, wherever the entry stands in the log: the entries from the
@@ -84,7 +84,7 @@ def agreed_before(entries, i, read=None):
     return any(e[0] == design_vocabulary.GOALS_AGREED for e in entries[start:starts[major - 1] if major <= len(starts) else i])
 
 
-# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec: specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: goals-agreed-before-checks]
 def gate_problems(entries, checks):
     """-> problems with the log's order over the whole log: each check's entry, one of the kinds in checks, with no
     `goals-agreed` entry before it in its major version, the one of the Design Version it holds, or, where it
@@ -100,7 +100,7 @@ def goal_type():
     rows, problems = design_vocabulary.declared_type(design_vocabulary.GOAL_HOME, "Design Goals")
     return tuple(row[0] for row in rows), problems
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 REQUEST, TRIAGE, BYPASS = "audit-requested", "audit-triaged", "audit-bypass"
 AUDIT_OUTCOMES = ("audit-completed", "audit-failed", "audit-interrupted")
 UNFINISHED_CALL = "audit-unfinished-call"  # the user's choice on an audit handed back with judgments unanswered
@@ -114,8 +114,8 @@ def report_fields(fields):
     return "Model" in fields and "Design Flaws" in fields
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def log_type():
     """The Design Log Entry type, read from its declaration -> ({field: its quoted values, or () for any text}, {field:
     whether it holds a count}, {kind: its fields beside Entry and Timestamp}, problems with the declaration). A count's
@@ -156,14 +156,14 @@ def retired_type():
     rows, problems = design_vocabulary.declared_type(design_vocabulary.RETIRED_HOME, design_vocabulary.RETIRED, key="Phrase")
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), problems
 
-# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
-# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Approach Principle
-# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Outcome
-# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Scope Case
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
+# @canon-spec: specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/frame-part.md § Approach Principle
+# @canon-spec: specs/methodology/working-files/design-document/frame-part.md § Frame Outcome
+# @canon-spec: specs/methodology/working-files/design-document/frame-part.md § Scope Case
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
 PLAN_TYPES = {design_vocabulary.AREAS: (design_vocabulary.AREA_HOME, "Area"), design_vocabulary.OUTCOMES: (design_vocabulary.OUTCOME_HOME, "Name"), "Scope Cases": (design_vocabulary.CASE_HOME, "Name"),
               "Approach Principles": (design_vocabulary.PRINCIPLE_HOME, "Name"), "Design Plan Steps": (design_vocabulary.STEP_HOME, "Name"),
               "Step Objectives": (design_vocabulary.OBJECTIVE_HOME, "Name"), "Design Plan Step Drafts": (design_vocabulary.DRAFT_HOME, "Place"),
@@ -178,7 +178,7 @@ def plan_type(plural):
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), problems
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def impact_members():
     """-> the members of a Read Assessment's Impacts as the canon declares them, the rows of its table keyed by Impact,
     in order, and problems with the declaration."""
@@ -187,17 +187,17 @@ def impact_members():
     members = [row[0].strip("`") for row in table[1]] if table else []
     return tuple(members), [] if members else [(path, "no table gives the members of Read Assessment Impacts")]
 
-# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
+# @canon-spec: specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
 STATES = ("not-started", "in-progress", "approved", "directed", "applying", "complete", "abandoned")
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # the states a design finishes in
 FINISHED = ("complete", "abandoned")
 STATUS_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks "
                "[Name: status-a-state-of-a-design]")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 def status_unread(status):
     """-> why a design's own Status is taken for no state, or None where it is one of STATES: a Status missing, or
     written as none of the states a design moves through, is read as no state, never as an unfinished design, so no
@@ -235,7 +235,7 @@ def opening_fields(body):
 
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def history_path(design):
     folder = design.parent
     if folder.name == "archive":
@@ -286,7 +286,7 @@ def history_digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def dependency_view(text, pending):
     """Render the effective set in the continuation, including for a legacy header."""
     field = "**Depends On Designs:** " + ("; ".join(pending) or "none")
@@ -319,19 +319,19 @@ def read_design(f):
     return f.stem, opening_fields(header_text(text)), [design_vocabulary.OBSERVATIONS if title == design_vocabulary.FORMER_OBSERVATIONS else title for title, _ in design_part_span.level_two(text)], text
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def is_design(f):
     return spec_text.read(f).lstrip("\ufeff").startswith("# Design Document")
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def is_plans_folder(folder):
     """Whether a directory is a plans folder, a skill's plans directory, `.ai/plans/<skill-name>/`, there yet or not."""
     folder = Path(folder).resolve()
     return folder.name.casefold() not in ("briefs", "history") and folder.parent.name == "plans" and folder.parent.parent.name == ".ai"
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
 def locate_brief(name):
     """Return the sole matching regular file and its identity at lookup, without reading a brief."""
     name = name.removeprefix("./")
@@ -357,7 +357,7 @@ def locate_brief(name):
     return path, hashlib.sha256(repr(identity).encode()).hexdigest()
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
 def find_brief(name):
     try:
         path, identity = locate_brief(name)
@@ -370,7 +370,7 @@ def find_brief(name):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Briefs a Design Refers To
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Briefs a Design Refers To
 def archive_brief(value):
     """Move only the active file selected at lookup, without replacing an existing destination."""
     name, selection = value
@@ -392,7 +392,7 @@ def archive_brief(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def read_designs(folder):
     """-> every design of the workstack, each standing in a plans folder, its file directly in it: those in folder,
     named by file name, and those in each other skill's plans folder beside it, named by that folder's name, a slash
@@ -431,7 +431,7 @@ def named(value):
     return [n.strip().strip("`") for n in value.split(";") if n.strip()]
 BLOCKS_RULE = "specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What"
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # what a name of a design standing unfinished in a plans folder is read as, beside FINISHED_NAME and GONE_NAME; the
 # kinds of entry that begin or continue work past a design's frame; and what is said of a design standing in no plans
 # folder
@@ -443,7 +443,7 @@ CHECKING_ENTRIES = ("review-started", "validation", "self-review", "another-roun
 NO_PLANS_FOLDER = "it stands in no plans folder, so it is read as no design of the workstack and written by no action (%s)" % BLOCKS_RULE
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def read_name(designs, name):
     """-> what a name in a Depends On Designs means, read from the designs of the plans folders as they stand,
     {name: {field: value}} as read_designs names them: GONE_NAME where no design of that name stands in a plans
@@ -454,7 +454,7 @@ def read_name(designs, name):
     return design_vocabulary.FINISHED_NAME if designs[name].get("Status", "") in FINISHED else UNFINISHED_NAME
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def own_names(design):
     """-> [(name, what it means)] for each design the Depends On Designs of the design at this path names, each read
     by read_name from the plans folders as they stand, in the order the field holds them; or None where the design
@@ -467,8 +467,8 @@ def own_names(design):
     return [(d, read_name(designs, d)) for d in named(held)]
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def held_back(design, kind):
     """Return any refusal for this entry against the effective design and its dependencies."""
     names = own_names(design)

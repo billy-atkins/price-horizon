@@ -15,7 +15,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-record-values.md", "beds-holding-plantings")
@@ -38,7 +38,7 @@ def test_record_field_keys_follow_the_current_draft_then_return_to_the_original(
     assert "Planting Season" not in record_types.form_field_keys()
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-record-values.md", "beds-holding-plantings-in-words")
@@ -47,7 +47,7 @@ def test_a_list_of_records_named_in_words_is_reported(fixtures):
         (RULE, 26, "a Values cell in none of its forms: a list of plantings")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-record-values.md", "beds-each-holding-a-table")

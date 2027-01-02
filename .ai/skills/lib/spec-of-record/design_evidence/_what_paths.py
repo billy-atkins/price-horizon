@@ -1,5 +1,6 @@
 """What paths for design documents."""
 
+import reading
 from . import _report_fields as design_report_fields
 from pathlib import Path
 import re
@@ -34,11 +35,11 @@ def what_paths(text, root=None):
     slash its path ends in, `./` naming the project's root."""
     out = []
     # an address holding a backtick stands between two, as Markdown has a code span written
-    for _, raw in re.findall(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", text or ""):
-        path = re.split(r" § | \[", raw.strip(), maxsplit=1)[0].strip().lstrip("/")
+    for _, raw in reading.SPAN.findall(text or ""):
+        path = reading.file_of(raw.strip()).lstrip("/")
         if names_a_file(path, root):
             out.append(path)
     return out
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
 COMPARISONS = "Change Comparisons"

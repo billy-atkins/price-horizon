@@ -14,7 +14,7 @@ import hashlib
 import library_inputs
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @audit_inputs.measured
 def listed_run(run, scope, base, afresh=False, selection=None, since=0, repairs=()):
     """Give a run its list: the judgments the files give over the sub-scopes, and the further judgments the good
@@ -43,7 +43,7 @@ def listed_run(run, scope, base, afresh=False, selection=None, since=0, repairs=
     run.owe_further()
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
 def check_evidence(tree, reads=None):
     """Keep inventory changes visible. A host library's bytes matter only if a check read them."""
     files = tree.store["blobs"]
@@ -133,7 +133,7 @@ def discovery_proof(data):
     return audit_evidence_digest.evidence_digest([data.get(name) for name in fields] + [[key, data["judgments"][key]] for key in keys])
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 def inventory_stands(data):
     try:
         return (bool(data.get("discovery")) and data.get("complete inventory") and not data.get("incomplete")
@@ -151,7 +151,7 @@ def seal_report(report, data):
     data["receipt"] = audit_evidence_digest.evidence_digest(data)
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 def reconciled(report, data):
     """Check disjoint coverage by location and the answer boundary of every credited question."""
     if not report.is_file() or data.get("report digest") != hashlib.sha256(report.read_bytes()).hexdigest():

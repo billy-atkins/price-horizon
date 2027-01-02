@@ -44,7 +44,7 @@ def found_in_the_instructions(root):
     return [(rule, line) for rule, path, line, _ in spec_checks.check(root) if path == "AGENTS.md"]
 
 
-# @canon-spec specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]
+# @canon-spec: specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @READS_TWICE
@@ -53,7 +53,7 @@ def test_root_instructions_holding_the_added_section_are_not_reported_as_without
     assert STANDS not in {rule for rule, _ in found_in_the_instructions(root)}
 
 
-# @canon-spec specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]
+# @canon-spec: specs/methodology/rule-checks/rules-that-reach-a-file.md § The Rules That Reach a File § Script Checks [Name: added-section-stands]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("instructions", [

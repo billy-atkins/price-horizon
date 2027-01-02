@@ -1,0 +1,16 @@
+/specs/**/*.md text=auto eol=lf
+/tests/spec-of-record/**/*.py text=auto eol=lf
+/tests/spec-of-record/**/*.ini text=auto eol=lf
+/tests/spec-of-record/**/*.md text=auto eol=lf
+/tests/spec-of-record/**/*.json text=auto eol=lf
+/.ai/skills/lib/spec-of-record/**/*.py text=auto eol=lf
+/.ai/skills/audit-spec-implementation/** text=auto eol=lf
+/.ai/skills/audit-specs/** text=auto eol=lf
+/.ai/skills/author-mermaid-diagram/** text=auto eol=lf
+/.ai/skills/design-specs/** text=auto eol=lf
+/.ai/skills/ensure-spec-format/** text=auto eol=lf
+/.ai/skills/implement-specs/** text=auto eol=lf
+/.ai/skills/manage-follow-ups/** text=auto eol=lf
+/.ai/skills/search-spec-of-record-scope/** text=auto eol=lf
+/.ai/skills/setup-spec-of-record/** text=auto eol=lf
+/.ai/skills/survey-project-for-specs/** text=auto eol=lf

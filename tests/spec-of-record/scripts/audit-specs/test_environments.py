@@ -16,7 +16,7 @@ def harbor(fixtures, key):
                             "index-of-the-harbor-technical": "specs/application/technical/index.md", key: ENVIRONMENTS})
 
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -28,7 +28,7 @@ def test_environments_each_of_a_kind_one_local_pass(fixtures, key):
     assert spec_checks.environments_findings(ENVIRONMENTS, held.text_of[ENVIRONMENTS], held) == []
 
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [

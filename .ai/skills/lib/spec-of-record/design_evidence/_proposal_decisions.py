@@ -8,7 +8,7 @@ import hashlib
 import json
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def proposal_sections(text, *, include_frame):
     """Read the proposal in fingerprint order for both review and agreement."""
     parts = [design_part_span.section(text, key) for key in ("Purpose", "Design Goals")]
@@ -21,7 +21,7 @@ def proposal_sections(text, *, include_frame):
     return parts
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def proposal_decisions(text, *, agreed_account=False):
     # The agreement covers the commitments, including their stated grounds.
     frame = _research_record.frame_parts(text)

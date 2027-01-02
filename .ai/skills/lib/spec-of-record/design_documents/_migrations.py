@@ -9,11 +9,12 @@ from pathlib import Path
 import spec_text
 import collections
 import layout
+import project_scope
 import reading
 import sys
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def draft_problems(design, text, root):
     """-> the problems of each step, read in the files its Drafts would leave. A step answers for each finding on a line
     of a Draft's Snippet, a file's, a section's or a keyed item's, and for each finding its change newly causes anywhere in those files, a
@@ -21,7 +22,7 @@ def draft_problems(design, text, root):
     read."""
     # the files before the design's changes while the design is applying, its writing among the files, and while a
     # send-back's or a design reassessment's changes are kept, as check_cited_headings reads a Draft's references then
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # which are the copy's in a project with no last commit
     earlier = design_evidence.before(root) if design_evidence.is_applying(text) or design_evidence.kept_changes(root, text) else None
     source = earlier.tree if earlier else Path(root)
@@ -93,8 +94,7 @@ def draft_problems(design, text, root):
                         elif citation and (citation.file, citation.path) in removed_headings:
                             problems.append(f"design plan step {name}: {path}, line {line}: annotation cites a removed heading: {match.group(2)}")
         for draft in proposed_code:
-            code_drafts[draft["path"]] = [(n, line) for n, line in enumerate(draft["text"].splitlines(), 1)
-                                           if reading.ANNOTATION.match(line)]
+            code_drafts[draft["path"]] = list(project_scope.annotation_lines(draft["text"], draft["path"]))
         if spans:
             # the same checks read the files before the step and after it, a role the step first declares among them. A
             # step changing no decision convention is compared with the reading the step before it ended on

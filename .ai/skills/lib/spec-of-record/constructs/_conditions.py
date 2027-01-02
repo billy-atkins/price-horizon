@@ -1,5 +1,6 @@
 """Conditions for constructs."""
 
+import reading
 import construct_rules
 import modeling
 from . import _definitions as constructs_definitions
@@ -8,7 +9,7 @@ import expressions
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def effect_findings(text_of, found, sections, strip_fences, citation, resolve):
     """An Effect cell cites the Algorithm or the Decision Table its transition runs, or
     is `none`. `citation` and `resolve` are the reference check's own."""
@@ -32,7 +33,7 @@ def effect_findings(text_of, found, sections, strip_fences, citation, resolve):
                     found.append((f"{modeling.RULE} § State Machine", r, ln, f"an Effect cell citing no Algorithm or Decision Table: {cell}"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def guard_value_findings(text_of, found, sections, strip_fences):
     """A guard testing a fact for a word, by `=`, `!=` or `in`, wherever FEEL's grammar puts
     it, tests one of the fact's Values, a quoted list or a closed set its Values cite; the fact is the one the machine's
@@ -54,7 +55,7 @@ def guard_value_findings(text_of, found, sections, strip_fences):
                         found.append((f"{modeling.RULE} § State Machine", r, ln, f"a guard testing {fact} for a value outside its Values: {word}"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def guard_fact_findings(text_of, found, sections, strip_fences):
     """Each fact an exclusive choice's guard names is one its machine's file declares or its Reads cites, or `exit`, and
     two facts it compares, in a test the checks read, are of one kind. A machine extending another names its base's facts
@@ -97,7 +98,7 @@ def guard_fact_findings(text_of, found, sections, strip_fences):
                                 found.append((f"{modeling.RULE} § State Machine", r, ln, f"a guard comparing a {kinds[fact]} fact with a {kinds[f]} one: {f}"))
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def recorded_in_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A Recorded In field names the fact the entity records its state in, a fact's name,
     a colon and the citation of the Facts record declaring it, whose Values, a quoted list or a closed set's citation
@@ -108,7 +109,7 @@ def recorded_in_findings(text_of, found, sections, strip_fences, citation, resol
     for r, body in text_of.items():
         live, secs = strip_fences(body), sections(body)
         for lineage, span in secs.items():
-            if lineage.rsplit(" § ", 1)[-1] == modeling.FACTS_SECTION:
+            if reading.leaf(lineage) == modeling.FACTS_SECTION:
                 for _, name, d in modeling.fact_records(live, {lineage: span}):
                     records[(r, lineage, name)] = d.get("Values", "none")
                     cited[(r, lineage, name)] = d.get("cited")
@@ -118,8 +119,8 @@ def recorded_in_findings(text_of, found, sections, strip_fences, citation, resol
             if name != "State Machine" or len(tables) != 2 or value in (None, "none") or construct_rules.extends(fields):
                 continue
             mm, cites = modeling.READS_ITEM.fullmatch(value.strip()), citation.findall(value)
-            named = re.search(r'\[Name: ([^\]]+)\]', value)
-            if not mm or len(cites) != 1 or not named or named.group(1).strip() != mm.group(1).strip():
+            named = reading.named(value)
+            if not mm or len(cites) != 1 or not named or named != mm.group(1).strip():
                 found.append((rule, r, line, f"a Recorded In field that is not a fact's name, a colon and the citation of its Facts record: {value}"))
                 continue
             path, section = resolve(cites[0], r)

@@ -14,7 +14,7 @@ class ResearchError(ValueError):
     """The requested reading of a frame cannot be established."""
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 LABEL = "**Research file:** "
 AREA = "### " + _vocabulary.AREAS
 
@@ -64,7 +64,7 @@ def identity(body):
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
-# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec: specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 def split_record(text):
     """Return the compact text, immutable destination and the original sections, including authored reasons."""
     start, end = bounds(text)
@@ -75,7 +75,7 @@ def split_record(text):
     return text[:start] + AREA + "\n\n" + LABEL + key + "\n\n" + text[end:], location(text, key), body
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder
 def record_of(text):
     """Resolve only the identifier at the frame's own position. Never follow a supplied path."""
     if LABEL not in text:

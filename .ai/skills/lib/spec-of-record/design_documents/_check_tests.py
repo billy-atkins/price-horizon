@@ -8,15 +8,15 @@ from pathlib import Path
 import os
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § A Path Given to the Tests
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § A Path Given to the Tests
 def check_tests(value):
     """--check-tests [FILE ...]: reconcile the cases affected by the given project changes, or by those selection_source
     gives where no path is given. Refuse invalid paths before executing tests.
     A deleted file counts as changed. Return 1 on refusal, a failed check or an unpassed case, else 0."""
     root = design_evidence.repo_root()
     try:
-        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
         # without a last commit, the tests are selected by what changed since the copy
         earlier = design_evidence.before(root)
         source = design_evidence.selection_source(root, value, os.environ.get("SPEC_OF_RECORD_AUDIT_REPORT"),

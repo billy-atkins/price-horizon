@@ -14,7 +14,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib" / "spec-of-record"))
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
 SCRATCH = ".ai/tmp/setup-spec-of-record"
 
 
@@ -117,7 +117,7 @@ def verify_grammar(name, parser):
         print(f"LIMITED {name}: check structural coverage in results.")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def prepare_languages(root, argv):
     import argparse
     parser = argparse.ArgumentParser(allow_abbrev=False)

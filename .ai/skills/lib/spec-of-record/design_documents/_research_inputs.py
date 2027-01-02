@@ -7,6 +7,7 @@ from . import _cold_parts_problems as design_cold_parts_problems
 from . import _with_entry as design_with_entry
 from pathlib import Path
 import spec_text
+import project_scope
 import reading
 
 
@@ -31,7 +32,7 @@ def research_requests(reports):
     return requests
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def research_findings(design, text, root, entries, named=None):
     """Index current checks and the protected return of a review still being settled."""
     sources = {}
@@ -61,7 +62,7 @@ def research_findings(design, text, root, entries, named=None):
             (row.get("Verdict") == "design flaw" or kind in design_evidence.REVIEWS and row.get("Verdict") in design_evidence.MARKS)}
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_design_text(text):
     """Keep the author's decisions wherever they stand. Recording research must not change its own inputs."""
     text = design_evidence.expanded(text)
@@ -80,7 +81,7 @@ def research_design_text(text):
     return "\n".join(lines)
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def research_inputs(design, text, reports, ctx):
     """One inventory and set of file bodies shared by all the questions in this reading.
 
@@ -107,7 +108,7 @@ def research_inputs(design, text, reports, ctx):
                 raise ValueError("unavailable research search %s: %s: ask it so that it runs" % (s["Search"], why or nothing))
             places = design_evidence.place_list(s.get("Places", ""))
         searches[key] = {"request": request, "places": [design_evidence.cite(p) for p in places]}
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # one reading of the earlier files, whether a last commit or, in a project without one, the copy holds them
     trees, earlier = {}, design_evidence.before(root)
 
@@ -176,8 +177,8 @@ def prior_scope(basis, other):
     return dict(basis, files=files, searches={k: basis["searches"].get(k) for k in other["searches"]})
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
 def search_facts_hold(answer, basis):
     """Verify the answer's own observations, even when the saved and current requests are identical."""
     searches = {row["Search"]: row for row in answer.rep["records"]["Searches"]}
@@ -199,8 +200,8 @@ def search_facts_hold(answer, basis):
     return True
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Search Facts
 def only_route_changed(answer, before, after):
     """Prove independence of the changed routes from the text and the observations used."""
     return (dict(before, searches={}) == dict(after, searches={})
@@ -241,10 +242,11 @@ def annotated_places(text, path):
     """-> each place an annotation of a code file names, which stands in no code span."""
     if path.endswith(".md"):
         return []
-    return [p for p in (design_evidence.place_of("`%s`" % m.group(1).strip()) for m in CODE_ANNOTATION.finditer(text)) if p]
+    matches = (CODE_ANNOTATION.match(line) for _, line in project_scope.annotation_lines(text, path))
+    return [place for m in matches if m and (place := design_evidence.place_of(reading.code_span(m[2])))]
 
 
-CODE_ANNOTATION = re.compile(r"@(?:canon|app)-spec[ \t]+([^`\n]+)")
+CODE_ANNOTATION = reading.ANNOTATION
 
 def referring_places(text, path):
     """-> [(place, [each place it names])] of a file's text: each section by what stands in it before the next heading,
@@ -261,5 +263,5 @@ def referring_places(text, path):
     return rows
 
 
-# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
+# @canon-spec: specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Report Holding Read Assessments
 BUILDERS_CHOICE = "builder's choice"

@@ -1,5 +1,6 @@
 """Changes for design documents."""
 
+import reading
 from . import _earlier as design_earlier
 from . import _field_of as design_field_of
 from . import _part_span as design_part_span
@@ -22,8 +23,8 @@ def retired_phrases(text):
     return out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def places(value):
     """-> [(path, section or None)] for a Places or a Stays Right value: places separated by semicolons, each a path,
     its section after it, written as the path in backticks then a section sign and the section, as a reference to the
@@ -32,8 +33,8 @@ def places(value):
     for p in value.split(";"):
         p = p.strip().replace("`", "")
         if p:
-            path, _, sect = p.partition("§")
-            out.append((path.strip(), sect.strip() or None))
+            path, _, sect = reading.parted(p)
+            out.append((path.strip(), sect or None))
     return out
 
 
@@ -43,7 +44,7 @@ def additional_files(root, paths, committed=False):
     root = Path(root).resolve()
     indexed = set(search.operative_files(root, committed)) | set(search.fixture_files(root, committed))
     tree = search.committed_tree(root)[1] if committed else root
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, a file is told as deleted from the copy
     earlier = design_earlier.before(root)
     deleted = {p for status, p in earlier.changes() if "D" in status} if earlier else set()
@@ -72,11 +73,11 @@ def additional_matches(root, paths, phrases, committed=False):
                 if not wanted or not search.together_in(words, wanted):
                     continue
                 lineage = next((s for s, (a, b) in sections.items() if a <= n < b), "")
-                if not any(p == path and (s is None or lineage == s or lineage.startswith(s + " § ")) for p, s in stays):
+                if not any(p == path and (s is None or lineage == s or reading.beneath(lineage, s)) for p, s in stays):
                     yield path, n + 1, line.strip(), term, replacement
 
 
-# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+# @canon-spec: specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def phrase_places(root, phrases, committed=False, fixtures=None, paths=()):
     """Return (path, line number, line, phrase, replacement) matches at the requested revision.
     Search operative files, fixtures selected by the caller and unindexed files in paths.
@@ -98,11 +99,11 @@ def phrase_places(root, phrases, committed=False, fixtures=None, paths=()):
                     raise ValueError("incomplete search for " + phrase)
                 for place in found.places:
                     path, lineage = place.path, place.lineage or ""
-                    if not read_of(path) or any(p == path and (s is None or lineage == s or lineage.startswith(s + " § ")) for p, s in stays):
+                    if not read_of(path) or any(p == path and (s is None or lineage == s or reading.beneath(lineage, s)) for p, s in stays):
                         continue
                     if path not in texts:
                         if committed and found.last_commit not in trees:
-                            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+                            # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
                             # a search of a project with no last commit read the copy, and its lines are read there too
                             trees[found.last_commit] = search.committed_tree(root, found.last_commit)[1]
                         data = (trees[found.last_commit] / path).read_bytes() if committed else (Path(root) / path).read_bytes()
@@ -117,8 +118,8 @@ def phrase_places(root, phrases, committed=False, fixtures=None, paths=()):
     return sorted(out)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On
 def step_places(design_text):
     """-> the paths a design's steps' What names, read from its text, every reader of where a design may change and
     create taking this one reading: each standing file holding a place a step's What names, and each directory a
@@ -140,14 +141,14 @@ def created_paths(changes=None):
     """Paths new at their destination, whether staged, unstaged or untracked, or not in the copy that stands in for a
     last commit."""
     if changes is None:
-        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
         # without a last commit, a file is new where the copy does not hold it
         earlier = design_earlier.before(design_workspace.repo_root())
         changes = earlier.changes() if earlier else []
     return {path for status, path in changes if status == "??" or any(code in status for code in "ARC")}
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
 def within_steps(path, places, created):
     """-> whether path lies within the steps' bound, places the paths step_places reads: a standing file a step's What
     names, or a file created under a directory it names, a path ending in a slash, `./` naming the project's root,

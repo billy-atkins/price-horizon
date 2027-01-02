@@ -5,7 +5,7 @@ import pytest
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Emphasis
+# @canon-spec: specs/methodology/spec-style/markdown.md § Emphasis
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-italic-openings.md", "italic-inside-lines")
@@ -13,7 +13,7 @@ def test_italic_inside_lines_passes(fixtures):
     assert spec_checks.italic_opening_findings("specs/garden.md", fixtures["italic-inside-lines"]) == []
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Emphasis
+# @canon-spec: specs/methodology/spec-style/markdown.md § Emphasis
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [

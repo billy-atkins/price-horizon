@@ -5,7 +5,7 @@ from . import _inventory as design_inventory
 from . import _issues as design_issues
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def applied_history(root, design_path, choice_key, text, *, through=None, accepted=None):
     # In activity_problems pass its text argument unchanged and report ValueError before write_design.
     # The same decoder serves the append candidate, restart and summary. In the
@@ -81,7 +81,7 @@ def applied_history(root, design_path, choice_key, text, *, through=None, accept
     return due, passed, events
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def replay_apply(retained, choice, history, design_path, sources):
     # Decode the append-only log in order. Use only starts for this Apply.
     # Completion names the start in the authenticated report, never a caller's offset.
@@ -124,7 +124,7 @@ def replay_apply(retained, choice, history, design_path, sources):
     return due
 
 
-# @canon-spec specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+# @canon-spec: specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 def valid_cause_links(flaw, keys):
     try:
         design_inventory.linked_causes(flaw, keys)
@@ -133,7 +133,7 @@ def valid_cause_links(flaw, keys):
         return False
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def check_issue_history(design, text, entries, appending):
     choice = None
     authority = design_evidence.directed_at(design)

@@ -9,7 +9,7 @@ STYLE = {"style-specs-index": "specs/index.md", "style-methodology-index": "spec
          "style-folder-index": "specs/methodology/spec-style/index.md"}
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-blank-line-table.md", "blank-line-table-naming-each-element", "style-folder-index", "style-methodology-index",
@@ -19,7 +19,7 @@ def test_a_table_naming_each_element_the_check_holds_passes(fixtures):
     assert spec_checks.blank_line_table_findings(held) == []
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-moorings")
@@ -27,7 +27,7 @@ def test_a_scope_holding_no_file_of_the_table_has_nothing_held(fixtures):
     assert spec_checks.blank_line_table_findings(scope(fixtures, {"project-moorings": "docs/moorings.md"})) == []
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+# @canon-spec: specs/methodology/spec-style/markdown.md § Blank Lines
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-blank-line-table.md", "blank-line-table-naming-a-quote", "style-folder-index", "style-methodology-index",

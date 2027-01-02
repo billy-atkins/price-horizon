@@ -5,7 +5,7 @@ import importlib.util
 import shutil
 
 
-# @canon-spec specs/methodology/code.md § Tests
+# @canon-spec: specs/methodology/code.md § Tests
 # files defining test scenarios, which are no code and count toward no language
 TEST_DEFINITIONS = {".feature": "gherkin"}
 CODE = {
@@ -42,7 +42,7 @@ WHY = {"Git": "it reads the project's ignore files, which say what is no file of
        "tree-sitter": "it reads a source file by its language's grammar"}
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def require(*names):
     """Raise where anything named, a key of WHY, is missing, saying which, why it is needed and how to install it. A
     caller asks before it reads or writes."""

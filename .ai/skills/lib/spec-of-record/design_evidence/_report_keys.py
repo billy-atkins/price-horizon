@@ -1,5 +1,6 @@
 """Report keys for design documents."""
 
+import reading
 from . import _application_research_chosen as design_application_research_chosen
 from . import _canon_table_error as design_canon_table_error
 from . import _changes as design_changes_module
@@ -16,7 +17,7 @@ import spec_text
 import re
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 def key_problems(rep, ctx, named, handed_back=False):
     """-> [(rule, message)]: each key the report refers to that names no record.
 
@@ -105,12 +106,12 @@ def line_places(path, text, steps=None):
     return lambda n: (path, "Design Plan Steps", "Name: " + steps[n]) if n in steps else (path, holding.get(n), None)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files a Design Changed
 def design_changes(root, design_text, design=None):
     """-> the paths of a design's changes, read the one way: each file added, edited or removed against the files before
     them; where nothing kept those, the files and directories its steps' What names, a directory read in place of the
     files created under it, and the places its required-work, direct-edit and user-edit entries log."""
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # the same reading with and without version control: the last commit, or the copy standing in for it
     earlier = design_earlier.before(root, design)
     if earlier is not None:
@@ -136,7 +137,7 @@ def declared_design_changes(design_text, root):
     if errors:
         raise ValueError("; ".join(errors))
     paths.update(required)
-    paths |= {place.split(" § ")[0].strip().strip("`") for kind, _, f in entries
+    paths |= {reading.titles(place)[0].strip().strip("`") for kind, _, f in entries
               if kind in ("direct-edit", "user-edit") for place in f.get("Places", "").split(";") if place.strip()}
     return {p.rstrip("/") for p in paths if p}
 
@@ -147,7 +148,7 @@ def apply_begun(design_text):
     return any(k == "apply" for k, _, _ in design_over_applied.log_entries(design_text)) or bool(status and status.group(1) in ("applying", "complete"))
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
 def design_files(root, design_text):
     """-> the files a design's sub-scopes are read from: each file or directory its steps' What names and, once its
     apply has begun, each file its apply changed, read as design_changes reads them; the working files aside, which no
@@ -158,7 +159,7 @@ def design_files(root, design_text):
     return sorted(p for p in files if not design_workstack.is_working_file(p))
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
 def design_sub_scopes(root, design_text, tree=None):
     """-> {sub-scope: [file]}: the design's sub-scopes, each with the files of the design's lying in it, as the tree
     of scopes places each file for a design's change under the design's Scope, a served file in the sub-scopes it
@@ -181,12 +182,12 @@ def left_out(required, settled):
     """-> each required sub-scope the settled ones leave out, in the required order."""
     return [s for s in required if s not in set(settled)]
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
 # the home of the table giving the further sub-scopes a design's audit of the specs is offered, and the title of its section
 AUDIT_CHOICE_HOME = ("specs/methodology/design-workflow/designs-reviews.md", "The Sub-scopes of a Design's Audit")
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
 def audit_choice_table():
     """-> (the Decision Table's fields, rows, conditions, outcome column, {condition: the leaf it asks of}) giving the
     further sub-scopes a design's audit of the specs is offered, read from the canon beside the script. A canon holding
@@ -210,7 +211,7 @@ def audit_choice_table():
     raise design_canon_table_error.CanonTableError("%s § %s holds no Decision Table" % AUDIT_CHOICE_HOME[:2])
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
 def audit_choice(root, design_text):
     """-> ({sub-scope: count of the files in it the design changed}, the required sub-scopes, the sub-scopes offered):
     the design's sub-scopes read once, those offered the required ones with the sub-scopes of each row of the canon's
@@ -241,7 +242,7 @@ def audit_choice(root, design_text):
             [s for s in order if s in default and s in given_to_run])
 
 
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Options Shown
+# @canon-spec: specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Options Shown
 def choice_options(required, default):
     """-> the lettered options of the sub-scope choice of an audit of the specs, at every depth, each (letter,
     text): A Required only, the default; B every further sub-scope offered, the default's beyond the required ones;
@@ -254,12 +255,12 @@ def choice_options(required, default):
         options += [(chr(ord("C") + i), "Required + " + s) for i, s in enumerate(extra)]
     return options
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # Historical triage entry kinds keyed by the audit name used in current requests.
 AUDIT_KINDS = {"specs": "audit-specs", "code": "verify-spec-implementation"}
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def required_sub_scopes(root, design_text, tree=None):
     """-> the sub-scopes a design's audit requires: the design's sub-scopes an audit of the specs is given, `code`,
     the code audit's, aside."""

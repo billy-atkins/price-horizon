@@ -12,30 +12,31 @@ from reference_text import live_lines, strip
 import re
 import reading
 import reference_text
+import format_directives
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 # the files a person reads on GitHub, the only ones carrying links: the files of the scopes of the specifications and
 # of the documentation, as the tree of scopes names them, the specifications' as the index walk finds them, but the
 # specs' instructions to agents
 LINKED_SCOPES = ("specs", "documentation")
 UNLINKED_NAMES = ("AGENTS.md",)
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 # These containers hold documents. Below them a spec may itself be laid out as a folder.
 SPEC_COLLECTIONS = {"specs", "specs/methodology", "specs/application",
                     "specs/application/product", "specs/application/technical"}
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 # a field whose value declares what a definition or an instance is, rather than sending a reader to text: its key's
 # line, its value ending at the space and the backslash that end a field's line; the list beneath its key is read
 # through the one reader of a block of fields
 UNLINKED_FIELDS = re.compile(r"^\s*\*\*(?:Construct|Extends|Implements):\*\*(?: (?P<value>.*?))?(?: \\)?$")
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def linked_files(root):
     """Return the Markdown specifications and documentation named by the scope tree for readers on GitHub.
     Walk specification directories by their indexes with project_files.indexed and omit agent instructions."""
@@ -68,11 +69,11 @@ def anchors(text):
         n = seen.get(base, 0)
         seen[base] = n + 1
         if h.level > 1:
-            out.setdefault(" § ".join(h.lineage), base if n == 0 else f"{base}-{n}")
+            out.setdefault(reading.MARK.join(h.lineage), base if n == 0 else f"{base}-{n}")
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 class Resolver:
     """Resolves a reference's span, in the file holding it, to the link it carries, reading each file once."""
 
@@ -133,20 +134,19 @@ class Resolver:
 
 
 def refresh_tree(root):
-    """-> the files under root whose links refresh changed, each written back with its line endings kept."""
+    """Refresh links, respecting any line endings carrying data in the files rewritten."""
     resolver, changed = Resolver(root), []
     for f in linked_files(root):
         raw = f.read_bytes()
-        crlf = b"\r\n" in raw
         text = raw.decode("utf-8").replace("\r\n", "\n")
         new = refresh(text, f.relative_to(root).as_posix(), resolver)
         if new != text:
-            f.write_bytes((new.replace("\n", "\r\n") if crlf else new).encode("utf-8"))
+            f.write_bytes(format_directives.revision(raw.decode("utf-8"), new))
             changed.append(f)
     return changed
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def problems(scope):
     """-> (path, line, problem) for each line of a file a person reads whose links refresh would change, and each link in
     a file no person reads on GitHub, a skill or a file of instructions to agents: read from the scope's tree, the
@@ -169,7 +169,7 @@ def problems(scope):
     return out
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def refresh(text, host, resolver):
     """-> the text with each reference a reader sees carrying the link it resolves to, a link that no longer
     resolves removed, a fenced block, the front matter, a heading and a Construct, an Extends or an Implements

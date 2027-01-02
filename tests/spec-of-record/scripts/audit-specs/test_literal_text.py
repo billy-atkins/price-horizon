@@ -5,7 +5,7 @@ import pytest
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
+# @canon-spec: specs/methodology/spec-style/markdown.md § Literal Text
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-literal-text.md", "literal-text-in-single-backticks")
@@ -13,7 +13,7 @@ def test_literal_text_in_single_backticks_passes(fixtures):
     assert spec_checks.literal_text_findings("specs/bakery.md", fixtures["literal-text-in-single-backticks"]) == []
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
+# @canon-spec: specs/methodology/spec-style/markdown.md § Literal Text
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [
@@ -27,7 +27,7 @@ def test_a_run_of_backticks_is_reported(fixtures, key):
         (5, "a run of backticks, where literal text opens and closes with one")]
 
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
+# @canon-spec: specs/methodology/spec-style/markdown.md § Literal Text
 @pytest.mark.action("--check-scope")
 @pytest.mark.parametrize("key, lines", [
     pytest.param(key, lines, marks=[way, pytest.mark.reads("audit-literal-text.md", key)])

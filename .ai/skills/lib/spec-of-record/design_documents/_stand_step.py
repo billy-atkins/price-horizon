@@ -12,7 +12,7 @@ import reading
 import reference_text
 
 
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
 def stand_step(files, drafts):
     """Project each keyed group as one section edit, alongside ordinary file and section Drafts."""
     keyed = [d for d in drafts if d.get("selector")]

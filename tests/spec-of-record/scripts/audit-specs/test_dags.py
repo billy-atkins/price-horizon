@@ -13,7 +13,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-dags.md", "morning-bake")
@@ -21,7 +21,7 @@ def test_a_dag_whose_tasks_wait_for_what_they_read_passes(fixtures):
     assert findings(fixtures, "morning-bake") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -36,7 +36,7 @@ def test_a_dependency_out_of_a_dags_order_is_reported(fixtures, key, found):
     assert findings(fixtures, key) == found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-dags.md", "morning-bake-two-mixers")
@@ -45,7 +45,7 @@ def test_two_tasks_free_at_once_giving_one_fact_are_reported(fixtures):
         (RULE, 8, "two tasks free at once whose work gives one fact: mix by hand and mix by machine, dough")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-dags.md", "morning-bake-task-names")
@@ -72,7 +72,7 @@ def test_each_task_name_fault_is_reported_once_even_in_combination(fixtures):
     ]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [
@@ -83,8 +83,8 @@ def test_a_task_whose_table_computes_from_what_a_task_free_at_once_gives_is_repo
         (RULE, 8, "a task reading a fact a task free at once gives: size batch reads flour, which weigh flour gives")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-dags.md", "bed-care-run-by-a-beds-machine")
@@ -92,8 +92,8 @@ def test_a_runs_when_citing_the_record_nesting_the_machine_that_runs_it_passes(f
     assert findings(fixtures, "bed-care-run-by-a-beds-machine") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-dags.md", "bed-care-run-by-an-uncited-beds-machine")
@@ -102,7 +102,7 @@ def test_a_runs_when_leaving_out_the_record_nesting_the_machine_that_runs_it_is_
         (RULE, 38, "a Runs When leaving out a construct that runs it: specs/bakery/bake.md § Beds, line 20")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -112,7 +112,7 @@ def test_a_task_reading_a_fact_the_task_before_it_gives_surely_passes(fixtures, 
     assert findings(fixtures, key) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [

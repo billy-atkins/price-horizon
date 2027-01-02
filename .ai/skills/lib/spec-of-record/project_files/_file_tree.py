@@ -6,7 +6,7 @@ from pathlib import Path
 from . import _scope_paths as spec_scope_paths
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Reference's Link
 def project_paths(root):
     """-> (the files GitHub serves, every file of the project), each a set of paths: the tracked files and those version
     control does not ignore; or, with no version control, each file but the working files, which would be kept out of

@@ -12,7 +12,7 @@ import sys
 
 SKILL = "search-spec-of-record-scope"
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
 SCRATCH = ".ai/tmp/" + SKILL
 OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -33,11 +33,11 @@ PASSAGE = 1000    # the most characters of a passage, which the model reads whol
 SENTENCE = 40     # the fewest characters of a passage or a sentence worth ranking
 MAX_NAME = 150    # the longest a result's key grows, the words asked cut to fit
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
 KINDS = ("citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern")
 STRUCTURES = ("defines", "calls", "constructs", "extends", "implements", "references", "annotated-with")
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 # the files a search answers over, one target to a search and to its result, each named for the files it reads
 CURRENT_OPERATIVE, COMMITTED_OPERATIVE, CURRENT_FIXTURE, COMMITTED_FIXTURE, WORKING = (
     "current-operative-files", "committed-operative-files", "current-fixture-files", "committed-fixture-files",
@@ -57,7 +57,7 @@ INDEX = {source_text.OPERATIVE: "index.sqlite", source_text.FIXTURE: "fixture-fi
 HELD = "working-files-held"   # a working file the index holds and the search in hand was not given, its content kept
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def working_files():
     """-> the paths of the working files, as the tree of scopes reads them, a directory's without its closing slash."""
     return tuple(w.rstrip("/") for w in project_scope.WORKING_FILE_PATHS)

@@ -43,7 +43,7 @@ def asked(command, root, **given):
     return done.stdout
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def _copy_for_a_commit(root):
     """-> the folder of the copy standing in for the last commit of a project with no version control or no commit yet,
     or None where the project has a last commit or keeps no copy. Git is asked only where a copy stands."""
@@ -57,7 +57,7 @@ def _copy_for_a_commit(root):
     return None if head.returncode == 0 else folder
 
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 def committed_tree(root, commit=None):
     """Return the commit's full name and its source_text.CommitTree. Use HEAD when no commit is named. In a project
     with no last commit, a search naming none reads the copy standing in for it, and the name returned is None.

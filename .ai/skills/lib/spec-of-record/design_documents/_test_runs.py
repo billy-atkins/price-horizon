@@ -10,10 +10,10 @@ import collections
 import os
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-# @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § The Cases to Run
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run § The Cases to Run
 def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
     """Reconcile current case obligations under one project turn, publishing only completed reports."""
     import concurrent.futures
@@ -251,7 +251,7 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
     return "\n".join(lines).rstrip("\n") + "\n", problems
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 def failed_attempts(run):
     """Yield a stable key, case and evidence for each distinct execution in the immutable result history.
     A reused result repeats unchanged. A new execution follows a pending record, even with identical XML.
@@ -281,7 +281,7 @@ def failed_attempts(run):
         previous, prior = snapshot.name, seen
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 def attempt_problems(design, report):
     """Require separate comparison and resolution evidence even where a retry passed without a fix."""
     import re

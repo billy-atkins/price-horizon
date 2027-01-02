@@ -9,9 +9,9 @@ from . import _submachines as constructs_submachines
 import expressions
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG § A Task's End
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG § A Sure Giver
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG § A Task's End
 def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A DAG, across files: each task's work `none`, `none, leaving` facts the file declares or the DAG's
     Reads cites, or the citation of an Algorithm, a Decision Table or a DAG, whole, a table's outcome columns facts of

@@ -19,9 +19,9 @@ import re
 import sys
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def design_problems(design, approval=None, *, for_review=False, shown=None):
     """Check the document and the research supporting its current validation stage.
     Include earlier reports reached through Question Links. Report unreadable declarations as validation problems.
@@ -52,7 +52,7 @@ def design_problems(design, approval=None, *, for_review=False, shown=None):
     return found
 
 
-# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
+# @canon-spec: specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
 def standing_sent_back(text):
     """Whether a design stands sent back from its last apply, whose changes the project keeps until it applies again
     or is abandoned."""
@@ -61,9 +61,9 @@ def standing_sent_back(text):
             and dict(design_evidence.opening_fields(design_evidence.header_text(text))).get("Status") != "abandoned")
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's References Read
-# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § What a Design's References Read
+# @canon-spec: specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def check_cited_headings(proposal):
     """--check-cited-headings: each heading a proposal refers to resolved against the files as they stood before its
     apply. Those are the files as they stand, or, while the design is applying or a send-back's changes stand kept in
@@ -117,7 +117,7 @@ def check_scope_of_steps(value):
     return 2 if design is None else design_evidence.report("check-scope " + design.stem, design_evidence.check_scope(design, Path.cwd()))
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def item_citation_problems(text):
     """The Out of Scope check a design's record is held to: each item of the design's Out of Scope, a list item opening
     at the line's start, names a steer of its Steering Decisions whose Changes holds `Out of Scope item`, read of this

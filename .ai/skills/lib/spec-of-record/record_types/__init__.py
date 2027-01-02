@@ -8,7 +8,7 @@ from modeling import (
     value_of, CONSTRUCTS_HOME, CONSTRUCT_KEYS, NAME_CITED, cited_value_findings, construct_keys,
     declared_construct_keys, row_citation, table_holding,
 )
-from ._block_findings import block_findings
+from ._block_findings import block_findings, field_structure
 from ._declared_types import declared_types
 from ._part_citation import part_citation, record_citation
 from ._values import closed_set_findings, read_fact

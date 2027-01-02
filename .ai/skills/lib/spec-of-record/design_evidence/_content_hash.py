@@ -22,7 +22,7 @@ import hashlib
 import re
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind
 def binding(entries, design=None, replaced=design_forms.later_apply_replaced):
     """-> the indexes of the log entries whose reports bind the design, as the canon's table of which reports bind
     answers. Whether a report's check was cut short is read from the report's Ending where the design is given and the
@@ -51,7 +51,7 @@ def binding(entries, design=None, replaced=design_forms.later_apply_replaced):
     return [i for i in range(len(entries)) if binds(i)]
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § The Research the Validation Reads
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § The Research the Validation Reads
 def read_entries(entries, changes, design=None, replaced=design_forms.later_apply_replaced):
     """-> the indexes, among a design's log entries as log_entries gives them, of each `handed-off-judgment` entry whose
     report the validation review reads: each binding the design, as binding answers with the `replaced` given. The
@@ -68,7 +68,7 @@ def read_entries(entries, changes, design=None, replaced=design_forms.later_appl
     return [i for i in bound if i < len(read_) and entries[i][0] == design_report_fields.JUDGMENT]
 
 
-# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
+# @canon-spec: specs/methodology/working-files/stamp.md § A Stamp
 def stamped_entry_lines(lines, design=None):
     """-> the 0-based lines of each log entry naming a report the validation review reads, which a design's stamp takes
     in, though it leaves out the rest of its Design Log Entries. A stamp takes in a report a later apply replaced too, so
@@ -90,7 +90,7 @@ def stamped_entry_lines(lines, design=None):
     return {head + 1 + n for i in stamped for n in spans[i]}
 
 
-# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
+# @canon-spec: specs/methodology/working-files/stamp.md § A Stamp
 def content_hash(text, leave_out=design_vocabulary.UNSTAMPED, leave_out_sections=design_vocabulary.UNSTAMPED_SECTIONS, others=(), labelled_results=False):
     """SHA-256 of the text as UTF-8, line endings a line feed, the lines holding the left-out fields dropped, and each
     left-out section, its heading through the next heading of its level, but for each log entry naming a report the

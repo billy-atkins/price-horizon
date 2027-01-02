@@ -20,7 +20,7 @@ def log_entries(text):
     return out
 
 
-# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
+# @canon-spec: specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def over_applied(entries):
     """Whether an entry appended after these lies over applied work: after the design's last apply entry, with no
     entered entry after that."""

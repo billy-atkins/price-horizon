@@ -1,5 +1,6 @@
 """Declarations for record types."""
 
+import reading
 from . import _declarations as modeling_declarations
 from . import _fields as modeling_fields
 from . import _list_of_citation as modeling_list_of_citation
@@ -25,9 +26,9 @@ _TEXT_OF = {}
 SET_UP_FROM = [None]
 
 
-# @canon-spec specs/methodology/diagrams.md § Diagrams
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
+# @canon-spec: specs/methodology/diagrams.md § Diagrams
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/spec-placement/environments.md § Environments
 def form_field_keys():
     """Map each field key to its block kind using modeling_declarations.FIELD_TABLE so drafts can rebuild the map."""
     return {"Kind": "environment",
@@ -37,7 +38,7 @@ FIELD_KEYS = form_field_keys()
 # the keys the forms give before any record type is read, which each reading of the declared types starts again from
 FORM_FIELD_KEYS = dict(FIELD_KEYS)
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # a Spec of Record address's `Key: value`, its key a field label, the construct module's one copy of the form, or a column headed in
 # backticks, or a table's name and its key's, joined by a dot, where its construct has more than one keyed table
 _LEVEL = rf'(?:{modeling_fields.LABEL}(?: {modeling_fields.LABEL})*|`[^`.]+`)'
@@ -49,7 +50,7 @@ def block_path(r, start):
     return f"{r}#L{start + 1}"
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates
+# @canon-spec: specs/methodology/scope/form-templates.md § Form Templates
 def is_form_template(r):
     """Whether file `r` is a form template, a skill's or the core canon's, told by its name ending `-form-template`
     wherever it sits."""
@@ -94,7 +95,7 @@ def _raw_type(r, line, fields, tables, lineage, reach):
             "abstract": values.get("Modifier", "none").strip() == "Abstract"}
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _resolve_types(raw, out, report=True, resolved=()):
     """Each type's chain of bases read once, its fields and its Reference Key its own or its base's, and each field
     holding records resolved to the type it cites; -> {plural: spec}, the problems appended to out where reported.
@@ -106,7 +107,7 @@ def _resolve_types(raw, out, report=True, resolved=()):
     def base_of(home):
         spec = held_by[home][1]
         cites = record_fields_module.CITATION.findall(spec["extends"]) if spec["extends"] != "none" else []
-        base = " § ".join(source_text.resolve(cites[0], spec["declared"][0])) if len(cites) == 1 else None
+        base = reading.MARK.join(source_text.resolve(cites[0], spec["declared"][0])) if len(cites) == 1 else None
         return base if base in held_by else None
 
     def chain(home, seen=()):
@@ -145,7 +146,7 @@ def _resolve_types(raw, out, report=True, resolved=()):
             if not record_fields_module.CITATION.fullmatch(cite) or "[" in cite:
                 return None
             origin = spec["origin"].get(field, spec["declared"][0])
-            target = " § ".join(source_text.resolve(record_fields_module.CITATION.findall(cite)[0], origin))
+            target = reading.MARK.join(source_text.resolve(record_fields_module.CITATION.findall(cite)[0], origin))
             held, held_spec = held_by.get(target, (None, None))
             # an abstract type holds no records, so no field cites its definition
             if held and held_spec["abstract"] and report:
@@ -160,7 +161,7 @@ def _resolve_types(raw, out, report=True, resolved=()):
     return done
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _self_holding_findings(types):
     """A type holding itself through fields whose Required is true,
     its own or through other types' in turn, each citing a record type's definition, since no record could end its
@@ -189,7 +190,7 @@ def closed_set(body, cell, host=None):
         return None
     path, target = source_text.resolve(cites[0], None)
     text = body if path is None else _TEXT_OF.get(path)
-    title = target.split(" § ")[-1]
+    title = reading.leaf(target)
     # a section of another file read as the type reaching that file; one of the citing file read by its title's type,
     # record_findings reporting it where that type's records may not sit
     spec = type_of(title, path) if path else (type_of(title, host) if host else TYPES.get(title))

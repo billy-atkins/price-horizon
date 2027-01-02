@@ -9,7 +9,7 @@ import layout
 import reading
 
 
-# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
+# @canon-spec: specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
 def check_citations(proposal, root, kept=(), extra=""):
     """-> [(ok, path, target, note)] for each cross-file reference, in order, of the proposal and of extra, the file it
     names found and read by citation_file, or, for a reference a step's Draft makes, as draft_readings reads it."""
@@ -17,7 +17,7 @@ def check_citations(proposal, root, kept=(), extra=""):
     if design_evidence.is_design(Path(proposal)):
         text = design_evidence.review_text(text)
     text += "\n" + extra
-    # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+    # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
     # without a last commit, a heading the kept changes removed resolves in the copy
     earlier = design_evidence.before(root) if kept else None
     head = earlier.tree if earlier else None
@@ -58,8 +58,8 @@ def check_citations(proposal, root, kept=(), extra=""):
     return results
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
-# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
+# @canon-spec: specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def draft_readings(text, root, head=None):
     """Return start, end, files, own and skip for each reference range in a Draft.
     Each step supplies the files before and after its drafts stand. Resolve Place against the earlier files,

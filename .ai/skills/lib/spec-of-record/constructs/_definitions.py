@@ -15,7 +15,7 @@ def placed_declarations(body, sections):
             for line, name, fields, tables, lineage in modeling.declarations(body, sections)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def nested_places(text_of, sections, strip_fences):
     """Each construct nested beneath a field, by the place placed_declarations gives it -> {(path, place): (its section,
     its line, the (key, value) pairs of the record holding it, none where no record does)}."""
@@ -35,15 +35,15 @@ def nested_places(text_of, sections, strip_fences):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
 def construct_findings(r, body, found, sections):
     """Each declared construct checked for what its form lets a script decide. `body` is the file's live text, its fences stripped."""
     beneath = []
@@ -62,7 +62,7 @@ def construct_findings(r, body, found, sections):
     owned = {ln for _, _, fields, _, _ in decls for ln, _, _ in fields}
     own_keys = {k for keys in modeling.OWN_FIELDS.values() for k in keys}
     definitions = [(h, end) for lin, (h, end) in sections.items() if r == modeling.HOME
-                   and lin.startswith("Constructs § ") and lin.count(" § ") == 1 and lin.split(" § ")[1] in modeling.DEFINITIONS]
+                   and reading.titles(lin)[0] == "Constructs" and reading.depth(lin) == 1 and reading.titles(lin)[1] in modeling.DEFINITIONS]
     for i, l in enumerate(lines, 1):
         f = modeling.margin_field(l)
         in_definition = any(h < i - 1 < end for h, end in definitions)
@@ -146,7 +146,7 @@ def construct_findings(r, body, found, sections):
             for ln, row in table["rows"]:
                 ident = [row[0]] if named or (name == "State Machine" and k == 0) or name == "DAG" else []
                 for v in ident:
-                    if re.search(r'[§;\]]', v):
+                    if reading.VALUE_FAULT.search(v):
                         found.append((modeling.KEYED, r, ln, f"a part's identifier holding a section sign, a semicolon or a bracket: {v}"))
             if named:
                 names = [row[1][0] for row in table["rows"]]

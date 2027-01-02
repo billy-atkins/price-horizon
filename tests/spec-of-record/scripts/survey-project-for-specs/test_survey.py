@@ -92,7 +92,7 @@ def no_folder(survey, root, monkeypatch):
     monkeypatch.setattr(survey.os, "scandir", deny_project)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 @pytest.mark.action("--write-map")
 @pytest.mark.passes
 def test_the_map_of_an_empty_project_says_no_file_was_seen(survey, work):
@@ -119,7 +119,7 @@ def test_a_map_is_never_written_over_one_that_stands(survey, work, fixtures, cap
     assert (work / "map.md").read_text(encoding="utf-8") == before
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 @pytest.mark.action("--write-map")
 @pytest.mark.reports
 def test_a_scan_with_no_git_says_so_and_writes_no_map(survey, work, monkeypatch, capsys):
@@ -204,7 +204,7 @@ def checked(survey, work, monkeypatch, brief, maps, name="survey-store-run-1.md"
     return survey.main(["--check-brief", name])
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates
+# @canon-spec: specs/methodology/scope/form-templates.md § Form Templates
 @pytest.mark.action("--check-brief")
 @pytest.mark.reads("survey-project-for-specs.md", "folders")
 @pytest.mark.parametrize("key, said", [

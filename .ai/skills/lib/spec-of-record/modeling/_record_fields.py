@@ -7,17 +7,17 @@ import reading
 
 CITATION = modeling_citations.CITATION  # the form written once, in the construct module
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 # every record type is read from its declaration, by declared_types, the canon's own among them; the checks hold no
 # copy of one. A type's own placement is audit-specs' to carry out.
 RECORD_FORM = "modeling-constructs.md § Constructs § Record Form"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 # the rule the reader's checks name: a block's backslashes and a field's list's indentation
 FIELDS = "modeling-constructs.md § Fields"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
-# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/spec-placement/open-question.md § Open Question
 # the homes of the types a rule of the checks reads by their declaration: the Fact type, whose Plural Name titles a
 # file's Facts sections, and the types whose record section is its file's last top-level section
 FACT_HOME = "specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact"
@@ -60,7 +60,7 @@ def _next_nonblank(lines, j, end):
     return j
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 def _own_line(lines, i, end, problems, consumed):
     """A line of a block of fields, a key line or one continuing a value: -> its text without the backslash, after
     checking that it ends with one space and a backslash exactly where a line opening a field's key directly follows."""
@@ -117,7 +117,7 @@ def read_item(lines, i, end=None, problems=None, consumed=None):
     return item, j
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 def read_block(lines, i, indent, end=None, problems=None, consumed=None, first=False):
     """The one reader of a block of fields. Reads the fields standing at `indent` from
     line i, a line opening a field's key, or a record's first line where `first` is given: each field's key, its value
@@ -180,6 +180,9 @@ def read_block(lines, i, indent, end=None, problems=None, consumed=None, first=F
                 if field["items"] is None:
                     field["items"] = []
                 if item["indent"] != indent + 2:  # each item of the list, not its first alone
+                    if hasattr(problems, "items_to_align"):
+                        # A record's opening line can independently need a field break.
+                        problems.items_to_align[len(problems)] = (item["lines"], indent + 2 - item["indent"])
                     problems.append((FIELDS, item["line"], f"a field's list whose items stand other than two spaces beyond its key: {field['key']}"))
                 field["items"].append(item)
                 continue
@@ -211,7 +214,7 @@ def _read_fenced(lines, k, end, consumed):
         consumed.update(range(k, close + 1))
     return {"line": k, "lines": list(range(k, close + 1)), "closed": block.closed, "info": block.word, "text": block.content}, close + 1
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 NESTED_HOME = ("specs/methodology/modeling-constructs.md", "Fields § A Nested Construct")
 
 

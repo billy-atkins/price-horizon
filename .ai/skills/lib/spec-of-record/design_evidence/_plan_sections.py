@@ -1,5 +1,6 @@
 """Plan parts for design documents."""
 
+import reading
 from . import _field_of as design_field_of
 from . import _forms as design_forms
 from . import _over_applied as design_over_applied
@@ -17,7 +18,7 @@ import re
 import tempfile
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def publish_history(design, data):
     path = design_forms.history_path(design)
     current = design_forms.continuation(design)
@@ -32,7 +33,7 @@ def publish_history(design, data):
     save_attempt(path, receipt)
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def captured_research(text):
     """An early decision with no completed approval capture still owes the ordinary research checks."""
     fields = dict(design_forms.opening_fields(design_forms.header_text(text)))
@@ -80,12 +81,12 @@ def validation_turn(design):
 # what an action other than a validation says of a validation that ended before its entry was written, naming the
 # action that started it, and of one another process is running
 UNRECORDED_ATTEMPT = "an earlier validation has no entry of its outcome: run %s, which records it before validating again"
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
 STARTED_BY = {"review": "--check-design", "approval": "--stamp-design"}  # each purpose of a validation, its action
 VALIDATION_RUNNING = "a validation of this design is running"
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def unrecorded_attempts(design):
     """-> (whether another process is validating the design now, [what to say of each action that started a validation
     which ended before its entry was written]). A validation holds the turn while it runs, so an attempt standing while
@@ -106,7 +107,7 @@ def unrecorded_attempts(design):
     return False, [UNRECORDED_ATTEMPT % action for action in sorted({STARTED_BY.get(p, STARTED_BY["review"]) for p in purposes})]
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
 def plan_parts(text):
     """-> the design's parts in the order the canon gives a change to them, as [(label, kind, Name, [0-based
     lines])]: its goals; its frame, each case of its
@@ -159,9 +160,17 @@ def rename_reference(line, field, kind, own, old, new, design):
     home = {"goal": "Design Goals", "objective": "Design Plan Steps"}[kind]
 
     def cited(m):
-        path = m[1] and m[1].strip().strip("[").lstrip("/")
-        return m[0] if path and path.endswith(".md") and not ("/" + design.resolve().as_posix()).endswith("/" + path) else (m[1] or "") + m[2] + new
-    line = re.sub(r"([^\s`(]+\s+)?(§ %s(?: § [^`\[]*)? \[(?:[^`\]]*\.)?Name: )%s(?=\])" % (re.escape(home), re.escape(old)), cited, line)
+        # a reference is an address in a code span, read as every reader reads one
+        c = reading.parse_citation(m[2])
+        if not c or c.lineage[:1] != (home,) or len(c.part) != 1 or c.part[0][0][-1] != "Name" or c.part[0][1] != old:
+            return m[0]
+        path = c.file.lstrip("/")
+        if path.endswith(".md") and not ("/" + design.resolve().as_posix()).endswith("/" + path):
+            return m[0]
+        opened = m[2].rindex("[")
+        key = m[2][opened + 1:m[2].rindex("]")].rpartition(":")[0].strip()
+        return m[1] + m[2][:opened] + "[" + key + ": " + new + "]" + m[1]
+    line = reading.SPAN.sub(cited, line)
     if own:
         return re.sub(r"^(\s*- \*\*Name:\*\* `?)%s(?=`?(?: \\)?$)" % re.escape(old), lambda m: m[1] + new, line)
     if kind == "goal" and field in ("Goals", "Goal"):

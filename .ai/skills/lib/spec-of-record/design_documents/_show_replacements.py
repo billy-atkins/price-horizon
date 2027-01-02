@@ -39,7 +39,7 @@ def self_review_output(root, design, design_text):
         if design_evidence.review_stage(design_text) != "proposal" and design_evidence.retired_phrases(design_text):
             runs.append(("--show-retired-wording", design_evidence.show_retired_wording, value))
     else:
-        # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+        # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
         # the applied checks run the same over a last commit and over the copy standing in for one
         earlier = design_evidence.before(root, Path(design).resolve())
         changes = design_evidence.changed_files(root, design_text, Path(design).resolve())
@@ -137,8 +137,8 @@ def show_replacements(design, text, candidate, path):
             print("%s loses %s" % (design_evidence.cite(area), ", ".join(sorted(old - new))))
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def handed_back_problems(root, design, kind, n, value, design_text, rep):
     """-> [(rule, message)]: a review's or a handed-off judgment's report as its cold agent hands it back or the
     builder takes it up, its parts held to their form, its Searches run, and no part held that the builder or the

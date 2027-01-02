@@ -1,5 +1,6 @@
 """Resolve for constructs."""
 
+import reading
 from . import _parse_records as modeling_parse_records
 import feel
 from . import _citations as constructs_citations
@@ -151,7 +152,7 @@ def _shown(x, kinds):
         return f'duration("{sign}P{int(d)}DT{int(h)}H{int(mi)}M{s:g}S")'
     return x
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
 # a Facts record's Values written as one citation, of the section holding a closed set, its record section or its keyed Basic Table; and the resolver
 # the record types set, (the file's text, the cell) -> the identifying values of the records it cites, or None
 CLOSED_SET = None
@@ -180,7 +181,7 @@ def fact_records(body, sections):
     {field: value})], a Values citing a closed set read as the quoted list of its members."""
     out = []
     for lineage, (h, end) in sections.items():
-        if lineage.rsplit(" § ", 1)[-1] != FACTS_SECTION:
+        if reading.leaf(lineage) != FACTS_SECTION:
             continue
         records, _ = modeling_parse_records.parse_records(body, lineage)
         for rec in records:
@@ -222,7 +223,7 @@ def _plain(cell):
     return constructs_forms._tests(cell.strip()) == [("is", cell.strip(), "word")]
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 def _value_list_problems(text, what):
     """A value list, a Facts record's Values or an Input Values item, as FEEL's unary tests read by FEEL's grammar
     alone, its context holding no fact -> [message], each problem once: a form they do not have, a name, or a call,
@@ -246,7 +247,7 @@ def _named(value):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table § A Condition's Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table § A Condition's Fact
 def domains_of(header, idx, values, facts):
     """Each condition's values: its Input Values item, a question's `true` and `false`, or its Facts record's Values,
     `null` among them where its fact may be absent -> {header: cell}."""

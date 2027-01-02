@@ -1,5 +1,6 @@
 """Tables for expressions."""
 
+import reading
 import feel
 import modeling
 import source_text
@@ -7,9 +8,9 @@ import difflib
 import re
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 def declared_tables(text, owner, columns, key):
     """-> (rows, findings) of the one table the section `owner` declares under these columns and this key, the rows
     left out where the table is missing, empty or incomplete, and a finding saying which."""
@@ -29,7 +30,7 @@ def declared_tables(text, owner, columns, key):
     return rows, []
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 def keyword_findings(text):
 
     owner = "Expressions § FEEL § Names"
@@ -49,7 +50,7 @@ def keyword_findings(text):
     return found + ([(listed[moved], f"a word FEEL keeps out of the order of the script's copy: {moved}")] if moved else [])
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 def function_table_findings(text):
     columns = ["Function", "Takes", "Gives", "Accepts Items", "Does"]
     owner = "Expressions § FEEL § Its Functions"
@@ -72,16 +73,16 @@ def function_table_findings(text):
     return out
 
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 def library_table_findings(text):
 
     home = "Expressions § FEEL § The Canon's Functions"
-    prefix = home + " § "
+    prefix = home + reading.MARK
     spans = source_text.sections(text)
     columns = ["Function", "Takes", "Gives", "Values", "Does", "Body"]
     rows, out = [], []
     for owner in spans:
-        if owner.startswith(prefix) and " § " not in owner[len(prefix):]:
+        if owner.startswith(prefix) and not reading.nested(owner[len(prefix):]):
             group, problems = declared_tables(text, owner, columns, ["Function"])
             rows.extend(group)
             out.extend(problems)

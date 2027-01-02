@@ -4,12 +4,12 @@ import feel
 from . import _fields as constructs_fields
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # a State Machine's table of each class's members, in its section after its Transitions table, and its columns
 CLASSES = "Trigger Classes"
 CLASS_COLUMNS = ["Member", "Class"]
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
 # a trigger written in FEEL, by its opening, UML's notation for each kind of event, and the kinds its expression gives
 EXPRESSION_TRIGGERS = {"after ": ("days and time duration", "years and months duration"),
                        "at ": ("date", "date and time"), "when ": ("boolean",)}

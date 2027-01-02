@@ -11,7 +11,7 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def form_template_findings(scope):
     """Return discrepancies between form templates and their declarations."""
     def level(part):
@@ -26,14 +26,14 @@ def form_template_findings(scope):
             continue
         body = source_text.read(f)
         first = checks_coverage.PLACEHOLDER.search(body)
-        cite = checks_coverage.PLACEHOLDER_CITE.search(first.group(0)) if first else None
+        cite = (checks_coverage.placeholder_cites(first.group(0)) or [None])[0] if first else None
         if not cite:
             out.append((checks_coverage.FORM_TEMPLATE_RULE, rel, 1, "a form template whose first placeholder cites no section stating its form"))
             continue
-        form = checks_coverage._form_parts(root, cite.group(1), cite.group(2).strip())
+        form = checks_coverage._form_parts(root, cite[0], cite[1])
         if form is None:
             out.append((checks_coverage.FORM_TEMPLATE_RULE, rel, body[:first.start()].count("\n") + 1,
-                        f"a form template citing a section that holds no table of its form's parts: {cite.group(1)} § {cite.group(2).strip()}"))
+                        f"a form template citing a section that holds no table of its form's parts: {cite[0]} § {cite[1]}"))
         parts, words = form or ([], "")
         levels = {level(p) for p in parts}
         lines, at, under_title = body.split("\n"), -1, True
@@ -60,7 +60,7 @@ def form_template_findings(scope):
             if not m:
                 continue
             key = m.group(1).strip()
-            for path, lineage in checks_coverage.PLACEHOLDER_CITE.findall(m.group(2)):
+            for path, lineage in checks_coverage.placeholder_cites(m.group(2)):
                 spec = homes.get(f"{path} § {lineage.strip()}")
                 if not spec:
                     continue
@@ -75,13 +75,13 @@ def form_template_findings(scope):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
+# @canon-spec: specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
     """Return script checks without a matching implementation annotation."""
     root = scope.root
     cited = {}
     for name, _, _, line in checks_coverage.canon_spec_annotations(root):
-        m = checks_coverage.CANON_SPEC_FORM.match(line)
+        m = checks_coverage.CANON_SPEC_FORM.strict(line)
         if m and name != record_checks.TESTS_CODE:
             cited.setdefault(m.group(1), set()).add(name)
     out = []
@@ -91,7 +91,7 @@ def script_check_carried_out_findings(scope):
             continue
         body = source_text.read(f)
         for lineage, (h, _) in source_text.sections(body).items():
-            spec = record_types.type_of(lineage.split(" § ")[-1], rel)
+            spec = record_types.type_of(reading.leaf(lineage), rel)
             if not spec or spec["home"] != record_checks.SCRIPT_CHECK_HOME:
                 continue
             records, _ = record_types.parse_records(body, lineage, spec["section_fields"])
@@ -105,7 +105,7 @@ def script_check_carried_out_findings(scope):
     return out
 
 
-# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
+# @canon-spec: specs/methodology/skills/registered-skills.md § Registered Skills
 def registry_findings(scope):
     """The skills registry: it names each skill it registers, and each registered skill has its skill file; a missing
     or empty registry is a finding, never an empty scope."""
@@ -114,7 +114,7 @@ def registry_findings(scope):
                     for n in names if not (scope.root / ".ai/skills" / n / "SKILL.md").exists()]
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_findings(scope):
     """The scopes of the Scopes records, each with its parent, are the ones the script holds, and so are the working
     files the table of working files names, the working-files scope's paths, so a difference is reported for the
@@ -139,13 +139,13 @@ def scope_findings(scope):
                                                  f"reads, {list(source_text.SCOPES)}"))
     for name, _, named in scopes:
         for home in re.findall(r'`([^`]+)`', named):
-            path = home.split(" § ")[0].strip()
+            path = reading.titles(home)[0].strip()
             if path.endswith((".md", "/")) and not (root / path.rstrip("/")).exists():
                 found.append((source_text.SCOPE_HOME, record_checks.SCOPE_TREE, 0, f"the scope {name} names {path}, which does not exist"))
     return found
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
 def scope_tree_findings(scope):
     """The scope's tree names exactly the methodology's files and folders, each folder alone, and every path it names
     exists."""
@@ -186,10 +186,10 @@ def scope_tree_findings(scope):
     for n in sorted(listed - actual):
         found.append((rule, record_checks.SCOPE_TREE, 0, f"the tree names specs/methodology/{n}, which is not there"))
     return found
-AUTHORING_HOME, AUTHORING_SECTION = record_checks.AUTHORING.split(" § ")
+AUTHORING_HOME, AUTHORING_SECTION = reading.titles(record_checks.AUTHORING)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def front_matter_limits():
     """-> ({a front matter field: the most characters it may hold}, a finding for each field given no number), read
     from the canon beside the script's own code."""

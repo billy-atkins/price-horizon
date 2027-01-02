@@ -19,7 +19,7 @@ Take in the user's request, and each answer the user gives in this step, as `spe
 
 Apply `specs/methodology/working-files/follow-up.md § A Follow-up` to the proposed change. Could someone new tell what the work is, where it belongs and which design handed it on, if any? Clarify missing context and the intended boundaries of any unclosed example with the user. For removal, identify whether the user requested deletion or the work was resolved.
 
-Show the user the proposed wording and priority together, for the approval that section requires.
+Before approval, run the proposed change with `--preview` and the current revision. The script formats each supplied body under `specs/methodology/spec-style/formatting.md § Formatting § Delivering Formatted Text` and shows the resulting list without writing it. Show the user the proposed wording and priority together. Use the approved body exactly as previewed in the write.
 
 ### Write an approved change
 

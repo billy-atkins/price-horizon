@@ -9,7 +9,7 @@ from ._citation_findings import (
 )
 from ._coverage import (
     CANON_NAMED, CANON_SPEC, CANON_SPEC_FORM, CANON_SPEC_TAG, CITING_FROM_CODE, FORM_TEMPLATE_RULE,
-    PLACEHOLDER, PLACEHOLDER_CITE, SCRIPT_CHECK_CARRIED_OUT, TEMPLATE_FIELD, TEMPLATE_HEADING,
+    PLACEHOLDER, placeholder_cites, SCRIPT_CHECK_CARRIED_OUT, TEMPLATE_FIELD, TEMPLATE_HEADING,
     abbreviation_findings, canon_named_findings, canon_spec_annotations, canon_spec_findings,
     glossary_findings,
 )
@@ -19,7 +19,7 @@ from ._declarations import (
 )
 from ._diagrams import diagram_findings, direction, layer_of, mapping_rule_findings
 from ._scope import (
-    Scope, block_field_findings, bold_span_findings, diagram_source_findings, heading_findings,
+    Scope, block_field_findings, bold_span_findings, formatting_findings, diagram_source_findings, heading_findings,
     italic_opening_findings, literal_text_findings, loose_section_findings, mermaid_flowchart_findings,
     numbered_findings, scenario_findings, working_file_named_findings,
 )

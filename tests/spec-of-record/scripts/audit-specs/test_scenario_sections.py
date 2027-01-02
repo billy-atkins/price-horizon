@@ -6,7 +6,7 @@ import pytest
 from audit_set import messages, spec_checks
 
 
-# @canon-spec specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
+# @canon-spec: specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-scenario-sections.md", "scenarios-one-level-below-their-capability")
@@ -14,7 +14,7 @@ def test_scenarios_in_their_form_pass(fixtures):
     assert spec_checks.scenario_findings("specs/bakery.md", fixtures["scenarios-one-level-below-their-capability"]) == []
 
 
-# @canon-spec specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
+# @canon-spec: specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [

@@ -1,5 +1,6 @@
 """Decision tables for constructs."""
 
+import reading
 import feel
 from . import _action as constructs_action
 from . import _citations as constructs_citations
@@ -12,7 +13,7 @@ from . import _table_takes as constructs_table_takes
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 def evaluate(values, rows, conditions, outputs, given, absent=frozenset()):
     """-> the outcome a Decision Table gives a case, by the table as the canon writes it. `given` holds each
     condition's value and each fact a cell names, each read by as_read; each cell is read by feel, given its facts by
@@ -47,9 +48,9 @@ def evaluate(values, rows, conditions, outputs, given, absent=frozenset()):
     return hit[0]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 def construct_reads(r, values):
     """A DAG's, a State Machine's or a Constraint's Reads, each item a fact's name, a colon and the citation of the
     Facts record declaring it, in the file `r` or another -> ({name: (Type, Values, May Be Absent), or None where the
@@ -65,7 +66,7 @@ def construct_reads(r, values):
     return out, bad
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 def checked_facts(records):
     """The facts a file's Facts records declare, as a Decision Table takes them: a record with no Type, or breaking
     an item of the Fact's Checks, gives its fact no Type and no values,
@@ -76,7 +77,7 @@ def checked_facts(records):
     return {n: ("", "none", constructs_declarations.answers("Fact.May Be Absent")[1]) if ln in broken else facts[n] for ln, n, _ in records}
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
 def fact_record_findings(records):
     """Each item of the Fact's Checks a record breaks, each breach
     once, its other fields judged against its Type only once its Type is a type FEEL names -> [(line, message)]."""
@@ -132,8 +133,8 @@ def fact_record_findings(records):
     return out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table § A Condition's Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table § A Condition's Fact
 def _decision_table(r, line, name, fields, tables, found, facts=None):
     """A Decision Table's Checks, in the groups DMN reads a decision table in, its clauses, its FEEL,
     its entries and its rules, each group judging the table only once it breaks no rule read before it, a rule no item
@@ -174,10 +175,10 @@ def _decision_table(r, line, name, fields, tables, found, facts=None):
     reads = []
     for item in [] if values.get("Reads", "none") == "none" else values["Reads"].split("\n"):
         mm = constructs_table_takes.READS_ITEM.fullmatch(item.strip())
-        named = mm and re.search(r'\[Name: ([^\]]+)\]', item)
+        named = mm and reading.named(item)
         if not mm or not constructs_fields._is_name(mm.group(1).strip()):
             found.append((rule, r, line, f"a Reads item that is not a name, a colon and a citation: {item}"))
-        elif named and named.group(1).strip() != mm.group(1).strip():
+        elif named and named != mm.group(1).strip():
             found.append((rule, r, line, f"a Reads item named otherwise than the Facts record it cites: {item}"))
         else:
             reads.append(mm.group(1).strip())

@@ -85,7 +85,7 @@ def design_at(value):
     return expected
 
 
-# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec: specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def initial(design, data):
     if set(data) - {"Source", "Scope", "Purpose", "Spawned By", "Depends On Designs", evidence.IMPACT}:
         raise ValueError("only source, scope, purpose, lineage and application impact belong in a new design")
@@ -132,7 +132,7 @@ def target_of(design, data):
 def replace_unit(text, lineage, content, order=()):
     """Replace a whole section or add an optional part at its declared position."""
     headings = list(reading.headings(text))
-    selected = [h for h in headings if " § ".join(h.lineage) == lineage]
+    selected = [h for h in headings if reading.MARK.join(h.lineage) == lineage]
     lines = text.split("\n")
     if len(selected) == 1:
         h = selected[0]
@@ -186,7 +186,7 @@ def revise_record(text, title, change):
     """Walk the declared list fields from the owning section to one complete record."""
     if set(change) != {"select", "value"} or not isinstance(change["select"], list) or not change["select"]:
         raise ValueError("expected a selection and one replacement record")
-    heads = [h for h in reading.headings(text) if " § ".join(h.lineage) == title]
+    heads = [h for h in reading.headings(text) if reading.MARK.join(h.lineage) == title]
     if len(heads) != 1:
         raise ValueError("expected one owner for the record")
     lines = text.split("\n")
@@ -289,8 +289,8 @@ def report_unit(design, target, text, title, value, source, entries):
     return replace_unit(text, title, body(value), order)
 
 
-# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design
-# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work
+# @canon-spec: specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Freeing the Design
+# @canon-spec: specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Recording the Work
 def revision(value, *, write):
     """Read one revision or apply all its disjoint units in one checked replacement."""
     try:
@@ -329,13 +329,13 @@ def revision(value, *, write):
         key = (_report_inputs.report_revision(target, raw, original.decode("utf-8"))
                if kind == "report" else sha256(raw).hexdigest())
         if not write:
-            print(json.dumps({"file": str(target), "revision": key, "parts": [" § ".join(h.lineage)
+            print(json.dumps({"file": str(target), "revision": key, "parts": [reading.MARK.join(h.lineage)
                                for h in reading.headings(raw.decode("utf-8"))]}, ensure_ascii=False))
             return 0
         parts = data["parts"]
         if data.get("revision") != key or not isinstance(parts, dict) or not parts:
             raise ValueError("expected the current revision and complete named parts")
-        if any(a != b and b.startswith(a + " § ") for a in parts for b in parts):
+        if any(a != b and reading.beneath(b, a) for a in parts for b in parts):
             raise ValueError("overlapping sections")
         text = raw.decode("utf-8").replace("\r\n", "\n")
         if kind == "report" and (creating or text.startswith("## Check Inventory")):

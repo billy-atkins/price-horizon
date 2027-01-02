@@ -9,7 +9,7 @@ from design_script_set import (GUIDE_TESTS, TEST_FIXTURES, TEST_FOLDER, design_d
 FARES = "docs/fares.md"
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide-with-linked-crossings")
@@ -27,7 +27,7 @@ def units_changed(before, after):
     return {unit for unit, (digest, _) in new.items() if old.get(unit, (None,))[0] != digest}
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes
 @pytest.mark.reads("audit-case-evidence.md", "ferry-fares-guide", "ferry-fares-guide-opening-the-harbour-earlier")
@@ -36,7 +36,7 @@ def test_a_changed_row_of_a_collection_owes_that_row_alone(fixtures):
     assert units_changed(before, after) == {FARES + " § Ferry Fares § Ferry Stops [Stop: Harbour]"}
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes
 @pytest.mark.reads("audit-case-evidence.md", "ferry-fares-guide", "ferry-fares-guide-raising-the-weekday-fare")
@@ -46,7 +46,7 @@ def test_a_changed_row_of_a_logic_construct_owes_the_whole_construct(fixtures):
     assert not any(unit.startswith(FARES + " § Ferry Fares § Fare by Day [") for unit in dd.text_units(FARES, before))
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, path, units", [
@@ -85,7 +85,7 @@ def test_a_line_written_in_code_holding_no_definition_rewrites_the_whole_file(fi
     assert dd.rewritten_units(root, {"fares.tftest.hcl": {2}}) == {"fares.tftest.hcl": [whole]}
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
 @pytest.mark.reads("audit-case-evidence.md", "unit-table-giving-an-entry-its-whole-section")
@@ -95,7 +95,7 @@ def test_a_unit_the_canons_table_gives_and_the_script_does_not_carry_out_is_refu
         dd.unit_table_held(fixtures["unit-table-giving-an-entry-its-whole-section"])
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes
 def test_the_canons_own_table_of_units_is_one_the_script_carries_out():
@@ -123,7 +123,7 @@ def test_checking_the_unit_table_reads_only_its_home_on_first_use(monkeypatch):
         dd.unit_table_held.cache_clear()
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.parametrize("key, valid", [
     pytest.param(key, valid, marks=[pytest.mark.reads("design-script-test-coverage.md", key), pytest.mark.passes if valid else pytest.mark.reports])
     for key, valid in [("eval-case", True), ("eval-case-leaving-out-its-scope", False), ("eval-case-leaving-out-its-checks", False),
@@ -135,7 +135,7 @@ def test_an_eval_case_declares_each_field_its_type_requires(fixtures, work, key,
     assert (cases, gaps) == (({"ferry-script-read": {"Skill form"}}, []) if valid else ({}, ["invalid eval declaration: " + place]))
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("changed, case, missing_reader", [
     pytest.param(GUIDE_TESTS, "reader-only", True, marks=[

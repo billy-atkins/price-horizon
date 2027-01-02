@@ -9,7 +9,7 @@ from . import _with_entry as design_with_entry
 import re
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def stamp_design(value):
     design = design_evidence.design_file(value)
     if design is None:

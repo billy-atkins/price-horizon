@@ -3,7 +3,7 @@
 import re
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec: specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
 # a fact's name: words separated by single spaces, each opening with a letter and holding letters, digits and
 # apostrophes, a hyphen joining two runs of them; and a boolean fact's, a question, any words ending in a question mark;
 # the one copy, which the construct checks read too
@@ -11,12 +11,12 @@ WORD = r"[A-Za-z][A-Za-z0-9']*(?:-[A-Za-z0-9']+)*"
 NAME = re.compile(WORD + r"(?: " + WORD + r")*")
 QUESTION = re.compile(r"[^,]*[^,\s]\?")
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # a header computing the value its column tests, DMN's input expression, and no fact's name: one holding `+`, `*`,
 # `/`, `<`, `>`, `=`, a bracket, a parenthesis, a minus between spaces, or a dot between two words, and not a question
 COMPUTING = re.compile(r"[()+*/<>=\[\]]| - |[^\W\d][\w']*\.(?=[^\W\d])")
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
 # a value as FEEL writes one, each part a group: a date, a date and time to the second, a time of day, each time with
 # its offset or none, a duration of either kind; one in a named time zone is left out, since it does not write its
 # offset; the one copy, which the construct checks read too
@@ -29,7 +29,7 @@ LITERAL = {
         r'duration\("(-?)P(?=\d|T\d)(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?"\)'),
 }
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
 # the string an `@` value holds, a form to each kind
 AT_FORMS = (
     ("date and time", re.compile(r'-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}|@[\w/+-]+)?')),
@@ -41,20 +41,20 @@ AT_FORMS = (
 DURATIONS = ("days and time duration", "years and months duration")
 TEMPORAL = ("date", "date and time", "time")
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Names
 # the words FEEL keeps for itself, which no name opens with, in the order the file lists them; the one copy, held to the
 # file's list by keyword_findings
 KEYWORDS = ("and", "between", "else", "every", "external", "false", "for", "function", "if", "in", "instance", "not",
             "null", "of", "or", "return", "satisfies", "some", "then", "true")
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions
 # the types' names, the longest first, as `instance of` and a function's parameter name them
 TYPE_NAMES = sorted(["number", "string", "boolean", "date", "time", "date and time", "days and time duration",
                      "years and months duration", "list", "context", "range", "function", "Any", "Null"],
                     key=lambda n: -len(n.split()))
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 # the parts a path names on a date, a time or a duration, and the kind each gives; a range's, whose ends are of its
 # own values' kind, stand in _property
 PROPERTIES = {
@@ -68,7 +68,7 @@ PROPERTIES = {
     "days and time duration": {"days": "number", "hours": "number", "minutes": "number", "seconds": "number"},
 }
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 # every function FEEL builds in, as the file's table writes each: its name, what it takes and what it gives; and those
 # also given a list's items as arguments; the one copy, held to the table on every run by function_table_findings
 FUNCTION_TABLE = (
@@ -191,7 +191,7 @@ for _name, _takes, _gives in FUNCTION_TABLE:
 for _name in ITEMS_AS_ARGUMENTS:
     FUNCTIONS[_name].append(((1, None), FUNCTIONS[_name][0][1]))
 
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
+# @canon-spec: specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 # each function of the canon's own, as the file's table writes it: its name, what it takes with each parameter's type,
 # what it gives and the values a parameter is held to; the one copy, held to the table by library_table_findings
 LIBRARY = (

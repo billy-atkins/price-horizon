@@ -6,8 +6,8 @@ from . import _review_basis as design_review_basis
 from . import _with_entry as design_with_entry
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def reassessment_fields(held, given, logged):
     """Preserve historical forms while requiring the diagnosed reach for new choices."""
     expected = design_evidence.cause_fields(held, given)
@@ -19,7 +19,7 @@ def reassessment_fields(held, given, logged):
     return expected
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def diagnosis_gaps(entries, appending=None):
     # Run from activity_problems on the candidate history, including the proposed entry.
     # The existing diagnosis check verifies the named file, entry and flaw set.
@@ -46,8 +46,8 @@ def diagnosis_gaps(entries, appending=None):
     return problems
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
-# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 def diagnoses_due(entries, own, complete):
     launches, pending, reading = {}, [], None
     for entry in entries[:own]:
@@ -78,8 +78,8 @@ def diagnoses_due(entries, own, complete):
     return pending
 
 
-# @canon-spec specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
-# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Flaw
+# @canon-spec: specs/methodology/rule-checks/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+# @canon-spec: specs/methodology/working-files/diagnosis.md § A Diagnosis § Flaw
 def linked_causes(flaw, keys):
     links = [part.strip().strip("`") for part in flaw.get("Root Cause", "").split(";")]
     if not all(links) or len(links) != len(set(links)) or set(links) - keys:
@@ -87,19 +87,19 @@ def linked_causes(flaw, keys):
     return links
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def autopilot_call(prefix, user_answer):
     return design_with_entry.autopilot_enabled(prefix) and not user_answer
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def original_agreement_matches(original, prior):
     # Final comparison in corroborates_agreement after replay.
     return original is not None and design_evidence.review_basis(original, "proposal").partition("+")[0] == prior
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def inventory_queue(entries, changes, direction=None):
     # On first write append inventory-started before the candidate, independently of history-started.
     active = False
@@ -135,7 +135,7 @@ def inventory_queue(entries, changes, direction=None):
     return carried + pending
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def frame_links(pending, entry, changes, replay=False):
     # Accumulate frame-change fields since inventory-started or the last successful close.
     # Keep that queue across restarts. Clear it only after the decision is accepted.
@@ -155,8 +155,8 @@ def frame_links(pending, entry, changes, replay=False):
     return value
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
-# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 def inventory_steps(fields):
     count, *steps = design_evidence.activity_data(fields)["value"]
     if str(len(steps)) != count or len(set(steps)) != len(steps):
@@ -164,7 +164,7 @@ def inventory_steps(fields):
     return steps
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 def missing_step_answers(design_path, fields, checks):
     steps = inventory_steps(fields)
     prefix = fields["Entry"] + "--"
@@ -181,14 +181,14 @@ def missing_step_answers(design_path, fields, checks):
     return set(steps) - answered
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def offer_allowed(milestones, at_step_back, reviewed_current_steps):
     return milestones == (True, True) and (at_step_back or reviewed_current_steps)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
-# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 def applied_answers(design_path, sources, checks):
     index = design_issues.issue_index(design_path, sources)
     for check in checks:

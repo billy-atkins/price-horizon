@@ -22,7 +22,7 @@ def harbor(fixtures, path=None, key=None):
     return scope(fixtures, {k: p for p, k in files.items()})
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-directions.md", "method-tides", "moorings-citing-berths")
@@ -31,7 +31,7 @@ def test_a_product_spec_citing_a_product_spec_passes(fixtures):
     assert spec_checks.direction_findings(MOORINGS, held.text_of[MOORINGS], held) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-directions.md", "method-tides", "moorings-holding-a-nested-table")
@@ -41,7 +41,7 @@ def test_a_nested_constructs_field_citing_its_definition_passes(fixtures):
     assert spec_checks.direction_findings(MOORINGS, held.text_of[MOORINGS], held) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
+# @canon-spec: specs/methodology/sourcing-and-citation/which-references-are-allowed.md § Which References Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("path, key, message", [

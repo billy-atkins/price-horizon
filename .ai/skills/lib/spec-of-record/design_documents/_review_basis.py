@@ -43,7 +43,7 @@ def linked_activities(design):
     return links
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
 def earlier_entry(entry, changes):
     """-> what a log entry records, in the words the canon's table of what an earlier log establishes gives it."""
     kind, _, fields = entry
@@ -57,7 +57,7 @@ def earlier_entry(entry, changes):
             design_evidence.REVIEWS[0]: "an independent review"}.get(kind, "any other")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Earlier Log Establishes
 def proves_what_stands(design, entries, i, changes):
     """Check the earlier review at index i using its recorded launch or version evidence."""
     kind, n, fields = entries[i]
@@ -81,12 +81,12 @@ def proves_what_stands(design, entries, i, changes):
     held = design_evidence.versions(entries, changes)
     return design_evidence.entry_version(entries[i]) > (held[withdrawn[-1] - 1] if withdrawn[-1] else design_evidence.FIRST_VERSION)
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the entry kinds of the builder's own two readings of the plan
 READINGS = ("design-refactor-refine", "self-review")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review
 def plan_digest(text):
     """Keep nested field names and examples. Exclude only header bookkeeping and the log."""
     lines = text.split("\n")
@@ -103,7 +103,7 @@ def plan_digest(text):
     return design_evidence.content_hash("\n".join(kept), leave_out=(), leave_out_sections=())
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def reading_before(entries, wanted):
     """Use only the latest reading of the current revision in this phase."""
     applied = design_evidence.over_applied(entries)
@@ -126,14 +126,14 @@ def review_digest(kind, entries):
         return proof and proof[1]
 
 
-# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 def run_limit(name):
     body = spec_text.canon_texts()["specs/methodology/design-workflow/order-of-a-designs-work.md"]
     fact = body.split("**Name:** " + name + " run length", 1)[1].split("\n\n", 1)[0]
     return int(fact.split("**Initial Value:**", 1)[1].split()[0])
 
 
-# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
 def reached_the_commit(entries, design=None):
     """Infer an unrecorded move to awaiting the commit from an apply and its settlements."""
     approved = bypassed = triaged = False
@@ -181,7 +181,7 @@ def reached_the_commit(entries, design=None):
     return False
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Run at Its Length
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Run at Its Length
 def step_back_due(entries, blocked=False, design=None):
     counts = [0, 0]
     due = approval = False
@@ -241,13 +241,13 @@ def step_back_due(entries, blocked=False, design=None):
     return due or from_send_backs or waiting is not None
 
 
-# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec: specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def dependency_named(text):
     field = design_evidence.field_of(design_evidence.header_text(text), design_evidence.DEPENDS_ON)
     return bool(field and design_evidence.named(record_types.value_of(field)))
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review
 def already_reported(design, subject):
     """Whether the report the assignment a launch names would write already exists."""
     kind, _, n = str(subject or "").rpartition("-")

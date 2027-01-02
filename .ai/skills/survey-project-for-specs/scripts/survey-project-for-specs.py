@@ -24,9 +24,9 @@ FLAGS = (
     ("--check-brief", "Check FILE against its template, maps and declared slices"),
     ("--show-handoff", "Check the survey brief FILE and print its question and design inputs as JSON"),
 )
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
 BRIEFS = Path(".ai/plans/briefs")
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
 SCRATCH = Path(".ai/tmp") / SKILL.name  # holding a folder of maps for each run, named for it
 
 # ---- what a file is, by its extension alone -------------------------------------------------------------------------
@@ -455,7 +455,7 @@ def handoff(brief):
     }
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates
+# @canon-spec: specs/methodology/scope/form-templates.md § Form Templates
 def brief_errors(text: str, maps: list[Path]):
     template = (SKILL / "references/survey-brief-form-template.md").read_text(encoding="utf-8")
     expected = [h.title for h in reading.headings(template) if h.level == 2]
@@ -479,7 +479,7 @@ def brief_errors(text: str, maps: list[Path]):
         yield f"Folder missing from brief: {folder}/"
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     actions = parser.add_mutually_exclusive_group(required=True)

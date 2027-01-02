@@ -1,5 +1,6 @@
 """Values for record types."""
 
+import reading
 import modeling
 import source_text
 
@@ -20,7 +21,7 @@ def read_fact(host, cite, name):
     return None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 def closed_set_findings(text_of, sections=source_text.sections, strip_fences=source_text.strip_fences):
     """A closed set's records sit in the one record section a Values
     cites, a fact's or a field's; another section of its type holding records where they may sit is reported, and so is
@@ -33,11 +34,11 @@ def closed_set_findings(text_of, sections=source_text.sections, strip_fences=sou
         for _, _, d in modeling.fact_records(strip_fences(body), sections(body)):
             if d.get("cited"):
                 path, target = source_text.resolve(modeling.CITATION.findall(d["cited"])[0], r)
-                homes[(path, target)] = target.split(" § ")[-1]
+                homes[(path, target)] = reading.leaf(target)
     for spec in modeling.TYPES.values():
         for f, cell in spec["cited"].items():
             path, target = source_text.resolve(modeling.CITATION.findall(cell)[0], spec["origin"].get(f, spec["declared"][0]))
-            homes[(path, target)] = target.split(" § ")[-1]
+            homes[(path, target)] = reading.leaf(target)
     closed = set()
     for (path, target), title in homes.items():
         spec = modeling.type_of(title, path)
@@ -49,7 +50,7 @@ def closed_set_findings(text_of, sections=source_text.sections, strip_fences=sou
                 continue
             live = strip_fences(body).split("\n")
             for lineage, (h, end) in sections(body).items():
-                if lineage.split(" § ")[-1] == title and (r, lineage) != (path, target) and any(modeling.opens_key(l) and modeling.opens_key(l)["key"] == "Records" for l in live[h + 1:end]):
+                if reading.leaf(lineage) == title and (r, lineage) != (path, target) and any(modeling.opens_key(l) and modeling.opens_key(l)["key"] == "Records" for l in live[h + 1:end]):
                     out.append((modeling.RECORD_FORM, r, h + 1, f"a second record section of the closed set {path} § {target}"))
     for p, spec in modeling.TYPES.items():
         for f, (held, _) in spec["holds"].items():

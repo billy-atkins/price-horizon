@@ -68,7 +68,7 @@ def candidates(reports, focus):
     return matches
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What the User Is Shown
+# @canon-spec: specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What the User Is Shown
 def show_decision_evidence(value):
     try:
         if len(value) not in (1, 2):
@@ -79,7 +79,7 @@ def show_decision_evidence(value):
         issues = []
         reports = list(history(design, entries, issues))
         if len(value) == 2:
-            place = evidence.place_of(reading.code_span(value[1].strip("§ ").strip(chr(96))))
+            place = evidence.place_of(reading.code_span(value[1].strip(reading.SECTION + " ").strip(chr(96))))
             if not place:
                 raise ValueError("expected the finding's place")
             result = {"place": evidence.cite(place), "candidates": candidates(reports, place)}
@@ -101,7 +101,7 @@ def show_decision_evidence(value):
                         issues.append("missing State in " + str(objective["name"]))
                     items.append({"name": objective["name"], "state": state})
                 objectives[step["name"]] = items
-            # @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+            # @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
             # without a last commit, the changes are told from the copy
             earlier = evidence.before(evidence.repo_root(), design.resolve())
             changes = earlier.changes() if earlier else None

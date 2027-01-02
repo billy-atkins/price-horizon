@@ -96,11 +96,11 @@
               **Snippet:**
 
                 ```python
-                # @canon-spec specs/methodology/loaves.md § Proving § Script Checks [Name: dough-proved]
+                # @canon-spec: specs/methodology/loaves.md § Proving § Script Checks [Name: dough-proved]
                 def prove():
                     pass
 
-                # @canon-spec specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
+                # @canon-spec: specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
                 def old_check():
                     pass
                 ```
@@ -10539,7 +10539,7 @@
               **Snippet:**
 
                 ```python
-                # @app-spec docs/guide.md § The Ferry
+                # @app-spec: docs/guide.md § The Ferry
                 def first_crossing():
                     return "07:00"
                 ```
@@ -10652,7 +10652,7 @@
               **Snippet:**
 
                 ```python
-                # @app-spec docs/guide.md § The Ferry
+                # @app-spec: docs/guide.md § The Ferry
                 def first_crossing():
                     return "07:00"
                 ```
@@ -10780,7 +10780,7 @@
               **Snippet:**
 
                 ```python
-                # @app-spec docs/guide.md § The Harbour
+                # @app-spec: docs/guide.md § The Harbour
                 def first_crossing():
                     return "07:00"
                 ```

@@ -1,5 +1,6 @@
 """Citation file for design documents."""
 
+import reading
 from . import _content_hash as design_content_hash
 from . import _handback as design_handback
 import search as search_api
@@ -40,8 +41,8 @@ def citation_file(path, root, target, head, kept):
 def citation_miss(target, found):
     """-> why a section is missing from a file's lineages: a wrong ancestor is a different fix from a wrong title, so
     say which."""
-    leaf = target.split(" § ")[-1]
-    near = [f for f in found if f.split(" § ")[-1] == leaf]
+    leaf = reading.leaf(target)
+    near = [f for f in found if reading.leaf(f) == leaf]
     return f"right title, wrong lineage: {near[0]}" if near else "no such heading"
 
 

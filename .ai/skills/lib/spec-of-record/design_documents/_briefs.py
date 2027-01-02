@@ -14,9 +14,9 @@ import re
 import reading
 
 
-# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep
-# @canon-spec specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief
-# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § Research Assignment
+# @canon-spec: specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep
+# @canon-spec: specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief
+# @canon-spec: specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § Research Assignment
 def research_brief(design, text, plan, entries, root, selection):
     """Fill the canonical brief for a selected share with the current assignments and evidence."""
     if not isinstance(selection, dict) or set(selection) - {
@@ -95,7 +95,7 @@ def research_brief(design, text, plan, entries, root, selection):
     return result
 
 
-# @canon-spec specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep
+# @canon-spec: specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep
 def show_research(value):
     """Reconstruct the selected answer without reading a previous derived file."""
     filename, goal, citation = value

@@ -40,7 +40,7 @@ The separate file `specs/methodology/rule-checks/due-dates.md` identifies the ru
 The unit of the invented skill's script that carries out the check:
 
 ```python
-# @canon-spec specs/methodology/rule-checks/due-dates.md § Due Dates § Script Checks [Name: due-date-written-whole]
+# @canon-spec: specs/methodology/rule-checks/due-dates.md § Due Dates § Script Checks [Name: due-date-written-whole]
 def due_date_findings(root):
     """Every Due Date field holds a date written year, month and day."""
     return [(path, line, "a Due Date not written year, month and day")

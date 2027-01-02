@@ -13,7 +13,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-triggers.md", "bread-order-on-the-shelf")
@@ -21,7 +21,7 @@ def test_triggers_giving_their_openings_kinds_pass(fixtures):
     assert findings(fixtures, "bread-order-on-the-shelf") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
@@ -36,8 +36,8 @@ def test_a_trigger_giving_another_kind_than_its_opening_takes_is_reported(fixtur
     assert findings(fixtures, key) == found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Time
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-triggers.md", "bread-order-on-the-shelf")
@@ -45,8 +45,8 @@ def test_triggers_reading_time_from_facts_pass(fixtures):
     assert findings(fixtures, "bread-order-on-the-shelf") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# @canon-spec specs/methodology/modeling-constructs.md § Time
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-triggers.md", "bread-order-at-tomorrow")
@@ -55,7 +55,7 @@ def test_a_trigger_reading_the_wall_clock_by_today_is_reported(fixtures):
         (RULE, 17, "a trigger reading the wall clock by today() or now(), which `after` and `at` read: at today() + @\"P1D\"")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-triggers.md", "bread-order-at-one-day-spaced-two-ways")

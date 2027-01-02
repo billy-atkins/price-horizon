@@ -11,7 +11,7 @@ import spec_text
 import reading
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 def required_checks(ctx, reads=None):
     """-> [(Builder Check kind, the places its Places Checked must cover)] for each Builder Check required of a
     self-review. Each step requires its own check keyed by the capture and step name, so a repeated entry
@@ -42,7 +42,7 @@ def required_checks(ctx, reads=None):
         out += [(design_evidence.CARRIED, carried)] if carried else []
     last = max((i for i, e in enumerate(entries) if e[0] == "self-review"), default=-1)
     # an edit's place read as a Spec of Record address, a part a keyed instance holds among them
-    out += [(design_evidence.USER_EDIT, [p for p in (design_evidence.place_of(reading.code_span(" § ".join(x for x in ps if x))) for ps in design_evidence.places(f.get("Places", ""))) if p])
+    out += [(design_evidence.USER_EDIT, [p for p in (design_evidence.place_of(reading.code_span(reading.MARK.join(x for x in ps if x))) for ps in design_evidence.places(f.get("Places", ""))) if p])
             for k, _, f in entries[last + 1:] if k == "user-edit"]
     # one item for each question a Miss of the phase names, in every self-review
     asked = [(p, "Causes", "Cause: " + c.get("Cause", "")) for p, r in ctx["record"] for c in r["records"]["Causes"]
@@ -83,7 +83,7 @@ def required_checks(ctx, reads=None):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 def builder_check_problems(rep, ctx):
     """-> [(rule, message)]: a Builder Check required of a self-review missing, or not covering its items."""
     out, rule = [], ctx["rule"]

@@ -4,14 +4,14 @@ from . import _candidates as code_candidates_module
 import reading
 
 
-# @canon-spec specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
+# @canon-spec: specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def canon_named_outside_an_annotation(path, text, canon):
     """Return line numbers and text of non-annotation comments or docstrings naming canon in Python source."""
     if not path.endswith(".py"):
         return []
     lines, names = text.split("\n"), code_candidates_module.canon_names(canon)
     def names_canon(s):
-        return "§" in s or bool(names and names.search(s))
+        return reading.marked(s) or bool(names and names.search(s))
     found = {}
     for n, comment in code_candidates_module.comment_lines(text).items():
         line = lines[n - 1]

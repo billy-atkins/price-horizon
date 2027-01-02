@@ -33,9 +33,9 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/loaves.md § Proving
-      # @canon-spec specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
-      # @canon-spec specs/methodology/loaves.md § Shaping
+      # @canon-spec: specs/methodology/loaves.md § Proving
+      # @canon-spec: specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
+      # @canon-spec: specs/methodology/loaves.md § Shaping
       def bake(loaf):
           return loaf
       ```
@@ -45,7 +45,7 @@
     **Snippet:**
 
       ```python
-      LOAVES = 12  # @canon-spec specs/methodology/loaves.md § Proving
+      LOAVES = 12  # @canon-spec: specs/methodology/loaves.md § Proving
       ```
 
   - **Fixture:** bread-script-citing-an-application-spec \
@@ -53,7 +53,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/bakery/loaves.md § Proving
+      # @canon-spec: specs/bakery/loaves.md § Proving
       def bake(loaf):
           return loaf
       ```
@@ -63,7 +63,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/index.md § Loaves
+      # @canon-spec: specs/methodology/index.md § Loaves
       def bake(loaf):
           return loaf
       ```
@@ -73,7 +73,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/cakes.md § Icing
+      # @canon-spec: specs/methodology/cakes.md § Icing
       def bake(loaf):
           return loaf
       ```
@@ -83,7 +83,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/loaves.md § Baking
+      # @canon-spec: specs/methodology/loaves.md § Baking
       def bake(loaf):
           return loaf
       ```
@@ -93,7 +93,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/loaves.md § Shaping [Name: by-hand]
+      # @canon-spec: specs/methodology/loaves.md § Shaping [Name: by-hand]
       def bake(loaf):
           return loaf
       ```
@@ -103,7 +103,7 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-shaped]
+      # @canon-spec: specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-shaped]
       def bake(loaf):
           return loaf
       ```
@@ -128,8 +128,8 @@
     **Snippet:**
 
       ```python
-      # @canon-spec specs/methodology/loaves.md § Shaping
-      # @canon-spec specs/methodology/loaves.md § Proving
+      # @canon-spec: specs/methodology/loaves.md § Shaping
+      # @canon-spec: specs/methodology/loaves.md § Proving
       def bake(loaf):
           return loaf
       ```

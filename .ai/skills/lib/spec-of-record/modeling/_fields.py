@@ -1,5 +1,6 @@
 """Fields for constructs."""
 
+import reading
 import feel
 from . import _declarations as constructs_declarations
 from datetime import datetime
@@ -11,33 +12,33 @@ import re
 def field_values(name, key):
     """The Values cell of a construct's field: the construct's own where it declares the field, as a record type's Modifier, else the shared."""
     for title, rows in constructs_declarations.FIELD_TABLES.items():
-        if title.endswith("§ " + name):
+        if reading.nested(title) and reading.leaf(title) == name:
             for f, _, _, v in rows:
                 if f == key:
                     return v
     return constructs_declarations.FIELD_VALUES.get(key, "text")
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # the fields whose value is a list, each item beneath the field's key, an Algorithm's Inputs and Output taking none
 # on the key's line; a Default Output is one where its table has several outcome columns
 LIST_FIELDS = ("Inputs", "Output", "Reads", "Input Values", "Output Values", "Held In")
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # DMN's hit policies; Unique is the default value, reported where it is written
 POLICIES = ("Any", "Priority", "First", "Rule order", "Output order",
             "Collect", "Collect sum", "Collect count", "Collect min", "Collect max")
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # a States table's headers
 STATES = ["State", "Description", "Initial", "Terminal"]
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # each construct's tables, by their headers; None where a Decision Table's columns are its own
 FORMS = {
     "State Machine": [STATES, ["From", "To", "Trigger"]],
@@ -47,53 +48,53 @@ FORMS = {
     "Decision Table": [None],
 }
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Record Form
 # a table of fields' columns, and a record type's tables: a table of its section fields, where it declares any, then its
 # table of record fields
 SECTION_FIELDS = ["Field", "Required", "Default Value", "Values", "Holds"]
 RECORD_FIELDS = ["Field", "Unique", "Required", "Default Value", "Values", "Holds"]
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # the columns whose form gives `none`; no form here gives `-`, a Decision Table's `-` being its cells' own
 NONE_COLUMNS = {("State Machine", "Trigger"), ("State Machine", "Guard"), ("State Machine", "Effect"),
                 ("DAG", "Work"), ("DAG", "Depends On"), ("DAG", "Guard"), ("DAG", "Timeout"), ("Algorithm", "Terminates")}
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # a transition's trigger or guard of none, as a row writes it: the one copy
 NONE_CELL = "none"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § DAG
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 # the columns a construct's table, by its place among the construct's tables, may add after its form's own: any of
 # them, in this order
 OPTIONAL_COLUMNS = {("State Machine", 1): ["Guard", "Effect"], ("Algorithm", 0): ["Terminates"], ("DAG", 0): ["Guard", "Timeout", "Tolerated"]}
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
 # the tables a Name column may open: a Transitions table, a Decision Table, a Constraint table
 NAMEABLE = {"State Machine": {1}, "Decision Table": {0}, "Constraint": {0}}
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 # the column that may close a tabular construct's table, its cells blank where no why is owed. A Decision Table's is
 # one of its annotations. A State Machine's Trigger Classes table takes none
 WHY_COLUMN = "Why"
 
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec: specs/methodology/modeling-constructs.md § Fields
 # a field: a line opening with its key in bold, the colon inside the bold, then a space and its value or nothing;
 # a list marker and indentation before the key are no part of it, nor are the space and the backslash ending its
 # line, a field's end; the one copy, which the spec checks and the record types read too
 FIELD = re.compile(r'^(?P<indent>\s*)(?P<marker>-\s+)?\*\*(?P<key>[^*`]+?):\*\*(?: (?P<value>.*?))?(?P<end> \\)?$')
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # a jump as the form writes it, and the parser reading every jump: the phrase in any letters and the step number
 # after it, ending at a space, a punctuation mark or the text's end
 JUMP_WORDS = "Go to step"
 JUMP = re.compile(r'(?i)\b' + re.escape(JUMP_WORDS) + r'\b(?:\s+(\d+)(?=$|[^\w.]|\.(?!\d)))?')
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # the opening of a comparison, and the separator of its two branches, as the form writes them
 COMPARISON_OPENING = "If "
 SEPARATOR_OF_BRANCHES = "; otherwise, "
@@ -103,7 +104,7 @@ SEPARATOR_OF_BRANCHES = "; otherwise, "
 SEPARATOR_MARK = SEPARATOR_OF_BRANCHES.strip(" ")
 COMPARISON_WORDS = re.compile(r"(?i)\b(?:" + SEPARATOR_MARK.strip("; ,") + "|" + COMPARISON_OPENING.strip() + r")\b")
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # an End that ends a step or a branch: the whole of it, or after a comma or a sentence's end, with punctuation or
 # nothing after it, so a step opening with the verb, End the run, or a word, End-of-day, is no End; and an End
 # ending a text, after its closing punctuation is trimmed
@@ -172,13 +173,13 @@ def _keyed(cells, name=None):
     keys = OLD_KEYS.get(name, {}) if name else ANY_OLD_KEY
     return [keys.get(c, c) for c in cells]
 
-# @canon-spec specs/methodology/glossary/glossary.md
+# @canon-spec: specs/methodology/glossary/glossary.md
 # a word of a field label: opening with a capital and made of letters or digits, a hyphen joining two parts of one
 # word; or, after a label's first word, made of digits alone
 LABEL = r"(?:[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*|[0-9]+)"
 LABEL_WORD = re.compile(f"^{LABEL}$")
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
+# @canon-spec: specs/methodology/spec-style/markdown.md § Literal Text
 # literal text: a code span, one backtick to the next, literal text holding no backtick; the one reading of a
 # span, which the spec checks read too
 CODE_SPAN = re.compile(r'`(?P<text>[^`]+)`')
@@ -203,7 +204,7 @@ def jumps(text):
     return [(m.group(0), m.group(1), m.start(), m.end()) for m in JUMP.finditer(text)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _jump_form(rule, r, ln, text, raw, found):
     """A jump whose letters are not those of `Go to step`, or that names no step by its number, as `Go to step nine`;
     a jump naming no step has no place to end at, and is reported for its form alone. `text` is the form read, `raw`
@@ -254,7 +255,7 @@ def _feel(text):
     """Whether a text is in a form FEEL has, its names left to the judgment of their scope."""
     return not any("no form FEEL has" in p for p in feel.check(text, {}, lambda n: True)[1])
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # a list of values: each in double quotes, separated by commas; the one copy, which a quoted list and a list or a
 # range are built from
 QUOTED = r'"[^"]*"(?:\s*,\s*"[^"]*")*'
@@ -264,7 +265,7 @@ QUOTED_LIST = re.compile(r'\s*' + QUOTED + r'\s*')
 NULL = None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct § Values
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Construct § Values
 def quoted_values(cell):
     """The values a Values cell lists, where it is a quoted list, or None."""
     return re.findall(r'"([^"]*)"', cell) if QUOTED_LIST.fullmatch(cell) else None

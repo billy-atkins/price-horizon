@@ -1,5 +1,6 @@
 """Read report for design documents."""
 
+import reading
 from . import _report_fields as design_report_fields
 from . import _what_paths as design_what_paths
 import record_types
@@ -7,7 +8,7 @@ import spec_text
 import re
 
 
-# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part
+# @canon-spec: specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part
 # the parts a cold agent writes in a review's or a handed-off judgment's report, its Title among them, the parts the
 # builder and the design script write in it, and the parts holding records, each by its type's Plural Name
 REVIEWER_PARTS = ("Title", "Reading", design_report_fields.GOAL_JUDGMENTS, design_report_fields.FRAME_JUDGMENTS, "Findings", "Searches", design_what_paths.COMPARISONS, "Read Assessments", "Traces", "Builder Checks",
@@ -15,21 +16,21 @@ REVIEWER_PARTS = ("Title", "Reading", design_report_fields.GOAL_JUDGMENTS, desig
 RECORD_PARTS = (design_report_fields.GOAL_JUDGMENTS, design_report_fields.FRAME_JUDGMENTS, "Findings", "Searches", design_what_paths.COMPARISONS, "Read Assessments", "Traces", "Builder Checks",
                 "Delivery Records", "Causes")
 
-# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Builder Check
-# @canon-spec specs/methodology/working-files/checks-report/cause.md § Cause
-# @canon-spec specs/methodology/working-files/checks-report/cause.md § Miss
-# @canon-spec specs/methodology/working-files/checks-report/cause.md § Proposed Change § Changed Place
-# @canon-spec specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record
-# @canon-spec specs/methodology/working-files/checks-report/finding.md § Finding
-# @canon-spec specs/methodology/working-files/checks-report/finding.md § Report Evidence
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading
-# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
-# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields
-# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields
-# @canon-spec specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search
-# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Builder Check
+# @canon-spec: specs/methodology/working-files/checks-report/cause.md § Cause
+# @canon-spec: specs/methodology/working-files/checks-report/cause.md § Miss
+# @canon-spec: specs/methodology/working-files/checks-report/cause.md § Proposed Change § Changed Place
+# @canon-spec: specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record
+# @canon-spec: specs/methodology/working-files/checks-report/finding.md § Finding
+# @canon-spec: specs/methodology/working-files/checks-report/finding.md § Report Evidence
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading
+# @canon-spec: specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
+# @canon-spec: specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields
+# @canon-spec: specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields
+# @canon-spec: specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search
+# @canon-spec: specs/methodology/working-files/checks-report/settlement.md § Settlement
 # the fields holding places, by the Plural Name of the type giving them or the part holding them, a Lands On and a
 # Cause's Continues aside, which key_problems holds to their form and to a record that stands; those holding a single
 # place; and those holding `none` where they hold no place
@@ -42,13 +43,13 @@ PLACE_FIELDS = {"Reading": ("Reads",), "Settlement": ("Earlier Reports", "Settli
                 "Causes": ("Conflicting Steers",), "Misses": ("Place", "Reads"),
                 "Settlements": ("Justifying Rules", design_report_fields.CONFIRMED_BY), "Changed Places": ("Place", "Follows")}
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison
+# @canon-spec: specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Change Comparison § Question for Reading
 ONE_PLACE = {(design_what_paths.COMPARISONS, "Area"), ("Questions for Reading", "Place"), ("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows"),
              ("Settlements", design_report_fields.CONFIRMED_BY)}
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def read_report(text):
     """-> a check's report as its form reads it: {"in_form", "title" {field: (value, 0-based line)}, "parts"
     [(part, 0-based line)], "blocks" {part: [field]}, "raw" {plural: records as the one reader gives them}, "records"
@@ -68,7 +69,7 @@ def read_report(text):
         block, _ = record_types.read_block(lines, k, 0, len(lines))
         out["title"] = {f["key"]: (str(record_types.value_of(f)).strip(), f["line"]) for f in block}
     for lineage, (h, end) in sorted(spec_text.sections(text).items(), key=lambda s: s[1][0]):
-        if " § " in lineage:
+        if reading.nested(lineage):
             out["problems"].append((design_report_fields.FORM_RULE, h + 1, "a heading beneath a part's, where the form gives none: " + lineage))
             continue
         out["parts"].append((lineage, h))
@@ -95,7 +96,7 @@ def read_report(text):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 def places_problems(rep, types, taken_up=frozenset()):
     """-> [(rule, message)]: each value holding places in a report out of the form the canon gives a report, a list
     of Spec of Record addresses with their paths, one to an item, or one such address alone; `none` where its field holds it; a
@@ -132,7 +133,7 @@ def places_problems(rep, types, taken_up=frozenset()):
     return [(design_report_fields.FORM_RULE, p) for p in out]
 
 
-# @canon-spec specs/methodology/working-files/value-holding-places.md § A Value Holding Places
+# @canon-spec: specs/methodology/working-files/value-holding-places.md § A Value Holding Places
 def report_places(rep, taken_up=frozenset()):
     """Collect live citations and their search keys. An assigned historical identifier belongs to its
     own comparison only. Exempt its Reads entry only when no current comparison needs that place."""

@@ -14,7 +14,7 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order")
@@ -22,7 +22,7 @@ def test_a_machine_with_its_effect_guards_and_recorded_states_in_form_passes(fix
     assert findings(fixtures, "bakery-order") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-effect-on-a-fact")
@@ -31,7 +31,7 @@ def test_an_effect_citing_no_algorithm_or_decision_table_is_reported(fixtures):
         (RULE, 18, "an Effect cell citing no Algorithm or Decision Table: `§ Facts`")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-guard-on-a-word")
@@ -40,7 +40,7 @@ def test_a_guard_testing_a_fact_for_a_word_outside_its_values_is_reported(fixtur
         (RULE, 20, "a guard testing crust for a value outside its Values: burnt")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-recorded-without-a-state")
@@ -49,7 +49,7 @@ def test_a_state_outside_the_values_of_the_fact_its_machine_is_recorded_in_is_re
         (RULE, 14, "a state not among the Values of the fact its machine is recorded in: cancelled")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-overlapping-guards")
@@ -58,7 +58,7 @@ def test_two_guards_from_one_state_on_one_trigger_that_can_both_hold_are_reporte
         (RULE, 19, "two guards from placed on the baker packs it that can both hold")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-state-named-and")
@@ -67,7 +67,7 @@ def test_a_state_named_by_the_word_and_is_reported(fixtures):
         (RULE, 11, "a state's name holding a comma or the word and: and")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-guards-joined-by-or")
@@ -75,7 +75,7 @@ def test_guards_joined_by_or_over_declared_facts_pass(fixtures):
     assert findings(fixtures, "bakery-order-guards-joined-by-or") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-guards-naming-rolls")
@@ -85,8 +85,8 @@ def test_a_guard_joined_by_or_naming_a_fact_nothing_declares_is_reported(fixture
         (RULE, 19, "a name no fact declares: rolls, in the guard not(loaves = 1 or rolls > 5)")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-closed-at-night", "holiday-order-extending-the-bread-order")
@@ -96,7 +96,7 @@ def test_an_extending_machine_resting_on_what_its_base_holds_passes(fixtures):
     assert found == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-wrapped-by-backticked-keys")
@@ -104,7 +104,7 @@ def test_a_guard_testing_a_closed_sets_key_kept_in_backticks_passes(fixtures):
     assert findings(fixtures, "bakery-order-wrapped-by-backticked-keys") == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-wrapped-in-a-crate")
@@ -113,7 +113,7 @@ def test_a_guard_testing_a_value_outside_backticked_keys_is_reported(fixtures):
     assert line == 19 and "crate" in message
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § State Machine
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-state-machines.md", "bakery-order-guards-on-a-fact-nothing-declares")

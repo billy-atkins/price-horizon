@@ -21,7 +21,7 @@ def test_a_construct_in_a_form_template_is_left_unchecked(fixtures, path):
     assert findings(fixtures, path) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 def test_the_same_construct_in_a_file_named_otherwise_is_checked(fixtures):

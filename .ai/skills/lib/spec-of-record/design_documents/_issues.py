@@ -7,7 +7,7 @@ import spec_text
 import hashlib
 
 
-# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
+# @canon-spec: specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 def issue_index(design_path, sources):
     # Read sources from logged settlements across versions through this reading.
     # Each holds the settling Entry and retained (report path, Finding) pairs in Finding order.
@@ -19,7 +19,7 @@ def issue_index(design_path, sources):
     return index
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def issues_after_pass(outstanding, checks):
     """Keys are (source report path, Finding key). For each completed pass supply applied_answers over its Builder Checks."""
     remaining = set(outstanding)
@@ -36,8 +36,8 @@ def issues_after_pass(outstanding, checks):
     return remaining
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/working-files/checks-report/settlement.md § Settlement
 def issues_at_apply(retained, values):
     # Use the existing findings and their settlement verdicts, never a later edit to their report.
     if values == "apply":
@@ -52,7 +52,7 @@ def issues_at_apply(retained, values):
     return issues_after_pass(set(retained), checks)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def step_back_answer(values, standing_plan, retained, logged):
     if values == "apply" or isinstance(values, list):
         if not standing_plan:
@@ -63,9 +63,9 @@ def step_back_answer(values, standing_plan, retained, logged):
     raise ValueError("invalid step-back answer in " + ("recorded history" if logged else "proposed entry"))
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def accepted_source(entry, path, contents, digest, proof):
     # Capture the report digest with the verified proof at append, before work can change.
     # For earlier records use their own acceptance checks before extracting pairs.
@@ -85,14 +85,14 @@ def accepted_source(entry, path, contents, digest, proof):
     return (fields["Entry"], pairs), not failed
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def report_digests(accepted_texts):
     """Return the digest of each accepted text in log order."""
     canonical = (body.replace("\r\n", "\n").replace("\r", "\n") for body in accepted_texts)
     return "; ".join(hashlib.sha256(body.encode("utf8")).hexdigest() for body in canonical)
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def reload_failure(root, entry, path, body=None):
     digest = entry[2].get("Report Digests", "").split("; ")[0]
     # The retained digest is part of the accepted entry, never recomputed from live inputs.
@@ -103,7 +103,7 @@ def reload_failure(root, entry, path, body=None):
     return accepted_source(entry, path, report.read_text(encoding="utf8") if body is None else body, digest, spec_text.read(receipt))
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def retained_sources(root, design_path, entry, prefix):
     # Read the accepted report and each judgment, in acceptance order. The
     # original proof for legacy records must be reconciled before migration.
@@ -154,7 +154,7 @@ def retained_sources(root, design_path, entry, prefix):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def issues_due(accepted, outstanding):
     table = design_evidence.draft_decision_table("Issues Due at a Reading", "specs/methodology/working-files/checks-report/settlement.md", level=3)
     due = set()
@@ -166,6 +166,6 @@ def issues_due(accepted, outstanding):
     return due
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
+# @canon-spec: specs/methodology/working-files/design-log-entry.md § Design Log Entry § What an Activity Records
 def is_apply_choice(value):
     return value == "apply" or (isinstance(value, list) and value[:1] == ["apply"])

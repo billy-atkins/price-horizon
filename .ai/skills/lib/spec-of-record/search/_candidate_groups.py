@@ -70,7 +70,7 @@ def direction_candidates(root):
     return out
 
 
-# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+# @canon-spec: specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def counterpart_candidates(text_of):
     """-> [(path, line, pattern, context)] for the Counterpart currency audit: each entry of a product file's
     technical-specs list naming a technical file that cites no section of that product file; and each product file a

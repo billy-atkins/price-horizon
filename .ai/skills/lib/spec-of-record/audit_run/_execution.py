@@ -9,11 +9,12 @@ import spec_checks
 import spec_text
 import re
 import reading
+import format_directives
 import time
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: shares-cover-owed-questions]
 @audit_selection.measured
 def start(root, report, scope, base=None, afresh=False, *, depth=None, include=(), all_options=False,
           verify=None, since=0):
@@ -84,7 +85,7 @@ def start(root, report, scope, base=None, afresh=False, *, depth=None, include=(
         raise
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def owed_for_change(root, folder, scope, base, accepted=()):
     """-> each judgment a targeted audit lists for the change since `base`, over the sub-scopes, that is not
     accounted for as the files stand: one owed an answer that does not stand, its text unchanged, among the
@@ -118,7 +119,7 @@ def owed_for_change(root, folder, scope, base, accepted=()):
     return out
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def unended(report):
     """-> why a run cannot stand for its audit yet: its readers' answers are not all joined."""
     return [] if audit_selection.load(Path(report).with_suffix(audit_selection.RUN)).get("ended") else ["the audit's run has not ended: " + Path(report).as_posix()]
@@ -130,19 +131,19 @@ def unanswered(report):
     return len(data.get("unanswered", {})) if data.get("ended") else None
 SKILL = ".ai/skills/audit-specs/SKILL.md"
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
-# @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
 VIEW = ("Check", "Reads", "Unit", "Read With", "Found By", "Method")
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 VIEW_FORM = ("**Reference Key:** Check \\", "**Required:** Reads, Unit, Method")  # the view's key and the columns every row fills
 VIEW_RULE = "rule-checks/materialized-views.md § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]"
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-# @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
 def checks_view(root):
     """-> the rows of the audit skill's view of its checks, one to a reading check in the table's order: what it reads,
     its unit, what is read with it and how that is found, each from the checks' and the reading units' tables, and
@@ -160,7 +161,7 @@ def checks_view(root):
     return rows
 
 
-# @canon-spec specs/methodology/rule-checks/materialized-views.md § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
+# @canon-spec: specs/methodology/rule-checks/materialized-views.md § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
 def view_findings(root):
     """-> a finding where the view the audit skill holds differs from the one its sources give, none where the
     project holds no audit skill."""
@@ -175,7 +176,7 @@ def view_findings(root):
     return [(VIEW_RULE, SKILL, 0, "the skill's view of its checks differs from its sources: run --write-checks-view")]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
+# @canon-spec: specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
 def write_view(root):
     """Write the view into the audit skill, in place of the table its section on the audits holds, under the lines
     declaring the table's key and its required columns. It writes no other file. -> whether the skill holds that
@@ -192,5 +193,5 @@ def write_view(root):
         body.pop()
     body += [""] + list(VIEW_FORM)
     table = ["| " + " | ".join(VIEW) + " |", "|" + "---|" * len(VIEW)] + ["| " + " | ".join(c.replace("|", r"\|") for c in r) + " |" for r in checks_view(root)]
-    path.write_text("\n".join(lines[:first + 1] + body + [""] + table + [""] + lines[last:]), encoding="utf-8")
+    format_directives.write_revision(path, "\n".join(lines[:first + 1] + body + [""] + table + [""] + lines[last:]))
     return True

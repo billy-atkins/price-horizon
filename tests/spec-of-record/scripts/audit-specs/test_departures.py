@@ -16,7 +16,7 @@ BAKERY = {"specs-index-of-the-methodology": "specs/index.md",
           "register-of-one-standard": "specs/methodology/external-references.md"}
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("row", [pytest.param("departure-reasons-row-in-order", marks=pytest.mark.reads("audit-departures.md",
@@ -27,7 +27,7 @@ def test_a_departure_citing_its_row_and_the_reasons_in_step_pass(fixtures, row):
     assert spec_checks.mapping_rule_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-departures.md", "crusts-departing-in-their-mapping", "register-of-one-standard")
@@ -36,7 +36,7 @@ def test_a_departure_told_in_the_mapping_itself_passes(fixtures):
     assert spec_checks.mapping_rule_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-departures.md", "crusts-departing-citing-the-row", "departure-reasons-row-of-two-kinds", "register-of-one-standard")
@@ -48,7 +48,7 @@ def test_the_reasons_out_of_step_with_the_departs_for_row_are_reported(fixtures)
                  "[\"the standard's gap\", \"the canon's form\", 'no need yet']")]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-departures.md", "departure-reasons-row-in-order", "register-of-one-standard")
@@ -66,7 +66,7 @@ def test_a_departure_in_prose_or_a_cell_citing_no_row_is_reported(fixtures, key,
         (CRUSTS, line, f"a departure from BreadML named in prose, citing no row of its mapping: {sentence}")]
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+# @canon-spec: specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-departures.md", "crusts-departing-citing-no-row")

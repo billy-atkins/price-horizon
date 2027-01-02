@@ -17,7 +17,7 @@ import datetime
 import re
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
+# @canon-spec: specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § When a Working File Takes a Changed Form
 def hash_as_stamped(text, stamped):
     """-> a design's content hash as it stands, taken the way its stamped hash was: the stamped hash itself where the
     text matches it by the way stamps were once made, else the hash the form in force gives."""
@@ -44,7 +44,7 @@ def validation(text, fields):
     return ("validated" if stamped == current else "stale"), stamped, current
 
 
-# @canon-spec specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion
+# @canon-spec: specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion
 def kebab(text):
     """The text in kebab-case, by the canon's one conversion: letters lowercased, an ampersand the word and, an
     apostrophe dropped, the letters a to z and the digits kept, each run of any other characters one hyphen, none
@@ -53,8 +53,8 @@ def kebab(text):
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
+# @canon-spec: specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec: specs/methodology/working-files/steering-decision.md § Steering Decision
 def check_steers(body, logged=()):
     """-> problems with a Steering Decisions section: a Records field, and each record its type's fields in order,
     those it requires always present, Changes present where a `steer` entry names the record, by logged, and absent
@@ -94,7 +94,7 @@ def check_steers(body, logged=()):
         seen.add(name)
     return problems
 
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation
+# @canon-spec: specs/methodology/working-files/kept-observation.md § Kept Observation
 # where the Kept Observation type is declared, its fields read from that declaration and its Triages from the table
 # beneath it
 OBSERVATION_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Observation")
@@ -102,12 +102,12 @@ TRIAGES_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Obs
 OBSERVATION_RULE = "specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
 
 # a triage taking a route, and the triage the user has given none
-# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Triages
+# @canon-spec: specs/methodology/working-files/kept-observation.md § Kept Observation § Triages
 ROUTED, OPEN_TRIAGE = ("folded in", "handed on"), "open"
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def canon_table(home, *columns):
     """-> (header, rows) of the table keyed by the first column in a section of the canon beside the script, the key
     first; raises CanonTableError where no table there holds every column asked for."""
@@ -118,7 +118,7 @@ def canon_table(home, *columns):
     return table
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec: specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def triages():
     """-> the Triages the canon declares beneath the Kept Observation type, its table's key."""
     return tuple(row[0] for row in canon_table(TRIAGES_HOME, "Triage")[1])
@@ -140,7 +140,7 @@ def observation_records(text):
                                        for it in items]
 
 
-# @canon-spec specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec: specs/methodology/rule-checks/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 def observation_problems(design, text):
     """-> problems with a design's Kept Observations, where it holds the section: a Records field, each record its type's
     fields in order, those it requires present, its Name a slug no other record shares, its Triages each one the canon

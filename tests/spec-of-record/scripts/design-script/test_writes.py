@@ -245,7 +245,7 @@ def test_check_constructs_leaves_files_unchanged(fixtures, work, monkeypatch):
     leaves_files_unchanged(fixtures, work, monkeypatch, dd.check_constructs, "docs/guide.md")
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.reads("design-script-fields.md", "pending-passed-review")
 @pytest.mark.reports
@@ -261,7 +261,7 @@ def test_check_activities_a_validation_without_its_entry_is_reported_and_left_to
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reads("design-script-fields.md", "pending-passed-review")
 @pytest.mark.reports
@@ -277,8 +277,8 @@ def test_log_entry_a_validation_without_its_entry_is_reported_and_left_to_the_ne
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 @pytest.mark.action("--check-design", "--check-activities")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete", "saved-validations-match")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
@@ -298,7 +298,7 @@ def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, re
         assert recorded == [("validation-" + result, "review")] and not path.exists()
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-design", "--check-activities")
 @pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
@@ -316,8 +316,8 @@ def test_recovered_validation_passes_activity_check(fixtures, work, monkeypatch,
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec: specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: saved-validations-match]
 @pytest.mark.action("--check-activities", "--check-design")
 @pytest.mark.reports("--check-activities", "activity-evidence-complete", "saved-validations-match")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")

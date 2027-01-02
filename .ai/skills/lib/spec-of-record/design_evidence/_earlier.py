@@ -14,7 +14,7 @@ import re
 import shutil
 import subprocess
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 # the copy's folder in a design's folder, and the file naming the Revision taken over a folder of kept files, by which a
 # later run tells which files still stand as they were
 APPLYING_COPY, KEPT_REVISION = project_files.APPLYING_COPY, project_files.KEPT_REVISION
@@ -59,14 +59,14 @@ def _status_paths(output):
     return changes
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+# @canon-spec: specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
 def revision_paths(root):
     """-> the files a Revision is taken over: the operative and fixture files."""
     import search
     return sorted(set(search.listed(root, root)) | set(search.listed(root, root, spec_text.FIXTURE)))
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def _project_files(root):
     """-> {path: file} for each standing file the copy keeps: every file of the project but the working files and what
     the stack excludes."""
@@ -74,7 +74,7 @@ def _project_files(root):
             if not spec_text.is_working_file(path) and (Path(root) / path).is_file()}
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 class Earlier:
     """One comparison for every check of applied work. `tree` reads the earlier files, a CommitTree of the last commit
     or a FileTree of the copy. `commit` is the last commit, or None where the copy serves, and `folder` is then the
@@ -148,7 +148,7 @@ class Earlier:
         return changed, added
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def keep_others(root, folder):
     """In a project with no last commit, copy every file but those a Revision is taken over, the working files and what the stack excludes."""
     beside, held = project_files.others_folder(folder), set(revision_paths(root))
@@ -159,14 +159,14 @@ def keep_others(root, folder):
             spec_text.audit_read(shutil.copyfile, file, beside / path)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def drop(folder):
     """Remove a copy standing in for a last commit, whole or cut short."""
     for held in copy_folders(folder):
         shutil.rmtree(held, ignore_errors=True)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def _standing_copy(root, design):
     """-> the folder of the copy standing in for the last commit: the design's own, or that of the unfinished design
     whose changes stand in the project."""
@@ -174,7 +174,7 @@ def _standing_copy(root, design):
     return own if own and is_kept(own) else project_files.standing_copy(root)
 
 
-# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
+# @canon-spec: specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing § The Files Before the Design's Changes
 def before(root, design=None):
     """-> the Earlier of the changes standing in the files, or None where there is neither a last commit nor a copy.
     The copy is that of the design whose changes stand, which may be another than the design asked for."""
@@ -185,7 +185,7 @@ def before(root, design=None):
     return Earlier(root, folder=folder) if folder else None
 
 
-# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks
+# @canon-spec: specs/methodology/working-files/checks-report/search.md § Search § Which Target a Search Asks
 def searches_earlier(root, kept):
     """-> whether a search reads the earlier files: kept changes stand, and a last commit or a copy holds what stood
     before them."""

@@ -20,7 +20,7 @@ def write_report_stamp(path, value, *, source=None, checked=None, inputs=(), con
     _publication.publish(found[0], path, source, _publication.original_lines(raw, new), inputs, condition)
 
 
-# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+# @canon-spec: specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
 def unsuccessful_passes(entries):
     """Recover the current run of nonconverging passes from the persisted design log."""
     count = 0
@@ -51,7 +51,7 @@ def finding_texts(value):
             yield from finding_texts(part)
 
 
-# @canon-spec specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec: specs/methodology/rule-checks/when-an-entry-is-appended.md § When an Entry Is Appended § Script Checks [Name: entry-names-a-stamped-report]
 def stamp_problems(root, design_text, kind, entries, path, judgments=None, held=None):
     """Report selection errors or a missing or stale stamp. Hash the same judgment bytes the selector read."""
     if held is None:

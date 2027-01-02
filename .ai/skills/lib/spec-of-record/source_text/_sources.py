@@ -5,8 +5,8 @@ from . import _trees as spec_trees
 import reading
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
+# @canon-spec: specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
 # the folder of the skills' tests, the one folder of their fixture files, and the section holding a file's fixtures
 TESTS = "tests/spec-of-record"
 FIXTURES, FIXTURES_SECTION = TESTS + "/fixtures", "Test Fixtures"
@@ -32,12 +32,12 @@ def own_files():
     return Path(__file__).resolve().parents[5]
 own_files.trees = {}
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
 # the project's root instructions, and the title of the one section Spec of Record adds to them
 ROOT_INSTRUCTIONS, ADDED_SECTION = "AGENTS.md", "Spec of Record"
 
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+# @canon-spec: specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
 def lines_reached(path, text):
     """-> the 1-based lines of a file the methodology's rules reach: of the project's root instructions, the section Spec
     of Record adds, with the sections beneath it, and none where the file holds no such section; of any other file,

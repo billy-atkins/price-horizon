@@ -9,7 +9,7 @@
       """Proves each loaf before it is baked."""
 
 
-      # @canon-spec specs/methodology/loaves.md § Proving
+      # @canon-spec: specs/methodology/loaves.md § Proving
       def prove(loaf):
           """-> the loaf, proved for an hour."""
           return loaf  # an hour in the warm

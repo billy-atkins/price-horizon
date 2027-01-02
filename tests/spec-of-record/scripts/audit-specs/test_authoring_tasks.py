@@ -39,7 +39,7 @@ def test_authoring_skills_compare_each_skill_covering_the_same_task(work, fixtur
     assert tasks.keys() == expected and "YAML" in pieces
 
 
-# @canon-spec specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+# @canon-spec: specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*AUTHOR_READS, "tide-station-task", "tide-station-renamed")
