@@ -3,7 +3,6 @@
 import constructs
 from . import _drafts as design_drafts
 from . import _historical_checks as design_historical_checks
-from . import _report_keys as design_report_keys
 from . import _suites as design_suites
 from . import _with_version as design_with_version
 from pathlib import Path
@@ -146,20 +145,28 @@ def previous_declaration(root, path, design):
     """Read the declarations as data, including declarations removed from a surviving file."""
     import ast
     if design_historical_checks.last_commit(root):
-        saved = subprocess.run(["git", "show", "HEAD:" + path], cwd=root, capture_output=True, **spec_text.NO_WINDOW)
+        saved = subprocess.run(["git", "show", "HEAD:./" + path], cwd=root, capture_output=True, **spec_text.NO_WINDOW)
         if saved.returncode:
             return {}
         source = saved.stdout
-    elif design and (design_with_version.design_folder(design) / design_report_keys.APPLYING_COPY / path).is_file():
-        source = (design_with_version.design_folder(design) / design_report_keys.APPLYING_COPY / path).read_bytes()
+    elif design and (design_with_version.design_folder(design) / design_with_version.APPLYING_COPY / path).is_file():
+        source = (design_with_version.design_folder(design) / design_with_version.APPLYING_COPY / path).read_bytes()
     else:
         return {}
     try:
-        return {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(source).body
-                if isinstance(node, ast.Assign) and len(node.targets) == 1
-                and getattr(node.targets[0], "id", None) in design_suites.SUITE_FILE_FIELDS + (design_suites.TEST_ACTIONS,)}
-    except (SyntaxError, TypeError, ValueError):
+        nodes = ast.parse(source).body
+    except (SyntaxError, ValueError):
         return {}
+    fields = {}
+    for node in nodes:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            key = getattr(node.targets[0], "id", None)
+            if key in design_suites.SUITE_FILE_FIELDS + (design_suites.TEST_ACTIONS,):
+                try:
+                    fields[key] = ast.literal_eval(node.value)
+                except (ValueError, TypeError):
+                    fields.pop(key, None)
+    return fields
 
 
 # @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
@@ -191,10 +198,14 @@ def lost_coverage(root, changed, sets, design):
     gaps = set()
     for source, (script, entry) in candidates.items():
         files = (source,)
-        actions = design_suites.stated_actions(root, entry) if entry and entry not in action_files else []
+        sources = {entry} if entry else set()
+        if source.endswith("/") and (root / source).is_dir():
+            sources.update(file.relative_to(root).as_posix() for file in (root / source).rglob("*.py"))
+        actions = sorted({name for file in sources - action_files
+                          for name in design_suites.stated_actions(root, file) or []})
         checks = design_suites.held_by_script(files, records)
         sections = sorted(p for p in design_suites.check_units(root, files, design_suites.table_enforced(root, files)) if p not in records)
-        for kind, names in (("action", actions or []), ("Script Check", checks), ("section", sections)):
+        for kind, names in (("action", actions), ("Script Check", checks), ("section", sections)):
             for name, way in design_suites.held_both_ways(names, []):
                 gaps.add((design_suites.TEST_HELD_RULE, f"the {kind} {name} of {script} is held by no test where it {way}"))
     return sorted(gaps)

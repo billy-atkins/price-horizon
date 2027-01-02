@@ -132,7 +132,7 @@ def log_entry(value):
             kinds[kind] = tuple(k for k in kinds[kind] if k != design_evidence.ACTIVITY)
         else:
             return design_evidence.report("log-entry, not logged", [(design.stem, "start activity history first")])
-    running, unrecorded = design_evidence.unrecorded_attempts(design.resolve()) if active else (False, [])
+    running, unrecorded = design_evidence.unrecorded_attempts(design.resolve())
     if running or unrecorded:
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in unrecorded or [
             design_evidence.VALIDATION_RUNNING + ": log the entry once it ends"]])
@@ -238,27 +238,30 @@ def log_entry(value):
         # records, or, where the Reading records none, the design's current one
         accepted_text = report_path.read_text(encoding="utf8")
         found = design_evidence.read_report(accepted_text)
-        if not design_evidence.agreed_before(so_far + [(kind, count, {})], len(so_far), design_evidence.report_version(found)):
+        read_version = design_evidence.report_version(found)
+        if not design_evidence.agreed_before(so_far + [(kind, count, {})], len(so_far), read_version):
             return design_evidence.report("log-entry, not logged", [(design_evidence.GOALS_AGREED_RULE, "a check's entry with no goals-agreed entry "
                                                      "before it in its major version, the one its report's Reading "
                                                      "records, or the design's current one where it records none")])
         # the report validated apart, by its stamp, which the appending reads in place of checking the report again or
         # running a test
         judgments = design_verification.round_judgments(design, so_far) if kind in design_evidence.REVIEWS else None
-        problems = design_stamp_problems.stamp_problems(root, text, kind, so_far, report_path, judgments, accepted_text)
-        if problems and kind == "self-review" and design_stamp_problems.proving_fixes(so_far):
+        receipt = None
+        if kind == "self-review" and design_stamp_problems.proving_fixes(so_far) and design_evidence.report_stamp(accepted_text) is None:
             negative = report_path.with_suffix(".unsuccessful")
-            files = design_cold_parts_problems.report_stamp_files(root, text, kind, so_far, design)
-            receipt = negative.read_bytes() if negative.is_file() else None
-            if design_evidence.report_stamp(accepted_text) is None and receipt == design_evidence.report_hash(root, accepted_text, files).encode():
-                problems = []
+            if negative.is_file():
+                files = design_cold_parts_problems.report_stamp_files(root, text, kind, so_far, design)
+                saved = negative.read_bytes()
+                if saved == design_evidence.report_hash(root, accepted_text, files).encode():
+                    receipt = saved
+        problems = [] if receipt else design_stamp_problems.stamp_problems(
+            root, text, kind, so_far, report_path, judgments, accepted_text)
         if problems:
             return design_evidence.report("log-entry, not logged", problems)
         if judgments is not None:
             keys = (f"{design_evidence.JUDGMENT}-{path.stem}" for path in judgments.reports)
             fields.append((design_evidence.SETTLED_JUDGMENTS, "; ".join(keys) or "none"))
         # the entry holds the version its report read, one the log held
-        read_version = design_evidence.report_version(found)
         versions_held = [design_evidence.FIRST_VERSION] + design_evidence.versions(so_far, design_evidence.steer_changes(text))
         if read_version is not None and read_version not in versions_held:
             return design_evidence.report("log-entry, not logged", [(design_evidence.ENTRY_AT_VERSION_READ, "%s's Reading holds Design Version %s, a "
@@ -277,12 +280,13 @@ def log_entry(value):
                 bodies.extend(data.decode("utf8") for data in judgments.reports.values())
             fields.append(("Report Digests", design_issues.report_digests(bodies)))
         taken = design_evidence.report_counts(found)
-        if design_evidence.BASIS in dict(fields) and ("Review Basis: " + dict(fields)[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
+        provided = dict(fields)
+        if design_evidence.BASIS in provided and ("Review Basis: " + provided[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
             return design_evidence.report("log-entry, not logged", [(design.stem, "self-review belongs to different work")])
         # the kind's fields in their declared order, each count the report's; a field the kind does not give kept, so it
         # is refused as one out of its type
-        fields = [(k, str(taken[k])) if counts.get(k) else (k, dict(fields)[k]) for k in kinds[kind]
-                  if counts.get(k) or k in dict(fields)] + [(k, v) for k, v in fields if k not in kinds[kind]]
+        fields = [(k, str(taken[k])) if counts.get(k) else (k, provided[k]) for k in kinds[kind]
+                  if counts.get(k) or k in provided] + [(k, v) for k, v in fields if k not in kinds[kind]]
     if active and kind in ("frame-change", "steer", "frame-invalidated"):
         if not any(k == "inventory-started" for k, _, _ in so_far):
             text, _ = design_with_entry.with_entry(text, "inventory-started", design_questions.activity_fields(so_far[-1][2]["Entry"]))
@@ -362,6 +366,14 @@ def log_entry(value):
     # entering applying, where the project has no version control, the design script keeps a copy of the files
     # under review in the design's folder, which a targeted run reads its change against and which goes as the design
     # finishes. A refused entry leaves the copy that stands.
+    if kind == "apply" and not any(k == "apply" for k, _, _ in so_far):
+        root = design_evidence.repo_root()
+        first = design_evidence.design_folder(design) / "tests" / "evidence" / "before-apply"
+        commit = design_evidence.last_commit(root)
+        if commit:
+            design_evidence.atomic_result(first / "commit", (commit + "\n").encode())
+        else:
+            audit_requests.keep_files(root, first, design_evidence.evidence_revision(root))
     if kind == "apply" and design_evidence.last_commit(design_evidence.repo_root()) is None:
         root, copy = design_evidence.repo_root(), design_evidence.design_folder(design) / design_evidence.APPLYING_COPY
         shutil.rmtree(copy, ignore_errors=True)

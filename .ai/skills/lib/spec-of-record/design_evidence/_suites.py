@@ -164,7 +164,7 @@ def script_check_records(root):
 def held_by_script(files, records):
     """-> the Name of each Script Check record a script carries out: one whose Carried Out By names a skill whose
     scripts are among the script's files."""
-    return sorted(name for name, skills in records.items() if any(suite_covers_path(files, ".ai/skills/%s/scripts/x" % s) for s in skills))
+    return sorted(name for name, skills in records.items() if any(suite_covers_path(files, f".ai/skills/{s}/scripts/{s}.py") for s in skills))
 
 
 # @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
@@ -401,7 +401,7 @@ def junit_problems(element, top=True):
 # @canon-spec specs/methodology/rule-checks/run.md § A Run § Script Checks [Name: test-results-read-from-the-report]
 def read_test_report(path):
     """-> ([{test, the test's name with its class before it; outcome, passed, failed or skipped; said, what a failing
-    test reported; time, its seconds as the report holds them}], the report's root element) for a run's report, or
+    test reported; time, its seconds; attempts, any failure and retry diagnostics in report order}], the report's root element) for a run's report, or
     (None, why it cannot be read): the file not standing, no XML, or out of the registered schema."""
     import xml.etree.ElementTree as ET
     path = Path(path)
@@ -414,10 +414,25 @@ def read_test_report(path):
     problems = junit_problems(root)
     if problems:
         return None, "the run's report is out of the registered schema: %s" % "; ".join(problems[:3])
+    for suite in (element for element in root.iter() if element.tag in JUNIT_ROOTS):
+        cases = list(suite.iter("testcase"))
+        for field, tag in (("tests", None), ("failures", "failure"), ("errors", "error"), ("skipped", "skipped")):
+            if field in suite.attrib:
+                count = len(cases) if tag is None else sum(c.find(tag) is not None for c in cases)
+                if suite.get(field) != str(count):
+                    return None, "the run's report has inconsistent %s in suite %s" % (field, suite.get("name"))
     out = []
     for case in root.iter("testcase"):
-        failed = [c for c in case if c.tag in JUNIT_FAILED]
-        said = (failed[0].text or failed[0].attrib.get("message", "")).strip() if failed else ""
+        failed = False
+        attempts = []
+        for child in case:
+            failed |= child.tag in JUNIT_FAILED
+            if child.tag in JUNIT_FAILED + ("rerunFailure", "rerunError", "flakyFailure", "flakyError"):
+                attempts.append({"kind": child.tag, "attributes": dict(child.attrib),
+                                 "diagnostic": "".join(child.itertext()).strip()})
+        said = "\n".join(a["diagnostic"] or a["attributes"].get("message", "") for a in attempts)
         out.append({"test": "%s::%s" % (case.attrib.get("classname", ""), case.attrib["name"]), "said": said, "time": case.attrib.get("time", ""),
                     "outcome": "failed" if failed else "skipped" if case.find("skipped") is not None else "passed"})
+        if attempts:
+            out[-1]["attempts"] = attempts
     return out, root

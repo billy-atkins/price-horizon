@@ -58,12 +58,10 @@ def check_citations(proposal, root, kept=(), extra=""):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
 # @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def draft_readings(text, root, head=None):
-    """-> a reading for each place a step's Draft refers from, {"start", "end", "files", "own", "skip"}, its offsets in
-    the design's text: its Place, read in the files as the steps before it leave them, "own" the place its Draft
-    creates where it stands and those files hold none, so the Place of a place the step creates resolves; and its
-    Snippet, read in the
-    files as its own step and the steps before it leave them, a fixture's Snippet a Draft of the fixture files holds
-    skipped, its contents no references to resolve; the files those stood_steps gives."""
+    """Return start, end, files, own and skip for each reference range in a Draft.
+    Each step supplies the files before and after its drafts stand. Resolve Place against the earlier files,
+    accepting the Draft's own creation when absent. Resolve Snippet against the resulting files, skipping
+    embedded fixture examples because their references belong to the example."""
     starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"] + [len(text) + 1]
     out = []
     for s, before, after, drafts, outside in design_stand_step.stood_steps(text, root, head):

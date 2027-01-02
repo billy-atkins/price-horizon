@@ -1,6 +1,7 @@
 """Settlement for design documents."""
 
 import audit_requests
+import constructs
 import design_evidence
 from . import _actions as design_actions
 from . import _causes as design_causes
@@ -67,11 +68,11 @@ def settling_read_problems(rep, ctx):
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 def tactical_fix_problems(rep, ctx):
-    """-> [(rule, message)]: a tactical fix naming a Search by meaning, or one of files its defect cannot stand in: over
-    applied work a Search of the operative files narrowed to no path, and before it a Search of the working files with
-    the design document among its paths. Over applied work whose steps name a fixture file, a tactical fix with no
-    Search of the current fixture files asking the same beside it is reported too. A place either Search found that the
-    fix's Places leave out is reported. A Search logged before its record held a Kind is held to its Places alone."""
+    """Check the required targets, narrowing and coverage of each tactical search.
+    Older records without a Kind supply only matches."""
+    home = "specs/methodology/working-files/checks-report/what-the-design-script-checks.md"
+    searches_table = design_evidence.draft_decision_table("A Tactical Fix's Searches", home, 4)
+    coverage_table = design_evidence.draft_decision_table("Accounting for Matches", home, 5)
     out, searches = [], {s.get("Search"): s for s in rep["records"]["Searches"]}
     for c in rep["records"]["Causes"]:
         for change in c.get("Proposed Change") or []:
@@ -79,26 +80,39 @@ def tactical_fix_problems(rep, ctx):
                 s, where, also = searches[change["Search"]], "Cause %s's tactical fix" % c.get("Cause"), []
                 if not design_evidence.logged_form(s):
                     target, _, narrowed = design_evidence.search_target(s)
+                    targets = constructs.evaluate(*searches_table, ["The Search the Fix Names", "A Second Search Beside It"], {
+                        "Over applied work?": ctx["applied"],
+                        "Work reaches a fixture?": design_evidence.holds_fixture_file(ctx.get("reach", ()))})
+                    expected = targets["The Search the Fix Names"].split("`")[1]
+                    companion = targets["A Second Search Beside It"]
                     if design_evidence.unquoted(s.get("Kind", "")) == design_evidence.MEANING:
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, a search by meaning, which gives a part of a ranking and "
                                                            "never every place its defect stands in" % (where, s.get("Search"))))
-                    elif ctx["applied"] and (target != design_evidence.CURRENT_FILES or narrowed):
+                    elif expected == design_evidence.CURRENT_FILES and (target != expected or narrowed):
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, which over applied work is to name %s and be narrowed "
                                                            "to no path, so it reads every operative file" % (where, s.get("Search"), design_evidence.CURRENT_FILES)))
-                    elif ctx["applied"] and design_evidence.holds_fixture_file(design_evidence.step_places(ctx["design_text"])):
+                    elif companion != "none":
                         # the Search of the fixture files standing beside it: one asking the same of them, narrowed to no path
-                        beside = [b for b in searches.values() if not design_evidence.logged_form(b) and design_evidence.search_target(b)[0] == design_evidence.CURRENT_FIXTURES and not design_evidence.search_target(b)[2]
+                        beside = [b for b in searches.values() if not design_evidence.logged_form(b) and design_evidence.search_target(b)[0] == companion.split("`")[1] and not design_evidence.search_target(b)[2]
                                   and design_evidence.unquoted(b.get("Kind", "")) == design_evidence.unquoted(s.get("Kind", "")) and design_evidence.unquoted(b.get("Query", "")) == design_evidence.unquoted(s.get("Query", ""))]
                         if not beside:
                             out.append((ctx["rule"]("Causes"), "%s names Search %s of the operative files with no Search of %s asking the same "
-                                                               "beside it, though a step's What names a fixture file or a directory holding one" % (where, s.get("Search"), design_evidence.CURRENT_FIXTURES)))
+                                                               "beside it, though the applied work reaches a fixture file or a directory holding one" % (where, s.get("Search"), design_evidence.CURRENT_FIXTURES)))
                         also += [p for b in beside for p in design_evidence.place_list(b.get("Places", ""))]
-                    elif not ctx["applied"] and (target != design_evidence.WORKING_FILES_TARGET or ctx["design_rel"] not in narrowed):
+                    elif expected == design_evidence.WORKING_FILES_TARGET and (target != expected or ctx["design_rel"] not in narrowed):
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, which before the apply is to name %s with the design "
                                                            "document among the paths it is narrowed to" % (where, s.get("Search"), design_evidence.WORKING_FILES_TARGET)))
                 wrote = design_evidence.change_places(change)
-                out += [(ctx["rule"]("Causes"), "%s leaves out %s, a place its Search found" % (where, design_evidence.cite(p)))
-                        for p in design_evidence.place_list(s.get("Places", "")) + also if not design_evidence.covered(wrote, p)]
+                for place in design_evidence.place_list(s.get("Places", "")) + also:
+                    if design_evidence.covered(wrote, place):
+                        continue
+                    cited = design_evidence.cite(place)
+                    explanation = change.get("Reason", "").partition("Unrelated %s because " % cited)[2]
+                    required = constructs.evaluate(*coverage_table, ["Include in Places?"], {
+                        "Over applied work?": ctx["applied"], "Unrelated match explained?": bool(explanation.strip())})
+                    if required["Include in Places?"] == "false":
+                        continue
+                    out.append((ctx["rule"]("Causes"), "%s leaves out %s, a place its Search found" % (where, cited)))
     return out
 
 
@@ -125,9 +139,9 @@ def cover_problems(rep, ctx):
              else (earlier_report_problems, settling_read_problems, tactical_fix_problems))
     problems = [p for unit in units for p in unit(rep, ctx)]
     if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged"):
-        changed = {p for p in design_evidence.design_changes(ctx["root"], ctx["design_text"]) if not design_evidence.is_working_file(p)}
-        if ctx["proving"]:
-            changed = {path for path, _, _ in design_verification.own_reads(rep) if not design_evidence.is_working_file(path)}
+        paths = ((path for path, _, _ in design_verification.own_reads(rep)) if ctx["proving"]
+                 else design_evidence.design_changes(ctx["root"], ctx["design_text"]))
+        changed = {path for path in paths if not design_evidence.is_working_file(path)}
         problems.extend((ctx["rule"]("Check Evidence Records"), gap)
                         for gap in audit_requests.assigned_evidence(ctx["root"], ctx["root"] / ctx["report_rel"], rep["text"], changed))
         if not ctx["proving"]:
@@ -198,7 +212,10 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             held.append([p for p, _ in admitted] + design_evidence.researched_areas(design, entries, design_evidence.binding(entries, design)))
         return held[0]
 
-    return {"assessed": assessed, "design_path": design, "stage": stage,
+    reach = design_evidence.step_places(design_text)
+    if applied:
+        reach.update(design_evidence.design_files(root, design_text))
+    return {"assessed": assessed, "design_path": design, "stage": stage, "reach": reach,
             # whether the user ended the round: True of an adversarial round whose phase holds the approval before its
             # entry, and of one a set of steers changing the goals or the frame ended while it ran or was settled; None
             # where a logged round's steer leaves it undecided, the round then held to neither rule of Causes
@@ -213,7 +230,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             # whatever sent the work to proving the fixes, as is_pass reads it
             "proving": kind == "self-review" and applied and design_stamped_digests.is_pass(entries[start:own]),
             "judgment_settlements": [],
-            "ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(design_evidence.step_places(design_text)), kept),
+            "ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(reach), kept),
             "kept": bool(kept),
             "record": design_report_research.phase_record(design, entries, applied, root) if not reviewer else [],
             "goals": {dict(r).get("Name", "").strip() for r in design_evidence.records(design_evidence.section(design_text, "Design Goals")) or []},

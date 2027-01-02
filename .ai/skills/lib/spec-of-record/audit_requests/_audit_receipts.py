@@ -16,10 +16,7 @@ def receipt_outcomes(receipt, revision):
     """-> {case: its outcome} as a runner's XML result or an eval's graded trial gives it, or {} where the file cannot be
     read in its form or names another revision than the one given."""
     if receipt.suffix == ".xml":
-        results, document = design_evidence.read_test_report(receipt)
-        outcomes = {r["test"]: r["outcome"] for r in results or []}
-        whole = results and len(results) == len(outcomes)
-        return outcomes if whole and all(s.get("name") == revision for s in document.iter("testsuite")) else {}
+        return design_test_inputs.xml_outcomes(receipt, revision)
     if receipt.suffix != ".json":
         return {}
     try:

@@ -1569,3 +1569,25 @@ def test_question_links_take_the_place_of_those_the_frame_holds_under_either_tit
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_text_holding_no_frame_takes_no_question_links(fixtures):
     assert dd.with_admissions(fixtures["island-guide"], "### %s\n\nan earlier question" % LINKS) is None
+
+
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.parametrize("key", [
+    pytest.param("ferry-design-drafting-index", marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-index")),
+    pytest.param("ferry-design-drafting-architecture", marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-architecture")),
+])
+def test_draft_of_an_overview_section_waits_for_application(work, fixtures, monkeypatch, capsys, key):
+    root = a_design(work, fixtures, key)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    assert "prepare its summary during application" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-naming-the-harbour")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_a_named_routine_parent_needs_no_draft(work, fixtures, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-naming-the-harbour")
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0, capsys.readouterr().out

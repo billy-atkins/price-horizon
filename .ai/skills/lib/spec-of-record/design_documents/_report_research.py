@@ -71,7 +71,7 @@ def search_problems(rep, ctx):
     return [(ctx["rule"]("Searches"), p) for p in out]
 
 
-def search_matches(s, ctx):
+def search_matches(s, ctx, *, research=False):
     """-> the places the Pattern of a Search logged before its record held a Kind matches in, run again over its ground
     by the design script's own reading of a regular expression, `^` and `$` matching where a file's text starts and
     ends, each once in the order found, or the error where Python's re reads no regular expression in it; run once for
@@ -79,15 +79,17 @@ def search_matches(s, ctx):
     pattern = s.get("Pattern", "")
     pattern = pattern[1:-1] if len(pattern) > 1 and pattern[0] == pattern[-1] == "`" else pattern
     held = ctx.setdefault("matches", {})
-    if pattern in held:
-        return held[pattern]
+    if (research, pattern) in held:
+        return held[research, pattern]
     try:
         compiled = re.compile(pattern)
     except re.error as exc:
-        held[pattern] = exc
+        held[research, pattern] = exc
         return exc
     found = []
     for path, text in ctx["ground"]().items():
+        if research and path == ctx["design_rel"]:
+            continue
         place_at = design_evidence.line_places(path, text, ctx["steps"] if path == ctx["design_rel"] else None)
         starts = [0] + [m.end() for m in re.finditer("\n", text)]
         for m in compiled.finditer(text):
@@ -96,7 +98,7 @@ def search_matches(s, ctx):
             place = place_at(bisect.bisect_right(starts, m.start()) - 1)
             if place not in found:
                 found.append(place)
-    held[pattern] = found
+    held[research, pattern] = found
     return found
 
 

@@ -212,7 +212,7 @@ def test_changed_files_that_cannot_be_listed_fail_the_run(fixtures, work, monkey
     assert "no version control, so the files changed cannot be listed" in capsys.readouterr().err
 
 
-@pytest.mark.action("--check-changed-files")
+@pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -992,3 +992,44 @@ def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(f
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
+
+
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.reads("design-script-pages.md", "index-row-of-the-tides-page")
+@pytest.mark.parametrize("key, problem", [
+    pytest.param("ferry-design-required-index-canon", "", marks=[pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-canon")]),
+    pytest.param("ferry-design-required-index-application", "", marks=[pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-application")]),
+    pytest.param("ferry-design-required-index-other-apply", "expected current apply", marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-other-apply")]),
+    pytest.param("ferry-design-required-index-unknown-objective", "name an approved Objective", marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-design-required-index-unknown-objective")]),
+])
+def test_required_shared_index_needs_no_direct_edit_permission(work, fixtures, monkeypatch, capsys, key, problem):
+    root = committed(project(work, fixtures, {key: DESIGN}))
+    project(work, fixtures, {"index-row-of-the-tides-page": "specs/index.md"})
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == int(bool(problem))
+    assert (problem or "additional work required by an approved Objective") in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-independent-outside-scope")
+@pytest.mark.reads("design-script-pages.md", "index-row-of-the-tides-page")
+def test_independent_authority_cannot_extend_scope(work, fixtures, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"ferry-design-independent-outside-scope": DESIGN}))
+    project(work, fixtures, {"index-row-of-the-tides-page": "specs/methodology/index.md"})
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert "direct-edit-1: invalid file or outside application-specs" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+def test_original_comparison_exposes_an_undeclared_sibling_on_reapplication(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying": DESIGN})
+    folder = dd.design_folder(root / DESIGN)
+    dd.keep_files(root, folder / "tests/evidence/before-apply", dd.evidence_revision(root))
+    project(work, fixtures, {"walkers-notes": "docs/notes.md"})
+    dd.keep_files(root, folder / dd.APPLYING_COPY, dd.evidence_revision(root))
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert "docs/notes.md" in capsys.readouterr().out

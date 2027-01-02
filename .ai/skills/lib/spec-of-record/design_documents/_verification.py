@@ -152,10 +152,10 @@ def earlier_trace_requirements(rep, ctx):
 def current_trace_requirements(rep, ctx):
     if not ctx["applied"] or ctx["trace_baseline"]:
         return traced_constructs(ctx, own_reads(rep) if ctx.get("proving") else None)
-    # Without a diff, the steps' What identifies files but cannot identify changed sections.
+    # Without a commit the inventory identifies files, not the exact sections.
     # A contemporaneous construct choice can identify them. Read their current paths.
     texts = spec_text.spec_texts(ctx["root"])
-    scope = design_evidence.declared_design_changes(ctx["design_text"])
+    scope = design_evidence.design_changes(ctx["root"], ctx["design_text"])
     required = []
     for places, kind, _ in earlier_trace_requirements(rep, ctx):
         place = places[0]

@@ -126,19 +126,24 @@ def draft_problems(design, text, root):
                                  for f in design_canon_tables.decision_migration(before, files, checked)
                                  if constructs.in_application_specs(f[1]) and f[1] not in changed)
                 migration -= existing
+            ownership = design_evidence.draft_decision_table("Findings of a Step")
             deferred = 0
             for finding in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)):
                 rule, path, line, message = finding
                 held = [(d, first, lead) for d, (at, first, last, lead) in spans
                         if at == path and line is not None and first + 1 <= line <= last + 1]
+                signature = identity(finding, files, new_lines)
+                belongs = constructs.evaluate(*ownership, ["Belongs to the step?"], {
+                    "New?": not existing[signature], "In the Snippet?": bool(held)})["Belongs to the step?"]
+                if existing[signature]:
+                    existing[signature] -= 1
+                if belongs == "false":
+                    continue
                 problems += ["design plan step %s's Draft, line %d: %s: %s" % (
                     name, d["line"] + 2 + lead + line - 1 - first, rule, message) for d, first, lead in held]
                 if held:
                     continue
-                signature = identity(finding, files, new_lines)
-                if existing[signature]:
-                    existing[signature] -= 1
-                elif migration[signature]:
+                if migration[signature]:
                     migration[signature] -= 1
                     deferred += 1
                 else:

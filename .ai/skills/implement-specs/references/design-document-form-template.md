@@ -5,7 +5,7 @@
 **Status:** {a state (`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`)} \
 **Source:** {the user's words, quoted, or the finding (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} \
 **Scope:** code \
-**Spawned By:** {a design document's Name, or none (`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`)} \
+**Spawned By:** {a design document's Name, or none (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document [Part: Spawned By]`)} \
 **Depends On Designs:** {design documents' Names, separated by semicolons, or none (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)} \
 **Validated:** {none, until the design script writes the stamp (`specs/methodology/working-files/stamp.md § A Stamp`)}
 
@@ -107,7 +107,7 @@
     **What:** {where the step changes and creates: each place it changes, and each directory it creates under (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Why:** {why the step is needed (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Depends On Steps:** {none, or a list of steps' Names, one to an item (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
-    **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed. It holds a Draft for each place the step drafts (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`).}
+    **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed.}
       - **Place:** {the full Spec of Record address of the one place the Draft stands for, within its step's What, in the files `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft` gives} \
         **Operation:** {the keyed change, where required by `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`} \
         **Snippet:**

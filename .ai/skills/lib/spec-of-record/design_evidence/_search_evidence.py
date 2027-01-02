@@ -2,7 +2,6 @@
 
 import constructs
 from . import _application_research_chosen as design_application_research_chosen
-from . import _check_changed_files as design_check_changed_files
 from . import _citation_file as design_citation_file
 from . import _drafts as design_drafts
 from . import _field_of as design_field_of
@@ -23,6 +22,19 @@ import record_types
 import spec_text
 import re
 import reading
+
+
+def scope_files(root, tracked):
+    """-> the operative files in Spec of Record's scope, tracked or new, the working files aside."""
+    scope = spec_text.scope_paths(root)
+    if tracked is None:
+        paths = [s for s in scope if (root / s).is_file()]
+        paths.extend(p.relative_to(root).as_posix() for s in scope if (root / s).is_dir()
+                     for p in (root / s).rglob("*") if p.is_file())
+    else:
+        paths = [p for p in tracked if any(p == s or p.startswith(s.rstrip("/") + "/") for s in scope)]
+    return sorted(p for p in paths if p and not design_workstack.is_working_file(p)
+                  and spec_text.durable_kind(p) == spec_text.OPERATIVE)
 
 
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
@@ -55,8 +67,14 @@ def search_ground(root, design_rel, design_text, target, kept):
             held_scopes = {s for p in target for s in scopes(p)} - {spec_text.FIXTURE_FILES} | ({spec_text.CANON_SPECS} if design_scope == spec_text.CANON_SPECS else set())
             field = design_field_of.field_of(design_part_span.frame_parts(design_text).get("Scope"), SEARCH_SUB_SCOPES)
             settled = set(design_step_form.names_of(field) or []) if spec_text.CANON_SPECS in held_scopes and field is not None else set()
-            scope = set(design_check_changed_files.scope_files(root)) if settled else set()
-            for path in sorted(spec_text.tracked(root, others=True) or design_check_changed_files.scope_files(root)):
+            tracked = spec_text.tracked(root, others=True)
+            scope = set(scope_files(root, tracked)) if settled or tracked is None else set()
+            if tracked is None:
+                tracked = set(scope)
+                if spec_text.APPLICATION_SPECS in held_scopes:
+                    for folder in tree.top_paths([spec_text.CODE]):
+                        tracked.update(p.relative_to(root).as_posix() for p in (root / folder).rglob("*") if p.is_file())
+            for path in sorted(tracked):
                 k = scopes(path)
                 if k & held_scopes or (path in scope and settled.intersection(tree.sub_scopes_of(path))) \
                         or (spec_text.APPLICATION_SPECS in held_scopes and spec_text.CODE in k):
@@ -72,8 +90,11 @@ def search_ground(root, design_rel, design_text, target, kept):
 LOGGED_SEARCH_FIELDS = ("Search", "For", "Pattern", "Places", "Goals")
 
 # the kind of search giving a part of a ranking, every other giving every place
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
 MEANING = "meaning"
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 CURRENT_FILES, COMMITTED_FILES, WORKING_FILES_TARGET = "current-operative-files", "committed-operative-files", "working-files"
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 CURRENT_FIXTURES, COMMITTED_FIXTURES = "current-fixture-files", "committed-fixture-files"
 
 

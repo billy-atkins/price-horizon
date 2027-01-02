@@ -38,18 +38,16 @@ def places(value):
 
 # @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def phrase_places(root, phrases, committed=False, fixtures=None):
-    """-> [(path, line number, line, phrase, replacement)] for each line of an operative file holding a retired phrase
-    in whatever form it takes, a plural and an identifier among them, outside the places it stays right: found by the
-    search the skills share as it finds a term asked for exact, its words together, over the operative files as they stand or, committed, as the last
-    commit held them. fixtures, where given, says of a fixture file's path whether it lies within a design's steps'
-    bound: the fixture files are then searched too, each by a search of its own target, and a line of one within that
-    bound is given. A fixture file within no design's steps' bound is read for no design's wording, and a file outside Spec of Record's scope
-    is not read."""
+    """-> [(path, line number, line, phrase, replacement)] for each match in an operative file or a selected fixture file
+    outside the places the phrase stays right. Include plural and identifier forms found by the
+    search the skills share as it finds a term asked for exact, its words together, over the selected files as they stand or, committed, as the last
+    commit held them. The optional fixtures predicate selects the fixture matches within the steps and current
+    required work. Only files in Spec of Record's scope are searched."""
     import search
     asked = [(search.COMMITTED_OPERATIVE if committed else search.CURRENT_OPERATIVE, lambda path: True)]
     if fixtures is not None:
         asked.append((search.COMMITTED_FIXTURE if committed else search.CURRENT_FIXTURE, fixtures))
-    out, texts, trees = [], {}, {}
+    out, texts, trees, seen = [], {}, {}, set()
     for target, read_of in asked:
         engine = search.search_of(root, target=target)
         try:
@@ -71,7 +69,8 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
                             texts[path] = []
                     for n in range(place.first, place.last + 1):
                         line = texts[path][n - 1].strip() if n <= len(texts[path]) else ""
-                        if (path, n, phrase) not in {(a, b, c) for a, b, _, c, _ in out}:
+                        if (path, n, phrase) not in seen:
+                            seen.add((path, n, phrase))
                             out.append((path, n, line, phrase, replacement))
         finally:
             engine.close()

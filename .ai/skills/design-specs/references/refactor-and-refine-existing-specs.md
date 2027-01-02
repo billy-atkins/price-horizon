@@ -51,6 +51,8 @@ Within `.ai/skills/design-specs/SKILL.md § Workflow § Check what you wrote, th
 
 ## What Becomes of a Gathered Entry
 
+Check each disposition against the home, the mechanism search, any open question and the follow-up record. Compare the result with the applicable row before making the change.
+
 What becomes of an entry of a gathered file is decided by its answers to the questions:
 - **Stated at its home?** Whether the home the entry cites states it, by the cold agent's verdict.
 - **Enforced by a mechanism?** Whether something already holds the files or the product to the entry, such as a script check, a semantic check or a database's constraint. You find it by a search.
@@ -66,4 +68,4 @@ What becomes of an entry of a gathered file is decided by its answers to the que
 | false | true | - | - | is stated where the mechanism lives |
 | false | false | true | - | is recorded at its home as `specs/methodology/spec-placement/open-question.md § Open Question` has one |
 | false | false | false | true | is recorded in the design's Out of Scope, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item |
-| false | false | false | false | is recorded in the design's Out of Scope, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item. It is also handed on by `.ai/skills/design-specs/SKILL.md § Workflow § Bring each problem the design did not cause to the user, with its route` |
+| false | false | false | false | is recorded in the design's Out of Scope, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has an item. It is also handed on by `.ai/skills/design-specs/SKILL.md § Workflow § Decide whether the problem blocks delivery` |

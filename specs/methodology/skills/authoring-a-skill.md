@@ -2,6 +2,8 @@
 
 A skill captures a procedure this project has already worked out, so the next agent does not rediscover it by repeating the mistakes that produced it. Each skill lives in its own directory under [`.ai/skills/`](/.ai/skills). A skill that is part of the methodology is registered by the test [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) states.
 
+**Verification.** A registered skill must provide fixtures in the form of [`§ Authoring a Skill § Script Tests § Fixture`](#fixture). Its applied self-review must account for each failure and establish current passes in the order [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) gives.
+
 **A skill's name.** A skill is named verb-target. Its directory carries that name. The verb states the action, and the target states what it acts on. Someone scanning the skills' directories can then tell whether a skill applies without opening it. See example [`§ Authoring a Skill § Example of naming a skill for its action`](#example-of-naming-a-skill-for-its-action). See example [`§ Authoring a Skill § Example of naming a skill for its subject alone`](#example-of-naming-a-skill-for-its-subject-alone). The name's characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. The skill has the same name everywhere else it appears.
 
 **The entry point.** A skill is entered through its `SKILL.md`. It takes the Agent Skills format ([`specs/methodology/external-references.md § External References [Name: Agent Skills]`](/specs/methodology/external-references.md#external-references)). Its `SKILL.md` opens with YAML front matter carrying these fields:
@@ -393,6 +395,29 @@ The source says which cases or changed files the design script starts from:
 | false | false | true | - | commit |
 | false | false | false | true | copy |
 | false | false | false | false | all |
+
+##### A Failing Case During Application
+
+Receive each result under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). Keep the original comparison separate from current test credit. At the first apply preserve the starting revision. Without version control keep a copy of the original files instead. Preserve that evidence across retries and reapplication. An audit's comparison may move independently. Reproduce the original conditions if inputs are missing or stale. Preserve the case identity, relevant inputs, conditions and diagnostics for every failure or error, including each attempt reported beside a successful retry.
+
+Classify each attempt separately.
+- **Introduced case?** The design added the failing case.
+- **Comparable?** Evidence identifies what happened before the first design change under equivalent conditions.
+- **Previously passed?** The original case passed.
+- **Same failure?** The original failure has the same cause and behavior.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Introduced case?, Comparable?, Previously passed?, Same failure?
+
+| Introduced case? | Comparable? | Previously passed? | Same failure? | Disposition |
+|---|---|---|---|---|
+| true | - | - | - | new failure |
+| false | false | - | - | unresolved comparison |
+| false | true | true | - | new failure |
+| false | true | false | false | new failure |
+| false | true | false | true | existing failure |
+
+Investigate each failure even after a pass. Apply [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own § The Design's Path`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#the-designs-path) to each comparison. Record missing evidence. Continue investigating unresolved comparisons. A required check can independently establish a blocker. Take [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own § The Route the Builder Recommends`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#the-route-the-builder-recommends) for each problem. Give each attempt its own [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check [Check Kind: failed attempt]`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) in the self-review. Check that the stated comparison supports the resolution even when the retry passes without an edit. A changed expectation must exercise the agreed behavior with equivalent coverage. Skipping, suppressing or weakening a check leaves its failure unresolved. Every required case still needs a current pass.
 
 ##### Test Result Reuse
 

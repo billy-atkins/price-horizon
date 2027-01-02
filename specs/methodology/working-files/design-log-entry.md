@@ -89,7 +89,8 @@ The kinds table gives each kind of entry the fields it holds beside Entry, Times
 | `another-round` | none | none | as the user requests another adversarial round before approval |
 | `passes-choice` | Choice | none | as the user chooses to keep revising, gives feedback at the choice, or chooses to accept the last pass's fixes as good enough |
 | `apply` | none | none | as applying begins |
-| `direct-edit` | Places, Activity | none | as the builder makes the authorized edit |
+| `required-work` | Places, Activity | none | as the builder makes an additional necessary change during application, including both paths of a move and any retained change still required on reapplication |
+| `direct-edit` | Places, Activity | none | as the builder makes an independently authorized edit |
 | `audit-bypass` | Audit | none | as the user gives the word bypassing that audit, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it given, one entry for each audit bypassed |
 | `autopilot-enabled` | Words | none | as the user enables the autopilot ([`specs/methodology/autopilot.md § Autopilot § Enabling and Disabling`](/specs/methodology/autopilot.md#enabling-and-disabling)) |
 | `autopilot-disabled` | Words | none | as the user disables the autopilot. A design reassessment starting a new major version, which disables it as [`specs/methodology/autopilot.md § Autopilot § Enabling and Disabling`](/specs/methodology/autopilot.md#enabling-and-disabling) has it, takes none, its `design-reassessment` entry standing for it |
@@ -130,7 +131,7 @@ The kinds table gives each kind of entry the fields it holds beside Entry, Times
 | `review-requested` | Activity | none | as the user requests a further post-apply review |
 | `audit-repeated` | Activity | none | as the user chooses a further audit |
 | `finding-decided` | Activity | none | as the user decides a finding the builder brought |
-| `change-authorized` | Activity | none | as the user authorizes an edit, one entry for each edit even when one answer grants several permissions |
+| `change-authorized` | Activity | none | after taking in the user authorization under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback), one entry for each independent edit even when one answer grants several permissions |
 | `branch-authorized` | Activity | none | as the user authorizes a new branch |
 | `branch-created` | Activity | none | as the builder creates the branch |
 | `work-discarded` | Activity | none | as the builder discards work on send-back or abandonment |
@@ -217,6 +218,7 @@ The script writes the whole Activity of `history-started`, `design-refactor-refi
 |---|---|---|
 | `design-refactor-refine` | its own Entry | the plan digest, as [`§ Design Log Entry § Readiness for Review`](#readiness-for-review) has it taken |
 | `self-review` | its own Entry | the value [`§ Design Log Entry § What an Activity Records § What a Self-Review's Activity Holds`](#what-a-self-reviews-activity-holds) gives |
+| `required-work` | the current `apply` Entry | two values in order, the approved Objective's Name and why delivery requires the listed places. This entry consumes no permission |
 | `direct-edit` | the `change-authorized` Entry | none |
 | `history-started` | the last earlier Entry, or `none` | the readings [`§ Design Log Entry`](#design-log-entry) has it record |
 | `frame-invalidated` | the cause of the direct send-back | none |

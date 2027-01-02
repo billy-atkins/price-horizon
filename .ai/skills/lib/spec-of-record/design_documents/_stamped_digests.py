@@ -35,23 +35,24 @@ COMMIT_RULE = ("specs/methodology/rule-checks/design-log-entry.md § Design Log 
 def touched_units(root, design_text=None):
     """-> {path: units} the apply touched against the last commit, for the first self-review over the applied work and
     for the post-apply review, each unit as text_units decides it: those whose lines the diff touched, a file removed
-    standing for itself; with no version control, each unit of each file the places declared_design_changes gives."""
+    standing for itself; with no version control, each unit of each declared file or file changed since the saved copy."""
     commit = design_evidence.last_commit(root)
     if commit is None:
         out = {}
-        for path in sorted(design_evidence.declared_design_changes(design_text or "")):
+        for path in sorted(design_evidence.design_changes(root, design_text or "")):
             out[path] = set(design_evidence.units_of(root, path)) or {path}
         return out
     out = {}
     for path, changed in design_evidence.work_changes(root, commit)[0].items():
         units = design_evidence.units_of(root, path)
         hit = {u for u, (_, span) in units.items() if span & changed}
-        out[path] = hit or {path}
-    removed = subprocess.run(["git", "diff", "--name-only", "--diff-filter=D", commit], capture_output=True, text=True,
-                             cwd=root, **spec_text.NO_WINDOW).stdout.split()
+        removed_units = design_evidence.units_of(root, path, commit).keys() - units.keys()
+        out[path] = hit | removed_units or {path}
+    removed = subprocess.run(["git", "diff", "--name-only", "-z", "--no-renames", "--diff-filter=D", commit], capture_output=True, text=True,
+                             cwd=root, **spec_text.NO_WINDOW).stdout.split("\0")
     for path in removed:
-        if not design_evidence.is_working_file(path):
-            out[path] = {path}
+        if path and not design_evidence.is_working_file(path):
+            out[path] = {path, *design_evidence.units_of(root, path, commit)}
     return out
 
 # the line opening the stamped units' digests in a self-review's Script Output
@@ -125,6 +126,10 @@ def stamped_digests(root, design, design_text, entries, report_path):
             out[unit] = current[unit]
         elif unit in base and base[unit] is not None:
             out[unit] = base[unit]
+    # A deletion after assignment still needs review, including on the first reading.
+    for unit, digest in (base or {}).items():
+        if digest is not None and unit not in current and unit not in revision:
+            out[unit] = digest
     # Keep a reviewed deletion identifiable when the next edit restores the exact committed file.
     # A removed section in a surviving file never marks the file absent.
     present = {design_evidence.unit_file(u) for u in out}

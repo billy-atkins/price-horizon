@@ -319,7 +319,7 @@
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** tactical-fixes-cover-their-searches \
-    **Tests:** each Proposed Change that is a tactical fix names the Searches [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#a-tactical-fixs-searches) requires of it, and covers in its Places each place they found \
+    **Tests:** each Proposed Change that is a tactical fix names the Searches [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#a-tactical-fixs-searches) requires of it. Each match satisfies [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search § A Tactical Fix's Searches § Accounting for Matches`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#accounting-for-matches) \
     **Reads:**
       - `working-files`
 

@@ -16,7 +16,7 @@ from ._changes import (
     created_paths, git_changes, holds_fixture_file, logged_places, phrase_places, places, retired_phrases,
     step_files, step_places, within_steps,
 )
-from ._check_changed_files import check_changed_files, check_retired_wording, scope_files, show_reach
+from ._check_changed_files import check_changed_files, check_retired_wording, show_reach
 from ._checklist import (
     apply_origin, change_reading_checks, change_since, changed_audit_files, files_at, kept_copy, ranges,
     revision_texts, rewritten_units, rule_comparisons, start_inventory, targeted_code_readings, text_of_bytes,
@@ -100,7 +100,7 @@ from ._report_form import (
     layout_problems, settled_problems, triage_read, triaged_report,
 )
 from ._report_keys import (
-    APPLYING_COPY, AUDIT_CHOICE_HOME, AUDIT_KINDS, apply_begun, audit_choice, audit_choice_table,
+    APPLYING_COPY, AUDIT_CHOICE_HOME, AUDIT_KINDS, apply_begun, comparison_marker, audit_choice, audit_choice_table,
     choice_options, declared_design_changes, design_changes, design_files, design_sub_scopes, key_problems,
     left_out, line_places, required_sub_scopes, settled_list, step_lines,
 )
@@ -115,6 +115,7 @@ from ._review_evidence import (
 )
 from ._rows_as_written import rows_as_written
 from ._search_evidence import (
+    scope_files,
     COMMITTED_FILES, COMMITTED_FIXTURES, CURRENT_FILES, CURRENT_FIXTURES, LOGGED_SEARCH_FIELDS, MEANING,
     NAMES_NO_FILE, NAMES_NO_PLACE, NAMES_NO_WORD, SEARCH_SUB_SCOPES, SNAPSHOT_CODE, WORKING_FILES_TARGET,
     answer_inputs, asked_exact, check_answer, earlier_targets, exact_owed, logged_form, navigation,
@@ -173,5 +174,5 @@ from ._workspace import (
 )
 from ._workstack import (
     UndeclaredScope, check_scope, check_stack, cross_file_citations, declared_scopes, design_scope_of,
-    folder_file, is_working_file, resolve, scope_list, within_bound,
+    folder_file, is_working_file, required_paths, resolve, scope_list, within_bound,
 )

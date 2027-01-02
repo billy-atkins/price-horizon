@@ -146,7 +146,7 @@ Of a round's settlement, the design script checks that:
 - each place the evidence of a marked Finding names is covered, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) has one covered;
 - each Cause holds its Misses, its Proposed Change and its Outcome where [`specs/methodology/working-files/checks-report/cause.md § Cause`](/specs/methodology/working-files/checks-report/cause.md#cause) requires them;
 - each Proposed Change that is a tactical fix refers to a Search;
-- the Places of each such Proposed Change cover each place found by the Searches [`§ What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](#a-tactical-fixs-searches) requires.
+- each such Proposed Change accounts for each place found by the Searches [`§ What the Design Script Checks § Reading a Search § A Tactical Fix's Searches`](#a-tactical-fixs-searches) requires.
 
 ### Of Each Settlement
 
@@ -162,30 +162,23 @@ Of each Settlement, the design script checks what [`specs/methodology/working-fi
 #### When a Report Shows the Call the User's
 
 A Settlement holding a Fix Authority holds the user's where the report or its entry shows that [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives the user the call. Whether they show it is decided by the answers to the questions:
-- **An audit's triage?** Whether the report is the builder's triage of an audit. Its entry's kind is then `audit-triaged`, or a historical audit triage kind under [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry).
-- **The Settlement's Verdict.** The Verdict of the Settlement. One holding a Fix Authority with the Verdict `review observation` departs from its writer's mark, as [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts`](/specs/methodology/working-files/checks-report/settlement.md#sifts) has it.
-- **A writer's verdict the user's?** Whether a finding the Settlement settles has the Verdict `review observation`, `set aside` or `not caused`. A finding whose Verdict is `design flaw` counts too, unless the Settlement's Confirmed By names the research report confirming another verdict.
-- **Outside the applied work?** Whether the Settlement's Lies In, or the Lies In of a finding it settles, is `the design plan` or `handed on`.
-- **Tertiary?** Whether the Settlement's Order is tertiary, or a change settling its findings reaches a tertiary place.
-- **A change nothing requires?** Whether the Settlement's Required By is `nothing`, and the Settlement's Places or its Cause's Proposed Change records a change settling its findings.
+- **Reserved decision?** A design flaw, a departure requiring the user, a finding set aside, a fix that changes the approved plan after application or a handoff. Read the confirmed verdict when research supersedes a design flaw. A repair of an original observation follows [`specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts`](/specs/methodology/working-files/checks-report/settlement.md#sifts).
+- **Unsupported change?** The Settlement or its Cause makes a change without a justifying goal or rule.
+- **Before application?** The report reads the proposal or the plan.
+- **Tertiary?** The finding or a place its change reaches is tertiary.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** Any \
-**Conditions:** An audit's triage?, The Settlement's Verdict, A writer's verdict the user's?, Outside the applied work?, Tertiary?, A change nothing requires? \
-**Input Values:**
-  - The Settlement's Verdict: "design flaw", "implementation flaw", "nit", "review observation", "set aside", "not caused"
+**Conditions:** Reserved decision?, Unsupported change?, Before application?, Tertiary?
 
-**Why:** one report may show the call the user's in several ways at once
+| Reserved decision? | Unsupported change? | Before application? | Tertiary? | Shown as the user's? |
+|---|---|---|---|---|
+| true | - | - | - | true |
+| false | true | - | - | true |
+| false | false | true | true | true |
+| false | false | true | false | false |
+| false | false | false | - | false |
 
-| An audit's triage? | The Settlement's Verdict | A writer's verdict the user's? | Outside the applied work? | Tertiary? | A change nothing requires? | Shown as the user's? |
-|---|---|---|---|---|---|---|
-| true | - | - | - | - | - | true |
-| - | "design flaw", "review observation", "set aside", "not caused" | - | - | - | - | true |
-| - | - | true | - | - | - | true |
-| - | - | - | true | - | - | true |
-| - | - | - | - | true | - | true |
-| - | - | - | - | - | true | true |
-| false | "implementation flaw", "nit" | false | false | false | false | false |
+An inherited defect, an audit source or a further dependency alone creates no reserved decision.
 
 ### The Order a Lineage Gives
 
@@ -374,18 +367,33 @@ Only a tactical fix's Search is refused for the Target it names, as [`§ What th
 
 A tactical fix's Search is of a kind giving every place, never a search by meaning. It reads the files of Spec of Record's scope its defect can stand in. The Searches a tactical fix owes are decided by its report's answers to the questions:
 - **Over applied work?** Whether the report lies over applied work. In any other report, a round's fix changes the design document alone.
-- **A step's What names a fixture?** Whether the What of a step names a fixture file, or a directory holding one.
+- **Work reaches a fixture?** Whether the work being checked reaches a fixture file or a directory holding one, including work discovered during application.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Over applied work?, A step's What names a fixture?
+**Conditions:** Over applied work?, Work reaches a fixture?
 
-| Over applied work? | A step's What names a fixture? | The Search the Fix Names | A Second Search Beside It |
+| Over applied work? | Work reaches a fixture? | The Search the Fix Names | A Second Search Beside It |
 |---|---|---|---|
 | true | false | one of `current-operative-files`, narrowed to no path | none |
 | true | true | one of `current-operative-files`, narrowed to no path | one asking the same of `current-fixture-files`, narrowed to no path |
 | false | - | one of `working-files`, whose Narrowed To names the design document | none |
 
-A tactical fix naming a Search of any other Target is refused. The fix's Places cover each place its Searches found, so a defect is fixed at every place it stands, a fixture file's among them.
+A tactical fix naming a Search of any other Target is refused.
+
+##### Accounting for Matches
+
+Keep each match in the Search that found it. Decide whether the fix must cover the place for each match, including fixture matches.
+- **Over applied work?** Whether the report reads applied work.
+- **Unrelated match explained?** Whether the Proposed Change's Reason gives `Unrelated`, the exact cited place, `because` and a specific explanation, separated by spaces. The reader checks the explanation against the matched passage.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Over applied work?, Unrelated match explained?
+
+| Over applied work? | Unrelated match explained? | Include in Places? |
+|---|---|---|
+| false | - | true |
+| true | false | true |
+| true | true | false |
 
 #### Coverage of Research's Matches
 

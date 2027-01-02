@@ -120,7 +120,8 @@ def test_report_is_not_stamped_where_a_test_fails_the_tests_result_in_it(fixture
     assert (root / DESIGN).read_bytes() == before
 
 
-# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -178,12 +179,30 @@ def forbid_execution(monkeypatch):
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 def test_self_review_before_the_apply_runs_no_test(fixtures, work, monkeypatch):
+    forbid_execution(monkeypatch)
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "ferry-self-review-before-approval": SELF,
+                                    "project-registry-of-one-skill": "specs/methodology/skills/registered-skills.md",
+                                    "guide-giving-the-first-ferry": "docs/guide.md"})
+    code, text = stamped(monkeypatch, root)
+    assert code == 0 and dd.report_stamp(text) is not None and "check-tests" not in text
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+def test_failed_scope_check_before_the_apply_prevents_a_stamp(fixtures, work, monkeypatch, capsys):
     forbid_execution(monkeypatch)
     root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "ferry-self-review-before-approval": SELF,
                                     "guide-giving-the-first-ferry": "docs/guide.md"})
     code, text = stamped(monkeypatch, root)
-    assert code == 0 and dd.report_stamp(text) is not None and "check-tests" not in text
+    assert code == 1 and dd.report_stamp(text) is None
+    assert "proposal checks failed" in capsys.readouterr().out
+    assert "exit 1" in text.split("$ --check-scope", 1)[1] and "check-tests" not in text
 
 
 @pytest.mark.action("--check-settled-report")

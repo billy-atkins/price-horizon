@@ -27,8 +27,8 @@ def self_review_output(root, design, design_text):
     """-> the output of the design script's checks the self-review runs for its phase, under a Review Basis line while the
     proposal or the steps are reviewed. Before the apply they are --check-cited-headings, --check-scope and, once the
     steps are drafted and the design records Retired Phrases, --show-reach. At the apply they are --check-constructs on
-    each changed file holding a construct, --check-work, --check-retired-wording and, where version control lists the
-    files changed, --check-changed-files, a line saying so where none does. Stamping an applied self-review adds the
+    each changed file holding a construct, --check-work, --check-retired-wording and, when Git or a saved comparison can list the changes,
+    --check-changed-files. Report a missing comparison. Stamping an applied self-review adds the
     output of tests_run."""
     unlisted = False
     value = str(design)
@@ -37,13 +37,12 @@ def self_review_output(root, design, design_text):
         if design_evidence.review_stage(design_text) != "proposal" and design_evidence.retired_phrases(design_text):
             runs.append(("--show-reach", design_evidence.show_reach, value))
     else:
-        commit = design_evidence.last_commit(root)
-        changes = design_evidence.work_changes(root, commit)[0] if commit else {}
+        changes = design_evidence.design_changes(root, design_text)
         text_of = spec_text.spec_texts(root)
         runs = [("--check-constructs", design_evidence.check_constructs, str(root / p)) for p in sorted(changes)
                 if p in text_of and any(constructs.declarations(spec_text.strip_fences(text_of[p]), spec_text.sections(text_of[p])))]
         runs += [("--check-work", design_check_work.check_work, value), ("--check-retired-wording", design_evidence.check_retired_wording, value)]
-        unlisted = design_evidence.git_changes() is None
+        unlisted = design_evidence.git_changes() is None and design_evidence.comparison_marker(root, design_text) is None
         if not unlisted:
             runs.append(("--check-changed-files", design_evidence.check_changed_files, value))
     out = io.StringIO()

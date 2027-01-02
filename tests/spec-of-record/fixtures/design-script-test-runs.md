@@ -227,14 +227,30 @@
 
       ```xml
       <?xml version="1.0" encoding="utf-8"?>
-      <testsuites name="pytest tests">
-        <testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.050">
+      <testsuites>
+        <testsuite name="pytest" errors="0" failures="1" tests="2">
           <testcase classname="scripts.guide.test_guide" name="test_the_quay_is_named" time="0.010" />
           <testcase classname="scripts.guide.test_guide" name="test_no_pier_is_named" time="0.030">
             <failure message="AssertionError: two and two make four">AssertionError: two and two make four</failure>
           </testcase>
         </testsuite>
       </testsuites>
+      ```
+
+  - **Fixture:** inconsistent-wrapper-total \
+    **Holds:** a passing suite inside a report that declares a failure \
+    **Snippet:**
+
+      ```xml
+      <testsuites failures="1"><testsuite name="run" tests="1" failures="0" errors="0"><testcase name="retry"/></testsuite></testsuites>
+      ```
+
+  - **Fixture:** inconsistent-test-total \
+    **Holds:** a passing case whose suite claims a failure \
+    **Snippet:**
+
+      ```xml
+      <testsuite name="run" tests="1" failures="1" errors="0"><testcase name="retry"/></testsuite>
       ```
 
   - **Fixture:** test-report-holding-an-undeclared-attribute \
@@ -334,4 +350,44 @@
           "ferry-times-by-meaning": []
         }
       }
+      ```
+
+  - **Fixture:** test-report-rerun-failure \
+    **Holds:** a JUnit report with two rerunFailure attempts preceding a successful retry \
+    **Snippet:**
+
+      ```xml
+      <testsuite name="run" tests="1" failures="0" errors="0"><testcase name="retry"><rerunFailure type="one"><stackTrace>first</stackTrace></rerunFailure><rerunFailure type="two"><stackTrace>second</stackTrace></rerunFailure></testcase></testsuite>
+      ```
+
+  - **Fixture:** test-report-rerun-error \
+    **Holds:** a JUnit report with two rerunError attempts preceding a successful retry \
+    **Snippet:**
+
+      ```xml
+      <testsuite name="run" tests="1" failures="0" errors="0"><testcase name="retry"><rerunError type="one"><stackTrace>first</stackTrace></rerunError><rerunError type="two"><stackTrace>second</stackTrace></rerunError></testcase></testsuite>
+      ```
+
+  - **Fixture:** test-report-flaky-failure \
+    **Holds:** a JUnit report with two flakyFailure attempts preceding a successful retry \
+    **Snippet:**
+
+      ```xml
+      <testsuite name="run" tests="1" failures="0" errors="0"><testcase name="retry"><flakyFailure type="one"><stackTrace>first</stackTrace></flakyFailure><flakyFailure type="two"><stackTrace>second</stackTrace></flakyFailure></testcase></testsuite>
+      ```
+
+  - **Fixture:** test-report-flaky-error \
+    **Holds:** a JUnit report with two flakyError attempts preceding a successful retry \
+    **Snippet:**
+
+      ```xml
+      <testsuite name="run" tests="1" failures="0" errors="0"><testcase name="retry"><flakyError type="one"><stackTrace>first</stackTrace></flakyError><flakyError type="two"><stackTrace>second</stackTrace></flakyError></testcase></testsuite>
+      ```
+
+  - **Fixture:** test-report-both \
+    **Holds:** a JUnit report with a test failure and a teardown error in one case \
+    **Snippet:**
+
+      ```xml
+      <testsuite name="run" tests="1" failures="1" errors="1"><testcase name="both"><failure>first</failure><error>second</error></testcase></testsuite>
       ```

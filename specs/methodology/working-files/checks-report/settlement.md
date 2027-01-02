@@ -31,9 +31,9 @@ The records sit in the Settlements of a report's Settlement:
 | Required By | false | true | | [`§ Settlement § Requirements`](#requirements) | what requires them, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has a finding justified |
 | Justifying Goals | false | where its Required By names the goals | | text | the goals the design would miss if the problem stood, a list, one goal's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name a goal. [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design § Name Binding`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#name-binding) says at which version each Name is read |
 | Justifying Rules | false | where its Required By names the rules | | text | the rules of the canon the design's own text breaks without their fix, a list as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
-| Assessment | false | true | | text | the builder's assessment of them. It says how, if the problem stood, the design would miss each goal the Settlement names and how its own text would break each rule it names. Where nothing requires them, it says why. For a review observation, it says why it is kept or passed over |
+| Assessment | false | true | | text | the builder's assessment of them. It says how, if the problem stood, the design would miss each goal the Settlement names and how its own text would break each rule it names. Where nothing requires them, it says why. For a review observation, it says why it is kept, passed over or a required repair |
 | Order | false | true | | [`§ Settlement § Orders`](#orders) | their order |
-| Fix Authority | false | where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark | | [`§ Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on. Where their fix is made or proposed, [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives whose it is. Where they are left, it is whose call left them |
+| Fix Authority | false | where its Verdict is other than dropped or a review observation, or is a review observation with a required repair or a departure from a writer's mark | | [`§ Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on. Where their fix is made or proposed, [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives whose it is. Where they are left, it is whose call left them |
 | User Decision | false | where its Fix Authority is the user's | | [`§ Settlement § User Decisions`](#user-decisions) | the decision the user made on them |
 | Sift | false | where its Verdict is a review observation | | [`§ Settlement § Sifts`](#sifts) | the builder's sift of them |
 | Kept As | false | where its Sift is kept | | text | the records of the design's Kept Observations keeping them, a list, one record's Name to an item ([`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation)) |
@@ -118,9 +118,9 @@ Whose authority a Settlement's findings are fixed or left on, held by a Settleme
 
 The sift of a review observation is the builder's call ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides)).
 
-**A sift that departs from its writer.** A Settlement may sift as an observation a finding its writer marked. Where the Settlement then departs from the finding, the call on it is the user's, since no departure moves a fix to the builder's authority ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage)). [`§ Settlement`](#settlement) says when a Settlement departs from a finding, and which fields a departing one holds.
+**A sift that departs from its writer.** A finding the writer marked may become an observation. This departure remains the user's call. The required repair sift applies only to an original observation. [`§ Settlement`](#settlement) says when a Settlement departs from a finding, and which fields a departing one holds.
 
-**A problem worth a change of its own.** A review observation that may merit a change of its own is a problem the design did not cause. Its route is the user's call ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides)), so the observation is kept. [`§ Settlement § Sifts § The Triage a Route Calls For`](#the-triage-a-route-calls-for) gives its Recommended Triage. The user takes the route as the user triages the observation.
+**A problem worth a change of its own.** An independent review observation that may merit a change of its own is a problem the design did not cause. Its route is the user's call ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides)), so the observation is kept. [`§ Settlement § Sifts § The Triage a Route Calls For`](#the-triage-a-route-calls-for) gives its Recommended Triage. The user takes the route as the user triages the observation.
 
 Each sift, held by a Settlement:
 
@@ -130,33 +130,27 @@ Each sift, held by a Settlement:
 | Sift | Means |
 |---|---|
 | kept | the builder judges the user should be made aware of it, and keeps it in the design, as [`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation) has one kept |
+| required repair | during application an original observation exposes a necessary repair. Preserve its key and verdict. Record the justification, the builder as Fix Authority and the actual Places repaired. Trace verification or the work still owed in rework |
 | passed over | the builder judges it not worth the user's attention, its Settlement's Assessment saying why |
 
 #### The Triage a Route Calls For
 
-The Recommended Triage of a kept problem is decided by the route the builder recommends for it. At the tertiary stop, it is decided too by the option the builder recommends there, one of the options [`§ Settlement § User Decisions`](#user-decisions) marks as a Tertiary Option:
+Recommend a disposition for a kept independent issue. This recommendation authorizes no work. Decide from the remedy proposed.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Reads:**
-  - The Builder Recommends: [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own § The Route the Builder Recommends`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#the-route-the-builder-recommends)
-
-**Conditions:** The Builder Recommends, The option at the stop \
+**Conditions:** Proposed remedy \
 **Input Values:**
-  - The Builder Recommends: "the tertiary stop's call", "nothing", "handing it on", "fixing it by the steps", "widening the goals"
-  - The option at the stop: "approved under its goal", "cut at the secondary", "remove at the root", "hand on"
+  - Proposed remedy: "leave it", "separate work", "include it in the design"
 
-| The Builder Recommends | The option at the stop | Recommended Triage |
-|---|---|---|
-| "nothing" | - | ignored |
-| "handing it on" | - | handed on |
-| "fixing it by the steps", "widening the goals" | - | folded in |
-| "the tertiary stop's call" | "cut at the secondary" | ignored |
-| "the tertiary stop's call" | "hand on" | handed on |
-| "the tertiary stop's call" | "approved under its goal", "remove at the root" | folded in |
+| Proposed remedy | Recommended Triage |
+|---|---|
+| "leave it" | ignored |
+| "separate work" | handed on |
+| "include it in the design" | folded in |
 
 ### User Decisions
 
-The user makes the decisions on findings whose Fix Authority is the user's. While the autopilot is enabled, it makes each one but those [`specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`](/specs/methodology/autopilot.md#what-the-autopilot-leaves-to-the-user) has stop the work for the user. The builder brings the ones whose Tertiary Option is `true` at a tertiary finding or place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop. Each decision, held by a Settlement:
+The user makes the decisions on findings whose Fix Authority is the user's. While the autopilot is enabled, it makes each one but those [`specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`](/specs/methodology/autopilot.md#what-the-autopilot-leaves-to-the-user) has stop the work for the user. The builder brings the ones whose Tertiary Option is `true` at a tertiary finding or place before application, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop. Each decision, held by a Settlement:
 
 **Reference Key:** User Decision \
 **Required:** Tertiary Option, Means

@@ -7,24 +7,39 @@ from . import _report_ending as design_report_ending
 from . import _report_fields as design_report_fields
 from . import _vocabulary as design_vocabulary
 import spec_text
+import reading
 import hashlib
 import json
 import re
 
 
 # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
-STEER_CITED = re.compile(r"§ Steering Decisions \[Name: ([^\]]+)\]")
+def cited_names(text, section):
+    """Return the record names in full citations to the requested section."""
+    return [c.part[0][1].strip() for c in reading.citations(text)
+            if c.lineage == (section,) and len(c.part) == 1 and c.part[0][0] == ("Name",)]
+
+
+def steer_cited(text):
+    return cited_names(text, "Steering Decisions")
+
+
+STEER_CITED = steer_cited
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 HISTORY = "history-started"
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 ACTIVITY = "Activity"
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 VALIDATIONS = ("validation-passed", "validation-failed", "validation-interrupted")
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 AUTHORIZED = {"direct-edit": "change-authorized", "branch-created": "branch-authorized",
               "commit-failed": "commit-authorized", "committed": "commit-authorized",
               "design-spawned": "handoff-chosen", "follow-up-logged": "handoff-chosen",
               "handoff-updated": "handoff-chosen", "feedback-resolved": "feedback-received",
               "review-stopped": "review-started", "step-back-choice": "step-back"}
-APPLY_ACTIVITY = {"result-reviewed", "feedback-received", "commit-authorized", "change-authorized",
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+APPLY_ACTIVITY = {"required-work", "result-reviewed", "feedback-received", "commit-authorized", "change-authorized",
                   "review-requested", "applied-without-commit"}
 
 

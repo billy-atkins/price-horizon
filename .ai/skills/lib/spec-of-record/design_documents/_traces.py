@@ -67,10 +67,10 @@ def prepare_assignment(value):
     previous = design_stamped_digests.stamped_units_of(reviews[-1][1].read_text(encoding="utf-8")) if changed is not None else None
     owed = changed if changed is not None else {u for units in design_stamped_digests.touched_units(root, text).values() for u in units}
     revision = {}
-    for path in sorted({design_evidence.unit_file(u) for u in owed}):
+    scope = sorted({design_evidence.unit_file(u) for u in owed})
+    for path in scope:
         here = {u: d for u, (d, _) in design_evidence.units_of(root, path).items()}
         revision.update({u: here.get(u) for u in owed if design_evidence.unit_file(u) == path})
-    scope = sorted({design_evidence.unit_file(u) for u in owed})
     judgments = design_evidence.independent_readings(root, scope, set(owed), previous=previous)
     if "Skill form" in judgments:
         _, comparisons, issue = design_evidence.scoped_script_cases(root, report_path.resolve(), scope)

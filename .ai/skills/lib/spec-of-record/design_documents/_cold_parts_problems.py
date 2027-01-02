@@ -57,17 +57,10 @@ def report_stamp_files(root, design_text, kind, entries, design=None):
     files the stamp covers, a settled judgment's report and a reading's saved assignment.
 
     For a self-review over applied work, they are each file the design changed, read against the last commit; with no
-    commit, each differing from the copy kept as the design entered applying; and with neither, every file of the
-    project's revision and each the design declares it changes. The working files are left out, the design and its own
+    commit, the declared paths and each file differing from the original copy; and with neither, only the declared paths. The working files are left out, the design and its own
     report among them. For any other report, none."""
     if kind != "self-review" or not design_evidence.over_applied(entries):
         return []
-    marker = design_evidence.design_folder(design) / design_evidence.APPLYING_COPY / design_evidence.KEPT_REVISION if design else None
-    source = design_evidence.selection_source(root, copy=marker)
-    if source == "copy":
-        files = design_evidence.files_at(root, marker.read_text(encoding="utf8").strip())
-    elif source == "all":
-        files = set(design_evidence.revision_paths(root)) | design_evidence.declared_design_changes(design_text)
-    else:
-        files = design_evidence.design_changes(root, design_text)
+    folder = design_evidence.design_folder(design) if design else None
+    files = design_evidence.design_changes(root, design_text, folder)
     return sorted(p for p in files if not design_evidence.is_working_file(p))

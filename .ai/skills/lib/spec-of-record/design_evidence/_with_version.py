@@ -4,6 +4,8 @@ from . import _forms as design_forms
 from . import _vocabulary as design_vocabulary
 import re
 
+APPLYING_COPY = "applying.files"
+
 
 # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 def with_version(text, version):

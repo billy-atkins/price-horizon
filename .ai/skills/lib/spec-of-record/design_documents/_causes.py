@@ -112,10 +112,9 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 design_evidence.load_report(design, entries[i][0], entries[i][1])) for i in idx]
     plan = design_evidence.read_plan(design_text)
     if ctx is None:
-        fields = dict(design_evidence.read_design(design)[1])
         kept = [] if design_evidence.over_applied(entries) else design_evidence.kept_changes(root, design_text)
         ctx = {"ground": design_evidence.search_ground(root, design_evidence.rel_to(design, root), design_text, sorted(design_evidence.step_places(design_text)), kept),
-               "kept": bool(kept), "root": root,
+               "kept": bool(kept), "kept_paths": kept, "root": root,
                "steps": design_evidence.step_lines(design_text), "design_rel": design_evidence.rel_to(design, root)}
     body = design_evidence.carried_forward(design_evidence.frame_parts(design_text)) or ""
     if "**Links:**" in body:
@@ -147,7 +146,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 continue
             lost, given = [], set()
             if design_evidence.logged_form(s):
-                gave, verb = design_report_research.search_matches(s, ctx), "matches in"
+                gave, verb = design_report_research.search_matches(s, ctx, research=True), "matches in"
                 if isinstance(gave, re.error):
                     out.append((design_evidence.RESEARCH_COVERS_RULE, "Invalid historical search in %s: %s" % (path, gave)))
                     continue
@@ -182,8 +181,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                 if p[0] == ctx["design_rel"]:
                     continue
                 if then is not None and design_evidence.place_key(p) not in then:
-                    if not design_evidence.at_place(evidence, p):
-                        shown.append("%s now matches Search %s of %s, made before it did" % (design_evidence.cite(p), s.get("Search", ""), path))
+                    shown.append("%s now matches Search %s of %s, made before it did" % (design_evidence.cite(p), s.get("Search", ""), path))
                     continue
                 for name in design_evidence.names_of_text(s.get("Goals")):
                     resolved = design_evidence.resolve_report_name(plan, "goal", name, design_evidence.report_version(rep)) if rep else (name, name)
