@@ -29,7 +29,8 @@ Whether a problem the design did not cause stands on the design's path is decide
 
 ### The Route the Builder Recommends
 
-What the builder recommends for a problem the design did not cause is decided by its answers to the questions:
+After explicit direction a recommendation to widen or revise the plan requires a distinct user decision. Resolve issues already within the authorized change in the affected files under [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply). What the builder recommends for a problem the design did not cause is decided by its answers to the questions:
+- **Frozen?** Whether explicit direction has frozen this design.
 - **Tertiary?** Whether it is a tertiary finding, or a change reaching a tertiary place ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage)).
 - **Kept by the Out of Scope?** Whether an item of the design's Out of Scope keeps it, a known problem left no worse or a stage of a goal handed on, whichever check reports it.
 - **Off any path by its Scope?** As [`§ Spawning a Change of Its Own § The Design's Path`](#the-designs-path) asks it.
@@ -37,17 +38,19 @@ What the builder recommends for a problem the design did not cause is decided by
 - **In a place the steps change?** As [`§ Spawning a Change of Its Own § The Design's Path`](#the-designs-path) asks it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Tertiary?, Kept by the Out of Scope?, Off any path by its Scope?, Keeps a goal from being delivered?, In a place the steps change? \
+**Conditions:** Frozen?, Tertiary?, Kept by the Out of Scope?, Off any path by its Scope?, Keeps a goal from being delivered?, In a place the steps change? \
 **Annotations:** How
 
-| Tertiary? | Kept by the Out of Scope? | Off any path by its Scope? | Keeps a goal from being delivered? | In a place the steps change? | The Builder Recommends | How |
-|---|---|---|---|---|---|---|
-| true | - | - | - | - | the tertiary stop's call | the stop brings it with the options [`specs/methodology/working-files/checks-report/settlement.md § Settlement § User Decisions`](/specs/methodology/working-files/checks-report/settlement.md#user-decisions) marks as a Tertiary Option |
-| false | true | - | - | - | nothing | it is recorded against the item keeping it, or where the item hands its stage on |
-| false | false | true | - | - | handing it on | by spawning a design or logging a follow-up, whichever suits how the user means to work it |
-| false | false | false | true | - | fixing it by the steps | the frame names it, the steps remove it, and the goal is unchanged. Once the plan is approved, the design is sent back for it |
-| false | false | false | false | true | widening the goals | by the route any steer changing the goals takes, the additional need joining the design's Purpose |
-| false | false | false | false | false | handing it on | by spawning a design or logging a follow-up, whichever suits how the user means to work it |
+| Frozen? | Tertiary? | Kept by the Out of Scope? | Off any path by its Scope? | Keeps a goal from being delivered? | In a place the steps change? | The Builder Recommends | How |
+|---|---|---|---|---|---|---|---|
+| - | true | - | - | - | - | the tertiary stop's call | the stop brings it with the options [`specs/methodology/working-files/checks-report/settlement.md § Settlement § User Decisions`](/specs/methodology/working-files/checks-report/settlement.md#user-decisions) marks as a Tertiary Option |
+| - | false | true | - | - | - | nothing | it is recorded against the item keeping it, or where the item hands its stage on |
+| - | false | false | true | - | - | handing it on | by spawning a design or logging a follow-up, whichever suits how the user means to work it |
+| false | false | false | false | true | - | fixing it by the steps | Once the plan is approved, the design is sent back for it |
+| true | false | false | false | true | - | fixing it in the files | the approved intent already covers the correction |
+| false | false | false | false | false | true | widening the goals | by the route any steer changing the goals takes, the additional need joining the design's Purpose |
+| true | false | false | false | false | true | a separate decision | preserve the frozen goals |
+| - | false | false | false | false | false | handing it on | by spawning a design or logging a follow-up, whichever suits how the user means to work it |
 
 ### A Problem Left Unfixed
 
@@ -55,19 +58,21 @@ A design sometimes leaves a problem it did not cause unfixed, and waits on no de
 - **Keeps a goal from being delivered?** As [`§ Spawning a Change of Its Own § The Design's Path`](#the-designs-path) asks it.
 - **Plan approved?** Whether the user has approved the design's plan.
 - **On the path?** Whether the problem stands on the design's path.
+- **Frozen?** Whether explicit direction has frozen this design.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Reads:**
   - On the path?: [`§ Spawning a Change of Its Own § The Design's Path`](#the-designs-path)
 
-**Conditions:** Keeps a goal from being delivered?, Plan approved?, On the path?
+**Conditions:** Frozen?, Keeps a goal from being delivered?, Plan approved?, On the path?
 
-| Keeps a goal from being delivered? | Plan approved? | On the path? | What Becomes Of It |
-|---|---|---|---|
-| true | false | - | staged: an item of the Out of Scope hands a stage of the goal on, to a design or a follow-up |
-| true | true | - | staged by such an item, the design first going back to in-progress with any changes of its apply kept, since the item changes the plan the user approved |
-| false | false | true | kept as an item of the Out of Scope, a known problem the design leaves no worse |
-| false | false | false | ignored, with no item of the Out of Scope holding it |
-| false | true | - | ignored, as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it recorded |
+| Frozen? | Keeps a goal from being delivered? | Plan approved? | On the path? | What Becomes Of It |
+|---|---|---|---|---|
+| - | true | false | - | staged: an item of the Out of Scope hands a stage of the goal on, to a design or a follow-up |
+| false | true | true | - | staged by such an item, the design first going back to in-progress with any changes of its apply kept, since the item changes the plan the user approved |
+| true | true | true | - | refer the undeliverable part to the user for a separate decision without editing the plan |
+| - | false | false | true | kept as an item of the Out of Scope, a known problem the design leaves no worse |
+| - | false | false | false | ignored, with no item of the Out of Scope holding it |
+| - | false | true | - | ignored, as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) has it recorded |
 
 A design whose goal is staged delivers the rest of the goal. Where no stage of the goal is left for it to deliver, the user changes or drops the goal by a steer, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has goals changed.

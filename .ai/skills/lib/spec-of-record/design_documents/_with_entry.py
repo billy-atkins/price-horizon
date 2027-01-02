@@ -7,7 +7,24 @@ import re
 
 def write_design(design, raw, new):
     """Write a design's new text, keeping the line endings its file had."""
-    design_evidence.atomic_result(design, (new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+    lock = design_evidence.publication_turn(design)
+    try:
+        state = design_evidence.continuation(design)
+        if state:
+            if raw != state["view"]:
+                raise ValueError("stale write to frozen design")
+            state["view"] = new
+            design_evidence.publish_history(design, state)
+        else:
+            if design.read_bytes().decode("utf-8") != raw:
+                raise ValueError("the document changed before publication")
+            if not design_evidence.is_applying(raw) and design_evidence.is_applying(new):
+                if any(n != design.stem and dict(fields).get("Status") == "applying"
+                       for n, fields, _, _ in design_evidence.read_designs(design.parent)):
+                    raise ValueError("another design is applying")
+            design_evidence.atomic_result(design, (new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+    finally:
+        lock.free()
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry

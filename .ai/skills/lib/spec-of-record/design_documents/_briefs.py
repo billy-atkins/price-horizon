@@ -116,13 +116,16 @@ def show_research(value):
     if not area or goal not in plan["goals"]:
         print("Expected a current goal and one place")
         return 2
-    frozen = dict(fields).get("Status") in ("approved", "applying", "complete")
-    if frozen and design_evidence.validation(text, fields)[0] != "validated":
+    frozen = dict(fields).get("Status") in ("applying", "directed", "complete") or design_evidence.captured_research(text)
+    unavailable = frozen and design_evidence.validation(text, fields)[0] != "validated"
+    if unavailable:
         print("Missing or changed approval evidence")
-        return 1
     saved = design_evidence.read_entries(entries, design_evidence.steer_changes(text), design)
-    result = design_evidence.research_view(plan, research_state(design, text, plan, entries, saved, root, frozen), goal, area)
-    if dict(fields).get("Status") == "applying":
+    if unavailable:
+        result = {"answers": [], "gaps": ["No verified approval snapshot"], "frozen": True}
+    else:
+        result = design_evidence.research_view(plan, research_state(design, text, plan, entries, saved, root, frozen), goal, area)
+    if dict(fields).get("Status") in ("applying", "directed"):
         live = research_state(design, text, plan, entries, design_evidence.binding(entries, design), root, False)
         result["live"] = design_evidence.research_view(plan, live, goal, area)
     filename = design_evidence.fingerprint([goal, design_evidence.cite(area)]) + ".json"
@@ -141,7 +144,7 @@ def research_state(design, text, plan, entries, among, root, frozen):
     body = design_evidence.carried_forward(design_evidence.frame_parts(text))
     details, issues, notes = [], [], []
     if body and "**Links:**" in body:
-        _, _, issues = design_assessments.linked_research(design, text, plan, design_evidence.question_links(body), details=details, ctx=ctx)
+        _, _, issues = design_assessments.linked_research(design, text, plan, design_evidence.question_links(body), details=details, ctx=ctx, frozen=frozen)
     reports = []
     for i in design_evidence.research_indexes(design, entries, among):
         kind, number, _ = entries[i]

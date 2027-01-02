@@ -191,11 +191,7 @@ def test_follow_up_whose_text_does_not_name_the_work_takes_no_handoff(work, fixt
     assert status == 1 and place_handoff(root, monkeypatch, 1) == 1
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--log-entry")
-@pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", PARENT)
-def test_two_follow_up_decisions_need_distinct_writes(work, fixtures, monkeypatch):
+def two_follow_up_decisions(work, fixtures, monkeypatch):
     import follow_ups as todos
 
     root = project(work, fixtures, {PARENT: DESIGN})
@@ -207,7 +203,24 @@ def test_two_follow_up_decisions_need_distinct_writes(work, fixtures, monkeypatc
     args = ["--update-follow-up", "child", "--body", f"{NAME} needs work-1 and work-2."]
     assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-1"]) == 0
     assert place_handoff(root, monkeypatch, 1) == 0
+    return root, todos, args
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_two_follow_up_decisions_need_distinct_writes(work, fixtures, monkeypatch):
+    root, todos, args = two_follow_up_decisions(work, fixtures, monkeypatch)
     assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-2"]) == 1
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_second_placement_needs_a_distinct_write(work, fixtures, monkeypatch):
+    root, _, _ = two_follow_up_decisions(work, fixtures, monkeypatch)
     assert place_handoff(root, monkeypatch, 2) == 1
 
 

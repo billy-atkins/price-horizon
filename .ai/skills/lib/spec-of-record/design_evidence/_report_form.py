@@ -30,15 +30,8 @@ import re
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def form_problems(rep, ctx, types, parts):
-    """-> [(rule, message)]: a report out of the form the canon gives a report: its title, its parts in their order
-    and those its kind and its settling require, its Reading's and its Settlement's fields, and each record of the type
-    its part or field names, with each field its conditions require and no other. Which hand's parts it holds turns on
-    when it reads the report: ctx["reviewer"], as a cold agent's report is handed back or taken up, holds the parts
-    that agent wrote, and no check after the take-up holds them again, each line ctx["taken_up"] gives being passed
-    over, so such a report is then held in the builder's parts and in the order of its parts alone. A report the
-    builder writes alone is held whole. A report the log holds is read under the form it was written with, as
-    written_before gives it. A round the user ended, by the plan's approval or by a set of steers changing the goals or
-    the frame, is settled with no Causes."""
+    """Return form errors for the report at this stage. The context supplies the reviewer flag,
+    taken-up line numbers and historical form."""
     import spec_checks
     if not rep["in_form"]:
         return [(design_report_fields.FORM_RULE, "the report does not open with its title, %s" % design_report_fields.REPORT_TITLE)]

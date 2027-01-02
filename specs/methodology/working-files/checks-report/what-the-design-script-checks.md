@@ -102,7 +102,7 @@ Of a report of research, the script also tells what the report was pointed at an
 
 The script combines the reports that bind the design, as [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record § Which Reports Bind`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#which-reports-bind) decides. It checks the union for gaps ([`specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]`](/specs/methodology/rule-checks/parts-of-a-checks-report.md#script-checks)). The check asks for a place left unread or a question left unanswered, and for nothing because a file, a goal, the frame or the record of the work changed. Whenever it checks the union, it checks the searches for every goal too. It checks the union:
 - at the builder's first check after the research is taken in, as that check's report is validated. A check handing a judgment off is not counted as the first. So a gap is found before a round reads the frame;
-- in the validation review of a design not yet approved, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Research]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it;
+- in the validation review through the first successful approval validation in either order, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Research]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it;
 - for research taken in after the plan's last approval, as the report of the round whose settling took that research in is validated.
 
 ### Which Searches Count Toward a Goal
@@ -137,7 +137,7 @@ Of a self-review over applied work, it checks too:
 - its inventory and evidence against the assigned units, before any test runs, as [`specs/methodology/rule-checks/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](/specs/methodology/rule-checks/check-evidence.md#script-checks) has it;
 - the results of each affected case, once the semantic checks pass, as [`specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](/specs/methodology/rule-checks/authoring-a-skill.md#script-checks) has them established and written.
 
-For Apply at a step back, the script compares answers to the issues due under [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement). Each issue needs exactly one answer naming its source and explaining the result. The script rejects unrelated or stale answers. The reviewer judges whether the evidence establishes the correction.
+For every application explicitly directed by the user, the script compares answers to the issues due under [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement). Each issue needs exactly one answer naming its source and explaining the result. The script rejects unrelated or stale answers. The reviewer judges whether the evidence establishes the correction.
 
 ### Of a Round's Settlement
 
@@ -421,7 +421,7 @@ An unusable search leaves a gap, unless it ran when its report was taken up. The
 
 #### The Results Kept at Approval
 
-At the plan's approval, the script saves the verified results of the research's Searches in the design's temporary folder, under `research/{version}.json`. It saves each result by its original report and its Search's key. The approval receipt also identifies the protected research basis and each report's saved inputs. Inspection of an approval reads the saved results and verifies those inputs. Corrupt or missing records cannot establish an approved answer. A missing or changed original report leaves a gap. A derived inspection view may be rebuilt. Neither the places the original report records nor a search of the applied files ever stands in for the saved results.
+At the first successful approval validation of the same revision, before or after the approval decision, the script saves the verified results of the research's Searches with the permanent evidence for that revision. It saves each result by its original report and its Search's key. The approval receipt also identifies the protected research basis and each report's saved inputs. Inspection of an approval reads the saved results and verifies those inputs. Corrupt or missing records cannot establish an approved answer. A missing or changed original report leaves a gap. A derived inspection view may be rebuilt. Neither the places the original report records nor a search of the applied files ever stands in for the saved results. Capture the eligible reports and exclusions as of the decision. If validation came first, verify that its basis still matches before crediting it. Direction alone supplies no missing answer.
 
 ### What a Run Exits With
 

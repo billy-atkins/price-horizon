@@ -25,26 +25,29 @@ def take_up_report(value):
                          "folder, .ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md: %s\n" % value)
         return 2
     design, kind, n = found
-    existing = design_evidence.read_report(spec_text.read(Path(value)))
+    text = spec_text.read(Path(value)).replace("\r\n", "\n").rstrip("\n")
+    existing = design_evidence.read_report(text)
+    design_text = design_evidence.effective_text(design)
     if kind == design_evidence.JUDGMENT and design_evidence.research_report(existing) and design_evidence.HAND_BACK in dict(existing["parts"]):
         problems = design_cold_parts_problems.cold_parts_problems(existing, kind)
         if not problems and "Settlement" not in dict(existing["parts"]):
-            design_show_replacements.show_replacements(design, spec_text.read(design), existing, design_evidence.rel_to(value, root))
+            design_show_replacements.show_replacements(design, design_text, existing, design_evidence.rel_to(value, root))
             return design_evidence.report("take-up-report " + design_evidence.rel_to(value, root), [])
-    problems = design_show_replacements.handed_back_problems(root, design, kind, n, value)
+    problems = design_show_replacements.handed_back_problems(root, design, kind, n, value, design_text, existing)
     if problems:
         return design_evidence.report("take-up-report, not taken up " + design_evidence.rel_to(value, root), problems)
-    text = spec_text.read(Path(value)).replace("\r\n", "\n").rstrip("\n")
-    candidate = design_evidence.read_report(text)
+    candidate = existing
     if candidate["records"]["Read Assessments"] or candidate["records"][design_evidence.COMPARISONS]:
         try:
-            design_show_replacements.show_replacements(design, spec_text.read(design), candidate, design_evidence.rel_to(value, root))
+            design_show_replacements.show_replacements(design, design_text, candidate, design_evidence.rel_to(value, root))
         except (OSError, ValueError) as exc:
             return design_evidence.report("take-up-report, not taken up " + design_evidence.rel_to(value, root), [(design_evidence.CAUSE_RULE, str(exc))])
-    kept = design_evidence.kept_changes(root, spec_text.read(design)) if kind == design_evidence.JUDGMENT else []
+    kept = design_evidence.kept_changes(root, design_text) if kind == design_evidence.JUDGMENT else []
     if kind == design_evidence.JUDGMENT:
         for line in design_actions.left_unread(root, candidate, design_evidence.rel_to(design, root), kept):
             print(line)
+    if spec_text.read(Path(value)).replace("\r\n", "\n").rstrip("\n") != text or design_evidence.effective_text(design) != design_text:
+        return design_evidence.report("take-up-report", [(design_evidence.CAUSE_RULE, "inputs changed during take-up")])
     hand_back = design_cold_parts_problems.hand_back_part(text, kind, root, kept)
     if kind == design_evidence.JUDGMENT and design_evidence.modern_research(candidate):
         try:
@@ -69,7 +72,7 @@ def check_settled_report(value):
                          ".ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md: %s\n" % value)
         return 2
     design, kind, n = found
-    text = spec_text.read(design).replace("\r\n", "\n")
+    text = design_evidence.read_design(design)[3]
     # a self-review's report read with the Script Output its validation would write into it, unless the log holds its
     # entry
     logged = any(k == kind and m == n for k, m, _ in design_evidence.log_entries(text))

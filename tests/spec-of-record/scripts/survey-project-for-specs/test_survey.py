@@ -328,8 +328,8 @@ def test_each_lead_has_evidence_and_a_listed_owner(survey, work, fixtures, monke
     assert expected in capsys.readouterr().err
 
 
-@pytest.mark.action("--show-handoff")
-@pytest.mark.passes
+@pytest.mark.action("--check-brief", "--show-handoff")
+@pytest.mark.passes("--check-brief", "--show-handoff")
 @reads("brief")
 @reads("folders")
 def test_question_and_handoff_share_the_brief_path_and_run(survey, work, fixtures, monkeypatch, capsys):

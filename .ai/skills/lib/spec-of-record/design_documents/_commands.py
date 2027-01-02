@@ -49,6 +49,8 @@ import sys
 
 # Actions are flags, as a skill's script takes them.
 FLAGS = (
+    ("--direct-apply", "DESIGN INSTRUCTION", design_dependencies.direct_apply,
+     "freeze a standing plan on explicit user direction and start or resume writing when safe"),
     ("--show-authoring-skills", "ROOT", design_evidence.show_authoring_skills,
      "list the work each independent project skill covers and check its identity, from the current root by default"),
     ("--check-cited-headings", "PROPOSAL", design_questions.check_cited_headings,
@@ -70,11 +72,11 @@ FLAGS = (
     ("--show-workstack", "PLANS_DIR", design_dependencies.show_workstack,
      "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, each design whose Status is no state apart with its Status, never listed to work next, and each finished design, each to archive by --archive-design; beside each design holding kept observations whose triage is open, how many it holds, and nothing beside one holding none; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-design", "DESIGN", design_dependencies.show_design,
-     "show the header and the goals of a design standing in a plans folder, given by its file or by its name as a Depends On Designs names it, and nothing else of it, so a builder learns what a design it links to decides without opening it; of a design whose header or goals do not hold the form working-files/design-document/parts-of-a-design-document.md sets, show each field it can read and name each that is missing or not valid; of a design standing in no plans folder, show nothing and say so; writes no file and brings no design to its form"),
+     "show the header and the goals of a design standing in a plans folder, given by its file or by its name as a Depends On Designs names it, including authority, original digest, history and blocks when frozen, so a builder learns what a design it links to decides without opening it; of a design whose header or goals do not hold the form working-files/design-document/parts-of-a-design-document.md sets, show each field it can read and name each that is missing or not valid; of a design standing in no plans folder, show nothing and say so; writes no file and brings no design to its form"),
     ("--check-design-names", "DESIGN", design_dependencies.check_design_names,
      "report a design's own Status where it is no state of a design, and each design its own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as they stand, listing beside them each unfinished design it names, which blocks it, a named design whose Status is no state said so; reports a design standing in no plans folder, and nothing of a complete or an abandoned design, whose names are its history; writes no file; the builder runs it before any other act on a design, so a misspelled name is seen before --free-design writes anything"),
-    ("--free-design", "DESIGN", design_dependencies.free_design,
-     "free a design of each finished or gone design its Depends On Designs names, writing that design alone: remove each such name and, where its goals are agreed in its current major version, append its design-reassessment entry, its Cause a changed foundation naming each design it was freed from, and, where it stood approved or applying, move its Status to in-progress and append its entered entry; writes nothing to a complete or an abandoned design, to one naming no such design, or to one standing in no plans folder, and refuses a design whose own Status is no state until the user names its state; the builder runs it after --check-design-names, before any other act on the design"),
+    ("--free-design", "DESIGN [wait=NAME ...] [kept=PATH ...]", design_dependencies.free_design,
+     "on directed work record new dependencies and verified builder changes or resume the same application. Otherwise free a design of each finished or gone design its Depends On Designs names, writing that design alone: remove each such name and, where its goals are agreed in its current major version, append its design-reassessment entry, its Cause a changed foundation naming each design it was freed from, and, where it stood approved or applying, move its Status to in-progress and append its entered entry; writes nothing to a complete or an abandoned design, to one naming no such design, or to one standing in no plans folder, and refuses a design whose own Status is no state until the user names its state; the builder runs it after --check-design-names, before any other act on the design"),
     ("--find-brief", "NAME", design_evidence.find_brief, "find a brief by ./NAME in the active and archived briefs together"),
     ("--archive-brief", "NAME SELECTION", design_evidence.archive_brief, "archive a user-selected ./NAME identified by --find-brief"),
     ("--archive-design", "DESIGN", design_archive.archive_design,
@@ -92,7 +94,7 @@ FLAGS = (
     ("--show-phase", "DESIGN", design_archive.show_phase,
      "list the reports of the current phase's record, with the number of Misses each holds and of all, and, over applied work, how many passes in a row over the current fixes each found a flaw; writes no file"),
     ("--stamp-validation", "DESIGN", design_stamp_validation.stamp_validation,
-     "run the validation review on one design document and, if it passes, write its validation stamp, taking in each log entry naming a report the review reads; refuses a design standing in no plans folder or whose Status is no state; the builder runs it at validating on the way to the user's approval"),
+     "run the validation review on one design document and, if it passes, write its validation stamp, taking in each log entry naming a report the review reads; refuses a design standing in no plans folder or whose Status is no state; the builder runs it at validating before or after ordinary approval, never after explicit direction"),
     ("--show-audit-choice", "DESIGN [SUB-SCOPE ...]", design_show_audit_choice.show_audit_choice,
      "show recommended targeted audits with their bases and any settled full code audit, then Standard and Deep. Show changed and required sub-scopes and the options for all specifications runs. Given sub-scopes, report each missing requirement. Writes no file. Returns 0 for success, 1 for an incomplete choice or 2 for a usage error"),
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", design_log.log_entry,
@@ -153,19 +155,12 @@ def main(argv, plans=design_evidence.PLANS):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=design_evidence.PLANS, action="append", help=help_text)
         elif flag == "--show-open-questions":
             parser.add_argument(flag, metavar=metavar, nargs="?", const="", action="append", help=help_text)
-        elif flag == "--check-open-question-report":
-            parser.add_argument(flag, metavar=("BASELINE", "REPORT"), nargs=2, action="append", help=help_text)
         elif flag in ("--refresh-links", "--show-authoring-skills"):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
-        elif flag == "--archive-brief":
-            parser.add_argument(flag, metavar=("NAME", "SELECTION"), nargs=2, action="append")
-        elif flag == "--show-research":
-            parser.add_argument(flag, metavar=("DESIGN", "GOAL", "PLACE"), nargs=3, action="append", help=help_text)
-        elif flag == "--rename-part":
-            parser.add_argument(flag, metavar=("DESIGN", "OLD", "NEW"), nargs=3, action="append", help=help_text)
-        elif flag == "--show-dependents":
-            parser.add_argument(flag, metavar=("DESIGN", "NAME"), nargs=2, action="append", help=help_text)
-        elif flag in ("--log-entry", "--show-audit-choice", "--draft-admissions"):
+        elif flag in ("--direct-apply", "--check-open-question-report", "--archive-brief", "--show-research", "--rename-part", "--show-dependents"):
+            names = tuple(metavar.split())
+            parser.add_argument(flag, metavar=names, nargs=len(names), action="append", help=help_text)
+        elif flag in ("--free-design", "--log-entry", "--show-audit-choice", "--draft-admissions"):
             parser.add_argument(flag, metavar="ARG", nargs="+", action="append", help=metavar + ": " + help_text)
         elif flag == "--check-tests":
             parser.add_argument(flag, metavar="FILE", nargs="*", action="append", help=help_text)
@@ -179,8 +174,11 @@ def main(argv, plans=design_evidence.PLANS):
     if not chosen:
         parser.print_usage(sys.stderr)
         return 2
-    try:
-        return max(run(value) for run, value in chosen)
-    except (design_evidence.CanonTableError, design_evidence.UndeclaredScope) as error:
-        print(error, file=sys.stderr)
-        return 1
+    result = 0
+    for run, value in chosen:
+        try:
+            result = max(result, run(value))
+        except (design_evidence.CanonTableError, design_evidence.UndeclaredScope) as error:
+            print(error, file=sys.stderr)
+            result = max(result, 1)
+    return result

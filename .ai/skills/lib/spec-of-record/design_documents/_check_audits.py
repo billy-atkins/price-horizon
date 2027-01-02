@@ -49,6 +49,9 @@ def audit_run_gaps(root, design, run, required):
         gaps.extend(audit_requests.assignment_scope_problems(path, run.scope, run.targeted))
         gaps.extend(audit_requests.matching_run(root, path, run))
         gaps.extend(audit_run.unended(path))
+        actual = audit_run.unanswered(path)
+        if actual is not None and run.unanswered is not None and actual != run.unanswered:
+            gaps.append("unanswered count differs from the completed audit")
     return gaps
 
 

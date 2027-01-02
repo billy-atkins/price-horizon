@@ -6,12 +6,7 @@ import reading
 
 # @canon-spec specs/methodology/rule-checks/citing-from-code.md § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def canon_named_outside_an_annotation(path, text, canon):
-    """Each line of a Python file naming a section of the canon by a section sign, or a file of the canon by its path
-    or its file name, in a comment or a docstring that is no spec annotation -> [(line number, the line)]. A comment
-    is read by the standard library's tokenizer, after code on its line or on a line of its own, and a docstring by
-    its parser. A comment is an annotation only where the one reading's form reads one, a comment on a line of its
-    own, which stays as it is. canon is the canon's files by path from the project's root, each matched by its path
-    and by its file name; path names the file checked, read as Python only where it is a Python file."""
+    """Return line numbers and text of non-annotation comments or docstrings naming canon in Python source."""
     if not path.endswith(".py"):
         return []
     lines, names = text.split("\n"), code_candidates_module.canon_names(canon)

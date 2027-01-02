@@ -19,6 +19,7 @@ import sys
 
 
 # @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 def stamp_settled_report(value):
     """--stamp-settled-report REPORT: makes every check of the settled report, the research binding the design read
@@ -46,7 +47,7 @@ def stamp_settled_report(value):
     if kind in design_evidence.HISTORICAL_TRIAGES:
         sys.stderr.write(f"--stamp-settled-report cannot change a read-only historical triage: {value}\n")
         return 2
-    text = spec_text.read(design).replace("\r\n", "\n")
+    text = design_evidence.read_design(design)[3]
     entries = design_evidence.log_entries(text)
     if any(k == kind and m == n for k, m, _ in entries):
         sys.stderr.write("--stamp-settled-report takes a report whose entry the log does not hold yet: %s\n" % value)
@@ -115,8 +116,10 @@ def stamp_settled_report(value):
             problems, rep = design_settlement.entry_report_problems(root, design, text, kind, n, script_output=output)
             if (files != design_cold_parts_problems.report_stamp_files(root, text, kind, entries, design)
                     or reviewed_report != spec_text.read(path) or input_hash != design_evidence.report_hash(root, "", files)
-                    or spec_text.read(design).replace("\r\n", "\n") != text):
+                    or design_evidence.read_design(design)[3] != text):
                 problems.append((design_evidence.STAMPED_REPORT_RULE, "reviewed inputs changed while testing"))
+                if reviewed_report != spec_text.read(path):
+                    return design_evidence.report("stamp-settled-report, not stamped", problems)
             if unpassed and design_stamp_problems.proving_fixes(entries):
                 problems.append((design_evidence.STAMPED_REPORT_RULE, "record the failed case as a finding before logging the unsuccessful pass"))
                 design_evidence.atomic_result(failure, json.dumps({

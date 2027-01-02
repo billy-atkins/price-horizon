@@ -1,6 +1,7 @@
 """Forms for design documents."""
 
 from . import _field_of as design_field_of
+from . import _over_applied as design_over_applied
 from . import _part_span as design_part_span
 from . import _report_fields as design_report_fields
 from . import _review_evidence as design_review_evidence
@@ -187,7 +188,7 @@ def impact_members():
     return tuple(members), [] if members else [(path, "no table gives the members of Read Assessment Impacts")]
 
 # @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
-STATES = ("not-started", "in-progress", "approved", "applying", "complete", "abandoned")
+STATES = ("not-started", "in-progress", "approved", "directed", "applying", "complete", "abandoned")
 
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # the states a design finishes in
@@ -233,10 +234,88 @@ def opening_fields(body):
     return next(field_blocks(body), [])
 
 
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+def history_path(design):
+    folder = design.parent
+    if folder.name == "archive":
+        folder = folder.parent
+    return folder.parent / "history" / folder.name / design.stem / "direction.json"
+
+
+def publication_turn(design):
+    """Serialize short publications across both skills without taking the validation turn."""
+    import search
+    import tempfile
+    project = os.path.normcase(str(history_path(design.resolve()).parents[3]))
+    key = hashlib.sha256(os.fsencode(project)).hexdigest()
+    lock = search.FileLock(Path(tempfile.gettempdir()) / ("spec-of-record-" + key + ".lock"))
+    lock.take()
+    return lock
+
+
+def continuation(design):
+    """A decision belongs to one exact original, including its original line endings."""
+    import json
+    path = history_path(design)
+    # The independent copy is published first. If a crash split the two
+    # publications, it must point to exactly the previous primary receipt.
+    backup = path.with_suffix(".recorded")
+    if not path.is_file() and not backup.is_file():
+        if path.parent.is_dir() and not (path.parent / "evidence").is_dir():
+            raise ValueError("missing application history for " + design.name)
+        return None
+    data = json.loads((path if path.is_file() else backup).read_text(encoding="utf-8"))
+    if path.is_file() and backup.is_file():
+        saved = json.loads(backup.read_text(encoding="utf-8"))
+        if saved != data:
+            if (saved.get("previous") != data.get("proof") or not data.get("proof")
+                    or data.get("proof") != history_digest({k: v for k, v in data.items() if k != "proof"})):
+                raise ValueError("conflicting application history for " + design.name)
+            data = saved
+    proof = data.pop("proof", None)
+    if proof != history_digest(data) or data.get("identity") != [path.parent.parent.name, design.stem]:
+        raise ValueError("damaged or misplaced application history for " + design.name)
+    if data["original"] != hashlib.sha256(design.read_bytes()).hexdigest():
+        raise ValueError("the frozen revision changed, application authority does not transfer")
+    return data
+
+
+def history_digest(data):
+    import json
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+def dependency_view(text, pending):
+    """Render the effective set in the continuation, including for a legacy header."""
+    field = "**Depends On Designs:** " + ("; ".join(pending) or "none")
+    pattern = r"^\*\*Depends On Designs:\*\* .*?$"
+    if re.search(pattern, text, re.M):
+        return re.sub(pattern, lambda m: field + (" \\" if m[0].endswith("\\") else ""), text, count=1, flags=re.M)
+    return re.sub(r"^\*\*Status:\*\*", lambda m: field + " \\\n" + m[0], text, count=1, flags=re.M)
+
+
+def effective_text(design):
+    state = continuation(design)
+    if not state:
+        return spec_text.read(design).replace("\r\n", "\n")
+    if state.get("resolve_dependencies"):
+        return state["view"]
+    pending = [name for name in state["dependencies"]
+               if rename(name, state["identity"][0], state["identity"][0]) not in state["released"]]
+    return dependency_view(state["view"], pending)
+
+
+def directed_at(design):
+    state = continuation(design)
+    return state["authority"] if state else None
+
+
 def read_design(f):
     """-> (file name, [(key, value)], [level-two heading], text) for one design document: its header's fields, each
     under the key it is written with, and its headings, a former name given as the name the form gives now."""
-    text = spec_text.read(f).replace("\r\n", "\n")
+    text = effective_text(f)
     return f.stem, opening_fields(header_text(text)), [design_vocabulary.OBSERVATIONS if title == design_vocabulary.FORMER_OBSERVATIONS else title for title, _ in design_part_span.level_two(text)], text
 
 
@@ -249,7 +328,7 @@ def is_design(f):
 def is_plans_folder(folder):
     """Whether a directory is a plans folder, a skill's plans directory, `.ai/plans/<skill-name>/`, there yet or not."""
     folder = Path(folder).resolve()
-    return folder.name.casefold() != "briefs" and folder.parent.name == "plans" and folder.parent.parent.name == ".ai"
+    return folder.name.casefold() not in ("briefs", "history") and folder.parent.name == "plans" and folder.parent.parent.name == ".ai"
 
 
 # @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
@@ -391,19 +470,15 @@ def own_names(design):
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def held_back(design, kind):
-    """-> why --log-entry appends no entry of kind to the design at this path, by where it stands and what its Depends
-    On Designs names, or [] where the entry may be appended: a design in no plans folder, or whose Status is no state,
-    is written by no action; one naming a finished or gone design takes only observation triage until freed; one naming
-    an unfinished design takes no entry that begins or continues work past its frame, which an entry of a check does
-    not while the proposal is what is checked. A complete or an abandoned design's names are its history, and hold
-    nothing back."""
+    """Return any refusal for this entry against the effective design and its dependencies."""
     names = own_names(design)
     if names is None:
         return [NO_PLANS_FOLDER]
-    status = dict(read_design(Path(design))[1]).get("Status", "")
+    _, fields, _, text = read_design(Path(design))
+    status = dict(fields).get("Status", "")
     # a design whose own Status is no state takes no entry until the state the user names is written
-    if status_unread(status):
-        return [status_unread(status)]
+    if fault := status_unread(status):
+        return [fault]
     if status in FINISHED or kind == "observation-triaged":
         return []
     changed = ["%s, %s" % (d, r) for d, r in names if r != UNFINISHED_NAME]
@@ -411,7 +486,11 @@ def held_back(design, kind):
         return ["its Depends On Designs names %s: its foundation has changed, and only observation triage is allowed until "
                 "--free-design frees it (%s)" % ("; ".join(changed), BLOCKS_RULE)]
     blocking = [d for d, r in names if r == UNFINISHED_NAME]
-    checks_the_proposal = kind in CHECKING_ENTRIES and design_review_evidence.review_stage(spec_text.read(Path(design))) == "proposal"
+    checks_the_proposal = kind in CHECKING_ENTRIES and design_review_evidence.review_stage(text) == "proposal"
+    if blocking and kind == "plan-approval":
+        if design_review_evidence.activity_progress(design_over_applied.log_entries(text),
+                                                    design_vocabulary.steer_changes(text)) == (True, True):
+            return []
     if blocking and kind in PAST_THE_FRAME and not checks_the_proposal:
         return ["%s %s entry begins or continues work past the frame, and its Depends On Designs names %s, unfinished: a "
                 "blocked design is worked no further than its agreed goals and frame (%s)"

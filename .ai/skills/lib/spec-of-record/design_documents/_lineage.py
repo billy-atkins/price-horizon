@@ -29,10 +29,8 @@ def lineage_problems(design, text, plan=None):
     if body is None or body.strip() == design_evidence.NOT_YET_STATED or design_evidence.records_read(body) is None:
         return []
     plan = plan or design_evidence.read_plan(text)
-    root = design_evidence.repo_root()
-    entries = design_evidence.log_entries(text)
     reports = design_evidence.research_reports(design, text)
-    frozen = dict(design_evidence.read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    frozen = design_evidence.captured_research(text)
     needs_attribution = not frozen and any(len(design_evidence.names_of_text(a.get("Goals"))) > 1 for _, rep in reports
                                           for a in rep["records"]["Read Assessments"])
     if (design_evidence.carried_forward(design_evidence.frame_parts(text)) is not None or any("Assessments" in design_evidence.values_of(it) for it in design_evidence.records_read(body))
@@ -51,7 +49,7 @@ def lineage_problems(design, text, plan=None):
     # a directory a step's What names is a place created under, holding no text to assess, so it reaches no Assessed
     # Area, is reported for none and answers for none
     whats = [(s["name"], design_evidence.standing_places(str(record_types.value_of(s["fields"]["What"]))))
-             for s in plan["steps"] if "What" in s["fields"]]
+             for s in (plan["steps"] if design_evidence.review_stage(text) != "proposal" else []) if "What" in s["fields"]]
     for step, places_ in whats:
         problems += ["design plan step %s's What names %s, which reaches no Assessed Area whose Impact holds changes"
                      % (step, design_evidence.cite(p)) for p in dict.fromkeys(places_) if not any(design_evidence.reaches(p, a) for a in changing)]

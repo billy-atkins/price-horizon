@@ -320,8 +320,7 @@ def carried_reports(entries, design=None):
 
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def named_reports(design, entries, root):
-    """-> {path: report} for each report a check's entry of the design's current major version names, the reports whose
-    records a key a report refers to must name."""
+    """Map report paths from the current major version to their parsed reports."""
     kinds = design_evidence.log_type()[2]
     return {design_evidence.rel_to(design_evidence.report_file(design, k, n), root): design_evidence.load_report(design, k, n)
             for k, n, _ in (entries[i] for i in design_evidence.of_current_major(entries)) if design_evidence.report_fields(kinds.get(k, ()))}

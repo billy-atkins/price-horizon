@@ -13,6 +13,7 @@ from . import _what_paths as design_what_paths
 from . import _workstack as design_workstack
 import record_types
 import spec_text
+import reading
 
 
 # the script checks of research the design script carries out, by the rules naming them
@@ -103,8 +104,7 @@ def modern_research(rep):
     return any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", []))
 GOALS_SEARCHED_RULE = "specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
 
-# the scopes a canon design's sweep leaves out unless the user chose to research the application: the application's
-# specs, and its code, whose roots hold its tests
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
 APPLICATION_SCOPES = (spec_text.APPLICATION_SPECS, spec_text.CODE)
 
 
@@ -119,7 +119,15 @@ def application_research_chosen(design_text):
     if design_workstack.design_scope_of(design_text) != spec_text.CANON_SPECS:
         return True, []
     changes, chosen, refused = design_vocabulary.steer_changes(design_text), False, []
-    cited = [n.strip() for n in design_review_evidence.STEER_CITED.findall(design_part_span.section(design_text, design_vocabulary.IMPACT) or "")]
+    impact = design_part_span.section(design_text, design_vocabulary.IMPACT) or ""
+    name = dict(design_forms.opening_fields(design_forms.header_text(design_text))).get("Name")
+    own = f".ai/plans/design-specs/{name}.md"
+    cited = []
+    for span in reading.SPAN.finditer(impact):
+        address = span.group(0).strip("` ")
+        match = design_review_evidence.STEER_CITED.search(address)
+        if match and address[:match.start()].strip() in ("", own):
+            cited.append(match[1].strip())
     for name in sorted(set(n for n, c in changes.items() if design_vocabulary.APPLICATION_RESEARCH in design_vocabulary.changes_parts(c)) - set(cited)):
         refused.append("its Steering Decisions hold the steer %s, whose Changes holds `%s`, which its %s does not name"
                        % (name, design_vocabulary.APPLICATION_RESEARCH, design_vocabulary.IMPACT))

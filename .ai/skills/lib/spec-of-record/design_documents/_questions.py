@@ -30,10 +30,8 @@ def design_problems(design, approval=None, *, for_review=False, shown=None):
     text = design_evidence.review_text(text)
     found = design_check_form.check_form(design) + design_entries.steer_table_problems()
     found += [(name, p) for p in design_lineage.lineage_problems(design, text)]
-    # over the research reports the validation review reads, of a design not yet approved alone: once the plan is
-    # approved the frame is frozen and the files come to hold the apply's writing, so research taken in from then on
-    # is held as the entry of the round taking it in is appended
-    approved = dict(fields).get("Status") in ("approved", "applying", "complete")
+    # An early decision fixes eligibility. Only a completed capture switches to saved evidence.
+    approved = design_evidence.captured_research(text)
     if not approved:
         entries = design_evidence.log_entries(text)
         read_ = design_evidence.research_indexes(design, entries, design_evidence.read_entries(entries, design_evidence.steer_changes(text), design))
@@ -42,7 +40,8 @@ def design_problems(design, approval=None, *, for_review=False, shown=None):
                   + design_goals_searched_problems.goals_searched_problems(design_evidence.repo_root(), design, text, entries, among=read_)]
     found += [(name, p) for p in item_citation_problems(text) + design_launches.activity_problems(design.resolve(), text, for_review=for_review)]
     if not approved:
-        found += [(name, "its design frame's %s is not yet stated" % p) for p in design_evidence.FRAME if design_scope_holding_sub_scopes_alone.not_stated(design_evidence.frame_parts(text).get(p))]
+        frame = design_evidence.frame_parts(text)
+        found += [(name, "its design frame's %s is not yet stated" % p) for p in design_evidence.FRAME if design_scope_holding_sub_scopes_alone.not_stated(frame.get(p))]
         if (design_evidence.section(text, "Design Goals") or "").strip() == design_evidence.NOT_YET_STATED:
             found.append((name, "its design goals are not yet stated"))
         if design_evidence.review_stage(text) == "drafting":

@@ -6,7 +6,6 @@ from . import _launches as design_launches
 from . import _stamp_problems as design_stamp_problems
 from . import _stamped_digests as design_stamped_digests
 from pathlib import Path
-import spec_text
 import json
 
 
@@ -54,7 +53,7 @@ def prepare_assignment(value):
     if found is None or found[1] != "self-review":
         return design_evidence.report("prepare-assignment " + str(report_path), [(str(report_path), "takes a self-review's report at its path in a design's folder")])
     design, _, _ = found
-    text = spec_text.read(design).replace("\r\n", "\n")
+    text = design_evidence.read_design(design)[3]
     entries = design_evidence.log_entries(text)
     if not design_evidence.over_applied(entries):
         return design_evidence.report("prepare-assignment " + design_evidence.rel_to(report_path, root), [(design.stem, "the design's apply has not begun: a self-review before it reads the plan")])
@@ -67,10 +66,10 @@ def prepare_assignment(value):
     previous = design_stamped_digests.stamped_units_of(reviews[-1][1].read_text(encoding="utf-8")) if changed is not None else None
     owed = changed if changed is not None else {u for units in design_stamped_digests.touched_units(root, text).values() for u in units}
     revision = {}
-    for path in sorted({design_evidence.unit_file(u) for u in owed}):
+    scope = sorted({design_evidence.unit_file(u) for u in owed})
+    for path in scope:
         here = {u: d for u, (d, _) in design_evidence.units_of(root, path).items()}
         revision.update({u: here.get(u) for u in owed if design_evidence.unit_file(u) == path})
-    scope = sorted({design_evidence.unit_file(u) for u in owed})
     judgments = design_evidence.independent_readings(root, scope, set(owed), previous=previous)
     if "Skill form" in judgments:
         _, comparisons, issue = design_evidence.scoped_script_cases(root, report_path.resolve(), scope)
@@ -86,8 +85,6 @@ def prepare_assignment(value):
     return 0
 
 
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
-# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 def check_self_review(value):
     """--check-self-review DESIGN: run before a post-apply review starts, as awaiting the commit is entered and as the
     user's approval of the commit is acted on; refuses where the design's log, after its last apply entry, holds no
@@ -97,7 +94,7 @@ def check_self_review(value):
     design = design_evidence.design_file(value)
     if design is None:
         return 2
-    text = design.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    text = design_evidence.read_design(design)[3]
     entries = design_evidence.log_entries(text)
     problems = applied_reading_problems(design, text, entries)
     problems.extend(design_launches.activity_problems(design, text, for_review=True))

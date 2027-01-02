@@ -55,7 +55,8 @@ def key_problems(rep, ctx, named, handed_back=False):
         elif not design_findings.is_change(design_report_fields.place_of(value)):
             out.append((rule, "%s lands on %s, which is neither a Cause nor a Settlement" % (one, value)))
     for c in recs["Causes"]:
-        if "Continues" in c and design_report_fields.place_of(c["Continues"]) is None:
+        continued = design_report_fields.place_of(c["Continues"]) if "Continues" in c else None
+        if "Continues" in c and not (continued and continued[1] == "Causes" and (continued[2] or "").startswith("Cause: ") and continued[0] in named):
             out.append((causing, "Cause %s continues a Cause not named with its report: %s" % (c.get("Cause", ""), c["Continues"])))
         for change in c.get("Proposed Change") or []:
             if isinstance(change, dict) and "Search" in change and change["Search"] not in keys("Searches", "Search"):

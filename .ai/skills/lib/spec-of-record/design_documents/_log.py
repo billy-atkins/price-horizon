@@ -54,9 +54,9 @@ def log_entry(value):
     that Request, and an `audit-completed` entry of the specs is refused until the run has ended and takes its
     Unanswered count from the run. It reads the design's header and log, for a steer the names of its steering
     decisions, for an entry naming sub-scopes the canon's table of them, and for a refusal guarding the workflow what
-    that refusal reads. It checks a check's report no further and runs no test. An `entered`, `plan-approval` or
-    `apply` entry moves the design's Status to the state it records, in the same write, and a finished design keeps
-    its Status. Appending the `apply` entry in a project with no version control, it keeps in the design's folder a
+    that refusal reads. It checks a check's report no further and runs no test. A plan decision may precede
+    readiness. The same write records any resulting transition. A finished design keeps its Status.
+    Appending the `apply` entry in a project with no version control, it keeps in the design's folder a
     copy of the files under review, which a targeted run reads its change against; -> 0, 1 where it is refused, 2 for
     a usage error."""
     import audit_run
@@ -112,7 +112,12 @@ def log_entry(value):
     refused = design_evidence.held_back(design, kind)
     if refused:
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in refused])
-    raw = design.read_bytes().decode("utf-8")
+    directed = design_evidence.continuation(design)
+    if directed and kind in ("apply", "apply-authorized", "plan-approval"):
+        return design_dependencies.direct_apply([value[0], "resume"])
+    if directed and kind in ("entered", "plan-change", "frame-agreed", "drafting-finished", "another-round", "design-reassessment", "steer"):
+        return design_evidence.report("log-entry", [(design.stem, "the design is frozen")])
+    raw = directed["view"] if directed else design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     so_far = design_evidence.log_entries(text)
     active = any(k == design_evidence.HISTORY for k, _, _ in so_far)
@@ -133,7 +138,7 @@ def log_entry(value):
         else:
             return design_evidence.report("log-entry, not logged", [(design.stem, "start activity history first")])
     running, unrecorded = design_evidence.unrecorded_attempts(design.resolve()) if active else (False, [])
-    if running or unrecorded:
+    if not directed and (running or unrecorded):
         return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in unrecorded or [
             design_evidence.VALIDATION_RUNNING + ": log the entry once it ends"]])
     if kind in (*design_review_basis.READINGS, "review-started") and (design_evidence.ACTIVITY in held or "Value" in held or (kind in design_review_basis.READINGS and "Subject" in held)):
@@ -277,12 +282,13 @@ def log_entry(value):
                 bodies.extend(data.decode("utf8") for data in judgments.reports.values())
             fields.append(("Report Digests", design_issues.report_digests(bodies)))
         taken = design_evidence.report_counts(found)
-        if design_evidence.BASIS in dict(fields) and ("Review Basis: " + dict(fields)[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
+        supplied = dict(fields)
+        if design_evidence.BASIS in supplied and ("Review Basis: " + supplied[design_evidence.BASIS]) not in (design_evidence.section(accepted_text, "Script Output") or "").splitlines():
             return design_evidence.report("log-entry, not logged", [(design.stem, "self-review belongs to different work")])
         # the kind's fields in their declared order, each count the report's; a field the kind does not give kept, so it
         # is refused as one out of its type
-        fields = [(k, str(taken[k])) if counts.get(k) else (k, dict(fields)[k]) for k in kinds[kind]
-                  if counts.get(k) or k in dict(fields)] + [(k, v) for k, v in fields if k not in kinds[kind]]
+        fields = [(k, str(taken[k])) if counts.get(k) else (k, supplied[k]) for k in kinds[kind]
+                  if counts.get(k) or k in supplied] + [(k, v) for k, v in fields if k not in kinds[kind]]
     if active and kind in ("frame-change", "steer", "frame-invalidated"):
         if not any(k == "inventory-started" for k, _, _ in so_far):
             text, _ = design_with_entry.with_entry(text, "inventory-started", design_questions.activity_fields(so_far[-1][2]["Entry"]))
@@ -322,12 +328,34 @@ def log_entry(value):
     # the version after this entry raises it, written to the header, and stamped on the entry, a check's at the
     # version its report read
     new, block = design_with_entry.with_entry(text, kind, fields, read_version)
+    approval_record = None
     if kind in design_dependencies.STATUS_ENTERED and dict(design_evidence.read_design(design)[1]).get("Status") not in design_evidence.FINISHED:
-        new = design_dependencies.with_status(new, design_dependencies.STATUS_ENTERED[kind])
+        status = design_dependencies.STATUS_ENTERED[kind]
+        if active and kind == "plan-approval" and design_evidence.step_places(text):
+            header = design_evidence.opening_fields(design_evidence.header_text(text))
+            try:
+                inputs = design_archive.approval_inputs(design.resolve(), text)
+                approval_record = {"inputs": inputs, "entry": design_evidence.log_entries(new)[-1][2]}
+                if design_evidence.validation(text, header)[0] != "validated":
+                    status = "in-progress"
+                else:
+                    proof = design_archive.validation_support(design.resolve(), text, design_evidence.design_folder(design.resolve()), current=True)
+                    if not proof or "inputs" not in proof:
+                        status = "in-progress"
+            except (OSError, ValueError, TypeError, KeyError) as error:
+                return design_evidence.report("log-entry", [(design.stem, str(error))])
+        if kind == "plan-approval" and any(r == design_evidence.UNFINISHED_NAME for _, r in design_evidence.own_names(design) or []):
+            status = "in-progress"
+        new = design_dependencies.with_status(new, status)
+    if directed and kind in ("committed", "applied-without-commit", "abandoned"):
+        new = design_dependencies.with_status(new, "abandoned" if kind == "abandoned" else "complete")
     if active or kind == design_evidence.HISTORY:
         errors = design_launches.activity_problems(design.resolve(), new, appending=kind)
         if errors:
             return design_evidence.report("log-entry, not logged", [(design.stem, p) for p in errors])
+    if kind == "apply" and not directed and design_evidence.step_places(text):
+        if design_evidence.validation(text, design_evidence.opening_fields(design_evidence.header_text(text)))[0] != "validated":
+            return design_evidence.report("log-entry", [(design.stem, "ordinary application requires current validation")])
     if active and kind == "branch-created":
         branch, base = design_evidence.activity_data(dict(fields))["value"]
         head = subprocess.run(["git", "show-ref", "--verify", "--hash", "refs/heads/" + branch],
@@ -366,6 +394,9 @@ def log_entry(value):
         root, copy = design_evidence.repo_root(), design_evidence.design_folder(design) / design_evidence.APPLYING_COPY
         shutil.rmtree(copy, ignore_errors=True)
         audit_requests.keep_files(root, copy, design_evidence.evidence_revision(root))
+    if approval_record is not None:
+        path = design_evidence.validation_folder(design.resolve()) / (approval_record["entry"]["Entry"] + ".json")
+        design_evidence.save_attempt(path, approval_record)
     design_with_entry.write_design(design, raw, new)
     print("== log-entry\n" + block + "\n")
     return 0

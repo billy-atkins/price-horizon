@@ -221,7 +221,7 @@ def trace_problems(rep, ctx):
         done = {path_name(p.get("Path", "")) for t in traced for p in t.get("Paths") or [] if isinstance(p, dict)}
         # a row named by all its cells names its condition cells first
         out += [(rule("Traces"), "the Trace of the %s at %s leaves out a path: %s" % (name, design_evidence.cite(mechanisms[-1]), p))
-                for p in paths if not any(d == path_name(p) or d.startswith(path_name(p) + ", ") for d in done)]
+                for p in paths if not any(d == path_name(p) or name == "Decision Table" and d.startswith(path_name(p) + ", ") for d in done)]
     return out
 
 

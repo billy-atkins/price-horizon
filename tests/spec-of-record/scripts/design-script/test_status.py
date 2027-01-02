@@ -46,15 +46,23 @@ def test_named_design_whose_status_is_no_state_blocks_the_design_naming_it(fixtu
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.reports
-@pytest.mark.parametrize("action", [
-    pytest.param(dd.free_design, marks=pytest.mark.action("--free-design")),
-    pytest.param(dd.stamp_validation, marks=pytest.mark.action("--stamp-validation")),
-])
+@pytest.mark.action("--free-design")
 @pytest.mark.parametrize("key, shown", OWN)
-def test_design_whose_status_is_no_state_is_written_by_no_action(fixtures, work, monkeypatch, capsys, action, key, shown):
+def test_free_design_design_whose_status_is_no_state_is_written_by_no_action(fixtures, work, monkeypatch, capsys, key, shown):
     root = workstack(work, fixtures, {key: DESIGN})
     before = held(root)
-    assert acted(monkeypatch, root, action, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.free_design, DESIGN) == 1
+    assert "its Status is %s, which is no state of a design" % shown in capsys.readouterr().out and held(root) == before
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+@pytest.mark.reports
+@pytest.mark.action("--stamp-validation")
+@pytest.mark.parametrize("key, shown", OWN)
+def test_stamp_validation_design_whose_status_is_no_state_is_written_by_no_action(fixtures, work, monkeypatch, capsys, key, shown):
+    root = workstack(work, fixtures, {key: DESIGN})
+    before = held(root)
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 1
     assert "its Status is %s, which is no state of a design" % shown in capsys.readouterr().out and held(root) == before
 
 

@@ -1,6 +1,6 @@
 ## Applying and Committing
 
-A design's apply begins only as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) lets the design move into applying. The user's approval of the plan authorizes the builder to write within the steps' bound. No edit within it asks its own approval.
+A design's apply begins only as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) lets the design move into applying. Permission to apply that revision under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval) authorizes the builder to write within the steps' bound. No edit within it asks its own approval.
 
 The steps' bound takes in:
 - **Each standing file holding a place a step's What names.** The builder may edit the whole file.

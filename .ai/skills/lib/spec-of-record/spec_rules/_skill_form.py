@@ -13,12 +13,7 @@ import reading
 
 # @canon-spec specs/methodology/rule-checks/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def form_template_findings(scope):
-    """Each form template, the core canon's and the skills', a file whose name ends
-    `-form-template`, cites in its first placeholder a section holding a table of its form's parts; each heading it lays
-    out, outside a fence, is a part's heading that table gives, in the table's order, one of a level the table gives
-    none of being named in the section's words; where the table gives fields, each field under the title is one of them,
-    in that order; and each field it lays out with a placeholder citing a record type's section is a field that type
-    declares, in the type's order, a record's first field opening the next record."""
+    """Return discrepancies between form templates and their declarations."""
     def level(part):
         return len(part) - len(part.lstrip("#"))
 
@@ -82,8 +77,7 @@ def form_template_findings(scope):
 
 # @canon-spec specs/methodology/rule-checks/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
-    """Each Script Check record standing in the specs, a record in a fenced block aside, cited by a canon-spec
-    annotation in the scripts of a skill its Carried Out By names, or in the code the skills share."""
+    """Return script checks without a matching implementation annotation."""
     root = scope.root
     cited = {}
     for name, _, _, line in checks_coverage.canon_spec_annotations(root):

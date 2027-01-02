@@ -240,17 +240,26 @@ def test_report_laid_out_otherwise_is_reported(fixtures, work, monkeypatch, caps
 
 
 @pytest.mark.reports
-@pytest.mark.parametrize("action", [
-    pytest.param(dd.check_handed_back, marks=pytest.mark.action("--check-handed-back")),
-    pytest.param(dd.take_up_report, marks=pytest.mark.action("--take-up-report")),
-])
+@pytest.mark.action("--check-handed-back")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
-def test_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys, action):
+def test_check_handed_back_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys):
     at = REPORTS + "/self-review/1.md"
     root = handed_back(work, fixtures, "ferry-self-review-report", at)
     before = held(root)
-    assert acted(monkeypatch, root, action, at) == 2
+    assert acted(monkeypatch, root, dd.check_handed_back, at) == 2
+    assert "takes a review's or a handed-off judgment's report at its path" in capsys.readouterr().err and held(root) == before
+
+
+@pytest.mark.reports
+@pytest.mark.action("--take-up-report")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
+def test_take_up_report_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys):
+    at = REPORTS + "/self-review/1.md"
+    root = handed_back(work, fixtures, "ferry-self-review-report", at)
+    before = held(root)
+    assert acted(monkeypatch, root, dd.take_up_report, at) == 2
     assert "takes a review's or a handed-off judgment's report at its path" in capsys.readouterr().err and held(root) == before
 
 

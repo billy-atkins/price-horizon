@@ -10,7 +10,7 @@
 
 ### Which Reports Bind
 
-Only a design's own reports can bind that design. Neither a commit nor a steer releases it from a binding report. The following questions determine which reports bind the design:
+Only a design's own reports can bind that design. Neither a commit nor a steer releases it from a binding report. A frozen document and its continuation identify one history. Retain the original eligibility of each report. A late return belongs to the reading it actually performed. Use these questions to determine which reports bind:
 - **Of the current major version?** Whether the report is of the design's current major version.
 - **Cut short?** Whether the report's check was cut short. The report's Ending says so, as [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement) has it stated. A report owing no statement, or written before the statement was owed, was cut short where the Cuts Short of a `reassessment` or `steer` entry names its entry ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)).
 - **Over an apply?** Whether the report lies over an apply.
@@ -28,7 +28,7 @@ Only a design's own reports can bind that design. Neither a commit nor a steer r
 | true | false | true | false | true | |
 | true | false | false | - | true | |
 
-**A report that does not bind.** It stays in the design's folder while the design is worked, and is read as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading the Earlier Reports § How an Earlier Report Is Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-earlier-report-is-read) has it read. Archiving the design deletes its folder ([`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what)). The design's log still names its reports and its diagnoses as history, which nothing reads.
+**A report that does not bind.** It stays in the design's folder while the design is worked, and is read as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading the Earlier Reports § How an Earlier Report Is Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-earlier-report-is-read) has it read.
 
 ### A Phase's Record
 

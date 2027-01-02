@@ -246,9 +246,11 @@
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-validation`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-validation`
 
   - **Name:** goals-searched-over-the-sweeps-bound \
     **Tests:** among the research binding a design, each goal the design holds is searched over the sweep's bound by terms, and asked over it by meaning, by the Searches [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Which Searches Count Toward a Goal`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#which-searches-count-toward-a-goal) counts toward the goal \

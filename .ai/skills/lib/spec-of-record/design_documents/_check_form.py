@@ -51,7 +51,9 @@ def check_form(design):
     log = design_evidence.section(text, design_evidence.LOG)
     if log is not None:
         problems += design_entries.check_log(log, finished=values.get("Status") in design_evidence.FINISHED)
-    problems += design_entries.check_retired(design_evidence.section(text, design_evidence.RETIRED)) if design_evidence.section(text, design_evidence.RETIRED) is not None else []
+    retired = design_evidence.section(text, design_evidence.RETIRED)
+    if retired is not None:
+        problems += design_entries.check_retired(retired)
     want = design_entries.sections_owed(sections, values)
     if sections != want:
         problems.append(constructs.block_refusal("the design", sections, [s for s in design_evidence.SECTIONS if s != design_evidence.IMPACT or values.get(design_evidence.DESIGN_SCOPE) == spec_text.CANON_SPECS],

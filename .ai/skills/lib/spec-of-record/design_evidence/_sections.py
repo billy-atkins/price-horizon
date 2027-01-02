@@ -179,7 +179,7 @@ def observation_problems(design, text):
         if source in logged:
             continue
         place = design_report_fields.place_of(values["Source"])
-        if place and place[0] == design_report_fields.rel_to(design, root) and place[1] == design_vocabulary.LOG and (place[2] or "")[len("Entry: "):] in logged:
+        if place and place[0] == design_report_fields.rel_to(design, root) and place[1] == design_vocabulary.LOG and (place[2] or "").startswith("Entry: ") and place[2][len("Entry: "):] in logged:
             continue
         finding = (place[2] or "")[len("Finding: "):] if place and (place[2] or "").startswith("Finding: ") else ""
         path = root / place[0] if place else None

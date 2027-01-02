@@ -6,6 +6,7 @@ import constructs
 from . import _report_research as design_report_research
 from . import _with_entry as design_with_entry
 import follow_ups
+import json
 from pathlib import Path
 import record_types
 import spec_text
@@ -138,11 +139,22 @@ def reached_the_commit(entries, design=None):
     """Infer an unrecorded move to awaiting the commit from an apply and its settlements."""
     approved = bypassed = triaged = False
     required = set()
-    if design is not None and Path(design).is_file():
-        required = audit_requests.audit_types(design_evidence.repo_root(), spec_text.read(design))
+    # An earlier apply can only owe work visible in its own readings. A later
+    # edit to the tree cannot add a required audit to the earlier decision.
+    design_text = design_evidence.read_design(design)[3] if design and Path(design).is_file() else None
     held, last = set(), {}
     for kind, number, fields in entries:
         key, data = fields.get("Entry", f"{kind}-{number}"), design_evidence.activity_data(fields)
+        if kind == "self-review" and design_text:
+            assignment = design_evidence.report_file(design, kind, number).with_suffix(".assignment.json")
+            if assignment.is_file():
+                try:
+                    paths = json.loads(spec_text.read(assignment))["scope"]
+                    if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+                        return False
+                except (KeyError, TypeError, OSError, ValueError):
+                    return False
+                required.update(audit_requests.audit_types(design_evidence.repo_root(), design_text, paths))
         if kind == "steer":
             return False
         if kind in (*design_evidence.AUDITS, design_evidence.REVIEWS[1], "self-review"):
@@ -162,11 +174,10 @@ def reached_the_commit(entries, design=None):
             last[fields.get("Audit")] = kind
             bypassed = kind == design_evidence.BYPASS
             triaged = kind in design_evidence.AUDITS and fields.get("Led To") == "proving the fixes"
-        elif (kind == "self-review" and triaged and not held and fields.get("Implementation Flaws", "0") == "0"
-              and not str(data.get("value", "")).startswith("failed:")):
-            if required <= last.keys() and all(k == design_evidence.BYPASS or k in design_evidence.AUDITS for k in last.values()):
-                return True
-        if approved and bypassed and not held and required <= last.keys() and all(k == design_evidence.BYPASS or k in design_evidence.AUDITS for k in last.values()):
+        proof = (kind == "self-review" and triaged and fields.get("Implementation Flaws", "0") == "0"
+                 and not str(data.get("value", "")).startswith("failed:"))
+        if ((proof or approved and bypassed) and not held and required <= last.keys()
+                and all(k == design_evidence.BYPASS or k in design_evidence.AUDITS for k in last.values())):
             return True
     return False
 

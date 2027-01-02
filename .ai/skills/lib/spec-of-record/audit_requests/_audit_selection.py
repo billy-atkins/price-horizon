@@ -39,8 +39,9 @@ def spec_selection(root, design, text, previous, fields):
         reference = previous.first
         chosen = previous.selection
         item = chosen[position]
+        repeated = audit_selection.Selection(root, kind, [], True, False).record()["include"] if include == ["all"] else sorted(include or [])
         if (kind != item["reading"]["kind"] or item["scope"] != scope or item["revision"] != revision
-                or include and sorted(include) != item["reading"]["include"] or prior and prior != item["verify"]):
+                or include and repeated != item["reading"]["include"] or prior and prior != item["verify"]):
             raise ValueError("saved audit selection or inputs differ, settle a replacement with the user")
         if item["reading"]["catalog"] != audit_selection.Selection(root).catalog:
             raise ValueError("the saved reading catalog has changed")
@@ -127,7 +128,7 @@ def requested_boundary(root, path, fresh):
     owner = design_audit_owner.audit_owner(root, path)
     if owner is None:
         return 0
-    attempts = audit_history(design_evidence.log_entries(spec_text.read(owner)))[0]
+    attempts = audit_history(design_evidence.log_entries(design_evidence.read_design(owner)[3]))[0]
     attempt = next(a for a in attempts.values() if isinstance(a, design_evidence.Attempt) and a.path == design_evidence.rel_to(path, root))
     if attempt.fresh != fresh:
         raise ValueError("requested retry does not match the fresh start choice")
@@ -268,8 +269,11 @@ def audit_history(entries, *, finished=False, dispatch=None):
             run = attempts.get(request)
             if not isinstance(run, design_evidence.Attempt) or not run.path or latest.get(run.audit) is not run:
                 raise ValueError(f"{entry} names no current Request in this apply: {request}")
+            count = fields.get("Unanswered")
+            if count is not None and not (count.isascii() and count.isdigit()):
+                raise ValueError(f"{entry} gives an invalid Unanswered count")
             run.answer(kind, number, audit, path, fields.get("Audit Choice"),
-                       int(fields.get("Unanswered") or 0) if str(fields.get("Unanswered") or "0").isdigit() else 0)
+                       None if count is None else int(count))
             continue
         if kind == design_evidence.REQUEST:
             run = admit_request(entry, fields, current, applying, closed, occupied, dispatch if dispatch and fields is entries[-1][2] else None)

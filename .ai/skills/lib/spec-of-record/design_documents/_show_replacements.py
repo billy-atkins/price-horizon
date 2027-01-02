@@ -70,9 +70,9 @@ def check_handed_back(value):
                          "folder, .ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md: %s\n" % value)
         return 2
     design, kind, n = found
-    design_text = spec_text.read(design).replace("\r\n", "\n")
+    design_text = design_evidence.read_design(design)[3]
     rep = design_evidence.read_report(spec_text.read(Path(value)))
-    issues = handed_back_problems(root, design, kind, n, value)
+    issues = handed_back_problems(root, design, kind, n, value, design_text, rep)
     if not issues and (rep["records"]["Read Assessments"] or rep["records"][design_evidence.COMPARISONS]):
         show_replacements(design, design_text, rep, design_evidence.rel_to(value, root))
     if kind == design_evidence.JUDGMENT:
@@ -135,13 +135,11 @@ def show_replacements(design, text, candidate, path):
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
-def handed_back_problems(root, design, kind, n, value):
+def handed_back_problems(root, design, kind, n, value, design_text, rep):
     """-> [(rule, message)]: a review's or a handed-off judgment's report as its cold agent hands it back or the
     builder takes it up, its parts held to their form, its Searches run, and no part held that the builder or the
     design script writes. The two readings of a cold agent's parts read alike, and no check after the take-up makes
     this one again."""
-    design_text = spec_text.read(design).replace("\r\n", "\n")
-    rep = design_evidence.read_report(spec_text.read(Path(value)))
     ctx = design_settlement.report_context(root, design, design_text, kind, n, design_evidence.log_entries(design_text), reviewer=True)
     problems = design_evidence.form_problems(rep, ctx, design_evidence.report_types(), design_evidence.report_parts())
     if rep["in_form"]:

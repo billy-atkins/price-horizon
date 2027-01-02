@@ -101,12 +101,13 @@ def original_agreement_matches(original, prior):
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
-def inventory_queue(entries, changes):
+def inventory_queue(entries, changes, direction=None):
     # On first write append inventory-started before the candidate, independently of history-started.
     active = False
     previous = "none"
     pending = []
-    for entry in entries:
+    carried = []
+    for index, entry in enumerate(entries):
         kind, _, fields = entry
         if kind == "inventory-started":
             if active or design_evidence.activity_data(fields)["subject"] != previous:
@@ -120,6 +121,11 @@ def inventory_queue(entries, changes):
         elif kind in ("steer", "frame-invalidated"):
             frame_links(pending, entry, changes, replay=True)
             pending.clear()
+        elif direction and fields["Entry"] == direction:
+            carried, pending = pending, []
+        elif (pending and kind == "plan-approval" and direction and index + 1 < len(entries)
+              and entries[index + 1][2]["Entry"] == direction):
+            continue
         elif pending and (kind in ("review-started", "frame-agreed", "plan-approval", "apply",
                                     "drafting-finished", "autopilot-enabled", "apply-authorized")
                           or (kind == "step-back-choice" and
@@ -127,7 +133,7 @@ def inventory_queue(entries, changes):
                                design_issues.is_apply_choice(design_evidence.activity_data(fields).get("value"))))):
             raise ValueError("unresolved frame change before " + kind)
         previous = fields["Entry"]
-    return pending
+    return carried + pending
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -182,6 +188,7 @@ def offer_allowed(milestones, at_step_back, reviewed_current_steps):
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 # @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 def applied_answers(design_path, sources, checks):
     index = design_issues.issue_index(design_path, sources)

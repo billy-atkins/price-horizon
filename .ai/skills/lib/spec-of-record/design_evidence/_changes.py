@@ -92,7 +92,9 @@ def step_places(design_text):
 def holds_fixture_file(places):
     """Whether the paths a design's steps' What names hold a fixture file: one it names, or the fixtures' folder or a
     folder holding it."""
-    return any(spec_text.durable_kind(p.rstrip("/")) == spec_text.FIXTURE or spec_text.FIXTURES.startswith(p.rstrip("/") + "/") for p in places)
+    return any(p in (".", "./") or p.rstrip("/") == spec_text.FIXTURES.rstrip("/")
+               or spec_text.durable_kind(p.rstrip("/")) == spec_text.FIXTURE
+               or spec_text.FIXTURES.startswith(p.rstrip("/") + "/") for p in places)
 
 
 def git_changes(root=None):

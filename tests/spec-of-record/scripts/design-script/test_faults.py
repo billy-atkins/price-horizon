@@ -17,12 +17,21 @@ GUIDE = {"island-guide": "docs/guide.md"}
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-holding-the-old-depends-on-field")
-def test_old_depends_on_field_is_read_under_its_own_name_and_reported(fixtures, work, monkeypatch, capsys):
+def test_old_depends_on_field_is_reported(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-holding-the-old-depends-on-field": DESIGN})
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    assert "its header gives Depends On, a field its form does not take" in capsys.readouterr().out
+
+
+# the old Depends On field once read silently as a design's Depends On Designs
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-holding-the-old-depends-on-field")
+def test_old_depends_on_field_keeps_its_own_name(fixtures, work):
     root = project(work, fixtures, {**GUIDE, "ferry-design-holding-the-old-depends-on-field": DESIGN})
     fields = dict(dd.read_design(root / DESIGN)[1])
     assert fields.get("Depends On") == "quay-rebuilt" and dd.DEPENDS_ON not in fields
-    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
-    assert "its header gives Depends On, a field its form does not take" in capsys.readouterr().out
 
 
 # a name of a design standing in no plans folder once given a second meaning, a problem of the workstack

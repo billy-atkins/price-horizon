@@ -105,10 +105,11 @@ def content_hash(text, leave_out=design_vocabulary.UNSTAMPED, leave_out_sections
     kept = stamped_entry_lines(raw) if design_vocabulary.LOG in leave_out_sections else set()
     lines, dropping = [], False
     twos = {n: title for title, n in design_part_span.level_two("\n".join(raw))}
+    live = spec_text.strip_fences(text.replace("\r\n", "\n")).split("\n")
     for n, l in enumerate(raw):
         if n in twos:
             dropping = twos[n] in leave_out_sections
-        if (not dropping or n in kept) and not re.match(r"\*\*(?:%s):\*\*" % keys, l):
+        if (not dropping or n in kept) and not re.match(r"\*\*(?:%s):\*\*" % keys, live[n]):
             lines.append(l)
     digest = hashlib.sha256("\n".join(lines).encode("utf-8"))
     others = list(others)

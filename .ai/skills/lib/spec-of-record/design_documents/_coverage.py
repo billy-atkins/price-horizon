@@ -30,7 +30,7 @@ def admitted_research(design, text, plan):
     root = design_evidence.repo_root()
     seen = set()
     sources, eligible, judged_names = design_current_support.earlier_research(design, text, plan, entries, root)
-    frozen = dict(design_evidence.read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    frozen = design_evidence.captured_research(text)
     kept = [] if frozen else design_evidence.kept_changes(root, text)
     keys = set()
     renewed = {}
@@ -73,14 +73,15 @@ def admitted_research(design, text, plan):
                                   if s.get("Search") == row.get("Rerun Search")), None) if rerun else None
                     parameters = ("Kind", "Query", "Exact")
                     old_target, old_commit, old_paths = design_evidence.search_target(asked)
-                    expected_targets = design_evidence.rerun_targets(old_target, kept, frozen, design_evidence.search_target(found)[0] if found else None)
+                    target = design_evidence.search_target(found) if found else (None, None, None)
+                    expected_targets = design_evidence.rerun_targets(old_target, kept, frozen, target[0])
                     # Ranking Part records returned positions. A changed result count is expected on new ground.
                     old_part = design_evidence.unquoted(asked.get("Ranking Part", "none"))
                     new_part = design_evidence.unquoted(found.get("Ranking Part", "none")) if found else "none"
                     if (not found or current not in design_evidence.names_of_text(found.get("Goals")) or
                             design_evidence.entry_version(entries[rerun[0]])[0] != major or
                             any(found.get(field) != asked.get(field) for field in parameters) or
-                            design_evidence.search_target(found)[0] not in expected_targets or design_evidence.search_target(found)[1:] != (old_commit, old_paths) or
+                            target[0] not in expected_targets or target[1:] != (old_commit, old_paths) or
                             ("none" not in (old_part, new_part) and old_part.split()[:1] != new_part.split()[:1]) or
                             design_cold_parts_problems.cold_parts_problems(rerun[2], design_evidence.JUDGMENT) or
                             design_stamp_problems.stamp_problems(root, text, design_evidence.JUDGMENT, entries[:rerun[0]], rerun[1])):
@@ -147,7 +148,7 @@ def admitted_research(design, text, plan):
                 for path, search in searches for original_search in rep["records"]["Searches"]
                 if search.get("Search") == original_search.get("Search"))
             if (not re.fullmatch(r"[0-9a-f]{64}", digest) or not (original_digest == digest or legacy_ground)
-                    or not frozen and design_evidence.evidence_fingerprint(root, area, kept) != digest):
+                    or not original_digest and not frozen and design_evidence.evidence_fingerprint(root, area, kept) != digest):
                 problems.append("the evidence has changed or cannot be verified for %s at %s" % (current, design_evidence.cite(area)))
                 continue
             seen.add(key)
@@ -165,7 +166,7 @@ def draft_admissions(value):
     if not mapping or any(len(m) != 2 or not all(m) for m in mapping):
         sys.stderr.write("--draft-admissions takes a design and at least one OLD=NEW pair of goal names\n")
         return 2
-    raw = design.read_text(encoding="utf-8")
+    raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     plan, entries, root = design_evidence.read_plan(text), design_evidence.log_entries(text), design_evidence.repo_root()
     major = design_evidence.current_major(entries)

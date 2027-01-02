@@ -14,12 +14,14 @@ def stamp_validation(value):
     design = design_evidence.design_file(value)
     if design is None:
         return 2
+    if design_evidence.directed_at(design):
+        return design_evidence.report("stamp-validation", [(design.stem, "the plan is frozen")])
     # a design in no plans folder is written by no action
     if design_evidence.own_names(design) is None:
         return design_evidence.report("stamp-validation, not stamped", [(design.stem, design_evidence.NO_PLANS_FOLDER)])
     name, fields, _, text = design_evidence.read_design(design)
-    if design_evidence.status_unread(dict(fields).get("Status", "")):
-        return design_evidence.report("stamp-validation, not stamped", [(design.stem, design_evidence.status_unread(dict(fields).get("Status", "")))])
+    if fault := design_evidence.status_unread(dict(fields).get("Status", "")):
+        return design_evidence.report("stamp-validation, not stamped", [(design.stem, fault)])
     if any(k == design_evidence.HISTORY for k, _, _ in design_evidence.log_entries(text)):
         return design_validation.run_validation(design.resolve(), "approval")
     if design_evidence.validation(text, fields)[0] == "validated" and design_evidence.carried_forward(design_evidence.frame_parts(text)) is None:

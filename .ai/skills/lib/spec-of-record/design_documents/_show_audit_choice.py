@@ -23,15 +23,17 @@ def show_audit_choice(value, settled=()):
         sys.stderr.write("--show-audit-choice takes sub-scopes an audit run of the specs is given, %s: %s\n"
                          % (", ".join(spec_text.run_sub_scopes()), ", ".join(unknown)))
         return 2
-    text = spec_text.read(design).replace("\r\n", "\n")
+    text = design_evidence.read_design(design)[3]
     changed, required, default = design_evidence.audit_choice(design_evidence.repo_root(), text)
     if settled:
         missing = design_evidence.left_out(required, settled)
         return design_evidence.report("show-audit-choice " + design.stem,
                       [(design.stem, "the settled sub-scopes leave out %s, which the design's audit requires" % s) for s in missing])
     print("== show-audit-choice " + design.stem)
-    for audit in ("specs",) + (("code",) if spec_text.CODE in design_evidence.design_sub_scopes(design_evidence.repo_root(), text) else ()):
-        root, kind = design_evidence.repo_root(), design_evidence.AUDIT_KINDS[audit]
+    root = design_evidence.repo_root()
+    code = spec_text.CODE in design_evidence.design_sub_scopes(root, text)
+    for audit in ("specs",) + (("code",) if code else ()):
+        kind = design_evidence.AUDIT_KINDS[audit]
         base, source = audit_requests.targeted_base(root, design, text, kind)
         print("Targeted %s audit (Recommended): the change since %s, %s" % (audit, base or "none", source))
         full = [design_evidence.rel_to(path, root) for _, path, _, _ in audit_requests.settled_runs(root, design, text, kind, False) if path] if audit == "code" else []
@@ -39,7 +41,7 @@ def show_audit_choice(value, settled=()):
             print("  the full code audit standing, given as --full-run: " + full[-1])
     print("Standard reads the current specifications. Deep adds: " + ", ".join(audit_run.Selection(root).options))
     print("Choose either alone or alongside Targeted. Current files cannot establish comparisons with replaced text.")
-    if spec_text.CODE in design_evidence.design_sub_scopes(root, text):
+    if code:
         print("A full code audit is also available.")
     print("Sub-scopes for every specifications audit:")
     print("Changed:")

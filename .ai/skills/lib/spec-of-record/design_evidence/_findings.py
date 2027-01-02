@@ -299,6 +299,14 @@ def place_order_problems(value, settles, where, rule, known_findings=None):
                     for k in design_research_view.names_of_text(r["Settles"]) if k not in settles and (known_findings is None or k in known_findings)]
         else:
             followed = by_place.get(design_report_fields.place_of(r["Follows"]))
+            seen = {id(r)}
+            ancestor = followed
+            while ancestor and "Follows" in ancestor and id(ancestor) not in seen:
+                seen.add(id(ancestor))
+                ancestor = by_place.get(design_report_fields.place_of(ancestor["Follows"]))
+            if ancestor and id(ancestor) in seen and followed is not r:
+                out.append((rule, "%s has circular lineage" % at))
+                continue
             if followed is None or followed is r:
                 out.append((rule, "%s follows %s, which is no other place of its own change" % (at, r["Follows"])))
                 continue

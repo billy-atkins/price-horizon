@@ -448,7 +448,7 @@ def appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output):
 
 
 # @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
-@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -458,10 +458,22 @@ def appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output):
 def test_trace_selection_made_with_no_baseline_is_recorded_as_partial(fixtures, work, monkeypatch, capsys):
     root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, "exit 0\n")
     assert '"complete": false' in stamped
+
+
+# @canon-spec specs/methodology/rule-checks/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
+def test_rechecking_a_partial_trace_selection(fixtures, work, monkeypatch, capsys):
+    root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, "exit 0\n")
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
 
 
-@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -472,6 +484,18 @@ def test_command_output_holding_a_line_like_a_field_is_kept_verbatim(fixtures, w
     output = fixtures["historical-field-in-command-output"]
     root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output)
     assert output in stamped
+
+
+@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table", "historical-field-in-command-output")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
+def test_rechecking_output_with_a_field_line(fixtures, work, monkeypatch, capsys):
+    output = fixtures["historical-field-in-command-output"]
+    root, stamped = appended_with_no_baseline(work, fixtures, monkeypatch, capsys, output)
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
 
 

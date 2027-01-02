@@ -30,6 +30,14 @@ class Launches:
         key, data = fields.get("Entry"), design_evidence.activity_data(fields)
         subject, value = data.get("subject"), data.get("value")
         problems = []
+        if (kind == "apply-authorized" and self.design and key
+                and key == design_evidence.directed_at(self.design)):
+            # Only the user's recorded interruption closes plan decisions. Keep the
+            # original events and all post-apply obligations for the independent review.
+            self.lapses = {s for s in self.lapses if not s.startswith("adversarial-review-")}
+            self.acknowledged = {k: s for k, s in self.acknowledged.items()
+                                 if not s.startswith("adversarial-review-")}
+            self.repeat.discard("adversarial-review")
         if kind == "review-started" and isinstance(subject, str):
             if (subject in self.open or any(f.get("Entry") == subject for _, _, f in prior)
                     or not re.fullmatch(r"(adversarial|post-apply)-review-[1-9]\d*", subject)):

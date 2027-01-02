@@ -132,6 +132,7 @@ ASSESSED = ("Justifying Goals", "Justifying Rules", "Assessment", "Order", "Plac
 # @canon-spec specs/methodology/working-files/checks-report/finding.md § Verdicts
 # each count of a check's entry, by the last word in its report it counts
 COUNTED = {"Design Flaws": "design flaw", "Implementation Flaws": "implementation flaw", "Nits": "nit", "Dropped": "dropped"}
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settlement", "Settling Reads"),
              ("Reviewer Readings", "Collecting Reads"),
              ("Reviewer Readings", "Earlier Reports"), ("Reviewer Readings", "Weighing Reads"), ("Searches", "Places"),
@@ -152,9 +153,11 @@ DIAGNOSIS_ANSWERED = "diagnosis answered"
 PURPOSE_RE_EVALUATION = "purpose re-evaluation"
 
 # the check no self-review now requires, read for the mechanisms it identifies in a report that holds one
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 CONSTRUCT_CHOICE = "construct choice"
 
 # the field naming the construct such a check gives the sections it names
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 CONSTRUCT = "Construct"
 
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks

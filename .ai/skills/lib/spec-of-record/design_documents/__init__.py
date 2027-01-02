@@ -1,6 +1,6 @@
 """Public operations for design documents."""
 
-from ._research_inputs import (refers, annotated_places, CODE_ANNOTATION, FENCED, referring_places,
+from ._research_inputs import (refers, annotated_places, CODE_ANNOTATION, referring_places,
                                BUILDERS_CHOICE)
 from ._comparisons import files_changed_since
 from ._validation import tell_the_builder

@@ -133,6 +133,11 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
         ran_tests = list(at_once.map(run_file, enumerate(test_files)))
     gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the tests"})
     current = audit_requests.case_inputs(root, sets, rows or []) if due else inputs
+    stale = {r["test"] for group in selected.values() for r in group
+             if inputs.get(r["test"]) != current.get(r["test"])}
+    for node in sorted(stale):
+        state[node] = {"status": "pending", "inputs": inputs[node][0], "reason": "inputs changed"}
+        problems.append((design_evidence.TEST_REPORT_RULE, "inputs changed while running " + node))
     for one, held in called:
         lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
         if not one["tests"]:
@@ -177,9 +182,7 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
             if not valid:
                 problems.append((design_evidence.TEST_REPORT_RULE, rel + ": ambiguous, incomplete or unexpected pytest results"))
             for identity, node in expected.items():
-                if inputs.get(node) != current.get(node):
-                    problems.append((design_evidence.TEST_REPORT_RULE, "inputs changed while running " + node))
-                elif valid:
+                if valid and node not in stale:
                     state[node].update(xml=key, revision=revision, status=actual[identity])
             for element in ([suite] if suite.tag == "testsuite" else list(suite)):
                 # Only the diagnostic aggregation is grouped by source file.
@@ -203,14 +206,14 @@ def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
                 lines.append("the run's report: %s/%s" % (design_evidence.rel_to(run, root), spec_text.TEST_REPORT))
         if selected:
             executed = sum(map(len, due.values()))
-            reused = sum(map(len, selected.values())) - executed
+            reused = sum(map(len, selected.values())) - executed - sum(r["test"] in stale for group in selected.values() for r in group if r not in due.get(r["file"], ()))
             lines.append("%s: %d executed, %d reused in %.2fs" % (
                 "full" if full else "targeted", executed, reused, time.monotonic() - started))
             for group in selected.values():
                 for row in group:
                     node = row["test"]
                     record = state[node]
-                    if row not in due.get(row["file"], ()):
+                    if node not in stale and row not in due.get(row["file"], ()):
                         lines.append("  reused %s from %s" % (node, record["xml"]))
                     else:
                         status = record["status"]

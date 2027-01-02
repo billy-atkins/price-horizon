@@ -93,6 +93,8 @@ def builder_check_problems(rep, ctx):
             entries = ctx["entries"]
             own = next((i for i, (_, _, f) in enumerate(entries) if f["Entry"] == ctx["entry"]), len(entries))
             start = next((i for i in reversed(range(own)) if entries[i][0] in ("applied-reading", "apply", "entered")), None)
+            if design_evidence.directed_at(ctx["design_path"]) and (start is None or entries[start][0] != "applied-reading"):
+                raise ValueError("directed work requires a current applied-reading")
             if start is not None and entries[start][0] == "applied-reading":
                 path = design_evidence.rel_to(ctx["design_path"], ctx["root"])
                 choice = design_evidence.activity_data(entries[start][2])["value"]

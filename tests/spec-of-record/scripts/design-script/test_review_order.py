@@ -694,6 +694,17 @@ def test_steps_read_in_full_support_approval(work, fixtures, monkeypatch):
     assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
     assert "- **Entry:** plan-approval-1" in (root / DESIGN).read_text(encoding="utf-8")
+    assert_approval_basis(root / DESIGN)
+
+
+def assert_approval_basis(path):
+    import design_evidence as ev
+    from design_documents import _archive
+    _, fields, _, text = ev.read_design(path)
+    assert dict(fields)["Status"] == "approved"
+    proof = _archive.validation_support(path, text, ev.design_folder(path), current=True)
+    assert proof["inputs"] == _archive.approved_decision(path, text)
+    assert proof["routes"] and proof["inputs"]["reports"]
 
 
 def withdrawn_under_review(work, fixtures, monkeypatch):
@@ -718,17 +729,25 @@ def test_withdrawal_preserves_a_returning_step_review(work, fixtures, monkeypatc
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.parametrize("action, value, said", [
-    pytest.param(dd.log_entry, [DESIGN, "frame-agreed"], "current proposal needs completed independent review", id="frame-agreed",
-                 marks=[pytest.mark.action("--log-entry", "--stamp-settled-report", "--check-design"),
-                        pytest.mark.reports("--log-entry", "activity-evidence-complete")]),
-    pytest.param(dd.stamp_validation, DESIGN, "approval needs completed independent review of the current steps", id="stamp-validation",
-                 marks=[pytest.mark.action("--stamp-validation", "--log-entry", "--stamp-settled-report", "--check-design"),
-                        pytest.mark.reports("--stamp-validation", "activity-evidence-complete")]),
-])
+@pytest.mark.action("--log-entry", "--stamp-settled-report", "--check-design")
+@pytest.mark.reports("--log-entry", "activity-evidence-complete")
 @reading_steps
 @pytest.mark.reads("design-script-handed-back.md", "goals-structure")
-def test_review_returned_to_a_withdrawn_frame_supports_no_agreement_and_no_approval(work, fixtures, monkeypatch, capsys, action, value, said):
+def test_log_entry_review_returned_to_a_withdrawn_frame_supports_no_agreement_and_no_approval(work, fixtures, monkeypatch, capsys):
+    action, value, said = dd.log_entry, [DESIGN, "frame-agreed"], "current proposal needs completed independent review"
+    root = withdrawn_under_review(work, fixtures, monkeypatch)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, action, value) == 1
+    assert said in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--stamp-validation", "--log-entry", "--stamp-settled-report", "--check-design")
+@pytest.mark.reports("--stamp-validation", "activity-evidence-complete")
+@reading_steps
+@pytest.mark.reads("design-script-handed-back.md", "goals-structure")
+def test_stamp_validation_review_returned_to_a_withdrawn_frame_supports_no_agreement_and_no_approval(work, fixtures, monkeypatch, capsys):
+    action, value, said = dd.stamp_validation, DESIGN, "approval needs completed independent review of the current steps"
     root = withdrawn_under_review(work, fixtures, monkeypatch)
     capsys.readouterr()
     assert acted(monkeypatch, root, action, value) == 1
@@ -1016,20 +1035,42 @@ def test_plan_launch_giving_its_own_reading_proof_is_refused(work, fixtures, mon
 
 
 # @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.parametrize("done, action, value, said", [
-    pytest.param([], dd.stamp_settled_report, SELF, "repeat design-refactor-refine on the current plan", id="before-its-self-reviews-stamp",
-                 marks=[pytest.mark.action("--stamp-settled-report", "--log-entry"),
-                        pytest.mark.reports("--stamp-settled-report", "activity-evidence-complete")]),
-    pytest.param([(dd.stamp_settled_report, SELF)], dd.log_entry, SELF_REVIEW, "repeat design-refactor-refine on the current plan", id="before-its-self-reviews-entry",
-                 marks=[pytest.mark.action("--log-entry", "--stamp-settled-report"),
-                        pytest.mark.reports("--log-entry", "activity-evidence-complete")]),
-    pytest.param([(dd.stamp_settled_report, SELF), (dd.log_entry, SELF_REVIEW)], dd.log_entry, LAUNCH, UNREADY, id="before-its-launch",
-                 marks=[pytest.mark.action("--log-entry", "--stamp-settled-report"),
-                        pytest.mark.reports("--log-entry", "activity-evidence-complete")]),
-])
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.reports("--stamp-settled-report", "activity-evidence-complete")
 @reading_plan
 @READS_EDIT
-def test_plan_changed_since_its_last_pass_is_refused_on_the_way_to_its_review(work, fixtures, monkeypatch, capsys, done, action, value, said):
+def test_stamp_plan_changed_since_its_last_pass_is_refused_on_the_way_to_its_review(work, fixtures, monkeypatch, capsys):
+    action, value, said = dd.stamp_settled_report, SELF, "repeat design-refactor-refine on the current plan"
+    root = plan_pass(work, fixtures, monkeypatch)
+    edited(fixtures, root / DESIGN)
+    before = (root / DESIGN).read_bytes()
+    assert acted(monkeypatch, root, action, value) == 1
+    assert said in capsys.readouterr().out and (root / DESIGN).read_bytes() == before
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--log-entry", "activity-evidence-complete")
+@reading_plan
+@READS_EDIT
+def test_entry_plan_changed_since_its_last_pass_is_refused_on_the_way_to_its_review(work, fixtures, monkeypatch, capsys):
+    done, action, value, said = [(dd.stamp_settled_report, SELF)], dd.log_entry, SELF_REVIEW, "repeat design-refactor-refine on the current plan"
+    root = plan_pass(work, fixtures, monkeypatch)
+    for step, given in done:
+        assert acted(monkeypatch, root, step, given) == 0
+    edited(fixtures, root / DESIGN)
+    before = (root / DESIGN).read_bytes()
+    assert acted(monkeypatch, root, action, value) == 1
+    assert said in capsys.readouterr().out and (root / DESIGN).read_bytes() == before
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--log-entry", "activity-evidence-complete")
+@reading_plan
+@READS_EDIT
+def test_launch_plan_changed_since_its_last_pass_is_refused_on_the_way_to_its_review(work, fixtures, monkeypatch, capsys):
+    done, action, value, said = [(dd.stamp_settled_report, SELF), (dd.log_entry, SELF_REVIEW)], dd.log_entry, LAUNCH, UNREADY
     root = plan_pass(work, fixtures, monkeypatch)
     for step, given in done:
         assert acted(monkeypatch, root, step, given) == 0
@@ -1217,3 +1258,482 @@ def test_same_version_bindings_cannot_authorize_a_rename(fixtures, work, monkeyp
     before = held(root)
     assert acted(monkeypatch, root, rename_part, (DESIGN, "guide-says-when-the-ferry-runs", "new-timetable")) == 1
     assert held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--log-entry", "--stamp-validation", "--check-design", "--stamp-settled-report")
+@pytest.mark.passes("--stamp-validation")
+@reading_steps
+def test_approval_before_first_round_can_capture_research(work, fixtures, monkeypatch):
+    root = before_launch(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
+    assert dict(dd.read_design(root / DESIGN)[1])["Status"] == "in-progress"
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    _, fields, _, text = dd.read_design(root / DESIGN)
+    assert dict(fields)["Status"] == "approved"
+    assert dd.validation(text, fields)[0] == "validated"
+    assert all(k != "apply-authorized" for k, _, _ in dd.log_entries(text))
+    assert_approval_basis(root / DESIGN)
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_explicit_application_freezes_and_resumes_once(work, fixtures, monkeypatch):
+    from design_documents import _dependencies
+    from design_evidence import _forms
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: ["docs/guide.md"])
+    request = [DESIGN, "apply the design"]
+    assert acted(monkeypatch, root, _dependencies.direct_apply, request) == 0
+    assert dict(dd.read_design(path)[1])["Status"] == "directed"
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: [])
+    for _ in range(2):
+        assert acted(monkeypatch, root, _dependencies.direct_apply, request) == 0
+    _, fields, _, text = dd.read_design(path)
+    assert dict(fields)["Status"] == "applying"
+    assert [k for k, _, _ in dd.log_entries(text)].count("apply") == 1
+    assert _forms.continuation(path)["actor"] == "user"
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--stamp-validation", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--stamp-validation")
+@reading_steps
+def test_direction_prevents_validation_while_waiting(work, fixtures, monkeypatch):
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: ["docs/guide.md"])
+    request = [DESIGN, "apply the design"]
+    assert acted(monkeypatch, root, _dependencies.direct_apply, request) == 0
+    assert dict(dd.read_design(path)[1])["Status"] == "directed"
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 1
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-self-review", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_directed_apply_still_requires_self_review(work, fixtures, monkeypatch, capsys):
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    assert acted(monkeypatch, root, dd.check_self_review, DESIGN) == 1
+    assert "no self-review entry after its last apply" in capsys.readouterr().out
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_directed_audit_owner_uses_the_continuation(work, fixtures, monkeypatch):
+    from design_documents import _dependencies, _with_entry
+    from design_evidence import _forms
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    text = dd.read_design(path)[3]
+    report = ".ai/tmp/audit-specs/run.md"
+    requested, _ = _with_entry.with_entry(text, _forms.REQUEST, [("Audit Report", report)])
+    _with_entry.write_design(path, text, requested)
+    assert dd.audit_owner(root, root / report) == path
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--free-design", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--free-design", "--direct-apply")
+@reading_steps
+@pytest.mark.reads("design-script-researched.md", "two-pending-designs")
+def test_directed_release_does_not_restart_framing(work, fixtures, monkeypatch):
+    from design_documents import _dependencies
+    from design_evidence import _forms
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("**Depends On Designs:** none", fixtures["two-pending-designs"].strip()), encoding="utf-8")
+    for name in ("one", "two"):
+        path.with_name(name + ".md").write_text(text, encoding="utf-8")
+    original = path.read_bytes()
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    for name, expected in (("one", "directed"), ("two", "applying")):
+        path.with_name(name + ".md").write_text(_dependencies.with_status(text, "complete"), encoding="utf-8")
+        assert acted(monkeypatch, root, dd.free_design, DESIGN) == 0
+        assert dict(dd.read_design(path)[1])["Status"] == expected
+    assert set(_forms.continuation(path)["released"]) == {"one", "two"}
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--free-design", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--free-design", "--direct-apply")
+@reading_steps
+def test_changed_retained_file_still_blocks_after_git_is_clean(work, fixtures, monkeypatch):
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    text = path.read_text(encoding="utf-8")
+    original = path.read_bytes()
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    other = path.with_name("late.md")
+    other.write_text(text, encoding="utf-8")
+    workfile = root / "guide.md"
+    workfile.write_text("applied", encoding="utf-8")
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: ["guide.md"])
+    assert acted(monkeypatch, root, dd.free_design, [DESIGN, "wait=late", "kept=guide.md"]) == 0
+    assert dict(dd.read_design(path)[1])["Status"] == "directed"
+    other.write_text(_dependencies.with_status(text, "complete"), encoding="utf-8")
+    monkeypatch.setattr(_dependencies.design_evidence, "logged_places", lambda text, kind: {"guide.md"})
+    workfile.write_text("unrelated change", encoding="utf-8")
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, dd.free_design, [DESIGN]) == 0
+    assert dict(dd.read_design(path)[1])["Status"] == "directed"
+    workfile.write_text("applied", encoding="utf-8")
+    assert acted(monkeypatch, root, dd.free_design, [DESIGN]) == 0
+    assert dict(dd.read_design(path)[1])["Status"] == "applying"
+    assert [k for k, _, _ in dd.log_entries(dd.read_design(path)[3])].count("apply") == 1
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_directed_release_rejects_stale_writes(work, fixtures, monkeypatch):
+    from design_documents import _dependencies, _with_entry
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    text = path.read_text(encoding="utf-8")
+    original = path.read_bytes()
+    monkeypatch.setattr(_dependencies.design_evidence, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    with pytest.raises(ValueError, match="stale write"):
+        _with_entry.write_design(path, original.decode(), text)
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--direct-apply", "activity-evidence-complete")
+@reading_steps
+def test_direction_rejects_a_changed_plan(work, fixtures, monkeypatch):
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    path.write_bytes(original + b" ")
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 1
+    assert path.read_bytes() == original + b" "
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_reading_rejects_a_changed_frozen_plan(work, fixtures, monkeypatch):
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    path.write_bytes(original + b" ")
+    with pytest.raises(ValueError, match="revision changed"):
+        dd.read_design(path)
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry")
+@reading_steps
+@pytest.mark.reads("design-script-researched.md", "two-pending-designs")
+def test_approval_while_blocked_does_not_promote(work, fixtures, monkeypatch):
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("**Depends On Designs:** none", fixtures["two-pending-designs"].strip()), encoding="utf-8")
+    for name in ("one", "two"):
+        path.with_name(name + ".md").write_text(text, encoding="utf-8")
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
+    _, fields, _, effective = dd.read_design(path)
+    assert dict(fields)["Status"] == "in-progress"
+    assert "plan-approval" in [kind for kind, _, _ in dd.log_entries(effective)]
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--log-entry", "--stamp-validation", "--check-design", "--stamp-settled-report")
+@pytest.mark.reports("--stamp-validation")
+@reading_steps
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-hour-alone")
+def test_approval_rejects_changed_inputs(work, fixtures, monkeypatch, capsys):
+    root = before_launch(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
+    guide = root / "docs/guide.md"
+    guide.write_text(fixtures["island-guide-with-hour-alone"], encoding="utf-8")
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 1
+    assert "approval inputs changed" in capsys.readouterr().out
+    assert dict(dd.read_design(root / DESIGN)[1])["Status"] == "in-progress"
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--free-design", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_direction_precedes_legacy_resolution(work, fixtures, monkeypatch):
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    prior = ev.records_read
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    with monkeypatch.context() as blocked:
+        blocked.setattr(ev, "records_read", lambda body, key="Records": [[]] if key == "Reliances" else prior(body, key))
+        blocked.setattr(ev, "values_of", lambda item: {})
+        assert acted(blocked, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+        assert dict(ev.read_design(path)[1])["Status"] == "directed"
+        assert ev.continuation(path)["blocks"]
+    assert acted(monkeypatch, root, dd.free_design, DESIGN) == 0
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_mirror_blocks_stale_plan_writes(work, fixtures, monkeypatch):
+    from design_documents import _with_entry
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    ev.history_path(path).unlink()
+    with pytest.raises(ValueError, match="stale write"):
+        _with_entry.write_design(path, original.decode(), "stale")
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_direction_ends_only_plan_decisions(work, fixtures, monkeypatch):
+    from design_documents import _review_launches
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    entries = ev.log_entries(ev.effective_text(path))
+    authority, = [entry for entry in entries if entry[0] == "apply-authorized"]
+    launches = _review_launches.Launches(design=path)
+    launches.acknowledged.update(plan="adversarial-review-1", result="post-apply-review-1")
+    launches.read([], authority)
+    assert launches.acknowledged == {"result": "post-apply-review-1"}
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_direction_during_receipt_publication(work, fixtures, monkeypatch):
+    import design_evidence as ev
+    from design_documents import _dependencies, _validation
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    folder = ev.validation_folder(path)
+    logged, = [p for p in folder.glob("*.recorded") if p.is_file()]
+    logged = logged.rename(logged.with_suffix(".pending"))
+    for key, outcome in (("first", "failed"), ("late", "passed"), ("unknown", None)):
+        ev.save_attempt(folder / (key + ".pending"), dict(purpose="approval", **({"outcome": outcome} if outcome else {})))
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    assert _validation.reconcile_attempt(path, logged)
+    assert not _validation.reconcile_attempt(path, folder / "late.pending")
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--show-validation", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--show-validation")
+@reading_steps
+def test_validation_display_distinguishes_late_receipts(work, fixtures, monkeypatch, capsys):
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    original = path.read_bytes()
+    folder = ev.validation_folder(path)
+    logged, = [p for p in folder.glob("*.recorded") if p.is_file()]
+    logged = logged.rename(logged.with_suffix(".pending"))
+    for key, outcome in (("first", "failed"), ("late", "passed"), ("unknown", None)):
+        ev.save_attempt(folder / (key + ".pending"), dict(purpose="approval", **({"outcome": outcome} if outcome else {})))
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.show_validation, DESIGN) == 0
+    shown = capsys.readouterr().out
+    assert "failed validation: first" in shown and "interrupted validation: unknown" in shown
+    assert "late success without validation credit: late" in shown and logged.stem not in shown
+    assert path.read_bytes() == original
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--direct-apply", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_concurrent_directions_in_both_skills(work, fixtures, monkeypatch):
+    import concurrent.futures
+    import design_evidence as ev
+    from design_documents import _dependencies
+    root = before_launch(work, fixtures, monkeypatch)
+    paths = [root / DESIGN, root / ".ai/plans/implement-specs/other.md"]
+    paths[1].parent.mkdir(parents=True, exist_ok=True)
+    paths[1].write_bytes(paths[0].read_bytes())
+    before = [p.read_bytes() for p in paths]
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    with concurrent.futures.ThreadPoolExecutor(2) as workers:
+        assert list(workers.map(_dependencies.direct_apply, [[str(p), "apply"] for p in paths])) == [0, 0]
+    assert sorted(dict(ev.read_design(p)[1])["Status"] for p in paths) == ["applying", "directed"]
+    assert [p.read_bytes() for p in paths] == before
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+def test_late_issue_requires_another_reading_before_acceptance():
+    from design_documents import _applied_history
+    issue = ("late.md", "missing-result")
+    events = [("applied-reading", "start-1", "self-review-1", []),
+              ("settlement", ("post-apply-review-1", [issue]), None, []),
+              ("self-review", ("self-review-1", []), "start-1", [])]
+    accept = ("approval", "result-reviewed-1", None, [])
+    with pytest.raises(ValueError, match="unresolved applied issues"):
+        _applied_history.replay_apply(set(), None, events + [accept], DESIGN, [])
+    check = {"Check": "post-apply-review-1--1", "Kind": "applied issue",
+             "Places Checked": dd.cite((DESIGN, "Design Log Entries", "Entry: post-apply-review-1")),
+             "Result": "verified the missing result now appears"}
+    events += [("applied-reading", "start-2", "self-review-2", []),
+               ("self-review", ("self-review-2", []), "start-2", [check])]
+    assert not _applied_history.replay_apply(set(), None, events + [accept], DESIGN, [])
+
+
+# @canon-spec specs/methodology/rule-checks/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+@pytest.mark.parametrize("during", [False, True])
+def test_a_second_settlement_reopens_a_verified_issue(during):
+    from design_documents import _applied_history
+    issue = ("late.md", "missing-result")
+    events = [("settlement", ("post-apply-review-1", [issue]), None, [])]
+    check = {"Check": "post-apply-review-1--1", "Kind": "applied issue",
+             "Places Checked": dd.cite((DESIGN, "Design Log Entries", "Entry: post-apply-review-1")),
+             "Result": "verified the missing result now appears"}
+    events += [("applied-reading", "start-2", "self-review-2", []),
+               ("self-review", ("self-review-2", []), "start-2", [check])]
+    events.insert(len(events) - int(during), ("settlement", ("post-apply-review-2", [issue]), None, []))
+    assert _applied_history.replay_apply(set(), None, events, DESIGN, []) == {issue}
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--stamp-validation", "--direct-apply", "--log-entry", "--check-design", "--stamp-settled-report")
+@pytest.mark.passes("--direct-apply")
+@reading_steps
+def test_archive_keeps_the_approved_proof_after_interruption(work, fixtures, monkeypatch):
+    import design_evidence as ev
+    from design_documents import _dependencies, _archive, _with_entry
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    text = ev.effective_text(path)
+    _with_entry.write_design(path, text, _dependencies.with_status(text, "complete"))
+    # Simulate an interruption after part of the working evidence has gone.
+    # The archive action's separate readiness check is exercised by test_archiving.
+    folder = ev.design_folder(path)
+    saved = _archive.checked_copy(path, folder)
+    next((folder / "research").glob("*.json")).unlink()
+    assert _archive.checked_copy(path, folder) == saved
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--stamp-validation", "--direct-apply", "--show-validation", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--show-validation")
+@reading_steps
+def test_validation_display_reads_archived_evidence(work, fixtures, monkeypatch, capsys):
+    import design_evidence as ev
+    from design_documents import _dependencies, _archive, _with_entry
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    text = ev.effective_text(path)
+    _with_entry.write_design(path, text, _dependencies.with_status(text, "complete"))
+    # The archive action's separate readiness check is exercised by test_archiving.
+    folder = ev.design_folder(path)
+    _archive.checked_copy(path, folder)
+    archived = path.parent / "archive" / path.name
+    archived.parent.mkdir(exist_ok=True)
+    path.rename(archived)
+    assert archived.read_bytes() == original
+    assert acted(monkeypatch, root, dd.show_validation, str(archived)) == 0
+    assert "validated" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--stamp-validation", "--direct-apply", "--show-validation", "--check-design", "--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--show-validation")
+@reading_steps
+def test_validation_display_rejects_lost_archived_evidence(work, fixtures, monkeypatch, capsys):
+    import design_evidence as ev
+    from design_documents import _dependencies, _archive, _with_entry
+    root = before_launch(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-approval", "Approval=approved"]) == 0
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    original = path.read_bytes()
+    monkeypatch.setattr(ev, "uncommitted_changes", lambda root: [])
+    assert acted(monkeypatch, root, _dependencies.direct_apply, [DESIGN, "apply"]) == 0
+    text = ev.effective_text(path)
+    _with_entry.write_design(path, text, _dependencies.with_status(text, "complete"))
+    # The archive action's separate readiness check is exercised by test_archiving.
+    folder = ev.design_folder(path)
+    _archive.checked_copy(path, folder)
+    archived = path.parent / "archive" / path.name
+    archived.parent.mkdir(exist_ok=True)
+    path.rename(archived)
+    assert archived.read_bytes() == original
+    kept = ev.history_path(archived).parent / "evidence"
+    next((kept / "research").glob("*.json")).unlink()
+    assert acted(monkeypatch, root, dd.show_validation, str(archived)) == 1
+    assert "missing or changed archived evidence" in capsys.readouterr().out
