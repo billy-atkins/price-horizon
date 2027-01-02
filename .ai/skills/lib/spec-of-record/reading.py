@@ -150,6 +150,17 @@ def annotation_candidates(text, path, tag=None):
                 yield n, line
 
 
+# @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference
+CURLY = {"\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'"}
+_STRAIGHT = str.maketrans(CURLY)
+
+
+def straight(text):
+    """-> text with each curly quotation mark and apostrophe written as its straight form. A key's value is compared
+    so, and the formatter writes prose so, which is why straightening a cell changes no row a reference names."""
+    return text.translate(_STRAIGHT)
+
+
 def squeeze(text):
     """-> text with each run of white space made one space and its ends trimmed, as a form normalizes a field's input."""
     return " ".join(text.split())
@@ -473,7 +484,7 @@ def keyed_part(selector):
     for item in selector.split(";"):
         key, _, value = item.partition(":")
         if key.strip():
-            out.append((tuple(squeeze(k) for k in key.split(".")), value.strip()))
+            out.append((tuple(squeeze(k) for k in key.split(".")), straight(value.strip())))
     return tuple(out)
 
 
@@ -496,7 +507,7 @@ def parse_citation(written):
 
 def squeezed_key(selector):
     """-> a keyed part with each pair's white space squeezed and the pairs parted by a semicolon and one space."""
-    return "; ".join(squeeze(p) for p in selector.split(";"))
+    return "; ".join(straight(squeeze(p)) for p in selector.split(";"))
 
 
 # @canon-spec: specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference

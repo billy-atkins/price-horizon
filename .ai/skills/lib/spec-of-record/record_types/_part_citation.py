@@ -81,9 +81,9 @@ def record_citation(sel, path, target, text_of, r, line, found):
     if keys != spec["identifying"]:
         found.append((rule, r, line, f"a record reference names {keys}, not {spec['identifying']}"))
         return
-    wanted = [p.group(2).strip() for p in pairs]
+    wanted = [reading.straight(p.group(2).strip()) for p in pairs]
     records, _ = modeling.parse_records(text_of[path], target, spec["section_fields"])
     hits = [rec for rec in records
-            if [str(dict((k, v) for k, v, _ in rec).get(key, "")).strip() for key in keys] == wanted]
+            if [reading.straight(str(dict((k, v) for k, v, _ in rec).get(key, "")).strip()) for key in keys] == wanted]
     if len(hits) != 1:
         found.append((rule, r, line, f"a record reference matches {len(hits)} records: § {target} [{sel}]"))

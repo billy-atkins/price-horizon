@@ -1073,14 +1073,43 @@
       * Leeds
       ```
 
-  - **Fixture:** left-curly-cell \
-    **Holds:** a curly mark in a table's cell \
+  - **Fixture:** curly-key-row \
+    **Holds:** a section whose keyed table has a curly apostrophe in one key's cell \
     **Snippet:**
 
       ```markdown
+      ## Towns
+
+      **Reference Key:** Town
+
       | Town | Note |
       |---|---|
-      | Leeds | it’s north |
+      | King’s Lynn | north |
+      | Leeds | west |
+      ```
+
+  - **Fixture:** curly-cell-before \
+    **Holds:** a keyed table with a curly mark in a key's cell and in another cell, and one in a cell's code span \
+    **Snippet:**
+
+      ```markdown
+      **Reference Key:** Town
+
+      | Town | Note |
+      |---|---|
+      | King’s Lynn | it’s “north”, and `it’s` stays in code |
+      ```
+
+  - **Fixture:** curly-cell-after \
+    **Holds:** curly-cell-before once corrected \
+    **Snippet:**
+
+      ```markdown
+      **Reference Key:** Town
+
+      | Town | Note |
+      |---|---|
+      | King's Lynn | it's "north", and `it’s` stays in code |
       ```
 
   - **Fixture:** left-numbered-from-two \

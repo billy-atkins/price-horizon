@@ -18,7 +18,7 @@ Checking and correcting use one script in the shared library. A check reports th
 | field-breaks | Give each line of a block of fields the ending [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) requires. |
 | list-markers | Open each bulleted item with a hyphen and one space, as [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown) has an item open. Give a numbered item one space after its number and its mark, and keep the number and the mark as written. Move each line an item holds with its text. |
 | field-spacing | Write one space after a field's key, as [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) has a field written. |
-| quotation-marks | Write a curly quotation mark or apostrophe in prose as its straight form, as [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown) has the marks written. Leave one in code. |
+| quotation-marks | Write a curly quotation mark or apostrophe in prose or in a table's cell as its straight form, as [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown) has the marks written. Leave one in code. |
 | item-order | Sort the items of a Sources list or a Diagrams list, each one reference on one line, into the order [`specs/methodology/diagrams.md § Diagrams`](/specs/methodology/diagrams.md#diagrams) gives them. |
 | reference-spacing | Give a Spec of Record address held on one line in a code span the spacing [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § A Spec of Record Address's Form`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#a-spec-of-record-addresss-form) gives it, its keyed part's among it. Give a formatting directive the spacing [`§ Formatting § Formatting Exclusions`](#formatting-exclusions) gives it. In a code file of the canon, give a `@canon-spec` annotation the spacing [`specs/methodology/sourcing-and-citation/writing-a-reference.md § Writing a Reference § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-reference.md#citing-from-code) gives it. |
 
@@ -29,7 +29,6 @@ Outside Markdown only line endings apply, and reference-spacing in a code file o
 **What no rule is applied within.** A raw HTML block and display math between two lines of `$$` are each left whole with the blank lines beside them, since no element is named for them there. Nothing in one is corrected or reported.
 
 **What is left and reported.** Where a correction could change what the text is read as, the script leaves that text as written and reports its line and the cause. It still corrects the rest of the file. Each of these is left:
-- a curly mark in a table's cell;
 - two lists standing together that one marker would join;
 - a field's key two columns beyond the key above it with no blank line between;
 - a heading written with an underline;

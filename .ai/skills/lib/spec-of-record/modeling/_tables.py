@@ -116,8 +116,9 @@ def row_citation(sel, target, table, r, line, found):
         found.append((rule, r, line, f"a row reference naming {[p.group(1) for p in pairs if p] or sel}, not its table's Reference Key {[prefix + k for k in table['key']]}: § {target}"))
         return
     idx = [table["header"].index(k) for k in table["key"] if k in table["header"]]
-    wanted = [p.group(2).strip() for p in pairs]
+    wanted = [reading.straight(p.group(2).strip()) for p in pairs]
     cited_value_findings(sel, r, line, found)
-    hits = [row for _, row in table["rows"] if len(idx) == len(wanted) and [row[i].strip() if i < len(row) else "" for i in idx] == wanted]
+    hits = [row for _, row in table["rows"] if len(idx) == len(wanted)
+            and [reading.straight(row[i].strip()) if i < len(row) else "" for i in idx] == wanted]
     if len(hits) != 1:
         found.append((rule, r, line, f"a row reference matches {len(hits)} rows: § {target} [{sel}]"))

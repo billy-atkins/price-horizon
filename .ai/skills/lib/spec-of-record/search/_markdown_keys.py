@@ -57,7 +57,8 @@ def find_part(rows, key, parts=None):
     its identifying fields, or a table's row, by the columns its key names. Match each value as written with
     reference links set aside. Return None where the key names no part."""
     key = reading.spaced_key(key) or key
-    pairs = [tuple(search_models.squeeze(x) for x in p.split(":", 1)) for p in reading.pairs(key) if ":" in p]
+    # a value is compared with its curly marks straightened, on both sides
+    pairs = [tuple(reading.straight(search_models.squeeze(x)) for x in p.split(":", 1)) for p in reading.pairs(key) if ":" in p]
     if not pairs:
         return None
     if rows and rows[0][1] == "## Test Fixtures":
@@ -72,7 +73,7 @@ def find_part(rows, key, parts=None):
         table = pairs[0][0].split(".", 1)[0]
         pairs = [(k.split(".", 1)[-1], v) for k, v in pairs]
     for i, indent, name, value in [] if table else items:
-        if (name, value) != pairs[0]:
+        if (name, reading.straight(value)) != pairs[0]:
             continue
         n = end = rows[i][0]
         for n2, t2 in rows[i + 1:]:
@@ -80,7 +81,7 @@ def find_part(rows, key, parts=None):
                 break
             if t2.strip():
                 end = n2
-        item = "\n".join(t for nn, t in rows[i:] if nn <= end)
+        item = reading.straight("\n".join(t for nn, t in rows[i:] if nn <= end))
         if all(re.search(r"\*\*" + re.escape(k) + r":\*\* " + re.escape(v) + r"(?: \\)?\s*$", item, re.M) for k, v in pairs[1:]):
             return n, end
     # a table whose Reference Key names the address's columns before one only holding them
@@ -89,7 +90,7 @@ def find_part(rows, key, parts=None):
             continue
         names = header if all(k in header for k, _ in pairs) else constructs.keyed(header)
         held = [cells[names.index(k)] if k in names and names.index(k) < len(cells) else None for k, _ in pairs]
-        if held == [v for _, v in pairs]:
+        if [h if h is None else reading.straight(h) for h in held] == [v for _, v in pairs]:
             return n, n
     return None
 
@@ -150,7 +151,7 @@ def markdown_parts(texts, fenced, headings):
                 table = None
                 m, f = search_references.item_field(text), search_references.bare_field(text)
                 if m and not reading.VALUE_FAULT.search(m[2]):
-                    keys.append((n, search_models.squeeze(m[1]) + ": " + search_models.squeeze(m[2])))
+                    keys.append((n, search_models.squeeze(m[1]) + ": " + reading.straight(search_models.squeeze(m[2]))))
                 if f:
                     fields[search_models.squeeze(f[0])] = search_models.squeeze(f[1])
                 elif text.strip() and not m:
@@ -167,7 +168,7 @@ def markdown_parts(texts, fenced, headings):
             header, key = table
             if (key and not set(text.strip()) <= set("|-: ") and len(cells) == len(header)
                     and all(cells[at] and not reading.VALUE_FAULT.search(cells[at]) for _, at in key)):
-                keys.append((n, "; ".join(name + ": " + cells[at] for name, at in key)))
+                keys.append((n, "; ".join(name + ": " + reading.straight(cells[at]) for name, at in key)))
         for n, key in keys:
             span = find_part(rows, key, parts)
             if span and span[0] == n and (lineage, key) not in listed:
